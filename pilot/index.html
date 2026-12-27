@@ -17,7 +17,7 @@
     #touch button:active{transform:scale(.92);background:#b88a4a;color:#111d2a}
     #touch button:nth-child(1){grid-column:2;grid-row:1}#touch button:nth-child(2){grid-column:1;grid-row:2}#touch button:nth-child(3){grid-column:2;grid-row:2}#touch button:nth-child(4){grid-column:3;grid-row:2}
 
-    #storyPanel{position:fixed;left:clamp(14px,2vw,28px);top:clamp(70px,9vh,100px);width:min(360px,calc(100vw - 28px));padding:17px 19px;background:linear-gradient(145deg,#14263aee,#0a1727ed);border:1px solid #d6b878aa;border-radius:18px;box-shadow:0 18px 48px #0007,inset 0 1px #ffffff18;backdrop-filter:blur(14px);pointer-events:auto}
+    #storyPanel{position:fixed;left:clamp(14px,2vw,28px);top:clamp(70px,9vh,100px);width:min(300px,calc(100vw - 28px));padding:12px 14px;background:linear-gradient(145deg,#14263aee,#0a1727ed);border:1px solid #d6b878aa;border-radius:18px;box-shadow:0 18px 48px #0007,inset 0 1px #ffffff18;backdrop-filter:blur(14px);pointer-events:auto}
     .story-kicker{font-size:10px;letter-spacing:.16em;color:#d6b878;margin-bottom:7px;font-weight:800}
     #questTitle{display:block;font-size:15px;color:#fff4db}#questDetail{margin:6px 0 0;color:#d4dce4;font-size:12px;line-height:1.45}
     #interactHint{margin-top:10px;padding-top:9px;border-top:1px solid #ffffff24;color:#e7c987;font-size:11px}
@@ -33,13 +33,13 @@
     .chip{border-color:#d8bd8050;background:linear-gradient(145deg,#14263beF,#0b1724eF);box-shadow:0 8px 26px #0004;letter-spacing:.035em}
     #hud>.chip:first-child{font-weight:900;letter-spacing:.18em;color:#f2d89f;padding:11px 15px}
     #fps{font-variant-numeric:tabular-nums;min-width:70px;text-align:center}
-    #status{border-color:#d8bd8055;background:#101f30eF;box-shadow:0 8px 28px #0005;line-height:1.45}
+    #status{display:none;border-color:#d8bd8055;background:#101f30eF;box-shadow:0 8px 28px #0005;line-height:1.45}
     #storyPanel{overflow:hidden}
     #storyPanel:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(#f1d99e,#9fc4d1,#f1d99e)}
     .story-kicker{display:flex;align-items:center;gap:8px}
     .story-kicker:before{content:"✦";font-size:15px}
-    #questTitle{font-family:Georgia,serif;font-size:20px;letter-spacing:.01em;line-height:1.2;margin-top:3px}
-    #questDetail{font-size:13px;line-height:1.55}
+    #questTitle{font-family:Georgia,serif;font-size:17px;letter-spacing:.01em;line-height:1.2;margin-top:3px}
+    #questDetail{font-size:11px;line-height:1.45}
     #spellState{margin-top:10px;padding:8px 10px;border:1px solid #ffffff1e;border-radius:10px;background:#ffffff08;color:#e8d5ad;font-size:11px;line-height:1.5}
     #questProgress{margin-top:13px}
     .progress-track{height:5px;border-radius:99px;background:#ffffff1c;overflow:hidden}
@@ -62,7 +62,7 @@
       #questTitle{font-size:17px}
       #questDetail{font-size:11px}
       #status{left:8px;bottom:132px;max-width:calc(100vw - 16px)}
-      #touch{right:12px;bottom:14px}
+      #touch{right:12px;bottom:calc(14px + env(safe-area-inset-bottom))}
       #touchInteract{right:12px;bottom:145px;min-width:120px}
     }
     @media(pointer:coarse),(max-width:760px){#touch{display:grid}#status{bottom:132px;max-width:calc(100vw - 24px);font-size:10px}}

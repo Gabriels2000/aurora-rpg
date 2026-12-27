@@ -37,7 +37,7 @@ camera.lowerBetaLimit = 0.8;
 camera.upperBetaLimit = 1.15;
 const setOrtho = () => {
   const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
-  const halfH = 10.9;
+  const halfH = 9.2;
   camera.orthoTop = halfH;
   camera.orthoBottom = -halfH;
   camera.orthoLeft = -halfH * aspect;
@@ -443,6 +443,7 @@ function saveStory() {
     localStorage.setItem("aurora-rpg-save-v1", JSON.stringify({
       version: 1, questStep, spellUnlocked, litLanterns, selectedHouse, updatedAt: Date.now()
     }));
+    saveProgress();
   } catch {}
 }
 function closeDialog() {
@@ -460,6 +461,7 @@ function castLume() {
     return;
   }
   if (!nearbyLantern.lit) {
+    if (protagonistCastGroup) protagonistCastGroup.start(false);
     nearbyLantern.lit = true;
     nearbyLantern.lampMaterial.emissiveColor = new Color3(1, 0.55, 0.16);
     nearbyLantern.lampMaterial.emissiveIntensity = 1.5;
@@ -500,6 +502,7 @@ function interact() {
     saveStory();
     updateStoryUI();
   }
+  saveProgress(); saveStory();
   dialogOpen = true;
   dialog.style.display = "block";
 }
@@ -585,7 +588,8 @@ function saveProgress() {
     }));
   } catch {}
 }
-window.__auroraDebug = { player, collider, camera, keys, saveProgress,
+window.__auroraDebug = { player, collider, camera, keys, saveProgress, saveStory,
+  get frameCount() { return frameCount; }, get lastFrameAt() { return lastFrameAt; },
   get paused() { return pauseMovement; },
   get input() { return { right: Number(keys.has("d") || keys.has("arrowright") || directions.has("right")) - Number(keys.has("a") || keys.has("arrowleft") || directions.has("left")), down: Number(keys.has("s") || keys.has("arrowdown") || directions.has("down")) - Number(keys.has("w") || keys.has("arrowup") || directions.has("up")) }; },
   get lastKeyEvent() { return lastKeyEvent; },
@@ -596,7 +600,11 @@ window.__auroraDebug = { player, collider, camera, keys, saveProgress,
 window.addEventListener("pagehide", () => { saveProgress(); saveStory(); });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { saveProgress(); saveStory(); }
+  else { saveProgress(); saveStory(); }
 });
+window.addEventListener("beforeunload", () => { saveProgress(); saveStory(); });
+// A wall-clock autosave remains reliable even when the render loop is throttled.
+window.setInterval(() => { saveProgress(); saveStory(); }, 500);
 
 const movementObstacles = [
   [0, 2.3, 1.95], [-2.1, -5.2, 0.58], [2.1, -5.2, 0.58],
@@ -612,9 +620,12 @@ function isMovementBlocked(px, pz) {
 let lastTime = performance.now();
 let fpsFrames = 0;
 let fpsElapsed = 0;
-let saveElapsed = 0;
+let frameCount = 0;
+let lastFrameAt = performance.now();
 scene.onBeforeRenderObservable.add(() => {
   const now = performance.now();
+  frameCount++;
+  lastFrameAt = now;
   const rawDt = (now - lastTime) / 1000;
   const dt = Number.isFinite(rawDt) ? Math.max(0, Math.min(rawDt, 0.05)) : 0;
   lastTime = now;
@@ -704,11 +715,11 @@ scene.onBeforeRenderObservable.add(() => {
   // Keep the isometric camera fixed: following the player made the entire courtyard\n  // slide around a screen-centered avatar, which looked like the map was moving.\n  // The player now travels visibly through the world; alpha/beta never change.
   fpsFrames++;
   fpsElapsed += dt;
-  saveElapsed += dt;
-  if (saveElapsed >= 1) {
+  // Persistence uses wall-clock time, not clamped simulation dt: under SwiftShader
+  // a slow render frame must not postpone saving for many real seconds.
+  if (frameCount % 8 === 0) {
     saveProgress();
     saveStory();
-    saveElapsed = 0;
   }
   if (fpsElapsed >= 0.5) {
     document.getElementById("fps").textContent = "FPS " + Math.round(fpsFrames / fpsElapsed);
@@ -721,6 +732,8 @@ scene.onBeforeRenderObservable.add(() => {
 let courtyardLoaded = false;
 let protagonistLoaded = false;
 let protagonistWalkGroup = null;
+let protagonistIdleGroup = null;
+let protagonistCastGroup = null;
 function refreshAssetStatus() {
   const status = document.getElementById("status");
   if (courtyardLoaded && protagonistLoaded) {
@@ -761,9 +774,12 @@ SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_protagonist_rig.glb", scen
   .then(result => {
     const characterRoot = result.transformNodes?.find(node => node.name === "Aurora Student | Rig");
     if (!characterRoot) throw new Error("Armature root not found in protagonist GLB");
-    protagonistWalkGroup = result.animationGroups?.[0] || null;
+    protagonistIdleGroup = result.animationGroups?.find(group => group.name === "Idle") || null;
+    protagonistWalkGroup = result.animationGroups?.find(group => group.name === "Walk") || result.animationGroups?.[0] || null;
+    protagonistCastGroup = result.animationGroups?.find(group => group.name === "CastLume") || null;
     if (!protagonistWalkGroup) throw new Error("Biomechanical walk-cycle animation missing from protagonist GLB");
     window.__auroraWalkCycle = protagonistWalkGroup;
+    window.__auroraAnimations = { Idle: protagonistIdleGroup, Walk: protagonistWalkGroup, CastLume: protagonistCastGroup };
     characterRoot.parent = player;
     characterRoot.position.set(0, 0, 0);
     result.meshes.forEach(mesh => {
@@ -797,6 +813,9 @@ window.addEventListener("resize", () => {
   engine.resize();
   setOrtho();
 });
-engine.runRenderLoop(() => scene.render());
+engine.runRenderLoop(() => {
+  try { scene.render(); }
+  catch (error) { window.__auroraRenderError = String(error?.stack || error); console.error("Aurora render loop error", error); }
+});
 document.getElementById("status").textContent =
   "Piloto técnico Babylon.js · WASD/setas ou controles táteis · progresso salvo automaticamente. Arte final e testes em dispositivos reais ainda pendentes.";
