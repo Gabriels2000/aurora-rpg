@@ -42,7 +42,7 @@ try{
   const dx=a.x-b.x,dz=a.z-b.z,dot=dx*expected[key].x+dz*expected[key].z;const cameraDx=a.camera.target.x-b.camera.target.x,cameraDz=a.camera.target.z-b.camera.target.z,cameraDot=cameraDx*expected[key].x+cameraDz*expected[key].z;const pass=dot>.08&&cameraDot>.01&&a.camera.lag<1.5&&Math.abs(a.a-b.a)<1e-8&&Math.abs(a.b-b.b)<1e-8;const row={key,result:pass?"PASS":"FAIL",dx:+dx.toFixed(3),dz:+dz.toFixed(3),expectedDot:+dot.toFixed(3),cameraDot:+cameraDot.toFixed(3),cameraLag:+a.camera.lag.toFixed(3)};report.push(row);console.log("DIRECTION",JSON.stringify(row));if(!pass)throw Error("Direction failed "+key)
  }
  const boundsStart=await page.evaluate(()=>{
-   const d=window.__auroraDebug;d.player.position.set(100,0,100);d.collider.position.set(100,0.86,100);d.camera.target.set(0,1.05,0);return d.frameCount;
+   const d=window.__auroraDebug;d.player.position.set(19.2,0,15.2);d.collider.position.set(19.2,0.86,15.2);d.camera.target.set(0,1.05,0);return d.frameCount;
  });
  await frames(boundsStart+90);
  const cameraBounds=await page.evaluate(()=>{
