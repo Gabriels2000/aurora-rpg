@@ -344,10 +344,10 @@ const storySteps = [
   { title: "Chegue ao portal", detail: "Atravesse o pátio e examine o portal da Academia Aurora.", target: "portal" },
   { title: "Conheça a Mestra Elowen", detail: "Procure a professora junto ao caminho de entrada.", target: "elowen" },
   { title: "Consulte o mural", detail: "Leia os avisos para descobrir o começo da vida escolar.", target: "mural" },
-  { title: "Aprenda Lume", detail: "Converse novamente com Mestra Elowen para aprender seu primeiro feitiço.", target: "elowen" },
-  { title: "Ilumine o pátio", detail: "Use Lume (tecla 1) perto das três lanternas apagadas.", target: "lanterns" },
+  { title: "Aprenda Lumen", detail: "Converse novamente com Mestra Elowen para aprender seu primeiro feitiço.", target: "elowen" },
+  { title: "Ilumine o pátio", detail: "Use Lumen (tecla 1) perto das três lanternas apagadas.", target: "lanterns" },
   { title: "Cerimônia de seleção", detail: "As lanternas se acenderam. Escolha a casa que representará sua jornada na Academia Aurora.", target: "house" },
-  { title: "Primeiro dia concluído", detail: "Você chegou à Aurora, dominou Lume e encontrou seu lugar na Academia. Sua jornada está salva.", target: null }
+  { title: "Primeiro dia concluído", detail: "Você chegou à Aurora, dominou Lumen e encontrou seu lugar na Academia. Sua jornada está salva.", target: null }
 ];
 const storyActors = [
   { id: "portal", label: "Portal da Academia", x: 0, z: -10.8, radius: 2.3,
@@ -581,7 +581,7 @@ function updateStoryUI() {
   document.getElementById("questDetail").textContent =
     questStep === 4 ? step.detail + " (" + litLanterns.length + "/3)" : step.detail;
   document.getElementById("spellState").textContent =
-    (spellUnlocked ? "✦ Feitiço aprendido: LUME · tecla 1" : "Feitiços: ainda não aprendidos") +
+    (spellUnlocked ? "✦ Feitiço aprendido: LUMEN · tecla 1" : "Feitiços: ainda não aprendidos") +
     (selectedHouse ? " · Casa: " + selectedHouse : "");
   const progress = document.getElementById("questProgress");
   const total = 6;
@@ -610,7 +610,7 @@ function castLume() {
   if (!spellUnlocked || questStep !== 4) return;
   if (dialogOpen) return;
   if (!nearbyLantern) {
-    document.getElementById("dialogText").textContent = "Lume! A luz surge na ponta dos seus dedos, mas você precisa se aproximar de uma das lanternas apagadas.";
+    document.getElementById("dialogText").textContent = "Lumen! A luz surge na ponta dos seus dedos, mas você precisa se aproximar de uma das lanternas apagadas.";
     dialogOpen = true;
     dialog.style.display = "block";
     return;
@@ -629,7 +629,7 @@ function castLume() {
     updateStoryUI();
     document.getElementById("dialogText").textContent =
       litLanterns.length === 3 ? "As três lanternas se acendem em sequência. Mestra Elowen observa, satisfeita: ‘Muito bem. Sua jornada na Aurora começou.’" :
-      "Lume! Uma chama dourada desperta na lanterna. (" + litLanterns.length + "/3)";
+      "Lumen! Uma chama dourada desperta na lanterna. (" + litLanterns.length + "/3)";
     dialogOpen = true;
     dialog.style.display = "block";
   }
@@ -649,10 +649,10 @@ function interact() {
       nearbyActor.id === "portal" ? "O portal está silencioso. Talvez haja alguém esperando por você no pátio." :
       "Você ainda precisa concluir a etapa anterior da sua chegada.";
   } else if (expected === "lanterns") {
-    document.getElementById("dialogText").textContent = "Você aprendeu Lume. Aproxime-se de cada uma das três lanternas apagadas e pressione 1 para acendê-las.";
+    document.getElementById("dialogText").textContent = "Você aprendeu Lumen. Aproxime-se de cada uma das três lanternas apagadas e pressione 1 para acendê-las.";
   } else {
     document.getElementById("dialogText").textContent = questStep === 3
-      ? "Mestra Elowen ergue a varinha. ‘Este é Lume: concentre a intenção na ponta da varinha e deixe a luz responder. Agora tente acender as três lanternas do pátio com a tecla 1.’"
+      ? "Mestra Elowen ergue a varinha. ‘Este é Lumen: concentre a intenção na ponta da varinha e deixe a luz responder. Agora tente acender as três lanternas do pátio com a tecla 1.’"
       : nearbyActor.message;
     if (questStep === 3) spellUnlocked = true;
     questStep = Math.min(5, questStep + 1);
@@ -894,8 +894,8 @@ scene.onBeforeRenderObservable.add(() => {
   }
   const hint = document.getElementById("interactHint");
   if (questStep === 4 && nearbyLantern && !dialogOpen) {
-    hint.textContent = "1 / LUME · " + nearbyLantern.id.toUpperCase();
-    touchInteract.textContent = "LUME ✦";
+    hint.textContent = "1 / LUMEN · " + nearbyLantern.id.toUpperCase();
+    touchInteract.textContent = "LUMEN ✦";
     touchInteract.style.display = "block";
   } else if (nearbyActor && !dialogOpen) {
     hint.textContent = "E / INTERAGIR · " + nearbyActor.label;
