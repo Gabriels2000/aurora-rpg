@@ -69,7 +69,7 @@ scene.fogDensity = 0.0038;
 scene.fogColor = new Color3(0.34, 0.44, 0.58);
 scene.collisionsEnabled = false;
 
-const camera = new ArcRotateCamera("isometric-camera", 3 * Math.PI / 4, 1.02, 19, new Vector3(0, 0, 5.5), scene);
+const camera = new ArcRotateCamera("isometric-camera", 3 * Math.PI / 4, 1.02, 19, new Vector3(0, 1.05, 10), scene);
 camera.mode = ArcRotateCamera.ORTHOGRAPHIC_CAMERA;
 camera.inputs.clear();
 camera.lowerBetaLimit = 0.8;
