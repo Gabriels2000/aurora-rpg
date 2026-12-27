@@ -132,7 +132,7 @@ def wing(label, x, y, width, depth, tower=False):
         (x-half_w, y-half_d, eave_z), (x+half_w, y-half_d, eave_z), (x, y-half_d, ridge_z),
         (x-half_w, y+half_d, eave_z), (x+half_w, y+half_d, eave_z), (x, y+half_d, ridge_z)
     ]
-    faces = [(0, 3, 5, 2), (2, 5, 4, 1)]
+    faces = [(0, 2, 5, 3), (2, 1, 4, 5)]
     roof_mesh = bpy.data.meshes.new(label + " | roof mesh")
     roof_mesh.from_pydata(verts, [], faces)
     roof_mesh.materials.append(ROOF)
