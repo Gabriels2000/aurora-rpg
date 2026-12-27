@@ -70,7 +70,7 @@ assert.equal(glossary.runes.length, 10);
 assert.equal(npcSchema.requiredFieldGroups, 12);
 
 console.log("AURORA_CANON_VALIDATION_PASS", JSON.stringify({
-  files: 9, coreSubjects: curriculum.coreSubjects.length,
+  files: 10, coreSubjects: curriculum.coreSubjects.length,
   yearlyElectives: curriculum.yearlyElectives.length,
   extraElectives: curriculum.additionalElectives.length,
   year1Lessons: lessons.lessons.length, floors: world.floors.length,
