@@ -273,6 +273,76 @@ for y in (-7.0, -4.5, -2.0, 0.5, 3.0, 5.5, 8.0):
     for x in (-3.55, 3.55):
         cylinder("Path | brass guide stud", (x, y, 0.16), 0.075, 0.045, TRIM, 8)
 
+# ---------- Art direction pass II: layered silhouette, lived-in academy ----------
+# Tall dormer windows give the roofline a recognizable school silhouette.
+for side in (-1, 1):
+    x = side * 8.2
+    for y in (-10.75, -8.75):
+        cube("Dormer | slate housing", (x, y, 5.75), (2.15, 0.48, 1.35), ROOF, 0.06)
+        gable("Dormer | limestone pediment", x, y-0.25, 5.95, 2.1, 0.16, 0.95, LIMESTONE)
+        cube("Dormer | brass window frame", (x, y-0.34, 6.20), (0.88, 0.10, 0.92), TRIM, 0.035)
+        cube("Dormer | blue glass", (x, y-0.405, 6.20), (0.64, 0.035, 0.68), GLASS, 0.02)
+        cube("Dormer | sill", (x, y-0.43, 5.73), (1.05, 0.22, 0.12), TRIM, 0.025)
+        beam("Dormer | roof left", (x-1.2, y+0.05, 5.9), (x, y+0.05, 7.05), 0.075, TRIM)
+        beam("Dormer | roof right", (x, y+0.05, 7.05), (x+1.2, y+0.05, 5.9), 0.075, TRIM)
+
+# Roof ribs and snow seams add scale cues while remaining low-poly.
+for side in (-1, 1):
+    x = side * 8.2
+    for y in (-11.4, -10.2, -9.0, -7.8):
+        beam("Roof | raised slate seam", (x-5.15, y, 4.3), (x, y, 6.2), 0.035, TRIM, 6)
+        beam("Roof | raised slate seam", (x, y, 6.2), (x+5.15, y, 4.3), 0.035, TRIM, 6)
+
+# Decorative buttress faces with inset stone panels.
+for x in (-13.25, -3.15, 3.15, 13.25):
+    for y in (-11.2, -8.5, -5.8):
+        cube("Buttress | projecting pier", (x, y, 2.25), (0.34, 0.48, 4.35), STONE, 0.04)
+        cube("Buttress | inset panel", (x, y-0.255, 2.35), (0.16, 0.055, 2.5), LIMESTONE, 0.018)
+        cube("Buttress | brass capital", (x, y-0.02, 4.43), (0.58, 0.72, 0.20), TRIM, 0.03)
+        cube("Buttress | plinth", (x, y-0.02, 0.42), (0.56, 0.70, 0.26), STONE, 0.03)
+
+# Snow banks define the edges of the main path and prevent the plaza reading as a flat plane.
+for side in (-1, 1):
+    for y in (-6.8, -3.2, 0.4, 4.0, 7.6):
+        cube("Path | low snow bank", (side*4.55, y, 0.24), (0.34, 2.7, 0.44), SNOW, 0.16)
+        for offset in (-0.7, 0.0, 0.7):
+            cone("Path | frost tuft", (side*(4.35+0.10*(offset != 0)), y+offset, 0.53), 0.12, 0.36, SNOW, 6)
+
+# Additional evergreen clusters, with alternating heights and snow caps.
+for x, y, scale in ((-15.5, -6.0, 0.72), (15.5, -6.0, 0.72),
+                    (-15.0, 4.5, 0.82), (15.0, 4.5, 0.82),
+                    (-11.5, 8.5, 0.62), (11.5, 8.5, 0.62)):
+    pine_tree(x, y, scale)
+    cone("Pine | snow crown", (x, y, 2.15*scale), 0.38*scale, 0.45*scale, SNOW, 7)
+
+# Academy notice kiosk: a recognizable focal prop beside the eastern route.
+cube("Notice kiosk | timber frame", (6.0, 1.2, 1.55), (2.35, 0.28, 2.25), WOOD, 0.06)
+cube("Notice kiosk | parchment", (6.0, 1.02, 1.60), (1.88, 0.08, 1.78), SNOW, 0.035)
+for z in (1.15, 1.48, 1.81, 2.14):
+    cube("Notice kiosk | notice strip", (6.0, 0.96, z), (1.38, 0.035, 0.055), TRIM, 0.012)
+for x in (4.88, 7.12):
+    cube("Notice kiosk | iron foot", (x, 1.2, 0.18), (0.16, 0.22, 0.36), TRIM, 0.025)
+# A small peaked canopy sheds snow above the notices.
+beam("Notice kiosk | canopy ridge", (5.0, 1.0, 2.78), (7.0, 1.0, 2.78), 0.07, TRIM)
+cube("Notice kiosk | canopy", (6.0, 1.18, 2.72), (2.55, 0.9, 0.16), ROOF, 0.04)
+
+# Brass inlaid star compass in the plaza stones.
+cylinder("Plaza | compass medallion", (0, -1.9, 0.16), 0.92, 0.09, TRIM, 12)
+cylinder("Plaza | compass center", (0, -1.9, 0.22), 0.56, 0.045, STONE, 12)
+for angle in range(8):
+    a = math.tau * angle / 8
+    beam("Plaza | compass ray",
+         (math.cos(a)*0.18, -1.9+math.sin(a)*0.18, 0.26),
+         (math.cos(a)*0.73, -1.9+math.sin(a)*0.73, 0.26),
+         0.028, TRIM, 6)
+
+# Warm light housings on the academy facade make the winter courtyard welcoming.
+for x in (-12.4, -8.2, -4.0, 4.0, 8.2, 12.4):
+    cube("Facade | wall sconce backplate", (x, -12.0, 2.45), (0.24, 0.14, 0.38), TRIM, 0.025)
+    cylinder("Facade | wall sconce stem", (x, -12.12, 2.35), 0.045, 0.36, TRIM, 8)
+    cone("Facade | wall sconce shade", (x, -12.12, 2.12), 0.22, 0.26, ROOF, 6)
+    cylinder("Facade | warm sconce glass", (x, -12.12, 2.32), 0.10, 0.22, LAMP, 8)
+
 # ---------- Camera and lighting for review renders ----------
 bpy.ops.object.camera_add(location=(25, -31, 25))
 camera = bpy.context.object
