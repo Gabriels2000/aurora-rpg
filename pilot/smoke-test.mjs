@@ -127,9 +127,9 @@ try {
   }
   async function interactAt(id, x, z, nextTitle) {
     await placePlayer(x, z);
-    await page.waitForFunction(() => window.__auroraDebug.getNearbyActor() === ${JSON.stringify(id)}, undefined, { timeout: 5000 });
+    await page.waitForFunction((expectedId) => window.__auroraDebug.getNearbyActor() === expectedId, id, { timeout: 5000 });
     await page.keyboard.press("e");
-    await page.waitForFunction(() => document.querySelector("#questTitle")?.textContent === ${JSON.stringify(nextTitle)}, undefined, { timeout: 5000 });
+    await page.waitForFunction((expectedTitle) => document.querySelector("#questTitle")?.textContent === expectedTitle, nextTitle, { timeout: 5000 });
     await page.locator("#dialogClose").click();
   }
   await interactAt("elowen", -6, 1.2, "Consulte o mural");
@@ -138,7 +138,7 @@ try {
 
   async function castAt(id, x, z, expectedCount) {
     await placePlayer(x, z);
-    await page.waitForFunction(() => window.__auroraDebug.getNearbyLantern() === ${JSON.stringify(id)}, undefined, { timeout: 5000 });
+    await page.waitForFunction((expectedId) => window.__auroraDebug.getNearbyLantern() === expectedId, id, { timeout: 5000 });
     await page.keyboard.press("1");
     await page.waitForFunction(() => {
       const save = JSON.parse(localStorage.getItem("aurora-rpg-save-v1") || "null");
