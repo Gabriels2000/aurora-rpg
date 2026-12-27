@@ -1,5 +1,5 @@
-"""Build the fixed Aurora student base rig for Blender 4.2.9.
-This is a rig prototype with IK controls; it intentionally contains no walk cycle.
+"""Build the fixed Aurora student base rig and in-place walk cycle for Blender 4.2.9.
+This is a stylized rig prototype with IK controls, facial details and a tested base cycle.
 Run: blender --background --python blender/build_protagonist_rig.py -- /output/path
 """
 import bpy
@@ -106,6 +106,22 @@ part("Belt clasp", "pelvis", (0, -0.224, 1.02), (0.075, 0.025, 0.07), TRIM)
 part("Head", "head", (0, 0, 1.83), (0.22, 0.21, 0.26), SKIN)
 part("Hair cap", "head", (0, 0.005, 2.00), (0.225, 0.215, 0.13), HAIR)
 part("Hair fringe", "head", (0, -0.18, 1.94), (0.15, 0.055, 0.08), HAIR)
+
+# Face details: small readable features at gameplay camera distance.
+part("Eye white L", "head", (-0.085, -0.190, 1.86), (0.037, 0.018, 0.027), SHIRT, segments=10, rings=6)
+part("Eye white R", "head", (0.085, -0.190, 1.86), (0.037, 0.018, 0.027), SHIRT, segments=10, rings=6)
+part("Eye iris L", "head", (-0.085, -0.207, 1.86), (0.017, 0.010, 0.019), HAIR, segments=8, rings=5)
+part("Eye iris R", "head", (0.085, -0.207, 1.86), (0.017, 0.010, 0.019), HAIR, segments=8, rings=5)
+part("Nose", "head", (0, -0.205, 1.81), (0.035, 0.045, 0.045), SKIN, segments=8, rings=5)
+part("Eyebrow L", "head", (-0.085, -0.188, 1.915), (0.055, 0.018, 0.014), HAIR, segments=8, rings=5)
+part("Eyebrow R", "head", (0.085, -0.188, 1.915), (0.055, 0.018, 0.014), HAIR, segments=8, rings=5)
+# Uniform tailoring: piping, buttons and a visible academy crest.
+part("Robe left piping", "spine", (-0.245, -0.202, 1.31), (0.025, 0.025, 0.36), TRIM)
+part("Robe right piping", "spine", (0.245, -0.202, 1.31), (0.025, 0.025, 0.36), TRIM)
+for z in (1.40, 1.29, 1.18):
+    part("Uniform brass button", "spine", (0, -0.226, z), (0.025, 0.018, 0.025), TRIM, segments=8, rings=5)
+part("Academy crest backing", "spine", (-0.205, -0.218, 1.48), (0.075, 0.025, 0.095), TRIM, segments=8, rings=5)
+part("Academy crest enamel", "spine", (-0.205, -0.242, 1.48), (0.047, 0.014, 0.064), SCARF, segments=8, rings=5)
 
 # Arms and hands.
 for side, sign in (("L", -1), ("R", 1)):
