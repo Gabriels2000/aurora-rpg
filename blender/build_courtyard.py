@@ -44,6 +44,9 @@ def mat(name, color, roughness=0.82, metallic=0.0):
     bsdf.inputs["Base Color"].default_value = (*color, 1.0)
     bsdf.inputs["Roughness"].default_value = roughness
     bsdf.inputs["Metallic"].default_value = metallic
+    if name.startswith("Windows | warm"):
+        bsdf.inputs["Emission Color"].default_value = (*color, 1.0)
+        bsdf.inputs["Emission Strength"].default_value = 0.22
     return m
 
 SNOW = mat("Snow | blue-white", (0.72, 0.82, 0.85))
@@ -52,6 +55,7 @@ LIMESTONE = mat("Academy | warm limestone", (0.58, 0.52, 0.43))
 ROOF = mat("Roof | deep winter slate", (0.10, 0.16, 0.23))
 TRIM = mat("Trim | aged brass", (0.55, 0.37, 0.16), 0.42, 0.55)
 GLASS = mat("Windows | enchanted blue", (0.12, 0.38, 0.49), 0.22, 0.18)
+WINDOW_GLOW = mat("Windows | warm interior glow", (0.48, 0.62, 0.72), 0.3, 0.0)
 WOOD = mat("Wood | dark cedar", (0.20, 0.12, 0.08))
 PINE = mat("Pine | deep evergreen", (0.055, 0.19, 0.15))
 LAMP = mat("Lantern | warm amber", (0.95, 0.48, 0.12), 0.28, 0.12)
@@ -141,13 +145,28 @@ def wing(label, x, y, width, depth, tower=False):
     beam(label + " | ridge trim", (x, y-half_d, ridge_z), (x, y+half_d, ridge_z), 0.075, TRIM)
     beam(label + " | left eave trim", (x-half_w, y-half_d, eave_z), (x-half_w, y+half_d, eave_z), 0.065, TRIM)
     beam(label + " | right eave trim", (x+half_w, y-half_d, eave_z), (x+half_w, y+half_d, eave_z), 0.065, TRIM)
-    # Recessed-looking repeated windows on courtyard-facing wall.
+    # Layered facade: stone string courses, corner pilasters and deep window reveals.
+    facade_y = y - depth/2 - 0.075
+    for px in (x-width/2+0.28, x+width/2-0.28):
+        cube(label + " | corner pilaster", (px, facade_y, 2.35), (0.34, 0.24, 4.05), STONE, 0.045)
+        cube(label + " | pilaster capital", (px, facade_y-0.03, 4.25), (0.52, 0.30, 0.18), TRIM, 0.025)
+        cube(label + " | pilaster base", (px, facade_y-0.03, 0.52), (0.48, 0.30, 0.22), TRIM, 0.025)
+    cube(label + " | lower string course", (x, facade_y-0.06, 1.08), (width-0.55, 0.18, 0.16), STONE, 0.025)
+    cube(label + " | upper string course", (x, facade_y-0.06, 4.12), (width-0.55, 0.18, 0.16), TRIM, 0.025)
+    # Tall mullioned windows with a warm inner pane, sill and projecting lintel.
     for wx in (-0.30, 0.0, 0.30):
         px = x + wx * width
-        cube(label + " | brass window frame", (px, y-depth/2-0.09, 2.55), (0.92, 0.12, 1.42), TRIM, 0.035)
-        cube(label + " | blue window glass", (px, y-depth/2-0.16, 2.57), (0.70, 0.07, 1.17), GLASS, 0.02)
-        cube(label + " | window crossbar", (px, y-depth/2-0.205, 2.57), (0.06, 0.035, 1.14), TRIM)
-        cube(label + " | window sill", (px, y-depth/2-0.19, 1.82), (1.02, 0.22, 0.12), TRIM, 0.025)
+        cube(label + " | recessed window shadow", (px, facade_y-0.025, 2.62), (1.06, 0.10, 1.62), ROOF, 0.035)
+        cube(label + " | brass window frame", (px, facade_y-0.10, 2.62), (0.92, 0.12, 1.48), TRIM, 0.035)
+        cube(label + " | blue window glass", (px, facade_y-0.17, 2.62), (0.70, 0.07, 1.22), GLASS, 0.02)
+        cube(label + " | warm window interior", (px, facade_y-0.212, 2.62), (0.54, 0.025, 1.02), WINDOW_GLOW, 0.012)
+        cube(label + " | window center mullion", (px, facade_y-0.245, 2.62), (0.055, 0.035, 1.20), TRIM)
+        cube(label + " | window crossbar", (px, facade_y-0.245, 2.62), (0.68, 0.035, 0.055), TRIM)
+        cube(label + " | window sill", (px, facade_y-0.18, 1.80), (1.08, 0.26, 0.14), TRIM, 0.025)
+        cube(label + " | window lintel", (px, facade_y-0.17, 3.43), (1.04, 0.20, 0.14), STONE, 0.025)
+    # Snow-capped roof edges create a readable winter silhouette.
+    beam(label + " | snowy front eave", (x-half_w, y-half_d-0.015, eave_z+0.055), (x+half_w, y-half_d-0.015, eave_z+0.055), 0.095, SNOW, 8)
+    beam(label + " | snowy rear eave", (x-half_w, y+half_d+0.015, eave_z+0.055), (x+half_w, y+half_d+0.015, eave_z+0.055), 0.095, SNOW, 8)
     if tower:
         cylinder(label + " | tower shaft", (x+width*0.30, y, 6.2), 1.05, 8.0, LIMESTONE, 12)
         cylinder(label + " | tower cornice", (x+width*0.30, y, 10.15), 1.24, 0.28, TRIM, 12)
