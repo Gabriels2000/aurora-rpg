@@ -95,7 +95,7 @@ const sun = new DirectionalLight("winter-sun", new Vector3(-0.48, -1, 0.32), sce
 sun.position = new Vector3(-12, 9, -8);
 sun.diffuse = new Color3(1.0, 0.78, 0.57);
 sun.intensity = 1.05;
-const shadows = new ShadowGenerator(1024, sun);
+const shadows = new ShadowGenerator(512, sun);
 if (engine.webGLVersion >= 2) {
   shadows.usePercentageCloserFiltering = true;
   shadows.filteringQuality = ShadowGenerator.QUALITY_LOW;
@@ -246,6 +246,7 @@ for (let i = 0; i < 34; i++) {
   );
   snowflakes.push({ mesh: flake, drift: 0.22 + (i % 5) * 0.035, phase: i * 0.71 });
 }
+snowflakes.forEach((flake, index) => flake.mesh.setEnabled(index < 12));
 
 // Placeholder silhouette; final character will be a rigged GLB authored in Blender.
 const player = new TransformNode("player-root", scene);
@@ -424,7 +425,7 @@ for (const x of [-15.5, 15.5]) {
 
 const storyPanel = document.createElement("section");
 storyPanel.id = "storyPanel";
-storyPanel.innerHTML = '<div class="story-kicker">CAPÍTULO 1 · A CHEGADA</div><strong id="questTitle"></strong><p id="questDetail"></p><div id="questProgress" aria-label="Progresso da missão"></div><div id="spellState"></div><div id="houseChoices"></div><div id="interactHint">Explore o pátio · WASD / setas · E para interagir</div>';
+storyPanel.innerHTML = '<div class="story-kicker">CAPÍTULO 1 · A CHEGADA</div><strong id="questTitle"></strong><p id="questDetail"></p><div id="questProgress" aria-label="Progresso da missão"></div><button id="resetProgress" type="button">↺ Reiniciar jornada</button><div id="spellState"></div><div id="houseChoices"></div><div id="interactHint">Explore o pátio · WASD / setas · E para interagir</div>';
 document.body.appendChild(storyPanel);
 const dialog = document.createElement("div");
 dialog.id = "storyDialog";
@@ -501,7 +502,9 @@ function castLume() {
     return;
   }
   if (!nearbyLantern.lit) {
-    if (protagonistCastGroup) protagonistCastGroup.start(false);
+    if (protagonistWalkGroup?.isPlaying) protagonistWalkGroup.stop();
+    protagonistIdleGroup?.stop();
+    if (protagonistCastGroup) { protagonistCastGroup.stop(); protagonistCastGroup.start(false); protagonistCastGroup.onAnimationGroupEndObservable.addOnce(() => protagonistIdleGroup?.start(true)); }
     nearbyLantern.lit = true;
     nearbyLantern.lampMaterial.emissiveColor = new Color3(1, 0.55, 0.16);
     nearbyLantern.lampMaterial.emissiveIntensity = 1.5;
@@ -564,6 +567,10 @@ window.addEventListener("keydown", event => {
 });
 updateStoryUI();
 saveStory();
+document.getElementById("resetProgress")?.addEventListener("click", () => {
+  if (!window.confirm("Reiniciar a jornada da Academia Aurora? O progresso salvo será apagado.")) return;
+  localStorage.removeItem("aurora-pilot-v1"); localStorage.removeItem("aurora-rpg-save-v1"); window.location.reload();
+});
 
 const keys = new Set();
 const directions = new Set();
@@ -632,6 +639,7 @@ function saveProgress() {
   } catch {}
 }
 window.__auroraDebug = { player, collider, camera, keys, saveProgress, saveStory,
+  telemetry() { return { drawCalls: engine._drawCalls?.current ?? null, activeTriangles: Math.round(scene.getActiveIndices() / 3), activeMeshes: scene.getActiveMeshes().length }; },
   get frameCount() { return frameCount; }, get lastFrameAt() { return lastFrameAt; },
   get paused() { return pauseMovement; },
   get input() { return { right: Number(keys.has("d") || keys.has("arrowright") || directions.has("right")) - Number(keys.has("a") || keys.has("arrowleft") || directions.has("left")), down: Number(keys.has("s") || keys.has("arrowdown") || directions.has("down")) - Number(keys.has("w") || keys.has("arrowup") || directions.has("up")) }; },
@@ -654,13 +662,13 @@ window.addEventListener("beforeunload", () => { saveProgress(); saveStory(); });
 window.setInterval(() => { saveProgress(); saveStory(); }, 500);
 
 // courtyard_meta.json is the sole source of collision geometry.
-const movementObstacles = [];
 let courtyardMeta = null;
 fetch("/assets/courtyard_meta.json").then(response => {
   if (!response.ok) throw new Error("courtyard_meta.json HTTP " + response.status);
   return response.json();
 }).then(meta => { courtyardMeta = meta; }).catch(error => setFatalError(error, "Falha ao carregar colisões do pátio"));
 function isMovementBlocked(px, pz) {
+  if (!courtyardMeta) return true;
   if (courtyardMeta) {
     const b = courtyardMeta.bounds;
     if (px < b.minX + 0.34 || px > b.maxX - 0.34 || pz < b.minZ + 0.34 || pz > b.maxZ - 0.34) return true;
@@ -668,10 +676,11 @@ function isMovementBlocked(px, pz) {
     if (!walkable) return true;
     if ((courtyardMeta.obstacles || []).some(r => px >= r.minX - 0.34 && px <= r.maxX + 0.34 && pz >= r.minZ - 0.34 && pz <= r.maxZ + 0.34)) return true;
   }
-  return movementObstacles.some(([ox, oz, radius]) => Math.hypot(px - ox, pz - oz) < radius + 0.34);
+  return false;
 }
 
 let lastTime = performance.now();
+let facingYaw = player.rotation.y;
 let fpsFrames = 0;
 let fpsElapsed = 0;
 let frameCount = 0;
@@ -687,10 +696,11 @@ scene.onBeforeRenderObservable.add(() => {
     - Number(keys.has("a") || keys.has("arrowleft") || directions.has("left"));
   const inputDown = Number(keys.has("s") || keys.has("arrowdown") || directions.has("down"))
     - Number(keys.has("w") || keys.has("arrowup") || directions.has("up"));
-  // Controls are camera-relative: up always means toward the top of the screen.
-  const invRoot2 = Math.SQRT1_2;
-  let x = (inputRight + inputDown) * invRoot2;
-  let z = (inputRight - inputDown) * invRoot2;
+  // Project movement onto the current camera basis (Babylon left-handed coordinates).
+  const forward = camera.target.subtract(camera.position); forward.y = 0; forward.normalize();
+  const right = Vector3.Cross(Vector3.Up(), forward).normalize();
+  const movement = right.scale(inputRight).add(forward.scale(-inputDown));
+  let x = movement.x, z = movement.z;
   const length = Math.hypot(x, z);
   if (!pauseMovement && length > 0) {
     if (protagonistWalkGroup && !protagonistWalkGroup.isPlaying) protagonistWalkGroup.start(true);
@@ -709,8 +719,8 @@ scene.onBeforeRenderObservable.add(() => {
     lastMovementDebug = {
       dt, paused: pauseMovement, keys: [...keys],
       input: { right: inputRight, down: inputDown },
-      forward: { x: -Math.SQRT1_2, z: Math.SQRT1_2 },
-      right: { x: Math.SQRT1_2, z: Math.SQRT1_2 },
+      forward: { x: forward.x, z: forward.z },
+      right: { x: right.x, z: right.z },
       desired: { x: nextX, z: nextZ }, blocked: { x: blockedX, z: blockedZ },
       position: { x: player.position.x, z: player.position.z },
       resolved: { x: tryX, z: tryZ }
@@ -719,7 +729,10 @@ scene.onBeforeRenderObservable.add(() => {
     player.position.z = tryZ;
     collider.position.x = player.position.x;
     collider.position.z = player.position.z;
-    player.rotation.y = Math.atan2(x, z);
+    const targetYaw = Math.atan2(x, z);
+    const yawDelta = Math.atan2(Math.sin(targetYaw - facingYaw), Math.cos(targetYaw - facingYaw));
+    facingYaw += yawDelta * Math.min(1, dt * 12);
+    player.rotation.y = facingYaw;
   } else if (protagonistWalkGroup?.isPlaying) {
     protagonistWalkGroup.stop();
     if (protagonistIdleGroup && !protagonistIdleGroup.isPlaying) protagonistIdleGroup.start(true);
@@ -753,8 +766,7 @@ scene.onBeforeRenderObservable.add(() => {
     touchInteract.style.display = "block";
   } else {
     hint.textContent = "Explore o pátio · WASD / setas · E para interagir";
-    touchInteract.textContent = "INTERAGIR";
-    touchInteract.style.display = "block";
+    touchInteract.style.display = "none";
   }
   const windTime = now * 0.00035;
   for (const flake of snowflakes) {
@@ -802,7 +814,14 @@ function refreshAssetStatus() {
     setStatus("Protagonista rigged carregado. Carregando o pátio.");
   }
 }
-SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_academy_courtyard.glb", scene)
+async function preflightGlb(url) {
+  const response = await fetch(url, { method: "HEAD", cache: "no-store" });
+  if (response.status !== 200) throw new Error(url + " HTTP " + response.status);
+  const mime = response.headers.get("content-type") || "";
+  const size = Number(response.headers.get("content-length") || 0);
+  if (/text\/html/i.test(mime) || (size > 0 && size < 20)) throw new Error(url + " invalid GLB response: " + mime + " / " + size);
+}
+preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_academy_courtyard.glb", scene))
   .then(result => {
     blockoutMeshes.forEach(mesh => { mesh.visibility = 0; mesh.isPickable = false; });
     result.meshes.forEach(mesh => {
@@ -814,27 +833,26 @@ SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_academy_courtyard.glb", sc
     });
     // Warm emissive lanterns/windows add depth without an expensive bloom pass.
     scene.materials.forEach(material => {
-      const name = (material.name || "").toLowerCase();
-      if (name.includes("lantern") || name.includes("glowing core")) {
+      const name = (material.name || "").toLowerCase(), color = material.albedoColor;
+      const warmPalette = color && color.r > 0.62 && color.g > 0.16 && color.g < 0.78 && color.b < 0.38;
+      if (name.includes("lantern") || name.includes("glowing core") || name.includes("amber") || warmPalette) {
         if ("emissiveColor" in material) material.emissiveColor = new Color3(0.95, 0.43, 0.12);
       }
     });
     courtyardLoaded = true;
     refreshAssetStatus();
   })
-  .catch(error => {
-    console.warn("Blender courtyard GLB unavailable; keeping Babylon blockout.", error);
-    setFatalError(error, "Falha ao carregar o cenário GLB (aurora_academy_courtyard.glb)");
-  });
+  .catch(error => setFatalError(error, "Falha ao carregar o cenário GLB (aurora_academy_courtyard.glb)"));
 
-SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_protagonist_rig.glb", scene)
+preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_protagonist_rig.glb", scene))
   .then(result => {
     const characterRoot = result.transformNodes?.find(node => node.name === "Aurora Student | Rig");
     if (!characterRoot) throw new Error("Armature root not found in protagonist GLB");
     protagonistIdleGroup = result.animationGroups?.find(group => group.name === "Idle") || null;
-    protagonistWalkGroup = result.animationGroups?.find(group => group.name === "Walk") || result.animationGroups?.[0] || null;
+    protagonistWalkGroup = result.animationGroups?.find(group => group.name === "Walk") || null;
     protagonistCastGroup = result.animationGroups?.find(group => group.name === "CastLume") || null;
-    if (!protagonistWalkGroup) throw new Error("Biomechanical walk-cycle animation missing from protagonist GLB");
+    if (!protagonistIdleGroup || !protagonistWalkGroup || !protagonistCastGroup) throw new Error("Protagonist GLB missing Idle/Walk/CastLume clips");
+    if (!result.meshes.some(mesh => mesh.getTotalVertices?.() > 0)) throw new Error("Protagonist GLB imported without geometry");
     window.__auroraWalkCycle = protagonistWalkGroup;
     window.__auroraAnimations = { Idle: protagonistIdleGroup, Walk: protagonistWalkGroup, CastLume: protagonistCastGroup };
     characterRoot.parent = player;
@@ -848,16 +866,15 @@ SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_protagonist_rig.glb", scen
     if (protagonistIdleGroup) protagonistIdleGroup.start(true);
     refreshAssetStatus();
   })
-  .catch(error => {
-    console.warn("Protagonist rig GLB unavailable; keeping static placeholder.", error);
-    setFatalError(error, "Falha ao carregar o personagem GLB (aurora_protagonist_rig.glb)");
-  });
+  .catch(error => setFatalError(error, "Falha ao carregar o personagem GLB (aurora_protagonist_rig.glb)"));
 
 function setQuality(mode) {
   const selected = mode === "auto" ? (isMobile ? "low" : "balanced") : mode;
   const preset = DPR_CAPS[selected] ? selected : "balanced";
   applyRenderScale(preset);
   scene.shadowsEnabled = preset !== "low" && Boolean(shadows);
+  const snowCount = preset === "low" ? 10 : (preset === "balanced" ? 20 : 34);
+  snowflakes.forEach((flake, index) => flake.mesh.setEnabled(index < snowCount));
   if (qualityStatus) qualityStatus.textContent =
     preset === "low" ? "Baixa" : (preset === "balanced" ? "Equilibrada" : "Alta");
 }

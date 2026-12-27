@@ -98,7 +98,7 @@ bpy.ops.object.camera_add(location=(3.2,-5.5,2.65));cam=bpy.context.object;cam.n
 bpy.ops.object.light_add(type="AREA",location=(-3,-4,5));light=bpy.context.object;light.data.energy=850;light.data.size=4;light.rotation_euler=(Vector((0,0,1))-light.location).to_track_quat("-Z","Y").to_euler()
 def shot(frame,file):
     S.frame_set(frame);S.render.filepath=str(OUT/file);bpy.ops.render.render(write_still=True)
-shot(1,"protagonist_front_idle.png");cam.location=(3.7,-4.7,2.6);cam.rotation_euler=(Vector((0,0,1.05))-cam.location).to_track_quat("-Z","Y").to_euler();shot(13,"protagonist_threequarter_walk.png");shot(12,"protagonist_castlume.png")
+shot(1,"aurora_protagonist_preview.png");cam.location=(3.7,-4.7,2.6);cam.rotation_euler=(Vector((0,0,1.05))-cam.location).to_track_quat("-Z","Y").to_euler();shot(13,"protagonist_threequarter_walk.png");shot(12,"protagonist_castlume.png")
 S.frame_start=1;S.frame_end=49;bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"aurora_protagonist_rig.blend"))
 bpy.ops.object.select_all(action="DESELECT");arm.select_set(True)
 for o in S.objects:

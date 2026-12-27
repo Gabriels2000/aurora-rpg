@@ -8,12 +8,37 @@ on:
     paths: ["pilot/**", "blender/**", ".github/workflows/aurora-pilot-build.yml"]
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: aurora-pilot-build-${{ github.event_name }}
   cancel-in-progress: false
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      blender: ${{ steps.diff.outputs.blender }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        shell: bash
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "blender=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            base="${{ github.event.before }}"
+            if [[ "$base" =~ ^0+$ ]]; then changed=true
+            else git diff --name-only "$base" "$GITHUB_SHA" | grep -q '^blender/' && changed=true || changed=false
+            fi
+            echo "blender=$changed" >> "$GITHUB_OUTPUT"
+          else
+            git diff --name-only "${{ github.event.pull_request.base.sha }}" "$GITHUB_SHA" | grep -q '^blender/' && changed=true || changed=false
+            echo "blender=$changed" >> "$GITHUB_OUTPUT"
+          fi
   blender-scene:
-    if: github.event_name != 'pull_request' || github.head_ref != 'rebuild/blender-babylon-pilot'
+    needs: [changes]
+    if: needs.changes.outputs.blender == 'true' && (github.event_name != 'pull_request' || github.head_ref != 'rebuild/blender-babylon-pilot')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +65,8 @@ jobs:
           path: artifacts/blender/
           if-no-files-found: error
   protagonist-rig:
-    if: github.event_name != 'pull_request' || github.head_ref != 'rebuild/blender-babylon-pilot'
+    needs: [changes]
+    if: needs.changes.outputs.blender == 'true' && (github.event_name != 'pull_request' || github.head_ref != 'rebuild/blender-babylon-pilot')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -67,22 +93,39 @@ jobs:
           path: artifacts/protagonist/
           if-no-files-found: error
   build:
-    if: github.event_name != 'pull_request' || github.head_ref != 'rebuild/blender-babylon-pilot'
-    needs: [blender-scene, protagonist-rig]
+    needs: [changes, blender-scene, protagonist-rig]
+    if: always() && needs.changes.result == 'success' && (needs.changes.outputs.blender != 'true' || (needs.blender-scene.result == 'success' && needs.protagonist-rig.result == 'success')) && (github.event_name != 'pull_request' || github.head_ref != 'rebuild/blender-babylon-pilot')
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: pilot
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - name: Download Blender artifacts from this run
+        if: needs.changes.outputs.blender == 'true'
+        uses: actions/download-artifact@v4
         with:
           name: aurora-blender-courtyard
           path: artifacts/blender
-      - uses: actions/download-artifact@v4
+      - name: Download protagonist artifacts from this run
+        if: needs.changes.outputs.blender == 'true'
+        uses: actions/download-artifact@v4
         with:
           name: aurora-protagonist-rig
           path: artifacts/protagonist
+      - name: Reuse verified Blender artifacts for front-end-only changes
+        if: needs.changes.outputs.blender != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous="52168787311"
+          mkdir -p artifacts/blender artifacts/protagonist
+          gh run download "$previous" --name aurora-blender-courtyard --dir artifacts/blender
+          gh run download "$previous" --name aurora-protagonist-rig --dir artifacts/protagonist
+          test -s artifacts/blender/aurora_academy_courtyard.glb
+          test -s artifacts/blender/courtyard_meta.json
+          test -s artifacts/protagonist/aurora_protagonist_rig.glb
+          test -s artifacts/protagonist/aurora_protagonist_preview.png
       - name: Install Blender GLBs
         run: |
           mkdir -p public/assets
@@ -96,9 +139,12 @@ jobs:
       - name: Bundle the local meshopt decoder (no CDN)
         run: |
           mkdir -p public/vendor
-          test -f node_modules/meshoptimizer/meshopt_decoder.cjs
-          cp node_modules/meshoptimizer/meshopt_decoder.cjs public/vendor/meshopt_decoder.js
+          test -s node_modules/meshoptimizer/meshopt_decoder.mjs
+          printf '%s\n' 'import { MeshoptDecoder } from "meshoptimizer/decoder"; globalThis.MeshoptDecoder = MeshoptDecoder;' > .aurora-meshopt-entry.js
+          npx esbuild .aurora-meshopt-entry.js --bundle --format=iife --outfile=public/vendor/meshopt_decoder.js --log-level=info
+          rm .aurora-meshopt-entry.js
           test -s public/vendor/meshopt_decoder.js
+          grep -q 'MeshoptDecoder' public/vendor/meshopt_decoder.js
       - name: Inspect source, optimize and inspect optimized GLBs
         run: |
           set -euo pipefail
@@ -207,7 +253,10 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Browser smoke test
         run: |
-          mkdir -p ../artifacts
+          mkdir -p ../artifacts/review
+          cp ../artifacts/blender/courtyard_preview.png ../artifacts/review/courtyard_preview.png
+          cp ../artifacts/blender/courtyard_facade_medallion.png ../artifacts/review/courtyard_facade_medallion.png
+          cp ../artifacts/protagonist/aurora_protagonist_preview.png ../artifacts/review/aurora_protagonist_preview.png
           npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/aurora-vite-preview.log 2>&1 &
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           npm run test:browser
@@ -227,4 +276,5 @@ jobs:
             pilot/dist/
             artifacts/aurora-browser-smoke.png
             artifacts/aurora-browser-smoke-mobile.png
+            artifacts/review/*.png
           if-no-files-found: error

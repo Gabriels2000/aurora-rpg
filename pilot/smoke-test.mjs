@@ -7,14 +7,16 @@ async function frames(n){await page.waitForFunction(v=>window.__auroraDebug&&win
 try{
  await page.goto("http://127.0.0.1:4173",{waitUntil:"domcontentloaded"});
  await page.waitForFunction(()=>window.__auroraDebug&&document.querySelector("#status"),undefined,{timeout:45000,polling:100});
+ for (const name of ["aurora_academy_courtyard.glb","aurora_protagonist_rig.glb"]) { const r=await page.request.get("http://127.0.0.1:4173/assets/"+name); const b=await r.body(); if(r.status()!==200||b.length<20||b.subarray(0,4).toString()!=="glTF") throw Error(name+" HTTP/GLB check failed: "+r.status()); console.log("GLB_HTTP_200",name,b.length); }
  await page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded&&!a.fatal&&["academy","cart","noticeboard","lantern3","east-wall","west-wall"].every(id=>a.colliderIds.includes(id))},undefined,{timeout:90000,polling:100});await frames(3);
  const collisionChecks=await page.evaluate(()=>{const probes={academy:[0,-14],cart:[-9,2.5],noticeboard:[8.6,1],lantern3:[3.8,7.4],"east-wall":[17.7,0],"west-wall":[-17.7,0]};return Object.fromEntries(Object.entries(probes).map(([id,[x,z]])=>{const p=window.__auroraDebug.getCollisionProbe(x,z);return [id,p.blocked&&p.obstacleId===id]}));});
  if(Object.values(collisionChecks).some(pass=>!pass))throw Error("Collision metadata/probe mismatch: "+JSON.stringify(collisionChecks));
  await page.waitForFunction(()=>Number((document.querySelector("#fps")?.textContent||"").replace(/[^0-9]/g,""))>0,undefined,{timeout:15000,polling:100});
- const startup=await page.evaluate(()=>({fps:document.querySelector("#fps")?.textContent,build:document.querySelector("#buildCommit")?.textContent,statusClass:document.querySelector("#status")?.className,audio:document.querySelectorAll("audio,button[aria-label*=som i],button[aria-label*=audio i]").length}));
+ const startup=await page.evaluate(()=>({fps:document.querySelector("#fps")?.textContent,build:document.querySelector("#buildCommit")?.textContent,statusClass:document.querySelector("#status")?.className,audio:document.querySelectorAll("audio,button[aria-label*=som i],button[aria-label*=audio i]").length,interactVisible:getComputedStyle(document.querySelector("#touchInteract")).display!=="none",fallbackVisible:window.__auroraDebug.player.getChildMeshes().some(m=>m.name.startsWith("player-")&&m.visibility>0),telemetry:window.__auroraDebug.telemetry()}));
  if(!startup.fps||startup.fps.includes("—"))throw Error("FPS did not leave placeholder after first rendered frame");
  if(!startup.build||startup.build.includes("__AURORA_BUILD_SHA__"))throw Error("Build SHA stamp was not replaced");
  if(startup.statusClass.includes("is-error")||await page.evaluate(()=>window.__auroraHasFatalError?.()))throw Error("Unexpected fatal status on successful startup");
+ if(startup.interactVisible||startup.fallbackVisible)throw Error("Interaction/fallback visibility invalid: "+JSON.stringify(startup));
  if(externalRequests.length)throw Error("External requests detected (CDN forbidden): "+externalRequests.join(", "));
  const decoder=await page.request.get("http://127.0.0.1:4173/vendor/meshopt_decoder.js");const decoderSource=await decoder.text();if(!decoder.ok()||decoderSource.length<1000||/^(Not Found|<!doctype html)/i.test(decoderSource.trim()))throw Error("Local meshopt decoder missing or invalid");
  const anim=await page.evaluate(()=>Object.fromEntries(Object.entries(window.__auroraAnimations||{}).map(([k,v])=>[k,Boolean(v)])));if(!anim.Idle||!anim.Walk||!anim.CastLume)throw Error("Idle/Walk/CastLume animation group missing: "+JSON.stringify(anim));
@@ -25,13 +27,15 @@ try{
  }
  await page.locator("#quality").selectOption("auto");
  const env=await page.evaluate(()=>({renderer:document.querySelector("#renderCanvas")?.getContext("webgl2")?.getParameter(0x1F01)||"unknown",frame:window.__auroraDebug.frameCount}));console.log("ENV",JSON.stringify(env));
+ const basis=await page.evaluate(()=>{const f=window.__auroraDebug.camera.target.subtract(window.__auroraDebug.camera.position);f.y=0;f.normalize();return {forward:{x:f.x,z:f.z},right:{x:f.z,z:-f.x}}});
+ const expected={w:basis.forward,s:{x:-basis.forward.x,z:-basis.forward.z},ArrowUp:basis.forward,ArrowDown:{x:-basis.forward.x,z:-basis.forward.z},d:basis.right,ArrowRight:basis.right,a:{x:-basis.right.x,z:-basis.right.z},ArrowLeft:{x:-basis.right.x,z:-basis.right.z}};
  const report=[];
  for(const key of ["w","a","s","d","ArrowUp","ArrowLeft","ArrowDown","ArrowRight"]){
   const b=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z,a:window.__auroraDebug.camera.alpha,b:window.__auroraDebug.camera.beta,f:window.__auroraDebug.frameCount}));
   await page.keyboard.down(key);let f;
   try{await page.waitForFunction(({start,k})=>{let d=window.__auroraDebug;return d&&d.frameCount>=start+4&&d.keys.has(k)&&d.lastMovement?.keys?.includes(k)},{start:b.f,k:key.toLowerCase()},{timeout:90000,polling:100});f=await page.evaluate(()=>window.__auroraDebug.frameCount)}finally{await page.keyboard.up(key)}
   await frames(f+2);const a=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z,a:window.__auroraDebug.camera.alpha,b:window.__auroraDebug.camera.beta,f:window.__auroraDebug.frameCount}));
-  const pass=Math.hypot(a.x-b.x,a.z-b.z)>.08&&Math.abs(a.a-b.a)<1e-8&&Math.abs(a.b-b.b)<1e-8;const row={key,result:pass?"PASS":"FAIL",dx:+(a.x-b.x).toFixed(3),dz:+(a.z-b.z).toFixed(3)};report.push(row);console.log("DIRECTION",JSON.stringify(row));if(!pass)throw Error("Direction failed "+key)
+  const dx=a.x-b.x,dz=a.z-b.z,dot=dx*expected[key].x+dz*expected[key].z;const pass=dot>.08&&Math.abs(a.a-b.a)<1e-8&&Math.abs(a.b-b.b)<1e-8;const row={key,result:pass?"PASS":"FAIL",dx:+dx.toFixed(3),dz:+dz.toFixed(3),expectedDot:+dot.toFixed(3)};report.push(row);console.log("DIRECTION",JSON.stringify(row));if(!pass)throw Error("Direction failed "+key)
  }
  const pos=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
  await page.evaluate(()=>{window.__auroraDebug.saveProgress();window.__auroraDebug.saveStory()});
@@ -39,6 +43,9 @@ try{
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("aurora-pilot-v1")||"null"));await page.reload({waitUntil:"domcontentloaded"});await page.waitForFunction(()=>window.__auroraDebug&&document.querySelector("#status"),undefined,{timeout:45000,polling:100});await page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded&&!a.fatal},undefined,{timeout:90000,polling:100});await frames(3);
  const restored=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
  if(Math.abs(restored.x-saved.x)>.05||Math.abs(restored.z-saved.z)>.05)throw Error("Autosave restore failed");
+ const fpsSamples=[];for(let i=0;i<12;i++){const n=Number((await page.locator("#fps").textContent()||"").replace(/[^0-9]/g,""));if(n>0)fpsSamples.push(n);await page.waitForTimeout(125)}
+ const telemetry=await page.evaluate(()=>window.__auroraDebug.telemetry());const fpsAverage=fpsSamples.length?fpsSamples.reduce((a,b)=>a+b,0)/fpsSamples.length:0;
+ if(!fpsAverage||!telemetry.activeTriangles||telemetry.drawCalls===null)throw Error("Runtime telemetry incomplete: "+JSON.stringify({fpsAverage,telemetry}));console.log("DESKTOP_TELEMETRY",JSON.stringify({fpsAverage,...telemetry}));
  await page.screenshot({path:"../artifacts/aurora-browser-smoke.png"});
  await page.close(); // Release desktop WebGL context before starting the mobile browser pass.
  const mobilePage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
@@ -52,13 +59,15 @@ try{
  await mobilePage.waitForFunction(()=>window.__auroraDebug.frameCount>=3,undefined,{timeout:90000,polling:100});
  await mobilePage.waitForFunction(()=>Number((document.querySelector("#fps")?.textContent||"").replace(/[^0-9]/g,""))>0,undefined,{timeout:15000,polling:100});
  await mobilePage.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded&&!a.fatal},undefined,{timeout:90000,polling:100});
+ for(const name of ["aurora_academy_courtyard.glb","aurora_protagonist_rig.glb"]){const r=await mobilePage.request.get("http://127.0.0.1:4173/assets/"+name);if(r.status()!==200)throw Error("Mobile GLB HTTP failure "+name);}
  const mobileStatus=await mobilePage.evaluate(()=>{const el=document.querySelector("#status");el.classList.add("is-error");const s=getComputedStyle(el);const css=Array.from(document.styleSheets).flatMap(sheet=>{try{return Array.from(sheet.cssRules).map(rule=>rule.cssText)}catch{return []}}).join("\\n");const viewport=document.querySelector('meta[name="viewport"]')?.content||"";const touch=getComputedStyle(document.querySelector("#touch"));const result={display:s.display,position:s.position,zIndex:s.zIndex,bottom:s.bottom,build:document.querySelector("#buildCommit")?.textContent,safeArea:viewport.includes("viewport-fit=cover")&&["top","bottom","left","right"].every(side=>css.includes("safe-area-inset-"+side)),touchVisible:touch.display==="grid",touchBottom:parseFloat(touch.bottom)};el.classList.remove("is-error");return result});
  if(mobileStatus.display!=="block"||mobileStatus.position!=="fixed"||mobileStatus.zIndex!=="60")throw Error("Fatal status is not visible on mobile");
  if(!mobileStatus.safeArea||!mobileStatus.touchVisible||!(mobileStatus.touchBottom>0))throw Error("Mobile safe-area/controls assertion failed: "+JSON.stringify(mobileStatus));
  if(!mobileStatus.build||mobileStatus.build.includes("__AURORA_BUILD_SHA__"))throw Error("Mobile build SHA stamp was not replaced");
+ if(await mobilePage.evaluate(()=>window.__auroraHasFatalError?.()))throw Error("Mobile fatal error after GLB load");
  await mobilePage.screenshot({path:"../artifacts/aurora-browser-smoke-mobile.png"});
  await mobilePage.close();
  if(externalRequests.length)throw Error("External requests detected (CDN forbidden): "+externalRequests.join(", "));
  if(errors.length)throw Error(errors.join(" | "));
- console.log("SMOKE_PASS",JSON.stringify({directions:report,collisions:collisionChecks,autosave:"PASS",quality:"PASS",fps:"PASS",decoder:"PASS",safeArea:"PASS",desktop:"PASS",mobile:"PASS",errors:errors.length}));
+ console.log("SMOKE_PASS",JSON.stringify({directions:report,collisions:collisionChecks,autosave:"PASS",quality:"PASS",fpsAverage,telemetry,decoder:"PASS",glbHttp200:"PASS",safeArea:"PASS",desktop:"PASS",mobile:"PASS",errors:errors.length}));
 }finally{await browser.close()}
