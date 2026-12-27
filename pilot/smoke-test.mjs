@@ -41,6 +41,16 @@ try{
   await frames(f+2);const a=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z,a:window.__auroraDebug.camera.alpha,b:window.__auroraDebug.camera.beta,f:window.__auroraDebug.frameCount,camera:window.__auroraDebug.cameraFollowStatus()}));
   const dx=a.x-b.x,dz=a.z-b.z,dot=dx*expected[key].x+dz*expected[key].z;const cameraDx=a.camera.target.x-b.camera.target.x,cameraDz=a.camera.target.z-b.camera.target.z,cameraDot=cameraDx*expected[key].x+cameraDz*expected[key].z;const pass=dot>.08&&cameraDot>.01&&a.camera.lag<1.5&&Math.abs(a.a-b.a)<1e-8&&Math.abs(a.b-b.b)<1e-8;const row={key,result:pass?"PASS":"FAIL",dx:+dx.toFixed(3),dz:+dz.toFixed(3),expectedDot:+dot.toFixed(3),cameraDot:+cameraDot.toFixed(3),cameraLag:+a.camera.lag.toFixed(3)};report.push(row);console.log("DIRECTION",JSON.stringify(row));if(!pass)throw Error("Direction failed "+key)
  }
+ const cameraBounds=await page.evaluate(async()=>{
+   const d=window.__auroraDebug;
+   d.player.position.set(100,0,100);d.collider.position.set(100,0.86,100);d.camera.target.set(0,1.05,0);
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   const status=d.cameraFollowStatus();
+   const ok=status.target.x<=status.bounds.maxX+0.001&&status.target.x>=status.bounds.minX-0.001&&status.target.z<=status.bounds.maxZ+0.001&&status.target.z>=status.bounds.minZ-0.001;
+   d.player.position.set(0,0,10);d.collider.position.set(0,0.86,10);d.camera.target.set(0,1.05,10);
+   return {ok,target:status.target,bounds:status.bounds};
+ });
+ if(!cameraBounds.ok)throw Error("Camera escaped map bounds: "+JSON.stringify(cameraBounds));
  const pos=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
  await page.evaluate(()=>{window.__auroraDebug.saveProgress();window.__auroraDebug.saveStory()});
  await page.waitForFunction(({x,z})=>{let s=JSON.parse(localStorage.getItem("aurora-pilot-v1")||"null");return s&&Math.abs(s.x-x)<.02&&Math.abs(s.z-z)<.02},pos,{timeout:15000,polling:100});
