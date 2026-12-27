@@ -210,5 +210,12 @@ bpy.ops.export_scene.gltf(
     export_apply=True,
     export_yup=True
 )
+# Use Workbench for a headless geometry preview; keep the saved project configured for Eevee.
+scene.render.engine = "BLENDER_WORKBENCH"
+scene.display.shading.light = "STUDIO"
+scene.display.shading.color_type = "MATERIAL"
+scene.display.shading.show_shadows = True
+scene.display.shading.show_cavity = True
+scene.display.shading.cavity_type = "BOTH"
 bpy.ops.render.render(write_still=True)
 print("AURORA_SCENE_GENERATED", str(BLEND_OUT), str(GLB_OUT), str(OUT / "courtyard_preview.png"))
