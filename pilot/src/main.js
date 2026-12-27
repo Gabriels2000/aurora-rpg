@@ -621,6 +621,8 @@ document.getElementById("resetProgress")?.addEventListener("click", () => {
 
 const keys = new Set();
 const directions = new Set();
+const activePointers = new Map();
+const directionActive = dir => directions.has(dir) || [...activePointers.values()].includes(dir);
 const movementKeys = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"];
 const codeMap = Object.freeze({
   KeyW: "w", KeyA: "a", KeyS: "s", KeyD: "d",
@@ -648,35 +650,38 @@ window.addEventListener("keyup", event => {
   lastKeyEvent = { type: "keyup", code: event.code, key: event.key, normalized: key, repeat: event.repeat, at: performance.now() };
   keys.delete(key);
 }, { capture: true });
-window.addEventListener("blur", () => { keys.clear(); directions.clear(); });
-document.addEventListener("visibilitychange", () => { if (document.hidden) { keys.clear(); directions.clear(); } });
+const clearDirectionalInput = () => { keys.clear(); directions.clear(); activePointers.clear(); };
+window.addEventListener("blur", clearDirectionalInput);
+document.addEventListener("visibilitychange", () => { if (document.hidden) clearDirectionalInput(); });
+// Pointer state is keyed by pointerId and released at window level. Do not bind
+// movement lifetime to pointer capture/lostpointercapture: WebKit can revoke
+// capture during a held touch, which previously cleared the direction mid-press.
+window.addEventListener("pointerup", event => {
+  const dir = activePointers.get(event.pointerId);
+  if (dir) activePointers.delete(event.pointerId);
+}, { capture: true, passive: false });
+window.addEventListener("pointercancel", event => activePointers.delete(event.pointerId), { capture: true, passive: false });
 document.querySelectorAll("#touch [data-dir]").forEach(button => {
-  const dir = button.dataset.dir;
-  const press = event => {
+  const pressTouch = event => {
     event.preventDefault();
-    directions.add(dir);
+    directions.add(event.currentTarget.dataset.dir);
   };
-  const release = event => {
+  const releaseTouch = event => {
     event.preventDefault();
-    directions.delete(dir);
+    directions.delete(event.currentTarget.dataset.dir);
   };
-  // Pointer Events are the primary iOS Safari path; capture keeps a held direction
-  // active even when the finger drifts outside the 54px control.
   button.addEventListener("pointerdown", event => {
-    press(event);
-    try { button.setPointerCapture(event.pointerId); } catch {}
+    event.preventDefault();
+    const target = event.currentTarget;
+    const dir = target?.dataset?.dir;
+    if (!dir) return;
+    activePointers.set(event.pointerId, dir);
   }, { passive: false });
-  button.addEventListener("pointerup", event => {
-    release(event);
-    try { button.releasePointerCapture(event.pointerId); } catch {}
-  }, { passive: false });
-  button.addEventListener("pointercancel", release, { passive: false });
-  button.addEventListener("lostpointercapture", release, { passive: false });
-  // iOS Safari fallback. Explicitly non-passive so preventDefault suppresses
-  // page gestures while the directional control is held.
-  button.addEventListener("touchstart", press, { passive: false });
-  button.addEventListener("touchend", release, { passive: false });
-  button.addEventListener("touchcancel", release, { passive: false });
+  // Touch Events remain a separate fallback path for Safari versions that
+  // do not deliver Pointer Events. Both inputs feed directionActive() below.
+  button.addEventListener("touchstart", pressTouch, { passive: false });
+  button.addEventListener("touchend", releaseTouch, { passive: false });
+  button.addEventListener("touchcancel", releaseTouch, { passive: false });
   button.addEventListener("touchmove", event => event.preventDefault(), { passive: false });
   button.addEventListener("contextmenu", event => event.preventDefault());
 });
@@ -701,7 +706,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
   telemetry() { return { drawCalls: engine._drawCalls?.current ?? null, activeTriangles: Math.round(scene.getActiveIndices() / 3), activeMeshes: scene.getActiveMeshes().length }; },
   get frameCount() { return frameCount; }, get lastFrameAt() { return lastFrameAt; },
   get paused() { return pauseMovement; },
-  get input() { return { right: Number(keys.has("d") || keys.has("arrowright") || directions.has("right")) - Number(keys.has("a") || keys.has("arrowleft") || directions.has("left")), down: Number(keys.has("s") || keys.has("arrowdown") || directions.has("down")) - Number(keys.has("w") || keys.has("arrowup") || directions.has("up")) }; },
+  get input() { return { right: Number(keys.has("d") || keys.has("arrowright") || directionActive("right")) - Number(keys.has("a") || keys.has("arrowleft") || directionActive("left")), down: Number(keys.has("s") || keys.has("arrowdown") || directionActive("down")) - Number(keys.has("w") || keys.has("arrowup") || directionActive("up")) }; },
   get lastKeyEvent() { return lastKeyEvent; },
   get lastMovement() { return lastMovementDebug; },
   get spawnCollision() { return { blocked: isMovementBlocked(0, 10), xProbe: isMovementBlocked(0.1, 10), zProbe: isMovementBlocked(0, 10.1), clear: courtyardMeta !== null && !isMovementBlocked(0, 10) }; },
@@ -751,10 +756,10 @@ scene.onBeforeRenderObservable.add(() => {
   const rawDt = (now - lastTime) / 1000;
   const dt = Number.isFinite(rawDt) ? Math.max(0, Math.min(rawDt, 0.05)) : 0;
   lastTime = now;
-  const inputRight = Number(keys.has("d") || keys.has("arrowright") || directions.has("right"))
-    - Number(keys.has("a") || keys.has("arrowleft") || directions.has("left"));
-  const inputDown = Number(keys.has("s") || keys.has("arrowdown") || directions.has("down"))
-    - Number(keys.has("w") || keys.has("arrowup") || directions.has("up"));
+  const inputRight = Number(keys.has("d") || keys.has("arrowright") || directionActive("right"))
+    - Number(keys.has("a") || keys.has("arrowleft") || directionActive("left"));
+  const inputDown = Number(keys.has("s") || keys.has("arrowdown") || directionActive("down"))
+    - Number(keys.has("w") || keys.has("arrowup") || directionActive("up"));
   // Project movement onto the current camera basis (Babylon left-handed coordinates).
   const forward = camera.target.subtract(camera.position); forward.y = 0; forward.normalize();
   const right = Vector3.Cross(Vector3.Up(), forward).normalize();
