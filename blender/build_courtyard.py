@@ -1,5 +1,5 @@
 """Procedural Ashlock-inspired winter courtyard for Blender 4.2.9."""
-# Rebuild trigger: export the new curved paver ribbon and swept, snow-layered fir canopy.
+# Safari scene QA: keep the curved paver ribbon, layered fir silhouettes, and vertex colors in this deterministic export.
 import bpy, math, sys, json, random
 from pathlib import Path
 from mathutils import Vector
