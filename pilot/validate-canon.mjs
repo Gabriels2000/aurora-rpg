@@ -13,6 +13,7 @@ const systems = read("systems.json");
 const dialogue = read("dialogue.json");
 const glossary = read("year1/glossary.json");
 const lessons = read("year1/lessons.json");
+const exams = read("year1/exams.json");
 const npcSchema = read("npcs.schema.json");
 
 assert.equal(curriculum.schoolYears, 8, "curriculum must contain 8 school years");
@@ -52,6 +53,9 @@ assert.equal(faculty.electiveTeachers.filter(t=>t.year===1).length, 4, "all four
 assert.equal(faculty.elowen.officialRole, "Monitora veterana da Casa Aurora e assistente de Celestine Arvand");
 
 assert.equal(lessons.year, 1);
+assert.equal(exams.semesterExams.length, 18, "nine first-year subjects need two separate semester exams");
+assert.ok(exams.semesterExams.every(e=>e.scopeLessonIds.length===14 && e.unseenContentExcluded), "exams must only cover lessons taught in their semester");
+assert.ok(exams.semesterExams.every(e=>e.scopeLessonIds.every(id=>lessons.lessons.some(l=>l.id===id))), "every exam scope must reference an existing lesson");
 assert.equal(lessons.lessons.length, 252, "first year must have exactly 252 lessons");
 assert.equal(lessons.coreSubjectLessonCount, 140);
 assert.equal(lessons.electiveLessonCount, 112);
@@ -70,7 +74,7 @@ assert.equal(glossary.runes.length, 10);
 assert.equal(npcSchema.requiredFieldGroups, 12);
 
 console.log("AURORA_CANON_VALIDATION_PASS", JSON.stringify({
-  files: 10, coreSubjects: curriculum.coreSubjects.length,
+  files: 11, coreSubjects: curriculum.coreSubjects.length,
   yearlyElectives: curriculum.yearlyElectives.length,
   extraElectives: curriculum.additionalElectives.length,
   year1Lessons: lessons.lessons.length, floors: world.floors.length,
