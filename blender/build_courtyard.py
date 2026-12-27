@@ -210,6 +210,69 @@ cylinder("Fountain | pedestal", (0, 2.5, 1.05), 0.42, 0.72, LIMESTONE, 10)
 cylinder("Fountain | upper bowl", (0, 2.5, 1.48), 0.95, 0.22, GLASS, 12)
 cone("Fountain | crystal", (0, 2.5, 2.05), 0.38, 0.95, GLASS, 6)
 
+# ---------- Final evaluation pass: richer arrival plaza and readable landmarks ----------
+# Broad entry stairs make the academy threshold feel like a destination.
+for i in range(4):
+    depth = 0.62
+    y = -8.15 + i * 0.58
+    z = 0.16 + i * 0.12
+    cube("Entrance stair | slate tread " + str(i+1), (0, y, z), (5.6, depth, 0.22), STONE, 0.045)
+    cube("Entrance stair | brass nosing " + str(i+1), (0, y-depth/2+0.035, z+0.12), (5.45, 0.055, 0.045), TRIM, 0.015)
+
+# Repeated buttresses and carved pilasters break up the long academy facades.
+for side_x in (-1, 1):
+    facade_x = side_x * 8.2
+    for y in (-11.0, -8.0, -5.0):
+        cube("Facade | projecting buttress", (facade_x + side_x*5.02, y, 2.1), (0.42, 0.62, 4.15), STONE, 0.055)
+        cube("Facade | buttress capital", (facade_x + side_x*5.02, y, 4.18), (0.68, 0.82, 0.22), TRIM, 0.035)
+        cube("Facade | buttress foot", (facade_x + side_x*5.02, y, 0.42), (0.66, 0.82, 0.28), STONE, 0.035)
+
+# House banners frame the gate and provide a strong focal point in the wide shot.
+for x, banner_mat in ((-3.25, TRIM), (3.25, GLASS)):
+    cylinder("Gate banner | pole", (x, -5.75, 3.05), 0.055, 5.8, TRIM, 8)
+    cube("Gate banner | crossbar", (x + (0.48 if x < 0 else -0.48), -5.75, 4.95), (1.02, 0.08, 0.08), TRIM, 0.025)
+    # Two overlapping cloth panels form a subtle pointed heraldic silhouette.
+    cube("Gate banner | cloth", (x + (0.50 if x < 0 else -0.50), -5.78, 4.15), (0.92, 0.07, 1.42), banner_mat, 0.025)
+    cone("Gate banner | pointed hem", (x + (0.50 if x < 0 else -0.50), -5.78, 3.38), 0.48, 0.42, banner_mat, 4)
+
+# Low garden walls, snow-topped planters and evergreen clusters soften the stone.
+for x in (-14.2, 14.2):
+    for y in (-1.5, 5.0):
+        cube("Garden | raised stone bed", (x, y, 0.26), (3.1, 1.35, 0.52), STONE, 0.08)
+        cube("Garden | snow cap", (x, y, 0.55), (3.0, 1.28, 0.10), SNOW, 0.07)
+        for offset in (-0.9, 0.0, 0.9):
+            cylinder("Garden | evergreen shrub", (x+offset, y, 0.98), 0.42, 0.78, PINE, 7)
+            cone("Garden | snow dusting", (x+offset, y, 1.52), 0.40, 0.48, SNOW, 7)
+
+# Benches with iron supports create places to pause in the arrival courtyard.
+for x in (-8.6, 8.6):
+    for y in (3.7, 7.2):
+        cube("Bench | cedar seat", (x, y, 0.62), (2.35, 0.62, 0.16), WOOD, 0.055)
+        cube("Bench | cedar back", (x, y+0.25, 1.10), (2.35, 0.14, 0.92), WOOD, 0.055)
+        for dx in (-0.82, 0.82):
+            cube("Bench | iron support", (x+dx, y, 0.31), (0.14, 0.48, 0.62), TRIM, 0.025)
+
+# A ring of inlaid sigils gives the fountain a distinct magical identity.
+cylinder("Fountain | rune dais", (0, 2.5, 0.16), 2.55, 0.16, STONE, 32)
+for i in range(12):
+    angle = i * math.tau / 12
+    x = math.cos(angle) * 2.22
+    y = 2.5 + math.sin(angle) * 2.22
+    rune = cube("Fountain | radial rune", (x, y, 0.255), (0.12, 0.035, 0.54), TRIM, 0.012)
+    rune.rotation_euler[2] = angle
+    cylinder("Fountain | rune stud", (x, y, 0.29), 0.07, 0.05, GLASS, 8)
+
+# Small crystal monoliths mark the outer corners without blocking navigation.
+for x, y in ((-16.0, -2.0), (16.0, -2.0), (-15.5, 8.8), (15.5, 8.8)):
+    cylinder("Crystal marker | brass plinth", (x, y, 0.28), 0.62, 0.42, TRIM, 8)
+    cone("Crystal marker | ice shard", (x, y, 1.42), 0.48, 2.15, GLASS, 6)
+    cone("Crystal marker | snow crown", (x, y, 2.40), 0.22, 0.62, SNOW, 6)
+
+# Brass path studs subtly guide the player from the entrance to the fountain.
+for y in (-7.0, -4.5, -2.0, 0.5, 3.0, 5.5, 8.0):
+    for x in (-3.55, 3.55):
+        cylinder("Path | brass guide stud", (x, y, 0.16), 0.075, 0.045, TRIM, 8)
+
 # ---------- Camera and lighting for review renders ----------
 bpy.ops.object.camera_add(location=(25, -31, 25))
 camera = bpy.context.object
