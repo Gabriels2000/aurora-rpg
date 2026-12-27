@@ -40,6 +40,7 @@ try{
  const restored=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
  if(Math.abs(restored.x-saved.x)>.05||Math.abs(restored.z-saved.z)>.05)throw Error("Autosave restore failed");
  await page.screenshot({path:"../artifacts/aurora-browser-smoke.png"});
+ await page.close(); // Release desktop WebGL context before starting the mobile browser pass.
  const mobilePage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
  mobilePage.on("pageerror",e=>errors.push("mobile pageerror "+e.message));
  mobilePage.on("console",m=>{if(m.type()==="error")errors.push("mobile console "+m.text())});
