@@ -211,6 +211,36 @@
   ],
   "yearlyElectives": [
     {
+      "id": "astronomia",
+      "name": "Astronomia",
+      "teacher": "Isolde Ravenshade",
+      "year": 1,
+      "offered": true
+    },
+    {
+      "id": "musica_arcana",
+      "name": "Música Arcana",
+      "teacher": "Lucien Bellamy",
+      "year": 1,
+      "offered": true,
+      "audio": false,
+      "modality": "visual/rítmica"
+    },
+    {
+      "id": "criaturas_intro",
+      "name": "Introdução às Criaturas",
+      "teacher": "Morgana Whitethorn",
+      "year": 1,
+      "offered": true
+    },
+    {
+      "id": "caligrafia_runica",
+      "name": "Caligrafia Rúnica",
+      "teacher": "Elias Runehart",
+      "year": 1,
+      "offered": true
+    },
+    {
       "id": "voo_vassouras",
       "name": "Voo em Vassouras",
       "teacher": "Cassian Windermere",
