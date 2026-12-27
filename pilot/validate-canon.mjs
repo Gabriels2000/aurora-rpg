@@ -34,6 +34,7 @@ assert.ok(houses.houses.every(h=>h.residenceLevels.length===3), "each residence 
 assert.equal(schedule.academicYear.weeks, 32, "academic year must contain 32 weeks");
 assert.equal(schedule.academicYear.semesters.length, 2, "two semesters");
 assert.equal(schedule.calendar.length, 32, "calendar must enumerate all 32 weeks");
+assert.ok(schedule.specialEvents.length===10 && schedule.specialEvents.every(e=>e.playable && schedule.calendar.some(w=>w.event===e.name)), "all ten special events must be scheduled and playable");
 assert.equal(schedule.schoolWeek.teachingDays, 5, "five teaching days");
 assert.equal(schedule.schoolWeek.freeDays, 2, "two free days");
 assert.equal(schedule.operatingHours.start, "07:00");
