@@ -125,9 +125,9 @@ def wing(label, x, y, width, depth, tower=False):
     gable(label + " | rear gable", x, y+depth/2, 4.2, width+0.3, 0.24, 2.0, ROOF)
     # Sloped roof planes.
     for side in (-1, 1):
-        roof = cube(label + " | roof plane", (x, y+side*depth*0.23, 5.0), (width+0.65, depth*0.58, 0.22), ROOF, 0.035)
-        roof.rotation_euler[0] = side * math.radians(31)
-    cube(label + " | ridge", (x, y, 5.95), (width+0.8, 0.28, 0.28), TRIM, 0.04)
+        roof = cube(label + " | roof plane", (x+side*width*0.23, y, 5.0), (width*0.58, depth+0.65, 0.22), ROOF, 0.035)
+        roof.rotation_euler[1] = -side * math.radians(31)
+    cube(label + " | ridge", (x, y, 6.25), (0.28, depth+0.8, 0.28), TRIM, 0.04)
     # Recessed-looking repeated windows on courtyard-facing wall.
     for wx in (-0.30, 0.0, 0.30):
         px = x + wx * width
