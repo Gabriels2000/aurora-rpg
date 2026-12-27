@@ -397,6 +397,13 @@ const lanternTargets = [
   return { ...target, lamp, lampMaterial, glowLight, lit: isLit, radius: 2.4 };
 });
 
+// Warm amber pools at the academy windows complement the cold blue dusk.
+for (const x of [-7, 7]) {
+  const windowLight = new PointLight("academy-window-amber-" + x, new Vector3(x, 3.2, -10.8), scene);
+  windowLight.diffuse = new Color3(1, 0.56, 0.29);
+  windowLight.intensity = 0.28;
+  windowLight.range = 8;
+}
 
 // --- Environmental storytelling pass: foreground architecture, garden beds,
 // carved paths, house banners, benches and restrained magical light accents.
@@ -690,7 +697,7 @@ function saveProgress() {
     }));
   } catch {}
 }
-window.__auroraDebug = { player, collider, camera, keys, saveProgress, saveStory,
+window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, saveStory,
   telemetry() { return { drawCalls: engine._drawCalls?.current ?? null, activeTriangles: Math.round(scene.getActiveIndices() / 3), activeMeshes: scene.getActiveMeshes().length }; },
   get frameCount() { return frameCount; }, get lastFrameAt() { return lastFrameAt; },
   get paused() { return pauseMovement; },
@@ -849,8 +856,19 @@ scene.onBeforeRenderObservable.add(() => {
 });
 
 // Suppress procedural substitutes: a GLB failure must be explicit, never look like a successful fallback.
-blockoutMeshes.forEach(mesh => { mesh.visibility = 0; mesh.isPickable = false; });
-placeholderMeshes.forEach(mesh => { mesh.visibility = 0; mesh.isPickable = false; });
+blockoutMeshes.forEach(mesh => { mesh.setEnabled(false); mesh.isPickable = false; });
+placeholderMeshes.forEach(mesh => { mesh.setEnabled(false); mesh.isPickable = false; });
+// All late-created procedural decor was also only a blockout: hide duplicate
+// banners, square-path tiles, bench props, capsule lanterns and noticeboard
+// meshes so the authored Blender courtyard is the single visible environment.
+// Keep only the deliberately modeled Elowen, the invisible player collider,
+// and lightweight snowfall from this runtime layer.
+const proceduralDecorMeshes = [...scene.meshes].filter(mesh =>
+  !mesh.name.startsWith("elowen-") &&
+  !mesh.name.startsWith("player-") &&
+  !mesh.name.startsWith("snow-flake-")
+);
+proceduralDecorMeshes.forEach(mesh => { mesh.setEnabled(false); mesh.isPickable = false; });
 // Load the real Blender-exported courtyard and the fixed protagonist rig.
 let courtyardLoaded = false;
 let protagonistLoaded = false;
