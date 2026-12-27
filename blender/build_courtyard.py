@@ -217,5 +217,6 @@ scene.display.shading.color_type = "MATERIAL"
 scene.display.shading.show_shadows = True
 scene.display.shading.show_cavity = True
 scene.display.shading.cavity_type = "BOTH"
+scene.render.filepath = str(OUT / "courtyard_preview.png")
 bpy.ops.render.render(write_still=True)
 print("AURORA_SCENE_GENERATED", str(BLEND_OUT), str(GLB_OUT), str(OUT / "courtyard_preview.png"))
