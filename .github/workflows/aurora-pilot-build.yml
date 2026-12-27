@@ -134,12 +134,24 @@ jobs:
       - name: Verify Blender artifacts
         run: |
           set -euo pipefail
-          test -s ../artifacts/blender/aurora_academy_courtyard.glb
-          test -s ../artifacts/blender/courtyard_meta.json
-          test -s ../artifacts/blender/courtyard_preview.png
-          test -s ../artifacts/blender/courtyard_facade_medallion.png
-          test -s ../artifacts/protagonist/aurora_protagonist_rig.glb
-          test -s ../artifacts/protagonist/aurora_protagonist_preview.png
+          root="$GITHUB_WORKSPACE"
+          echo "Workspace: $root"
+          find "$root/artifacts" -maxdepth 3 -type f -printf '%P (%s bytes)\\n' | sort
+          required=(
+            "$root/artifacts/blender/aurora_academy_courtyard.glb"
+            "$root/artifacts/blender/courtyard_meta.json"
+            "$root/artifacts/blender/courtyard_preview.png"
+            "$root/artifacts/blender/courtyard_facade_medallion.png"
+            "$root/artifacts/protagonist/aurora_protagonist_rig.glb"
+            "$root/artifacts/protagonist/aurora_protagonist_preview.png"
+          )
+          for file in "${required[@]}"; do
+            if [[ ! -s "$file" ]]; then
+              echo "::error file=$file::Required Blender artifact missing or empty"
+              exit 1
+            fi
+          done
+          echo "BLENDER_ARTIFACTS_OK count=${#required[@]}"
       - name: Install Blender GLBs
         run: |
           mkdir -p public/assets
