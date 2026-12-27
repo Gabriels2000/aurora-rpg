@@ -114,7 +114,28 @@ jobs:
           for material in "Snow | blue white" "Academy stone" "Slate roofing" "Brushed brass" "Aged red cedar" "Amber window glass" "Teal rune glass" "Deep evergreen" "Evergreen highlight" "Forged dark iron" "Old parchment" "Oxblood cloth"; do
             grep -Fq "$material" artifacts/courtyard-optimized-inspect.txt
           done
-          grep -q "EXT_texture_webp" artifacts/courtyard-optimized-inspect.txt
+          python3 - <<'PY'
+          import json, struct
+          from pathlib import Path
+          p=Path("artifacts/optimized/aurora_academy_courtyard.glb")
+          b=p.read_bytes()
+          magic, version, total=struct.unpack_from("<4sII", b, 0)
+          assert magic == b"glTF" and version == 2 and total == len(b), "invalid GLB header"
+          n, kind=struct.unpack_from("<I4s", b, 12)
+          assert kind == b"JSON", "missing GLB JSON chunk"
+          d=json.loads(b[20:20+n].decode("utf-8").rstrip())
+          used=set(d.get("extensionsUsed", []))
+          required=set(d.get("extensionsRequired", []))
+          assert {"EXT_meshopt_compression","KHR_mesh_quantization","EXT_texture_webp"} <= used, used
+          assert "EXT_texture_webp" in required, required
+          primitives=[x for mesh in d.get("meshes",[]) for x in mesh.get("primitives",[])]
+          assert primitives and all("COLOR_0" in x.get("attributes",{}) for x in primitives), "COLOR_0 missing"
+          expected={"Snow | blue white","Academy stone","Slate roofing","Brushed brass","Aged red cedar","Amber window glass","Teal rune glass","Deep evergreen","Evergreen highlight","Forged dark iron","Old parchment","Oxblood cloth"}
+          actual={x.get("name") for x in d.get("materials",[])}
+          assert expected <= actual, expected-actual
+          assert any(x.get("mimeType")=="image/webp" for x in d.get("images",[])), "WebP image missing"
+          print("OPTIMIZED_GLB_JSON_OK", sorted(used), "primitives", len(primitives))
+          PY
           python3 - <<'PY'
           import json
           m=json.load(open("public/assets/courtyard_meta.json"))
