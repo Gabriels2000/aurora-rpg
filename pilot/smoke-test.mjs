@@ -183,6 +183,23 @@ try {
   if (mobileUI.touchControls !== "grid" || !mobileUI.storyPanelVisible) {
     throw new Error("Mobile layout smoke test failed: " + JSON.stringify(mobileUI));
   }
+  // Verify the on-screen D-pad actually moves the avatar, not merely renders.
+  await page.evaluate(() => {
+    window.__auroraDebug.setPaused(false);
+    window.__auroraDebug.player.position.set(0, 0, 7);
+    window.__auroraDebug.collider.position.set(0, 0.86, 7);
+    window.__auroraDebug.saveProgress();
+  });
+  const touchStart = await page.evaluate(() => window.__auroraDebug.player.position.x);
+  const rightButton = page.locator('#touch button[data-dir="right"]');
+  await rightButton.dispatchEvent("pointerdown", { pointerId: 77, pointerType: "touch", isPrimary: true, bubbles: true });
+  await page.waitForTimeout(550);
+  await rightButton.dispatchEvent("pointerup", { pointerId: 77, pointerType: "touch", isPrimary: true, bubbles: true });
+  await page.waitForTimeout(120);
+  const touchEnd = await page.evaluate(() => window.__auroraDebug.player.position.x);
+  if (touchEnd <= touchStart + 0.15) {
+    throw new Error("Touch D-pad failed to move player: " + JSON.stringify({ touchStart, touchEnd }));
+  }
   if (pageErrors.length) throw new Error("Browser console errors: " + pageErrors.join(" | "));
   console.log(JSON.stringify({
     status, fps, walkStarted, savedPositionRestored, movementDebug, restoreState,
