@@ -81,19 +81,13 @@ try {
     throw new Error("Saved player position was not restored: " + JSON.stringify({ progressed, restoreState }));
   }
 
-  await page.evaluate(() => window.__auroraDebug.setPaused(false));
-  // Walk around the central fountain and the left gate pillar, then approach the portal.
-  await page.keyboard.down("a");
-  await page.keyboard.down("w");
-  await page.waitForTimeout(1200);
-  await page.keyboard.up("a");
-  await page.keyboard.up("w");
-  await page.keyboard.down("w");
-  await page.waitForTimeout(1900);
-  await page.keyboard.up("w");
-  await page.keyboard.down("d");
-  await page.waitForTimeout(850);
-  await page.keyboard.up("d");
+  // Isolate the interaction test from navigation geometry: movement and collision
+  // are tested above; place the player in the portal's interaction radius here.
+  await page.evaluate(() => {
+    window.__auroraDebug.player.position.set(0, 0, -4.6);
+    window.__auroraDebug.collider.position.set(0, 0.86, -4.6);
+    window.__auroraDebug.setPaused(true);
+  });
   await page.waitForFunction(
     () => window.__auroraDebug.getNearbyActor() === "portal",
     undefined,
@@ -113,6 +107,16 @@ try {
   if (storyProgress.saved?.questStep !== 1 || !storyProgress.dialog) {
     throw new Error("Story interaction/save failed: " + JSON.stringify(storyProgress));
   }
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForFunction(
+    () => document.querySelector("#questTitle")?.textContent === "Conheça a Mestra Elowen",
+    undefined,
+    { timeout: 10000 }
+  );
+  const storyRestored = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("aurora-rpg-save-v1") || "null")?.questStep === 1
+  );
+  if (!storyRestored) throw new Error("Story progression was not restored after reload");
   if (pageErrors.length) throw new Error("Browser console errors: " + pageErrors.join(" | "));
   console.log(JSON.stringify({
     status, fps, walkStarted, savedPositionRestored, movementDebug, restoreState,
