@@ -222,12 +222,14 @@ let pauseMovement = false;
 let questStep = 0;
 let spellUnlocked = false;
 let litLanterns = [];
+let selectedHouse = null;
 try {
   const storySave = JSON.parse(localStorage.getItem("aurora-rpg-save-v1") || "null");
   if (storySave && storySave.version === 1 && Number.isInteger(storySave.questStep)) {
-    questStep = Math.max(0, Math.min(5, storySave.questStep));
+    questStep = Math.max(0, Math.min(6, storySave.questStep));
     spellUnlocked = Boolean(storySave.spellUnlocked);
     litLanterns = Array.isArray(storySave.litLanterns) ? storySave.litLanterns : [];
+    selectedHouse = typeof storySave.selectedHouse === "string" ? storySave.selectedHouse : null;
   }
 } catch {}
 
@@ -237,7 +239,8 @@ const storySteps = [
   { title: "Consulte o mural", detail: "Leia os avisos para descobrir o começo da vida escolar.", target: "mural" },
   { title: "Aprenda Lume", detail: "Converse novamente com Mestra Elowen para aprender seu primeiro feitiço.", target: "elowen" },
   { title: "Ilumine o pátio", detail: "Use Lume (tecla 1) perto das três lanternas apagadas.", target: "lanterns" },
-  { title: "Primeiro dia concluído", detail: "Você chegou à Aurora, conheceu sua professora e dominou seu primeiro feitiço. Sua jornada está salva.", target: null }
+  { title: "Cerimônia de seleção", detail: "As lanternas se acenderam. Escolha a casa que representará sua jornada na Academia Aurora.", target: "house" },
+  { title: "Primeiro dia concluído", detail: "Você chegou à Aurora, dominou Lume e encontrou seu lugar na Academia. Sua jornada está salva.", target: null }
 ];
 const storyActors = [
   { id: "portal", label: "Portal da Academia", x: 0, z: -4.6, radius: 2.3,
@@ -296,7 +299,7 @@ const lanternTargets = [
 
 const storyPanel = document.createElement("section");
 storyPanel.id = "storyPanel";
-storyPanel.innerHTML = '<div class="story-kicker">CAPÍTULO 1 · A CHEGADA</div><strong id="questTitle"></strong><p id="questDetail"></p><div id="spellState"></div><div id="interactHint">Explore o pátio · WASD / setas · E para interagir</div>';
+storyPanel.innerHTML = '<div class="story-kicker">CAPÍTULO 1 · A CHEGADA</div><strong id="questTitle"></strong><p id="questDetail"></p><div id="spellState"></div><div id="houseChoices"></div><div id="interactHint">Explore o pátio · WASD / setas · E para interagir</div>';
 document.body.appendChild(storyPanel);
 const dialog = document.createElement("div");
 dialog.id = "storyDialog";
@@ -309,6 +312,29 @@ touchInteract.id = "touchInteract";
 touchInteract.type = "button";
 touchInteract.textContent = "INTERAGIR";
 document.body.appendChild(touchInteract);
+const houseChoices = document.getElementById("houseChoices");
+const houseOptions = [
+  { id: "Aurora", description: "Coragem, iniciativa e esperança · Celestine Arvand" },
+  { id: "Brumafria", description: "Paciência, estratégia e lealdade · Theron Voss" },
+  { id: "Raizalta", description: "Criatividade, cuidado e curiosidade · Lysandra Florent" }
+];
+for (const house of houseOptions) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.dataset.house = house.id;
+  button.textContent = house.id + " — " + house.description;
+  button.addEventListener("click", () => {
+    selectedHouse = house.id;
+    questStep = 6;
+    saveStory();
+    updateStoryUI();
+    document.getElementById("dialogText").textContent =
+      "A cerimônia anuncia sua casa: " + house.id + ". " + house.description + ". Uma nova etapa da sua vida começa na Academia Aurora.";
+    dialogOpen = true;
+    dialog.style.display = "block";
+  });
+  houseChoices.appendChild(button);
+}
 let nearbyActor = null;
 let dialogOpen = false;
 function updateStoryUI() {
@@ -317,12 +343,14 @@ function updateStoryUI() {
   document.getElementById("questDetail").textContent =
     questStep === 4 ? step.detail + " (" + litLanterns.length + "/3)" : step.detail;
   document.getElementById("spellState").textContent =
-    spellUnlocked ? "✦ Feitiço aprendido: LUME · tecla 1" : "Feitiços: ainda não aprendidos";
+    (spellUnlocked ? "✦ Feitiço aprendido: LUME · tecla 1" : "Feitiços: ainda não aprendidos") +
+    (selectedHouse ? " · Casa: " + selectedHouse : "");
+  houseChoices.style.display = questStep === 5 && !selectedHouse ? "grid" : "none";
 }
 function saveStory() {
   try {
     localStorage.setItem("aurora-rpg-save-v1", JSON.stringify({
-      version: 1, questStep, spellUnlocked, litLanterns, updatedAt: Date.now()
+      version: 1, questStep, spellUnlocked, litLanterns, selectedHouse, updatedAt: Date.now()
     }));
   } catch {}
 }
