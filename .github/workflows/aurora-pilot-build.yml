@@ -155,7 +155,8 @@ jobs:
             fi
           done
           echo "BLENDER_ARTIFACTS_OK count=${#required[@]}"
-      - name: Install Blender GLBs
+      - name: Install freshly built Blender GLBs
+        if: needs.changes.outputs.blender == 'true'
         run: |
           mkdir -p public/assets
           cp ../artifacts/blender/aurora_academy_courtyard.glb public/assets/
@@ -175,12 +176,19 @@ jobs:
           test -s public/assets/aurora_protagonist_rig.glb
           test -s public/assets/courtyard_meta.json
 
-          # Raw Blender exports: existence + scene vertex colors + required rig animations only.
-          npx --yes @gltf-transform/cli@4.5.1 inspect public/assets/aurora_academy_courtyard.glb | tee artifacts/courtyard-source-inspect.txt
-          npx --yes @gltf-transform/cli@4.5.1 inspect public/assets/aurora_protagonist_rig.glb | tee artifacts/rig-source-inspect.txt
-          # All optimization/compression/size gates run only against optimized GLBs.
-          npx --yes @gltf-transform/cli@4.5.1 optimize public/assets/aurora_academy_courtyard.glb artifacts/optimized/aurora_academy_courtyard.glb --compress quantize --simplify false --texture-compress webp --texture-size 512
-          npx --yes @gltf-transform/cli@4.5.1 optimize public/assets/aurora_protagonist_rig.glb artifacts/optimized/aurora_protagonist_rig.glb --compress quantize
+          # Raw Blender exports: validate source artifacts only; never apply optimized size/extension gates here.
+          npx --yes @gltf-transform/cli@4.5.1 inspect ../artifacts/blender/aurora_academy_courtyard.glb | tee artifacts/courtyard-source-inspect.txt
+          npx --yes @gltf-transform/cli@4.5.1 inspect ../artifacts/protagonist/aurora_protagonist_rig.glb | tee artifacts/rig-source-inspect.txt
+
+          # Rebuild optimized outputs only when Blender sources changed. Front-end-only
+          # builds reuse the committed, previously validated optimized GLBs in public/assets.
+          if [[ "${{ needs.changes.outputs.blender }}" == "true" ]]; then
+            npx --yes @gltf-transform/cli@4.5.1 optimize ../artifacts/blender/aurora_academy_courtyard.glb artifacts/optimized/aurora_academy_courtyard.glb --compress quantize --simplify false --texture-compress webp --texture-size 512
+            npx --yes @gltf-transform/cli@4.5.1 optimize ../artifacts/protagonist/aurora_protagonist_rig.glb artifacts/optimized/aurora_protagonist_rig.glb --compress quantize
+          else
+            cp public/assets/aurora_academy_courtyard.glb artifacts/optimized/
+            cp public/assets/aurora_protagonist_rig.glb artifacts/optimized/
+          fi
           test -s artifacts/optimized/aurora_academy_courtyard.glb
           test -s artifacts/optimized/aurora_protagonist_rig.glb
           npx --yes @gltf-transform/cli@4.5.1 inspect artifacts/optimized/aurora_academy_courtyard.glb | tee artifacts/courtyard-optimized-inspect.txt
@@ -200,8 +208,8 @@ jobs:
               return json.loads(data[20:20+length].decode("utf-8").rstrip(" \\t\\r\\n\\0"))
 
           # Raw files are deliberately not subjected to compression, extension, or size gates.
-          raw_courtyard = read_glb("public/assets/aurora_academy_courtyard.glb")
-          raw_rig = read_glb("public/assets/aurora_protagonist_rig.glb")
+          raw_courtyard = read_glb("../artifacts/blender/aurora_academy_courtyard.glb")
+          raw_rig = read_glb("../artifacts/protagonist/aurora_protagonist_rig.glb")
           raw_primitives = [p for mesh in raw_courtyard.get("meshes", []) for p in mesh.get("primitives", [])]
           assert raw_primitives and all("COLOR_0" in p.get("attributes", {}) for p in raw_primitives), "raw courtyard COLOR_0 missing"
           raw_animations = {a.get("name") for a in raw_rig.get("animations", [])}
