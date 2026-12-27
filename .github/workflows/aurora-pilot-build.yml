@@ -111,6 +111,20 @@ jobs:
           npx --yes @gltf-transform/cli@4.5.1 inspect artifacts/optimized/aurora_academy_courtyard.glb | tee artifacts/courtyard-optimized-inspect.txt
           npx --yes @gltf-transform/cli@4.5.1 inspect artifacts/optimized/aurora_protagonist_rig.glb | tee artifacts/rig-optimized-inspect.txt
           grep -q "COLOR_0" artifacts/courtyard-optimized-inspect.txt
+          for material in "Snow | blue white" "Academy stone" "Slate roofing" "Brushed brass" "Aged red cedar" "Amber window glass" "Teal rune glass" "Deep evergreen" "Evergreen highlight" "Forged dark iron" "Old parchment" "Oxblood cloth"; do
+            grep -Fq "$material" artifacts/courtyard-optimized-inspect.txt
+          done
+          grep -q "EXT_texture_webp" artifacts/courtyard-optimized-inspect.txt
+          python3 - <<'PY'
+          import json
+          m=json.load(open("public/assets/courtyard_meta.json"))
+          assert m["anchors"]["lantern3"]["x"] != 0, "lantern3 blocks central corridor"
+          assert m["bounds"]["minX"] <= m["obstacles"][-1]["minX"] <= m["obstacles"][-1]["maxX"] <= m["bounds"]["maxX"]
+          assert m["bounds"]["minX"] <= m["obstacles"][-2]["minX"] <= m["obstacles"][-2]["maxX"] <= m["bounds"]["maxX"]
+          academy=next(o for o in m["obstacles"] if o["id"]=="academy")
+          assert m["anchors"]["portal"]["z"] - academy["maxZ"] >= 1.0, "portal clearance below 1m"
+          print("COURTYARD_META_OK")
+          PY
           grep -q "JOINTS_0" artifacts/rig-optimized-inspect.txt
           grep -q "WEIGHTS_0" artifacts/rig-optimized-inspect.txt
           grep -q "Idle" artifacts/rig-optimized-inspect.txt
