@@ -47,11 +47,24 @@ jobs:
         run: python3 -m py_compile ../blender/build_courtyard.py
       - name: Build production bundle
         run: npm run build
-      - name: Upload build artifact
+      - name: Install Chromium for browser smoke test
+        run: npx playwright install --with-deps chromium
+      - name: Start Vite preview and verify GLB loading
+        run: |
+          mkdir -p ../artifacts
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/aurora-vite-preview.log 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          npm run test:browser
+      - name: Upload build and browser evidence
         uses: actions/upload-artifact@v4
         with:
           name: aurora-pilot-dist
-          path: pilot/dist/
+          path: |
+            pilot/dist/
+            artifacts/aurora-browser-smoke.png
           if-no-files-found: error
 
   blender-scene:
