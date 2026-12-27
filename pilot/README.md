@@ -34,4 +34,4 @@ npm run preview
 
 Esta primeira cena é um **blockout técnico**, não arte final. Ela verifica a inicialização do Babylon.js, projeção ortográfica, câmera seguindo o jogador, entrada por teclado/toque, renderização, indicador de FPS e persistência local simples.
 
-Ainda faltam: colisões reais do protagonista, interação com NPCs, rig/GLB do Blender, animações finais, materiais/texturas de produção, otimização medida em PC e Safari iOS, acessibilidade, carregamento por área e testes automatizados. Não declarar compatibilidade nem qualidade final antes desses testes.
+Ainda faltam: validar as colisões em execução real, interação com NPCs, rig/GLB do Blender, animações finais, materiais/texturas de produção, otimização medida no PC Intel UHD 620 e Safari iOS, acessibilidade, carregamento por área e testes automatizados. Não declarar compatibilidade nem qualidade final antes desses testes.
