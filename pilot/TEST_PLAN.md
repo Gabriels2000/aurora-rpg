@@ -9,7 +9,7 @@
 ## Automated browser smoke test
 - CI downloads the generated Blender GLB and places it in `pilot/public/assets/`.
 - Playwright opens the Vite preview in headless Chromium with SwiftShader.
-- The test waits for the in-game status to confirm that the Blender 4.2.9 courtyard GLB loaded, checks page/request errors, and saves a real browser screenshot.
+- The test waits for the in-game status to confirm that the Blender 4.2.9 courtyard GLB, skinned protagonist GLB and exported walk-cycle animation group loaded, checks page/request errors, and saves a real browser screenshot.
 - This validates Chromium asset loading only; it does not prove performance on Intel UHD 620 or Safari iOS.
 
 ## PC de referência
