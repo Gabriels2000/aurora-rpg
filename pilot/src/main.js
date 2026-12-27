@@ -269,6 +269,7 @@ warmFireflies.direction2 = new Vector3(0.08, 0.18, 0.08);
 warmFireflies.minEmitPower = 0.02; warmFireflies.maxEmitPower = 0.08;
 warmFireflies.blendMode = ParticleSystem.BLENDMODE_ADD;
 warmFireflies.start();
+window.__auroraVisualStatus = () => ({ particleSystems: scene.particleSystems.map(system => system.name), palette: "autumn-twilight-moss", audio: false });
 const lanternLights = [[-8, 2.4, 5], [0, 2.5, -1], [8, 2.4, 5]].map((position, index) => {
   const light = new PointLight("amber-lantern-pool-" + index, new Vector3(...position), scene);
   light.diffuse = new Color3(1, 0.58, 0.25);
