@@ -1,0 +1,200 @@
+{
+  "version": "1.0.0",
+  "houses": [
+    {
+      "id": "aurora",
+      "name": "Casa Aurora",
+      "wing": "Ala Leste",
+      "head": "Celestine Arvand",
+      "values": [
+        "descoberta",
+        "conhecimento",
+        "criatividade",
+        "curiosidade"
+      ],
+      "colors": [
+        "turquesa",
+        "dourado"
+      ],
+      "residenceLevels": [
+        {
+          "level": 1,
+          "name": "Inferior",
+          "spaces": [
+            "salão comunal",
+            "lareira",
+            "jogos",
+            "copa",
+            "reuniões"
+          ]
+        },
+        {
+          "level": 2,
+          "name": "Intermediário",
+          "spaces": [
+            "biblioteca particular",
+            "estudos",
+            "dormitórios"
+          ]
+        },
+        {
+          "level": 3,
+          "name": "Superior",
+          "spaces": [
+            "dormitórios adicionais",
+            "banheiros",
+            "terraços",
+            "descanso"
+          ]
+        }
+      ],
+      "extras": [
+        "sala dos monitores",
+        "quadro de avisos",
+        "armários individuais",
+        "decoração evolutiva da Taça"
+      ]
+    },
+    {
+      "id": "brumafria",
+      "name": "Casa Brumafria",
+      "wing": "Ala Oeste",
+      "head": "Theron Voss",
+      "values": [
+        "disciplina",
+        "perseverança",
+        "estratégia",
+        "determinação"
+      ],
+      "colors": [
+        "azul profundo",
+        "prata"
+      ],
+      "residenceLevels": [
+        {
+          "level": 1,
+          "name": "Inferior",
+          "spaces": [
+            "salão comunal",
+            "lareira",
+            "jogos",
+            "copa",
+            "reuniões"
+          ]
+        },
+        {
+          "level": 2,
+          "name": "Intermediário",
+          "spaces": [
+            "biblioteca particular",
+            "estudos",
+            "dormitórios"
+          ]
+        },
+        {
+          "level": 3,
+          "name": "Superior",
+          "spaces": [
+            "dormitórios adicionais",
+            "banheiros",
+            "terraços",
+            "descanso"
+          ]
+        }
+      ],
+      "extras": [
+        "sala dos monitores",
+        "quadro de avisos",
+        "armários individuais",
+        "decoração evolutiva da Taça"
+      ]
+    },
+    {
+      "id": "raizalta",
+      "name": "Casa Raizalta",
+      "wing": "Ala Sul",
+      "head": "Lysandra Florent",
+      "values": [
+        "natureza",
+        "cooperação",
+        "equilíbrio",
+        "criatividade prática"
+      ],
+      "colors": [
+        "verde musgo",
+        "âmbar"
+      ],
+      "residenceLevels": [
+        {
+          "level": 1,
+          "name": "Inferior",
+          "spaces": [
+            "salão comunal",
+            "lareira",
+            "jogos",
+            "copa",
+            "reuniões"
+          ]
+        },
+        {
+          "level": 2,
+          "name": "Intermediário",
+          "spaces": [
+            "biblioteca particular",
+            "estudos",
+            "dormitórios"
+          ]
+        },
+        {
+          "level": 3,
+          "name": "Superior",
+          "spaces": [
+            "dormitórios adicionais",
+            "banheiros",
+            "terraços",
+            "descanso"
+          ]
+        }
+      ],
+      "extras": [
+        "sala dos monitores",
+        "quadro de avisos",
+        "armários individuais",
+        "decoração evolutiva da Taça"
+      ]
+    }
+  ],
+  "selection": {
+    "ceremony": "Cerimônia de Seleção",
+    "influencedBy": [
+      "personalidade",
+      "escolhas do jogador"
+    ]
+  },
+  "access": {
+    "ownHouse": "livre para moradores autorizados",
+    "otherHouse": {
+      "allowedWith": [
+        "convite",
+        "senha válida",
+        "acompanhamento de professor"
+      ],
+      "otherwise": "bloqueado"
+    }
+  },
+  "points": {
+    "excellentLesson": 10,
+    "exceptionalWork": 15,
+    "winCompetition": 30,
+    "helpPeer": 5,
+    "academicChallenge": 10,
+    "representAcademy": 20,
+    "exemplaryCooperation": 10
+  },
+  "scoreboards": [
+    "individual",
+    "coletivo da casa",
+    "histórico anual das competições"
+  ],
+  "houseCup": "Taça das Casas"
+}
