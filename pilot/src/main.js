@@ -313,6 +313,7 @@ SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_protagonist_rig.glb", scen
     if (!characterRoot) throw new Error("Armature root not found in protagonist GLB");
     protagonistWalkGroup = result.animationGroups?.[0] || null;
     if (!protagonistWalkGroup) throw new Error("Biomechanical walk-cycle animation missing from protagonist GLB");
+    window.__auroraWalkCycle = protagonistWalkGroup;
     characterRoot.parent = player;
     characterRoot.position.set(0, 0, 0);
     result.meshes.forEach(mesh => {
