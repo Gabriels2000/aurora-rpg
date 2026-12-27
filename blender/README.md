@@ -30,7 +30,7 @@ Run:
 blender --background --python blender/build_protagonist_rig.py -- /absolute/output/path
 \`\`\`
 
-The script creates an editable .blend, a skinned GLB, and a Workbench preview. The current prototype has a 21-bone armature and two leg IK chains. It has **no walk cycle yet**; the IK setup and geometry must be reviewed before authoring the biomechanical base cycle. The appearance is a temporary low-poly uniform blockout, not the approved final protagonist design.
+The script creates an editable .blend, a skinned GLB, and a Workbench preview. The current prototype has a 21-bone armature, two leg IK chains, and a first 48-frame in-place walk cycle at 24 fps. Automated Blender checks currently pass for stance foot locking, loop seam continuity, and prototype joint-rotation bounds. This does **not** yet validate foot locking while the game root moves: root-motion/stride integration is still pending. The appearance is a temporary low-poly uniform blockout, not the approved final protagonist design.
 
 ## Geometry and performance
 - Repeated-material meshes are consolidated into one mesh per material before export.
