@@ -36,9 +36,9 @@ Os modelos Blender são gerados pelo workflow do GitHub Actions e copiados para 
 3. Consultar o mural de avisos.
 4. Voltar à professora e aprender Lume.
 5. Acender três lanternas com o feitiço.
-6. Concluir o primeiro objetivo narrativo.
+6. Participar da cerimônia e escolher entre Aurora, Brumafria e Raizalta.
 
-A posição do personagem e o progresso da missão (etapa, feitiço aprendido e lanternas acesas) são salvos localmente no navegador. Esse salvamento não sincroniza entre dispositivos nem substitui um sistema de conta/nuvem.
+A posição do personagem e o progresso da missão (etapa, feitiço aprendido, lanternas acesas e casa escolhida) são salvos localmente no navegador. Esse salvamento não sincroniza entre dispositivos nem substitui um sistema de conta/nuvem.
 
 ## Estado honesto e limites
 
