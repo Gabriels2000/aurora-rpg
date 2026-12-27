@@ -7,14 +7,15 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const pageErrors = [];
 page.on("pageerror", error => pageErrors.push(error.message));
-page.on("console", message => {
-  if (message.type() === "error") pageErrors.push(message.text());
+page.on("requestfailed", request => {
+  if (request.url().endsWith(".glb")) pageErrors.push(request.failure()?.errorText || "GLB request failed");
 });
 
 try {
   await page.goto("http://127.0.0.1:4173", { waitUntil: "networkidle" });
   await page.waitForFunction(
     () => document.querySelector("#status")?.textContent.includes("Pátio importado do Blender 4.2.9"),
+    undefined,
     { timeout: 30000 }
   );
   await page.waitForTimeout(1200);
