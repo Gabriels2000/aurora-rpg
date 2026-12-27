@@ -279,16 +279,25 @@ const lanternLights = [[-8, 2.4, 5], [0, 2.5, -1], [8, 2.4, 5]].map((position, i
 });
 const gameplayLights = new Set([skyFill, sun, ...lanternLights]);
 function enforceLightBudget() {
-  // Imported courtyard GLBs may carry decorative lights. Keep the runtime
-  // budget to the five authored lights so WebGL/Safari GPUs don't compile
-  // oversized PBR uniform blocks.
-  scene.lights.slice().forEach(light => {
+  // Imported GLBs may contain KHR_lights_punctual entries. Remove them before
+  // any imported PBR material is allowed to compile its first shader.
+  for (const light of [...scene.lights]) {
     if (!gameplayLights.has(light)) {
       light.setEnabled(false);
       light.dispose();
     }
-  });
+  }
+  return scene.lights.length;
 }
+// GLTF lights are registered while the loader is still resolving nodes.
+// Intercept them at registration time: disposing them only in the import
+// promise is too late on WebKit, which may compile a material during import.
+const importedLightGuard = scene.onNewLightAddedObservable.add(light => {
+  if (!gameplayLights.has(light)) {
+    light.setEnabled(false);
+    light.dispose();
+  }
+});
 
 // Placeholder silhouette; final character will be a rigged GLB authored in Blender.
 const player = new TransformNode("player-root", scene);
@@ -841,7 +850,7 @@ function isMovementBlocked(px, pz) {
   return false;
 }
 
-const CAMERA_FOLLOW = Object.freeze({ smoothing: 7.5, minX: -19.2, maxX: 19.2, minZ: -15.2, maxZ: 15.2, targetY: 1.05 });
+const CAMERA_FOLLOW = Object.freeze({ smoothing: 12, minX: -19.2, maxX: 19.2, minZ: -15.2, maxZ: 15.2, targetY: 1.05 });
 function updateCameraFollow(dt) {
   const desiredX = Math.max(CAMERA_FOLLOW.minX, Math.min(CAMERA_FOLLOW.maxX, player.position.x));
   const desiredZ = Math.max(CAMERA_FOLLOW.minZ, Math.min(CAMERA_FOLLOW.maxZ, player.position.z));
@@ -945,9 +954,11 @@ scene.onBeforeRenderObservable.add(() => {
   const windTime = now * 0.00035;
   // ParticleSystem updates its own lightweight leaf and firefly particles.
 
-  // Keep the isometric camera fixed: following the player made the entire courtyard\n  // slide around a screen-centered avatar, which looked like the map was moving.\n  // The player now travels visibly through the world; alpha/beta never change.
+  // Camera follows the player smoothly; alpha/beta remain fixed to preserve
+  // the isometric orientation while the map stays inside its world bounds.
   fpsFrames++;
-  fpsElapsed += dt;
+  // Report real render cadence, not the clamped simulation timestep.
+  fpsElapsed += Math.max(0, rawDt);
   // Persistence uses wall-clock time, not clamped simulation dt: under SwiftShader
   // a slow render frame must not postpone saving for many real seconds.
   if (frameCount % 8 === 0) {
@@ -1013,7 +1024,13 @@ async function preflightGlb(url) {
 }
 preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_academy_courtyard.glb", scene))
   .then(result => {
-    enforceLightBudget();
+    const remainingLights = enforceLightBudget();
+    if (remainingLights > 5) throw new Error("Imported GLB exceeded the five-light runtime budget: " + remainingLights);
+    // Limit every imported material explicitly as a second line of defense
+    // against driver-specific light selection during shader compilation.
+    scene.materials.forEach(material => {
+      if ("maxSimultaneousLights" in material) material.maxSimultaneousLights = 5;
+    });
     blockoutMeshes.forEach(mesh => { mesh.visibility = 0; mesh.isPickable = false; });
     result.meshes.forEach(mesh => {
       if (mesh.getTotalVertices && mesh.getTotalVertices() > 0) {
