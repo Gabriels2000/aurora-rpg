@@ -42,9 +42,11 @@ new HemisphericLight("sky-fill", new Vector3(0, 1, 0), scene).intensity = 0.82;
 const sun = new DirectionalLight("winter-sun", new Vector3(-0.55, -1, 0.45), scene);
 sun.position = new Vector3(-12, 18, -8);
 sun.intensity = 1.15;
-const shadows = new ShadowGenerator(lowPower ? 512 : 1024, sun);
-shadows.useBlurExponentialShadowMap = !lowPower;
-if (!lowPower) shadows.blurKernel = 12;
+const shadows = lowPower ? null : new ShadowGenerator(1024, sun);
+if (shadows) {
+  shadows.useBlurExponentialShadowMap = true;
+  shadows.blurKernel = 12;
+}
 
 function material(name, color, roughness = 0.9, metallic = 0) {
   const m = new PBRMaterial(name, scene);
@@ -71,7 +73,7 @@ function add(mesh, mat, cast = true, collision = true) {
   mesh.material = mat;
   mesh.checkCollisions = collision;
   mesh.receiveShadows = true;
-  if (cast) shadows.addShadowCaster(mesh);
+  if (cast && shadows) shadows.addShadowCaster(mesh);
   return mesh;
 }
 add(MeshBuilder.CreateGround("courtyard-ground", { width: 42, height: 34, subdivisions: 1 }, scene), mats.snow, false, false);
@@ -134,6 +136,30 @@ for (const x of [-9, -5, 5, 9]) {
   glow.position.set(x, 2.65, -1);
   add(glow, mats.trim, false, false);
 }
+
+
+// Main gate and fountain landmark: readable silhouettes in the blockout.
+for (const x of [-2.1, 2.1]) {
+  box("entrance-pillar", 0.72, 3.8, 0.82, x, 1.9, -5.2, mats.wall, true);
+  box("entrance-capital", 0.98, 0.24, 1.02, x, 3.92, -5.2, mats.trim, false);
+}
+box("entrance-lintel", 4.9, 0.58, 0.9, 0, 4.18, -5.2, mats.roof, false);
+box("entrance-crest", 1.05, 0.82, 0.16, 0, 4.82, -5.68, mats.trim, false);
+const fountainBase = MeshBuilder.CreateCylinder("fountain-basin", {
+  height: 0.48, diameter: 3.2, tessellation: 12
+}, scene);
+fountainBase.position.set(0, 0.34, 2.3);
+add(fountainBase, mats.stone, true, true);
+const fountainStem = MeshBuilder.CreateCylinder("fountain-stem", {
+  height: 0.9, diameter: 0.72, tessellation: 10
+}, scene);
+fountainStem.position.set(0, 0.98, 2.3);
+add(fountainStem, mats.trim, true, true);
+const fountainCrystal = MeshBuilder.CreateCylinder("fountain-crystal", {
+  height: 0.9, diameterTop: 0, diameterBottom: 0.9, tessellation: 6
+}, scene);
+fountainCrystal.position.set(0, 1.85, 2.3);
+add(fountainCrystal, mats.glass, true, false);
 
 // Placeholder silhouette; final character will be a rigged GLB authored in Blender.
 const player = new TransformNode("player-root", scene);
@@ -254,8 +280,9 @@ function setQuality(mode) {
   const selected = mode === "auto" ? (lowPower ? "low" : "high") : mode;
   const low = selected === "low";
   engine.setHardwareScalingLevel(low ? 1.35 : 1);
-  scene.shadowsEnabled = !low;
-  document.getElementById("qualityStatus").textContent = selected === "low" ? "Econômica" : "Alta";
+  scene.shadowsEnabled = !low && Boolean(shadows);
+  document.getElementById("qualityStatus").textContent =
+    low ? "Econômica" : (shadows ? "Alta" : "Alta limitada");
 }
 quality.value = "auto";
 quality.addEventListener("change", () => setQuality(quality.value));
