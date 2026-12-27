@@ -1,3 +1,5 @@
+import "@babylonjs/loaders/glTF";
+import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader.js";
 import {
   ArcRotateCamera, Color3, Color4, DirectionalLight, Engine, HemisphericLight,
   MeshBuilder, PBRMaterial, Scene, ShadowGenerator, TransformNode, Vector3
@@ -161,6 +163,8 @@ const fountainCrystal = MeshBuilder.CreateCylinder("fountain-crystal", {
 fountainCrystal.position.set(0, 1.85, 2.3);
 add(fountainCrystal, mats.glass, true, false);
 
+const blockoutMeshes = [...scene.meshes];
+
 // Placeholder silhouette; final character will be a rigged GLB authored in Blender.
 const player = new TransformNode("player-root", scene);
 const torso = MeshBuilder.CreateCapsule("player-torso", { height: 1.25, radius: 0.32 }, scene);
@@ -274,6 +278,26 @@ scene.onBeforeRenderObservable.add(() => {
     fpsElapsed = 0;
   }
 });
+
+// Load the real Blender-exported courtyard when the CI artifact is available.
+SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_academy_courtyard.glb", scene)
+  .then(result => {
+    blockoutMeshes.forEach(mesh => { mesh.visibility = 0; mesh.isPickable = false; });
+    result.meshes.forEach(mesh => {
+      if (mesh.getTotalVertices && mesh.getTotalVertices() > 0) {
+        mesh.checkCollisions = false;
+        mesh.receiveShadows = true;
+        if (shadows) shadows.addShadowCaster(mesh);
+      }
+    });
+    document.getElementById("status").textContent =
+      "Pátio importado do Blender 4.2.9 · GLB carregado. O personagem continua sendo placeholder.";
+  })
+  .catch(error => {
+    console.warn("Blender courtyard GLB unavailable; keeping Babylon blockout.", error);
+    document.getElementById("status").textContent =
+      "Pátio em blockout Babylon.js · GLB Blender ainda não disponível neste build.";
+  });
 
 const quality = document.getElementById("quality");
 function setQuality(mode) {
