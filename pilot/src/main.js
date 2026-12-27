@@ -277,10 +277,11 @@ scene.onBeforeRenderObservable.add(() => {
 // Load the real Blender-exported courtyard and the fixed protagonist rig.
 let courtyardLoaded = false;
 let protagonistLoaded = false;
+let protagonistWalkGroup = null;
 function refreshAssetStatus() {
   const status = document.getElementById("status");
   if (courtyardLoaded && protagonistLoaded) {
-    status.textContent = "Pátio Blender 4.2.9 + protagonista rigged carregados. O rig possui IK nas pernas; ciclo de caminhada ainda não criado.";
+    status.textContent = "Pátio + protagonista rigged + ciclo-base carregados. Animação aguardando integração de root motion.";
   } else if (courtyardLoaded) {
     status.textContent = "Pátio importado do Blender 4.2.9. Carregando o protagonista.";
   } else if (protagonistLoaded) {
@@ -310,6 +311,8 @@ SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_protagonist_rig.glb", scen
   .then(result => {
     const characterRoot = result.transformNodes?.find(node => node.name === "Aurora Student | Rig");
     if (!characterRoot) throw new Error("Armature root not found in protagonist GLB");
+    protagonistWalkGroup = result.animationGroups?.[0] || null;
+    if (!protagonistWalkGroup) throw new Error("Biomechanical walk-cycle animation missing from protagonist GLB");
     characterRoot.parent = player;
     characterRoot.position.set(0, 0, 0);
     result.meshes.forEach(mesh => {
