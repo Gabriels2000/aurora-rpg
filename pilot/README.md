@@ -1,37 +1,49 @@
-# Aurora RPG — piloto Babylon.js
+# Aurora RPG — primeira vertical slice jogável
 
-Este diretório é um laboratório independente. Ele não substitui o site principal e não está conectado ao deploy do Render.
-
-## Requisitos
-
-- Node.js 20 ou superior recomendado.
-- Navegador com WebGL 2.
-- Para o PC de referência (i5 8ª geração / 8 GB RAM), fechar ferramentas pesadas durante o teste.
+Este diretório é um laboratório independente. Não substitui o site principal e não está conectado ao deploy de produção do Render.
 
 ## Executar localmente
 
-A partir desta pasta:
+Requisitos: Node.js 20+, navegador com WebGL 2.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Abra a URL local informada pelo Vite. Para validar o pacote de produção:
+Abra a URL local informada pelo Vite. Para validar o pacote:
 
 ```bash
 npm run build
 npm run preview
+npm run test:browser
 ```
+
+Os modelos Blender são gerados pelo workflow do GitHub Actions e copiados para `pilot/public/assets` durante o build automatizado.
 
 ## Controles
 
 - WASD ou setas: mover.
-- No celular: setas táteis na tela.
-- O progresso de posição é salvo no armazenamento local do navegador.
+- E: interagir com o portal, Mestra Elowen e mural.
+- 1: lançar Lume perto de uma das três lanternas, depois de aprender o feitiço.
+- Escape ou botão Continuar: fechar diálogo.
+- Celular: controles táteis de movimento e botão contextual de interação/Lume.
 
-## Estado honesto
+## Conteúdo desta fatia
 
-Esta primeira cena é um **blockout técnico**, não arte final. Ela verifica a inicialização do Babylon.js, projeção ortográfica, câmera seguindo o jogador, entrada por teclado/toque, renderização, indicador de FPS e persistência local simples.
+1. Explorar o pátio e examinar o portal da Academia Aurora.
+2. Conversar com Mestra Elowen.
+3. Consultar o mural de avisos.
+4. Voltar à professora e aprender Lume.
+5. Acender três lanternas com o feitiço.
+6. Concluir o primeiro objetivo narrativo.
 
-Ainda faltam: validar as colisões em execução real, interação com NPCs, rig/GLB do Blender, animações finais, materiais/texturas de produção, otimização medida no PC Intel UHD 620 e Safari iOS, acessibilidade, carregamento por área e testes automatizados. Não declarar compatibilidade nem qualidade final antes desses testes.
+A posição do personagem e o progresso da missão (etapa, feitiço aprendido e lanternas acesas) são salvos localmente no navegador. Esse salvamento não sincroniza entre dispositivos nem substitui um sistema de conta/nuvem.
+
+## Estado honesto e limites
+
+Esta é uma **vertical slice inicial**, não o RPG completo de oito anos. A cena e o protagonista ainda são blockout/arte provisória. O rig e o ciclo-base foram exportados do Blender, mas a caminhada ainda não está integrada ao deslocamento real (root motion/stride).
+
+Ainda faltam: casas e cerimônia de seleção, aulas e calendário escolar, inventário, combate, amizades, vila, demais áreas, progressão completa, arte final, acessibilidade auditada, carregamento por área e otimização medida no PC Intel UHD 620. O teste automatizado de navegador está em expansão para cobrir a missão, o feitiço, a persistência e a interface móvel; não declarar aprovado antes do CI atual concluir.
+
+Nenhuma alteração foi feita em `main`, nenhum merge foi realizado e nenhum deploy de produção foi disparado.
