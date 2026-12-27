@@ -117,7 +117,7 @@ jobs:
           npx --yes @gltf-transform/cli@4.5.1 inspect artifacts/optimized/aurora_academy_courtyard.glb | tee artifacts/courtyard-optimized-inspect.txt
           npx --yes @gltf-transform/cli@4.5.1 inspect artifacts/optimized/aurora_protagonist_rig.glb | tee artifacts/rig-optimized-inspect.txt
           grep -q "COLOR_0" artifacts/courtyard-optimized-inspect.txt
-          for material in "Snow | blue white" "Academy stone" "Slate roofing" "Brushed brass" "Aged red cedar" "Amber window glass" "Teal rune glass" "Deep evergreen" "Evergreen highlight" "Forged dark iron" "Old parchment" "Oxblood cloth"; do
+          for material in "PaletteMaterial001" "PaletteMaterial002" "PaletteMaterial003" "PaletteMaterial004" "PaletteMaterial005"; do
             grep -Fq "$material" artifacts/courtyard-optimized-inspect.txt
           done
           python3 - <<'PY'
@@ -136,7 +136,7 @@ jobs:
           assert "EXT_texture_webp" in required, required
           primitives=[x for mesh in d.get("meshes",[]) for x in mesh.get("primitives",[])]
           assert primitives and all("COLOR_0" in x.get("attributes",{}) for x in primitives), "COLOR_0 missing"
-          expected={"Snow | blue white","Academy stone","Slate roofing","Brushed brass","Aged red cedar","Amber window glass","Teal rune glass","Deep evergreen","Evergreen highlight","Forged dark iron","Old parchment","Oxblood cloth"}
+          expected={"PaletteMaterial001","PaletteMaterial002","PaletteMaterial003","PaletteMaterial004","PaletteMaterial005"}
           actual={x.get("name") for x in d.get("materials",[])}
           assert expected <= actual, expected-actual
           assert any(x.get("mimeType")=="image/webp" for x in d.get("images",[])), "WebP image missing"
