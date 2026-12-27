@@ -13,7 +13,7 @@ from mathutils import Vector
 
 # ---------- Output ----------
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-OUT = Path(args[0]).expanduser().resolve() if args else Path("//exports").resolve()
+OUT = Path(args[0]).expanduser().resolve() if args else (Path.cwd() / "exports").resolve()
 OUT.mkdir(parents=True, exist_ok=True)
 BLEND_OUT = OUT / "aurora_academy_courtyard.blend"
 GLB_OUT = OUT / "aurora_academy_courtyard.glb"
