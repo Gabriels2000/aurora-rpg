@@ -633,7 +633,7 @@ window.__auroraDebug = { player, collider, camera, keys, saveProgress, saveStory
   get input() { return { right: Number(keys.has("d") || keys.has("arrowright") || directions.has("right")) - Number(keys.has("a") || keys.has("arrowleft") || directions.has("left")), down: Number(keys.has("s") || keys.has("arrowdown") || directions.has("down")) - Number(keys.has("w") || keys.has("arrowup") || directions.has("up")) }; },
   get lastKeyEvent() { return lastKeyEvent; },
   get lastMovement() { return lastMovementDebug; },
-  get spawnCollision() { return { blocked: isMovementBlocked(0, 7), xProbe: isMovementBlocked(0.1, 7), zProbe: isMovementBlocked(0, 7.1) }; },
+  get spawnCollision() { return { blocked: isMovementBlocked(0, 10), xProbe: isMovementBlocked(0.1, 10), zProbe: isMovementBlocked(0, 10.1) }; },
   setPaused(value) { pauseMovement = Boolean(value); },
   getNearbyActor() { return nearbyActor?.id ?? null; }, getNearbyLantern() { return nearbyLantern?.id ?? null; }, getQuestStep() { return questStep; } };
 window.addEventListener("pagehide", () => { saveProgress(); saveStory(); });
@@ -645,9 +645,8 @@ window.addEventListener("beforeunload", () => { saveProgress(); saveStory(); });
 // A wall-clock autosave remains reliable even when the render loop is throttled.
 window.setInterval(() => { saveProgress(); saveStory(); }, 500);
 
-const movementObstacles = [
-  [0, 2.3, 1.95], [-2.1, -5.2, 0.58], [2.1, -5.2, 0.58]
-];
+// courtyard_meta.json is the sole source of collision geometry.
+const movementObstacles = [];
 let courtyardMeta = null;
 fetch("/assets/courtyard_meta.json").then(response => {
   if (!response.ok) throw new Error("courtyard_meta.json HTTP " + response.status);
