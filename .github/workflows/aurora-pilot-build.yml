@@ -93,6 +93,12 @@ jobs:
         with:
           node-version: 20
       - run: npm install --no-audit --no-fund
+      - name: Bundle the local meshopt decoder (no CDN)
+        run: |
+          mkdir -p public/vendor
+          test -f node_modules/meshoptimizer/meshopt_decoder.cjs
+          cp node_modules/meshoptimizer/meshopt_decoder.cjs public/vendor/meshopt_decoder.js
+          test -s public/vendor/meshopt_decoder.js
       - name: Inspect source, optimize and inspect optimized GLBs
         run: |
           mkdir -p artifacts/optimized

@@ -1,10 +1,13 @@
 import "@babylonjs/loaders/glTF";
 import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader.js";
+import { MeshoptCompression } from "@babylonjs/core/Meshes/Compression/meshoptCompression.js";
 import {
   ArcRotateCamera, Color3, Color4, DirectionalLight, Engine, HemisphericLight,
   MeshBuilder, PBRMaterial, PointLight, Scene, ShadowGenerator, TransformNode, Vector3,
   ImageProcessingConfiguration
 } from "@babylonjs/core";
+
+MeshoptCompression.Configuration.decoder = { url: "/vendor/meshopt_decoder.js" };
 
 const statusElement = document.getElementById("status");
 let hasFatalError = false;
@@ -266,7 +269,7 @@ const legs = [-0.16, 0.16].map((x, i) => {
   add(leg, mats.roof, true, false);
   return leg;
 });
-player.position.set(0, 0, 7);
+player.position.set(0, 0, 10);
 const placeholderMeshes = [torso, head, hair, ...legs];
 
 // Dedicated invisible body handles collisions against buildings and tree trunks.
@@ -275,7 +278,7 @@ collider.isVisible = false;
 collider.isPickable = false;
 collider.checkCollisions = true;
 collider.ellipsoid = new Vector3(0.34, 0.82, 0.34);
-collider.position.set(0, 0.86, 7);
+collider.position.set(0, 0.86, 10);
 
 
 // --- Playable first-arrival slice: interaction, objectives and persistent story state.
@@ -290,7 +293,7 @@ try {
     questStep = Math.max(0, Math.min(6, storySave.questStep));
     spellUnlocked = Boolean(storySave.spellUnlocked);
     litLanterns = Array.isArray(storySave.litLanterns)
-      ? [...new Set(storySave.litLanterns.filter(id => ["west", "east", "gate"].includes(id)))]
+      ? [...new Set(storySave.litLanterns.map(id => ({ west: "lantern1", east: "lantern2", gate: "lantern3" }[id] || id)).filter(id => ["lantern1", "lantern2", "lantern3"].includes(id)))]
       : [];
     selectedHouse = typeof storySave.selectedHouse === "string" ? storySave.selectedHouse : null;
   }
@@ -306,44 +309,44 @@ const storySteps = [
   { title: "Primeiro dia concluído", detail: "Você chegou à Aurora, dominou Lume e encontrou seu lugar na Academia. Sua jornada está salva.", target: null }
 ];
 const storyActors = [
-  { id: "portal", label: "Portal da Academia", x: 0, z: -4.6, radius: 2.3,
+  { id: "portal", label: "Portal da Academia", x: 0, z: -10.8, radius: 2.3,
     message: "As portas da Academia Aurora se erguem diante de você. A inscrição dourada diz: ‘Toda jornada começa com uma escolha’. O frio parece menos intenso aqui." },
-  { id: "elowen", label: "Mestra Elowen", x: -6, z: 1.2, radius: 2.2,
+  { id: "elowen", label: "Mestra Elowen", x: 0, z: -1.5, radius: 2.2,
     message: "Mestra Elowen sorri ao reconhecer o novo estudante. ‘Bem-vindo à Aurora. Observe, pergunte e nunca tenha medo de aprender. A magia começa com atenção.’" },
-  { id: "mural", label: "Mural de avisos", x: 6, z: 1.2, radius: 2.2,
+  { id: "mural", label: "Mural de avisos", x: 8.6, z: 1.8, radius: 2.2,
     message: "No mural há um aviso: ‘Novos estudantes: apresentação no Salão Central. Fundamentos Arcanos com Mestra Elowen. Tragam curiosidade — e um caderno.’" }
 ];
 // Visible landmarks for the three first-arrival interactions. These are authored
 // after the technical blockout list so the imported Blender scene does not hide them.
 const portalPlaque = MeshBuilder.CreateBox("arrival-portal-plaque", { width: 1.5, height: 0.9, depth: 0.12 }, scene);
-portalPlaque.position.set(0, 2.25, -4.42);
+portalPlaque.position.set(0, 2.25, -10.8);
 add(portalPlaque, mats.trim, true, false);
 const portalPlaqueFace = MeshBuilder.CreateBox("arrival-portal-plaque-face", { width: 1.25, height: 0.66, depth: 0.04 }, scene);
-portalPlaqueFace.position.set(0, 2.25, -4.34);
+portalPlaqueFace.position.set(0, 2.25, -10.72);
 add(portalPlaqueFace, mats.roof, false, false);
 
 const elowenBody = MeshBuilder.CreateCapsule("elowen-teacher-body", { height: 1.45, radius: 0.36 }, scene);
-elowenBody.position.set(-6, 0.92, 1.2);
+elowenBody.position.set(0, 0.92, -1.5);
 add(elowenBody, mats.trim, true, false);
 const elowenHead = MeshBuilder.CreateSphere("elowen-teacher-head", { diameter: 0.48, segments: 12 }, scene);
-elowenHead.position.set(-6, 1.92, 1.2);
+elowenHead.position.set(0, 1.92, -1.5);
 add(elowenHead, mats.skin, true, false);
 const elowenHair = MeshBuilder.CreateSphere("elowen-teacher-hair", { diameter: 0.52, segments: 10 }, scene);
-elowenHair.position.set(-6, 2.08, 1.12);
+elowenHair.position.set(0, 2.08, -1.58);
 elowenHair.scaling.y = 0.65;
 add(elowenHair, mats.hair, true, false);
 
 const noticeBoard = MeshBuilder.CreateBox("arrival-notice-board", { width: 1.9, height: 1.55, depth: 0.16 }, scene);
-noticeBoard.position.set(6, 1.55, 1.2);
+noticeBoard.position.set(8.6, 1.55, 1.8);
 add(noticeBoard, mats.wood, true, false);
 const noticeBoardFace = MeshBuilder.CreateBox("arrival-notice-board-face", { width: 1.62, height: 1.27, depth: 0.05 }, scene);
-noticeBoardFace.position.set(6, 1.55, 1.1);
+noticeBoardFace.position.set(8.6, 1.55, 1.7);
 add(noticeBoardFace, mats.snow, false, false);
 
 const lanternTargets = [
-  { id: "west", x: -10, z: -1 },
-  { id: "east", x: 10, z: -1 },
-  { id: "gate", x: 0, z: -10 }
+  { id: "lantern1", x: -6.8, z: -4.7 },
+  { id: "lantern2", x: 6.8, z: -4.7 },
+  { id: "lantern3", x: 3.8, z: 7.4 }
 ].map(target => {
   const post = MeshBuilder.CreateCylinder("practice-lantern-post-" + target.id, { height: 2.1, diameter: 0.14, tessellation: 8 }, scene);
   post.position.set(target.x, 1.05, target.z);
@@ -353,13 +356,11 @@ const lanternTargets = [
   lamp.position.set(target.x, 2.22, target.z);
   add(lamp, lampMaterial, true, false);
   const isLit = litLanterns.includes(target.id);
-  if (isLit) {
-    lampMaterial.emissiveColor = new Color3(1, 0.55, 0.16);
-    lampMaterial.emissiveIntensity = 1.5;
-  }
+  lampMaterial.emissiveColor = new Color3(1, 0.48, 0.16);
+  lampMaterial.emissiveIntensity = isLit ? 1.5 : 0.48;
   const glowLight = new PointLight("lantern-point-light-" + target.id, new Vector3(target.x, 2.2, target.z), scene);
   glowLight.diffuse = new Color3(1, 0.58, 0.25);
-  glowLight.intensity = isLit ? 0.85 : 0;
+  glowLight.intensity = isLit ? 0.95 : 0.32;
   glowLight.range = 7;
   return { ...target, lamp, lampMaterial, glowLight, lit: isLit, radius: 2.4 };
 });
@@ -645,13 +646,21 @@ window.addEventListener("beforeunload", () => { saveProgress(); saveStory(); });
 window.setInterval(() => { saveProgress(); saveStory(); }, 500);
 
 const movementObstacles = [
-  [0, 2.3, 1.95], [-2.1, -5.2, 0.58], [2.1, -5.2, 0.58],
-  [-5.2, -3.5, 0.28], [5.2, -3.5, 0.28],
-  [-5.2, 4.0, 0.28], [5.2, 4.0, 0.28],
-  [-5.2, 10.0, 0.28], [5.2, 10.0, 0.28]
+  [0, 2.3, 1.95], [-2.1, -5.2, 0.58], [2.1, -5.2, 0.58]
 ];
+let courtyardMeta = null;
+fetch("/assets/courtyard_meta.json").then(response => {
+  if (!response.ok) throw new Error("courtyard_meta.json HTTP " + response.status);
+  return response.json();
+}).then(meta => { courtyardMeta = meta; }).catch(error => setFatalError(error, "Falha ao carregar colisões do pátio"));
 function isMovementBlocked(px, pz) {
-  if (pz < -5.9 && Math.abs(px) > 2.0 && Math.abs(px) < 13.8) return true;
+  if (courtyardMeta) {
+    const b = courtyardMeta.bounds;
+    if (px < b.minX + 0.34 || px > b.maxX - 0.34 || pz < b.minZ + 0.34 || pz > b.maxZ - 0.34) return true;
+    const walkable = (courtyardMeta.walkable || []).some(r => px >= r.minX + 0.34 && px <= r.maxX - 0.34 && pz >= r.minZ + 0.34 && pz <= r.maxZ - 0.34);
+    if (!walkable) return true;
+    if ((courtyardMeta.obstacles || []).some(r => px >= r.minX - 0.34 && px <= r.maxX + 0.34 && pz >= r.minZ - 0.34 && pz <= r.maxZ + 0.34)) return true;
+  }
   return movementObstacles.some(([ox, oz, radius]) => Math.hypot(px - ox, pz - oz) < radius + 0.34);
 }
 
@@ -706,6 +715,7 @@ scene.onBeforeRenderObservable.add(() => {
     player.rotation.y = Math.atan2(x, z);
   } else if (protagonistWalkGroup?.isPlaying) {
     protagonistWalkGroup.stop();
+    if (protagonistIdleGroup && !protagonistIdleGroup.isPlaying) protagonistIdleGroup.start(true);
   }
   nearbyActor = null;
   let nearestDistance = Infinity;
@@ -770,13 +780,15 @@ scene.onBeforeRenderObservable.add(() => {
 // Load the real Blender-exported courtyard and the fixed protagonist rig.
 let courtyardLoaded = false;
 let protagonistLoaded = false;
+window.__auroraAssetStatus = () => ({ courtyardLoaded, protagonistLoaded, metadataLoaded: Boolean(courtyardMeta), fatal: hasFatalError, colliderIds: courtyardMeta?.obstacles?.map(item => item.id) || [] });
+window.__auroraHasFatalError = () => hasFatalError;
 let protagonistWalkGroup = null;
 let protagonistIdleGroup = null;
 let protagonistCastGroup = null;
 function refreshAssetStatus() {
   const status = document.getElementById("status");
   if (courtyardLoaded && protagonistLoaded) {
-    setStatus("Pátio + protagonista rigged + ciclo-base carregados. Animação aguardando integração de root motion.");
+    setStatus("Pátio + protagonista rigged carregados. WASD / setas / toque para explorar.");
   } else if (courtyardLoaded) {
     setStatus("Pátio importado do Blender 4.2.9. Carregando o protagonista.");
   } else if (protagonistLoaded) {
@@ -826,6 +838,7 @@ SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_protagonist_rig.glb", scen
     });
     placeholderMeshes.forEach(mesh => { mesh.visibility = 0; mesh.isPickable = false; });
     protagonistLoaded = true;
+    if (protagonistIdleGroup) protagonistIdleGroup.start(true);
     refreshAssetStatus();
   })
   .catch(error => {
