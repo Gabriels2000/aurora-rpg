@@ -367,7 +367,7 @@ for (const x of [-15.5, 15.5]) {
 
 const storyPanel = document.createElement("section");
 storyPanel.id = "storyPanel";
-storyPanel.innerHTML = '<div class="story-kicker">CAPÍTULO 1 · A CHEGADA</div><strong id="questTitle"></strong><p id="questDetail"></p><div id="spellState"></div><div id="houseChoices"></div><div id="interactHint">Explore o pátio · WASD / setas · E para interagir</div>';
+storyPanel.innerHTML = '<div class="story-kicker">CAPÍTULO 1 · A CHEGADA</div><strong id="questTitle"></strong><p id="questDetail"></p><div id="questProgress" aria-label="Progresso da missão"></div><div id="spellState"></div><div id="houseChoices"></div><div id="interactHint">Explore o pátio · WASD / setas · E para interagir</div>';
 document.body.appendChild(storyPanel);
 const dialog = document.createElement("div");
 dialog.id = "storyDialog";
@@ -413,6 +413,11 @@ function updateStoryUI() {
   document.getElementById("spellState").textContent =
     (spellUnlocked ? "✦ Feitiço aprendido: LUME · tecla 1" : "Feitiços: ainda não aprendidos") +
     (selectedHouse ? " · Casa: " + selectedHouse : "");
+  const progress = document.getElementById("questProgress");
+  const total = 6;
+  const completed = Math.min(questStep, total);
+  progress.innerHTML = '<div class="progress-track"><span style="width:' + (completed / total * 100) + '%"></span></div><div class="progress-caption">JORNADA · ' + completed + ' / ' + total + ' ETAPAS</div>' +
+    (questStep === 4 ? '<div class="lantern-pips">' + [0,1,2].map(i => '<i class="' + (i < litLanterns.length ? 'lit' : '') + '"></i>').join('') + '</div>' : '');
   houseChoices.style.display = questStep === 5 && !selectedHouse ? "grid" : "none";
 }
 function saveStory() {
@@ -573,15 +578,22 @@ scene.onBeforeRenderObservable.add(() => {
     // Resolve the intended position explicitly, then mirror it to the visual root.
     const nextX = Math.max(-19.2, Math.min(19.2, player.position.x + x * speed * dt));
     const nextZ = Math.max(-15.2, Math.min(15.2, player.position.z + z * speed * dt));
-    const blockedByWing = nextZ < -6.0 && Math.abs(nextX) > 2.0 && Math.abs(nextX) < 14.0;
-    if (!blockedByWing) {
-      player.position.x = nextX;
-      player.position.z = nextZ;
-    } else if (Math.abs(nextX - player.position.x) > 0.0001) {
-      player.position.x = nextX;
-    } else if (Math.abs(nextZ - player.position.z) > 0.0001) {
-      player.position.z = nextZ;
-    }
+    const blockedByWing = (nextZ < -5.9 && Math.abs(nextX) > 2.0 && Math.abs(nextX) < 13.8);
+    const obstacles = [
+      [0, 2.3, 1.95], [-2.1, -5.2, 0.58], [2.1, -5.2, 0.58],
+      [-5.2, -3.5, 0.28], [5.2, -3.5, 0.28],
+      [-5.2, 4.0, 0.28], [5.2, 4.0, 0.28],
+      [-5.2, 10.0, 0.28], [5.2, 10.0, 0.28]
+    ];
+    const blocked = (px, pz) => {
+      if (pz < -5.9 && Math.abs(px) > 2.0 && Math.abs(px) < 13.8) return true;
+      return obstacles.some(([ox, oz, radius]) => Math.hypot(px - ox, pz - oz) < radius + 0.34);
+    };
+    // Axis-separated resolution keeps the player sliding along props and walls.
+    const tryX = blockedByWing || blocked(nextX, player.position.z) ? player.position.x : nextX;
+    const tryZ = blocked(tryX, nextZ) ? player.position.z : nextZ;
+    player.position.x = tryX;
+    player.position.z = tryZ;
     collider.position.x = player.position.x;
     collider.position.z = player.position.z;
     player.rotation.y = Math.atan2(x, z);
