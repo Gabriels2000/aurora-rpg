@@ -160,6 +160,27 @@ try {
      dpadPointer.push({ dir, dx: +(held.x - before.x).toFixed(3), dz: +(held.z - before.z).toFixed(3), result: "PASS" });
    }
    console.log("WEBKIT_DPAD_POINTER_PASS", JSON.stringify({ spawn, dpadPointer }));
+   await safariPage.evaluate(() => {
+     window.__auroraTouchProbe = { start: 0, end: 0 };
+     document.querySelectorAll("#touch [data-dir]").forEach(button => {
+       button.addEventListener("touchstart", () => window.__auroraTouchProbe.start++, { capture: true });
+       button.addEventListener("touchend", () => window.__auroraTouchProbe.end++, { capture: true });
+     });
+   });
+   const actualTouchTaps = [];
+   for (const dir of ["up", "left", "down", "right"]) {
+     const control = safariPage.locator('#touch [data-dir="' + dir + '"]');
+     const rect = await control.boundingBox();
+     if (!rect) throw new Error("WebKit touch target missing for " + dir);
+     const before = await safariPage.evaluate(() => ({ ...window.__auroraTouchProbe }));
+     await safariPage.touchscreen.tap(rect.x + rect.width / 2, rect.y + rect.height / 2);
+     const after = await safariPage.evaluate(() => ({ ...window.__auroraTouchProbe }));
+     if (after.start !== before.start + 1 || after.end !== before.end + 1) {
+       throw new Error("Playwright real-touch tap did not reach " + dir + ": " + JSON.stringify({ before, after }));
+     }
+     actualTouchTaps.push({ dir, touchstart: after.start, touchend: after.end, result: "PASS" });
+   }
+   console.log("WEBKIT_DPAD_REAL_TOUCH_TAP_PASS", JSON.stringify(actualTouchTaps));
    const dpadTouch = [];
    for (const dir of ["up", "left", "down", "right"]) {
      await safariPage.evaluate(() => {
