@@ -63,13 +63,13 @@ function applyRenderScale(mode) {
 
 
 const scene = new Scene(engine);
-scene.clearColor = new Color4(0.68, 0.77, 0.81, 1);
+scene.clearColor = new Color4(0.27, 0.37, 0.51, 1);
 scene.fogMode = Scene.FOGMODE_EXP2;
-scene.fogDensity = 0.0065;
-scene.fogColor = new Color3(0.68, 0.77, 0.81);
+scene.fogDensity = 0.0038;
+scene.fogColor = new Color3(0.34, 0.44, 0.58);
 scene.collisionsEnabled = false;
 
-const camera = new ArcRotateCamera("isometric-camera", 3 * Math.PI / 4, 1.02, 19, new Vector3(0, 0, 0), scene);
+const camera = new ArcRotateCamera("isometric-camera", 3 * Math.PI / 4, 1.02, 19, new Vector3(0, 0, 5.5), scene);
 camera.mode = ArcRotateCamera.ORTHOGRAPHIC_CAMERA;
 camera.inputs.clear();
 camera.lowerBetaLimit = 0.8;
@@ -324,16 +324,49 @@ const portalPlaqueFace = MeshBuilder.CreateBox("arrival-portal-plaque-face", { w
 portalPlaqueFace.position.set(0, 2.25, -10.72);
 add(portalPlaqueFace, mats.roof, false, false);
 
-const elowenBody = MeshBuilder.CreateCapsule("elowen-teacher-body", { height: 1.45, radius: 0.36 }, scene);
-elowenBody.position.set(0, 0.92, -1.5);
-add(elowenBody, mats.trim, true, false);
-const elowenHead = MeshBuilder.CreateSphere("elowen-teacher-head", { diameter: 0.48, segments: 12 }, scene);
-elowenHead.position.set(0, 1.92, -1.5);
+// Elowen is a readable stylized teacher, not a capsule placeholder.
+const elowenBody = MeshBuilder.CreateCylinder("elowen-tailored-robe", {
+  height: 1.62, diameterTop: 0.62, diameterBottom: 1.02, tessellation: 16
+}, scene);
+elowenBody.position.set(0, 0.84, -1.5);
+add(elowenBody, mats.roof, true, false);
+const elowenMantle = MeshBuilder.CreateCylinder("elowen-teal-mantle", {
+  height: 1.28, diameterTop: 0.7, diameterBottom: 1.08, tessellation: 16
+}, scene);
+elowenMantle.position.set(0, 0.88, -1.5);
+add(elowenMantle, mats.robe, true, false);
+const elowenHem = MeshBuilder.CreateTorus("elowen-gold-hem", { diameter: 0.94, thickness: 0.045, tessellation: 24 }, scene);
+elowenHem.position.set(0, 0.18, -1.5);
+add(elowenHem, mats.trim, false, false);
+const elowenHead = MeshBuilder.CreateSphere("elowen-teacher-face", { diameter: 0.48, segments: 16 }, scene);
+elowenHead.position.set(0, 1.93, -1.5);
 add(elowenHead, mats.skin, true, false);
-const elowenHair = MeshBuilder.CreateSphere("elowen-teacher-hair", { diameter: 0.52, segments: 10 }, scene);
-elowenHair.position.set(0, 2.08, -1.58);
-elowenHair.scaling.y = 0.65;
+const elowenHair = MeshBuilder.CreateSphere("elowen-swept-hair", { diameter: 0.57, segments: 16 }, scene);
+elowenHair.position.set(0, 2.13, -1.53);
+elowenHair.scaling.set(1.05, 0.72, 0.9);
 add(elowenHair, mats.hair, true, false);
+for (const side of [-1, 1]) {
+  const lock = MeshBuilder.CreateSphere("elowen-long-hair-lock", { diameter: 0.25, segments: 10 }, scene);
+  lock.position.set(side * 0.23, 1.78, -1.57);
+  lock.scaling.set(0.78, 1.8, 0.82);
+  add(lock, mats.hair, true, false);
+  const eye = MeshBuilder.CreateSphere("elowen-eye", { diameter: 0.055, segments: 8 }, scene);
+  eye.position.set(side * 0.095, 1.96, -1.27);
+  add(eye, mats.darkMetal, false, false);
+  const sleeve = MeshBuilder.CreateCylinder("elowen-robe-sleeve", {
+    height: 0.78, diameterTop: 0.2, diameterBottom: 0.3, tessellation: 10
+  }, scene);
+  sleeve.position.set(side * 0.43, 1.12, -1.5);
+  sleeve.rotation.z = side * -0.48;
+  add(sleeve, mats.roof, true, false);
+}
+const elowenCollar = MeshBuilder.CreateTorus("elowen-gold-collar", { diameter: 0.48, thickness: 0.075, tessellation: 20 }, scene);
+elowenCollar.position.set(0, 1.65, -1.5);
+add(elowenCollar, mats.trim, false, false);
+const elowenBook = MeshBuilder.CreateBox("elowen-field-book", { width: 0.34, height: 0.42, depth: 0.09 }, scene);
+elowenBook.position.set(0.46, 0.98, -1.24);
+elowenBook.rotation.z = -0.22;
+add(elowenBook, mats.wood, true, false);
 
 const noticeBoard = MeshBuilder.CreateBox("arrival-notice-board", { width: 1.9, height: 1.55, depth: 0.16 }, scene);
 noticeBoard.position.set(8.6, 1.55, 1.8);
@@ -609,23 +642,35 @@ window.addEventListener("keyup", event => {
   keys.delete(key);
 }, { capture: true });
 window.addEventListener("blur", () => { keys.clear(); directions.clear(); });
-window.addEventListener("pointerup", () => directions.clear());
-document.querySelectorAll("[data-dir]").forEach(button => {
+document.addEventListener("visibilitychange", () => { if (document.hidden) { keys.clear(); directions.clear(); } });
+document.querySelectorAll("#touch [data-dir]").forEach(button => {
   const dir = button.dataset.dir;
-  const down = event => { event.preventDefault(); directions.add(dir); };
-  const up = event => { event.preventDefault(); directions.delete(dir); };
-  button.addEventListener("pointerdown", event => {
+  const press = event => {
     event.preventDefault();
-    try { button.setPointerCapture(event.pointerId); } catch {}
     directions.add(dir);
-  });
-  button.addEventListener("pointerup", event => {
+  };
+  const release = event => {
     event.preventDefault();
     directions.delete(dir);
+  };
+  // Pointer Events are the primary iOS Safari path; capture keeps a held direction
+  // active even when the finger drifts outside the 54px control.
+  button.addEventListener("pointerdown", event => {
+    press(event);
+    try { button.setPointerCapture(event.pointerId); } catch {}
+  }, { passive: false });
+  button.addEventListener("pointerup", event => {
+    release(event);
     try { button.releasePointerCapture(event.pointerId); } catch {}
-  });
-  button.addEventListener("pointercancel", up);
-  button.addEventListener("lostpointercapture", up);
+  }, { passive: false });
+  button.addEventListener("pointercancel", release, { passive: false });
+  button.addEventListener("lostpointercapture", release, { passive: false });
+  // iOS Safari fallback. Explicitly non-passive so preventDefault suppresses
+  // page gestures while the directional control is held.
+  button.addEventListener("touchstart", press, { passive: false });
+  button.addEventListener("touchend", release, { passive: false });
+  button.addEventListener("touchcancel", release, { passive: false });
+  button.addEventListener("touchmove", event => event.preventDefault(), { passive: false });
   button.addEventListener("contextmenu", event => event.preventDefault());
 });
 
@@ -652,7 +697,7 @@ window.__auroraDebug = { player, collider, camera, keys, saveProgress, saveStory
   get input() { return { right: Number(keys.has("d") || keys.has("arrowright") || directions.has("right")) - Number(keys.has("a") || keys.has("arrowleft") || directions.has("left")), down: Number(keys.has("s") || keys.has("arrowdown") || directions.has("down")) - Number(keys.has("w") || keys.has("arrowup") || directions.has("up")) }; },
   get lastKeyEvent() { return lastKeyEvent; },
   get lastMovement() { return lastMovementDebug; },
-  get spawnCollision() { return { blocked: isMovementBlocked(0, 10), xProbe: isMovementBlocked(0.1, 10), zProbe: isMovementBlocked(0, 10.1) }; },
+  get spawnCollision() { return { blocked: isMovementBlocked(0, 10), xProbe: isMovementBlocked(0.1, 10), zProbe: isMovementBlocked(0, 10.1), clear: courtyardMeta !== null && !isMovementBlocked(0, 10) }; },
   getCollisionProbe(x, z) {
     const obstacle = courtyardMeta?.obstacles?.find(r => x >= r.minX - 0.34 && x <= r.maxX + 0.34 && z >= r.minZ - 0.34 && z <= r.maxZ + 0.34);
     return { blocked: isMovementBlocked(x, z), obstacleId: obstacle?.id ?? null };
@@ -878,11 +923,39 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
     window.__auroraAnimations = { Idle: protagonistIdleGroup, Walk: protagonistWalkGroup, CastLume: protagonistCastGroup };
     characterRoot.parent = player;
     characterRoot.position.set(0, 0, 0);
+    characterRoot.rotationQuaternion = null;
+    // Blender's authored face points along its front axis; align it to Babylon's
+    // forward (+Z) and normalize the imported hierarchy to a clear ~2.15m silhouette.
+    characterRoot.rotation.y = Math.PI;
+    const characterMeshes = result.meshes.filter(mesh => mesh.getTotalVertices?.() > 0 && mesh.getBoundingInfo);
+    characterRoot.computeWorldMatrix(true);
+    characterMeshes.forEach(mesh => mesh.computeWorldMatrix(true));
+    const beforeBounds = characterMeshes.map(mesh => mesh.getBoundingInfo().boundingBox);
+    const minY = Math.min(...beforeBounds.map(bounds => bounds.minimumWorld.y));
+    const maxY = Math.max(...beforeBounds.map(bounds => bounds.maximumWorld.y));
+    const sourceHeight = maxY - minY;
+    if (!Number.isFinite(sourceHeight) || sourceHeight < 0.5) throw new Error("Protagonist GLB has invalid world bounds: " + sourceHeight);
+    const uniformScale = 2.15 / sourceHeight;
+    characterRoot.scaling.setAll(uniformScale);
+    characterRoot.computeWorldMatrix(true);
+    characterMeshes.forEach(mesh => mesh.computeWorldMatrix(true));
+    const scaledMinY = Math.min(...characterMeshes.map(mesh => mesh.getBoundingInfo().boundingBox.minimumWorld.y));
+    characterRoot.position.y -= scaledMinY - player.position.y;
+    characterRoot.computeWorldMatrix(true);
+    characterMeshes.forEach(mesh => mesh.computeWorldMatrix(true));
+    const finalBounds = characterMeshes.map(mesh => mesh.getBoundingInfo().boundingBox);
+    window.__auroraCharacterInfo = {
+      sourceHeight, uniformScale,
+      worldMin: { x: Math.min(...finalBounds.map(b => b.minimumWorld.x)), y: Math.min(...finalBounds.map(b => b.minimumWorld.y)), z: Math.min(...finalBounds.map(b => b.minimumWorld.z)) },
+      worldMax: { x: Math.max(...finalBounds.map(b => b.maximumWorld.x)), y: Math.max(...finalBounds.map(b => b.maximumWorld.y)), z: Math.max(...finalBounds.map(b => b.maximumWorld.z)) },
+      facingYaw: characterRoot.rotation.y
+    };
     result.meshes.forEach(mesh => {
       mesh.checkCollisions = false;
       mesh.receiveShadows = true;
+      mesh.isPickable = false;
     });
-    placeholderMeshes.forEach(mesh => { mesh.visibility = 0; mesh.isPickable = false; });
+    placeholderMeshes.forEach(mesh => { mesh.setEnabled(false); mesh.isPickable = false; });
     protagonistLoaded = true;
     if (protagonistIdleGroup) protagonistIdleGroup.start(true);
     refreshAssetStatus();
