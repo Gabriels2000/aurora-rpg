@@ -1,0 +1,628 @@
+{
+  "version": "1.0.0",
+  "canonical": true,
+  "schoolYears": 8,
+  "semesters": 2,
+  "weeksPerSemester": 16,
+  "teachingWeeksPerSemester": 14,
+  "assessmentWeeksPerSemester": 1,
+  "closingWeeksPerSemester": 1,
+  "coreSubjects": [
+    {
+      "id": "magia",
+      "name": "Magia",
+      "teacher": "Celestine Arvand",
+      "continuous": true,
+      "progression": [
+        {
+          "year": 1,
+          "focus": "Fundamentos"
+        },
+        {
+          "year": 2,
+          "focus": "Elementos"
+        },
+        {
+          "year": 3,
+          "focus": "Encantamentos"
+        },
+        {
+          "year": 4,
+          "focus": "Defesa e aplicação"
+        },
+        {
+          "year": 5,
+          "focus": "Intermediária"
+        },
+        {
+          "year": 6,
+          "focus": "Não verbal"
+        },
+        {
+          "year": 7,
+          "focus": "Integrada"
+        },
+        {
+          "year": 8,
+          "focus": "Maestria"
+        }
+      ]
+    },
+    {
+      "id": "pocoes",
+      "name": "Poções",
+      "teacher": "Dorian Ashcombe",
+      "continuous": true,
+      "progression": [
+        {
+          "year": 1,
+          "focus": "Ingredientes"
+        },
+        {
+          "year": 2,
+          "focus": "Preparações simples"
+        },
+        {
+          "year": 3,
+          "focus": "Combinações"
+        },
+        {
+          "year": 4,
+          "focus": "Compostos complexos"
+        },
+        {
+          "year": 5,
+          "focus": "Avançadas"
+        },
+        {
+          "year": 6,
+          "focus": "Experimentação"
+        },
+        {
+          "year": 7,
+          "focus": "Formulações próprias"
+        },
+        {
+          "year": 8,
+          "focus": "Criação de fórmulas"
+        }
+      ]
+    },
+    {
+      "id": "transfiguracao",
+      "name": "Transfiguração",
+      "teacher": "Eveline Thorne",
+      "continuous": true,
+      "progression": [
+        {
+          "year": 1,
+          "focus": "Princípios"
+        },
+        {
+          "year": 2,
+          "focus": "Objetos pequenos"
+        },
+        {
+          "year": 3,
+          "focus": "Transformações simples"
+        },
+        {
+          "year": 4,
+          "focus": "Matéria e estrutura"
+        },
+        {
+          "year": 5,
+          "focus": "Complexas"
+        },
+        {
+          "year": 6,
+          "focus": "Avançada"
+        },
+        {
+          "year": 7,
+          "focus": "Especializadas"
+        },
+        {
+          "year": 8,
+          "focus": "Domínio avançado"
+        }
+      ]
+    },
+    {
+      "id": "historia",
+      "name": "História da Magia",
+      "teacher": "Magnus Everhart",
+      "continuous": true,
+      "progression": [
+        {
+          "year": 1,
+          "focus": "Antiguidade"
+        },
+        {
+          "year": 2,
+          "focus": "Grandes civilizações"
+        },
+        {
+          "year": 3,
+          "focus": "Guerras arcanas"
+        },
+        {
+          "year": 4,
+          "focus": "Grandes descobertas"
+        },
+        {
+          "year": 5,
+          "focus": "Contemporânea"
+        },
+        {
+          "year": 6,
+          "focus": "Proibida e controversa"
+        },
+        {
+          "year": 7,
+          "focus": "Pesquisa histórica"
+        },
+        {
+          "year": 8,
+          "focus": "Legado mágico"
+        }
+      ]
+    },
+    {
+      "id": "herbologia",
+      "name": "Herbologia",
+      "teacher": "Lysandra Florent",
+      "continuous": true,
+      "progression": [
+        {
+          "year": 1,
+          "focus": "Plantas básicas"
+        },
+        {
+          "year": 2,
+          "focus": "Cultivo"
+        },
+        {
+          "year": 3,
+          "focus": "Plantas raras"
+        },
+        {
+          "year": 4,
+          "focus": "Plantas perigosas"
+        },
+        {
+          "year": 5,
+          "focus": "Hibridização"
+        },
+        {
+          "year": 6,
+          "focus": "Ecossistemas"
+        },
+        {
+          "year": 7,
+          "focus": "Especializada"
+        },
+        {
+          "year": 8,
+          "focus": "Pesquisa e aplicação"
+        }
+      ]
+    }
+  ],
+  "yearlyElectives": [
+    {
+      "id": "voo_vassouras",
+      "name": "Voo em Vassouras",
+      "teacher": "Cassian Windermere",
+      "year": 2,
+      "offered": true
+    },
+    {
+      "id": "defesa_pessoal",
+      "name": "Defesa Pessoal",
+      "teacher": "Theron Voss",
+      "year": 2,
+      "offered": true
+    },
+    {
+      "id": "culinaria_magica",
+      "name": "Culinária Mágica",
+      "teacher": "Beatrice Honeywell",
+      "year": 2,
+      "offered": true
+    },
+    {
+      "id": "cartografia",
+      "name": "Cartografia Mágica",
+      "teacher": "Oliver Fairwind",
+      "year": 2,
+      "offered": true
+    },
+    {
+      "id": "runologia",
+      "name": "Runologia",
+      "teacher": "Elias Runehart",
+      "year": 3,
+      "offered": true
+    },
+    {
+      "id": "criaturas_magicas",
+      "name": "Criaturas Mágicas",
+      "teacher": "Morgana Whitethorn",
+      "year": 3,
+      "offered": true
+    },
+    {
+      "id": "encantamentos_objetos",
+      "name": "Encantamentos de Objetos",
+      "teacher": "Selene Nightingale",
+      "year": 3,
+      "offered": true
+    },
+    {
+      "id": "duelo",
+      "name": "Duelo",
+      "teacher": "Theron Voss",
+      "year": 3,
+      "offered": true
+    },
+    {
+      "id": "alquimia",
+      "name": "Alquimia",
+      "teacher": "Arabella Mooncrest",
+      "year": 4,
+      "offered": true
+    },
+    {
+      "id": "adivinhacao",
+      "name": "Adivinhação",
+      "teacher": "Ambrose Sterling",
+      "year": 4,
+      "offered": true
+    },
+    {
+      "id": "historia_reliquias",
+      "name": "História das Relíquias",
+      "teacher": "Helena Blackthorn",
+      "year": 4,
+      "offered": true
+    },
+    {
+      "id": "estrategia_magica",
+      "name": "Estratégia Mágica",
+      "teacher": "Victor Draven",
+      "year": 4,
+      "offered": true
+    },
+    {
+      "id": "magia_elemental",
+      "name": "Magia Elemental",
+      "teacher": "Aurora Valehart",
+      "year": 5,
+      "offered": true
+    },
+    {
+      "id": "artefatos",
+      "name": "Artefatos Mágicos",
+      "teacher": "Gideon Forge",
+      "year": 5,
+      "offered": true
+    },
+    {
+      "id": "cura_magica",
+      "name": "Cura Mágica",
+      "teacher": "Elara Moonveil",
+      "year": 5,
+      "offered": true
+    },
+    {
+      "id": "astronomia_avancada",
+      "name": "Astronomia Avançada",
+      "teacher": "Lyra Starling",
+      "year": 5,
+      "offered": true
+    },
+    {
+      "id": "aparatacao",
+      "name": "Aparatação",
+      "teacher": "Alistair Crowe",
+      "year": 6,
+      "offered": true
+    },
+    {
+      "id": "magia_nao_verbal",
+      "name": "Magia Não Verbal",
+      "teacher": "Nerissa Vane",
+      "year": 6,
+      "offered": true
+    },
+    {
+      "id": "criaturas_avancadas",
+      "name": "Criaturas Avançadas",
+      "teacher": "Rowan Greymoor",
+      "year": 6,
+      "offered": true
+    },
+    {
+      "id": "musica_harmonia",
+      "name": "Música e Harmonia",
+      "teacher": "Lucien Bellamy",
+      "year": 6,
+      "offered": true
+    },
+    {
+      "id": "magia_espacial",
+      "name": "Magia Espacial",
+      "teacher": "Evander Frost",
+      "year": 7,
+      "offered": true
+    },
+    {
+      "id": "magia_experimental",
+      "name": "Magia Experimental",
+      "teacher": "Octavia Wren",
+      "year": 7,
+      "offered": true
+    },
+    {
+      "id": "defesa_avancada",
+      "name": "Defesa Avançada",
+      "teacher": "Bastian Ironwood",
+      "year": 7,
+      "offered": true
+    },
+    {
+      "id": "pesquisa_arcana",
+      "name": "Pesquisa Arcana",
+      "teacher": "Vivienne Solstice",
+      "year": 7,
+      "offered": true
+    },
+    {
+      "id": "especializacao_arcana",
+      "name": "Especialização Arcana",
+      "teacher": "Raphael Evermoon",
+      "year": 8,
+      "offered": true
+    },
+    {
+      "id": "magia_integrada",
+      "name": "Magia Integrada",
+      "teacher": "Célia Dawnmere",
+      "year": 8,
+      "offered": true
+    },
+    {
+      "id": "etica_magica",
+      "name": "Ética Mágica",
+      "teacher": "Amara Silverleaf",
+      "year": 8,
+      "offered": true
+    },
+    {
+      "id": "projeto_independente",
+      "name": "Projeto Independente",
+      "teacher": "Sebastian Vale",
+      "year": 8,
+      "offered": true
+    }
+  ],
+  "additionalElectives": [
+    {
+      "id": "extra_1",
+      "name": "Pintura Encantada",
+      "category": "artes",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_2",
+      "name": "Teatro e Ilusionismo",
+      "category": "artes",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_3",
+      "name": "Escrita Encantada",
+      "category": "artes",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_4",
+      "name": "Dança Arcana",
+      "category": "artes",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_5",
+      "name": "Cristalografia Mágica",
+      "category": "ciencias",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_6",
+      "name": "Astrologia Arcana",
+      "category": "ciencias",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_7",
+      "name": "Línguas Antigas",
+      "category": "ciencias",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_8",
+      "name": "Física dos Fenômenos Arcanos",
+      "category": "ciencias",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_9",
+      "name": "Meteorologia Mágica",
+      "category": "ciencias",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_10",
+      "name": "Arqueologia Arcana",
+      "category": "exploracao",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_11",
+      "name": "Sobrevivência em Territórios Mágicos",
+      "category": "exploracao",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_12",
+      "name": "Navegação e Orientação",
+      "category": "exploracao",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_13",
+      "name": "Tratamento e Cuidado de Criaturas",
+      "category": "exploracao",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_14",
+      "name": "Política e Governo Mágico",
+      "category": "sociedade",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_15",
+      "name": "Economia e Comércio Arcano",
+      "category": "sociedade",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_16",
+      "name": "Direito e Legislação Mágica",
+      "category": "sociedade",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_17",
+      "name": "Etiqueta e Diplomacia",
+      "category": "sociedade",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_18",
+      "name": "Proteções e Contrafeitiços",
+      "category": "especiais",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_19",
+      "name": "Primeiros Socorros Mágicos",
+      "category": "especiais",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_20",
+      "name": "Engenharia de Artefatos",
+      "category": "especiais",
+      "offeredInCatalog": true
+    }
+  ],
+  "electivesPerYear": 4,
+  "lessonCycle": [
+    "Chegada",
+    "Explicação",
+    "Exercício",
+    "Avaliação",
+    "Conclusão"
+  ],
+  "lessonModalities": [
+    {
+      "id": "A",
+      "name": "Desenho de símbolos e gestos",
+      "input": [
+        "mouse",
+        "touch"
+      ],
+      "touchTolerance": true
+    },
+    {
+      "id": "B",
+      "name": "Minigames de execução",
+      "examples": [
+        "caldeirão",
+        "temperatura",
+        "ritmo visual sem áudio",
+        "pontaria"
+      ]
+    },
+    {
+      "id": "C",
+      "name": "Perguntas e interpretação",
+      "examples": [
+        "História",
+        "botânica",
+        "situações"
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Demonstrações e decisões",
+      "examples": [
+        "demonstração",
+        "diálogo com consequências"
+      ]
+    }
+  ],
+  "musicArcanaAudio": false,
+  "assessment": {
+    "scale": [
+      0,
+      100
+    ],
+    "weights": {
+      "theoreticalExams": 20,
+      "practicalExams": 30,
+      "projects": 25,
+      "exercisesParticipation": 15,
+      "continuous": 10
+    },
+    "annualAverage": "50% semestre 1 + 50% semestre 2",
+    "bands": [
+      {
+        "min": 90,
+        "max": 100,
+        "label": "Excelente"
+      },
+      {
+        "min": 80,
+        "max": 89,
+        "label": "Muito bom"
+      },
+      {
+        "min": 70,
+        "max": 79,
+        "label": "Bom"
+      },
+      {
+        "min": 60,
+        "max": 69,
+        "label": "Aprovado"
+      },
+      {
+        "min": 40,
+        "max": 59,
+        "label": "Recuperação"
+      },
+      {
+        "min": 0,
+        "max": 39,
+        "label": "Risco de reprovação"
+      }
+    ],
+    "recoveryOpportunities": true,
+    "examMayOnlyAssessTaughtContent": true,
+    "masteryRequiresPracticeAndFeedback": true
+  }
+}
