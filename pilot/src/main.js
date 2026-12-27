@@ -239,8 +239,35 @@ const storyActors = [
   { id: "elowen", label: "Mestra Elowen", x: -6, z: 1.2, radius: 2.2,
     message: "Mestra Elowen sorri ao reconhecer o novo estudante. ‘Bem-vindo à Aurora. Observe, pergunte e nunca tenha medo de aprender. A magia começa com atenção.’" },
   { id: "mural", label: "Mural de avisos", x: 6, z: 1.2, radius: 2.2,
-    message: "No mural há um aviso: ‘Novos estudantes: apresentação no Salão Central. Fundamentos Arcanos com Mestra Elowen. Tragam curiosidade — e um caderno.’" }
+
 ];
+// Visible landmarks for the three first-arrival interactions. These are authored
+// after the technical blockout list so the imported Blender scene does not hide them.
+const portalPlaque = MeshBuilder.CreateBox("arrival-portal-plaque", { width: 1.5, height: 0.9, depth: 0.12 }, scene);
+portalPlaque.position.set(0, 2.25, -4.42);
+add(portalPlaque, mats.trim, true, false);
+const portalPlaqueFace = MeshBuilder.CreateBox("arrival-portal-plaque-face", { width: 1.25, height: 0.66, depth: 0.04 }, scene);
+portalPlaqueFace.position.set(0, 2.25, -4.34);
+add(portalPlaqueFace, mats.roof, false, false);
+
+const elowenBody = MeshBuilder.CreateCapsule("elowen-teacher-body", { height: 1.45, radius: 0.36 }, scene);
+elowenBody.position.set(-6, 0.92, 1.2);
+add(elowenBody, mats.trim, true, false);
+const elowenHead = MeshBuilder.CreateSphere("elowen-teacher-head", { diameter: 0.48, segments: 12 }, scene);
+elowenHead.position.set(-6, 1.92, 1.2);
+add(elowenHead, mats.skin, true, false);
+const elowenHair = MeshBuilder.CreateSphere("elowen-teacher-hair", { diameter: 0.52, segments: 10 }, scene);
+elowenHair.position.set(-6, 2.08, 1.12);
+elowenHair.scaling.y = 0.65;
+add(elowenHair, mats.hair, true, false);
+
+const noticeBoard = MeshBuilder.CreateBox("arrival-notice-board", { width: 1.9, height: 1.55, depth: 0.16 }, scene);
+noticeBoard.position.set(6, 1.55, 1.2);
+add(noticeBoard, mats.wood, true, false);
+const noticeBoardFace = MeshBuilder.CreateBox("arrival-notice-board-face", { width: 1.62, height: 1.27, depth: 0.05 }, scene);
+noticeBoardFace.position.set(6, 1.55, 1.1);
+add(noticeBoardFace, mats.snow, false, false);
+
 const storyPanel = document.createElement("section");
 storyPanel.id = "storyPanel";
 storyPanel.innerHTML = '<div class="story-kicker">CAPÍTULO 1 · A CHEGADA</div><strong id="questTitle"></strong><p id="questDetail"></p><div id="interactHint">Explore o pátio · WASD / setas · E para interagir</div>';
