@@ -97,7 +97,7 @@ jobs:
           if-no-files-found: error
   build:
     needs: [changes, blender-scene, protagonist-rig]
-    if: always() && needs.changes.result == 'success' && (needs.changes.outputs.blender != 'true' || (needs.blender-scene.result == 'success' && needs.protagonist-rig.result == 'success')) && (github.event_name != 'pull_request' || github.head_ref != 'rebuild/blender-babylon-pilot')
+    if: always() && needs.changes.result == 'success' && (needs.changes.outputs.blender != 'true' || (needs.blender-scene.result == 'success' && needs.protagonist-rig.result == 'success'))
     runs-on: ubuntu-latest
     defaults:
       run:
