@@ -35,11 +35,11 @@ try{
  const expected={w:basis.forward,s:{x:-basis.forward.x,z:-basis.forward.z},ArrowUp:basis.forward,ArrowDown:{x:-basis.forward.x,z:-basis.forward.z},d:basis.right,ArrowRight:basis.right,a:{x:-basis.right.x,z:-basis.right.z},ArrowLeft:{x:-basis.right.x,z:-basis.right.z}};
  const report=[];
  for(const key of ["w","a","s","d","ArrowUp","ArrowLeft","ArrowDown","ArrowRight"]){
-  const b=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z,a:window.__auroraDebug.camera.alpha,b:window.__auroraDebug.camera.beta,f:window.__auroraDebug.frameCount}));
+  const b=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z,a:window.__auroraDebug.camera.alpha,b:window.__auroraDebug.camera.beta,f:window.__auroraDebug.frameCount,camera:window.__auroraDebug.cameraFollowStatus()}));
   await page.keyboard.down(key);let f;
   try{await page.waitForFunction(({start,k})=>{let d=window.__auroraDebug;return d&&d.frameCount>=start+4&&d.keys.has(k)&&d.lastMovement?.keys?.includes(k)},{start:b.f,k:key.toLowerCase()},{timeout:90000,polling:100});f=await page.evaluate(()=>window.__auroraDebug.frameCount)}finally{await page.keyboard.up(key)}
-  await frames(f+2);const a=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z,a:window.__auroraDebug.camera.alpha,b:window.__auroraDebug.camera.beta,f:window.__auroraDebug.frameCount}));
-  const dx=a.x-b.x,dz=a.z-b.z,dot=dx*expected[key].x+dz*expected[key].z;const pass=dot>.08&&Math.abs(a.a-b.a)<1e-8&&Math.abs(a.b-b.b)<1e-8;const row={key,result:pass?"PASS":"FAIL",dx:+dx.toFixed(3),dz:+dz.toFixed(3),expectedDot:+dot.toFixed(3)};report.push(row);console.log("DIRECTION",JSON.stringify(row));if(!pass)throw Error("Direction failed "+key)
+  await frames(f+2);const a=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z,a:window.__auroraDebug.camera.alpha,b:window.__auroraDebug.camera.beta,f:window.__auroraDebug.frameCount,camera:window.__auroraDebug.cameraFollowStatus()}));
+  const dx=a.x-b.x,dz=a.z-b.z,dot=dx*expected[key].x+dz*expected[key].z;const cameraDx=a.camera.target.x-b.camera.target.x,cameraDz=a.camera.target.z-b.camera.target.z,cameraDot=cameraDx*expected[key].x+cameraDz*expected[key].z;const pass=dot>.08&&cameraDot>.01&&a.camera.lag<1.5&&Math.abs(a.a-b.a)<1e-8&&Math.abs(a.b-b.b)<1e-8;const row={key,result:pass?"PASS":"FAIL",dx:+dx.toFixed(3),dz:+dz.toFixed(3),expectedDot:+dot.toFixed(3),cameraDot:+cameraDot.toFixed(3),cameraLag:+a.camera.lag.toFixed(3)};report.push(row);console.log("DIRECTION",JSON.stringify(row));if(!pass)throw Error("Direction failed "+key)
  }
  const pos=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
  await page.evaluate(()=>{window.__auroraDebug.saveProgress();window.__auroraDebug.saveStory()});
@@ -146,8 +146,9 @@ try {
      await safariPage.evaluate(() => {
        window.__auroraDebug.player.position.set(0, 0, 10);
        window.__auroraDebug.collider.position.set(0, 0.86, 10);
+       window.__auroraDebug.camera.target.set(0, 1.05, 10);
      });
-     const before = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z }));
+     const before = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z, camera: window.__auroraDebug.cameraFollowStatus() }));
      const control = safariPage.locator('#touch [data-dir="' + dir + '"]');
      const rect = await control.boundingBox();
      if (!rect) throw new Error("WebKit D-pad " + dir + " has no hit target");
@@ -155,14 +156,15 @@ try {
      await safariPage.mouse.down();
      await safariPage.waitForTimeout(360);
      const inputDuring = await safariPage.evaluate(() => window.__auroraDebug.input);
-     const held = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z }));
+     const held = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z, camera: window.__auroraDebug.cameraFollowStatus() }));
      await safariPage.mouse.up();
      const expectedInput = dir === "up" ? inputDuring.down < 0 : dir === "down" ? inputDuring.down > 0 :
        dir === "left" ? inputDuring.right < 0 : inputDuring.right > 0;
      if (!expectedInput) throw new Error("WebKit pointer event did not activate " + dir + ": " + JSON.stringify(inputDuring));
      const moved = Math.hypot(held.x - before.x, held.z - before.z);
-     if (moved < 0.12) { const diagnostics = await safariPage.evaluate(() => ({ input: window.__auroraDebug.input, paused: window.__auroraDebug.paused, lastMovement: window.__auroraDebug.lastMovement, lastPointerEvent: window.__auroraDebug.lastPointerEvent, activePointers: window.__auroraDebug.activePointers })); throw new Error("WebKit pointer D-pad " + dir + " did not move player: " + JSON.stringify({ before, held, moved, diagnostics })); }
-     dpadPointer.push({ dir, dx: +(held.x - before.x).toFixed(3), dz: +(held.z - before.z).toFixed(3), result: "PASS" });
+     const cameraDx = held.camera.target.x - before.camera.target.x, cameraDz = held.camera.target.z - before.camera.target.z;
+     if (moved < 0.12 || Math.hypot(cameraDx, cameraDz) < 0.01 || held.camera.lag > 1.5) { const diagnostics = await safariPage.evaluate(() => ({ input: window.__auroraDebug.input, paused: window.__auroraDebug.paused, lastMovement: window.__auroraDebug.lastMovement, lastPointerEvent: window.__auroraDebug.lastPointerEvent, activePointers: window.__auroraDebug.activePointers })); throw new Error("WebKit pointer D-pad " + dir + " did not move player: " + JSON.stringify({ before, held, moved, diagnostics })); }
+     dpadPointer.push({ dir, dx: +(held.x - before.x).toFixed(3), dz: +(held.z - before.z).toFixed(3), cameraLag: +held.camera.lag.toFixed(3), result: "PASS" });
    }
    console.log("WEBKIT_DPAD_POINTER_PASS", JSON.stringify({ spawn, dpadPointer }));
    await safariPage.evaluate(() => {
@@ -191,15 +193,16 @@ try {
      await safariPage.evaluate(() => {
        window.__auroraDebug.player.position.set(0, 0, 10);
        window.__auroraDebug.collider.position.set(0, 0.86, 10);
+       window.__auroraDebug.camera.target.set(0, 1.05, 10);
      });
-     const before = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z }));
+     const before = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z, camera: window.__auroraDebug.cameraFollowStatus() }));
      const control = safariPage.locator('#touch [data-dir="' + dir + '"]');
      await control.evaluate(button => button.dispatchEvent(new Event("touchstart", { bubbles: true, cancelable: true })));
      await safariPage.waitForTimeout(360);
-     const held = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z }));
+     const held = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z, camera: window.__auroraDebug.cameraFollowStatus() }));
      await control.evaluate(button => button.dispatchEvent(new Event("touchend", { bubbles: true, cancelable: true })));
      const moved = Math.hypot(held.x - before.x, held.z - before.z);
-     if (moved < 0.12) throw new Error("WebKit touch fallback " + dir + " did not move player: " + JSON.stringify({ before, held, moved }));
+     if (moved < 0.12 || Math.hypot(held.camera.target.x-before.camera.target.x, held.camera.target.z-before.camera.target.z)<0.01 || held.camera.lag>1.5) throw new Error("WebKit touch fallback/camera follow " + dir + " failed: " + JSON.stringify({ before, held, moved }));
      dpadTouch.push({ dir, dx: +(held.x - before.x).toFixed(3), dz: +(held.z - before.z).toFixed(3), result: "PASS" });
    }
    console.log("WEBKIT_DPAD_TOUCH_FALLBACK_PASS", JSON.stringify(dpadTouch));
