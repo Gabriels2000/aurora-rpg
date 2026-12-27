@@ -113,15 +113,27 @@ jobs:
         with:
           name: aurora-protagonist-rig
           path: artifacts/protagonist
-      - name: Reuse verified Blender artifacts for front-end-only changes
+      - name: Reuse verified courtyard artifact for front-end-only changes
         if: needs.changes.outputs.blender != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-blender-courtyard
+          path: artifacts/blender
+          repository: ${{ github.repository }}
+          run-id: 52168787311
+          github-token: ${{ github.token }}
+      - name: Reuse verified protagonist artifact for front-end-only changes
+        if: needs.changes.outputs.blender != 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-protagonist-rig
+          path: artifacts/protagonist
+          repository: ${{ github.repository }}
+          run-id: 52168787311
+          github-token: ${{ github.token }}
+      - name: Verify reused Blender artifacts
+        if: needs.changes.outputs.blender != 'true'
         run: |
-          previous="52168787311"
-          mkdir -p artifacts/blender artifacts/protagonist
-          gh run download "$previous" --name aurora-blender-courtyard --dir artifacts/blender
-          gh run download "$previous" --name aurora-protagonist-rig --dir artifacts/protagonist
           test -s artifacts/blender/aurora_academy_courtyard.glb
           test -s artifacts/blender/courtyard_meta.json
           test -s artifacts/protagonist/aurora_protagonist_rig.glb
