@@ -24,7 +24,7 @@ scene.fogDensity = 0.008;
 scene.fogColor = new Color3(0.68, 0.77, 0.81);
 scene.collisionsEnabled = true;
 
-const camera = new ArcRotateCamera("isometric-camera", -Math.PI / 4, 1.02, 19, new Vector3(0, 0, 0), scene);
+const camera = new ArcRotateCamera("isometric-camera", 3 * Math.PI / 4, 1.02, 19, new Vector3(0, 0, 0), scene);
 camera.mode = ArcRotateCamera.ORTHOGRAPHIC_CAMERA;
 camera.inputs.clear();
 camera.lowerBetaLimit = 0.8;
@@ -260,7 +260,7 @@ scene.onBeforeRenderObservable.add(() => {
     player.position.z = collider.position.z;
     player.rotation.y = Math.atan2(x, z);
   }
-  camera.target = Vector3.Lerp(camera.target, player.position, 1 - Math.pow(0.001, dt));
+  camera.target = Vector3.Lerp(camera.target, player.position.add(new Vector3(0, 1.0, 0)), 1 - Math.pow(0.001, dt));
   fpsFrames++;
   fpsElapsed += dt;
   saveElapsed += dt;
