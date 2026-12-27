@@ -384,7 +384,14 @@ function castLume() {
   }
 }
 function interact() {
-  if (dialogOpen || !nearbyActor) return;
+  if (dialogOpen) return;
+  if (!nearbyActor) {
+    document.getElementById("dialogText").textContent =
+      "Você está no pátio da Academia Aurora. Caminhe até o portal, a Mestra Elowen ou o mural; quando estiver perto, pressione E ou toque em INTERAGIR.";
+    dialogOpen = true;
+    dialog.style.display = "block";
+    return;
+  }
   const expected = storySteps[questStep]?.target;
   if (!expected || nearbyActor.id !== expected) {
     document.getElementById("dialogText").textContent =
@@ -514,7 +521,8 @@ scene.onBeforeRenderObservable.add(() => {
     touchInteract.style.display = "block";
   } else {
     hint.textContent = "Explore o pátio · WASD / setas · E para interagir";
-    touchInteract.style.display = "none";
+    touchInteract.textContent = "INTERAGIR";
+    touchInteract.style.display = "block";
   }
   const windTime = now * 0.00035;
   for (const flake of snowflakes) {
