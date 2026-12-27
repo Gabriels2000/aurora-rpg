@@ -48,23 +48,30 @@ try {
     colliderZ: window.__auroraDebug.collider.position.z,
     keys: [...window.__auroraDebug.keys],
     saved: JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null")
-  }); });
+  }));
   const progressed = movementDebug.saved;
   if (!progressed || !initial || progressed.z <= initial.z) {
     throw new Error("Movement/autosave failed: " + JSON.stringify({ initial, movementDebug }));
   }
+
   await page.keyboard.up("s");
-  await page.evaluate(() => { window.__auroraDebug.setPaused(true); window.__auroraDebug.saveProgress(); });
+  await page.evaluate(() => {
+    window.__auroraDebug.setPaused(true);
+    window.__auroraDebug.saveProgress();
+  });
   await page.reload({ waitUntil: "networkidle" });
   await page.waitForFunction(
     () => document.querySelector("#status")?.textContent.includes("ciclo-base carregados"),
     undefined,
     { timeout: 30000 }
   );
-  const restoreState = await page.evaluate(() => { window.__auroraDebug.setPaused(true); return ({
-    playerZ: window.__auroraDebug.player.position.z,
-    saved: JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null")
-  }));
+  const restoreState = await page.evaluate(() => {
+    window.__auroraDebug.setPaused(true);
+    return {
+      playerZ: window.__auroraDebug.player.position.z,
+      saved: JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null")
+    };
+  });
   const savedPositionRestored = Boolean(
     restoreState.saved &&
     Math.abs(restoreState.playerZ - restoreState.saved.z) < 0.05 &&
@@ -73,10 +80,31 @@ try {
   if (!savedPositionRestored) {
     throw new Error("Saved player position was not restored: " + JSON.stringify({ progressed, restoreState }));
   }
-  if (pageErrors.length) {
-    throw new Error("Browser console errors: " + pageErrors.join(" | "));
+
+  await page.evaluate(() => window.__auroraDebug.setPaused(false));
+  await page.keyboard.down("w");
+  await page.waitForTimeout(2400);
+  await page.keyboard.up("w");
+  await page.waitForTimeout(250);
+  await page.keyboard.press("e");
+  await page.waitForFunction(
+    () => document.querySelector("#questTitle")?.textContent === "Conheça a Mestra Elowen",
+    undefined,
+    { timeout: 5000 }
+  );
+  const storyProgress = await page.evaluate(() => ({
+    title: document.querySelector("#questTitle")?.textContent,
+    saved: JSON.parse(localStorage.getItem("aurora-rpg-save-v1") || "null"),
+    dialog: document.querySelector("#dialogText")?.textContent
+  }));
+  if (storyProgress.saved?.questStep !== 1 || !storyProgress.dialog) {
+    throw new Error("Story interaction/save failed: " + JSON.stringify(storyProgress));
   }
-  console.log(JSON.stringify({ status, fps, walkStarted, savedPositionRestored, movementDebug, restoreState, screenshot: "artifacts/aurora-browser-smoke.png" }));
+  if (pageErrors.length) throw new Error("Browser console errors: " + pageErrors.join(" | "));
+  console.log(JSON.stringify({
+    status, fps, walkStarted, savedPositionRestored, movementDebug, restoreState,
+    storyProgress, screenshot: "artifacts/aurora-browser-smoke.png"
+  }));
 } finally {
   await browser.close();
 }
