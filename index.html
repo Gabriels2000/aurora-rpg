@@ -38,7 +38,7 @@
 </aside></main>
 <script>
 const $=id=>document.getElementById(id),canvas=$("world"),ctx=canvas.getContext("2d");
-const state={version:2,scene:"courtyard",x:0,z:2,health:100,mana:35,spell:"lume",flags:[],items:[],house:"",music:0,updated:Date.now()};
+const state={version:2,scene:"home",x:0,z:2,health:100,mana:35,spell:"lume",flags:[],items:[],house:"",music:0,updated:Date.now()};
 let game={...state},keys={},particles=[],last=0,logLines=["Você chegou à Academia Aurora."],near=null;
 const scenes={
 courtyard:{name:"Pátio nevado",objective:"Explore o pátio e fale com a estudante perto do círculo rúnico.",chapter:"Primeiros passos na neve",desc:"A neve cobre as pedras antigas. Estudantes atravessam o pátio enquanto as lanternas aquecem a manhã. Uma estudante aguarda perto do símbolo no chão.",npcs:[{x:1,z:-1,name:"Mira Bell",kind:"student",line:"Bem-vindo! O círculo rúnico reage a uma melodia. Tente usar a Nota Harmônica."},{x:-5,z:1,name:"Aprendiz",kind:"student",line:"Ainda estou tentando descobrir como acender aquelas lanternas."}],objects:[{x:1,z:-4,name:"Círculo rúnico",kind:"rune"},{x:-5,z:-2,name:"Lanterna antiga",kind:"lamp"}]},
