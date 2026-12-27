@@ -210,4 +210,5 @@ bpy.ops.export_scene.gltf(
     export_apply=True,
     export_yup=True
 )
-print("AURORA_SCENE_GENERATED", str(BLEND_OUT), str(GLB_OUT))
+bpy.ops.render.render(write_still=True)
+print("AURORA_SCENE_GENERATED", str(BLEND_OUT), str(GLB_OUT), str(OUT / "courtyard_preview.png"))
