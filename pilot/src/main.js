@@ -31,7 +31,7 @@ camera.lowerBetaLimit = 0.8;
 camera.upperBetaLimit = 1.15;
 const setOrtho = () => {
   const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
-  const halfH = 9.2;
+  const halfH = 13.5;
   camera.orthoTop = halfH;
   camera.orthoBottom = -halfH;
   camera.orthoLeft = -halfH * aspect;
