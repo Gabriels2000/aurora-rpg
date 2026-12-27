@@ -147,4 +147,5 @@ jobs:
           path: |
             pilot/dist/
             artifacts/aurora-browser-smoke.png
+            artifacts/aurora-browser-smoke-mobile.png
           if-no-files-found: error
