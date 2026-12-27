@@ -1,0 +1,39 @@
+name: Aurora pilot build
+on:
+  push:
+    branches:
+      - rebuild/blender-babylon-pilot
+    paths:
+      - "pilot/**"
+      - ".github/workflows/aurora-pilot-build.yml"
+  pull_request:
+    paths:
+      - "pilot/**"
+      - ".github/workflows/aurora-pilot-build.yml"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pilot
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: pilot/package-lock.json
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build production bundle
+        run: npm run build
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-pilot-dist
+          path: pilot/dist/
+          if-no-files-found: error
