@@ -530,10 +530,15 @@ window.addEventListener("keydown", event => {
   const editing = target instanceof HTMLElement &&
     (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
   if (editing) return;
-  const key = event.key.toLowerCase();
+  const codeMap = {
+    KeyW: "w", KeyA: "a", KeyS: "s", KeyD: "d",
+    ArrowUp: "arrowup", ArrowDown: "arrowdown",
+    ArrowLeft: "arrowleft", ArrowRight: "arrowright"
+  };
+  const key = codeMap[event.code] || event.key.toLowerCase();
   if (movementKeys.includes(key) || key === " ") event.preventDefault();
   keys.add(key);
-});
+}, { capture: true });
 window.addEventListener("keyup", event => keys.delete(event.key.toLowerCase()));
 window.addEventListener("blur", () => { keys.clear(); directions.clear(); });
 window.addEventListener("pointerup", () => directions.clear());
@@ -569,7 +574,7 @@ function saveProgress() {
     }));
   } catch {}
 }
-window.__auroraDebug = { player, collider, camera, keys, saveProgress, setPaused(value) { pauseMovement = Boolean(value); }, getNearbyActor() { return nearbyActor?.id ?? null; }, getNearbyLantern() { return nearbyLantern?.id ?? null; }, getQuestStep() { return questStep; } };
+window.__auroraDebug = { player, collider, camera, keys, saveProgress, get paused() { return pauseMovement; }, get input() { return { right: Number(keys.has("d") || keys.has("arrowright") || directions.has("right")) - Number(keys.has("a") || keys.has("arrowleft") || directions.has("left")), down: Number(keys.has("s") || keys.has("arrowdown") || directions.has("down")) - Number(keys.has("w") || keys.has("arrowup") || directions.has("up")) }; }, setPaused(value) { pauseMovement = Boolean(value); }, getNearbyActor() { return nearbyActor?.id ?? null; }, getNearbyLantern() { return nearbyLantern?.id ?? null; }, getQuestStep() { return questStep; } };
 window.addEventListener("pagehide", () => { saveProgress(); saveStory(); });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { saveProgress(); saveStory(); }
