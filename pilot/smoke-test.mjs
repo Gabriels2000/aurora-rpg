@@ -14,7 +14,7 @@ page.on("requestfailed", request => {
 try {
   await page.goto("http://127.0.0.1:4173", { waitUntil: "networkidle" });
   await page.waitForFunction(
-    () => document.querySelector("#status")?.textContent.includes("Pátio importado do Blender 4.2.9"),
+    () => document.querySelector("#status")?.textContent.includes("protagonista rigged carregados"),
     undefined,
     { timeout: 30000 }
   );
