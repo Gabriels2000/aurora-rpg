@@ -282,8 +282,11 @@ function enforceLightBudget() {
   // Imported courtyard GLBs may carry decorative lights. Keep the runtime
   // budget to the five authored lights so WebGL/Safari GPUs don't compile
   // oversized PBR uniform blocks.
-  scene.lights.forEach(light => {
-    if (!gameplayLights.has(light)) light.setEnabled(false);
+  scene.lights.slice().forEach(light => {
+    if (!gameplayLights.has(light)) {
+      light.setEnabled(false);
+      light.dispose();
+    }
   });
 }
 
