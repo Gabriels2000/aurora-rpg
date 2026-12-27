@@ -82,10 +82,23 @@ try {
   }
 
   await page.evaluate(() => window.__auroraDebug.setPaused(false));
+  // Walk around the central fountain and the left gate pillar, then approach the portal.
+  await page.keyboard.down("a");
   await page.keyboard.down("w");
-  await page.waitForTimeout(2400);
+  await page.waitForTimeout(1200);
+  await page.keyboard.up("a");
   await page.keyboard.up("w");
-  await page.waitForTimeout(250);
+  await page.keyboard.down("w");
+  await page.waitForTimeout(1900);
+  await page.keyboard.up("w");
+  await page.keyboard.down("d");
+  await page.waitForTimeout(850);
+  await page.keyboard.up("d");
+  await page.waitForFunction(
+    () => window.__auroraDebug.getNearbyActor() === "portal",
+    undefined,
+    { timeout: 5000 }
+  );
   await page.keyboard.press("e");
   await page.waitForFunction(
     () => document.querySelector("#questTitle")?.textContent === "Conheça a Mestra Elowen",
