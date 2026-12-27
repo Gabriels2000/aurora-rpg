@@ -311,6 +311,9 @@ protagonistScarfTail.parent = player;
 protagonistScarfTail.position.set(0.18, 1.43, -0.22);
 protagonistScarfTail.rotation.z = -0.18;
 add(protagonistScarfTail, mats.trim, false, false);
+// These two accessories belong to the procedural fallback too; hide them with
+// the rest of the placeholder when the authored GLB rig finishes loading.
+placeholderMeshes.push(protagonistScarf, protagonistScarfTail);
 
 // Dedicated invisible body handles collisions against buildings and tree trunks.
 const collider = MeshBuilder.CreateCapsule("player-collider", { height: 1.7, radius: 0.34 }, scene);
