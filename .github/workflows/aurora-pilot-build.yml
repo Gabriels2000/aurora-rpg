@@ -2,94 +2,134 @@ name: Aurora pilot build
 on:
   workflow_dispatch:
   push:
-    branches:
-      - rebuild/blender-babylon-pilot
-    paths:
-      - "pilot/**"
-      - "blender/**"
-      - ".github/workflows/aurora-pilot-build.yml"
+    branches: [rebuild/blender-babylon-pilot]
+    paths: ["pilot/**", "blender/**", ".github/workflows/aurora-pilot-build.yml"]
   pull_request:
-    paths:
-      - "pilot/**"
-      - "blender/**"
-      - ".github/workflows/aurora-pilot-build.yml"
+    paths: ["pilot/**", "blender/**", ".github/workflows/aurora-pilot-build.yml"]
 permissions:
   contents: write
 concurrency:
-  group: aurora-pilot-${{ github.ref }}
+  group: aurora-pilot-build
   cancel-in-progress: false
 jobs:
+  blender-scene:
+    if: github.event_name != 'pull_request' || github.head_ref != 'rebuild/blender-babylon-pilot'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Blender 4.2.9
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/blender
+          key: blender-4.2.9-linux-x64-v1
+      - name: Download Blender 4.2.9
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          curl -L --retry 3 -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
+          mkdir -p /tmp/blender && tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Install graphics runtime
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libgles2 libxkbcommon0 libxrender1 libxi6 libxfixes3 libxrandr2 libxinerama1 libxcursor1 libsm6 libice6 libxxf86vm1
+      - name: Build courtyard and preview renders
+        run: |
+          mkdir -p artifacts/blender
+          /tmp/blender/blender --background --python blender/build_courtyard.py -- "$GITHUB_WORKSPACE/artifacts/blender"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aurora-blender-courtyard
+          path: artifacts/blender/
+          if-no-files-found: error
+  protagonist-rig:
+    if: github.event_name != 'pull_request' || github.head_ref != 'rebuild/blender-babylon-pilot'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Blender 4.2.9
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/blender
+          key: blender-4.2.9-linux-x64-v1
+      - name: Download Blender 4.2.9
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          curl -L --retry 3 -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
+          mkdir -p /tmp/blender && tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Install graphics runtime
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libgles2 libxkbcommon0 libxrender1 libxi6 libxfixes3 libxrandr2 libxinerama1 libxcursor1 libsm6 libice6 libxxf86vm1
+      - name: Build protagonist rig and review renders
+        run: |
+          mkdir -p artifacts/protagonist
+          /tmp/blender/blender --background --python blender/build_protagonist_rig.py -- "$GITHUB_WORKSPACE/artifacts/protagonist"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aurora-protagonist-rig
+          path: artifacts/protagonist/
+          if-no-files-found: error
   build:
+    if: github.event_name != 'pull_request' || github.head_ref != 'rebuild/blender-babylon-pilot'
     needs: [blender-scene, protagonist-rig]
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: pilot
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Download Blender scene artifact
-        uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
           name: aurora-blender-courtyard
           path: artifacts/blender
-      - name: Download protagonist rig artifact
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           name: aurora-protagonist-rig
           path: artifacts/protagonist
-      - name: Install Blender GLBs into Vite public assets
+      - name: Install Blender GLBs
         run: |
           mkdir -p public/assets
           cp ../artifacts/blender/aurora_academy_courtyard.glb public/assets/
           cp ../artifacts/protagonist/aurora_protagonist_rig.glb public/assets/
-          test -s public/assets/aurora_academy_courtyard.glb
-          test -s public/assets/aurora_protagonist_rig.glb
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-      - name: Optimize GLB assets with glTF Transform
+      - run: npm install --no-audit --no-fund
+      - name: Inspect source, optimize and inspect optimized GLBs
         run: |
           mkdir -p artifacts/optimized
-          echo "GLB sizes before optimization:"
           ls -lh public/assets/*.glb
-          echo "=== glTF inspection: source courtyard ==="
-          npx --yes @gltf-transform/cli@4.5.1 inspect public/assets/aurora_academy_courtyard.glb
-          echo "=== glTF inspection: source protagonist ==="
-          npx --yes @gltf-transform/cli@4.5.1 inspect public/assets/aurora_protagonist_rig.glb
+          npx --yes @gltf-transform/cli@4.5.1 inspect public/assets/aurora_academy_courtyard.glb | tee artifacts/courtyard-source-inspect.txt
+          npx --yes @gltf-transform/cli@4.5.1 inspect public/assets/aurora_protagonist_rig.glb | tee artifacts/rig-source-inspect.txt
+          grep -q "COLOR_0" artifacts/courtyard-source-inspect.txt
+          grep -q "JOINTS_0" artifacts/rig-source-inspect.txt
+          grep -q "WEIGHTS_0" artifacts/rig-source-inspect.txt
+          grep -q "Idle" artifacts/rig-source-inspect.txt
+          grep -q "Walk" artifacts/rig-source-inspect.txt
+          grep -q "CastLume" artifacts/rig-source-inspect.txt
           npx --yes @gltf-transform/cli@4.5.1 optimize public/assets/aurora_academy_courtyard.glb artifacts/optimized/aurora_academy_courtyard.glb
           npx --yes @gltf-transform/cli@4.5.1 optimize public/assets/aurora_protagonist_rig.glb artifacts/optimized/aurora_protagonist_rig.glb
-          test -s artifacts/optimized/aurora_academy_courtyard.glb
-          test -s artifacts/optimized/aurora_protagonist_rig.glb
-          echo "GLB sizes after optimization:"
           ls -lh artifacts/optimized/*.glb
-          echo "=== glTF inspection: optimized courtyard ==="
-          npx --yes @gltf-transform/cli@4.5.1 inspect artifacts/optimized/aurora_academy_courtyard.glb
-          echo "=== glTF inspection: optimized protagonist ==="
-          npx --yes @gltf-transform/cli@4.5.1 inspect artifacts/optimized/aurora_protagonist_rig.glb
+          npx --yes @gltf-transform/cli@4.5.1 inspect artifacts/optimized/aurora_academy_courtyard.glb | tee artifacts/courtyard-optimized-inspect.txt
+          npx --yes @gltf-transform/cli@4.5.1 inspect artifacts/optimized/aurora_protagonist_rig.glb | tee artifacts/rig-optimized-inspect.txt
+          grep -q "COLOR_0" artifacts/courtyard-optimized-inspect.txt
+          grep -q "JOINTS_0" artifacts/rig-optimized-inspect.txt
+          grep -q "WEIGHTS_0" artifacts/rig-optimized-inspect.txt
+          grep -q "Idle" artifacts/rig-optimized-inspect.txt
+          grep -q "Walk" artifacts/rig-optimized-inspect.txt
+          grep -q "CastLume" artifacts/rig-optimized-inspect.txt
+          test $(stat -c%s artifacts/optimized/aurora_academy_courtyard.glb) -le 3145728
+          test $(stat -c%s artifacts/optimized/aurora_protagonist_rig.glb) -le 1572864
           cp artifacts/optimized/*.glb public/assets/
-
-      - name: Check JavaScript syntax
-        run: node --check src/main.js
-      - name: Check Blender script syntax
+      - name: Syntax checks
         run: |
-          python3 -m py_compile ../blender/build_courtyard.py
-          python3 -m py_compile ../blender/build_protagonist_rig.py
-      - name: Build production bundle
-        run: npm run build
-      - name: Install Chromium for browser smoke test
-        run: npx playwright install --with-deps chromium
-      - name: Start Vite preview and verify GLB loading
+          node --check src/main.js
+          node --check smoke-test.mjs
+          python3 -m py_compile ../blender/build_courtyard.py ../blender/build_protagonist_rig.py
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Browser smoke test
         run: |
           mkdir -p ../artifacts
           npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/aurora-vite-preview.log 2>&1 &
-          for i in {1..30}; do
-            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
-            sleep 1
-          done
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           npm run test:browser
       - name: Publish optimized Blender GLBs to isolated preview branch
         if: github.event_name == 'push' && github.ref == 'refs/heads/rebuild/blender-babylon-pilot'
@@ -97,84 +137,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/assets/aurora_academy_courtyard.glb public/assets/aurora_protagonist_rig.glb
-          if git diff --cached --quiet; then
-            echo "Generated GLBs are already current."
-            exit 0
-          fi
+          if git diff --cached --quiet; then exit 0; fi
           git commit -m "chore: publish optimized Blender GLBs [skip ci]"
           git push origin HEAD:refs/heads/rebuild/blender-babylon-pilot
-
-      # Preview deployment is intentionally manual and performed only after
-      # explicit review; this workflow must never invoke a Deploy Hook.
-      - name: Upload build and browser evidence
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: aurora-pilot-dist
           path: |
             pilot/dist/
             artifacts/aurora-browser-smoke.png
-          if-no-files-found: error
-
-  blender-scene:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Cache Blender 4.2.9
-        id: blender-cache
-        uses: actions/cache@v4
-        with:
-          path: /tmp/blender
-          key: blender-4.2.9-linux-x64-v1
-      - name: Download Blender 4.2.9 when cache is empty
-        if: steps.blender-cache.outputs.cache-hit != 'true'
-        run: |
-          curl -L --retry 3 -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
-          mkdir -p /tmp/blender
-          tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
-      - name: Install headless graphics runtime
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libegl1 libgl1 libgles2 libxkbcommon0 libxrender1 libxi6 libxfixes3 libxrandr2 libxinerama1 libxcursor1 libsm6 libice6 libxxf86vm1 mesa-utils
-      - name: Generate editable scene, GLB and rendered preview
-        run: |
-          mkdir -p artifacts/blender
-          /tmp/blender/blender --background --python blender/build_courtyard.py -- "$GITHUB_WORKSPACE/artifacts/blender"
-      - name: Upload Blender outputs
-        uses: actions/upload-artifact@v4
-        with:
-          name: aurora-blender-courtyard
-          path: artifacts/blender/
-          if-no-files-found: error
-
-  protagonist-rig:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Cache Blender 4.2.9
-        id: blender-cache
-        uses: actions/cache@v4
-        with:
-          path: /tmp/blender
-          key: blender-4.2.9-linux-x64-v1
-      - name: Download Blender 4.2.9 when cache is empty
-        if: steps.blender-cache.outputs.cache-hit != 'true'
-        run: |
-          curl -L --retry 3 -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
-          mkdir -p /tmp/blender
-          tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
-      - name: Install headless graphics runtime
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libegl1 libgl1 libgles2 libxkbcommon0 libxrender1 libxi6 libxfixes3 libxrandr2 libxinerama1 libxcursor1 libsm6 libice6 libxxf86vm1 mesa-utils
-      - name: Generate and validate fixed student rig
-        run: |
-          mkdir -p artifacts/protagonist
-          /tmp/blender/blender --background --python blender/build_protagonist_rig.py -- "$GITHUB_WORKSPACE/artifacts/protagonist"
-      - name: Upload protagonist rig outputs
-        uses: actions/upload-artifact@v4
-        with:
-          name: aurora-protagonist-rig
-          path: artifacts/protagonist/
           if-no-files-found: error
