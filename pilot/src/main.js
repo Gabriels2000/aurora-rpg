@@ -5,13 +5,13 @@ import {
 
 const canvas = document.getElementById("renderCanvas");
 const engine = new Engine(canvas, true, {
-  antialias: true,
+  antialias: !((navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 8) <= 4),
   preserveDrawingBuffer: false,
   stencil: true,
   adaptToDeviceRatio: true,
-  powerPreference: "high-performance"
+  powerPreference: "low-power"
 });
-const scene = new Scene(engine);
+const lowPower = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 8) <= 4;\nengine.setHardwareScalingLevel(lowPower ? 1.35 : 1);\nconst scene = new Scene(engine);
 scene.clearColor = new Color4(0.68, 0.77, 0.81, 1);
 scene.fogMode = Scene.FOGMODE_EXP2;
 scene.fogDensity = 0.008;
@@ -140,7 +140,7 @@ for (const x of [-9, -5, 5, 9]) {
 }
 
 // Protagonist: simple articulated placeholder, to be replaced by a Blender-rigged GLB.
-const player = new (await import("@babylonjs/core")).TransformNode("player-root", scene);
+const player = new TransformNode("player-root", scene);
 const torso = MeshBuilder.CreateCapsule("player-torso", { height: 1.25, radius: 0.32 }, scene);
 torso.parent = player;
 torso.position.y = 1.05;
@@ -161,7 +161,7 @@ const legs = [-0.16, 0.16].map((x, i) => {
   add(leg, mats.roof);
   return leg;
 });
-player.position.set(0, 0, 4);
+player.position.set(0, 0, 4);\n// Invisible collision body: visual meshes never collide with one another.\nconst collider = MeshBuilder.CreateCapsule("player-collider", { height: 1.7, radius: 0.34 }, scene);\ncollider.isVisible = false;\ncollider.isPickable = false;\ncollider.checkCollisions = true;\ncollider.ellipsoid = new Vector3(0.34, 0.82, 0.34);\ncollider.position.set(0, 0.86, 4);
 
 const keys = new Set();
 const directions = new Set();
@@ -185,10 +185,10 @@ document.querySelectorAll("[data-dir]").forEach(button => {
 let walkPhase = 0;
 let lastTime = performance.now();
 let fpsFrames = 0;
-let fpsElapsed = 0;
+let fpsElapsed = 0;\nlet saveElapsed = 0;
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null"); } catch {}
-if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.z)) player.position.set(saved.x, 0, saved.z);
+if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.z)) {\n  player.position.set(saved.x, 0, saved.z);\n  collider.position.set(saved.x, 0.86, saved.z);\n}
 
 scene.onBeforeRenderObservable.add(() => {
   const now = performance.now();
