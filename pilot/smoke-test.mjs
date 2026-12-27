@@ -28,10 +28,28 @@ try {
   await page.screenshot({ path: "../artifacts/aurora-browser-smoke.png" });
   const status = await page.locator("#status").textContent();
   const fps = await page.locator("#fps").textContent();
+
+  const initial = await page.evaluate(() => JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null"));
+  await page.keyboard.down("w");
+  await page.waitForTimeout(1300);
+  await page.keyboard.up("w");
+  const progressed = await page.evaluate(() => JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null"));
+  if (!progressed || !initial || progressed.z >= initial.z) {
+    throw new Error("Movement/autosave did not persist a changed player position");
+  }
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForFunction(
+    () => document.querySelector("#status")?.textContent.includes("ciclo-base carregados"),
+    undefined,
+    { timeout: 30000 }
+  );
+  const restored = await page.evaluate(() => JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null"));
+  const savedPositionRestored = Boolean(restored && Math.abs(restored.z - progressed.z) < 0.05);
+  if (!savedPositionRestored) throw new Error("Saved player position was not restored after reload");
   if (pageErrors.length) {
     throw new Error("Browser console errors: " + pageErrors.join(" | "));
   }
-  console.log(JSON.stringify({ status, fps, walkStarted, screenshot: "artifacts/aurora-browser-smoke.png" }));
+  console.log(JSON.stringify({ status, fps, walkStarted, savedPositionRestored, screenshot: "artifacts/aurora-browser-smoke.png" }));
 } finally {
   await browser.close();
 }
