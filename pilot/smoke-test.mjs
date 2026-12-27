@@ -26,7 +26,9 @@ try {
   if (!walkStarted) throw new Error("Walk-cycle animation group did not start");
   await page.waitForTimeout(900);
 
-  // Prove keyboard input moves the player while the isometric camera stays locked.
+  // Exercise all eight keys through the real window listeners and render loop.
+  // The diagnostic payload records event.code/key, normalized key, dt, projected
+  // camera-relative axes, desired position, and the literal collision decisions.
   async function assertFixedCameraMovement(key, label) {
     const before = await page.evaluate(() => ({
       x: window.__auroraDebug.player.position.x,
@@ -35,10 +37,19 @@ try {
       beta: window.__auroraDebug.camera.beta,
       keys: [...window.__auroraDebug.keys],
       paused: window.__auroraDebug.paused,
-      input: window.__auroraDebug.input
+      input: window.__auroraDebug.input,
+      spawnCollision: window.__auroraDebug.spawnCollision,
+      activeElement: document.activeElement?.tagName
     }));
     await page.keyboard.down(key);
     await page.waitForTimeout(350);
+    const during = await page.evaluate(() => ({
+      event: window.__auroraDebug.lastKeyEvent,
+      keys: [...window.__auroraDebug.keys],
+      paused: window.__auroraDebug.paused,
+      input: window.__auroraDebug.input,
+      movement: window.__auroraDebug.lastMovement
+    }));
     await page.keyboard.up(key);
     await page.waitForTimeout(100);
     const after = await page.evaluate(() => ({
@@ -48,18 +59,24 @@ try {
       beta: window.__auroraDebug.camera.beta,
       keys: [...window.__auroraDebug.keys],
       paused: window.__auroraDebug.paused,
-      input: window.__auroraDebug.input
+      input: window.__auroraDebug.input,
+      event: window.__auroraDebug.lastKeyEvent,
+      movement: window.__auroraDebug.lastMovement
     }));
     const moved = Math.hypot(after.x - before.x, after.z - before.z) > 0.2;
     const cameraLocked = Math.abs(after.alpha - before.alpha) < 1e-8 &&
       Math.abs(after.beta - before.beta) < 1e-8;
-    if (!moved || !cameraLocked) {
-      throw new Error(label + " control/camera assertion failed: " +
-        JSON.stringify({ before, after, moved, cameraLocked }));
+    if (!moved || !cameraLocked || during.paused || !during.keys.length ||
+        !during.event || during.movement.dt <= 0) {
+      throw new Error(label + " movement/camera/input assertion failed: " +
+        JSON.stringify({ before, during, after, moved, cameraLocked }));
     }
   }
-  await assertFixedCameraMovement("w", "WASD");
-  await assertFixedCameraMovement("ArrowUp", "Arrow keys");
+  for (const [key, label] of [
+    ["w", "W"], ["a", "A"], ["s", "S"], ["d", "D"],
+    ["ArrowUp", "ArrowUp"], ["ArrowLeft", "ArrowLeft"],
+    ["ArrowDown", "ArrowDown"], ["ArrowRight", "ArrowRight"]
+  ]) await assertFixedCameraMovement(key, label);
   await page.screenshot({ path: "../artifacts/aurora-browser-smoke.png" });
   const status = await page.locator("#status").textContent();
   const fps = await page.locator("#fps").textContent();
