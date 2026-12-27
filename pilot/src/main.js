@@ -188,6 +188,7 @@ const legs = [-0.16, 0.16].map((x, i) => {
   return leg;
 });
 player.position.set(0, 0, 4);
+const placeholderMeshes = [torso, head, hair, ...legs];
 
 // Dedicated invisible body handles collisions against buildings and tree trunks.
 const collider = MeshBuilder.CreateCapsule("player-collider", { height: 1.7, radius: 0.34 }, scene);
@@ -234,7 +235,6 @@ function saveProgress() {
 window.addEventListener("pagehide", saveProgress);
 document.addEventListener("visibilitychange", () => { if (document.hidden) saveProgress(); });
 
-let walkPhase = 0;
 let lastTime = performance.now();
 let fpsFrames = 0;
 let fpsElapsed = 0;
@@ -258,11 +258,6 @@ scene.onBeforeRenderObservable.add(() => {
     player.position.x = collider.position.x;
     player.position.z = collider.position.z;
     player.rotation.y = Math.atan2(x, z);
-    walkPhase += dt * 9;
-    legs[0].rotation.x = Math.sin(walkPhase) * 0.5;
-    legs[1].rotation.x = -Math.sin(walkPhase) * 0.5;
-  } else {
-    legs.forEach(leg => leg.rotation.x *= 0.78);
   }
   camera.target = Vector3.Lerp(camera.target, player.position, 1 - Math.pow(0.001, dt));
   fpsFrames++;
@@ -279,7 +274,19 @@ scene.onBeforeRenderObservable.add(() => {
   }
 });
 
-// Load the real Blender-exported courtyard when the CI artifact is available.
+// Load the real Blender-exported courtyard and the fixed protagonist rig.
+let courtyardLoaded = false;
+let protagonistLoaded = false;
+function refreshAssetStatus() {
+  const status = document.getElementById("status");
+  if (courtyardLoaded && protagonistLoaded) {
+    status.textContent = "Pátio Blender 4.2.9 + protagonista rigged carregados. O rig possui IK nas pernas; ciclo de caminhada ainda não criado.";
+  } else if (courtyardLoaded) {
+    status.textContent = "Pátio importado do Blender 4.2.9. Carregando o protagonista.";
+  } else if (protagonistLoaded) {
+    status.textContent = "Protagonista rigged carregado. Carregando o pátio.";
+  }
+}
 SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_academy_courtyard.glb", scene)
   .then(result => {
     blockoutMeshes.forEach(mesh => { mesh.visibility = 0; mesh.isPickable = false; });
@@ -290,13 +297,33 @@ SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_academy_courtyard.glb", sc
         if (shadows) shadows.addShadowCaster(mesh);
       }
     });
-    document.getElementById("status").textContent =
-      "Pátio importado do Blender 4.2.9 · GLB carregado. O personagem continua sendo placeholder.";
+    courtyardLoaded = true;
+    refreshAssetStatus();
   })
   .catch(error => {
     console.warn("Blender courtyard GLB unavailable; keeping Babylon blockout.", error);
     document.getElementById("status").textContent =
       "Pátio em blockout Babylon.js · GLB Blender ainda não disponível neste build.";
+  });
+
+SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_protagonist_rig.glb", scene)
+  .then(result => {
+    const characterRoot = result.transformNodes?.find(node => node.name === "Aurora Student | Rig");
+    if (!characterRoot) throw new Error("Armature root not found in protagonist GLB");
+    characterRoot.parent = player;
+    characterRoot.position.set(0, 0, 0);
+    result.meshes.forEach(mesh => {
+      mesh.checkCollisions = false;
+      mesh.receiveShadows = true;
+    });
+    placeholderMeshes.forEach(mesh => { mesh.visibility = 0; mesh.isPickable = false; });
+    protagonistLoaded = true;
+    refreshAssetStatus();
+  })
+  .catch(error => {
+    console.warn("Protagonist rig GLB unavailable; keeping static placeholder.", error);
+    document.getElementById("status").textContent =
+      "Pátio disponível · protagonista em placeholder estático. Rig Blender ainda não carregado.";
   });
 
 const quality = document.getElementById("quality");
