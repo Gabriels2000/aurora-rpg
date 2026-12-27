@@ -100,7 +100,7 @@ for x,y in [(-17,9),(17,-1),(-17,-3)]:
         rod("Twisted bare branch",a,b,.07,WD);rod("Forked twig",b,(b[0]+side*.45,b[1],b[2]+.5),.04,WD)
 # perimeter low wall, snowy stone piers and forged railings
 for side in (-1,1):
-    x=side*19;box("Low perimeter wall",(x,0,.52),(.6,31,1.04),ST,.06)
+    x=side*17.7;box("Low perimeter wall",(x,0,.52),(.6,31,1.04),ST,.06)
     for y in range(-15,16,3):
         box("Snow-capped stone pillar",(x,y,1.15),(.9,.9,2.1),ST,.08);ball("Pillar snow cap",(x,y,2.28),(.62,.62,.18),SN)
         for yy in (y-.9,y,y+.9):rod("Forged fence picket",(x-side*.3,yy,.3),(x-side*.3,yy,1.65),.035,IR)
