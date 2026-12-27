@@ -6,6 +6,12 @@
 3. Executar `npm run build`; o comando precisa terminar sem erros.
 4. Executar `npm run dev` e abrir a URL local no navegador.
 
+## Automated browser smoke test
+- CI downloads the generated Blender GLB and places it in `pilot/public/assets/`.
+- Playwright opens the Vite preview in headless Chromium with SwiftShader.
+- The test waits for the in-game status to confirm that the Blender 4.2.9 courtyard GLB loaded, checks page/request errors, and saves a real browser screenshot.
+- This validates Chromium asset loading only; it does not prove performance on Intel UHD 620 or Safari iOS.
+
 ## PC de referência
 - Intel Core i5 de 8ª geração.
 - Intel UHD Graphics 620.
