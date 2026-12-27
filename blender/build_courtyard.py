@@ -15,11 +15,13 @@ def image(name,size,kind):
     y,x=np.mgrid[0:size,0:size].astype(np.float32);x/=size;y/=size
     if kind=="ground":
         snow=np.zeros((size,size,3),np.float32);snow[:]=(.70,.81,.89)
-        path=np.zeros((size,size),np.float32)
-        for k in range(3):
-            center=.22+k*.28+.035*np.sin(y*math.tau*1.8+k)
-            edge=np.clip((.095+.022*np.sin(y*math.tau*5+k)-np.abs(x-center))/.04,0,1);path=np.maximum(path,edge)
-        stones=np.stack([.48+noise*.012,.45+noise*.012,.39+noise*.01],axis=-1)
+        # One broad, softly blended winter walk: a winding stone ribbon, not a tiled grid.
+        center=.5+.085*np.sin(y*math.tau*1.15)+.025*np.sin(y*math.tau*3.4)
+        width=.14+.018*np.sin(y*math.tau*2.3)
+        edge=np.clip((width-np.abs(x-center))/.045,0,1)
+        path=edge*edge*(3-2*edge)
+        stones=np.stack([.48+noise*.018+coarse*.012,.45+noise*.016+coarse*.01,.39+noise*.014],axis=-1)
+        snow=snow+np.stack([noise*.006+coarse*.004]*3,axis=-1)
         a=snow*(1-path[...,None])+stones*path[...,None]
     else:
         base={"stone":(.43,.47,.49),"slate":(.10,.145,.20),"wood":(.29,.11,.065),"brass":(.58,.39,.15),"iron":(.065,.08,.095)}[kind]
@@ -49,13 +51,27 @@ def cyl(n,p,r,d,m,v=16):
 # hero snow ground, UVs and broad organic cobble path
 box("Snow ground",(0,0,-.2),(42,34,.4),SN,.1)
 bpy.ops.mesh.primitive_plane_add(size=2,location=(0,0,.012));g=bpy.context.object;g.name="Ground hero 1024";g.scale=(21,17,1);bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
-# Irregular inset cobbles make the path legible at game camera distance.
-for row in range(18):
-    y=-15+row*1.7
-    for col in range(7):
-        x=-5.7+col*1.9+random.uniform(-.25,.25)
-        if abs(x)<6:
-            o=box("Irregular warm cobble",(x,y,.055),(random.uniform(1.25,1.7),random.uniform(1.0,1.5),.11),ST,random.uniform(.08,.16));o.rotation_euler[2]=random.uniform(-.12,.12)
+# Hand-cut irregular pavers follow a single winding route; each outline is organic.
+def paver(x,y,z,rx,ry):
+    sides=random.randint(6,8);phase=random.random()*math.tau;outline=[]
+    for i in range(sides):
+        a=phase+math.tau*i/sides;scale=random.uniform(.82,1.12)
+        outline.append((x+math.cos(a)*rx*scale,y+math.sin(a)*ry*scale))
+    verts=[(px,py,z) for px,py in outline]+[(px,py,z+.095) for px,py in outline]
+    faces=[tuple(range(sides-1,-1,-1)),tuple(range(sides,2*sides))]
+    for i in range(sides):faces.append((i,(i+1)%sides,(i+1)%sides+sides,i+sides))
+    me=bpy.data.meshes.new("Organic paver mesh");me.from_pydata(verts,[],faces);me.materials.append(ST);me.update()
+    ob=bpy.data.objects.new("Hand-cut winter cobble",me);S.collection.objects.link(ob)
+    bevel=ob.modifiers.new("Soft worn stone edge","BEVEL");bevel.width=.035;bevel.segments=2
+    ob.modifiers.new("Paver weighted normals","WEIGHTED_NORMAL")
+    return ob
+for row in range(32):
+    y=-15+row*.98+random.uniform(-.12,.12)
+    center=2.2*math.sin(y*.17)+.48*math.sin(y*.43)
+    for col in range(-2,3):
+        offset=col*1.28+random.uniform(-.22,.22)
+        if abs(offset)<3.35:
+            paver(center+offset,y,.025,random.uniform(.58,.86),random.uniform(.39,.62))
 # Two-level academy, recessed portal, pointed amber windows, mansard slate roofs
 box("Academy facade",(0,-14.2,4.1),(20,2,8.2),ST,.18);box("Academy foundation",(0,-13.1,.55),(20.8,2.5,1.1),SL,.08)
 for x in (-9.3,-5.2,5.2,9.3):
@@ -81,17 +97,44 @@ for x in range(-10,11,2):ball("Snow pillow eave",(x,-15.35,8.32),(1.0,.38,.22),S
 cyl("Medallion outer brass",(0,-1.5,.12),1.5,.14,BR,48);cyl("Medallion teal enamel",(0,-1.5,.21),1.27,.07,TE,48);cyl("Medallion inner ring",(0,-1.5,.26),.9,.035,BR,48)
 for i in range(8):
     a=i*math.tau/8;ball("Medallion star",(math.cos(a)*1.05,-1.5+math.sin(a)*1.05,.29),(.07,.07,.04),GL)
-# organic irregular branching pines, clustered foliage and snow (no cone tiers)
+# Layered firs use tapered, swept foliage meshes and broken snow shelves, never stacked cones.
+def needle_mass(name,center,axis,length,width,material):
+    direction=Vector(axis).normalized()
+    side=direction.cross(Vector((0,0,1)))
+    if side.length<.01:side=direction.cross(Vector((0,1,0)))
+    side.normalize();up=side.cross(direction).normalized()
+    profiles=[(0,.08),(.18,.68),(.46,1.0),(.73,.62),(1,0)]
+    verts=[];faces=[];segments=6
+    for t,radius in profiles:
+        c=Vector(center)+direction*length*t
+        for j in range(segments):
+            a=math.tau*j/segments
+            verts.append(tuple(c+side*(math.cos(a)*width*radius)+up*(math.sin(a)*width*.48*radius)))
+    for ring in range(len(profiles)-1):
+        for j in range(segments):
+            a=ring*segments+j;b=ring*segments+(j+1)%segments
+            faces.append((a,b,b+segments,a+segments))
+    faces.extend([tuple(range(segments-1,-1,-1)),tuple((len(profiles)-1)*segments+j for j in range(segments))])
+    me=bpy.data.meshes.new(name+" mesh");me.from_pydata(verts,[],faces);me.materials.append(material);me.update()
+    ob=bpy.data.objects.new(name,me);S.collection.objects.link(ob)
+    for poly in me.polygons:poly.use_smooth=True
+    return ob
 def pine(x,y,s):
-    rod("Pine trunk",(x,y,0),(x+.12*s,y,3.2*s),.15*s,WD)
-    for level in range(5):
-        z=(.9+level*.48)*s
-        for k in range(7):
-            a=math.tau*k/7+level*.31;L=(1.25-level*.12)*s*random.uniform(.8,1.15)
-            end=(x+math.cos(a)*L,y+math.sin(a)*L,z+.3*s)
-            rod("Irregular pine bough",(x,y,z-.1*s),end,.055*s,PN)
-            ball("Organic evergreen tuft",end,(.42*s,.32*s,.25*s),PN if k%2 else PN2)
-            if k%2==0:ball("Uneven snow clump",(end[0],end[1],end[2]+.17*s),(.34*s,.27*s,.15*s),SN)
+    rod("Pine trunk",(x,y,0),(x+.12*s,y,3.5*s),.15*s,WD)
+    for level in range(6):
+        z=(.62+level*.48)*s
+        count=6 if level<4 else 5
+        for k in range(count):
+            a=math.tau*k/count+level*.37+random.uniform(-.12,.12)
+            L=(1.62-level*.16)*s*random.uniform(.82,1.18)
+            start=(x+.08*s,y,z-.08*s)
+            end=(x+math.cos(a)*L,y+math.sin(a)*L,z+.34*s)
+            axis=Vector(end)-Vector(start)
+            rod("Swept fir branch",start,end,.045*s,WD if level==0 else PN)
+            center=(Vector(start)+Vector(end))*.52
+            needle_mass("Layered evergreen spray",center,axis,L*.9,.38*s,PN if k%3 else PN2)
+            snow_center=Vector(center)+Vector((0,0,.13*s))
+            needle_mass("Clean snow resting on fir",snow_center,axis,L*.72,.19*s,SN)
 for x,y,s in [(-18,-12,1.1),(-15,-5,1),(-18,4,1.1),(-14,12,.9),(14,12,.9),(18,4,1.1),(15,-5,1),(18,-12,1.1),(-11,9,.8),(11,9,.8)]:pine(x,y,s)
 for x,y in [(-17,9),(17,-1),(-17,-3)]:
     rod("Bare winter tree trunk",(x,y,0),(x+.3,y,4.2),.15,WD)
