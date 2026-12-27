@@ -114,9 +114,12 @@ try {
      throw new Error("Protagonist GLB bounds/floor alignment invalid: " + JSON.stringify(characterInfo));
    }
    const frame = characterInfo.screenBounds;
+   const centerX = frame ? (frame.minX + frame.maxX) / 2 : NaN;
+   const centerY = frame ? (frame.minY + frame.maxY) / 2 : NaN;
    if (!frame || frame.minX < 0.02 || frame.maxX > 0.98 || frame.minY < 0.02 || frame.maxY > 0.98 ||
+       centerX < 0.35 || centerX > 0.65 || centerY < 0.35 || centerY > 0.65 ||
        characterInfo.cameraRadius < 12 || characterInfo.cameraRadius > 24) {
-     throw new Error("Protagonist is cropped/off-camera or camera distance is invalid: " + JSON.stringify(characterInfo));
+     throw new Error("Protagonist is not centered, is cropped, or camera distance is invalid: " + JSON.stringify(characterInfo));
    }
    console.log("WEBKIT_CHARACTER_FRAMING_PASS", JSON.stringify(characterInfo));
    const visualAudit = await safariPage.evaluate(() => {
