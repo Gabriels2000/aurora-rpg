@@ -121,9 +121,9 @@ const mats = {
   glass: material("blue-glass", "#83b7c4", 0.22, 0.18),
   grass: material("moss-grass", "#263f32"),
   wood: material("wood", "#624c3e"),
-  robe: material("student-robe", "#536d91"),
+  robe: material("student-robe", "#237477"),
   skin: material("skin", "#d4a587"),
-  hair: material("hair", "#45352e"),
+  hair: material("hair", "#9a5737"),
   snowSparkle: material("autumn-particle-gold", "#d9a94d", 0.32),
   path: material("slate-path", "#4b5558", 0.82),
   darkMetal: material("dark-iron", "#293b49", 0.42, 0.68),
@@ -303,6 +303,15 @@ const legs = [-0.16, 0.16].map((x, i) => {
 });
 player.position.set(0, 0, 10);
 const placeholderMeshes = [torso, head, hair, ...legs];
+const protagonistScarf = MeshBuilder.CreateTorus("player-scarf-gold", { diameter: 0.58, thickness: 0.085, tessellation: 16 }, scene);
+protagonistScarf.parent = player;
+protagonistScarf.position.set(0, 1.68, 0);
+add(protagonistScarf, mats.trim, false, false);
+const protagonistScarfTail = MeshBuilder.CreateBox("player-scarf-tail", { width: 0.16, height: 0.46, depth: 0.07 }, scene);
+protagonistScarfTail.parent = player;
+protagonistScarfTail.position.set(0.18, 1.43, -0.22);
+protagonistScarfTail.rotation.z = -0.18;
+add(protagonistScarfTail, mats.trim, false, false);
 
 // Dedicated invisible body handles collisions against buildings and tree trunks.
 const collider = MeshBuilder.CreateCapsule("player-collider", { height: 1.7, radius: 0.34 }, scene);
@@ -400,6 +409,10 @@ const elowenBook = MeshBuilder.CreateBox("elowen-field-book", { width: 0.34, hei
 elowenBook.position.set(0.46, 0.98, -1.24);
 elowenBook.rotation.z = -0.22;
 add(elowenBook, mats.wood, true, false);
+const elowenBookGlow = new PointLight("elowen-illuminated-book", new Vector3(0.46, 1.16, -1.08), scene);
+elowenBookGlow.diffuse = new Color3(1, 0.68, 0.32);
+elowenBookGlow.intensity = 0.24;
+elowenBookGlow.range = 2.4;
 
 const noticeBoard = MeshBuilder.CreateBox("arrival-notice-board", { width: 1.9, height: 1.55, depth: 0.16 }, scene);
 noticeBoard.position.set(8.6, 1.55, 1.8);
@@ -977,6 +990,13 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
       if (/snow|ice|frost|winter/i.test(name) && "albedoColor" in material) {
         material.albedoColor = new Color3(0.22, 0.31, 0.24);
         material.roughness = 0.94;
+      }
+      if (/coat|robe|jacket|uniform|mantle|student.?cloth/i.test(name) && "albedoColor" in material) {
+        material.albedoColor = new Color3(0.12, 0.43, 0.45);
+      } else if (/scarf|gold|trim|collar/i.test(name) && "albedoColor" in material) {
+        material.albedoColor = new Color3(0.78, 0.55, 0.22);
+      } else if (/hair/i.test(name) && "albedoColor" in material) {
+        material.albedoColor = new Color3(0.48, 0.24, 0.14);
       }
       const warmPalette = color && color.r > 0.62 && color.g > 0.16 && color.g < 0.78 && color.b < 0.38;
       if (name.includes("lantern") || name.includes("glowing core") || name.includes("amber") || warmPalette) {
