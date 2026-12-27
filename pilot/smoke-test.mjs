@@ -141,10 +141,17 @@ try {
      });
      const before = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z }));
      const control = safariPage.locator('#touch [data-dir="' + dir + '"]');
-     await control.dispatchEvent("pointerdown", { pointerId: 71, pointerType: "touch", isPrimary: true, button: 0 });
+     const rect = await control.boundingBox();
+     if (!rect) throw new Error("WebKit D-pad " + dir + " has no hit target");
+     await safariPage.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
+     await safariPage.mouse.down();
      await safariPage.waitForTimeout(360);
+     const inputDuring = await safariPage.evaluate(() => window.__auroraDebug.input);
      const held = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z }));
-     await control.dispatchEvent("pointerup", { pointerId: 71, pointerType: "touch", isPrimary: true, button: 0 });
+     await safariPage.mouse.up();
+     const expectedInput = dir === "up" ? inputDuring.down < 0 : dir === "down" ? inputDuring.down > 0 :
+       dir === "left" ? inputDuring.right < 0 : inputDuring.right > 0;
+     if (!expectedInput) throw new Error("WebKit pointer event did not activate " + dir + ": " + JSON.stringify(inputDuring));
      const moved = Math.hypot(held.x - before.x, held.z - before.z);
      if (moved < 0.12) throw new Error("WebKit pointer D-pad " + dir + " did not move player: " + JSON.stringify({ before, held, moved }));
      dpadPointer.push({ dir, dx: +(held.x - before.x).toFixed(3), dz: +(held.z - before.z).toFixed(3), result: "PASS" });
