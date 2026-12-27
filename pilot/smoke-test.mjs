@@ -36,11 +36,11 @@ try {
   await page.keyboard.up("s");
   await page.waitForTimeout(300);
   await page.waitForFunction(
-    () => {
+    (initialZ) => {
       const saved = JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null");
-      return saved && saved.z > 4.1;
+      return saved && saved.z > initialZ + 0.1;
     },
-    undefined,
+    initial.z,
     { timeout: 5000 }
   );
   const movementDebug = await page.evaluate(() => ({
