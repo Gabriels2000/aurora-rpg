@@ -177,6 +177,6 @@ const target=new THREE.Vector3(g.x,0,g.z);camera.position.x+=(target.x+16-camera
 function resize(){const r=document.querySelector('.screen').getBoundingClientRect();renderer.setSize(r.width,r.height,false);const aspect=r.width/r.height;camera.left=-8*aspect;camera.right=8*aspect;camera.top=8;camera.bottom=-8;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(document.querySelector('.screen'));resize();
 function animate(){requestAnimationFrame(animate);sync();const t=clock.elapsedTime;npcs.forEach((n,i)=>{n.position.y=.025*Math.sin(t*1.8+i)});renderer.render(scene,camera)}animate();
-}catch(e){console.warn('Aurora WebGL indisponível; renderizador anterior mantido.',e);canvas.remove()}
+}catch(e){console.warn('Aurora WebGL indisponível; renderizador anterior mantido.',e);canvas.remove();const fallback=document.getElementById('world');if(fallback)fallback.style.opacity='1'}
 })();
 </script></body></html>
