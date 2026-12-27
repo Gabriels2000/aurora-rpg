@@ -40,10 +40,10 @@ const setOrtho = () => {
 setOrtho();
 
 scene.ambientColor = new Color3(0.24, 0.27, 0.31);
-new HemisphericLight("sky-fill", new Vector3(0, 1, 0), scene).intensity = 0.92;
+new HemisphericLight("sky-fill", new Vector3(0, 1, 0), scene).intensity = 1.02;
 const sun = new DirectionalLight("winter-sun", new Vector3(-0.55, -1, 0.45), scene);
 sun.position = new Vector3(-12, 18, -8);
-sun.intensity = 1.28;
+sun.intensity = 1.42;
 const shadows = lowPower ? null : new ShadowGenerator(1024, sun);
 if (shadows) {
   shadows.useBlurExponentialShadowMap = true;
@@ -69,7 +69,10 @@ const mats = {
   robe: material("student-robe", "#536d91"),
   skin: material("skin", "#d4a587"),
   hair: material("hair", "#45352e"),
-  snowSparkle: material("snow-sparkle", "#eaf7ff", 0.32)
+  snowSparkle: material("snow-sparkle", "#eaf7ff", 0.32),
+  path: material("frosted-path", "#aebdc0", 0.78),
+  darkMetal: material("dark-iron", "#293b49", 0.42, 0.68),
+  warmGlow: material("warm-lantern-glass", "#f5b85b", 0.24, 0.08)
 };
 
 function add(mesh, mat, cast = true, collision = true) {
@@ -137,7 +140,11 @@ for (const x of [-9, -5, 5, 9]) {
   add(pole, mats.trim, true, true);
   const glow = MeshBuilder.CreateBox("lantern-glow", { size: 0.48 }, scene);
   glow.position.set(x, 2.65, -1);
-  add(glow, mats.trim, false, false);
+  add(glow, mats.warmGlow, false, false);
+  const cap = MeshBuilder.CreateCylinder("lantern-cap", { height: 0.22, diameterTop: 0.28, diameterBottom: 0.62, tessellation: 6 }, scene);
+  cap.position.set(x, 2.98, -1); add(cap, mats.darkMetal, true, false);
+  const foot = MeshBuilder.CreateCylinder("lantern-foot", { height: 0.2, diameter: 0.42, tessellation: 8 }, scene);
+  foot.position.set(x, 0.12, -1); add(foot, mats.darkMetal, true, false);
 }
 
 
@@ -336,6 +343,11 @@ for (const x of [-3.1, 3.1]) {
   banner.position.set(x + (x < 0 ? 0.46 : -0.46), 3.0, -5.0);
   add(banner, x < 0 ? mats.robe : mats.grass, true, false);
 }
+const fountainWater = MeshBuilder.CreateCylinder("fountain enchanted water", { height: 0.045, diameter: 2.55, tessellation: 32 }, scene);
+fountainWater.position.set(0, 0.61, 2.3);
+const waterMat = material("fountain-water", "#477e91", 0.18, 0.24);
+waterMat.emissiveColor = new Color3(0.035, 0.12, 0.16);
+add(fountainWater, waterMat, false, false);
 const runeRing = MeshBuilder.CreateTorus("fountain rune inlay", { diameter: 4.5, thickness: 0.055, tessellation: 48 }, scene);
 runeRing.position.set(0, 0.11, 2.3); add(runeRing, mats.trim, false, false);
 for (let i = 0; i < 8; i++) {
@@ -345,8 +357,12 @@ for (let i = 0; i < 8; i++) {
   rune.rotation.y = -angle; add(rune, mats.trim, false, false);
 }
 for (const x of [-15.5, 15.5]) {
+  const plinth = MeshBuilder.CreateCylinder("crystal plinth", { height: 0.42, diameter: 1.05, tessellation: 8 }, scene);
+  plinth.position.set(x, 0.21, -2.0); add(plinth, mats.darkMetal, true, false);
   const crystal = MeshBuilder.CreateCylinder("snow crystal obelisk", { height: 2.1, diameterTop: 0, diameterBottom: 0.85, tessellation: 6 }, scene);
-  crystal.position.set(x, 1.05, -2.0); add(crystal, mats.glass, true, false);
+  crystal.position.set(x, 1.35, -2.0); crystal.rotation.z = 0.08; add(crystal, mats.glass, true, false);
+  const crystalLight = new PointLight("crystal ambience", new Vector3(x, 1.6, -2.0), scene);
+  crystalLight.diffuse = new Color3(0.38, 0.76, 0.92); crystalLight.intensity = 0.22; crystalLight.range = 5;
 }
 
 const storyPanel = document.createElement("section");
@@ -538,16 +554,20 @@ scene.onBeforeRenderObservable.add(() => {
   const now = performance.now();
   const dt = Math.min((now - lastTime) / 1000, 0.05);
   lastTime = now;
-  let x = Number(keys.has("d") || keys.has("arrowright") || directions.has("right"))
+  const inputRight = Number(keys.has("d") || keys.has("arrowright") || directions.has("right"))
     - Number(keys.has("a") || keys.has("arrowleft") || directions.has("left"));
-  let z = Number(keys.has("s") || keys.has("arrowdown") || directions.has("down"))
+  const inputDown = Number(keys.has("s") || keys.has("arrowdown") || directions.has("down"))
     - Number(keys.has("w") || keys.has("arrowup") || directions.has("up"));
+  // Controls are camera-relative: up always means toward the top of the screen.
+  const invRoot2 = Math.SQRT1_2;
+  let x = (inputRight + inputDown) * invRoot2;
+  let z = (inputRight - inputDown) * invRoot2;
   const length = Math.hypot(x, z);
   if (!pauseMovement && length > 0) {
     if (protagonistWalkGroup && !protagonistWalkGroup.isPlaying) protagonistWalkGroup.start(true);
     x /= length;
     z /= length;
-    const speed = 5.2;
+    const speed = 5.6;
     // Deterministic low-cost movement: the previous collision coordinator could
     // swallow input on devices where no active collision meshes were registered.
     // Resolve the intended position explicitly, then mirror it to the visual root.
