@@ -140,10 +140,10 @@ try {
     await placePlayer(x, z);
     await page.waitForFunction((expectedId) => window.__auroraDebug.getNearbyLantern() === expectedId, id, { timeout: 5000 });
     await page.keyboard.press("1");
-    await page.waitForFunction(() => {
+    await page.waitForFunction((count) => {
       const save = JSON.parse(localStorage.getItem("aurora-rpg-save-v1") || "null");
-      return save?.litLanterns?.length === expectedCount;
-    }, undefined, { timeout: 5000 });
+      return save?.litLanterns?.length === count;
+    }, expectedCount, { timeout: 5000 });
     await page.locator("#dialogClose").click();
   }
   await castAt("west", -10, -1, 1);
