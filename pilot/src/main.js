@@ -2,27 +2,33 @@ import "@babylonjs/loaders/glTF";
 import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader.js";
 import {
   ArcRotateCamera, Color3, Color4, DirectionalLight, Engine, HemisphericLight,
-  MeshBuilder, PBRMaterial, PointLight, Scene, ShadowGenerator, TransformNode, Vector3
+  MeshBuilder, PBRMaterial, PointLight, Scene, ShadowGenerator, TransformNode, Vector3,
+  ImageProcessingConfiguration
 } from "@babylonjs/core";
 
 const canvas = document.getElementById("renderCanvas");
-// The reference PC is an 8 GB Intel UHD 620 system; start conservatively.
-const lowPower = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 8) <= 8;
-const engine = new Engine(canvas, !lowPower, {
-  antialias: !lowPower,
+const isMobile = /Mobi|iPhone|iPad|Android/i.test(navigator.userAgent);
+const engine = new Engine(canvas, !isMobile, {
+  antialias: !isMobile,
   preserveDrawingBuffer: false,
   stencil: false,
-  adaptToDeviceRatio: true,
-  powerPreference: "low-power"
+  adaptToDeviceRatio: false,
+  powerPreference: "high-performance"
 });
-engine.setHardwareScalingLevel(lowPower ? 1.35 : 1);
+const DPR_CAPS = Object.freeze({ low: 1.0, balanced: 1.25, high: 1.5 });
+function applyRenderScale(mode) {
+  const maxDpr = DPR_CAPS[mode] ?? DPR_CAPS.balanced;
+  const effectiveDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+  engine.setHardwareScalingLevel(1 / effectiveDpr);
+}
+
 
 const scene = new Scene(engine);
 scene.clearColor = new Color4(0.68, 0.77, 0.81, 1);
 scene.fogMode = Scene.FOGMODE_EXP2;
 scene.fogDensity = 0.0065;
 scene.fogColor = new Color3(0.68, 0.77, 0.81);
-scene.collisionsEnabled = true;
+scene.collisionsEnabled = false;
 
 const camera = new ArcRotateCamera("isometric-camera", 3 * Math.PI / 4, 1.02, 19, new Vector3(0, 0, 0), scene);
 camera.mode = ArcRotateCamera.ORTHOGRAPHIC_CAMERA;
@@ -31,7 +37,7 @@ camera.lowerBetaLimit = 0.8;
 camera.upperBetaLimit = 1.15;
 const setOrtho = () => {
   const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
-  const halfH = 12.8;
+  const halfH = 10.9;
   camera.orthoTop = halfH;
   camera.orthoBottom = -halfH;
   camera.orthoLeft = -halfH * aspect;
@@ -39,16 +45,26 @@ const setOrtho = () => {
 };
 setOrtho();
 
-scene.ambientColor = new Color3(0.24, 0.27, 0.31);
-new HemisphericLight("sky-fill", new Vector3(0, 1, 0), scene).intensity = 1.02;
-const sun = new DirectionalLight("winter-sun", new Vector3(-0.55, -1, 0.45), scene);
-sun.position = new Vector3(-12, 18, -8);
-sun.intensity = 1.42;
-const shadows = lowPower ? null : new ShadowGenerator(1024, sun);
-if (shadows) {
-  shadows.useBlurExponentialShadowMap = true;
-  shadows.blurKernel = 12;
+scene.ambientColor = new Color3(0.16, 0.20, 0.28);
+const skyFill = new HemisphericLight("sky-fill", new Vector3(0.1, 1, -0.15), scene);
+skyFill.intensity = 0.54;
+skyFill.diffuse = new Color3(0.57, 0.70, 0.86);
+skyFill.groundColor = new Color3(0.12, 0.17, 0.25);
+const sun = new DirectionalLight("winter-sun", new Vector3(-0.48, -1, 0.32), scene);
+sun.position = new Vector3(-12, 9, -8);
+sun.diffuse = new Color3(1.0, 0.78, 0.57);
+sun.intensity = 1.05;
+const shadows = new ShadowGenerator(1024, sun);
+if (engine.webGLVersion >= 2) {
+  shadows.usePercentageCloserFiltering = true;
+  shadows.filteringQuality = ShadowGenerator.QUALITY_LOW;
+} else {
+  shadows.usePoissonSampling = true;
 }
+scene.imageProcessingConfiguration.toneMappingEnabled = true;
+scene.imageProcessingConfiguration.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
+scene.imageProcessingConfiguration.exposure = 1.0;
+scene.imageProcessingConfiguration.contrast = 1.12;
 
 function material(name, color, roughness = 0.9, metallic = 0) {
   const m = new PBRMaterial(name, scene);
@@ -235,7 +251,9 @@ try {
   if (storySave && storySave.version === 1 && Number.isInteger(storySave.questStep)) {
     questStep = Math.max(0, Math.min(6, storySave.questStep));
     spellUnlocked = Boolean(storySave.spellUnlocked);
-    litLanterns = Array.isArray(storySave.litLanterns) ? storySave.litLanterns : [];
+    litLanterns = Array.isArray(storySave.litLanterns)
+      ? [...new Set(storySave.litLanterns.filter(id => ["west", "east", "gate"].includes(id)))]
+      : [];
     selectedHouse = typeof storySave.selectedHouse === "string" ? storySave.selectedHouse : null;
   }
 } catch {}
@@ -548,8 +566,10 @@ function saveProgress() {
   } catch {}
 }
 window.__auroraDebug = { player, collider, keys, saveProgress, setPaused(value) { pauseMovement = Boolean(value); }, getNearbyActor() { return nearbyActor?.id ?? null; }, getNearbyLantern() { return nearbyLantern?.id ?? null; }, getQuestStep() { return questStep; } };
-window.addEventListener("pagehide", saveProgress);
-document.addEventListener("visibilitychange", () => { if (document.hidden) saveProgress(); });
+window.addEventListener("pagehide", () => { saveProgress(); saveStory(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { saveProgress(); saveStory(); }
+});
 
 const movementObstacles = [
   [0, 2.3, 1.95], [-2.1, -5.2, 0.58], [2.1, -5.2, 0.58],
@@ -724,12 +744,12 @@ SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_protagonist_rig.glb", scen
 
 const quality = document.getElementById("quality");
 function setQuality(mode) {
-  const selected = mode === "auto" ? (lowPower ? "low" : "high") : mode;
-  const low = selected === "low";
-  engine.setHardwareScalingLevel(low ? 1.35 : 1);
-  scene.shadowsEnabled = !low && Boolean(shadows);
+  const selected = mode === "auto" ? (isMobile ? "low" : "balanced") : mode;
+  const preset = DPR_CAPS[selected] ? selected : "balanced";
+  applyRenderScale(preset);
+  scene.shadowsEnabled = preset !== "low" && Boolean(shadows);
   document.getElementById("qualityStatus").textContent =
-    low ? "Econômica" : (shadows ? "Alta" : "Alta limitada");
+    preset === "low" ? "Baixa" : (preset === "balanced" ? "Equilibrada" : "Alta");
 }
 quality.value = "auto";
 quality.addEventListener("change", () => setQuality(quality.value));
