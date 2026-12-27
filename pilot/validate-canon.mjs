@@ -1,0 +1,79 @@
+import fs from "node:fs";
+import path from "node:path";
+import assert from "node:assert/strict";
+
+const root = path.dirname(new URL(import.meta.url).pathname);
+const read = (name) => JSON.parse(fs.readFileSync(path.join(root, "data", name), "utf8"));
+const curriculum = read("curriculum.json");
+const faculty = read("faculty.json");
+const houses = read("houses.json");
+const schedule = read("schedule.json");
+const world = read("world.json");
+const systems = read("systems.json");
+const dialogue = read("dialogue.json");
+const glossary = read("year1/glossary.json");
+const lessons = read("year1/lessons.json");
+const npcSchema = read("npcs.schema.json");
+
+assert.equal(curriculum.schoolYears, 8, "curriculum must contain 8 school years");
+assert.equal(curriculum.coreSubjects.length, 5, "exactly five continuous core subjects");
+assert.ok(curriculum.coreSubjects.every(s => s.progression.length === 8), "each core subject must progress across 8 years");
+assert.equal(curriculum.yearlyElectives.length, 32, "four annual electives across eight years");
+assert.equal(curriculum.yearlyElectives.filter(e => e.year === 1).length, 4, "first year must offer four electives");
+assert.equal(curriculum.additionalElectives.length, 20, "twenty extra catalog electives");
+const electiveIds = [...curriculum.yearlyElectives, ...curriculum.additionalElectives].map(e => e.id);
+assert.equal(new Set(electiveIds).size, electiveIds.length, "elective IDs must be unique");
+assert.equal(curriculum.musicArcanaAudio, false, "Arcane Music must remain silent");
+assert.deepEqual(Object.values(curriculum.assessment.weights).reduce((a,b)=>a+b,0), 100, "assessment weights must total 100");
+
+assert.equal(houses.houses.length, 3, "exactly three houses");
+assert.equal(new Set(houses.houses.map(h=>h.id)).size, 3, "house IDs must be unique");
+assert.ok(houses.houses.every(h=>h.residenceLevels.length===3), "each residence must have three levels");
+
+assert.equal(schedule.academicYear.weeks, 32, "academic year must contain 32 weeks");
+assert.equal(schedule.academicYear.semesters.length, 2, "two semesters");
+assert.equal(schedule.calendar.length, 32, "calendar must enumerate all 32 weeks");
+assert.equal(schedule.schoolWeek.teachingDays, 5, "five teaching days");
+assert.equal(schedule.schoolWeek.freeDays, 2, "two free days");
+assert.equal(schedule.operatingHours.start, "07:00");
+assert.equal(schedule.operatingHours.end, "22:00");
+assert.equal(schedule.timeModel, "action_blocks_only");
+assert.equal(schedule.pausedTimeAdvances, false);
+
+assert.equal(world.floors.length, 8, "eight main floors");
+assert.equal(world.academicAreas.length, 36, "36 academic areas");
+assert.equal(world.population.students, 192);
+assert.equal(world.population.staff, 37);
+assert.equal(world.population.total, 229);
+assert.equal(faculty.staffCount, 37);
+assert.equal(faculty.studentCount, 192);
+assert.equal(faculty.totalPopulation, 229);
+assert.equal(faculty.electiveTeachers.filter(t=>t.year===1).length, 4, "all four first-year elective teachers");
+assert.equal(faculty.elowen.officialRole, "Monitora veterana da Casa Aurora e assistente de Celestine Arvand");
+
+assert.equal(lessons.year, 1);
+assert.equal(lessons.lessons.length, 252, "first year must have exactly 252 lessons");
+assert.equal(lessons.coreSubjectLessonCount, 140);
+assert.equal(lessons.electiveLessonCount, 112);
+assert.equal(new Set(lessons.lessons.map(l=>l.id)).size, 252, "lesson IDs must be unique");
+assert.ok(lessons.lessons.every(l=>l.activity.steps.length===8), "every lesson must include the eight pedagogical stages");
+assert.ok(lessons.lessons.every(l=>l.assessmentRule.includes("Não avaliar conteúdo")), "no lesson may assess untaught content");
+assert.equal(lessons.lessons.filter(l=>l.subjectId==="musica_arcana").length, 28, "Arcane Music has 28 lessons");
+assert.equal(systems.actionBlockTime, true);
+assert.equal(systems.pausedTimeAdvances, false);
+assert.equal(dialogue.audio, false);
+assert.equal(glossary.spells.length, 9);
+assert.equal(glossary.potions.length, 7);
+assert.equal(glossary.constellations.length, 3);
+assert.equal(glossary.creatures.length, 5);
+assert.equal(glossary.runes.length, 10);
+assert.equal(npcSchema.requiredFieldGroups, 12);
+
+console.log("AURORA_CANON_VALIDATION_PASS", JSON.stringify({
+  files: 9, coreSubjects: curriculum.coreSubjects.length,
+  yearlyElectives: curriculum.yearlyElectives.length,
+  extraElectives: curriculum.additionalElectives.length,
+  year1Lessons: lessons.lessons.length, floors: world.floors.length,
+  academicAreas: world.academicAreas.length, students: world.population.students,
+  staff: world.population.staff, totalPopulation: world.population.total
+}));
