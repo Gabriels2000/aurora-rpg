@@ -17,6 +17,7 @@ permissions:
   contents: read
 jobs:
   build:
+    needs: blender-scene
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -24,6 +25,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Download Blender scene artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-blender-courtyard
+          path: artifacts/blender
+      - name: Install courtyard GLB into Vite public assets
+        run: |
+          mkdir -p public/assets
+          cp ../artifacts/blender/aurora_academy_courtyard.glb public/assets/
+          test -s public/assets/aurora_academy_courtyard.glb
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
