@@ -1,5 +1,5 @@
 """Procedural Ashlock-inspired winter courtyard for Blender 4.2.9."""
-# Safari scene QA: keep the curved paver ribbon, layered fir silhouettes, and vertex colors in this deterministic export.
+# Final Safari QA build: curved paver ribbon, layered fir silhouettes, vertex colors, and stable export budgets.
 import bpy, math, sys, json, random
 from pathlib import Path
 from mathutils import Vector
