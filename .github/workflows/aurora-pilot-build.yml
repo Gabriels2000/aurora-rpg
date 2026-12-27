@@ -53,6 +53,10 @@ jobs:
           curl -L --retry 3 -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
           mkdir -p /tmp/blender
           tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Install headless graphics runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libgles2 libxkbcommon0 libxrender1 libxi6 libxfixes3 libxrandr2 libxinerama1 libxcursor1 libsm6 libice6 libxxf86vm1 mesa-utils
       - name: Generate editable scene, GLB and rendered preview
         run: |
           mkdir -p artifacts/blender
