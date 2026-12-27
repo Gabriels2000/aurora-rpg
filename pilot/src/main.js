@@ -1093,8 +1093,6 @@ function setQuality(mode) {
   const particleScale = preset === "low" ? 0.35 : (preset === "balanced" ? 0.65 : 1);
   autumnLeaves.emitRate = Math.round(8 * particleScale);
   warmFireflies.emitRate = Math.max(1, Math.round(2 * particleScale));
-  autumnLeaves.capacity = preset === "low" ? 12 : (preset === "balanced" ? 24 : 36);
-  warmFireflies.capacity = preset === "low" ? 4 : (preset === "balanced" ? 8 : 12);
   if (qualityStatus) qualityStatus.textContent =
     preset === "low" ? "Baixa" : (preset === "balanced" ? "Equilibrada" : "Alta");
 }
