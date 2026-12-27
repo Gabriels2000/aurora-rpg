@@ -36,11 +36,12 @@ try {
   await page.keyboard.up("s");
   await page.waitForTimeout(300);
   await page.waitForFunction(
-    (initialZ) => {
+    (initialX) => {
       const saved = JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null");
-      return saved && saved.z > initialZ + 0.1;
+      // Camera-relative S/down moves diagonally down-right in world coordinates.
+      return saved && saved.x > initialX + 0.1;
     },
-    initial.z,
+    initial.x,
     { timeout: 5000 }
   );
   const movementDebug = await page.evaluate(() => ({
@@ -50,7 +51,7 @@ try {
     saved: JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null")
   }));
   const progressed = movementDebug.saved;
-  if (!progressed || !initial || progressed.z <= initial.z) {
+  if (!progressed || !initial || progressed.x <= initial.x) {
     throw new Error("Movement/autosave failed: " + JSON.stringify({ initial, movementDebug }));
   }
 
