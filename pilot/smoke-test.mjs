@@ -88,7 +88,66 @@ try {
   if (safariResult.assets.fatal || !safariResult.assets.courtyardLoaded || !safariResult.assets.protagonistLoaded) throw new Error("WebKit GLB load failed: " + JSON.stringify(safariResult));
   if (!safariResult.storyCollapsed || !safariResult.safeAreaViewport) throw new Error("WebKit mobile layout/safe-area failed: " + JSON.stringify(safariResult));
   if (safariErrors.length) throw new Error("WebKit console errors: " + safariErrors.join(" | "));
-  console.log("WEBKIT_SAFARI_ENGINE_PASS", JSON.stringify(safariResult));
+     const mobileInputLayout = await safariPage.evaluate(() => {
+     const root = document.querySelector("#touch"), css = getComputedStyle(root);
+     const buttons = [...root.querySelectorAll("[data-dir]")].map(button => {
+       const style = getComputedStyle(button), rect = button.getBoundingClientRect();
+       const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+       return { dir: button.dataset.dir, pointerEvents: style.pointerEvents, touchAction: style.touchAction,
+         userSelect: style.userSelect, hit: Boolean(hit && (hit === button || button.contains(hit))) };
+     });
+     return { display: css.display, zIndex: Number(css.zIndex), pointerEvents: css.pointerEvents,
+       touchAction: css.touchAction, userSelect: css.userSelect, buttons };
+   });
+   if (mobileInputLayout.display !== "grid" || mobileInputLayout.zIndex < 70 ||
+       mobileInputLayout.pointerEvents !== "auto" || mobileInputLayout.touchAction !== "none" ||
+       mobileInputLayout.userSelect !== "none" || mobileInputLayout.buttons.some(button =>
+         button.pointerEvents !== "auto" || button.touchAction !== "none" || button.userSelect !== "none" || !button.hit)) {
+     throw new Error("WebKit D-pad overlay is not receiving touch: " + JSON.stringify(mobileInputLayout));
+   }
+   const spawn = await safariPage.evaluate(() => window.__auroraDebug.spawnCollision);
+   if (!spawn.clear || spawn.blocked) throw new Error("Runtime spawn (0,10) is blocked: " + JSON.stringify(spawn));
+   const characterInfo = await safariPage.evaluate(() => window.__auroraCharacterInfo || null);
+   if (!characterInfo || Math.abs(characterInfo.worldMin.y) > 0.12 ||
+       characterInfo.worldMax.y - characterInfo.worldMin.y < 1.7 ||
+       characterInfo.worldMax.y - characterInfo.worldMin.y > 2.6) {
+     throw new Error("Protagonist GLB bounds/floor alignment invalid: " + JSON.stringify(characterInfo));
+   }
+   const dpadPointer = [];
+   for (const dir of ["up", "left", "down", "right"]) {
+     await safariPage.evaluate(() => {
+       window.__auroraDebug.player.position.set(0, 0, 10);
+       window.__auroraDebug.collider.position.set(0, 0.86, 10);
+     });
+     const before = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z }));
+     const control = safariPage.locator('#touch [data-dir="' + dir + '"]');
+     await control.dispatchEvent("pointerdown", { pointerId: 71, pointerType: "touch", isPrimary: true, button: 0 });
+     await safariPage.waitForTimeout(360);
+     const held = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z }));
+     await control.dispatchEvent("pointerup", { pointerId: 71, pointerType: "touch", isPrimary: true, button: 0 });
+     const moved = Math.hypot(held.x - before.x, held.z - before.z);
+     if (moved < 0.12) throw new Error("WebKit pointer D-pad " + dir + " did not move player: " + JSON.stringify({ before, held, moved }));
+     dpadPointer.push({ dir, dx: +(held.x - before.x).toFixed(3), dz: +(held.z - before.z).toFixed(3), result: "PASS" });
+   }
+   console.log("WEBKIT_DPAD_POINTER_PASS", JSON.stringify({ spawn, dpadPointer }));
+   const dpadTouch = [];
+   for (const dir of ["up", "left", "down", "right"]) {
+     await safariPage.evaluate(() => {
+       window.__auroraDebug.player.position.set(0, 0, 10);
+       window.__auroraDebug.collider.position.set(0, 0.86, 10);
+     });
+     const before = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z }));
+     const control = safariPage.locator('#touch [data-dir="' + dir + '"]');
+     await control.evaluate(button => button.dispatchEvent(new Event("touchstart", { bubbles: true, cancelable: true })));
+     await safariPage.waitForTimeout(360);
+     const held = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z }));
+     await control.evaluate(button => button.dispatchEvent(new Event("touchend", { bubbles: true, cancelable: true })));
+     const moved = Math.hypot(held.x - before.x, held.z - before.z);
+     if (moved < 0.12) throw new Error("WebKit touch fallback " + dir + " did not move player: " + JSON.stringify({ before, held, moved }));
+     dpadTouch.push({ dir, dx: +(held.x - before.x).toFixed(3), dz: +(held.z - before.z).toFixed(3), result: "PASS" });
+   }
+   console.log("WEBKIT_DPAD_TOUCH_FALLBACK_PASS", JSON.stringify(dpadTouch));
+console.log("WEBKIT_SAFARI_ENGINE_PASS", JSON.stringify(safariResult));
   const diagnosticPage = await safariBrowser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await diagnosticPage.route("**/assets/aurora_protagonist_rig.glb", route => route.request().method() === "HEAD" ? route.fulfill({ status: 503, headers: { "content-type": "text/plain" }, body: "" }) : route.continue());
   await diagnosticPage.goto("http://127.0.0.1:4173", { waitUntil: "domcontentloaded" });
