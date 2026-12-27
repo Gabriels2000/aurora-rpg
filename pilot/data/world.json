@@ -1,0 +1,413 @@
+{
+  "version": "1.0.0",
+  "school": "Academia Aurora",
+  "floors": [
+    {
+      "floor": 0,
+      "name": "Térreo",
+      "spaces": [
+        "Grande Salão",
+        "refeitório",
+        "secretaria",
+        "direção",
+        "salão de cerimônias",
+        "murais",
+        "acesso ao pátio",
+        "escadarias"
+      ]
+    },
+    {
+      "floor": 2,
+      "name": "Vida acadêmica e convivência",
+      "description": "salas de professores, coordenação, enfermaria, orientação acadêmica, clubes e convivência"
+    },
+    {
+      "floor": 3,
+      "name": "Combate e treinamento",
+      "description": "combate, defesa, estratégia, duelos supervisionados, condicionamento e simulações"
+    },
+    {
+      "floor": 4,
+      "name": "Magia e encantamentos",
+      "description": "fundamentos, controle de energia, encantamentos, prática e experimentação supervisionada"
+    },
+    {
+      "floor": 5,
+      "name": "Alquimia e ciências naturais",
+      "description": "laboratórios de alquimia, botânica, minerais, criaturas, ingredientes e experimentos"
+    },
+    {
+      "floor": 6,
+      "name": "Biblioteca e pesquisa",
+      "description": "biblioteca central, arquivos históricos, estudo silencioso, coleções raras, projetos e pesquisa em grupo"
+    },
+    {
+      "floor": 7,
+      "name": "Artes arcanas e runas",
+      "description": "runologia, música mágica visual, encantamentos avançados, acústica arcana, instrumentos e salas de composição"
+    },
+    {
+      "floor": 8,
+      "name": "Observatório e conhecimento avançado",
+      "description": "astronomia mágica, estudos celestes, cartografia, pesquisa, observatório e arquivos de fenômenos"
+    }
+  ],
+  "specialSpaces": [
+    "Subsolo: depósitos, arquivos restritos, câmaras autorizadas e manutenção",
+    "Torre Norte: observatório",
+    "Torre Sul: artes e estudos rítmicos",
+    "Pátio da Academia",
+    "Jardins",
+    "Estufas",
+    "Terrenos de treinamento"
+  ],
+  "academicAreas": [
+    {
+      "sector": "Administração/recepção",
+      "name": "Recepção principal"
+    },
+    {
+      "sector": "Administração/recepção",
+      "name": "Secretaria acadêmica"
+    },
+    {
+      "sector": "Administração/recepção",
+      "name": "Diretoria"
+    },
+    {
+      "sector": "Administração/recepção",
+      "name": "Salão de cerimônias"
+    },
+    {
+      "sector": "Salas de aula e magia",
+      "name": "Sala de Magia I"
+    },
+    {
+      "sector": "Salas de aula e magia",
+      "name": "Sala de Magia II"
+    },
+    {
+      "sector": "Salas de aula e magia",
+      "name": "Sala de Encantamentos"
+    },
+    {
+      "sector": "Salas de aula e magia",
+      "name": "Sala de Transfiguração"
+    },
+    {
+      "sector": "Salas de aula e magia",
+      "name": "Sala de demonstrações"
+    },
+    {
+      "sector": "Salas de aula e magia",
+      "name": "Sala de prática supervisionada"
+    },
+    {
+      "sector": "Salas de aula e magia",
+      "name": "Sala de defesa teórica"
+    },
+    {
+      "sector": "Alquimia e ciências",
+      "name": "Laboratório de Poções"
+    },
+    {
+      "sector": "Alquimia e ciências",
+      "name": "Laboratório de Alquimia"
+    },
+    {
+      "sector": "Alquimia e ciências",
+      "name": "Estufa de Botânica"
+    },
+    {
+      "sector": "Alquimia e ciências",
+      "name": "Sala de Minerais e Cristais"
+    },
+    {
+      "sector": "Alquimia e ciências",
+      "name": "Observatório de Criaturas"
+    },
+    {
+      "sector": "Biblioteca e pesquisa",
+      "name": "Biblioteca Central"
+    },
+    {
+      "sector": "Biblioteca e pesquisa",
+      "name": "Arquivo Histórico"
+    },
+    {
+      "sector": "Biblioteca e pesquisa",
+      "name": "Sala de Estudo Silencioso"
+    },
+    {
+      "sector": "Biblioteca e pesquisa",
+      "name": "Laboratório de Pesquisa em Grupo"
+    },
+    {
+      "sector": "Combate e treinamento",
+      "name": "Arena de Duelos"
+    },
+    {
+      "sector": "Combate e treinamento",
+      "name": "Sala de Defesa"
+    },
+    {
+      "sector": "Combate e treinamento",
+      "name": "Pátio de Treinamento"
+    },
+    {
+      "sector": "Combate e treinamento",
+      "name": "Circuito de Obstáculos"
+    },
+    {
+      "sector": "Artes e astronomia",
+      "name": "Ateliê de Runas e Artes"
+    },
+    {
+      "sector": "Artes e astronomia",
+      "name": "Sala de Música Arcana Visual"
+    },
+    {
+      "sector": "Artes e astronomia",
+      "name": "Observatório da Torre Norte"
+    },
+    {
+      "sector": "Convivência e alimentação",
+      "name": "Grande Salão e Refeitório"
+    },
+    {
+      "sector": "Convivência e alimentação",
+      "name": "Salão de Convivência"
+    },
+    {
+      "sector": "Convivência e alimentação",
+      "name": "Galeria de Clubes"
+    },
+    {
+      "sector": "Saúde e apoio",
+      "name": "Enfermaria"
+    },
+    {
+      "sector": "Saúde e apoio",
+      "name": "Orientação Acadêmica"
+    },
+    {
+      "sector": "Circulação e especiais",
+      "name": "Pátio da Academia"
+    },
+    {
+      "sector": "Circulação e especiais",
+      "name": "Jardins e Estufas Externas"
+    },
+    {
+      "sector": "Circulação e especiais",
+      "name": "Escadarias e Galerias"
+    },
+    {
+      "sector": "Circulação e especiais",
+      "name": "Subsolo autorizado"
+    }
+  ],
+  "academicAreaCount": 36,
+  "population": {
+    "students": 192,
+    "staff": 37,
+    "total": 229,
+    "studentsPerYear": 24,
+    "studentsPerHousePerYear": 8
+  },
+  "discipline": {
+    "levels": [
+      {
+        "level": 1,
+        "name": "Leve",
+        "response": "advertência"
+      },
+      {
+        "level": 2,
+        "name": "Moderada",
+        "response": "pontos e tarefa"
+      },
+      {
+        "level": 3,
+        "name": "Grave",
+        "response": "audiência"
+      },
+      {
+        "level": 4,
+        "name": "Muito grave",
+        "response": "processo formal"
+      }
+    ],
+    "factors": [
+      "intenção",
+      "conhecimento da regra",
+      "dano",
+      "ajuda a colega",
+      "reincidência"
+    ]
+  },
+  "government": {
+    "system": "República Mágica",
+    "presidency": {
+      "election": "eleito",
+      "termYears": 5,
+      "reelectionLimit": 1,
+      "currentPresident": "a definir no próximo documento de lore"
+    },
+    "parliament": [
+      "Câmara dos Representantes",
+      "Senado Arcano"
+    ],
+    "supremeCourt": "Suprema Corte Arcana",
+    "ministries": [
+      "Educação e Conhecimento",
+      "Segurança e Proteção",
+      "Saúde e Bem-estar",
+      "Relações Exteriores",
+      "Justiça",
+      "Ciência e Desenvolvimento",
+      "Meio Ambiente e Criaturas",
+      "Economia e Comércio"
+    ],
+    "academyLink": "Vinculada ao Ministério da Educação e Conhecimento, com autonomia acadêmica.",
+    "politicalCurrents": [
+      "Aliança da Tradição",
+      "Movimento da Renovação",
+      "Liga do Equilíbrio",
+      "Frente da Justiça"
+    ],
+    "institutions": [
+      "Banco Central Arcano",
+      "Banco Mágico",
+      "Polícia Arcana",
+      "Guarda de Fronteiras",
+      "Hospital Central",
+      "Arquivo Nacional",
+      "Conselho de Academias",
+      "Agência de Criaturas",
+      "Serviço Diplomático",
+      "Comissão Eleitoral"
+    ],
+    "studentCouncil": [
+      "presidente",
+      "vice-presidente",
+      "representantes das três casas",
+      "monitores",
+      "clubes",
+      "comissão de eventos",
+      "comissão disciplinar supervisionada"
+    ]
+  },
+  "undefinedLore": [
+    "nome e história do Presidente atual",
+    "fundador da República Mágica",
+    "capital política",
+    "cidades",
+    "regiões",
+    "fronteiras"
+  ],
+  "clubs": [
+    "xadrez mágico",
+    "jardinagem",
+    "astronomia",
+    "música visual",
+    "exploração",
+    "duelos"
+  ],
+  "services": [
+    "Biblioteca: empréstimos, livros raros e pesquisas",
+    "Enfermaria: atendimento e recuperação",
+    "Refeitório",
+    "Dormitórios: armários, descanso e convivência",
+    "Mural acadêmico: horários, avisos, resultados e eventos",
+    "Deveres de casa com prazo",
+    "Grupos de estudo"
+  ],
+  "personalLife": [
+    "uniformes diário, esportivo e cerimonial",
+    "mochila e inventário",
+    "correspondências de família, amigos e professores",
+    "aniversários",
+    "mesada, pequenas compras e recompensas",
+    "excursões",
+    "intercâmbio",
+    "férias com atividades opcionais e gancho narrativo"
+  ],
+  "studentCouncilElections": "Eleições anuais entre estudantes mais velhos, com debates e rivalidades.",
+  "combatTypes": [
+    "Duelos acadêmicos supervisionados: ataque, escudo, esquiva, contra-encantamento e pontuação",
+    "Batalhas em competições: chaveamento, equipes, finais e histórico",
+    "Batalhas narrativas ligadas à história principal"
+  ],
+  "flight": {
+    "startsYear": 2,
+    "subject": "Voo em Vassouras",
+    "skills": [
+      "equilíbrio",
+      "decolagem",
+      "aterrissagem",
+      "velocidade",
+      "competição aérea"
+    ]
+  },
+  "apparition": {
+    "startsYear": 6,
+    "subject": "Aparatação",
+    "requirements": [
+      "idade mínima",
+      "domínio comprovado"
+    ],
+    "safeDestinations": true,
+    "protectedLocationsBlock": true
+  },
+  "nonVerbalMagic": [
+    {
+      "year": 1,
+      "focus": "pronúncia e movimento completo"
+    },
+    {
+      "year": 2,
+      "focus": "precisão"
+    },
+    {
+      "year": 3,
+      "focus": "combinações fluidas"
+    },
+    {
+      "year": 4,
+      "focus": "redução de movimentos"
+    },
+    {
+      "year": 5,
+      "focus": "execução rápida"
+    },
+    {
+      "year": 6,
+      "focus": "introdução não verbal"
+    },
+    {
+      "year": 7,
+      "focus": "combinações não verbais"
+    },
+    {
+      "year": 8,
+      "focus": "maestria individual"
+    }
+  ],
+  "eventsPlayable": true,
+  "verticalSlice": {
+    "priority": "1º ano completo antes de expansão",
+    "scope": [
+      "5 matérias principais",
+      "4 eletivas",
+      "turma de 24 alunos",
+      "1 comunal",
+      "aulas interativas",
+      "notas",
+      "1 campeonato",
+      "1 evento narrativo",
+      "Taça das Casas"
+    ],
+    "doNotModelAllAreasOrAllNpcsAtOnce": true
+  }
+}
