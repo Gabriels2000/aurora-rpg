@@ -156,7 +156,7 @@ try {
        dir === "left" ? inputDuring.right < 0 : inputDuring.right > 0;
      if (!expectedInput) throw new Error("WebKit pointer event did not activate " + dir + ": " + JSON.stringify(inputDuring));
      const moved = Math.hypot(held.x - before.x, held.z - before.z);
-     if (moved < 0.12) { const diagnostics = await safariPage.evaluate(() => ({ input: window.__auroraDebug.input, paused: window.__auroraDebug.paused, lastMovement: window.__auroraDebug.lastMovement })); throw new Error("WebKit pointer D-pad " + dir + " did not move player: " + JSON.stringify({ before, held, moved, diagnostics })); }
+     if (moved < 0.12) { const diagnostics = await safariPage.evaluate(() => ({ input: window.__auroraDebug.input, paused: window.__auroraDebug.paused, lastMovement: window.__auroraDebug.lastMovement, lastPointerEvent: window.__auroraDebug.lastPointerEvent, activePointers: window.__auroraDebug.activePointers })); throw new Error("WebKit pointer D-pad " + dir + " did not move player: " + JSON.stringify({ before, held, moved, diagnostics })); }
      dpadPointer.push({ dir, dx: +(held.x - before.x).toFixed(3), dz: +(held.z - before.z).toFixed(3), result: "PASS" });
    }
    console.log("WEBKIT_DPAD_POINTER_PASS", JSON.stringify({ spawn, dpadPointer }));
