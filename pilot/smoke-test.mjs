@@ -34,7 +34,15 @@ try {
   await page.keyboard.down("s");
   await page.waitForTimeout(600);
   await page.keyboard.up("s");
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(300);
+  await page.waitForFunction(
+    () => {
+      const saved = JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null");
+      return saved && saved.z > 4.1;
+    },
+    undefined,
+    { timeout: 5000 }
+  );
   const movementDebug = await page.evaluate(() => ({
     z: window.__auroraDebug.player.position.z,
     colliderZ: window.__auroraDebug.collider.position.z,
