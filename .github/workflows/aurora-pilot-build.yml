@@ -131,13 +131,15 @@ jobs:
           repository: ${{ github.repository }}
           run-id: 52168787311
           github-token: ${{ github.token }}
-      - name: Verify reused Blender artifacts
-        if: needs.changes.outputs.blender != 'true'
+      - name: Verify Blender artifacts
         run: |
-          test -s artifacts/blender/aurora_academy_courtyard.glb
-          test -s artifacts/blender/courtyard_meta.json
-          test -s artifacts/protagonist/aurora_protagonist_rig.glb
-          test -s artifacts/protagonist/aurora_protagonist_preview.png
+          set -euo pipefail
+          test -s ../artifacts/blender/aurora_academy_courtyard.glb
+          test -s ../artifacts/blender/courtyard_meta.json
+          test -s ../artifacts/blender/courtyard_preview.png
+          test -s ../artifacts/blender/courtyard_facade_medallion.png
+          test -s ../artifacts/protagonist/aurora_protagonist_rig.glb
+          test -s ../artifacts/protagonist/aurora_protagonist_preview.png
       - name: Install Blender GLBs
         run: |
           mkdir -p public/assets
