@@ -1,5 +1,5 @@
 """Procedural Ashlock-inspired winter courtyard for Blender 4.2.9."""
-# Final Safari QA build: curved paver ribbon, layered fir silhouettes, vertex colors, and stable export budgets.
+# Final Safari QA build: curved paver ribbon, efficient layered fir silhouettes, vertex colors, and stable export budgets.
 import bpy, math, sys, json, random
 from pathlib import Path
 from mathutils import Vector
@@ -122,9 +122,9 @@ def needle_mass(name,center,axis,length,width,material):
     return ob
 def pine(x,y,s):
     rod("Pine trunk",(x,y,0),(x+.12*s,y,3.5*s),.15*s,WD)
-    for level in range(6):
-        z=(.62+level*.48)*s
-        count=6 if level<4 else 5
+    for level in range(5):
+        z=(.62+level*.54)*s
+        count=5 if level<3 else 4
         for k in range(count):
             a=math.tau*k/count+level*.37+random.uniform(-.12,.12)
             L=(1.62-level*.16)*s*random.uniform(.82,1.18)
