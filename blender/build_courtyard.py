@@ -106,7 +106,7 @@ for side in (-1,1):
         for yy in (y-.9,y,y+.9):rod("Forged fence picket",(x-side*.3,yy,.3),(x-side*.3,yy,1.65),.035,IR)
         rod("Fence rail",(x-side*.3,y-.95,.85),(x-side*.3,y+.95,.85),.05,IR)
 # exactly three interactive lantern props
-lanterns=[(-6.8,-4.7),(6.8,-4.7),(0,7.4)]
+lanterns=[(-6.8,-4.7),(6.8,-4.7),(3.8,7.4)]
 for i,(x,y) in enumerate(lanterns,1):
     cyl("Lantern%d iron post"%i,(x,y,1.55),.09,3.1,IR);cyl("Lantern%d brass collar"%i,(x,y,2.9),.22,.12,BR)
     box("Lantern%d amber glass"%i,(x,y,3.25),(.45,.45,.7),GL,.07);ball("Lantern%d snow hat"%i,(x,y,3.65),(.34,.34,.12),SN)
@@ -138,16 +138,35 @@ for ob in [o for o in S.objects if o.type=="MESH"]:
         ca.data[v.index].color=(factor,factor,factor,1)
 # Exportable single source of truth for navigation/collision anchors.
 meta={"bounds":{"minX":-18,"maxX":18,"minZ":-15.5,"maxZ":15.5},"walkable":[{"minX":-12,"maxX":12,"minZ":-12,"maxZ":13}],
-"obstacles":[{"id":"academy","minX":-11,"maxX":11,"minZ":-16,"maxZ":-12},{"id":"cart","minX":-11,"maxX":-7,"minZ":1.4,"maxZ":3.6},{"id":"noticeboard","minX":7.2,"maxX":10,"minZ":.4,"maxZ":1.6},{"id":"east-wall","minX":18.4,"maxX":19.6,"minZ":-16,"maxZ":16},{"id":"west-wall","minX":-19.6,"maxX":-18.4,"minZ":-16,"maxZ":16}],
-"anchors":{"spawn":{"x":0,"z":10},"elowen":{"x":0,"z":-1.5},"portal":{"x":0,"z":-11.4},"noticeboard":{"x":8.6,"z":1.8},"lantern1":{"x":-6.8,"z":-4.7},"lantern2":{"x":6.8,"z":-4.7},"lantern3":{"x":0,"z":7.4}}}
+"obstacles":[{"id":"academy","minX":-11,"maxX":11,"minZ":-16,"maxZ":-12},{"id":"cart","minX":-11,"maxX":-7,"minZ":1.4,"maxZ":3.6},{"id":"noticeboard","minX":7.2,"maxX":10,"minZ":.4,"maxZ":1.6},{"id":"east-wall","minX":17.4,"maxX":18.0,"minZ":-16,"maxZ":16},{"id":"west-wall","minX":-18.0,"maxX":-17.4,"minZ":-16,"maxZ":16}],
+"anchors":{"spawn":{"x":0,"z":10},"elowen":{"x":0,"z":-1.5},"portal":{"x":0,"z":-10.8},"noticeboard":{"x":8.6,"z":1.8},"lantern1":{"x":-6.8,"z":-4.7},"lantern2":{"x":6.8,"z":-4.7},"lantern3":{"x":3.8,"z":7.4}}}
 (OUT/"courtyard_meta.json").write_text(json.dumps(meta,indent=2),encoding="utf8")
 # geometric review renders: game iso + facade/medallion close
 def cam(name,loc,target,scale):
     bpy.ops.object.camera_add(location=loc);c=bpy.context.object;c.name=name;c.rotation_euler=(Vector(target)-c.location).to_track_quat("-Z","Y").to_euler();c.data.type="ORTHO";c.data.ortho_scale=scale;return c
 bpy.ops.object.light_add(type="AREA",location=(-8,-5,22));L=bpy.context.object;L.data.energy=4500;L.data.shape="DISK";L.data.size=15;L.rotation_euler=(Vector((0,0,0))-L.location).to_track_quat("-Z","Y").to_euler()
 S.camera=cam("Review | isometric game",(27,-32,27),(0,-1,2),43);S.render.filepath=str(OUT/"courtyard_preview.png");bpy.ops.render.render(write_still=True)
-S.camera=cam("Review | facade and medallion",(17,-24,15),(0,-6,3),23);S.render.filepath=str(OUT/"courtyard_facade_medallion.png");bpy.ops.render.render(write_still=True)
+S.camera=cam("Review | facade and medallion",(0,-34,12),(0,-12,4),26);S.render.filepath=str(OUT/"courtyard_facade_medallion.png");bpy.ops.render.render(write_still=True)
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"aurora_academy_courtyard.blend"))
+# Export-only consolidation: apply per-object modifiers, then join static geometry
+# by material. Preserve material slots and point-domain vertex colors.
+groups={}
+for ob in [o for o in S.objects if o.type=="MESH"]:
+    bpy.context.view_layer.objects.active=ob
+    ob.select_set(True)
+    for mod in list(ob.modifiers):
+        try: bpy.ops.object.modifier_apply(modifier=mod.name)
+        except Exception: pass
+    ob.select_set(False)
+    key=tuple(sorted(m.name for m in ob.data.materials if m))
+    groups.setdefault(key,[]).append(ob)
+for key, objects in groups.items():
+    if len(objects)<2: continue
+    bpy.ops.object.select_all(action="DESELECT")
+    for ob in objects: ob.select_set(True)
+    bpy.context.view_layer.objects.active=objects[0]
+    bpy.ops.object.join()
+    objects[0].name="STATIC_MERGED__"+"__".join(key)
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.gltf(filepath=str(OUT/"aurora_academy_courtyard.glb"),export_format="GLB",export_apply=True,export_yup=True,export_attributes=True,export_materials="EXPORT")
 print("COURTYARD_EXPORT",OUT,"COLOR_0 enabled","META",OUT/"courtyard_meta.json")
