@@ -179,7 +179,7 @@ jobs:
           npx --yes @gltf-transform/cli@4.5.1 inspect public/assets/aurora_academy_courtyard.glb | tee artifacts/courtyard-source-inspect.txt
           npx --yes @gltf-transform/cli@4.5.1 inspect public/assets/aurora_protagonist_rig.glb | tee artifacts/rig-source-inspect.txt
           # All optimization/compression/size gates run only against optimized GLBs.
-          npx --yes @gltf-transform/cli@4.5.1 optimize public/assets/aurora_academy_courtyard.glb artifacts/optimized/aurora_academy_courtyard.glb --compress quantize --simplify false --texture-compress webp --texture-size 1024
+          npx --yes @gltf-transform/cli@4.5.1 optimize public/assets/aurora_academy_courtyard.glb artifacts/optimized/aurora_academy_courtyard.glb --compress quantize --simplify false --texture-compress webp --texture-size 512
           npx --yes @gltf-transform/cli@4.5.1 optimize public/assets/aurora_protagonist_rig.glb artifacts/optimized/aurora_protagonist_rig.glb --compress quantize
           test -s artifacts/optimized/aurora_academy_courtyard.glb
           test -s artifacts/optimized/aurora_protagonist_rig.glb
