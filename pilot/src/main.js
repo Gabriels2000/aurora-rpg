@@ -232,6 +232,7 @@ function saveProgress() {
     }));
   } catch {}
 }
+window.__auroraDebug = { player, collider, keys, saveProgress };
 window.addEventListener("pagehide", saveProgress);
 document.addEventListener("visibilitychange", () => { if (document.hidden) saveProgress(); });
 
