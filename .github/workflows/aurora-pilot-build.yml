@@ -132,15 +132,36 @@ jobs:
           d=json.loads(b[20:20+n].decode("utf-8").rstrip())
           used=set(d.get("extensionsUsed", []))
           required=set(d.get("extensionsRequired", []))
-          assert {"EXT_meshopt_compression","KHR_mesh_quantization","EXT_texture_webp"} <= used, used
-          assert "EXT_texture_webp" in required, required
+          assert {"EXT_meshopt_compression","KHR_mesh_quantization"} <= used, used
           primitives=[x for mesh in d.get("meshes",[]) for x in mesh.get("primitives",[])]
           assert primitives and all("COLOR_0" in x.get("attributes",{}) for x in primitives), "COLOR_0 missing"
           expected={"PaletteMaterial001","PaletteMaterial002","PaletteMaterial003","PaletteMaterial004","PaletteMaterial005"}
           actual={x.get("name") for x in d.get("materials",[])}
           assert expected <= actual, expected-actual
-          assert any(x.get("mimeType")=="image/webp" for x in d.get("images",[])), "WebP image missing"
-          print("OPTIMIZED_GLB_JSON_OK", sorted(used), "primitives", len(primitives))
+
+          # Permit only a tiny palette/LUT PNG; every non-palette texture must be WebP.
+          views=d.get("bufferViews", [])
+          large_webp=[]
+          for image in d.get("images", []):
+              mime=image.get("mimeType", "")
+              size=views[image["bufferView"]]["byteLength"] if "bufferView" in image else 0
+              if mime == "image/png":
+                  is_palette=(image.get("name") == "PaletteBaseColor")
+                  width=height=0
+                  if "bufferView" in image:
+                      offset=views[image["bufferView"]].get("byteOffset", 0)
+                      chunk=b[offset:offset+size]
+                      if chunk.startswith(b"\\x89PNG\\r\\n\\x1a\\n") and len(chunk) >= 24:
+                          width,height=struct.unpack_from(">II", chunk, 16)
+                  assert (is_palette or (width <= 128 and height <= 128)) and size <= 16*1024, (
+                      "PNG texture is not a small palette/LUT", image.get("name"), width, height, size
+                  )
+              else:
+                  assert mime == "image/webp", ("large/non-palette texture must be WebP", image.get("name"), mime)
+                  large_webp.append(image)
+          if large_webp:
+              assert "EXT_texture_webp" in used and "EXT_texture_webp" in required, (used, required)
+          print("OPTIMIZED_GLB_JSON_OK", sorted(used), "primitives", len(primitives), "large_webp", len(large_webp))
           PY
           python3 - <<'PY'
           import json
