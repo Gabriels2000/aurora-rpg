@@ -216,6 +216,92 @@ collider.checkCollisions = true;
 collider.ellipsoid = new Vector3(0.34, 0.82, 0.34);
 collider.position.set(0, 0.86, 4);
 
+
+// --- Playable first-arrival slice: interaction, objectives and persistent story state.
+let pauseMovement = false;
+let questStep = 0;
+try {
+  const storySave = JSON.parse(localStorage.getItem("aurora-rpg-save-v1") || "null");
+  if (storySave && storySave.version === 1 && Number.isInteger(storySave.questStep)) {
+    questStep = Math.max(0, Math.min(3, storySave.questStep));
+  }
+} catch {}
+
+const storySteps = [
+  { title: "Chegue ao portal", detail: "Atravesse o pátio e examine o portal da Academia Aurora.", target: "portal" },
+  { title: "Conheça a Mestra Elowen", detail: "Procure a professora junto ao caminho de entrada.", target: "elowen" },
+  { title: "Consulte o mural", detail: "Leia os avisos para descobrir o começo da vida escolar.", target: "mural" },
+  { title: "Primeiro dia concluído", detail: "Você conheceu a academia. Sua jornada está salva.", target: null }
+];
+const storyActors = [
+  { id: "portal", label: "Portal da Academia", x: 0, z: -4.6, radius: 2.3,
+    message: "As portas da Academia Aurora se erguem diante de você. A inscrição dourada diz: ‘Toda jornada começa com uma escolha’. O frio parece menos intenso aqui." },
+  { id: "elowen", label: "Mestra Elowen", x: -6, z: 1.2, radius: 2.2,
+    message: "Mestra Elowen sorri ao reconhecer o novo estudante. ‘Bem-vindo à Aurora. Observe, pergunte e nunca tenha medo de aprender. A magia começa com atenção.’" },
+  { id: "mural", label: "Mural de avisos", x: 6, z: 1.2, radius: 2.2,
+    message: "No mural há um aviso: ‘Novos estudantes: apresentação no Salão Central. Fundamentos Arcanos com Mestra Elowen. Tragam curiosidade — e um caderno.’" }
+];
+const storyPanel = document.createElement("section");
+storyPanel.id = "storyPanel";
+storyPanel.innerHTML = '<div class="story-kicker">CAPÍTULO 1 · A CHEGADA</div><strong id="questTitle"></strong><p id="questDetail"></p><div id="interactHint">Explore o pátio · WASD / setas · E para interagir</div>';
+document.body.appendChild(storyPanel);
+const dialog = document.createElement("div");
+dialog.id = "storyDialog";
+dialog.setAttribute("role", "dialog");
+dialog.setAttribute("aria-live", "polite");
+dialog.innerHTML = '<p id="dialogText"></p><button id="dialogClose" type="button">Continuar</button>';
+document.body.appendChild(dialog);
+const touchInteract = document.createElement("button");
+touchInteract.id = "touchInteract";
+touchInteract.type = "button";
+touchInteract.textContent = "INTERAGIR";
+document.body.appendChild(touchInteract);
+let nearbyActor = null;
+let dialogOpen = false;
+function updateStoryUI() {
+  const step = storySteps[questStep];
+  document.getElementById("questTitle").textContent = step.title;
+  document.getElementById("questDetail").textContent = step.detail;
+}
+function saveStory() {
+  try {
+    localStorage.setItem("aurora-rpg-save-v1", JSON.stringify({
+      version: 1, questStep, updatedAt: Date.now()
+    }));
+  } catch {}
+}
+function closeDialog() {
+  dialogOpen = false;
+  dialog.style.display = "none";
+}
+function interact() {
+  if (dialogOpen || !nearbyActor) return;
+  const expected = storySteps[questStep]?.target;
+  if (!expected || nearbyActor.id !== expected) {
+    document.getElementById("dialogText").textContent =
+      nearbyActor.id === "portal" ? "O portal está silencioso. Talvez haja alguém esperando por você no pátio." :
+      "Você ainda precisa concluir a etapa anterior da sua chegada.";
+  } else {
+    document.getElementById("dialogText").textContent = nearbyActor.message;
+    questStep = Math.min(3, questStep + 1);
+    saveStory();
+    updateStoryUI();
+  }
+  dialogOpen = true;
+  dialog.style.display = "block";
+}
+document.getElementById("dialogClose").addEventListener("click", closeDialog);
+touchInteract.addEventListener("click", interact);
+window.addEventListener("keydown", event => {
+  if (event.key.toLowerCase() === "e" && !event.repeat) {
+    event.preventDefault();
+    interact();
+  }
+  if (event.key === "Escape") closeDialog();
+});
+updateStoryUI();
+saveStory();
+
 const keys = new Set();
 const directions = new Set();
 const movementKeys = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"];
@@ -250,7 +336,7 @@ function saveProgress() {
     }));
   } catch {}
 }
-window.__auroraDebug = { player, collider, keys, saveProgress };
+window.__auroraDebug = { player, collider, keys, saveProgress, setPaused(value) { pauseMovement = Boolean(value); } };
 window.addEventListener("pagehide", saveProgress);
 document.addEventListener("visibilitychange", () => { if (document.hidden) saveProgress(); });
 
@@ -267,7 +353,7 @@ scene.onBeforeRenderObservable.add(() => {
   let z = Number(keys.has("s") || keys.has("arrowdown") || directions.has("down"))
     - Number(keys.has("w") || keys.has("arrowup") || directions.has("up"));
   const length = Math.hypot(x, z);
-  if (length > 0) {
+  if (!pauseMovement && length > 0) {
     x /= length;
     z /= length;
     const speed = 4;
@@ -277,6 +363,23 @@ scene.onBeforeRenderObservable.add(() => {
     player.position.x = collider.position.x;
     player.position.z = collider.position.z;
     player.rotation.y = Math.atan2(x, z);
+  }
+  nearbyActor = null;
+  let nearestDistance = Infinity;
+  for (const actor of storyActors) {
+    const distance = Math.hypot(player.position.x - actor.x, player.position.z - actor.z);
+    if (distance <= actor.radius && distance < nearestDistance) {
+      nearbyActor = actor;
+      nearestDistance = distance;
+    }
+  }
+  const hint = document.getElementById("interactHint");
+  if (nearbyActor && !dialogOpen) {
+    hint.textContent = "E / INTERAGIR · " + nearbyActor.label;
+    touchInteract.style.display = "block";
+  } else {
+    hint.textContent = "Explore o pátio · WASD / setas · E para interagir";
+    touchInteract.style.display = "none";
   }
   const windTime = now * 0.00035;
   for (const flake of snowflakes) {
@@ -295,6 +398,7 @@ scene.onBeforeRenderObservable.add(() => {
   saveElapsed += dt;
   if (saveElapsed >= 1) {
     saveProgress();
+    saveStory();
     saveElapsed = 0;
   }
   if (fpsElapsed >= 0.5) {

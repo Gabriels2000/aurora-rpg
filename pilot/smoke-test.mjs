@@ -48,24 +48,26 @@ try {
     colliderZ: window.__auroraDebug.collider.position.z,
     keys: [...window.__auroraDebug.keys],
     saved: JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null")
-  }));
+  }); });
   const progressed = movementDebug.saved;
   if (!progressed || !initial || progressed.z <= initial.z) {
     throw new Error("Movement/autosave failed: " + JSON.stringify({ initial, movementDebug }));
   }
+  await page.keyboard.up("s");
+  await page.evaluate(() => { window.__auroraDebug.setPaused(true); window.__auroraDebug.saveProgress(); });
   await page.reload({ waitUntil: "networkidle" });
   await page.waitForFunction(
     () => document.querySelector("#status")?.textContent.includes("ciclo-base carregados"),
     undefined,
     { timeout: 30000 }
   );
-  const restoreState = await page.evaluate(() => ({
+  const restoreState = await page.evaluate(() => { window.__auroraDebug.setPaused(true); return ({
     playerZ: window.__auroraDebug.player.position.z,
     saved: JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null")
   }));
   const savedPositionRestored = Boolean(
     restoreState.saved &&
-    Math.abs(restoreState.playerZ - progressed.z) < 0.05 &&
+    Math.abs(restoreState.playerZ - restoreState.saved.z) < 0.05 &&
     Math.abs(restoreState.saved.z - progressed.z) < 0.05
   );
   if (!savedPositionRestored) {
