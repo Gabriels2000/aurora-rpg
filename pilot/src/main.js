@@ -3,7 +3,7 @@ import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader.js";
 import {
   ArcRotateCamera, Color3, Color4, DirectionalLight, Engine, HemisphericLight,
   Matrix, MeshBuilder, PBRMaterial, PointLight, Scene, ShadowGenerator, TransformNode, Vector3,
-  ImageProcessingConfiguration
+  ImageProcessingConfiguration, ParticleSystem, DynamicTexture
 } from "@babylonjs/core";
 
 
@@ -63,10 +63,10 @@ function applyRenderScale(mode) {
 
 
 const scene = new Scene(engine);
-scene.clearColor = new Color4(0.27, 0.37, 0.51, 1);
+scene.clearColor = new Color4(0.18, 0.25, 0.34, 1);
 scene.fogMode = Scene.FOGMODE_EXP2;
 scene.fogDensity = 0.0038;
-scene.fogColor = new Color3(0.34, 0.44, 0.58);
+scene.fogColor = new Color3(0.22, 0.30, 0.36);
 scene.collisionsEnabled = false;
 
 const camera = new ArcRotateCamera("isometric-camera", 3 * Math.PI / 4, 1.02, 19, new Vector3(0, 1.05, 10), scene);
@@ -84,15 +84,15 @@ const setOrtho = () => {
 };
 setOrtho();
 
-scene.ambientColor = new Color3(0.16, 0.20, 0.28);
+scene.ambientColor = new Color3(0.13, 0.19, 0.20);
 const skyFill = new HemisphericLight("sky-fill", new Vector3(0.1, 1, -0.15), scene);
-skyFill.intensity = 0.54;
-skyFill.diffuse = new Color3(0.57, 0.70, 0.86);
-skyFill.groundColor = new Color3(0.12, 0.17, 0.25);
-const sun = new DirectionalLight("winter-sun", new Vector3(-0.48, -1, 0.32), scene);
+skyFill.intensity = 0.68;
+skyFill.diffuse = new Color3(0.48, 0.59, 0.76);
+skyFill.groundColor = new Color3(0.10, 0.16, 0.13);
+const sun = new DirectionalLight("autumn-twilight", new Vector3(-0.48, -1, 0.32), scene);
 sun.position = new Vector3(-12, 9, -8);
-sun.diffuse = new Color3(1.0, 0.78, 0.57);
-sun.intensity = 1.05;
+sun.diffuse = new Color3(1.0, 0.66, 0.38);
+sun.intensity = 0.78;
 const shadows = new ShadowGenerator(512, sun);
 if (engine.webGLVersion >= 2) {
   shadows.usePercentageCloserFiltering = true;
@@ -113,19 +113,19 @@ function material(name, color, roughness = 0.9, metallic = 0) {
   return m;
 }
 const mats = {
-  snow: material("snow", "#e5eceb"),
-  stone: material("courtyard-stone", "#879398"),
+  snow: material("autumn-soil", "#39483a"),
+  stone: material("courtyard-stone", "#555d58"),
   wall: material("academy-limestone", "#c7bba7"),
   roof: material("slate-roof", "#46596c"),
   trim: material("warm-trim", "#c6a66e", 0.48, 0.22),
   glass: material("blue-glass", "#83b7c4", 0.22, 0.18),
-  grass: material("evergreen", "#426556"),
+  grass: material("moss-grass", "#263f32"),
   wood: material("wood", "#624c3e"),
   robe: material("student-robe", "#536d91"),
   skin: material("skin", "#d4a587"),
   hair: material("hair", "#45352e"),
-  snowSparkle: material("snow-sparkle", "#eaf7ff", 0.32),
-  path: material("frosted-path", "#aebdc0", 0.78),
+  snowSparkle: material("autumn-particle-gold", "#d9a94d", 0.32),
+  path: material("slate-path", "#4b5558", 0.82),
   darkMetal: material("dark-iron", "#293b49", 0.42, 0.68),
   warmGlow: material("warm-lantern-glass", "#f5b85b", 0.24, 0.08)
 };
@@ -137,7 +137,7 @@ function add(mesh, mat, cast = true, collision = true) {
   if (cast && shadows) shadows.addShadowCaster(mesh);
   return mesh;
 }
-add(MeshBuilder.CreateGround("courtyard-ground", { width: 42, height: 34, subdivisions: 1 }, scene), mats.snow, false, false);
+add(MeshBuilder.CreateGround("courtyard-ground", { width: 42, height: 34, subdivisions: 1 }, scene), mats.grass, false, false);
 
 function box(name, w, h, d, x, y, z, mat, collision = true) {
   const mesh = MeshBuilder.CreateBox(name, { width: w, height: h, depth: d }, scene);
@@ -228,23 +228,56 @@ add(fountainCrystal, mats.glass, true, false);
 
 const blockoutMeshes = [...scene.meshes];
 
-// Lightweight atmospheric snowfall: no post-processing or physics simulation.
-const snowflakes = [];
-for (let i = 0; i < 34; i++) {
-  const flake = MeshBuilder.CreateSphere("snow-flake-" + i, {
-    diameter: 0.055 + (i % 4) * 0.012, segments: 4
-  }, scene);
-  flake.material = mats.snowSparkle;
-  flake.isPickable = false;
-  flake.checkCollisions = false;
-  flake.position.set(
-    ((i * 7.31) % 38) - 19,
-    1 + ((i * 3.17) % 13),
-    ((i * 11.73) % 30) - 15
-  );
-  snowflakes.push({ mesh: flake, drift: 0.22 + (i % 5) * 0.035, phase: i * 0.71 });
-}
-snowflakes.forEach((flake, index) => flake.mesh.setEnabled(index < 12));
+// Low-cost local particle systems: amber leaves and a few warm fireflies.
+const particleTexture = new DynamicTexture("aurora-particle-texture", { width: 32, height: 32 }, scene, false);
+const particleContext = particleTexture.getContext();
+particleContext.clearRect(0, 0, 32, 32);
+const particleGradient = particleContext.createRadialGradient(16, 16, 1, 16, 16, 15);
+particleGradient.addColorStop(0, "rgba(255,255,255,1)");
+particleGradient.addColorStop(1, "rgba(255,255,255,0)");
+particleContext.fillStyle = particleGradient;
+particleContext.fillRect(0, 0, 32, 32);
+particleTexture.update(false);
+const autumnLeaves = new ParticleSystem("autumn-golden-leaves", 36, scene);
+autumnLeaves.particleTexture = particleTexture;
+autumnLeaves.emitter = new Vector3(0, 5.8, 0);
+autumnLeaves.minEmitBox = new Vector3(-19, 0, -14);
+autumnLeaves.maxEmitBox = new Vector3(19, 0, 14);
+autumnLeaves.color1 = new Color4(0.88, 0.58, 0.18, 0.92);
+autumnLeaves.color2 = new Color4(0.98, 0.76, 0.34, 0.82);
+autumnLeaves.colorDead = new Color4(0.38, 0.24, 0.10, 0);
+autumnLeaves.minSize = 0.035; autumnLeaves.maxSize = 0.085;
+autumnLeaves.minLifeTime = 5; autumnLeaves.maxLifeTime = 9;
+autumnLeaves.emitRate = 8;
+autumnLeaves.direction1 = new Vector3(-0.35, -0.65, -0.18);
+autumnLeaves.direction2 = new Vector3(0.35, -0.25, 0.18);
+autumnLeaves.gravity = new Vector3(0, -0.12, 0);
+autumnLeaves.minEmitPower = 0.15; autumnLeaves.maxEmitPower = 0.32;
+autumnLeaves.blendMode = ParticleSystem.BLENDMODE_STANDARD;
+autumnLeaves.start();
+const warmFireflies = new ParticleSystem("warm-fireflies", 12, scene);
+warmFireflies.particleTexture = particleTexture;
+warmFireflies.emitter = new Vector3(0, 1.8, 0);
+warmFireflies.minEmitBox = new Vector3(-14, 0, -10);
+warmFireflies.maxEmitBox = new Vector3(14, 3, 10);
+warmFireflies.color1 = new Color4(1, 0.72, 0.30, 0.9);
+warmFireflies.color2 = new Color4(1, 0.88, 0.56, 0.75);
+warmFireflies.colorDead = new Color4(1, 0.6, 0.2, 0);
+warmFireflies.minSize = 0.025; warmFireflies.maxSize = 0.055;
+warmFireflies.minLifeTime = 2; warmFireflies.maxLifeTime = 4;
+warmFireflies.emitRate = 2;
+warmFireflies.direction1 = new Vector3(-0.08, 0.02, -0.08);
+warmFireflies.direction2 = new Vector3(0.08, 0.18, 0.08);
+warmFireflies.minEmitPower = 0.02; warmFireflies.maxEmitPower = 0.08;
+warmFireflies.blendMode = ParticleSystem.BLENDMODE_ADD;
+warmFireflies.start();
+const lanternLights = [[-8, 2.4, 5], [0, 2.5, -1], [8, 2.4, 5]].map((position, index) => {
+  const light = new PointLight("amber-lantern-pool-" + index, new Vector3(...position), scene);
+  light.diffuse = new Color3(1, 0.58, 0.25);
+  light.intensity = 0.48;
+  light.range = 7;
+  return light;
+});
 
 // Placeholder silhouette; final character will be a rigged GLB authored in Blender.
 const player = new TransformNode("player-root", scene);
@@ -839,16 +872,8 @@ scene.onBeforeRenderObservable.add(() => {
     touchInteract.style.display = "none";
   }
   const windTime = now * 0.00035;
-  for (const flake of snowflakes) {
-    const p = flake.mesh.position;
-    p.y -= flake.drift * dt;
-    p.x += (0.12 + Math.sin(windTime + flake.phase) * 0.16) * dt;
-    if (p.y < 0.15) {
-      p.y = 13.5;
-      p.x = ((p.x + 19 + 38) % 38) - 19;
-      p.z = ((p.z + 15 + 30) % 30) - 15;
-    }
-  }
+  // ParticleSystem updates its own lightweight leaf and firefly particles.
+
   // Keep the isometric camera fixed: following the player made the entire courtyard\n  // slide around a screen-centered avatar, which looked like the map was moving.\n  // The player now travels visibly through the world; alpha/beta never change.
   fpsFrames++;
   fpsElapsed += dt;
@@ -876,8 +901,7 @@ placeholderMeshes.forEach(mesh => { mesh.visibility = 0; mesh.setEnabled(false);
 // and lightweight snowfall from this runtime layer.
 const proceduralDecorMeshes = [...scene.meshes].filter(mesh =>
   !mesh.name.startsWith("elowen-") &&
-  !mesh.name.startsWith("player-") &&
-  !mesh.name.startsWith("snow-flake-")
+  !mesh.name.startsWith("player-")
 );
 proceduralDecorMeshes.forEach(mesh => { mesh.setEnabled(false); mesh.isPickable = false; });
 // Load the real Blender-exported courtyard and the fixed protagonist rig.
@@ -929,6 +953,10 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
     // Warm emissive lanterns/windows add depth without an expensive bloom pass.
     scene.materials.forEach(material => {
       const name = (material.name || "").toLowerCase(), color = material.albedoColor;
+      if (/snow|ice|frost|winter/i.test(name) && "albedoColor" in material) {
+        material.albedoColor = new Color3(0.22, 0.31, 0.24);
+        material.roughness = 0.94;
+      }
       const warmPalette = color && color.r > 0.62 && color.g > 0.16 && color.g < 0.78 && color.b < 0.38;
       if (name.includes("lantern") || name.includes("glowing core") || name.includes("amber") || warmPalette) {
         if ("emissiveColor" in material) material.emissiveColor = new Color3(0.95, 0.43, 0.12);
@@ -1023,8 +1051,11 @@ function setQuality(mode) {
   const preset = DPR_CAPS[selected] ? selected : "balanced";
   applyRenderScale(preset);
   scene.shadowsEnabled = preset !== "low" && Boolean(shadows);
-  const snowCount = preset === "low" ? 10 : (preset === "balanced" ? 20 : 34);
-  snowflakes.forEach((flake, index) => flake.mesh.setEnabled(index < snowCount));
+  const particleScale = preset === "low" ? 0.35 : (preset === "balanced" ? 0.65 : 1);
+  autumnLeaves.emitRate = Math.round(8 * particleScale);
+  warmFireflies.emitRate = Math.max(1, Math.round(2 * particleScale));
+  autumnLeaves.capacity = preset === "low" ? 12 : (preset === "balanced" ? 24 : 36);
+  warmFireflies.capacity = preset === "low" ? 4 : (preset === "balanced" ? 8 : 12);
   if (qualityStatus) qualityStatus.textContent =
     preset === "low" ? "Baixa" : (preset === "balanced" ? "Equilibrada" : "Alta");
 }
