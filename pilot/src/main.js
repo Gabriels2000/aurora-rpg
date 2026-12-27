@@ -15,7 +15,7 @@ function setFatalError(error, context = "Falha inesperada no Aurora RPG") {
   if (hasFatalError) return;
   hasFatalError = true;
   const detail = error?.stack || error?.message || String(error);
-  const message = context + "\\n" + detail;
+  const message = context + "\n" + detail;
   if (statusElement) {
     statusElement.textContent = message;
     statusElement.classList.add("is-error");
