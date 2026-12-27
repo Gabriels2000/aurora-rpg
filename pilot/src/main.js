@@ -205,7 +205,7 @@ const legs = [-0.16, 0.16].map((x, i) => {
   add(leg, mats.roof, true, false);
   return leg;
 });
-player.position.set(0, 0, 4);
+player.position.set(0, 0, 7);
 const placeholderMeshes = [torso, head, hair, ...legs];
 
 // Dedicated invisible body handles collisions against buildings and tree trunks.
@@ -214,7 +214,7 @@ collider.isVisible = false;
 collider.isPickable = false;
 collider.checkCollisions = true;
 collider.ellipsoid = new Vector3(0.34, 0.82, 0.34);
-collider.position.set(0, 0.86, 4);
+collider.position.set(0, 0.86, 7);
 
 
 // --- Playable first-arrival slice: interaction, objectives and persistent story state.
