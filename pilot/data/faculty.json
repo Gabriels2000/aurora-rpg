@@ -46,6 +46,27 @@
   ],
   "electiveTeachers": [
     {
+      "subject": "Astronomia",
+      "teacher": "Isolde Ravenshade",
+      "year": 1
+    },
+    {
+      "subject": "Música Arcana",
+      "teacher": "Lucien Bellamy",
+      "year": 1,
+      "audio": false
+    },
+    {
+      "subject": "Introdução às Criaturas",
+      "teacher": "Morgana Whitethorn",
+      "year": 1
+    },
+    {
+      "subject": "Caligrafia Rúnica",
+      "teacher": "Elias Runehart",
+      "year": 1
+    },
+    {
       "subject": "Voo em Vassouras",
       "teacher": "Cassian Windermere",
       "year": 2
@@ -186,24 +207,7 @@
       "year": 8
     }
   ],
-  "additionalKeyStaff": [
-    {
-      "name": "Mira Fenwick",
-      "role": "Bibliotecária"
-    },
-    {
-      "name": "Orin Bell",
-      "role": "Enfermeiro escolar"
-    },
-    {
-      "name": "Tamsin Reed",
-      "role": "Coordenadora acadêmica"
-    },
-    {
-      "name": "Perrin Vale",
-      "role": "Responsável por manutenção e terrenos"
-    }
-  ],
+  "additionalKeyStaff": [],
   "elowen": {
     "name": "Elowen",
     "officialRole": "Monitora veterana da Casa Aurora e assistente de Celestine Arvand",
@@ -216,10 +220,24 @@
     "students": 24,
     "leadershipAndHeads": 5,
     "keyFacultyAndStaff": 11,
-    "total": 40
+    "total": 40,
+    "keyFacultyAndStaffNames": [
+      "Celestine Arvand",
+      "Theron Voss",
+      "Lysandra Florent",
+      "Dorian Ashcombe",
+      "Eveline Thorne",
+      "Magnus Everhart",
+      "Isolde Ravenshade",
+      "Lucien Bellamy",
+      "Morgana Whitethorn",
+      "Elias Runehart",
+      "Cassian Windermere"
+    ]
   },
   "studentDistribution": {
     "perYear": 24,
     "perHousePerYear": 8
-  }
+  },
+  "staffRosterStatus": "36 pessoas nomeadas no elenco docente/direção/monitoria; 1 vaga de equipe permanece sem nome para não inventar personagem."
 }
