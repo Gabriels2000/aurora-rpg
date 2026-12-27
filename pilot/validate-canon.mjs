@@ -75,7 +75,7 @@ assert.equal(glossary.creatures.length, 5);
 assert.equal(glossary.runes.length, 10);
 assert.equal(npcSchema.requiredFieldGroups, 12);
 assert.equal(glossary.spells.find(spell => spell.name === "Lumen")?.internalClip, "CastLume", "canonical Lumen must map to the internal CastLume clip");
-assert.ok(!/\\b(AudioContext|webkitAudioContext)\\b|new Audio\\s*\\(/.test(runtimeSource), "audio APIs are forbidden");
+assert.ok(!runtimeSource.includes("AudioContext") && !runtimeSource.includes("webkitAudioContext") && !runtimeSource.includes("new Audio("), "audio APIs are forbidden");
 assert.ok(runtimeSource.includes('fetch("/data/schedule.json")'), "runtime schedule must load from canonical JSON");
 assert.ok(runtimeSource.includes("new ParticleSystem") && runtimeSource.includes("autumn-golden-leaves") && runtimeSource.includes("warm-fireflies"), "autumn particles must use local ParticleSystem instances");
 assert.ok(runtimeSource.includes("if (!pauseMovement) advanceScheduleBlock()"), "action-block time must remain frozen while paused");
