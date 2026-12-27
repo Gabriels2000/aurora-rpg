@@ -121,13 +121,26 @@ def wing(label, x, y, width, depth, tower=False):
     base_z = 2.1
     cube(label + " | limestone body", (x, y, base_z), (width, depth, 4.2), LIMESTONE, 0.08)
     cube(label + " | foundation", (x, y, 0.34), (width+0.35, depth+0.35, 0.55), STONE, 0.05)
-    gable(label + " | front gable", x, y-depth/2, 4.2, width+0.3, 0.24, 2.0, ROOF)
-    gable(label + " | rear gable", x, y+depth/2, 4.2, width+0.3, 0.24, 2.0, ROOF)
-    # Sloped roof planes.
-    for side in (-1, 1):
-        roof = cube(label + " | roof plane", (x+side*width*0.23, y, 5.0), (width*0.58, depth+0.65, 0.22), ROOF, 0.035)
-        roof.rotation_euler[1] = -side * math.radians(31)
-    cube(label + " | ridge", (x, y, 6.25), (0.28, depth+0.8, 0.28), TRIM, 0.04)
+    gable(label + " | front gable", x, y-depth/2, 4.2, width+0.3, 0.24, 2.0, LIMESTONE)
+    gable(label + " | rear gable", x, y+depth/2, 4.2, width+0.3, 0.24, 2.0, LIMESTONE)
+    # One clean two-slope roof shell, aligned to the gable faces.
+    half_w = width / 2 + 0.32
+    half_d = depth / 2 + 0.34
+    ridge_z = 6.2
+    eave_z = 4.18
+    verts = [
+        (x-half_w, y-half_d, eave_z), (x+half_w, y-half_d, eave_z), (x, y-half_d, ridge_z),
+        (x-half_w, y+half_d, eave_z), (x+half_w, y+half_d, eave_z), (x, y+half_d, ridge_z)
+    ]
+    faces = [(0, 3, 5, 2), (2, 5, 4, 1)]
+    roof_mesh = bpy.data.meshes.new(label + " | roof mesh")
+    roof_mesh.from_pydata(verts, [], faces)
+    roof_mesh.materials.append(ROOF)
+    roof_obj = bpy.data.objects.new(label + " | roof shell", roof_mesh)
+    bpy.context.collection.objects.link(roof_obj)
+    beam(label + " | ridge trim", (x, y-half_d, ridge_z), (x, y+half_d, ridge_z), 0.075, TRIM)
+    beam(label + " | left eave trim", (x-half_w, y-half_d, eave_z), (x-half_w, y+half_d, eave_z), 0.065, TRIM)
+    beam(label + " | right eave trim", (x+half_w, y-half_d, eave_z), (x+half_w, y+half_d, eave_z), 0.065, TRIM)
     # Recessed-looking repeated windows on courtyard-facing wall.
     for wx in (-0.30, 0.0, 0.30):
         px = x + wx * width
