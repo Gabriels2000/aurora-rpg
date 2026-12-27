@@ -18,14 +18,20 @@ try {
     undefined,
     { timeout: 30000 }
   );
-  await page.waitForTimeout(1200);
+  const walkStarted = await page.evaluate(() => {
+    if (!window.__auroraWalkCycle) return false;
+    window.__auroraWalkCycle.start(true);
+    return window.__auroraWalkCycle.isPlaying;
+  });
+  if (!walkStarted) throw new Error("Walk-cycle animation group did not start");
+  await page.waitForTimeout(900);
   await page.screenshot({ path: "../artifacts/aurora-browser-smoke.png" });
   const status = await page.locator("#status").textContent();
   const fps = await page.locator("#fps").textContent();
   if (pageErrors.length) {
     throw new Error("Browser console errors: " + pageErrors.join(" | "));
   }
-  console.log(JSON.stringify({ status, fps, screenshot: "artifacts/aurora-browser-smoke.png" }));
+  console.log(JSON.stringify({ status, fps, walkStarted, screenshot: "artifacts/aurora-browser-smoke.png" }));
 } finally {
   await browser.close();
 }
