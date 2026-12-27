@@ -113,6 +113,20 @@ try {
        characterInfo.worldMax.y - characterInfo.worldMin.y > 2.6) {
      throw new Error("Protagonist GLB bounds/floor alignment invalid: " + JSON.stringify(characterInfo));
    }
+   const visualAudit = await safariPage.evaluate(() => {
+     const meshes = window.__auroraDebug.scene.meshes;
+     const stalePattern = /practice-lantern|academy banner|arrival-portal-plaque|arrival-notice-board|pine-crown|stone-path|player-torso|elowen-teacher-body/i;
+     const visibleStale = meshes.filter(mesh => stalePattern.test(mesh.name) && mesh.isEnabled() && mesh.visibility > 0).map(mesh => mesh.name);
+     const teacherMeshes = meshes.filter(mesh => mesh.name.startsWith("elowen-"));
+     return { visibleStale, teacherMeshCount: teacherMeshes.length,
+       teacherCapsule: teacherMeshes.some(mesh => mesh.name === "elowen-teacher-body"),
+       teacherVisible: teacherMeshes.some(mesh => mesh.isEnabled() && mesh.visibility > 0) };
+   });
+   if (visualAudit.visibleStale.length || visualAudit.teacherMeshCount < 8 ||
+       visualAudit.teacherCapsule || !visualAudit.teacherVisible) {
+     throw new Error("Procedural overlays / Elowen visual audit failed: " + JSON.stringify(visualAudit));
+   }
+   console.log("WEBKIT_VISUAL_AUDIT_PASS", JSON.stringify(visualAudit));
    const dpadPointer = [];
    for (const dir of ["up", "left", "down", "right"]) {
      await safariPage.evaluate(() => {
