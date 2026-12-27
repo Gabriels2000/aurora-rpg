@@ -27,7 +27,7 @@ def loft(n,levels,m,seg=20):
     sub=o.modifiers.new("Tailored smooth silhouette","SUBSURF");sub.levels=1
     return o
 def rod(n,a,b,r,m):
-    a,b=Vector(a),Vector(b);d=b-a;bpy.ops.mesh.primitive_cylinder_add(vertices=12,radius=r,depth=d.length,location=(a+b)/2);o=bpy.context.object;o.name=n;o.rotation_mode="QUATERNION";o.rotation_quaternion=d.to_track_quat("Z","Y").to_euler();o.data.materials.append(m);return o
+    a,b=Vector(a),Vector(b);d=b-a;bpy.ops.mesh.primitive_cylinder_add(vertices=12,radius=r,depth=d.length,location=(a+b)/2);o=bpy.context.object;o.name=n;o.rotation_mode="QUATERNION";o.rotation_quaternion=d.to_track_quat("Z","Y");o.data.materials.append(m);return o
 # continuous tailored torso and flowing coat, not stacked primitive spheres
 body=loft("Student | continuous long academic coat",[(.48,.48,.31,0,0),(.62,.56,.34,0,0),(.9,.49,.3,0,0),(1.2,.39,.25,0,0),(1.48,.43,.27,0,0),(1.66,.34,.23,0,0)],COAT,28)
 for x in (-.13,.13):rod("Coat gold piping",(x,-.29,.62),(x,-.24,1.55),.018,GOLD)
