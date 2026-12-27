@@ -25,6 +25,35 @@ try {
   });
   if (!walkStarted) throw new Error("Walk-cycle animation group did not start");
   await page.waitForTimeout(900);
+
+  // Prove keyboard input moves the player while the isometric camera stays locked.
+  async function assertFixedCameraMovement(key, label) {
+    const before = await page.evaluate(() => ({
+      x: window.__auroraDebug.player.position.x,
+      z: window.__auroraDebug.player.position.z,
+      alpha: window.__auroraDebug.camera.alpha,
+      beta: window.__auroraDebug.camera.beta
+    }));
+    await page.keyboard.down(key);
+    await page.waitForTimeout(350);
+    await page.keyboard.up(key);
+    await page.waitForTimeout(100);
+    const after = await page.evaluate(() => ({
+      x: window.__auroraDebug.player.position.x,
+      z: window.__auroraDebug.player.position.z,
+      alpha: window.__auroraDebug.camera.alpha,
+      beta: window.__auroraDebug.camera.beta
+    }));
+    const moved = Math.hypot(after.x - before.x, after.z - before.z) > 0.2;
+    const cameraLocked = Math.abs(after.alpha - before.alpha) < 1e-8 &&
+      Math.abs(after.beta - before.beta) < 1e-8;
+    if (!moved || !cameraLocked) {
+      throw new Error(label + " control/camera assertion failed: " +
+        JSON.stringify({ before, after, moved, cameraLocked }));
+    }
+  }
+  await assertFixedCameraMovement("w", "WASD");
+  await assertFixedCameraMovement("ArrowUp", "Arrow keys");
   await page.screenshot({ path: "../artifacts/aurora-browser-smoke.png" });
   const status = await page.locator("#status").textContent();
   const fps = await page.locator("#fps").textContent();
