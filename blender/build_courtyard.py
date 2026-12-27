@@ -146,7 +146,7 @@ def cam(name,loc,target,scale):
     bpy.ops.object.camera_add(location=loc);c=bpy.context.object;c.name=name;c.rotation_euler=(Vector(target)-c.location).to_track_quat("-Z","Y").to_euler();c.data.type="ORTHO";c.data.ortho_scale=scale;return c
 bpy.ops.object.light_add(type="AREA",location=(-8,-5,22));L=bpy.context.object;L.data.energy=4500;L.data.shape="DISK";L.data.size=15;L.rotation_euler=(Vector((0,0,0))-L.location).to_track_quat("-Z","Y").to_euler()
 S.camera=cam("Review | isometric game",(27,-32,27),(0,-1,2),43);S.render.filepath=str(OUT/"courtyard_preview.png");bpy.ops.render.render(write_still=True)
-S.camera=cam("Review | facade and medallion",(0,-34,12),(0,-12,4),26);S.render.filepath=str(OUT/"courtyard_facade_medallion.png");bpy.ops.render.render(write_still=True)
+S.camera=cam("Review | courtyard looking south to facade",(0,6,10),(0,-11,4.5),28);S.render.filepath=str(OUT/"courtyard_facade_medallion.png");bpy.ops.render.render(write_still=True)
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"aurora_academy_courtyard.blend"))
 # Export-only consolidation: apply per-object modifiers, then join static geometry
 # by material. Preserve material slots and point-domain vertex colors.
