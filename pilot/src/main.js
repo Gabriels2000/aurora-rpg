@@ -526,8 +526,12 @@ const keys = new Set();
 const directions = new Set();
 const movementKeys = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"];
 window.addEventListener("keydown", event => {
+  const target = event.target;
+  const editing = target instanceof HTMLElement &&
+    (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+  if (editing) return;
   const key = event.key.toLowerCase();
-  if (movementKeys.includes(key)) event.preventDefault();
+  if (movementKeys.includes(key) || key === " ") event.preventDefault();
   keys.add(key);
 });
 window.addEventListener("keyup", event => keys.delete(event.key.toLowerCase()));
