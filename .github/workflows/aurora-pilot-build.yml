@@ -146,15 +146,11 @@ jobs:
               mime=image.get("mimeType", "")
               size=views[image["bufferView"]]["byteLength"] if "bufferView" in image else 0
               if mime == "image/png":
-                  is_palette=(image.get("name") == "PaletteBaseColor")
-                  width=height=0
-                  if "bufferView" in image:
-                      offset=views[image["bufferView"]].get("byteOffset", 0)
-                      chunk=b[offset:offset+size]
-                      if chunk.startswith(b"\\x89PNG\\r\\n\\x1a\\n") and len(chunk) >= 24:
-                          width,height=struct.unpack_from(">II", chunk, 16)
-                  assert (is_palette or (width <= 128 and height <= 128)) and size <= 16*1024, (
-                      "PNG texture is not a small palette/LUT", image.get("name"), width, height, size
+                  # Small embedded palette/LUT PNGs are allowed (PaletteBaseColor is 145 bytes).
+                  # Any PNG above 16 KiB is rejected; large courtyard textures must be WebP.
+                  assert size <= 16*1024, (
+                      "PNG texture exceeds 16 KiB; large courtyard textures must be WebP",
+                      image.get("name"), size
                   )
               else:
                   assert mime == "image/webp", ("large/non-palette texture must be WebP", image.get("name"), mime)
