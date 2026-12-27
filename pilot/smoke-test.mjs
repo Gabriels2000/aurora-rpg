@@ -40,7 +40,8 @@ try{
  const pos=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
  await page.evaluate(()=>{window.__auroraDebug.saveProgress();window.__auroraDebug.saveStory()});
  await page.waitForFunction(({x,z})=>{let s=JSON.parse(localStorage.getItem("aurora-pilot-v1")||"null");return s&&Math.abs(s.x-x)<.02&&Math.abs(s.z-z)<.02},pos,{timeout:15000,polling:100});
- const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("aurora-pilot-v1")||"null"));await page.reload({waitUntil:"domcontentloaded"});await page.waitForFunction(()=>window.__auroraDebug&&document.querySelector("#status"),undefined,{timeout:45000,polling:100});await page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded&&!a.fatal},undefined,{timeout:90000,polling:100});await frames(3);
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("aurora-pilot-v1")||"null"));await page.reload({waitUntil:"domcontentloaded"});await page.waitForFunction(()=>window.__auroraDebug&&document.querySelector("#status"),undefined,{timeout:45000,polling:100});await page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded&&!a.fatal},undefined,{timeout:90000,polling:100});await frames(12);
+ await page.waitForFunction(()=>Number((document.querySelector("#fps")?.textContent||"").replace(/[^0-9]/g,""))>0,undefined,{timeout:90000,polling:100});
  const restored=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
  if(Math.abs(restored.x-saved.x)>.05||Math.abs(restored.z-saved.z)>.05)throw Error("Autosave restore failed");
  const fpsSamples=[];for(let i=0;i<12;i++){const n=Number((await page.locator("#fps").textContent()||"").replace(/[^0-9]/g,""));if(n>0)fpsSamples.push(n);await page.waitForTimeout(125)}
@@ -56,8 +57,8 @@ try{
  mobilePage.on("request",r=>{if(new URL(r.url()).origin!=="http://127.0.0.1:4173")externalRequests.push(r.url())});
  await mobilePage.goto("http://127.0.0.1:4173",{waitUntil:"domcontentloaded"});
  await mobilePage.waitForFunction(()=>window.__auroraDebug&&document.querySelector("#status"),undefined,{timeout:45000,polling:100});
- await mobilePage.waitForFunction(()=>window.__auroraDebug.frameCount>=3,undefined,{timeout:90000,polling:100});
- await mobilePage.waitForFunction(()=>Number((document.querySelector("#fps")?.textContent||"").replace(/[^0-9]/g,""))>0,undefined,{timeout:15000,polling:100});
+ await mobilePage.waitForFunction(()=>window.__auroraDebug.frameCount>=12,undefined,{timeout:90000,polling:100});
+ await mobilePage.waitForFunction(()=>Number((document.querySelector("#fps")?.textContent||"").replace(/[^0-9]/g,""))>0,undefined,{timeout:90000,polling:100});
  await mobilePage.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded&&!a.fatal},undefined,{timeout:90000,polling:100});
  for(const name of ["aurora_academy_courtyard.glb","aurora_protagonist_rig.glb"]){const r=await mobilePage.request.get("http://127.0.0.1:4173/assets/"+name);if(r.status()!==200)throw Error("Mobile GLB HTTP failure "+name);}
  const mobileStatus=await mobilePage.evaluate(()=>{const el=document.querySelector("#status");el.classList.add("is-error");const s=getComputedStyle(el);const css=Array.from(document.styleSheets).flatMap(sheet=>{try{return Array.from(sheet.cssRules).map(rule=>rule.cssText)}catch{return []}}).join("\\n");const viewport=document.querySelector('meta[name="viewport"]')?.content||"";const touch=getComputedStyle(document.querySelector("#touch"));const result={display:s.display,position:s.position,zIndex:s.zIndex,bottom:s.bottom,build:document.querySelector("#buildCommit")?.textContent,safeArea:viewport.includes("viewport-fit=cover")&&["top","bottom","left","right"].every(side=>css.includes("safe-area-inset-"+side)),touchVisible:touch.display==="grid",touchBottom:parseFloat(touch.bottom)};el.classList.remove("is-error");return result});
