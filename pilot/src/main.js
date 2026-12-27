@@ -20,7 +20,7 @@ engine.setHardwareScalingLevel(lowPower ? 1.35 : 1);
 const scene = new Scene(engine);
 scene.clearColor = new Color4(0.68, 0.77, 0.81, 1);
 scene.fogMode = Scene.FOGMODE_EXP2;
-scene.fogDensity = 0.008;
+scene.fogDensity = 0.0065;
 scene.fogColor = new Color3(0.68, 0.77, 0.81);
 scene.collisionsEnabled = true;
 
@@ -31,7 +31,7 @@ camera.lowerBetaLimit = 0.8;
 camera.upperBetaLimit = 1.15;
 const setOrtho = () => {
   const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
-  const halfH = 13.5;
+  const halfH = 12.8;
   camera.orthoTop = halfH;
   camera.orthoBottom = -halfH;
   camera.orthoLeft = -halfH * aspect;
@@ -40,10 +40,10 @@ const setOrtho = () => {
 setOrtho();
 
 scene.ambientColor = new Color3(0.24, 0.27, 0.31);
-new HemisphericLight("sky-fill", new Vector3(0, 1, 0), scene).intensity = 0.82;
+new HemisphericLight("sky-fill", new Vector3(0, 1, 0), scene).intensity = 0.92;
 const sun = new DirectionalLight("winter-sun", new Vector3(-0.55, -1, 0.45), scene);
 sun.position = new Vector3(-12, 18, -8);
-sun.intensity = 1.15;
+sun.intensity = 1.28;
 const shadows = lowPower ? null : new ShadowGenerator(1024, sun);
 if (shadows) {
   shadows.useBlurExponentialShadowMap = true;
@@ -68,7 +68,8 @@ const mats = {
   wood: material("wood", "#624c3e"),
   robe: material("student-robe", "#536d91"),
   skin: material("skin", "#d4a587"),
-  hair: material("hair", "#45352e")
+  hair: material("hair", "#45352e"),
+  snowSparkle: material("snow-sparkle", "#eaf7ff", 0.32)
 };
 
 function add(mesh, mat, cast = true, collision = true) {
@@ -165,6 +166,23 @@ add(fountainCrystal, mats.glass, true, false);
 
 const blockoutMeshes = [...scene.meshes];
 
+// Lightweight atmospheric snowfall: no post-processing or physics simulation.
+const snowflakes = [];
+for (let i = 0; i < 34; i++) {
+  const flake = MeshBuilder.CreateSphere("snow-flake-" + i, {
+    diameter: 0.055 + (i % 4) * 0.012, segments: 4
+  }, scene);
+  flake.material = mats.snowSparkle;
+  flake.isPickable = false;
+  flake.checkCollisions = false;
+  flake.position.set(
+    ((i * 7.31) % 38) - 19,
+    1 + ((i * 3.17) % 13),
+    ((i * 11.73) % 30) - 15
+  );
+  snowflakes.push({ mesh: flake, drift: 0.22 + (i % 5) * 0.035, phase: i * 0.71 });
+}
+
 // Placeholder silhouette; final character will be a rigged GLB authored in Blender.
 const player = new TransformNode("player-root", scene);
 const torso = MeshBuilder.CreateCapsule("player-torso", { height: 1.25, radius: 0.32 }, scene);
@@ -260,6 +278,17 @@ scene.onBeforeRenderObservable.add(() => {
     player.position.z = collider.position.z;
     player.rotation.y = Math.atan2(x, z);
   }
+  const windTime = now * 0.00035;
+  for (const flake of snowflakes) {
+    const p = flake.mesh.position;
+    p.y -= flake.drift * dt;
+    p.x += (0.12 + Math.sin(windTime + flake.phase) * 0.16) * dt;
+    if (p.y < 0.15) {
+      p.y = 13.5;
+      p.x = ((p.x + 19 + 38) % 38) - 19;
+      p.z = ((p.z + 15 + 30) % 30) - 15;
+    }
+  }
   camera.target = Vector3.Lerp(camera.target, player.position.add(new Vector3(0, 1.0, 0)), 1 - Math.pow(0.001, dt));
   fpsFrames++;
   fpsElapsed += dt;
@@ -297,6 +326,13 @@ SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_academy_courtyard.glb", sc
         mesh.checkCollisions = false;
         mesh.receiveShadows = true;
         if (shadows) shadows.addShadowCaster(mesh);
+      }
+    });
+    // Warm emissive lanterns/windows add depth without an expensive bloom pass.
+    scene.materials.forEach(material => {
+      const name = (material.name || "").toLowerCase();
+      if (name.includes("lantern") || name.includes("glowing core")) {
+        if ("emissiveColor" in material) material.emissiveColor = new Color3(0.95, 0.43, 0.12);
       }
     });
     courtyardLoaded = true;
