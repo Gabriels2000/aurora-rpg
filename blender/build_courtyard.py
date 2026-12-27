@@ -203,6 +203,8 @@ scene.view_settings.view_transform = "AgX"
 # Consolidate repeated-material meshes to keep draw calls modest on low-power hardware.
 mesh_objects = [obj for obj in bpy.context.scene.objects if obj.type == "MESH"]
 for obj in mesh_objects:
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
     for modifier in list(obj.modifiers):
         bpy.ops.object.modifier_apply(modifier=modifier.name)
