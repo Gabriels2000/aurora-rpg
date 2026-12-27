@@ -277,6 +277,15 @@ const lanternLights = [[-8, 2.4, 5], [0, 2.5, -1], [8, 2.4, 5]].map((position, i
   light.range = 7;
   return light;
 });
+const gameplayLights = new Set([skyFill, sun, ...lanternLights]);
+function enforceLightBudget() {
+  // Imported courtyard GLBs may carry decorative lights. Keep the runtime
+  // budget to the five authored lights so WebGL/Safari GPUs don't compile
+  // oversized PBR uniform blocks.
+  scene.lights.forEach(light => {
+    if (!gameplayLights.has(light)) light.setEnabled(false);
+  });
+}
 
 // Placeholder silhouette; final character will be a rigged GLB authored in Blender.
 const player = new TransformNode("player-root", scene);
@@ -1001,6 +1010,7 @@ async function preflightGlb(url) {
 }
 preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_academy_courtyard.glb", scene))
   .then(result => {
+    enforceLightBudget();
     blockoutMeshes.forEach(mesh => { mesh.visibility = 0; mesh.isPickable = false; });
     result.meshes.forEach(mesh => {
       if (mesh.getTotalVertices && mesh.getTotalVertices() > 0) {
