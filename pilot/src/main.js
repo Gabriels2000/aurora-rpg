@@ -427,7 +427,7 @@ function saveProgress() {
     }));
   } catch {}
 }
-window.__auroraDebug = { player, collider, keys, saveProgress, setPaused(value) { pauseMovement = Boolean(value); }, getNearbyActor() { return nearbyActor?.id ?? null; }, getQuestStep() { return questStep; } };
+window.__auroraDebug = { player, collider, keys, saveProgress, setPaused(value) { pauseMovement = Boolean(value); }, getNearbyActor() { return nearbyActor?.id ?? null; }, getNearbyLantern() { return nearbyLantern?.id ?? null; }, getQuestStep() { return questStep; } };
 window.addEventListener("pagehide", saveProgress);
 document.addEventListener("visibilitychange", () => { if (document.hidden) saveProgress(); });
 

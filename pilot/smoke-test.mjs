@@ -117,6 +117,58 @@ try {
     JSON.parse(localStorage.getItem("aurora-rpg-save-v1") || "null")?.questStep === 1
   );
   if (!storyRestored) throw new Error("Story progression was not restored after reload");
+
+  async function placePlayer(x, z) {
+    await page.evaluate(({ x, z }) => {
+      window.__auroraDebug.setPaused(true);
+      window.__auroraDebug.player.position.set(x, 0, z);
+      window.__auroraDebug.collider.position.set(x, 0.86, z);
+    }, { x, z });
+  }
+  async function interactAt(id, x, z, nextTitle) {
+    await placePlayer(x, z);
+    await page.waitForFunction(() => window.__auroraDebug.getNearbyActor() === ${JSON.stringify(id)}, undefined, { timeout: 5000 });
+    await page.keyboard.press("e");
+    await page.waitForFunction(() => document.querySelector("#questTitle")?.textContent === ${JSON.stringify(nextTitle)}, undefined, { timeout: 5000 });
+    await page.locator("#dialogClose").click();
+  }
+  await interactAt("elowen", -6, 1.2, "Consulte o mural");
+  await interactAt("mural", 6, 1.2, "Aprenda Lume");
+  await interactAt("elowen", -6, 1.2, "Ilumine o pátio");
+
+  async function castAt(id, x, z, expectedCount) {
+    await placePlayer(x, z);
+    await page.waitForFunction(() => window.__auroraDebug.getNearbyLantern() === ${JSON.stringify(id)}, undefined, { timeout: 5000 });
+    await page.keyboard.press("1");
+    await page.waitForFunction(() => {
+      const save = JSON.parse(localStorage.getItem("aurora-rpg-save-v1") || "null");
+      return save?.litLanterns?.length === expectedCount;
+    }, undefined, { timeout: 5000 });
+    await page.locator("#dialogClose").click();
+  }
+  await castAt("west", -10, -1, 1);
+  await castAt("east", 10, -1, 2);
+  await castAt("gate", 0, -10, 3);
+  await page.waitForFunction(
+    () => document.querySelector("#questTitle")?.textContent === "Primeiro dia concluído",
+    undefined,
+    { timeout: 5000 }
+  );
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForFunction(
+    () => document.querySelector("#questTitle")?.textContent === "Primeiro dia concluído",
+    undefined,
+    { timeout: 10000 }
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileUI = await page.evaluate(() => ({
+    touchControls: getComputedStyle(document.querySelector("#touch")).display,
+    storyPanelVisible: document.querySelector("#storyPanel").getBoundingClientRect().width > 0,
+    questTitle: document.querySelector("#questTitle")?.textContent
+  }));
+  if (mobileUI.touchControls !== "grid" || !mobileUI.storyPanelVisible) {
+    throw new Error("Mobile layout smoke test failed: " + JSON.stringify(mobileUI));
+  }
   if (pageErrors.length) throw new Error("Browser console errors: " + pageErrors.join(" | "));
   console.log(JSON.stringify({
     status, fps, walkStarted, savedPositionRestored, movementDebug, restoreState,
