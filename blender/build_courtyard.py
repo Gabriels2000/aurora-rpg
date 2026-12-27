@@ -200,6 +200,28 @@ key.rotation_euler = (Vector((0, 0, 1)) - key.location).to_track_quat("-Z", "Y")
 scene.render.image_settings.color_mode = "RGBA"
 scene.view_settings.view_transform = "AgX"
 
+# Consolidate repeated-material meshes to keep draw calls modest on low-power hardware.
+mesh_objects = [obj for obj in bpy.context.scene.objects if obj.type == "MESH"]
+for obj in mesh_objects:
+    bpy.context.view_layer.objects.active = obj
+    for modifier in list(obj.modifiers):
+        bpy.ops.object.modifier_apply(modifier=modifier.name)
+
+material_groups = {}
+for obj in [obj for obj in bpy.context.scene.objects if obj.type == "MESH"]:
+    material_name = obj.data.materials[0].name if obj.data.materials else "Unassigned"
+    material_groups.setdefault(material_name, []).append(obj)
+
+for material_name, objects in material_groups.items():
+    if len(objects) < 2:
+        continue
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in objects:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = objects[0]
+    bpy.ops.object.join()
+    objects[0].name = "Aurora_" + material_name.replace(" ", "_").replace("|", "")
+
 # Save editable source and export one GLB for the game engine.
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_OUT))
