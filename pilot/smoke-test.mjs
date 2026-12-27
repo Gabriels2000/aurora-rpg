@@ -6,6 +6,16 @@ async function frames(n){await page.waitForFunction(v=>window.__auroraDebug&&win
 try{
  await page.goto("http://127.0.0.1:4173",{waitUntil:"domcontentloaded"});
  await page.waitForFunction(()=>window.__auroraDebug&&document.querySelector("#status"),undefined,{timeout:45000,polling:100});await frames(3);
+ const startup=await page.evaluate(()=>({fps:document.querySelector("#fps")?.textContent,build:document.querySelector("#buildCommit")?.textContent,statusClass:document.querySelector("#status")?.className,audio:document.querySelectorAll("audio,button[aria-label*=som i],button[aria-label*=audio i]").length}));
+ if(!startup.fps||startup.fps.includes("—"))throw Error("FPS did not leave placeholder after first rendered frame");
+ if(!startup.build||startup.build.includes("__AURORA_BUILD_SHA__"))throw Error("Build SHA stamp was not replaced");
+ if(startup.statusClass.includes("is-error"))throw Error("Unexpected fatal status on successful startup");
+ if(startup.audio)throw Error("Audio UI detected; project must remain silent");
+ for(const [value,label] of [["low","Baixa"],["balanced","Equilibrada"],["high","Alta"]]){
+  await page.locator("#quality").selectOption(value);
+  await page.waitForFunction(expected=>document.querySelector("#qualityStatus")?.textContent===expected,label,{timeout:5000});
+ }
+ await page.locator("#quality").selectOption("auto");
  const env=await page.evaluate(()=>({renderer:document.querySelector("#renderCanvas")?.getContext("webgl2")?.getParameter(0x1F01)||"unknown",frame:window.__auroraDebug.frameCount}));console.log("ENV",JSON.stringify(env));
  const report=[];
  for(const key of ["w","a","s","d","ArrowUp","ArrowLeft","ArrowDown","ArrowRight"]){
@@ -22,5 +32,17 @@ try{
  const restored=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
  if(Math.abs(restored.x-saved.x)>.05||Math.abs(restored.z-saved.z)>.05)throw Error("Autosave restore failed");
  if(errors.length)throw Error(errors.join(" | "));
- await page.screenshot({path:"../artifacts/aurora-browser-smoke.png"});console.log("SMOKE_PASS",JSON.stringify({directions:report,autosave:"PASS",errors:0}));
+ await page.screenshot({path:"../artifacts/aurora-browser-smoke.png"});
+ const mobilePage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+ mobilePage.on("pageerror",e=>errors.push("mobile pageerror "+e.message));
+ mobilePage.on("console",m=>{if(m.type()==="error")errors.push("mobile console "+m.text())});
+ await mobilePage.goto("http://127.0.0.1:4173",{waitUntil:"domcontentloaded"});
+ await mobilePage.waitForFunction(()=>window.__auroraDebug&&document.querySelector("#status"),undefined,{timeout:45000,polling:100});
+ await mobilePage.waitForFunction(()=>window.__auroraDebug.frameCount>=3,undefined,{timeout:90000,polling:100});
+ const mobileStatus=await mobilePage.evaluate(()=>{const el=document.querySelector("#status");el.classList.add("is-error");const s=getComputedStyle(el);const result={display:s.display,position:s.position,zIndex:s.zIndex,bottom:s.bottom,build:document.querySelector("#buildCommit")?.textContent};el.classList.remove("is-error");return result});
+ if(mobileStatus.display!=="block"||mobileStatus.position!=="fixed"||mobileStatus.zIndex!=="60")throw Error("Fatal status is not visible on mobile");
+ if(!mobileStatus.build||mobileStatus.build.includes("__AURORA_BUILD_SHA__"))throw Error("Mobile build SHA stamp was not replaced");
+ await mobilePage.screenshot({path:"../artifacts/aurora-browser-smoke-mobile.png"});
+ await mobilePage.close();
+ console.log("SMOKE_PASS",JSON.stringify({directions:report,autosave:"PASS",quality:"PASS",fps:"PASS",desktop:"PASS",mobile:"PASS",errors:errors.length}));
 }finally{await browser.close()}
