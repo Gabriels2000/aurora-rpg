@@ -220,10 +220,14 @@ collider.position.set(0, 0.86, 4);
 // --- Playable first-arrival slice: interaction, objectives and persistent story state.
 let pauseMovement = false;
 let questStep = 0;
+let spellUnlocked = false;
+let litLanterns = [];
 try {
   const storySave = JSON.parse(localStorage.getItem("aurora-rpg-save-v1") || "null");
   if (storySave && storySave.version === 1 && Number.isInteger(storySave.questStep)) {
-    questStep = Math.max(0, Math.min(3, storySave.questStep));
+    questStep = Math.max(0, Math.min(5, storySave.questStep));
+    spellUnlocked = Boolean(storySave.spellUnlocked);
+    litLanterns = Array.isArray(storySave.litLanterns) ? storySave.litLanterns : [];
   }
 } catch {}
 
@@ -231,7 +235,9 @@ const storySteps = [
   { title: "Chegue ao portal", detail: "Atravesse o pátio e examine o portal da Academia Aurora.", target: "portal" },
   { title: "Conheça a Mestra Elowen", detail: "Procure a professora junto ao caminho de entrada.", target: "elowen" },
   { title: "Consulte o mural", detail: "Leia os avisos para descobrir o começo da vida escolar.", target: "mural" },
-  { title: "Primeiro dia concluído", detail: "Você conheceu a academia. Sua jornada está salva.", target: null }
+  { title: "Aprenda Lume", detail: "Converse novamente com Mestra Elowen para aprender seu primeiro feitiço.", target: "elowen" },
+  { title: "Ilumine o pátio", detail: "Use Lume (tecla 1) perto das três lanternas apagadas.", target: "lanterns" },
+  { title: "Primeiro dia concluído", detail: "Você chegou à Aurora, conheceu sua professora e dominou seu primeiro feitiço. Sua jornada está salva.", target: null }
 ];
 const storyActors = [
   { id: "portal", label: "Portal da Academia", x: 0, z: -4.6, radius: 2.3,
@@ -268,9 +274,29 @@ const noticeBoardFace = MeshBuilder.CreateBox("arrival-notice-board-face", { wid
 noticeBoardFace.position.set(6, 1.55, 1.1);
 add(noticeBoardFace, mats.snow, false, false);
 
+const lanternTargets = [
+  { id: "west", x: -10, z: -1 },
+  { id: "east", x: 10, z: -1 },
+  { id: "gate", x: 0, z: -10 }
+].map(target => {
+  const post = MeshBuilder.CreateCylinder("practice-lantern-post-" + target.id, { height: 2.1, diameter: 0.14, tessellation: 8 }, scene);
+  post.position.set(target.x, 1.05, target.z);
+  add(post, mats.trim, true, false);
+  const lampMaterial = material("practice-lantern-" + target.id, "#59636a", 0.3, 0.12);
+  const lamp = MeshBuilder.CreateSphere("practice-lantern-glow-" + target.id, { diameter: 0.48, segments: 8 }, scene);
+  lamp.position.set(target.x, 2.22, target.z);
+  add(lamp, lampMaterial, true, false);
+  const isLit = litLanterns.includes(target.id);
+  if (isLit) {
+    lampMaterial.emissiveColor = new Color3(1, 0.55, 0.16);
+    lampMaterial.emissiveIntensity = 1.5;
+  }
+  return { ...target, lamp, lampMaterial, lit: isLit, radius: 2.4 };
+});
+
 const storyPanel = document.createElement("section");
 storyPanel.id = "storyPanel";
-storyPanel.innerHTML = '<div class="story-kicker">CAPÍTULO 1 · A CHEGADA</div><strong id="questTitle"></strong><p id="questDetail"></p><div id="interactHint">Explore o pátio · WASD / setas · E para interagir</div>';
+storyPanel.innerHTML = '<div class="story-kicker">CAPÍTULO 1 · A CHEGADA</div><strong id="questTitle"></strong><p id="questDetail"></p><div id="spellState"></div><div id="interactHint">Explore o pátio · WASD / setas · E para interagir</div>';
 document.body.appendChild(storyPanel);
 const dialog = document.createElement("div");
 dialog.id = "storyDialog";
@@ -288,18 +314,46 @@ let dialogOpen = false;
 function updateStoryUI() {
   const step = storySteps[questStep];
   document.getElementById("questTitle").textContent = step.title;
-  document.getElementById("questDetail").textContent = step.detail;
+  document.getElementById("questDetail").textContent =
+    questStep === 4 ? step.detail + " (" + litLanterns.length + "/3)" : step.detail;
+  document.getElementById("spellState").textContent =
+    spellUnlocked ? "✦ Feitiço aprendido: LUME · tecla 1" : "Feitiços: ainda não aprendidos";
 }
 function saveStory() {
   try {
     localStorage.setItem("aurora-rpg-save-v1", JSON.stringify({
-      version: 1, questStep, updatedAt: Date.now()
+      version: 1, questStep, spellUnlocked, litLanterns, updatedAt: Date.now()
     }));
   } catch {}
 }
 function closeDialog() {
   dialogOpen = false;
   dialog.style.display = "none";
+}
+let nearbyLantern = null;
+function castLume() {
+  if (!spellUnlocked || questStep !== 4) return;
+  if (dialogOpen) return;
+  if (!nearbyLantern) {
+    document.getElementById("dialogText").textContent = "Lume! A luz surge na ponta dos seus dedos, mas você precisa se aproximar de uma das lanternas apagadas.";
+    dialogOpen = true;
+    dialog.style.display = "block";
+    return;
+  }
+  if (!nearbyLantern.lit) {
+    nearbyLantern.lit = true;
+    nearbyLantern.lampMaterial.emissiveColor = new Color3(1, 0.55, 0.16);
+    nearbyLantern.lampMaterial.emissiveIntensity = 1.5;
+    if (!litLanterns.includes(nearbyLantern.id)) litLanterns.push(nearbyLantern.id);
+    if (litLanterns.length === 3) questStep = 5;
+    saveStory();
+    updateStoryUI();
+    document.getElementById("dialogText").textContent =
+      litLanterns.length === 3 ? "As três lanternas se acendem em sequência. Mestra Elowen observa, satisfeita: ‘Muito bem. Sua jornada na Aurora começou.’" :
+      "Lume! Uma chama dourada desperta na lanterna. (" + litLanterns.length + "/3)";
+    dialogOpen = true;
+    dialog.style.display = "block";
+  }
 }
 function interact() {
   if (dialogOpen || !nearbyActor) return;
@@ -308,9 +362,12 @@ function interact() {
     document.getElementById("dialogText").textContent =
       nearbyActor.id === "portal" ? "O portal está silencioso. Talvez haja alguém esperando por você no pátio." :
       "Você ainda precisa concluir a etapa anterior da sua chegada.";
+  } else if (expected === "lanterns") {
+    document.getElementById("dialogText").textContent = "Você aprendeu Lume. Aproxime-se de cada uma das três lanternas apagadas e pressione 1 para acendê-las.";
   } else {
     document.getElementById("dialogText").textContent = nearbyActor.message;
-    questStep = Math.min(3, questStep + 1);
+    if (questStep === 3) spellUnlocked = true;
+    questStep = Math.min(5, questStep + 1);
     saveStory();
     updateStoryUI();
   }
@@ -318,8 +375,15 @@ function interact() {
   dialog.style.display = "block";
 }
 document.getElementById("dialogClose").addEventListener("click", closeDialog);
-touchInteract.addEventListener("click", interact);
+touchInteract.addEventListener("click", () => {
+  if (questStep === 4 && nearbyLantern) castLume();
+  else interact();
+});
 window.addEventListener("keydown", event => {
+  if (event.key === "1" && !event.repeat) {
+    event.preventDefault();
+    castLume();
+  }
   if (event.key.toLowerCase() === "e" && !event.repeat) {
     event.preventDefault();
     interact();
@@ -400,9 +464,23 @@ scene.onBeforeRenderObservable.add(() => {
       nearestDistance = distance;
     }
   }
+  nearbyLantern = null;
+  let lanternDistance = Infinity;
+  for (const lantern of lanternTargets) {
+    const distance = Math.hypot(player.position.x - lantern.x, player.position.z - lantern.z);
+    if (!lantern.lit && distance <= lantern.radius && distance < lanternDistance) {
+      nearbyLantern = lantern;
+      lanternDistance = distance;
+    }
+  }
   const hint = document.getElementById("interactHint");
-  if (nearbyActor && !dialogOpen) {
+  if (questStep === 4 && nearbyLantern && !dialogOpen) {
+    hint.textContent = "1 / LUME · " + nearbyLantern.id.toUpperCase();
+    touchInteract.textContent = "LUME ✦";
+    touchInteract.style.display = "block";
+  } else if (nearbyActor && !dialogOpen) {
     hint.textContent = "E / INTERAGIR · " + nearbyActor.label;
+    touchInteract.textContent = "INTERAGIR";
     touchInteract.style.display = "block";
   } else {
     hint.textContent = "Explore o pátio · WASD / setas · E para interagir";
