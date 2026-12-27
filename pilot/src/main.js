@@ -2,7 +2,7 @@ import "@babylonjs/loaders/glTF";
 import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader.js";
 import {
   ArcRotateCamera, Color3, Color4, DirectionalLight, Engine, HemisphericLight,
-  MeshBuilder, PBRMaterial, PointLight, Scene, ShadowGenerator, TransformNode, Vector3,
+  Matrix, MeshBuilder, PBRMaterial, PointLight, Scene, ShadowGenerator, TransformNode, Vector3,
   ImageProcessingConfiguration
 } from "@babylonjs/core";
 
@@ -962,11 +962,38 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
     characterRoot.computeWorldMatrix(true);
     characterMeshes.forEach(mesh => mesh.computeWorldMatrix(true));
     const finalBounds = characterMeshes.map(mesh => mesh.getBoundingInfo().boundingBox);
+    const worldMin = new Vector3(
+      Math.min(...finalBounds.map(b => b.minimumWorld.x)),
+      Math.min(...finalBounds.map(b => b.minimumWorld.y)),
+      Math.min(...finalBounds.map(b => b.minimumWorld.z))
+    );
+    const worldMax = new Vector3(
+      Math.max(...finalBounds.map(b => b.maximumWorld.x)),
+      Math.max(...finalBounds.map(b => b.maximumWorld.y)),
+      Math.max(...finalBounds.map(b => b.maximumWorld.z))
+    );
+    const viewWidth = engine.getRenderWidth(), viewHeight = engine.getRenderHeight();
+    const screenViewport = camera.viewport.toGlobal(viewWidth, viewHeight);
+    const worldCorners = [
+      new Vector3(worldMin.x, worldMin.y, worldMin.z), new Vector3(worldMin.x, worldMin.y, worldMax.z),
+      new Vector3(worldMin.x, worldMax.y, worldMin.z), new Vector3(worldMin.x, worldMax.y, worldMax.z),
+      new Vector3(worldMax.x, worldMin.y, worldMin.z), new Vector3(worldMax.x, worldMin.y, worldMax.z),
+      new Vector3(worldMax.x, worldMax.y, worldMin.z), new Vector3(worldMax.x, worldMax.y, worldMax.z)
+    ];
+    const screenCorners = worldCorners.map(point => Vector3.Project(point, Matrix.Identity(), scene.getTransformMatrix(), screenViewport));
     window.__auroraCharacterInfo = {
       sourceHeight, uniformScale,
-      worldMin: { x: Math.min(...finalBounds.map(b => b.minimumWorld.x)), y: Math.min(...finalBounds.map(b => b.minimumWorld.y)), z: Math.min(...finalBounds.map(b => b.minimumWorld.z)) },
-      worldMax: { x: Math.max(...finalBounds.map(b => b.maximumWorld.x)), y: Math.max(...finalBounds.map(b => b.maximumWorld.y)), z: Math.max(...finalBounds.map(b => b.maximumWorld.z)) },
-      facingYaw: characterRoot.rotation.y
+      worldMin: { x: worldMin.x, y: worldMin.y, z: worldMin.z },
+      worldMax: { x: worldMax.x, y: worldMax.y, z: worldMax.z },
+      screenBounds: {
+        minX: Math.min(...screenCorners.map(point => point.x)) / viewWidth,
+        maxX: Math.max(...screenCorners.map(point => point.x)) / viewWidth,
+        minY: Math.min(...screenCorners.map(point => point.y)) / viewHeight,
+        maxY: Math.max(...screenCorners.map(point => point.y)) / viewHeight
+      },
+      facingYaw: characterRoot.rotation.y,
+      cameraTarget: { x: camera.target.x, y: camera.target.y, z: camera.target.z },
+      cameraRadius: camera.radius
     };
     result.meshes.forEach(mesh => {
       mesh.checkCollisions = false;
