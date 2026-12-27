@@ -97,7 +97,7 @@ jobs:
           git push origin HEAD:refs/heads/rebuild/blender-babylon-pilot
 
       - name: Trigger Render Preview deploy hook
-        if: github.event_name == 'push' && github.ref == 'refs/heads/rebuild/blender-babylon-pilot' && success() && secrets.RENDER_PREVIEW_DEPLOY_HOOK != ''
+        if: github.event_name == 'push' && github.ref == 'refs/heads/rebuild/blender-babylon-pilot' && success() && env.RENDER_PREVIEW_DEPLOY_HOOK != ''
         working-directory: .
         env:
           RENDER_PREVIEW_DEPLOY_HOOK: ${{ secrets.RENDER_PREVIEW_DEPLOY_HOOK }}
@@ -117,6 +117,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Cache Blender 4.2.9
+        id: blender-cache
         uses: actions/cache@v4
         with:
           path: /tmp/blender
@@ -148,6 +149,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Cache Blender 4.2.9
+        id: blender-cache
         uses: actions/cache@v4
         with:
           path: /tmp/blender
