@@ -14,7 +14,7 @@ on:
       - "blender/**"
       - ".github/workflows/aurora-pilot-build.yml"
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     needs: [blender-scene, protagonist-rig]
@@ -76,6 +76,19 @@ jobs:
             sleep 1
           done
           npm run test:browser
+      - name: Publish optimized Blender GLBs to isolated preview branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/rebuild/blender-babylon-pilot'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/aurora_academy_courtyard.glb public/assets/aurora_protagonist_rig.glb
+          if git diff --cached --quiet; then
+            echo "Generated GLBs are already current."
+            exit 0
+          fi
+          git commit -m "chore: publish optimized Blender GLBs [skip ci]"
+          git push origin HEAD:refs/heads/rebuild/blender-babylon-pilot
+
       - name: Upload build and browser evidence
         uses: actions/upload-artifact@v4
         with:
