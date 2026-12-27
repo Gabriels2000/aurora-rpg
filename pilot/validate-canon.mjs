@@ -15,6 +15,7 @@ const glossary = read("year1/glossary.json");
 const lessons = read("year1/lessons.json");
 const exams = read("year1/exams.json");
 const npcSchema = read("npcs.schema.json");
+const runtimeSource = fs.readFileSync(path.join(root, "src", "main.js"), "utf8");
 
 assert.equal(curriculum.schoolYears, 8, "curriculum must contain 8 school years");
 assert.equal(curriculum.coreSubjects.length, 5, "exactly five continuous core subjects");
@@ -73,6 +74,12 @@ assert.equal(glossary.constellations.length, 3);
 assert.equal(glossary.creatures.length, 5);
 assert.equal(glossary.runes.length, 10);
 assert.equal(npcSchema.requiredFieldGroups, 12);
+assert.equal(glossary.spells.find(spell => spell.name === "Lumen")?.internalClip, "CastLume", "canonical Lumen must map to the internal CastLume clip");
+assert.ok(!/\\b(AudioContext|webkitAudioContext)\\b|new Audio\\s*\\(/.test(runtimeSource), "audio APIs are forbidden");
+assert.ok(runtimeSource.includes('fetch("/data/schedule.json")'), "runtime schedule must load from canonical JSON");
+assert.ok(runtimeSource.includes("new ParticleSystem") && runtimeSource.includes("autumn-golden-leaves") && runtimeSource.includes("warm-fireflies"), "autumn particles must use local ParticleSystem instances");
+assert.ok(runtimeSource.includes("if (!pauseMovement) advanceScheduleBlock()"), "action-block time must remain frozen while paused");
+assert.ok(!/Aprenda Lume(?!n)|Use Lume(?!n)|Feitiço aprendido: LUME(?!N)/.test(runtimeSource), "player-facing spell name must be Lumen");
 
 console.log("AURORA_CANON_VALIDATION_PASS", JSON.stringify({
   files: 11, coreSubjects: curriculum.coreSubjects.length,
