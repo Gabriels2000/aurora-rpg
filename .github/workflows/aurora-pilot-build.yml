@@ -9,7 +9,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: aurora-pilot-build
+  group: aurora-pilot-build-${{ github.event_name }}
   cancel-in-progress: false
 jobs:
   blender-scene:
