@@ -1,10 +1,12 @@
 name: Aurora pilot build
 on:
+  workflow_dispatch:
   push:
     branches:
       - rebuild/blender-babylon-pilot
     paths:
       - "pilot/**"
+      - "blender/**"
       - ".github/workflows/aurora-pilot-build.yml"
   pull_request:
     paths:
