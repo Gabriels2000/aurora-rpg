@@ -113,7 +113,6 @@ function material(name, color, roughness = 0.9, metallic = 0) {
   return m;
 }
 const mats = {
-  snow: material("autumn-soil", "#39483a"),
   stone: material("courtyard-stone", "#555d58"),
   wall: material("academy-limestone", "#c7bba7"),
   roof: material("slate-roof", "#46596c"),
@@ -124,7 +123,6 @@ const mats = {
   robe: material("student-robe", "#237477"),
   skin: material("skin", "#d4a587"),
   hair: material("hair", "#9a5737"),
-  snowSparkle: material("autumn-particle-gold", "#d9a94d", 0.32),
   path: material("slate-path", "#4b5558", 0.82),
   darkMetal: material("dark-iron", "#293b49", 0.42, 0.68),
   warmGlow: material("warm-lantern-glass", "#f5b85b", 0.24, 0.08)
@@ -419,7 +417,7 @@ noticeBoard.position.set(8.6, 1.55, 1.8);
 add(noticeBoard, mats.wood, true, false);
 const noticeBoardFace = MeshBuilder.CreateBox("arrival-notice-board-face", { width: 1.62, height: 1.27, depth: 0.05 }, scene);
 noticeBoardFace.position.set(8.6, 1.55, 1.7);
-add(noticeBoardFace, mats.snow, false, false);
+add(noticeBoardFace, mats.wall, false, false);
 
 const lanternTargets = [
   { id: "lantern1", x: -6.8, z: -4.7 },
@@ -461,7 +459,7 @@ function detailBox(name, w, h, d, x, y, z, mat, rotY = 0) {
 function planter(x, z, width = 2.2) {
   detailBox("granite planter", width, 0.42, 0.9, x, 0.22, z, mats.stone);
   for (let i = 0; i < 5; i++) {
-    const shrub = MeshBuilder.CreateSphere("winter shrub", { diameter: 0.58, segments: 6 }, scene);
+    const shrub = MeshBuilder.CreateSphere("amber shrub", { diameter: 0.58, segments: 6 }, scene);
     shrub.position.set(x - width * 0.38 + i * width * 0.19, 0.68, z);
     shrub.scaling.y = 0.72; add(shrub, mats.grass, true, false); shrub.isPickable = false;
   }
@@ -501,7 +499,7 @@ for (let i = 0; i < 8; i++) {
 for (const x of [-15.5, 15.5]) {
   const plinth = MeshBuilder.CreateCylinder("crystal plinth", { height: 0.42, diameter: 1.05, tessellation: 8 }, scene);
   plinth.position.set(x, 0.21, -2.0); add(plinth, mats.darkMetal, true, false);
-  const crystal = MeshBuilder.CreateCylinder("snow crystal obelisk", { height: 2.1, diameterTop: 0, diameterBottom: 0.85, tessellation: 6 }, scene);
+  const crystal = MeshBuilder.CreateCylinder("twilight medallion obelisk", { height: 2.1, diameterTop: 0, diameterBottom: 0.85, tessellation: 6 }, scene);
   crystal.position.set(x, 1.35, -2.0); crystal.rotation.z = 0.08; add(crystal, mats.glass, true, false);
   const crystalLight = new PointLight("crystal ambience", new Vector3(x, 1.6, -2.0), scene);
   crystalLight.diffuse = new Color3(0.38, 0.76, 0.92); crystalLight.intensity = 0.22; crystalLight.range = 5;
@@ -932,7 +930,7 @@ placeholderMeshes.forEach(mesh => { mesh.visibility = 0; mesh.setEnabled(false);
 // banners, square-path tiles, bench props, capsule lanterns and noticeboard
 // meshes so the authored Blender courtyard is the single visible environment.
 // Keep only the deliberately modeled Elowen, the invisible player collider,
-// and lightweight snowfall from this runtime layer.
+// and the new gold-leaf/firefly particle systems from this runtime layer.
 const proceduralDecorMeshes = [...scene.meshes].filter(mesh =>
   !mesh.name.startsWith("elowen-") &&
   !mesh.name.startsWith("player-")
