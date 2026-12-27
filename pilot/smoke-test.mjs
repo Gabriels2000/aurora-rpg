@@ -29,6 +29,7 @@ try {
   const status = await page.locator("#status").textContent();
   const fps = await page.locator("#fps").textContent();
 
+  await page.waitForFunction(() => Boolean(localStorage.getItem("aurora-pilot-v1")), undefined, { timeout: 5000 });
   const initial = await page.evaluate(() => JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null"));
   await page.keyboard.down("w");
   await page.waitForTimeout(1300);
