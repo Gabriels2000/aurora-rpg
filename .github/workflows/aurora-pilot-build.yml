@@ -35,6 +35,10 @@ jobs:
             fi
             echo "BLENDER_CHANGED=$changed BASE=$base HEAD=$GITHUB_SHA"
             echo "blender=$changed" >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_HEAD_REF" == "rebuild/blender-babylon-pilot" ]]; then
+            # The isolated pilot branch already carries reviewed, committed GLB assets.
+            # PR validation must test the front end without rebuilding Blender sources.
+            echo "blender=false" >> "$GITHUB_OUTPUT"
           else
             git diff --name-only "${{ github.event.pull_request.base.sha }}" "$GITHUB_SHA" | grep -q '^blender/' && changed=true || changed=false
             echo "blender=$changed" >> "$GITHUB_OUTPUT"
