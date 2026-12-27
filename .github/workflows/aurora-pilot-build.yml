@@ -48,6 +48,15 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Optimize GLB assets with glTF Transform
+        run: |
+          mkdir -p artifacts/optimized
+          npx --yes @gltf-transform/cli@4.5.1 optimize public/assets/aurora_academy_courtyard.glb artifacts/optimized/aurora_academy_courtyard.glb
+          npx --yes @gltf-transform/cli@4.5.1 optimize public/assets/aurora_protagonist_rig.glb artifacts/optimized/aurora_protagonist_rig.glb
+          test -s artifacts/optimized/aurora_academy_courtyard.glb
+          test -s artifacts/optimized/aurora_protagonist_rig.glb
+          cp artifacts/optimized/*.glb public/assets/
+
       - name: Check JavaScript syntax
         run: node --check src/main.js
       - name: Check Blender script syntax
