@@ -761,9 +761,12 @@ document.querySelectorAll("#touch [data-dir]").forEach(button => {
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null"); } catch {}
 if (saved && saved.version === 1 && Number.isFinite(saved.x) && Number.isFinite(saved.z)) {
-  player.position.set(saved.x, 0, saved.z);
-  collider.position.set(saved.x, 0.86, saved.z);
+  player.position.set(Math.max(-19.2, Math.min(19.2, saved.x)), 0, Math.max(-15.2, Math.min(15.2, saved.z)));
+  collider.position.set(player.position.x, 0.86, player.position.z);
 }
+// Start centered on the authoritative spawn/restored position; subsequent
+// movement is followed smoothly by the render-loop camera controller.
+camera.target.set(player.position.x, 1.05, player.position.z);
 // The restored position (or a fresh-game spawn) is now authoritative.
 progressRestoreComplete = true;
 function saveProgress() {
@@ -775,6 +778,14 @@ function saveProgress() {
   } catch {}
 }
 window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, saveStory,
+  cameraFollowStatus() {
+    return {
+      target: { x: camera.target.x, y: camera.target.y, z: camera.target.z },
+      player: { x: player.position.x, z: player.position.z },
+      lag: Math.hypot(camera.target.x - player.position.x, camera.target.z - player.position.z),
+      bounds: { minX: CAMERA_FOLLOW.minX, maxX: CAMERA_FOLLOW.maxX, minZ: CAMERA_FOLLOW.minZ, maxZ: CAMERA_FOLLOW.maxZ }
+    };
+  },
   telemetry() { return { drawCalls: engine._drawCalls?.current ?? null, activeTriangles: Math.round(scene.getActiveIndices() / 3), activeMeshes: scene.getActiveMeshes().length }; },
   get frameCount() { return frameCount; }, get lastFrameAt() { return lastFrameAt; },
   get paused() { return pauseMovement; },
@@ -815,6 +826,15 @@ function isMovementBlocked(px, pz) {
   return false;
 }
 
+const CAMERA_FOLLOW = Object.freeze({ smoothing: 7.5, minX: -19.2, maxX: 19.2, minZ: -15.2, maxZ: 15.2, targetY: 1.05 });
+function updateCameraFollow(dt) {
+  const desiredX = Math.max(CAMERA_FOLLOW.minX, Math.min(CAMERA_FOLLOW.maxX, player.position.x));
+  const desiredZ = Math.max(CAMERA_FOLLOW.minZ, Math.min(CAMERA_FOLLOW.maxZ, player.position.z));
+  const blend = 1 - Math.exp(-CAMERA_FOLLOW.smoothing * Math.max(0, Math.min(dt, 0.05)));
+  camera.target.x += (desiredX - camera.target.x) * blend;
+  camera.target.z += (desiredZ - camera.target.z) * blend;
+  camera.target.y = CAMERA_FOLLOW.targetY;
+}
 let lastTime = performance.now();
 let facingYaw = player.rotation.y;
 let fpsFrames = 0;
@@ -873,6 +893,9 @@ scene.onBeforeRenderObservable.add(() => {
     protagonistWalkGroup.stop();
     if (protagonistIdleGroup && !protagonistIdleGroup.isPlaying) protagonistIdleGroup.start(true);
   }
+  // Smoothly keep the protagonist in frame without changing camera rotation,
+  // input basis, collision resolution, action-block time, or render quality.
+  updateCameraFollow(dt);
   nearbyActor = null;
   let nearestDistance = Infinity;
   for (const actor of storyActors) {
