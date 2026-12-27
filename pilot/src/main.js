@@ -2,7 +2,7 @@ import "@babylonjs/loaders/glTF";
 import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader.js";
 import {
   ArcRotateCamera, Color3, Color4, DirectionalLight, Engine, HemisphericLight,
-  MeshBuilder, PBRMaterial, Scene, ShadowGenerator, TransformNode, Vector3
+  MeshBuilder, PBRMaterial, PointLight, Scene, ShadowGenerator, TransformNode, Vector3
 } from "@babylonjs/core";
 
 const canvas = document.getElementById("renderCanvas");
@@ -294,7 +294,11 @@ const lanternTargets = [
     lampMaterial.emissiveColor = new Color3(1, 0.55, 0.16);
     lampMaterial.emissiveIntensity = 1.5;
   }
-  return { ...target, lamp, lampMaterial, lit: isLit, radius: 2.4 };
+  const glowLight = new PointLight("lantern-point-light-" + target.id, new Vector3(target.x, 2.2, target.z), scene);
+  glowLight.diffuse = new Color3(1, 0.58, 0.25);
+  glowLight.intensity = isLit ? 0.85 : 0;
+  glowLight.range = 7;
+  return { ...target, lamp, lampMaterial, glowLight, lit: isLit, radius: 2.4 };
 });
 
 
@@ -420,6 +424,7 @@ function castLume() {
     nearbyLantern.lit = true;
     nearbyLantern.lampMaterial.emissiveColor = new Color3(1, 0.55, 0.16);
     nearbyLantern.lampMaterial.emissiveIntensity = 1.5;
+    nearbyLantern.glowLight.intensity = 0.85;
     if (!litLanterns.includes(nearbyLantern.id)) litLanterns.push(nearbyLantern.id);
     if (litLanterns.length === 3) questStep = 5;
     saveStory();
@@ -539,6 +544,7 @@ scene.onBeforeRenderObservable.add(() => {
     - Number(keys.has("w") || keys.has("arrowup") || directions.has("up"));
   const length = Math.hypot(x, z);
   if (!pauseMovement && length > 0) {
+    if (protagonistWalkGroup && !protagonistWalkGroup.isPlaying) protagonistWalkGroup.start(true);
     x /= length;
     z /= length;
     const speed = 5.2;
@@ -559,6 +565,8 @@ scene.onBeforeRenderObservable.add(() => {
     collider.position.x = player.position.x;
     collider.position.z = player.position.z;
     player.rotation.y = Math.atan2(x, z);
+  } else if (protagonistWalkGroup?.isPlaying) {
+    protagonistWalkGroup.stop();
   }
   nearbyActor = null;
   let nearestDistance = Infinity;
