@@ -29,13 +29,42 @@
     #dialogClose,#touchInteract{border:1px solid #d6b878;border-radius:10px;padding:10px 16px;background:#c6a66e;color:#152236;font-weight:800;cursor:pointer}
     #touchInteract{display:none;position:fixed;right:clamp(18px,4vw,40px);bottom:clamp(170px,25vh,220px);z-index:35;min-width:132px;min-height:52px;box-shadow:0 8px 24px #0008}
     @media(max-width:760px){#storyPanel{top:62px;width:min(310px,calc(100vw - 28px));padding:12px 14px}#questDetail{font-size:11px}#storyDialog{bottom:155px;padding:16px 17px}#touch{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px)}#touch button{width:54px;height:54px}#touchInteract{bottom:158px;right:18px}}
+    #hud{inset:14px 18px auto;align-items:flex-start}
+    .chip{border-color:#d8bd8050;background:linear-gradient(145deg,#14263beF,#0b1724eF);box-shadow:0 8px 26px #0004;letter-spacing:.035em}
+    #hud>.chip:first-child{font-weight:900;letter-spacing:.18em;color:#f2d89f;padding:11px 15px}
+    #fps{font-variant-numeric:tabular-nums;min-width:70px;text-align:center}
+    #status{border-color:#d8bd8055;background:#101f30eF;box-shadow:0 8px 28px #0005;line-height:1.45}
+    #storyPanel{overflow:hidden}
+    #storyPanel:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(#f1d99e,#9fc4d1,#f1d99e)}
+    .story-kicker{display:flex;align-items:center;gap:8px}
+    .story-kicker:before{content:"✦";font-size:15px}
+    #questTitle{font-family:Georgia,serif;font-size:20px;letter-spacing:.01em;line-height:1.2;margin-top:3px}
+    #questDetail{font-size:13px;line-height:1.55}
+    #spellState{margin-top:10px;padding:8px 10px;border:1px solid #ffffff1e;border-radius:10px;background:#ffffff08;color:#e8d5ad;font-size:11px;line-height:1.5}
+    #interactHint{font-size:11px;line-height:1.4}
+    #houseChoices button{min-height:52px;padding:11px 13px;border-radius:12px;font-size:12px;background:linear-gradient(120deg,#263e54,#172b40);transition:transform .12s,border-color .12s}
+    #houseChoices button:hover{transform:translateX(3px);border-color:#f0d493}
+    #dialogClose,#touchInteract{min-height:48px;padding:12px 20px;border-radius:13px;background:linear-gradient(135deg,#f0d49a,#bb9050);box-shadow:inset 0 1px #fff8,0 5px 18px #0004}
+    #dialogClose:hover,#touchInteract:hover{filter:brightness(1.08)}
+    #touch{filter:drop-shadow(0 8px 12px #0005)}
+    @media(max-width:760px){
+      #hud{inset:8px 8px auto;gap:5px}
+      #hud>.chip:first-child{padding:9px 10px;font-size:10px}
+      #hud .chip{padding:7px 8px;font-size:10px}
+      #storyPanel{width:min(330px,calc(100vw - 22px));}
+      #questTitle{font-size:17px}
+      #questDetail{font-size:11px}
+      #status{left:8px;bottom:132px;max-width:calc(100vw - 16px)}
+      #touch{right:12px;bottom:14px}
+      #touchInteract{right:12px;bottom:145px;min-width:120px}
+    }
     @media(pointer:coarse),(max-width:760px){#touch{display:grid}#status{bottom:132px;max-width:calc(100vw - 24px);font-size:10px}}
   </style>
 </head>
 <body>
   <main id="game"><canvas id="renderCanvas" aria-label="Piloto 3D do pátio da Academia Aurora"></canvas></main>
   <div id="hud"><div class="chip">✦ AURORA · A CHEGADA</div><div style="display:flex;gap:6px;pointer-events:auto;align-items:center"><div class="chip" id="fps">FPS —</div><label class="chip">Gráficos <select id="quality" aria-label="Qualidade gráfica" style="background:#172a3d;color:#fff;border:0"><option value="auto">Auto</option><option value="low">Baixa</option><option value="high">Alta</option></select> <span id="qualityStatus">Auto</span></label></div></div>
-  <div id="status">Protótipo técnico: pátio em blockout. WASD/setas para mover; toque nos controles no celular. Este piloto ainda não representa a arte final.</div>
+  <div id="status">Exploração da Academia Aurora · WASD / setas ou direcional na tela · E para interagir · 1 para lançar Lume</div>
   <div id="touch" aria-label="Controles de movimento">
     <button data-dir="up" aria-label="Mover para cima">▲</button>
     <button data-dir="left" aria-label="Mover para esquerda">◀</button>
