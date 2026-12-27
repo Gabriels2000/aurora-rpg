@@ -71,8 +71,8 @@ for side, sign in (("L", -1), ("R", 1)):
     add_bone("upper_arm." + side, (shoulder, 0, 1.48), (elbow, 0, 1.20), "spine")
     add_bone("forearm." + side, (elbow, 0, 1.20), (sign * 0.45, 0, 0.96), "upper_arm." + side)
     add_bone("hand." + side, (sign * 0.45, 0, 0.96), (sign * 0.45, 0.08, 0.86), "forearm." + side)
-    add_bone("foot_ik." + side, (x, 0.15, 0.08), (x, 0.34, 0.08), "root", False)
-    add_bone("knee_pole." + side, (x, -0.48, 0.55), (x, -0.62, 0.55), "root", False)
+    add_bone("foot_ik." + side, (x, 0.15, 0.08), (x, 0.34, 0.08), None, False)
+    add_bone("knee_pole." + side, (x, -0.48, 0.55), (x, -0.62, 0.55), None, False)
 
 bpy.ops.object.mode_set(mode="OBJECT")
 
@@ -111,7 +111,7 @@ part("Hair fringe", "head", (0, -0.18, 1.94), (0.15, 0.055, 0.08), HAIR)
 for side, sign in (("L", -1), ("R", 1)):
     part("Upper sleeve " + side, "upper_arm." + side,
          (sign * 0.36, 0, 1.34), (0.14, 0.14, 0.25), ROBE,
-         rotation=(0, sign * math.radians(28), 0))
+         rotation=(0, sign * math.radians(152), 0))
     part("Forearm sleeve " + side, "forearm." + side,
          (sign * 0.44, 0, 1.08), (0.115, 0.12, 0.21), ROBE)
     part("Hand " + side, "hand." + side,
@@ -151,6 +151,101 @@ for side in ("L", "R"):
     ik.use_stretch = False
     ik.pole_angle = math.radians(90)
 
+# ---------- Biomechanical in-place walk base cycle ----------
+scene = bpy.context.scene
+scene.render.fps = 24
+scene.frame_start = 1
+scene.frame_end = 49
+arm.animation_data_create()
+walk_action = bpy.data.actions.new("Aurora Walk In Place | Base Cycle")
+arm.animation_data.action = walk_action
+
+def key_pose_location(bone_name, frame, value):
+    pb = arm.pose.bones[bone_name]
+    pb.location = value
+    pb.keyframe_insert(data_path="location", frame=frame, group=bone_name)
+
+def key_pose_rotation(bone_name, frame, value):
+    pb = arm.pose.bones[bone_name]
+    pb.rotation_mode = "XYZ"
+    pb.rotation_euler = value
+    pb.keyframe_insert(data_path="rotation_euler", frame=frame, group=bone_name)
+
+# Foot targets hold constant through each support phase, then lift and swing.
+left_keys = [
+    (1, (0.0, 0.0, 0.0)), (13, (0.0, 0.0, 0.0)),
+    (17, (0.0, -0.10, 0.12)), (21, (0.0, -0.20, 0.20)),
+    (25, (0.0, -0.30, 0.0)), (37, (0.0, -0.30, 0.0)),
+    (41, (0.0, -0.20, 0.12)), (45, (0.0, -0.10, 0.20)),
+    (49, (0.0, 0.0, 0.0))
+]
+right_keys = [
+    (1, (0.0, -0.30, 0.0)), (13, (0.0, -0.30, 0.0)),
+    (17, (0.0, -0.20, 0.12)), (21, (0.0, -0.10, 0.20)),
+    (25, (0.0, 0.0, 0.0)), (37, (0.0, 0.0, 0.0)),
+    (41, (0.0, -0.10, 0.12)), (45, (0.0, -0.20, 0.20)),
+    (49, (0.0, -0.30, 0.0))
+]
+for frame, value in left_keys:
+    key_pose_location("foot_ik.L", frame, value)
+for frame, value in right_keys:
+    key_pose_location("foot_ik.R", frame, value)
+
+# Subtle counter-rotation and delayed arm follow-through; values stay conservative.
+for frame, amount in ((1, 0.0), (7, 0.025), (13, 0.0), (19, -0.025),
+                      (25, 0.0), (31, 0.025), (37, 0.0), (43, -0.025), (49, 0.0)):
+    key_pose_rotation("pelvis", frame, (amount, 0.0, 0.0))
+    key_pose_rotation("spine", frame, (-amount * 0.65, 0.0, 0.0))
+    key_pose_rotation("head", frame, (amount * 0.2, 0.0, 0.0))
+
+for frame, amount in ((1, -0.16), (7, -0.08), (13, 0.0), (19, 0.08),
+                      (25, 0.16), (31, 0.08), (37, 0.0), (43, -0.08), (49, -0.16)):
+    key_pose_rotation("upper_arm.L", frame, (amount, 0.0, 0.0))
+    key_pose_rotation("upper_arm.R", frame, (-amount, 0.0, 0.0))
+for frame, amount in ((1, -0.04), (9, 0.0), (17, 0.04), (25, 0.04),
+                      (33, 0.0), (41, -0.04), (49, -0.04)):
+    key_pose_rotation("forearm.L", frame, (amount, 0.0, 0.0))
+    key_pose_rotation("forearm.R", frame, (-amount, 0.0, 0.0))
+
+# Linear foot-control interpolation avoids overshoot during support.
+for fc in walk_action.fcurves:
+    if "foot_ik" in fc.data_path:
+        for key in fc.keyframe_points:
+            key.interpolation = "LINEAR"
+
+# Automated checks: finite pose, stable foot contacts, loop seam and bounded joint rotations.
+def evaluated_bone_position(bone_name, frame):
+    scene.frame_set(frame)
+    bpy.context.view_layer.update()
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    arm_eval = arm.evaluated_get(depsgraph)
+    return arm_eval.matrix_world @ arm_eval.pose.bones[bone_name].matrix.translation
+
+def distance(a, b):
+    return (a - b).length
+
+for side in ("L", "R"):
+    stance_a = [evaluated_bone_position("foot." + side, frame) for frame in (1, 7, 13)]
+    stance_b = [evaluated_bone_position("foot." + side, frame) for frame in (25, 31, 37)]
+    assert max(distance(stance_a[0], p) for p in stance_a[1:]) < 0.025, side + " first stance foot sliding"
+    assert max(distance(stance_b[0], p) for p in stance_b[1:]) < 0.025, side + " second stance foot sliding"
+
+for bone_name in ("pelvis", "spine", "head", "upper_arm.L", "upper_arm.R", "forearm.L", "forearm.R"):
+    pb = arm.pose.bones[bone_name]
+    for frame in range(1, 50):
+        scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        rot = pb.rotation_euler
+        assert all(math.isfinite(v) for v in rot), bone_name + " invalid rotation"
+        assert max(abs(v) for v in rot) < 0.35, bone_name + " exceeds prototype joint limit"
+
+for bone_name in ("foot.L", "foot.R", "thigh.L", "thigh.R", "shin.L", "shin.R"):
+    start = evaluated_bone_position(bone_name, 1)
+    end = evaluated_bone_position(bone_name, 49)
+    assert distance(start, end) < 0.025, bone_name + " loop seam mismatch"
+
+scene.frame_set(1)
+print("WALK_CYCLE_TESTS", "PASS", "stance_lock", "PASS", "loop_seam", "PASS", "joint_bounds", "PASS")
 # Rig smoke assertions.
 required_bones = [
     "root", "pelvis", "spine", "neck", "head",
@@ -196,7 +291,9 @@ bpy.ops.export_scene.gltf(
     export_apply=True,
     export_yup=True,
     export_skins=True,
-    export_animations=False
+    export_animations=True,
+    export_force_sampling=True,
+    export_frame_range=True
 )
 
 # Workbench review render; saved .blend remains configured for Eevee.
@@ -209,4 +306,4 @@ scene.display.shading.cavity_type = "BOTH"
 scene.render.filepath = str(PREVIEW_OUT)
 bpy.ops.render.render(write_still=True)
 print("AURORA_PROTAGONIST_RIG_GENERATED", str(BLEND_OUT), str(GLB_OUT), str(PREVIEW_OUT))
-print("RIG_BONES", len(arm.data.bones), "IK_CHAINS", 2, "WALK_CYCLE", "NOT_CREATED")
+print("RIG_BONES", len(arm.data.bones), "IK_CHAINS", 2, "WALK_CYCLE", "BIOMECHANICAL_BASE")
