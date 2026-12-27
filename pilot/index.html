@@ -16,10 +16,13 @@
     #touch button{height:46px;border:1px solid #ffffff45;border-radius:12px;background:#14283bdc;color:white;font-size:18px;touch-action:none}
     #touch button:nth-child(1){grid-column:2}#touch button:nth-child(2){grid-column:1;grid-row:2}#touch button:nth-child(3){grid-column:2;grid-row:2}#touch button:nth-child(4){grid-column:3;grid-row:2}
 
-    #storyPanel{position:fixed;left:12px;top:66px;width:min(340px,calc(100vw - 24px));padding:14px 16px;background:#101d2deF;border:1px solid #c6a66e88;border-radius:14px;box-shadow:0 12px 32px #0005;pointer-events:none}
+    #storyPanel{position:fixed;left:12px;top:66px;width:min(340px,calc(100vw - 24px));padding:14px 16px;background:#101d2deF;border:1px solid #c6a66e88;border-radius:14px;box-shadow:0 12px 32px #0005;pointer-events:auto}
     .story-kicker{font-size:10px;letter-spacing:.16em;color:#d6b878;margin-bottom:7px;font-weight:800}
     #questTitle{display:block;font-size:15px;color:#fff4db}#questDetail{margin:6px 0 0;color:#d4dce4;font-size:12px;line-height:1.45}
     #interactHint{margin-top:10px;padding-top:9px;border-top:1px solid #ffffff24;color:#e7c987;font-size:11px}
+    #houseChoices{display:none;grid-template-columns:1fr;gap:6px;margin-top:10px}
+    #houseChoices button{border:1px solid #c6a66e88;border-radius:9px;background:#1a3045;color:#f5efe3;text-align:left;padding:9px 10px;font-size:11px;line-height:1.35;cursor:pointer}
+    #houseChoices button:focus-visible{outline:2px solid #e7c987;outline-offset:2px}
     #storyDialog{display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(560px,calc(100vw - 28px));padding:18px 20px;background:#101d2df5;border:1px solid #c6a66e;border-radius:16px;box-shadow:0 18px 55px #0008;z-index:10}
     #dialogText{font-size:14px;line-height:1.6;color:#f5efe3;margin:0 0 14px}
     #dialogClose,#touchInteract{border:1px solid #d6b878;border-radius:10px;padding:10px 16px;background:#c6a66e;color:#152236;font-weight:800;cursor:pointer}

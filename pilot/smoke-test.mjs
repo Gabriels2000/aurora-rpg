@@ -150,16 +150,30 @@ try {
   await castAt("east", 10, -1, 2);
   await castAt("gate", 0, -10, 3);
   await page.waitForFunction(
+    () => document.querySelector("#questTitle")?.textContent === "Cerimônia de seleção",
+    undefined,
+    { timeout: 5000 }
+  );
+  await page.locator('#houseChoices button[data-house="Brumafria"]').click();
+  await page.waitForFunction(
     () => document.querySelector("#questTitle")?.textContent === "Primeiro dia concluído",
     undefined,
     { timeout: 5000 }
   );
+  const houseSave = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("aurora-rpg-save-v1") || "null")?.selectedHouse
+  );
+  if (houseSave !== "Brumafria") throw new Error("House selection was not saved: " + houseSave);
   await page.reload({ waitUntil: "networkidle" });
   await page.waitForFunction(
     () => document.querySelector("#questTitle")?.textContent === "Primeiro dia concluído",
     undefined,
     { timeout: 10000 }
   );
+  const restoredHouse = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("aurora-rpg-save-v1") || "null")?.selectedHouse
+  );
+  if (restoredHouse !== "Brumafria") throw new Error("Selected house was not restored: " + restoredHouse);
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileUI = await page.evaluate(() => ({
     touchControls: getComputedStyle(document.querySelector("#touch")).display,
