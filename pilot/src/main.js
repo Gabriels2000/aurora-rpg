@@ -603,7 +603,7 @@ function saveStory() {
 function closeDialog() {
   dialogOpen = false;
   dialog.style.display = "none";
-  advanceScheduleBlock();
+  if (!pauseMovement) advanceScheduleBlock();
 }
 let nearbyLantern = null;
 function castLume() {
