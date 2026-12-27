@@ -525,21 +525,32 @@ saveStory();
 const keys = new Set();
 const directions = new Set();
 const movementKeys = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"];
+const codeMap = Object.freeze({
+  KeyW: "w", KeyA: "a", KeyS: "s", KeyD: "d",
+  ArrowUp: "arrowup", ArrowDown: "arrowdown",
+  ArrowLeft: "arrowleft", ArrowRight: "arrowright"
+});
+const normalizeMovementKey = event => codeMap[event.code] || event.key.toLowerCase();
+let lastKeyEvent = null;
+let lastMovementDebug = { dt: 0, paused: pauseMovement, keys: [], input: { right: 0, down: 0 },
+  forward: { x: -Math.SQRT1_2, z: Math.SQRT1_2 },
+  right: { x: Math.SQRT1_2, z: Math.SQRT1_2 },
+  desired: null, blocked: null, position: { x: player.position.x, z: player.position.z } };
 window.addEventListener("keydown", event => {
   const target = event.target;
   const editing = target instanceof HTMLElement &&
     (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
   if (editing) return;
-  const codeMap = {
-    KeyW: "w", KeyA: "a", KeyS: "s", KeyD: "d",
-    ArrowUp: "arrowup", ArrowDown: "arrowdown",
-    ArrowLeft: "arrowleft", ArrowRight: "arrowright"
-  };
-  const key = codeMap[event.code] || event.key.toLowerCase();
+  const key = normalizeMovementKey(event);
+  lastKeyEvent = { type: "keydown", code: event.code, key: event.key, normalized: key, repeat: event.repeat, at: performance.now() };
   if (movementKeys.includes(key) || key === " ") event.preventDefault();
   keys.add(key);
 }, { capture: true });
-window.addEventListener("keyup", event => keys.delete(event.key.toLowerCase()));
+window.addEventListener("keyup", event => {
+  const key = normalizeMovementKey(event);
+  lastKeyEvent = { type: "keyup", code: event.code, key: event.key, normalized: key, repeat: event.repeat, at: performance.now() };
+  keys.delete(key);
+}, { capture: true });
 window.addEventListener("blur", () => { keys.clear(); directions.clear(); });
 window.addEventListener("pointerup", () => directions.clear());
 document.querySelectorAll("[data-dir]").forEach(button => {
@@ -574,7 +585,14 @@ function saveProgress() {
     }));
   } catch {}
 }
-window.__auroraDebug = { player, collider, camera, keys, saveProgress, get paused() { return pauseMovement; }, get input() { return { right: Number(keys.has("d") || keys.has("arrowright") || directions.has("right")) - Number(keys.has("a") || keys.has("arrowleft") || directions.has("left")), down: Number(keys.has("s") || keys.has("arrowdown") || directions.has("down")) - Number(keys.has("w") || keys.has("arrowup") || directions.has("up")) }; }, setPaused(value) { pauseMovement = Boolean(value); }, getNearbyActor() { return nearbyActor?.id ?? null; }, getNearbyLantern() { return nearbyLantern?.id ?? null; }, getQuestStep() { return questStep; } };
+window.__auroraDebug = { player, collider, camera, keys, saveProgress,
+  get paused() { return pauseMovement; },
+  get input() { return { right: Number(keys.has("d") || keys.has("arrowright") || directions.has("right")) - Number(keys.has("a") || keys.has("arrowleft") || directions.has("left")), down: Number(keys.has("s") || keys.has("arrowdown") || directions.has("down")) - Number(keys.has("w") || keys.has("arrowup") || directions.has("up")) }; },
+  get lastKeyEvent() { return lastKeyEvent; },
+  get lastMovement() { return lastMovementDebug; },
+  get spawnCollision() { return { blocked: isMovementBlocked(0, 7), xProbe: isMovementBlocked(0.1, 7), zProbe: isMovementBlocked(0, 7.1) }; },
+  setPaused(value) { pauseMovement = Boolean(value); },
+  getNearbyActor() { return nearbyActor?.id ?? null; }, getNearbyLantern() { return nearbyLantern?.id ?? null; }, getQuestStep() { return questStep; } };
 window.addEventListener("pagehide", () => { saveProgress(); saveStory(); });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { saveProgress(); saveStory(); }
@@ -597,7 +615,8 @@ let fpsElapsed = 0;
 let saveElapsed = 0;
 scene.onBeforeRenderObservable.add(() => {
   const now = performance.now();
-  const dt = Math.min((now - lastTime) / 1000, 0.05);
+  const rawDt = (now - lastTime) / 1000;
+  const dt = Number.isFinite(rawDt) ? Math.max(0, Math.min(rawDt, 0.05)) : 0;
   lastTime = now;
   const inputRight = Number(keys.has("d") || keys.has("arrowright") || directions.has("right"))
     - Number(keys.has("a") || keys.has("arrowleft") || directions.has("left"));
@@ -618,9 +637,19 @@ scene.onBeforeRenderObservable.add(() => {
     // Resolve the intended position explicitly, then mirror it to the visual root.
     const nextX = Math.max(-19.2, Math.min(19.2, player.position.x + x * speed * dt));
     const nextZ = Math.max(-15.2, Math.min(15.2, player.position.z + z * speed * dt));
-    // Axis-separated resolution keeps the player sliding along props and walls.
-    const tryX = isMovementBlocked(nextX, player.position.z) ? player.position.x : nextX;
-    const tryZ = isMovementBlocked(tryX, nextZ) ? player.position.z : nextZ;
+    const blockedX = isMovementBlocked(nextX, player.position.z);
+    const tryX = blockedX ? player.position.x : nextX;
+    const blockedZ = isMovementBlocked(tryX, nextZ);
+    const tryZ = blockedZ ? player.position.z : nextZ;
+    lastMovementDebug = {
+      dt, paused: pauseMovement, keys: [...keys],
+      input: { right: inputRight, down: inputDown },
+      forward: { x: -Math.SQRT1_2, z: Math.SQRT1_2 },
+      right: { x: Math.SQRT1_2, z: Math.SQRT1_2 },
+      desired: { x: nextX, z: nextZ }, blocked: { x: blockedX, z: blockedZ },
+      position: { x: player.position.x, z: player.position.z },
+      resolved: { x: tryX, z: tryZ }
+    };
     player.position.x = tryX;
     player.position.z = tryZ;
     collider.position.x = player.position.x;
