@@ -1,5 +1,5 @@
 """Procedural Ashlock-inspired winter courtyard for Blender 4.2.9."""
-# Final Safari QA build: curved paver ribbon, efficient layered fir silhouettes, amber lantern cages, vertex colors, and stable export budgets.
+# Final Safari QA build: curved paver ribbon, efficient layered fir silhouettes, amber lantern cages, live touch controls, and stable export budgets.
 import bpy, math, sys, json, random
 from pathlib import Path
 from mathutils import Vector
