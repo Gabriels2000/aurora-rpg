@@ -113,6 +113,12 @@ try {
        characterInfo.worldMax.y - characterInfo.worldMin.y > 2.6) {
      throw new Error("Protagonist GLB bounds/floor alignment invalid: " + JSON.stringify(characterInfo));
    }
+   const frame = characterInfo.screenBounds;
+   if (!frame || frame.minX < 0.02 || frame.maxX > 0.98 || frame.minY < 0.02 || frame.maxY > 0.98 ||
+       characterInfo.cameraRadius < 12 || characterInfo.cameraRadius > 24) {
+     throw new Error("Protagonist is cropped/off-camera or camera distance is invalid: " + JSON.stringify(characterInfo));
+   }
+   console.log("WEBKIT_CHARACTER_FRAMING_PASS", JSON.stringify(characterInfo));
    const visualAudit = await safariPage.evaluate(() => {
      const meshes = window.__auroraDebug.scene.meshes;
      const stalePattern = /practice-lantern|academy banner|arrival-portal-plaque|arrival-notice-board|pine-crown|stone-path|player-torso|elowen-teacher-body/i;
