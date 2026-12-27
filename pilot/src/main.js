@@ -631,6 +631,7 @@ const codeMap = Object.freeze({
 });
 const normalizeMovementKey = event => codeMap[event.code] || event.key.toLowerCase();
 let lastKeyEvent = null;
+let lastPointerEvent = null;
 let lastMovementDebug = { dt: 0, paused: pauseMovement, keys: [], input: { right: 0, down: 0 },
   forward: { x: -Math.SQRT1_2, z: Math.SQRT1_2 },
   right: { x: Math.SQRT1_2, z: Math.SQRT1_2 },
@@ -656,11 +657,23 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) clear
 // Pointer state is keyed by pointerId and released at window level. Do not bind
 // movement lifetime to pointer capture/lostpointercapture: WebKit can revoke
 // capture during a held touch, which previously cleared the direction mid-press.
+window.addEventListener("pointerdown", event => {
+  const target = event.target instanceof Element ? event.target.closest("#touch [data-dir]") : null;
+  const dir = target?.dataset?.dir;
+  lastPointerEvent = { type: "pointerdown", pointerId: event.pointerId, pointerType: event.pointerType, dir: dir || null, at: performance.now() };
+  if (!dir) return;
+  event.preventDefault();
+  activePointers.set(event.pointerId, dir);
+}, { capture: true, passive: false });
 window.addEventListener("pointerup", event => {
   const dir = activePointers.get(event.pointerId);
+  lastPointerEvent = { type: "pointerup", pointerId: event.pointerId, pointerType: event.pointerType, dir: dir || null, at: performance.now() };
   if (dir) activePointers.delete(event.pointerId);
 }, { capture: true, passive: false });
-window.addEventListener("pointercancel", event => activePointers.delete(event.pointerId), { capture: true, passive: false });
+window.addEventListener("pointercancel", event => {
+  lastPointerEvent = { type: "pointercancel", pointerId: event.pointerId, pointerType: event.pointerType, dir: activePointers.get(event.pointerId) || null, at: performance.now() };
+  activePointers.delete(event.pointerId);
+}, { capture: true, passive: false });
 document.querySelectorAll("#touch [data-dir]").forEach(button => {
   const pressTouch = event => {
     event.preventDefault();
@@ -670,13 +683,6 @@ document.querySelectorAll("#touch [data-dir]").forEach(button => {
     event.preventDefault();
     directions.delete(event.currentTarget.dataset.dir);
   };
-  button.addEventListener("pointerdown", event => {
-    event.preventDefault();
-    const target = event.currentTarget;
-    const dir = target?.dataset?.dir;
-    if (!dir) return;
-    activePointers.set(event.pointerId, dir);
-  }, { passive: false });
   // Touch Events remain a separate fallback path for Safari versions that
   // do not deliver Pointer Events. Both inputs feed directionActive() below.
   button.addEventListener("touchstart", pressTouch, { passive: false });
@@ -707,7 +713,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
   get frameCount() { return frameCount; }, get lastFrameAt() { return lastFrameAt; },
   get paused() { return pauseMovement; },
   get input() { return { right: Number(keys.has("d") || keys.has("arrowright") || directionActive("right")) - Number(keys.has("a") || keys.has("arrowleft") || directionActive("left")), down: Number(keys.has("s") || keys.has("arrowdown") || directionActive("down")) - Number(keys.has("w") || keys.has("arrowup") || directionActive("up")) }; },
-  get lastKeyEvent() { return lastKeyEvent; },
+  get lastKeyEvent() { return lastKeyEvent; }, get lastPointerEvent() { return lastPointerEvent; }, get activePointers() { return [...activePointers.entries()]; },
   get lastMovement() { return lastMovementDebug; },
   get spawnCollision() { return { blocked: isMovementBlocked(0, 10), xProbe: isMovementBlocked(0.1, 10), zProbe: isMovementBlocked(0, 10.1), clear: courtyardMeta !== null && !isMovementBlocked(0, 10) }; },
   getCollisionProbe(x, z) {
