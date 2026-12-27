@@ -51,13 +51,22 @@ try {
     undefined,
     { timeout: 30000 }
   );
-  const restored = await page.evaluate(() => JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null"));
-  const savedPositionRestored = Boolean(restored && Math.abs(restored.z - progressed.z) < 0.05);
-  if (!savedPositionRestored) throw new Error("Saved player position was not restored after reload");
+  const restoreState = await page.evaluate(() => ({
+    playerZ: window.__auroraDebug.player.position.z,
+    saved: JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null")
+  }));
+  const savedPositionRestored = Boolean(
+    restoreState.saved &&
+    Math.abs(restoreState.playerZ - progressed.z) < 0.05 &&
+    Math.abs(restoreState.saved.z - progressed.z) < 0.05
+  );
+  if (!savedPositionRestored) {
+    throw new Error("Saved player position was not restored: " + JSON.stringify({ progressed, restoreState }));
+  }
   if (pageErrors.length) {
     throw new Error("Browser console errors: " + pageErrors.join(" | "));
   }
-  console.log(JSON.stringify({ status, fps, walkStarted, savedPositionRestored, movementDebug, screenshot: "artifacts/aurora-browser-smoke.png" }));
+  console.log(JSON.stringify({ status, fps, walkStarted, savedPositionRestored, movementDebug, restoreState, screenshot: "artifacts/aurora-browser-smoke.png" }));
 } finally {
   await browser.close();
 }
