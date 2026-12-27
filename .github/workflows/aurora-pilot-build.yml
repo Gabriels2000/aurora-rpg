@@ -11,6 +11,7 @@ on:
   pull_request:
     paths:
       - "pilot/**"
+      - "blender/**"
       - ".github/workflows/aurora-pilot-build.yml"
 permissions:
   contents: read
@@ -29,6 +30,10 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Check JavaScript syntax
+        run: node --check src/main.js
+      - name: Check Blender script syntax
+        run: python3 -m py_compile ../blender/build_courtyard.py
       - name: Build production bundle
         run: npm run build
       - name: Upload build artifact
