@@ -496,8 +496,28 @@ for (const x of [-15.5, 15.5]) {
 
 const storyPanel = document.createElement("section");
 storyPanel.id = "storyPanel";
-storyPanel.innerHTML = '<div class="story-mobile-bar"><strong id="storySummary">Chegue ao portal · 0/6</strong><button id="storyToggle" type="button" aria-expanded="false" aria-label="Expandir missão">＋</button></div><div class="story-kicker">CAPÍTULO 1 · A CHEGADA</div><strong id="questTitle"></strong><p id="questDetail"></p><div id="questProgress" aria-label="Progresso da missão"></div><button id="resetProgress" type="button">↺ Reiniciar jornada</button><div id="spellState"></div><div id="houseChoices"></div><div id="interactHint">Explore o pátio · WASD / setas · E para interagir</div>';
+storyPanel.innerHTML = '<div class="story-mobile-bar"><strong id="storySummary">Chegue ao portal · 0/6</strong><span id="scheduleChip">Dia 1 · 08:00 · Pátio</span><button id="storyToggle" type="button" aria-expanded="false" aria-label="Expandir missão">＋</button></div><div class="story-kicker">CAPÍTULO 1 · A CHEGADA</div><strong id="questTitle"></strong><p id="questDetail"></p><div id="questProgress" aria-label="Progresso da missão"></div><button id="resetProgress" type="button">↺ Reiniciar jornada</button><div id="spellState"></div><div id="houseChoices"></div><div id="interactHint">Explore o pátio · WASD / setas · E para interagir</div>';
 document.body.appendChild(storyPanel);
+const scheduleChip = document.getElementById("scheduleChip");
+let actionSchedule = null;
+let actionDay = 1;
+let actionBlockIndex = 2;
+function renderScheduleBlock() {
+  const blocks = actionSchedule?.schoolWeek?.dailyBlocks || [];
+  const block = blocks[actionBlockIndex] || blocks[2];
+  if (scheduleChip && block) scheduleChip.textContent = "Dia " + actionDay + " · " + block.start + " · Pátio";
+}
+function advanceScheduleBlock() {
+  if (!actionSchedule) return;
+  const blocks = actionSchedule.schoolWeek.dailyBlocks || [];
+  actionBlockIndex += 1;
+  if (actionBlockIndex >= blocks.length) { actionBlockIndex = 0; actionDay += 1; }
+  renderScheduleBlock();
+}
+fetch("/data/schedule.json").then(response => {
+  if (!response.ok) throw new Error("schedule.json HTTP " + response.status);
+  return response.json();
+}).then(data => { actionSchedule = data; renderScheduleBlock(); }).catch(error => console.warn("[Aurora schedule]", error));
 const storyToggle = document.getElementById("storyToggle");
 if (window.matchMedia("(max-width: 760px)").matches) storyPanel.classList.add("is-collapsed");
 storyToggle.addEventListener("click", () => {
@@ -570,6 +590,7 @@ function saveStory() {
 function closeDialog() {
   dialogOpen = false;
   dialog.style.display = "none";
+  advanceScheduleBlock();
 }
 let nearbyLantern = null;
 function castLume() {
