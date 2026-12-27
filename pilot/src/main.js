@@ -239,7 +239,7 @@ const storyActors = [
   { id: "elowen", label: "Mestra Elowen", x: -6, z: 1.2, radius: 2.2,
     message: "Mestra Elowen sorri ao reconhecer o novo estudante. ‘Bem-vindo à Aurora. Observe, pergunte e nunca tenha medo de aprender. A magia começa com atenção.’" },
   { id: "mural", label: "Mural de avisos", x: 6, z: 1.2, radius: 2.2,
-
+    message: "No mural há um aviso: ‘Novos estudantes: apresentação no Salão Central. Fundamentos Arcanos com Mestra Elowen. Tragam curiosidade — e um caderno.’" }
 ];
 // Visible landmarks for the three first-arrival interactions. These are authored
 // after the technical blockout list so the imported Blender scene does not hide them.
