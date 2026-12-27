@@ -6,15 +6,53 @@ import {
   ImageProcessingConfiguration
 } from "@babylonjs/core";
 
+const statusElement = document.getElementById("status");
+let hasFatalError = false;
+function setStatus(message) {
+  if (!hasFatalError && statusElement) statusElement.textContent = message;
+}
+function setFatalError(error, context = "Falha inesperada no Aurora RPG") {
+  if (hasFatalError) return;
+  hasFatalError = true;
+  const detail = error?.stack || error?.message || String(error);
+  const message = context + "\\n" + detail;
+  if (statusElement) {
+    statusElement.textContent = message;
+    statusElement.classList.add("is-error");
+    statusElement.setAttribute("role", "alert");
+    statusElement.setAttribute("aria-live", "assertive");
+  }
+  console.error("[Aurora fatal]", context, error);
+}
+
+const quality = document.getElementById("quality");
+const qualityStatus = document.getElementById("qualityStatus");
+let pendingQuality = quality?.value || "auto";
+let rendererReady = false;
+function qualityLabel(mode) {
+  const selected = mode === "auto" ? (/Mobi|iPhone|iPad|Android/i.test(navigator.userAgent) ? "low" : "balanced") : mode;
+  return selected === "low" ? "Baixa" : (selected === "high" ? "Alta" : "Equilibrada");
+}
+quality?.addEventListener("change", () => {
+  pendingQuality = quality.value;
+  if (qualityStatus) qualityStatus.textContent = qualityLabel(pendingQuality);
+  if (rendererReady) setQuality(pendingQuality);
+});
 const canvas = document.getElementById("renderCanvas");
 const isMobile = /Mobi|iPhone|iPad|Android/i.test(navigator.userAgent);
-const engine = new Engine(canvas, !isMobile, {
-  antialias: !isMobile,
-  preserveDrawingBuffer: false,
-  stencil: false,
-  adaptToDeviceRatio: false,
-  powerPreference: "high-performance"
-});
+let engine;
+try {
+  engine = new Engine(canvas, !isMobile, {
+    antialias: !isMobile,
+    preserveDrawingBuffer: false,
+    stencil: false,
+    adaptToDeviceRatio: false,
+    powerPreference: "high-performance"
+  });
+} catch (error) {
+  setFatalError(error, "Falha ao inicializar WebGL / Babylon Engine");
+  throw error;
+}
 const DPR_CAPS = Object.freeze({ low: 1.0, balanced: 1.25, high: 1.5 });
 function applyRenderScale(mode) {
   const maxDpr = DPR_CAPS[mode] ?? DPR_CAPS.balanced;
@@ -721,6 +759,7 @@ scene.onBeforeRenderObservable.add(() => {
     saveProgress();
     saveStory();
   }
+  if (frameCount === 1) document.getElementById("fps").textContent = "FPS 0";
   if (fpsElapsed >= 0.5) {
     document.getElementById("fps").textContent = "FPS " + Math.round(fpsFrames / fpsElapsed);
     fpsFrames = 0;
@@ -737,11 +776,11 @@ let protagonistCastGroup = null;
 function refreshAssetStatus() {
   const status = document.getElementById("status");
   if (courtyardLoaded && protagonistLoaded) {
-    status.textContent = "Pátio + protagonista rigged + ciclo-base carregados. Animação aguardando integração de root motion.";
+    setStatus("Pátio + protagonista rigged + ciclo-base carregados. Animação aguardando integração de root motion.");
   } else if (courtyardLoaded) {
-    status.textContent = "Pátio importado do Blender 4.2.9. Carregando o protagonista.";
+    setStatus("Pátio importado do Blender 4.2.9. Carregando o protagonista.");
   } else if (protagonistLoaded) {
-    status.textContent = "Protagonista rigged carregado. Carregando o pátio.";
+    setStatus("Protagonista rigged carregado. Carregando o pátio.");
   }
 }
 SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_academy_courtyard.glb", scene)
@@ -766,8 +805,7 @@ SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_academy_courtyard.glb", sc
   })
   .catch(error => {
     console.warn("Blender courtyard GLB unavailable; keeping Babylon blockout.", error);
-    document.getElementById("status").textContent =
-      "Pátio em blockout Babylon.js · GLB Blender ainda não disponível neste build.";
+    setFatalError(error, "Falha ao carregar o cenário GLB (aurora_academy_courtyard.glb)");
   });
 
 SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_protagonist_rig.glb", scene)
@@ -792,22 +830,19 @@ SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_protagonist_rig.glb", scen
   })
   .catch(error => {
     console.warn("Protagonist rig GLB unavailable; keeping static placeholder.", error);
-    document.getElementById("status").textContent =
-      "Pátio disponível · protagonista em placeholder estático. Rig Blender ainda não carregado.";
+    setFatalError(error, "Falha ao carregar o personagem GLB (aurora_protagonist_rig.glb)");
   });
 
-const quality = document.getElementById("quality");
 function setQuality(mode) {
   const selected = mode === "auto" ? (isMobile ? "low" : "balanced") : mode;
   const preset = DPR_CAPS[selected] ? selected : "balanced";
   applyRenderScale(preset);
   scene.shadowsEnabled = preset !== "low" && Boolean(shadows);
-  document.getElementById("qualityStatus").textContent =
+  if (qualityStatus) qualityStatus.textContent =
     preset === "low" ? "Baixa" : (preset === "balanced" ? "Equilibrada" : "Alta");
 }
-quality.value = "auto";
-quality.addEventListener("change", () => setQuality(quality.value));
-setQuality("auto");
+rendererReady = true;
+setQuality(pendingQuality);
 
 window.addEventListener("resize", () => {
   engine.resize();
@@ -815,7 +850,6 @@ window.addEventListener("resize", () => {
 });
 engine.runRenderLoop(() => {
   try { scene.render(); }
-  catch (error) { window.__auroraRenderError = String(error?.stack || error); console.error("Aurora render loop error", error); }
+  catch (error) { window.__auroraRenderError = String(error?.stack || error); setFatalError(error, "Falha durante a renderização do cenário"); }
 });
-document.getElementById("status").textContent =
-  "Piloto técnico Babylon.js · WASD/setas ou controles táteis · progresso salvo automaticamente. Arte final e testes em dispositivos reais ainda pendentes.";
+setStatus("Piloto técnico Babylon.js · WASD/setas ou controles táteis · progresso salvo automaticamente. Arte final e testes em dispositivos reais ainda pendentes.");
