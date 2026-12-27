@@ -32,11 +32,18 @@ try {
   await page.waitForFunction(() => Boolean(localStorage.getItem("aurora-pilot-v1")), undefined, { timeout: 5000 });
   const initial = await page.evaluate(() => JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null"));
   await page.keyboard.down("s");
-  await page.waitForTimeout(1300);
+  await page.waitForTimeout(600);
   await page.keyboard.up("s");
-  const progressed = await page.evaluate(() => JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null"));
+  await page.waitForTimeout(800);
+  const movementDebug = await page.evaluate(() => ({
+    z: window.__auroraDebug.player.position.z,
+    colliderZ: window.__auroraDebug.collider.position.z,
+    keys: [...window.__auroraDebug.keys],
+    saved: JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null")
+  }));
+  const progressed = movementDebug.saved;
   if (!progressed || !initial || progressed.z <= initial.z) {
-    throw new Error("Movement/autosave did not persist a changed player position");
+    throw new Error("Movement/autosave failed: " + JSON.stringify({ initial, movementDebug }));
   }
   await page.reload({ waitUntil: "networkidle" });
   await page.waitForFunction(
@@ -50,7 +57,7 @@ try {
   if (pageErrors.length) {
     throw new Error("Browser console errors: " + pageErrors.join(" | "));
   }
-  console.log(JSON.stringify({ status, fps, walkStarted, savedPositionRestored, screenshot: "artifacts/aurora-browser-smoke.png" }));
+  console.log(JSON.stringify({ status, fps, walkStarted, savedPositionRestored, movementDebug, screenshot: "artifacts/aurora-browser-smoke.png" }));
 } finally {
   await browser.close();
 }
