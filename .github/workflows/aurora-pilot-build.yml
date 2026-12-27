@@ -42,3 +42,24 @@ jobs:
           name: aurora-pilot-dist
           path: pilot/dist/
           if-no-files-found: error
+
+  blender-scene:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download Blender 4.2.9
+        run: |
+          curl -L --retry 3 -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
+          mkdir -p /tmp/blender
+          tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Generate editable scene, GLB and rendered preview
+        run: |
+          mkdir -p artifacts/blender
+          /tmp/blender/blender --background --python blender/build_courtyard.py -- "$GITHUB_WORKSPACE/artifacts/blender"
+      - name: Upload Blender outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-blender-courtyard
+          path: artifacts/blender/
+          if-no-files-found: error
