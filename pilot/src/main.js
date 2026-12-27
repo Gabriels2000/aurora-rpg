@@ -565,7 +565,7 @@ function saveProgress() {
     }));
   } catch {}
 }
-window.__auroraDebug = { player, collider, keys, saveProgress, setPaused(value) { pauseMovement = Boolean(value); }, getNearbyActor() { return nearbyActor?.id ?? null; }, getNearbyLantern() { return nearbyLantern?.id ?? null; }, getQuestStep() { return questStep; } };
+window.__auroraDebug = { player, collider, camera, keys, saveProgress, setPaused(value) { pauseMovement = Boolean(value); }, getNearbyActor() { return nearbyActor?.id ?? null; }, getNearbyLantern() { return nearbyLantern?.id ?? null; }, getQuestStep() { return questStep; } };
 window.addEventListener("pagehide", () => { saveProgress(); saveStory(); });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { saveProgress(); saveStory(); }
@@ -663,7 +663,7 @@ scene.onBeforeRenderObservable.add(() => {
       p.z = ((p.z + 15 + 30) % 30) - 15;
     }
   }
-  camera.target = Vector3.Lerp(camera.target, player.position.add(new Vector3(0, 1.0, 0)), 1 - Math.pow(0.001, dt));
+  // Keep the isometric camera fixed: following the player made the entire courtyard\n  // slide around a screen-centered avatar, which looked like the map was moving.\n  // The player now travels visibly through the world; alpha/beta never change.
   fpsFrames++;
   fpsElapsed += dt;
   saveElapsed += dt;
