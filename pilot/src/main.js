@@ -551,6 +551,17 @@ window.__auroraDebug = { player, collider, keys, saveProgress, setPaused(value) 
 window.addEventListener("pagehide", saveProgress);
 document.addEventListener("visibilitychange", () => { if (document.hidden) saveProgress(); });
 
+const movementObstacles = [
+  [0, 2.3, 1.95], [-2.1, -5.2, 0.58], [2.1, -5.2, 0.58],
+  [-5.2, -3.5, 0.28], [5.2, -3.5, 0.28],
+  [-5.2, 4.0, 0.28], [5.2, 4.0, 0.28],
+  [-5.2, 10.0, 0.28], [5.2, 10.0, 0.28]
+];
+function isMovementBlocked(px, pz) {
+  if (pz < -5.9 && Math.abs(px) > 2.0 && Math.abs(px) < 13.8) return true;
+  return movementObstacles.some(([ox, oz, radius]) => Math.hypot(px - ox, pz - oz) < radius + 0.34);
+}
+
 let lastTime = performance.now();
 let fpsFrames = 0;
 let fpsElapsed = 0;
@@ -578,20 +589,9 @@ scene.onBeforeRenderObservable.add(() => {
     // Resolve the intended position explicitly, then mirror it to the visual root.
     const nextX = Math.max(-19.2, Math.min(19.2, player.position.x + x * speed * dt));
     const nextZ = Math.max(-15.2, Math.min(15.2, player.position.z + z * speed * dt));
-    const blockedByWing = (nextZ < -5.9 && Math.abs(nextX) > 2.0 && Math.abs(nextX) < 13.8);
-    const obstacles = [
-      [0, 2.3, 1.95], [-2.1, -5.2, 0.58], [2.1, -5.2, 0.58],
-      [-5.2, -3.5, 0.28], [5.2, -3.5, 0.28],
-      [-5.2, 4.0, 0.28], [5.2, 4.0, 0.28],
-      [-5.2, 10.0, 0.28], [5.2, 10.0, 0.28]
-    ];
-    const blocked = (px, pz) => {
-      if (pz < -5.9 && Math.abs(px) > 2.0 && Math.abs(px) < 13.8) return true;
-      return obstacles.some(([ox, oz, radius]) => Math.hypot(px - ox, pz - oz) < radius + 0.34);
-    };
     // Axis-separated resolution keeps the player sliding along props and walls.
-    const tryX = blockedByWing || blocked(nextX, player.position.z) ? player.position.x : nextX;
-    const tryZ = blocked(tryX, nextZ) ? player.position.z : nextZ;
+    const tryX = isMovementBlocked(nextX, player.position.z) ? player.position.x : nextX;
+    const tryZ = isMovementBlocked(tryX, nextZ) ? player.position.z : nextZ;
     player.position.x = tryX;
     player.position.z = tryZ;
     collider.position.x = player.position.x;
