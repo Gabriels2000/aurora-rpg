@@ -9,7 +9,7 @@ args=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
 OUT=Path(args[0]).resolve() if args else Path.cwd()/"exports"
 OUT.mkdir(parents=True,exist_ok=True)
 bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete(use_global=False)
-S=bpy.context.scene;S.render.engine="BLENDER_EEVEE_NEXT";S.render.resolution_x=1280;S.render.resolution_y=720;S.render.resolution_percentage=100;S.render.image_settings.file_format="PNG";S.view_settings.view_transform="AgX";S.world.color=(.12,.17,.26)
+S=bpy.context.scene;S.render.engine="BLENDER_EEVEE_NEXT";S.render.resolution_x=1280;S.render.resolution_y=720;S.render.resolution_percentage=100;S.render.image_settings.file_format="PNG";S.view_settings.view_transform="AgX";S.world.color=(.12,.17,.26);S.world.use_nodes=True;world_bg=S.world.node_tree.nodes.get("Background");world_bg.inputs["Color"].default_value=(.055,.085,.16,1);world_bg.inputs["Strength"].default_value=.48
 def image(name,size,kind):
     rng=np.random.default_rng(sum(map(ord,name)));noise=rng.normal(0,1,(size,size)).astype(np.float32)
     coarse=rng.normal(0,1,(size//16,size//16)).astype(np.float32);coarse=np.repeat(np.repeat(coarse,16,0),16,1)
@@ -33,9 +33,9 @@ def mat(n,c,kind=None,metal=0,emit=None):
     m=bpy.data.materials.new(n);m.diffuse_color=(*c,1);m.use_nodes=True;p=m.node_tree.nodes.get("Principled BSDF");p.inputs["Base Color"].default_value=(*c,1);p.inputs["Roughness"].default_value=.78;p.inputs["Metallic"].default_value=metal
     if emit:p.inputs["Emission Color"].default_value=(*emit,1);p.inputs["Emission Strength"].default_value=.7
     if kind:
-        t=m.node_tree.nodes.new("ShaderNodeTexImage");t.image=image(n+" procedural",1024 if kind=="ground" else 512,kind);m.node_tree.links.new(t.outputs["Color"],p.inputs["Base Color"])
+        t=m.node_tree.nodes.new("ShaderNodeTexImage");t.image=image(n+" procedural",512 if kind=="ground" else 256,kind);m.node_tree.links.new(t.outputs["Color"],p.inputs["Base Color"])
     return m
-SN=mat("Snow | blue white",(.7,.82,.9),"ground");ST=mat("Academy stone",(.43,.47,.49),"stone");SL=mat("Slate roofing",(.1,.15,.21),"slate");WD=mat("Aged red cedar",(.29,.11,.065),"wood");BR=mat("Brushed brass",(.58,.39,.15),"brass",.65);IR=mat("Forged dark iron",(.065,.08,.095),"iron",.8);PN=mat("Deep evergreen",(.025,.14,.10));PN2=mat("Evergreen highlight",(.045,.21,.14));GL=mat("Amber window glass",(.95,.38,.08),None,0,(1,.25,.035));TE=mat("Teal rune glass",(.02,.3,.32),None,.45,(.02,.25,.27));PAPER=mat("Old parchment",(.82,.72,.53));RED=mat("Oxblood cloth",(.38,.035,.05))
+SN=mat("Snow | blue white",(.7,.82,.9),"ground");ST=mat("Academy stone",(.43,.47,.49),"stone");SL=mat("Slate roofing",(.1,.15,.21),"slate");WD=mat("Aged red cedar",(.29,.11,.065),"wood");BR=mat("Brushed brass",(.58,.39,.15),"brass",.65);IR=mat("Forged dark iron",(.065,.08,.095),"iron",.8);PN=mat("Deep evergreen",(.025,.14,.10));PN2=mat("Evergreen highlight",(.045,.21,.14));GL=mat("Amber window glass",(.95,.38,.08),None,0,(1,.25,.035));GL.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=3.5;TE=mat("Teal rune glass",(.02,.3,.32),None,.45,(.02,.25,.27));PAPER=mat("Old parchment",(.82,.72,.53));RED=mat("Oxblood cloth",(.38,.035,.05))
 def finish(o,m,b=.035):
     o.data.materials.append(m)
     if b:
@@ -153,7 +153,16 @@ for side in (-1,1):
 lanterns=[(-6.8,-4.7),(6.8,-4.7),(3.8,7.4)]
 for i,(x,y) in enumerate(lanterns,1):
     cyl("Lantern%d iron post"%i,(x,y,1.55),.09,3.1,IR);cyl("Lantern%d brass collar"%i,(x,y,2.9),.22,.12,BR)
-    box("Lantern%d amber glass"%i,(x,y,3.25),(.45,.45,.7),GL,.07);ball("Lantern%d snow hat"%i,(x,y,3.65),(.34,.34,.12),SN)
+    box("Lantern%d amber glass"%i,(x,y,3.25),(.45,.45,.7),GL,.07)
+    for dx in (-.22,.22):
+        for dy in (-.22,.22):
+            rod("Lantern%d brass cage upright"%i,(x+dx,y+dy,2.94),(x+dx,y+dy,3.57),.022,BR)
+    for z in (2.98,3.54):
+        for dx in (-.22,.22):rod("Lantern%d brass cage rail"%i,(x+dx,y-.22,z),(x+dx,y+.22,z),.022,BR)
+        for dy in (-.22,.22):rod("Lantern%d brass cage rail"%i,(x-.22,y+dy,z),(x+.22,y+dy,z),.022,BR)
+    cyl("Lantern%d brass crown"%i,(x,y,3.61),.34,.12,BR,8)
+    ball("Lantern%d snow hat"%i,(x,y,3.72),(.34,.34,.12),SN)
+    bpy.ops.object.light_add(type="POINT",location=(x,y,3.25));lamp_light=bpy.context.object;lamp_light.name="Lantern%d warm pool"%i;lamp_light.data.energy=70;lamp_light.data.color=(1,.38,.12);lamp_light.data.shadow_soft_size=1.25
 # story props: noticeboard, cart with parcels/books, benches, barrel, distant carriage
 box("Noticeboard timber kiosk",(8.6,1,1.5),(2.4,.35,2.6),WD,.06);box("Noticeboard parchment",(8.6,.79,1.6),(2,.07,2.05),PAPER,.02)
 for i in range(4):box("Pinned parchment scroll",(8.0+i*.38,.72,1.15+(i%2)*.6),(.26,.035,.5),PAPER,.015)
@@ -188,7 +197,9 @@ meta={"bounds":{"minX":-18,"maxX":18,"minZ":-15.5,"maxZ":15.5},"walkable":[{"min
 # geometric review renders: game iso + facade/medallion close
 def cam(name,loc,target,scale):
     bpy.ops.object.camera_add(location=loc);c=bpy.context.object;c.name=name;c.rotation_euler=(Vector(target)-c.location).to_track_quat("-Z","Y").to_euler();c.data.type="ORTHO";c.data.ortho_scale=scale;return c
-bpy.ops.object.light_add(type="AREA",location=(-8,-5,22));L=bpy.context.object;L.data.energy=4500;L.data.shape="DISK";L.data.size=15;L.rotation_euler=(Vector((0,0,0))-L.location).to_track_quat("-Z","Y").to_euler()
+bpy.ops.object.light_add(type="AREA",location=(-8,-5,22));L=bpy.context.object;L.data.energy=6200;L.data.shape="DISK";L.data.size=18;L.data.color=(.72,.82,1.0);L.rotation_euler=(Vector((0,0,0))-L.location).to_track_quat("-Z","Y").to_euler()
+for wx in (-7.4,-3.8,3.8,7.4):
+    bpy.ops.object.light_add(type="POINT",location=(wx,-12.9,4.2));window_light=bpy.context.object;window_light.name="Amber lancet window glow";window_light.data.energy=95;window_light.data.color=(1,.34,.1);window_light.data.shadow_soft_size=1.8
 S.camera=cam("Review | isometric game",(27,-32,27),(0,-1,2),43);S.render.filepath=str(OUT/"courtyard_preview.png");bpy.ops.render.render(write_still=True)
 S.camera=cam("Review | courtyard looking south to facade",(0,6,10),(0,-11,4.5),28);S.render.filepath=str(OUT/"courtyard_facade_medallion.png");bpy.ops.render.render(write_still=True)
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"aurora_academy_courtyard.blend"))
@@ -217,7 +228,16 @@ for key, objects in groups.items():
     for ob in objects: ob.select_set(True)
     bpy.context.view_layer.objects.active=objects[0]
     bpy.ops.object.join()
-    objects[0].name="STATIC_MERGED__"+"__".join(key)
+    joined=objects[0]
+    # Gentle post-merge reduction keeps the new foliage/paver detail within the
+    # Intel UHD + Safari payload budget while retaining point-domain COLOR_0.
+    if len(joined.data.vertices)>6000:
+        dec=joined.modifiers.new("Merged Safari geometry budget","DECIMATE")
+        dec.ratio=.78
+        dec.use_collapse_triangulate=True
+        bpy.context.view_layer.objects.active=joined
+        bpy.ops.object.modifier_apply(modifier=dec.name)
+    joined.name="STATIC_MERGED__"+"__".join(key)
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.gltf(filepath=str(OUT/"aurora_academy_courtyard.glb"),export_format="GLB",export_apply=True,export_yup=True,export_attributes=True,export_materials="EXPORT")
 print("COURTYARD_EXPORT",OUT,"COLOR_0 enabled","META",OUT/"courtyard_meta.json")
