@@ -4,7 +4,7 @@ import {
 } from "@babylonjs/core";
 
 const canvas = document.getElementById("renderCanvas");
-const lowPower = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 8) <= 4;
+// The reference PC is an 8 GB Intel UHD 620 system; start conservatively.\nconst lowPower = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 8) <= 8;
 const engine = new Engine(canvas, !lowPower, {
   antialias: !lowPower,
   preserveDrawingBuffer: false,
