@@ -297,6 +297,54 @@ const lanternTargets = [
   return { ...target, lamp, lampMaterial, lit: isLit, radius: 2.4 };
 });
 
+
+// --- Environmental storytelling pass: foreground architecture, garden beds,
+// carved paths, house banners, benches and restrained magical light accents.
+function detailBox(name, w, h, d, x, y, z, mat, rotY = 0) {
+  const m = MeshBuilder.CreateBox(name, { width: w, height: h, depth: d }, scene);
+  m.position.set(x, y, z); m.rotation.y = rotY;
+  add(m, mat, true, false); m.isPickable = false; return m;
+}
+function planter(x, z, width = 2.2) {
+  detailBox("granite planter", width, 0.42, 0.9, x, 0.22, z, mats.stone);
+  for (let i = 0; i < 5; i++) {
+    const shrub = MeshBuilder.CreateSphere("winter shrub", { diameter: 0.58, segments: 6 }, scene);
+    shrub.position.set(x - width * 0.38 + i * width * 0.19, 0.68, z);
+    shrub.scaling.y = 0.72; add(shrub, mats.grass, true, false); shrub.isPickable = false;
+  }
+}
+function bench(x, z, angle = 0) {
+  detailBox("cedar bench seat", 2.0, 0.16, 0.58, x, 0.62, z, mats.wood, angle);
+  detailBox("cedar bench back", 2.0, 0.9, 0.14, x, 1.08, z + Math.cos(angle) * 0.27, mats.wood, angle);
+  for (const side of [-0.72, 0.72]) {
+    const leg = MeshBuilder.CreateBox("bench iron leg", { width: 0.12, height: 0.58, depth: 0.48 }, scene);
+    leg.position.set(x + side * Math.cos(angle), 0.3, z - side * Math.sin(angle));
+    leg.rotation.y = angle; add(leg, mats.trim, true, false);
+  }
+}
+planter(-14.2, 2.8, 2.6); planter(14.2, 2.8, 2.6);
+planter(-12.8, -4.0, 2.0); planter(12.8, -4.0, 2.0);
+bench(-8.2, 5.0, Math.PI / 2); bench(8.2, 5.0, -Math.PI / 2);
+for (const x of [-3.1, 3.1]) {
+  const bannerPole = MeshBuilder.CreateCylinder("academy banner pole", { height: 4.6, diameter: 0.09, tessellation: 8 }, scene);
+  bannerPole.position.set(x, 2.3, -5.0); add(bannerPole, mats.trim, true, false);
+  const banner = MeshBuilder.CreateBox("academy house banner", { width: 0.95, height: 1.75, depth: 0.07 }, scene);
+  banner.position.set(x + (x < 0 ? 0.46 : -0.46), 3.0, -5.0);
+  add(banner, x < 0 ? mats.robe : mats.grass, true, false);
+}
+const runeRing = MeshBuilder.CreateTorus("fountain rune inlay", { diameter: 4.5, thickness: 0.055, tessellation: 48 }, scene);
+runeRing.position.set(0, 0.11, 2.3); add(runeRing, mats.trim, false, false);
+for (let i = 0; i < 8; i++) {
+  const angle = i * Math.PI / 4;
+  const rune = MeshBuilder.CreateBox("fountain rune marker", { width: 0.16, height: 0.035, depth: 0.62 }, scene);
+  rune.position.set(Math.cos(angle) * 2.05, 0.14, 2.3 + Math.sin(angle) * 2.05);
+  rune.rotation.y = -angle; add(rune, mats.trim, false, false);
+}
+for (const x of [-15.5, 15.5]) {
+  const crystal = MeshBuilder.CreateCylinder("snow crystal obelisk", { height: 2.1, diameterTop: 0, diameterBottom: 0.85, tessellation: 6 }, scene);
+  crystal.position.set(x, 1.05, -2.0); add(crystal, mats.glass, true, false);
+}
+
 const storyPanel = document.createElement("section");
 storyPanel.id = "storyPanel";
 storyPanel.innerHTML = '<div class="story-kicker">CAPÍTULO 1 · A CHEGADA</div><strong id="questTitle"></strong><p id="questDetail"></p><div id="spellState"></div><div id="houseChoices"></div><div id="interactHint">Explore o pátio · WASD / setas · E para interagir</div>';
@@ -440,15 +488,24 @@ window.addEventListener("keydown", event => {
 });
 window.addEventListener("keyup", event => keys.delete(event.key.toLowerCase()));
 window.addEventListener("blur", () => { keys.clear(); directions.clear(); });
+window.addEventListener("pointerup", () => directions.clear());
 document.querySelectorAll("[data-dir]").forEach(button => {
   const dir = button.dataset.dir;
   const down = event => { event.preventDefault(); directions.add(dir); };
   const up = event => { event.preventDefault(); directions.delete(dir); };
-  button.addEventListener("pointerdown", down);
-  button.addEventListener("pointerup", up);
+  button.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    try { button.setPointerCapture(event.pointerId); } catch {}
+    directions.add(dir);
+  });
+  button.addEventListener("pointerup", event => {
+    event.preventDefault();
+    directions.delete(dir);
+    try { button.releasePointerCapture(event.pointerId); } catch {}
+  });
   button.addEventListener("pointercancel", up);
   button.addEventListener("lostpointercapture", up);
-  button.addEventListener("pointerleave", up);
+  button.addEventListener("contextmenu", event => event.preventDefault());
 });
 
 let saved = null;
@@ -484,12 +541,23 @@ scene.onBeforeRenderObservable.add(() => {
   if (!pauseMovement && length > 0) {
     x /= length;
     z /= length;
-    const speed = 4;
-    collider.moveWithCollisions(new Vector3(x * speed * dt, 0, z * speed * dt));
-    collider.position.x = Math.max(-19, Math.min(19, collider.position.x));
-    collider.position.z = Math.max(-15, Math.min(15, collider.position.z));
-    player.position.x = collider.position.x;
-    player.position.z = collider.position.z;
+    const speed = 5.2;
+    // Deterministic low-cost movement: the previous collision coordinator could
+    // swallow input on devices where no active collision meshes were registered.
+    // Resolve the intended position explicitly, then mirror it to the visual root.
+    const nextX = Math.max(-19.2, Math.min(19.2, player.position.x + x * speed * dt));
+    const nextZ = Math.max(-15.2, Math.min(15.2, player.position.z + z * speed * dt));
+    const blockedByWing = nextZ < -6.0 && Math.abs(nextX) > 2.0 && Math.abs(nextX) < 14.0;
+    if (!blockedByWing) {
+      player.position.x = nextX;
+      player.position.z = nextZ;
+    } else if (Math.abs(nextX - player.position.x) > 0.0001) {
+      player.position.x = nextX;
+    } else if (Math.abs(nextZ - player.position.z) > 0.0001) {
+      player.position.z = nextZ;
+    }
+    collider.position.x = player.position.x;
+    collider.position.z = player.position.z;
     player.rotation.y = Math.atan2(x, z);
   }
   nearbyActor = null;
