@@ -857,7 +857,7 @@ scene.onBeforeRenderObservable.add(() => {
 
 // Suppress procedural substitutes: a GLB failure must be explicit, never look like a successful fallback.
 blockoutMeshes.forEach(mesh => { mesh.setEnabled(false); mesh.isPickable = false; });
-placeholderMeshes.forEach(mesh => { mesh.setEnabled(false); mesh.isPickable = false; });
+placeholderMeshes.forEach(mesh => { mesh.visibility = 0; mesh.setEnabled(false); mesh.isPickable = false; });
 // All late-created procedural decor was also only a blockout: hide duplicate
 // banners, square-path tiles, bench props, capsule lanterns and noticeboard
 // meshes so the authored Blender courtyard is the single visible environment.
@@ -1000,7 +1000,7 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
       mesh.receiveShadows = true;
       mesh.isPickable = false;
     });
-    placeholderMeshes.forEach(mesh => { mesh.setEnabled(false); mesh.isPickable = false; });
+    placeholderMeshes.forEach(mesh => { mesh.visibility = 0; mesh.setEnabled(false); mesh.isPickable = false; });
     protagonistLoaded = true;
     if (protagonistIdleGroup) protagonistIdleGroup.start(true);
     refreshAssetStatus();
