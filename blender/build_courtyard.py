@@ -1,0 +1,213 @@
+"""Generate a lightweight stylized winter academy courtyard for Aurora RPG.
+Run with Blender 4.2.x:
+  blender --background --python blender/build_courtyard.py
+Optional output directory:
+  blender --background --python blender/build_courtyard.py -- /absolute/output/path
+This is a source scene generator, not a claim of final approved art.
+"""
+import bpy
+import math
+import sys
+from pathlib import Path
+from mathutils import Vector
+
+# ---------- Output ----------
+args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+OUT = Path(args[0]).expanduser().resolve() if args else Path("//exports").resolve()
+OUT.mkdir(parents=True, exist_ok=True)
+BLEND_OUT = OUT / "aurora_academy_courtyard.blend"
+GLB_OUT = OUT / "aurora_academy_courtyard.glb"
+
+# ---------- Reset and scene ----------
+bpy.ops.object.select_all(action="SELECT")
+bpy.ops.object.delete(use_global=False)
+for datablocks in (bpy.data.meshes, bpy.data.curves, bpy.data.materials, bpy.data.cameras, bpy.data.lights):
+    # Remove only unused data left after object deletion.
+    for block in list(datablocks):
+        if block.users == 0:
+            datablocks.remove(block)
+
+scene = bpy.context.scene
+scene.render.engine = "BLENDER_EEVEE_NEXT"
+scene.render.resolution_x = 1280
+scene.render.resolution_y = 720
+scene.render.resolution_percentage = 100
+scene.render.image_settings.file_format = "PNG"
+scene.world.color = (0.19, 0.24, 0.31)
+
+# ---------- Materials ----------
+def mat(name, color, roughness=0.82, metallic=0.0):
+    m = bpy.data.materials.new(name)
+    m.diffuse_color = (*color, 1.0)
+    m.use_nodes = True
+    bsdf = m.node_tree.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = (*color, 1.0)
+    bsdf.inputs["Roughness"].default_value = roughness
+    bsdf.inputs["Metallic"].default_value = metallic
+    return m
+
+SNOW = mat("Snow | blue-white", (0.72, 0.82, 0.85))
+STONE = mat("Courtyard | blue slate", (0.22, 0.31, 0.37))
+LIMESTONE = mat("Academy | warm limestone", (0.58, 0.52, 0.43))
+ROOF = mat("Roof | deep winter slate", (0.10, 0.16, 0.23))
+TRIM = mat("Trim | aged brass", (0.55, 0.37, 0.16), 0.42, 0.55)
+GLASS = mat("Windows | enchanted blue", (0.12, 0.38, 0.49), 0.22, 0.18)
+WOOD = mat("Wood | dark cedar", (0.20, 0.12, 0.08))
+PINE = mat("Pine | deep evergreen", (0.055, 0.19, 0.15))
+LAMP = mat("Lantern | warm amber", (0.95, 0.48, 0.12), 0.28, 0.12)
+
+# ---------- Helpers ----------
+def finish(obj, material, bevel=0.0):
+    obj.data.materials.append(material)
+    if bevel:
+        mod = obj.modifiers.new("Soft crafted edges", "BEVEL")
+        mod.width = bevel
+        mod.segments = 1
+        obj.modifiers.new("Weighted corner normals", "WEIGHTED_NORMAL")
+    return obj
+
+def cube(name, loc, scale, material, bevel=0.0):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc)
+    o = bpy.context.object
+    o.name = name
+    o.dimensions = scale
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    return finish(o, material, bevel)
+
+def cylinder(name, loc, radius, depth, material, vertices=12):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=vertices, radius=radius, depth=depth, location=loc)
+    o = bpy.context.object
+    o.name = name
+    return finish(o, material, 0.025)
+
+def cone(name, loc, radius, depth, material, vertices=9):
+    bpy.ops.mesh.primitive_cone_add(vertices=vertices, radius1=radius, radius2=0.0, depth=depth, location=loc)
+    o = bpy.context.object
+    o.name = name
+    return finish(o, material)
+
+def beam(name, a, b, radius, material, vertices=8):
+    mid = (Vector(a) + Vector(b)) / 2
+    direction = Vector(b) - Vector(a)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=vertices, radius=radius, depth=direction.length, location=mid)
+    o = bpy.context.object
+    o.name = name
+    o.rotation_mode = "QUATERNION"
+    o.rotation_quaternion = direction.to_track_quat("Z", "Y")
+    return finish(o, material)
+
+def gable(name, x, y, z, width, depth, height, material):
+    # Triangular gable prism with a closed, low-poly mesh.
+    verts = [
+        (x-width/2, y-depth/2, z), (x+width/2, y-depth/2, z), (x, y-depth/2, z+height),
+        (x-width/2, y+depth/2, z), (x+width/2, y+depth/2, z), (x, y+depth/2, z+height)
+    ]
+    faces = [(0,1,2), (3,5,4), (0,3,4,1), (0,2,5,3), (1,4,5,2)]
+    mesh = bpy.data.meshes.new(name + "Mesh")
+    mesh.from_pydata(verts, [], faces)
+    mesh.materials.append(material)
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    return obj
+
+# ---------- Ground and paths ----------
+cube("Snow field", (0, 0, -0.22), (42, 34, 0.4), SNOW)
+cube("Main courtyard stone", (0, 1, 0.005), (8.0, 22.0, 0.12), STONE, 0.04)
+for z in (-8, -4, 0, 4, 8):
+    cube("Path inset", (0, z, 0.075), (7.7, 0.055, 0.025), TRIM)
+
+# ---------- Academy wings ----------
+def wing(label, x, y, width, depth, tower=False):
+    base_z = 2.1
+    cube(label + " | limestone body", (x, y, base_z), (width, depth, 4.2), LIMESTONE, 0.08)
+    cube(label + " | foundation", (x, y, 0.34), (width+0.35, depth+0.35, 0.55), STONE, 0.05)
+    gable(label + " | front gable", x, y-depth/2, 4.2, width+0.3, 0.24, 2.0, ROOF)
+    gable(label + " | rear gable", x, y+depth/2, 4.2, width+0.3, 0.24, 2.0, ROOF)
+    # Sloped roof planes.
+    for side in (-1, 1):
+        roof = cube(label + " | roof plane", (x, y+side*depth*0.23, 5.0), (width+0.65, depth*0.58, 0.22), ROOF, 0.035)
+        roof.rotation_euler[0] = side * math.radians(31)
+    cube(label + " | ridge", (x, y, 5.95), (width+0.8, 0.28, 0.28), TRIM, 0.04)
+    # Recessed-looking repeated windows on courtyard-facing wall.
+    for wx in (-0.30, 0.0, 0.30):
+        px = x + wx * width
+        cube(label + " | brass window frame", (px, y-depth/2-0.09, 2.55), (0.92, 0.12, 1.42), TRIM, 0.035)
+        cube(label + " | blue window glass", (px, y-depth/2-0.16, 2.57), (0.70, 0.07, 1.17), GLASS, 0.02)
+        cube(label + " | window crossbar", (px, y-depth/2-0.205, 2.57), (0.06, 0.035, 1.14), TRIM)
+        cube(label + " | window sill", (px, y-depth/2-0.19, 1.82), (1.02, 0.22, 0.12), TRIM, 0.025)
+    if tower:
+        cylinder(label + " | tower shaft", (x+width*0.30, y, 6.2), 1.05, 8.0, LIMESTONE, 12)
+        cylinder(label + " | tower cornice", (x+width*0.30, y, 10.15), 1.24, 0.28, TRIM, 12)
+        cone(label + " | tower spire", (x+width*0.30, y, 11.45), 1.35, 2.6, ROOF, 10)
+        cylinder(label + " | spire finial", (x+width*0.30, y, 12.85), 0.12, 0.5, TRIM, 8)
+
+wing("East academic wing", -8.2, -9.2, 10.0, 5.2, True)
+wing("West academic wing", 8.2, -9.2, 10.0, 5.2, False)
+
+# ---------- Entrance arch ----------
+for x in (-2.0, 2.0):
+    cube("Entrance | pillar", (x, -5.5, 2.0), (0.72, 0.85, 4.0), LIMESTONE, 0.06)
+    cube("Entrance | capital", (x, -5.5, 4.05), (1.0, 1.05, 0.28), TRIM, 0.04)
+cube("Entrance | lintel", (0, -5.5, 4.35), (4.7, 0.85, 0.55), ROOF, 0.06)
+cube("Entrance | crest", (0, -5.98, 4.65), (1.1, 0.12, 0.8), TRIM, 0.04)
+
+# ---------- Trees ----------
+def pine_tree(x, y, scale=1.0):
+    cylinder("Pine | trunk", (x, y, 0.62*scale), 0.22*scale, 1.25*scale, WOOD, 8)
+    for i, (z, radius, height) in enumerate(((1.35, 1.2, 2.0), (2.2, 0.98, 1.9), (3.0, 0.72, 1.6))):
+        cone("Pine | tier " + str(i), (x, y, z*scale), radius*scale, height*scale, PINE, 9)
+for x in (-17, -13, -9, 9, 13, 17):
+    pine_tree(x, -12, 0.9)
+    pine_tree(x, 12, 1.0)
+for y in (-5, 1, 7):
+    pine_tree(-18, y, 0.85)
+    pine_tree(18, y, 0.85)
+
+# ---------- Lanterns ----------
+for x in (-5.2, 5.2):
+    for y in (-3.5, 4.0, 10.0):
+        cylinder("Lantern | post", (x, y, 1.45), 0.09, 2.9, TRIM, 8)
+        cube("Lantern | housing", (x, y, 3.05), (0.58, 0.58, 0.66), WOOD, 0.06)
+        cube("Lantern | glowing core", (x, y-0.015, 3.05), (0.38, 0.40, 0.46), LAMP, 0.04)
+        cone("Lantern | cap", (x, y, 3.48), 0.48, 0.32, ROOF, 4)
+
+# ---------- Central fountain landmark ----------
+cylinder("Fountain | lower basin", (0, 2.5, 0.38), 1.75, 0.48, STONE, 12)
+cylinder("Fountain | brass rim", (0, 2.5, 0.66), 1.48, 0.12, TRIM, 12)
+cylinder("Fountain | pedestal", (0, 2.5, 1.05), 0.42, 0.72, LIMESTONE, 10)
+cylinder("Fountain | upper bowl", (0, 2.5, 1.48), 0.95, 0.22, GLASS, 12)
+cone("Fountain | crystal", (0, 2.5, 2.05), 0.38, 0.95, GLASS, 6)
+
+# ---------- Camera and lighting for review renders ----------
+bpy.ops.object.camera_add(location=(25, -31, 25))
+camera = bpy.context.object
+camera.name = "Review camera | isometric"
+target = Vector((0, 0, 2.0))
+camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
+camera.data.type = "ORTHO"
+camera.data.ortho_scale = 46
+scene.camera = camera
+
+bpy.ops.object.light_add(type="AREA", location=(-10, -8, 20))
+key = bpy.context.object
+key.name = "Winter softbox"
+key.data.energy = 4200
+key.data.shape = "DISK"
+key.data.size = 12
+key.rotation_euler = (Vector((0, 0, 1)) - key.location).to_track_quat("-Z", "Y").to_euler()
+
+# Keep scene render settings modest; real-time game lighting is authored separately.
+scene.render.image_settings.color_mode = "RGBA"
+scene.view_settings.view_transform = "AgX"
+
+# Save editable source and export one GLB for the game engine.
+bpy.ops.object.select_all(action="SELECT")
+bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_OUT))
+bpy.ops.export_scene.gltf(
+    filepath=str(GLB_OUT),
+    export_format="GLB",
+    use_selection=False,
+    export_apply=True,
+    export_yup=True
+)
+print("AURORA_SCENE_GENERATED", str(BLEND_OUT), str(GLB_OUT))
