@@ -365,7 +365,9 @@ function interact() {
   } else if (expected === "lanterns") {
     document.getElementById("dialogText").textContent = "Você aprendeu Lume. Aproxime-se de cada uma das três lanternas apagadas e pressione 1 para acendê-las.";
   } else {
-    document.getElementById("dialogText").textContent = nearbyActor.message;
+    document.getElementById("dialogText").textContent = questStep === 3
+      ? "Mestra Elowen ergue a varinha. ‘Este é Lume: concentre a intenção na ponta da varinha e deixe a luz responder. Agora tente acender as três lanternas do pátio com a tecla 1.’"
+      : nearbyActor.message;
     if (questStep === 3) spellUnlocked = true;
     questStep = Math.min(5, questStep + 1);
     saveStory();
