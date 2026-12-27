@@ -32,7 +32,10 @@ try {
       x: window.__auroraDebug.player.position.x,
       z: window.__auroraDebug.player.position.z,
       alpha: window.__auroraDebug.camera.alpha,
-      beta: window.__auroraDebug.camera.beta
+      beta: window.__auroraDebug.camera.beta,
+      keys: [...window.__auroraDebug.keys],
+      paused: window.__auroraDebug.paused,
+      input: window.__auroraDebug.input
     }));
     await page.keyboard.down(key);
     await page.waitForTimeout(350);
@@ -42,7 +45,10 @@ try {
       x: window.__auroraDebug.player.position.x,
       z: window.__auroraDebug.player.position.z,
       alpha: window.__auroraDebug.camera.alpha,
-      beta: window.__auroraDebug.camera.beta
+      beta: window.__auroraDebug.camera.beta,
+      keys: [...window.__auroraDebug.keys],
+      paused: window.__auroraDebug.paused,
+      input: window.__auroraDebug.input
     }));
     const moved = Math.hypot(after.x - before.x, after.z - before.z) > 0.2;
     const cameraLocked = Math.abs(after.alpha - before.alpha) < 1e-8 &&
