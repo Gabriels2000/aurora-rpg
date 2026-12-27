@@ -477,6 +477,7 @@ function updateStoryUI() {
     (questStep === 4 ? '<div class="lantern-pips">' + [0,1,2].map(i => '<i class="' + (i < litLanterns.length ? 'lit' : '') + '"></i>').join('') + '</div>' : '');
   houseChoices.style.display = questStep === 5 && !selectedHouse ? "grid" : "none";
 }
+let progressRestoreComplete = false;
 function saveStory() {
   try {
     localStorage.setItem("aurora-rpg-save-v1", JSON.stringify({
@@ -620,7 +621,10 @@ if (saved && saved.version === 1 && Number.isFinite(saved.x) && Number.isFinite(
   player.position.set(saved.x, 0, saved.z);
   collider.position.set(saved.x, 0.86, saved.z);
 }
+// The restored position (or a fresh-game spawn) is now authoritative.
+progressRestoreComplete = true;
 function saveProgress() {
+  if (!progressRestoreComplete) return;
   try {
     localStorage.setItem("aurora-pilot-v1", JSON.stringify({
       version: 1, x: player.position.x, z: player.position.z, savedAt: Date.now()
@@ -634,6 +638,10 @@ window.__auroraDebug = { player, collider, camera, keys, saveProgress, saveStory
   get lastKeyEvent() { return lastKeyEvent; },
   get lastMovement() { return lastMovementDebug; },
   get spawnCollision() { return { blocked: isMovementBlocked(0, 10), xProbe: isMovementBlocked(0.1, 10), zProbe: isMovementBlocked(0, 10.1) }; },
+  getCollisionProbe(x, z) {
+    const obstacle = courtyardMeta?.obstacles?.find(r => x >= r.minX - 0.34 && x <= r.maxX + 0.34 && z >= r.minZ - 0.34 && z <= r.maxZ + 0.34);
+    return { blocked: isMovementBlocked(x, z), obstacleId: obstacle?.id ?? null };
+  },
   setPaused(value) { pauseMovement = Boolean(value); },
   getNearbyActor() { return nearbyActor?.id ?? null; }, getNearbyLantern() { return nearbyLantern?.id ?? null; }, getQuestStep() { return questStep; } };
 window.addEventListener("pagehide", () => { saveProgress(); saveStory(); });
