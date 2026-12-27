@@ -1,13 +1,11 @@
 import "@babylonjs/loaders/glTF";
 import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader.js";
-import { MeshoptCompression } from "@babylonjs/core/Meshes/Compression/meshoptCompression.js";
 import {
   ArcRotateCamera, Color3, Color4, DirectionalLight, Engine, HemisphericLight,
   MeshBuilder, PBRMaterial, PointLight, Scene, ShadowGenerator, TransformNode, Vector3,
   ImageProcessingConfiguration
 } from "@babylonjs/core";
 
-MeshoptCompression.Configuration.decoder = { url: "/vendor/meshopt_decoder.js" };
 
 const statusElement = document.getElementById("status");
 let hasFatalError = false;
@@ -17,7 +15,7 @@ function setStatus(message) {
 function setFatalError(error, context = "Falha inesperada no Aurora RPG") {
   if (hasFatalError) return;
   hasFatalError = true;
-  const detail = error?.stack || error?.message || String(error);
+  const detail = error?.message || String(error);
   const message = context + "\n" + detail;
   if (statusElement) {
     statusElement.textContent = message;
@@ -425,8 +423,16 @@ for (const x of [-15.5, 15.5]) {
 
 const storyPanel = document.createElement("section");
 storyPanel.id = "storyPanel";
-storyPanel.innerHTML = '<div class="story-kicker">CAPÍTULO 1 · A CHEGADA</div><strong id="questTitle"></strong><p id="questDetail"></p><div id="questProgress" aria-label="Progresso da missão"></div><button id="resetProgress" type="button">↺ Reiniciar jornada</button><div id="spellState"></div><div id="houseChoices"></div><div id="interactHint">Explore o pátio · WASD / setas · E para interagir</div>';
+storyPanel.innerHTML = '<div class="story-mobile-bar"><strong id="storySummary">Chegue ao portal · 0/6</strong><button id="storyToggle" type="button" aria-expanded="false" aria-label="Expandir missão">＋</button></div><div class="story-kicker">CAPÍTULO 1 · A CHEGADA</div><strong id="questTitle"></strong><p id="questDetail"></p><div id="questProgress" aria-label="Progresso da missão"></div><button id="resetProgress" type="button">↺ Reiniciar jornada</button><div id="spellState"></div><div id="houseChoices"></div><div id="interactHint">Explore o pátio · WASD / setas · E para interagir</div>';
 document.body.appendChild(storyPanel);
+const storyToggle = document.getElementById("storyToggle");
+if (window.matchMedia("(max-width: 760px)").matches) storyPanel.classList.add("is-collapsed");
+storyToggle.addEventListener("click", () => {
+  const collapsed = storyPanel.classList.toggle("is-collapsed");
+  storyToggle.textContent = collapsed ? "＋" : "−";
+  storyToggle.setAttribute("aria-expanded", String(!collapsed));
+  storyToggle.setAttribute("aria-label", collapsed ? "Expandir missão" : "Recolher missão");
+});
 const dialog = document.createElement("div");
 dialog.id = "storyDialog";
 dialog.setAttribute("role", "dialog");
@@ -474,6 +480,7 @@ function updateStoryUI() {
   const progress = document.getElementById("questProgress");
   const total = 6;
   const completed = Math.min(questStep, total);
+  document.getElementById("storySummary").textContent = "Chegue ao portal · " + completed + "/" + total;
   progress.innerHTML = '<div class="progress-track"><span style="width:' + (completed / total * 100) + '%"></span></div><div class="progress-caption">JORNADA · ' + completed + ' / ' + total + ' ETAPAS</div>' +
     (questStep === 4 ? '<div class="lantern-pips">' + [0,1,2].map(i => '<i class="' + (i < litLanterns.length ? 'lit' : '') + '"></i>').join('') + '</div>' : '');
   houseChoices.style.display = questStep === 5 && !selectedHouse ? "grid" : "none";
@@ -796,6 +803,9 @@ scene.onBeforeRenderObservable.add(() => {
   }
 });
 
+// Suppress procedural substitutes: a GLB failure must be explicit, never look like a successful fallback.
+blockoutMeshes.forEach(mesh => { mesh.visibility = 0; mesh.isPickable = false; });
+placeholderMeshes.forEach(mesh => { mesh.visibility = 0; mesh.isPickable = false; });
 // Load the real Blender-exported courtyard and the fixed protagonist rig.
 let courtyardLoaded = false;
 let protagonistLoaded = false;
@@ -814,12 +824,23 @@ function refreshAssetStatus() {
     setStatus("Protagonista rigged carregado. Carregando o pátio.");
   }
 }
+const glbDiagnostics = new Map();
+function reportGlbFailure(error, url, context) {
+  const info = glbDiagnostics.get(url) || {};
+  const detail = error?.message || String(error);
+  const diagnostic = new Error(detail + "\nURL: " + url + "\nHTTP: " + (info.status ?? "não verificado") + "\nContent-Type: " + (info.mime || "indisponível"));
+  diagnostic.cause = error;
+  setFatalError(diagnostic, context);
+}
 async function preflightGlb(url) {
-  const response = await fetch(url, { method: "HEAD", cache: "no-store" });
-  if (response.status !== 200) throw new Error(url + " HTTP " + response.status);
-  const mime = response.headers.get("content-type") || "";
+  let response;
+  try { response = await fetch(url, { method: "HEAD", cache: "no-store" }); }
+  catch (error) { glbDiagnostics.set(url, { status: "falha de rede", mime: "indisponível" }); throw error; }
+  const mime = response.headers.get("content-type") || "ausente";
   const size = Number(response.headers.get("content-length") || 0);
-  if (/text\/html/i.test(mime) || (size > 0 && size < 20)) throw new Error(url + " invalid GLB response: " + mime + " / " + size);
+  glbDiagnostics.set(url, { status: response.status, mime, size });
+  if (response.status !== 200) throw new Error(url + " HTTP " + response.status + " | content-type: " + mime);
+  if (/text\/html/i.test(mime) || (size > 0 && size < 20)) throw new Error(url + " resposta GLB inválida | HTTP " + response.status + " | content-type: " + mime + " | bytes: " + size);
 }
 preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_academy_courtyard.glb", scene))
   .then(result => {
@@ -842,7 +863,7 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
     courtyardLoaded = true;
     refreshAssetStatus();
   })
-  .catch(error => setFatalError(error, "Falha ao carregar o cenário GLB (aurora_academy_courtyard.glb)"));
+  .catch(error => reportGlbFailure(error, "/assets/aurora_academy_courtyard.glb", "Falha ao carregar o cenário GLB (aurora_academy_courtyard.glb)"));
 
 preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_protagonist_rig.glb", scene))
   .then(result => {
@@ -866,7 +887,7 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
     if (protagonistIdleGroup) protagonistIdleGroup.start(true);
     refreshAssetStatus();
   })
-  .catch(error => setFatalError(error, "Falha ao carregar o personagem GLB (aurora_protagonist_rig.glb)"));
+  .catch(error => reportGlbFailure(error, "/assets/aurora_protagonist_rig.glb", "Falha ao carregar o personagem GLB (aurora_protagonist_rig.glb)"));
 
 function setQuality(mode) {
   const selected = mode === "auto" ? (isMobile ? "low" : "balanced") : mode;

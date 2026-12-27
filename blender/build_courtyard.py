@@ -157,6 +157,13 @@ for ob in [o for o in S.objects if o.type=="MESH"]:
     for mod in list(ob.modifiers):
         try: bpy.ops.object.modifier_apply(modifier=mod.name)
         except Exception: pass
+    # Reduce export geometry before joining: quantization alone cannot keep this scene below 3 MiB without Meshopt.
+    # Preserve small props; decimate only dense meshes, interpolating point-domain COLOR_0.
+    if len(ob.data.vertices) > 64:
+        dec = ob.modifiers.new("Safari export geometry budget", "DECIMATE")
+        dec.ratio = 0.10
+        dec.use_collapse_triangulate = True
+        bpy.ops.object.modifier_apply(modifier=dec.name)
     ob.select_set(False)
     key=tuple(sorted(m.name for m in ob.data.materials if m))
     groups.setdefault(key,[]).append(ob)

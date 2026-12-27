@@ -1,4 +1,4 @@
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 const browser=await chromium.launch({headless:true,args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader"]});
 const page=await browser.newPage({viewport:{width:1280,height:720}}),errors=[],externalRequests=[];
 page.on("request",r=>{if(new URL(r.url()).origin!=="http://127.0.0.1:4173")externalRequests.push(r.url())});
@@ -18,7 +18,7 @@ try{
  if(startup.statusClass.includes("is-error")||await page.evaluate(()=>window.__auroraHasFatalError?.()))throw Error("Unexpected fatal status on successful startup");
  if(startup.interactVisible||startup.fallbackVisible)throw Error("Interaction/fallback visibility invalid: "+JSON.stringify(startup));
  if(externalRequests.length)throw Error("External requests detected (CDN forbidden): "+externalRequests.join(", "));
- const decoder=await page.request.get("http://127.0.0.1:4173/vendor/meshopt_decoder.js");const decoderSource=await decoder.text();if(!decoder.ok()||decoderSource.length<1000||/^(Not Found|<!doctype html)/i.test(decoderSource.trim()))throw Error("Local meshopt decoder missing or invalid");
+ const meshoptFree=await page.evaluate(async()=>{for(const name of ["aurora_academy_courtyard.glb","aurora_protagonist_rig.glb"]){const r=await fetch("/assets/"+name);const b=await r.arrayBuffer();const v=new DataView(b);const n=v.getUint32(12,true);const j=JSON.parse(new TextDecoder().decode(b.slice(20,20+n)));if((j.extensionsUsed||[]).includes("EXT_meshopt_compression")||(j.extensionsRequired||[]).includes("EXT_meshopt_compression"))return false;}return true});if(!meshoptFree)throw Error("A published GLB still requires EXT_meshopt_compression");
  const anim=await page.evaluate(()=>Object.fromEntries(Object.entries(window.__auroraAnimations||{}).map(([k,v])=>[k,Boolean(v)])));if(!anim.Idle||!anim.Walk||!anim.CastLume)throw Error("Idle/Walk/CastLume animation group missing: "+JSON.stringify(anim));
  if(startup.audio)throw Error("Audio UI detected; project must remain silent");
  for(const [value,label] of [["low","Baixa"],["balanced","Equilibrada"],["high","Alta"]]){
@@ -61,6 +61,7 @@ try{
  await mobilePage.waitForFunction(()=>Number((document.querySelector("#fps")?.textContent||"").replace(/[^0-9]/g,""))>0,undefined,{timeout:90000,polling:100});
  await mobilePage.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded&&!a.fatal},undefined,{timeout:90000,polling:100});
  for(const name of ["aurora_academy_courtyard.glb","aurora_protagonist_rig.glb"]){const r=await mobilePage.request.get("http://127.0.0.1:4173/assets/"+name);if(r.status()!==200)throw Error("Mobile GLB HTTP failure "+name);}
+ const storyMobile=await mobilePage.evaluate(()=>({collapsed:document.querySelector("#storyPanel")?.classList.contains("is-collapsed"),summary:document.querySelector("#storySummary")?.textContent,qualityStatus:getComputedStyle(document.querySelector("#qualityStatus")).display}));if(!storyMobile.collapsed||!storyMobile.summary?.startsWith("Chegue ao portal")||storyMobile.qualityStatus!=="none")throw Error("Mobile HUD/story compact layout failed: "+JSON.stringify(storyMobile));await mobilePage.locator("#storyToggle").click();if(await mobilePage.locator("#storyPanel").evaluate(el=>el.classList.contains("is-collapsed")))throw Error("Story expand button failed");await mobilePage.locator("#storyToggle").click();
  const mobileStatus=await mobilePage.evaluate(()=>{const el=document.querySelector("#status");el.classList.add("is-error");const s=getComputedStyle(el);const css=Array.from(document.styleSheets).flatMap(sheet=>{try{return Array.from(sheet.cssRules).map(rule=>rule.cssText)}catch{return []}}).join("\\n");const viewport=document.querySelector('meta[name="viewport"]')?.content||"";const touch=getComputedStyle(document.querySelector("#touch"));const result={display:s.display,position:s.position,zIndex:s.zIndex,bottom:s.bottom,build:document.querySelector("#buildCommit")?.textContent,safeArea:viewport.includes("viewport-fit=cover")&&["top","bottom","left","right"].every(side=>css.includes("safe-area-inset-"+side)),touchVisible:touch.display==="grid",touchBottom:parseFloat(touch.bottom)};el.classList.remove("is-error");return result});
  if(mobileStatus.display!=="block"||mobileStatus.position!=="fixed"||mobileStatus.zIndex!=="60")throw Error("Fatal status is not visible on mobile");
  if(!mobileStatus.safeArea||!mobileStatus.touchVisible||!(mobileStatus.touchBottom>0))throw Error("Mobile safe-area/controls assertion failed: "+JSON.stringify(mobileStatus));
@@ -70,5 +71,30 @@ try{
  await mobilePage.close();
  if(externalRequests.length)throw Error("External requests detected (CDN forbidden): "+externalRequests.join(", "));
  if(errors.length)throw Error(errors.join(" | "));
- console.log("SMOKE_PASS",JSON.stringify({directions:report,collisions:collisionChecks,autosave:"PASS",quality:"PASS",fpsAverage,telemetry,decoder:"PASS",glbHttp200:"PASS",safeArea:"PASS",desktop:"PASS",mobile:"PASS",errors:errors.length}));
+ console.log("SMOKE_PASS",JSON.stringify({directions:report,collisions:collisionChecks,autosave:"PASS",quality:"PASS",fpsAverage,telemetry,meshoptFree:"PASS",glbHttp200:"PASS",safeArea:"PASS",desktop:"PASS",mobile:"PASS",errors:errors.length}));
 }finally{await browser.close()}
+
+// Safari-engine pass: real WebKit browser, not Chromium mobile emulation.
+const safariBrowser = await webkit.launch({ headless: true });
+try {
+  const safariPage = await safariBrowser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+  const safariErrors = [];
+  safariPage.on("pageerror", error => safariErrors.push(error.message));
+  safariPage.on("console", message => { if (message.type() === "error") safariErrors.push(message.text()); });
+  await safariPage.goto("http://127.0.0.1:4173", { waitUntil: "domcontentloaded" });
+  await safariPage.waitForFunction(() => window.__auroraAssetStatus && document.querySelector("#storyPanel"), undefined, { timeout: 45000, polling: 100 });
+  await safariPage.waitForFunction(() => { const a = window.__auroraAssetStatus?.(); return a && (a.fatal || (a.courtyardLoaded && a.protagonistLoaded && a.metadataLoaded)); }, undefined, { timeout: 90000, polling: 100 });
+  const safariResult = await safariPage.evaluate(() => ({ assets: window.__auroraAssetStatus(), status: document.querySelector("#status")?.textContent, storyCollapsed: document.querySelector("#storyPanel")?.classList.contains("is-collapsed"), safeAreaViewport: document.querySelector("meta[name=viewport]")?.content.includes("viewport-fit=cover"), webgl: Boolean(document.querySelector("#renderCanvas")?.getContext("webgl2") || document.querySelector("#renderCanvas")?.getContext("webgl")) }));
+  if (safariResult.assets.fatal || !safariResult.assets.courtyardLoaded || !safariResult.assets.protagonistLoaded) throw new Error("WebKit GLB load failed: " + JSON.stringify(safariResult));
+  if (!safariResult.storyCollapsed || !safariResult.safeAreaViewport) throw new Error("WebKit mobile layout/safe-area failed: " + JSON.stringify(safariResult));
+  if (safariErrors.length) throw new Error("WebKit console errors: " + safariErrors.join(" | "));
+  console.log("WEBKIT_SAFARI_ENGINE_PASS", JSON.stringify(safariResult));
+  const diagnosticPage = await safariBrowser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await diagnosticPage.route("**/assets/aurora_protagonist_rig.glb", route => route.request().method() === "HEAD" ? route.fulfill({ status: 503, headers: { "content-type": "text/plain" }, body: "" }) : route.continue());
+  await diagnosticPage.goto("http://127.0.0.1:4173", { waitUntil: "domcontentloaded" });
+  await diagnosticPage.waitForFunction(() => window.__auroraHasFatalError?.(), undefined, { timeout: 45000, polling: 100 });
+  const diagnosticText = await diagnosticPage.locator("#status").textContent();
+  if (!diagnosticText.includes("URL: /assets/aurora_protagonist_rig.glb") || !diagnosticText.includes("HTTP: 503") || !diagnosticText.includes("Content-Type: text/plain")) throw new Error("WebKit error diagnostic omitted URL/status/content-type: " + diagnosticText);
+  console.log("WEBKIT_ERROR_DIAGNOSTICS_PASS", diagnosticText);
+  await diagnosticPage.close();
+} finally { await safariBrowser.close(); }

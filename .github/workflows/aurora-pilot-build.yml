@@ -28,9 +28,12 @@ jobs:
             echo "blender=true" >> "$GITHUB_OUTPUT"
           elif [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
             base="${{ github.event.before }}"
-            if [[ "$base" =~ ^0+$ ]]; then changed=true
-            else git diff --name-only "$base" "$GITHUB_SHA" | grep -q '^blender/' && changed=true || changed=false
+            changed=false
+            if [[ -z "$base" || "$base" =~ ^0+$ ]] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then changed=true
+            elif git diff --name-only "$base" "$GITHUB_SHA" | grep -q '^blender/'; then changed=true
+            elif git diff --name-only "$GITHUB_SHA^" "$GITHUB_SHA" | grep -q '^blender/'; then changed=true
             fi
+            echo "BLENDER_CHANGED=$changed BASE=$base HEAD=$GITHUB_SHA"
             echo "blender=$changed" >> "$GITHUB_OUTPUT"
           else
             git diff --name-only "${{ github.event.pull_request.base.sha }}" "$GITHUB_SHA" | grep -q '^blender/' && changed=true || changed=false
@@ -162,15 +165,8 @@ jobs:
         with:
           node-version: 20
       - run: npm install --no-audit --no-fund
-      - name: Bundle the local meshopt decoder (no CDN)
-        run: |
-          mkdir -p public/vendor
-          test -s node_modules/meshoptimizer/meshopt_decoder.mjs
-          printf '%s\n' 'import { MeshoptDecoder } from "meshoptimizer/decoder"; globalThis.MeshoptDecoder = MeshoptDecoder;' > .aurora-meshopt-entry.js
-          npx esbuild .aurora-meshopt-entry.js --bundle --format=iife --outfile=public/vendor/meshopt_decoder.js --log-level=info
-          rm .aurora-meshopt-entry.js
-          test -s public/vendor/meshopt_decoder.js
-          grep -q 'MeshoptDecoder' public/vendor/meshopt_decoder.js
+      - name: Install Playwright WebKit for Safari-engine smoke test
+        run: npx playwright install --with-deps webkit
       - name: Inspect source, optimize and inspect optimized GLBs
         run: |
           set -euo pipefail
@@ -183,8 +179,8 @@ jobs:
           npx --yes @gltf-transform/cli@4.5.1 inspect public/assets/aurora_academy_courtyard.glb | tee artifacts/courtyard-source-inspect.txt
           npx --yes @gltf-transform/cli@4.5.1 inspect public/assets/aurora_protagonist_rig.glb | tee artifacts/rig-source-inspect.txt
           # All optimization/compression/size gates run only against optimized GLBs.
-          npx --yes @gltf-transform/cli@4.5.1 optimize public/assets/aurora_academy_courtyard.glb artifacts/optimized/aurora_academy_courtyard.glb --texture-compress webp --texture-size 1024
-          npx --yes @gltf-transform/cli@4.5.1 optimize public/assets/aurora_protagonist_rig.glb artifacts/optimized/aurora_protagonist_rig.glb
+          npx --yes @gltf-transform/cli@4.5.1 optimize public/assets/aurora_academy_courtyard.glb artifacts/optimized/aurora_academy_courtyard.glb --compress quantize --simplify false --texture-compress webp --texture-size 1024
+          npx --yes @gltf-transform/cli@4.5.1 optimize public/assets/aurora_protagonist_rig.glb artifacts/optimized/aurora_protagonist_rig.glb --compress quantize
           test -s artifacts/optimized/aurora_academy_courtyard.glb
           test -s artifacts/optimized/aurora_protagonist_rig.glb
           npx --yes @gltf-transform/cli@4.5.1 inspect artifacts/optimized/aurora_academy_courtyard.glb | tee artifacts/courtyard-optimized-inspect.txt
@@ -215,9 +211,8 @@ jobs:
               glb = read_glb(path)
               used = set(glb.get("extensionsUsed", []))
               required = set(glb.get("extensionsRequired", []))
-              compression = {"EXT_meshopt_compression", "KHR_mesh_quantization"}
-              assert compression <= used, f"{label}: optimized GLB missing extensions {compression-used}"
-              assert compression <= required, f"{label}: optimized GLB does not require extensions {compression-required}"
+              assert "EXT_meshopt_compression" not in used and "EXT_meshopt_compression" not in required, f"{label}: Safari build must not contain EXT_meshopt_compression"
+              assert "KHR_mesh_quantization" in used, f"{label}: optimized GLB missing KHR_mesh_quantization"
 
               images = glb.get("images", [])
               views = glb.get("bufferViews", [])
