@@ -17,7 +17,7 @@ permissions:
   contents: read
 jobs:
   build:
-    needs: blender-scene
+    needs: [blender-scene, protagonist-rig]
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -30,11 +30,18 @@ jobs:
         with:
           name: aurora-blender-courtyard
           path: artifacts/blender
-      - name: Install courtyard GLB into Vite public assets
+      - name: Download protagonist rig artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-protagonist-rig
+          path: artifacts/protagonist
+      - name: Install Blender GLBs into Vite public assets
         run: |
           mkdir -p public/assets
           cp ../artifacts/blender/aurora_academy_courtyard.glb public/assets/
+          cp ../artifacts/protagonist/aurora_protagonist_rig.glb public/assets/
           test -s public/assets/aurora_academy_courtyard.glb
+          test -s public/assets/aurora_protagonist_rig.glb
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -44,7 +51,9 @@ jobs:
       - name: Check JavaScript syntax
         run: node --check src/main.js
       - name: Check Blender script syntax
-        run: python3 -m py_compile ../blender/build_courtyard.py
+        run: |
+          python3 -m py_compile ../blender/build_courtyard.py
+          python3 -m py_compile ../blender/build_protagonist_rig.py
       - name: Build production bundle
         run: npm run build
       - name: Install Chromium for browser smoke test
@@ -90,4 +99,29 @@ jobs:
         with:
           name: aurora-blender-courtyard
           path: artifacts/blender/
+          if-no-files-found: error
+
+  protagonist-rig:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download Blender 4.2.9
+        run: |
+          curl -L --retry 3 -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
+          mkdir -p /tmp/blender
+          tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Install headless graphics runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libgles2 libxkbcommon0 libxrender1 libxi6 libxfixes3 libxrandr2 libxinerama1 libxcursor1 libsm6 libice6 libxxf86vm1 mesa-utils
+      - name: Generate and validate fixed student rig
+        run: |
+          mkdir -p artifacts/protagonist
+          /tmp/blender/blender --background --python blender/build_protagonist_rig.py -- "$GITHUB_WORKSPACE/artifacts/protagonist"
+      - name: Upload protagonist rig outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-protagonist-rig
+          path: artifacts/protagonist/
           if-no-files-found: error
