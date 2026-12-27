@@ -17,7 +17,7 @@ permissions:
   contents: write
 concurrency:
   group: aurora-pilot-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   build:
     needs: [blender-scene, protagonist-rig]
@@ -56,12 +56,20 @@ jobs:
           mkdir -p artifacts/optimized
           echo "GLB sizes before optimization:"
           ls -lh public/assets/*.glb
+          echo "=== glTF inspection: source courtyard ==="
+          npx --yes @gltf-transform/cli@4.5.1 inspect public/assets/aurora_academy_courtyard.glb
+          echo "=== glTF inspection: source protagonist ==="
+          npx --yes @gltf-transform/cli@4.5.1 inspect public/assets/aurora_protagonist_rig.glb
           npx --yes @gltf-transform/cli@4.5.1 optimize public/assets/aurora_academy_courtyard.glb artifacts/optimized/aurora_academy_courtyard.glb
           npx --yes @gltf-transform/cli@4.5.1 optimize public/assets/aurora_protagonist_rig.glb artifacts/optimized/aurora_protagonist_rig.glb
           test -s artifacts/optimized/aurora_academy_courtyard.glb
           test -s artifacts/optimized/aurora_protagonist_rig.glb
           echo "GLB sizes after optimization:"
           ls -lh artifacts/optimized/*.glb
+          echo "=== glTF inspection: optimized courtyard ==="
+          npx --yes @gltf-transform/cli@4.5.1 inspect artifacts/optimized/aurora_academy_courtyard.glb
+          echo "=== glTF inspection: optimized protagonist ==="
+          npx --yes @gltf-transform/cli@4.5.1 inspect artifacts/optimized/aurora_protagonist_rig.glb
           cp artifacts/optimized/*.glb public/assets/
 
       - name: Check JavaScript syntax
@@ -96,12 +104,8 @@ jobs:
           git commit -m "chore: publish optimized Blender GLBs [skip ci]"
           git push origin HEAD:refs/heads/rebuild/blender-babylon-pilot
 
-      - name: Trigger Render Preview deploy hook
-        if: github.event_name == 'push' && github.ref == 'refs/heads/rebuild/blender-babylon-pilot' && success() && env.RENDER_PREVIEW_DEPLOY_HOOK != ''
-        working-directory: .
-        env:
-          RENDER_PREVIEW_DEPLOY_HOOK: ${{ secrets.RENDER_PREVIEW_DEPLOY_HOOK }}
-        run: curl -fsS -X POST "$RENDER_PREVIEW_DEPLOY_HOOK"
+      # Preview deployment is intentionally manual and performed only after
+      # explicit review; this workflow must never invoke a Deploy Hook.
       - name: Upload build and browser evidence
         uses: actions/upload-artifact@v4
         with:
