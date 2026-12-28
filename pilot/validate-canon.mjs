@@ -69,7 +69,7 @@ assert.equal(schedule.timeModel, "action_blocks_only");
 assert.equal(schedule.pausedTimeAdvances, false);
 
 assert.equal(world.floors.length, 8, "eight main floors");
-assert.deepEqual(world.canonicalScopeExclusions.prohibited, ["skins","pesca","culinária","xadrez","fotografia/modo foto","jardinagem","decoração","colecionáveis pesados","uniformes extras","pets sem função"]);
+assert.deepEqual(world.canonicalScopeExclusions.prohibited, ["skins","pesca","culinária","xadrez","fotografia/modo foto","jardinagem","decoração","colecionáveis pesados","uniformes extras","outros pets","pets sem função"]);
 assert.equal(world.canonicalScopeExclusions.singlePet.id, "coelho_temporus");
 assert.equal(world.canonicalScopeExclusions.singlePet.functions.length, 6);
 assert.equal(world.canonicalScopeExclusions.singlePet.name, "Coelho Temporus");
