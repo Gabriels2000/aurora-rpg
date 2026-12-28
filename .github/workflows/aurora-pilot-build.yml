@@ -346,7 +346,14 @@ jobs:
             if(state.fatal||!state.webgl||state.touch<1||state.touchDisplay==='none'||!state.safeArea||
               !state.touchProfile||state.quality!=='Baixa'||state.effectiveDpr>1.01||
               !state.hudVisible||state.hudOverlapsDpad)throw new Error('Android tablet startup/touch/HUD quality profile failed: '+JSON.stringify(state));
-            const before=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
+            await page.bringToFront();
+            const before=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z,
+              frameCount:window.__auroraDebug.frameCount,lastFrameAt:window.__auroraDebug.lastFrameAt,
+              paused:window.__auroraDebug.paused,dialogOpen:window.__auroraDebug.dialogOpen,
+              visibilityState:document.visibilityState,focused:document.hasFocus(),
+              spawnCollision:window.__auroraDebug.spawnCollision,upProbe:window.__auroraDebug.getCollisionProbe(0,10.5)}));
+            if(before.visibilityState!=='visible'||before.paused||before.dialogOpen||before.spawnCollision.blocked||before.upProbe.blocked)
+              throw new Error('Android pre-touch movement state invalid: '+JSON.stringify(before));
             const up=page.locator('#touch [data-dir="up"]');
             const bounds=await up.boundingBox(); if(!bounds)throw new Error('Android D-pad up button is not visible');
             const point={id:1,x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2,radiusX:3,radiusY:3,force:1};
@@ -368,9 +375,33 @@ jobs:
                 hit:document.elementFromPoint(x,y)?.outerHTML}),{x:point.x,y:point.y});
               throw new Error('Android CDP touch did not reach D-pad pointer handler: '+JSON.stringify(diagnostic)+'; '+error.message);
             });
+            const contactFrame=await page.evaluate(()=>window.__auroraDebug.frameCount);
+            await page.waitForFunction(start=>{
+              const d=window.__auroraDebug;
+              return d&&d.frameCount>start&&d.lastFrame?.input?.down===-1&&
+                d.lastFrame.visibilityState==='visible'&&!d.lastFrame.paused&&!d.lastFrame.dialogOpen;
+            },contactFrame,{timeout:5000,polling:25}).catch(async error=>{
+              const diagnostic=await page.evaluate(()=>({frameCount:window.__auroraDebug?.frameCount,
+                lastFrameAt:window.__auroraDebug?.lastFrameAt,lastFrame:window.__auroraDebug?.lastFrame,
+                lastMovement:window.__auroraDebug?.lastMovement,input:window.__auroraDebug?.input,
+                paused:window.__auroraDebug?.paused,dialogOpen:window.__auroraDebug?.dialogOpen,
+                visibilityState:document.visibilityState,focused:document.hasFocus(),
+                spawnCollision:window.__auroraDebug?.spawnCollision,upProbe:window.__auroraDebug?.getCollisionProbe(0,10.5),
+                activePointers:window.__auroraDebug?.activePointers,lastPointerEvent:window.__auroraDebug?.lastPointerEvent}));
+              throw new Error('Android touch was not consumed by a visible render frame: '+JSON.stringify(diagnostic)+'; '+error.message);
+            });
+            const holdStart=await page.evaluate(()=>({frameCount:window.__auroraDebug.frameCount,at:performance.now()}));
             await page.waitForTimeout(700);
             const held=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z,
-              movement:window.__auroraDebug.lastMovement, input:window.__auroraDebug.input}));
+              movement:window.__auroraDebug.lastMovement,lastFrame:window.__auroraDebug.lastFrame,
+              frameCount:window.__auroraDebug.frameCount,lastFrameAt:window.__auroraDebug.lastFrameAt,
+              input:window.__auroraDebug.input,paused:window.__auroraDebug.paused,
+              dialogOpen:window.__auroraDebug.dialogOpen,visibilityState:document.visibilityState,
+              focused:document.hasFocus(),spawnCollision:window.__auroraDebug.spawnCollision,
+              upProbe:window.__auroraDebug.getCollisionProbe(0,10.5),
+              activePointers:window.__auroraDebug.activePointers,lastPointerEvent:window.__auroraDebug.lastPointerEvent}));
+            held.framesDuringHold=held.frameCount-holdStart.frameCount;
+            held.elapsedMs=+(performance.now()-holdStart.at).toFixed(1);
             const moved=Math.hypot(held.x-before.x,held.z-before.z);
             await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
             await touch.detach();
