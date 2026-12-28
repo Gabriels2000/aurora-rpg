@@ -230,6 +230,10 @@
       #touchInteract { right: calc(10px + var(--safe-right)); bottom: calc(222px + var(--safe-bottom)); min-width: 120px; padding: 11px 14px; font-size: 13px; }
       #storyDialog { bottom: calc(176px + var(--safe-bottom)); }
     }
+    /* Keep the mobile character HUD clear of the bottom-left D-pad. */
+    @media (max-width: 600px) {
+      #aurora-corner-hud { bottom: calc(188px + env(safe-area-inset-bottom)) !important; }
+    }
   </style>
   <script type="importmap">
   {
