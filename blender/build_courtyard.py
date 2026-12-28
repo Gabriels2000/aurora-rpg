@@ -253,8 +253,8 @@ for x,y in [(-8,7),(8,7)]:
     box("Bench book",(x+.4,y-.15,.81),(.4,.28,.08),BR,.01)
 cyl("Barrel wood body",(-15,0,.52),.5,1.04,WD,12)
 for z in (.12,.5,.92):cyl("Barrel iron hoop",(-15,0,z),.53,.06,IR,12)
-box("Distant carriage",(0,15,.9),(3.5,1.5,1.35),WD,.08)
-for x in (-1.3,1.3):cyl("Carriage wheel",(x,15,.55),.62,.13,IR,16)
+box("Distant carriage",(-13.5,14,.9),(3.5,1.5,1.35),WD,.08)
+for x in (-14.8,-12.2):cyl("Carriage wheel",(x,14,.55),.62,.13,IR,16)
 # Blender-authored Elowen: layered robe, gold collar, chestnut hair and illuminated field book.
 cyl("Elowen rune dais",(0,-1.5,.05),1.7,.08,TE,32)
 cyl("elowen-layered-robe",(0,-1.5,1.02),.50,1.82,EL,24)
