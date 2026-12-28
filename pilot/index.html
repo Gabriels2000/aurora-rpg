@@ -137,6 +137,15 @@
     #todayAgenda time{min-width:78px;color:#9eb8c4;font-variant-numeric:tabular-nums}
     @media(max-width:760px){#miniMapPanel{top:calc(68px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:146px;padding:6px;border-radius:11px}#miniMapPanel header{font-size:8px}#miniMapCoords{font-size:7px}.mini-map-legend{font-size:7px}#todayToggle{top:calc(218px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));min-height:34px;padding:6px 11px;font-size:10px}#todayPanel{top:calc(260px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:min(220px,calc(100vw - 20px));max-height:36vh;padding:10px 11px}}
     #sceneTransition{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at center,#263b4a 0%,#09131f 78%);opacity:0;pointer-events:none;transition:opacity .22s ease-out;will-change:opacity}
+    #miniMapToggle{display:none}
+    @media(max-width:760px){
+      #hud>div:nth-child(2) label.chip{font-size:0;padding:5px 6px;gap:0}
+      #hud>div:nth-child(2) select{font-size:9px;max-width:42px;width:42px}
+      #miniMapPanel{display:none;top:calc(250px + env(safe-area-inset-top));width:132px}
+      #miniMapPanel.is-open{display:block}
+      #miniMapToggle{display:block;position:fixed;top:calc(218px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:31;min-height:34px;padding:6px 11px;border:1px solid #d6b878;border-radius:11px;background:linear-gradient(135deg,#263e54f5,#101e2df5);color:#f2d89f;font-size:10px;font-weight:800}
+      #todayToggle{top:calc(262px + env(safe-area-inset-top))}
+    }
     #sceneTransition.is-active{opacity:.88;transition-duration:.22s}
     @media(prefers-reduced-motion:reduce){#sceneTransition{transition-duration:.01ms}}
   </style>
@@ -150,6 +159,7 @@
     <canvas id="miniMapCanvas" width="192" height="148" role="img" aria-label="Mapa superior do pátio com posição do estudante e pontos de interesse"></canvas>
     <div class="mini-map-legend"><span>Você</span><span>Objetivo</span><span>Locais</span></div>
   </aside>
+  <button id="miniMapToggle" type="button" aria-expanded="false" aria-controls="miniMapPanel">Mapa</button>
   <button id="todayToggle" type="button" aria-expanded="false" aria-controls="todayPanel">☷ Hoje</button>
   <section id="todayPanel" hidden aria-labelledby="todayTitle">
     <header><h2 id="todayTitle">Hoje na Aurora</h2><button id="todayClose" type="button" aria-label="Fechar agenda">×</button></header>
@@ -166,6 +176,17 @@
     <button data-dir="right" aria-label="Mover para direita">▶</button>
   </div>
   <div id="sceneTransition" aria-hidden="true"></div>
+  <script>
+    (() => {
+      const toggle = document.getElementById("miniMapToggle");
+      const panel = document.getElementById("miniMapPanel");
+      if (!toggle || !panel) return;
+      toggle.addEventListener("click", () => {
+        const open = panel.classList.toggle("is-open");
+        toggle.setAttribute("aria-expanded", String(open));
+      });
+    })();
+  </script>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
