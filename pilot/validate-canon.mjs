@@ -38,8 +38,8 @@ for (const [label, data] of [["story", story], ["world", world], ["curriculum", 
 }
 
 
-assert.doesNotMatch(runtimeSource + htmlSource, /\\b(?:AudioContext|webkitAudioContext)\\b|new\\s+Audio\\s*\\(|<audio\\b/i, "the runtime must remain completely silent");
-assert.doesNotMatch(htmlSource, /<(?:script|link)\\b[^>]*(?:src|href)\\s*=\\s*["']https?:\\/\\//i, "runtime scripts and styles must be local; no external CDN");
+assert.doesNotMatch(runtimeSource + htmlSource, /\b(?:AudioContext|webkitAudioContext)\b|new\s+Audio\s*\(|<audio\b/i, "the runtime must remain completely silent");
+assert.doesNotMatch(htmlSource, /<(?:script|link)\b[^>]*(?:src|href)\s*=\s*["']https?:\/\//i, "runtime scripts and styles must be local; no external CDN");
 assert.equal(curriculum.schoolYears, 8, "curriculum must contain 8 school years");
 assert.equal(curriculum.coreSubjects.length, 5, "exactly five continuous core subjects");
 assert.ok(curriculum.coreSubjects.every(s => s.progression.length === 8), "each core subject must progress across 8 years");
