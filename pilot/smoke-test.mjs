@@ -65,27 +65,28 @@ try{
      !["field_notebook", "ink_and_quill", "beginner_rune_kit", "ingredient_pouch"].every(id => economyResult.inventory.some(item => item.id === id))) {
    throw Error("Cutscene purchase/economy persistence failed: " + JSON.stringify(economyResult));
  }
- const hudResult = await page.evaluate(async () => {
-   const { mountCornerHud } = await import("/src/ui/corner-hud.js");
-   const hud = mountCornerHud({ getState: () => ({ name: "Estudante", hp: 76, maxHp: 100, house: "Aurora" }) });
-   const root = hud.element, dpad = document.querySelector("#touch");
+ const hudResult = await page.evaluate(() => {
+   const root = document.querySelector("#aurora-corner-hud"), hud = window.__auroraDebug?.cornerHud;
+   if (!root || !hud) return { missing: true };
+   const dpad = document.querySelector("#touch");
    const rect = root.getBoundingClientRect(), dpadRect = dpad.getBoundingClientRect();
-   const state = hud.getState();
-   const progress = root.querySelector('[role="progressbar"]');
    const initial = { name: root.querySelector(".ch-name").textContent, hp: root.querySelector(".ch-hp-value").textContent,
-     value: progress.getAttribute("aria-valuenow"), house: root.querySelector(".ch-house").textContent,
+     value: root.querySelector('[role="progressbar"]').getAttribute("aria-valuenow"),
+     house: root.querySelector(".ch-house").textContent,
      verticalGap: Math.round(dpadRect.top - rect.bottom), visible: getComputedStyle(root).display !== "none" };
-   hud.update({ hp: 25 });
+   window.__auroraPlayerVitals.damage(24);
    const updated = root.querySelector(".ch-hp-value").textContent;
    hud.setVisible(false);
    const hidden = getComputedStyle(root).display === "none";
-   hud.destroy();
-   return { ...initial, updated, hidden, state };
+   hud.setVisible(true);
+   const restored = getComputedStyle(root).display !== "none";
+   return { ...initial, updated, hidden, restored, persisted: JSON.parse(localStorage.getItem("aurora-rpg-vitals-v1") || "null")?.hp };
  });
- if (hudResult.name !== "Estudante" || hudResult.hp !== "76/100" || hudResult.value !== "76" ||
-     hudResult.house !== "Aurora" || hudResult.verticalGap < 0 || !hudResult.visible ||
-     hudResult.updated !== "25/100" || !hudResult.hidden) {
-   throw Error("Mobile corner HUD contract/overlap failed: " + JSON.stringify(hudResult));
+ if (hudResult.missing || hudResult.name !== "Estudante" || hudResult.hp !== "100/100" ||
+     hudResult.value !== "100" || hudResult.house !== "Aurora" || hudResult.verticalGap < 0 ||
+     !hudResult.visible || hudResult.updated !== "76/100" || !hudResult.hidden ||
+     !hudResult.restored || hudResult.persisted !== 76) {
+   throw Error("Integrated mobile corner HUD/vitals contract failed: " + JSON.stringify(hudResult));
  }
  console.log("AFTER_COURTYARD_CUTSCENE_PASS", JSON.stringify({ studentCoins: economyResult.studentCoins, inventory: economyResult.inventory.map(item => item.id) }));
  console.log("CORNER_HUD_MODULE_PASS", JSON.stringify(hudResult));
