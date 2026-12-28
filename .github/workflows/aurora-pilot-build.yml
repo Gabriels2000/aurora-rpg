@@ -451,6 +451,11 @@ jobs:
       - name: Publish optimized Blender GLBs to isolated preview branch
         if: github.event_name == 'push' && github.ref == 'refs/heads/rebuild/blender-babylon-pilot' && (needs.changes.outputs.courtyard == 'true' || needs.changes.outputs.protagonist == 'true')
         run: |
+          remote_head="$(git ls-remote origin refs/heads/rebuild/blender-babylon-pilot | awk '{print $1}')"
+          if [[ "$remote_head" != "$GITHUB_SHA" ]]; then
+            echo "Skipping stale artifact publish: branch advanced from $GITHUB_SHA to $remote_head"
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/assets/aurora_academy_courtyard.glb public/assets/aurora_protagonist_rig.glb public/assets/courtyard_meta.json
