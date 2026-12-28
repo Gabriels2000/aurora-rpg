@@ -20,43 +20,38 @@ try{
  if(await page.locator("#todayPanel").isVisible())throw Error("Today panel close button failed");
  console.log("MINIMAP_AND_TODAY_PANEL_PASS",JSON.stringify({map:mapInitial,today:todayInitial}));
 
- // Full first-year playable event flow: mission triggers, visible objectives, titles and save restore.
- const eventsPage = await browser.newPage({ viewport: { width: 1280, height: 720 } });
- const eventErrors = [];
- eventsPage.on("pageerror", error => eventErrors.push(error.message));
- eventsPage.on("console", message => { if (message.type() === "error") eventErrors.push(message.text()); });
- await eventsPage.goto("http://127.0.0.1:4173", { waitUntil: "domcontentloaded" });
- await eventsPage.waitForFunction(() => window.__auroraDebug && window.__auroraSchoolEvents && document.querySelector("#schoolEventPanel"), undefined, { timeout: 90000, polling: 100 });
- await eventsPage.waitForFunction(() => document.querySelectorAll("#schoolEventList .school-event-card").length === 1, undefined, { timeout: 10000 });
- const initialEventPanel = await eventsPage.locator("#schoolEventPanel").innerText();
+ // Full first-year playable event flow: reuse the existing WebGL page to avoid a second simultaneous SwiftShader context.
+ await page.waitForFunction(() => window.__auroraDebug && window.__auroraSchoolEvents && document.querySelector("#schoolEventPanel"), undefined, { timeout: 90000, polling: 100 });
+ await page.waitForFunction(() => document.querySelectorAll("#schoolEventList .school-event-card").length === 1, undefined, { timeout: 10000 });
+ const initialEventPanel = await page.locator("#schoolEventPanel").innerText();
  if (!initialEventPanel.includes("Cerimônia de ingresso") || !initialEventPanel.includes("EM ANDAMENTO")) throw new Error("First-year event UI did not start visibly: " + initialEventPanel);
  async function moveToActor(id, x, z) {
-   await eventsPage.evaluate(({x,z}) => {
+   await page.evaluate(({x,z}) => {
      const d = window.__auroraDebug;
      d.player.position.set(x,0,z); d.collider.position.set(x,0.86,z); d.camera.target.set(x,1.05,z);
    }, {x,z});
-   await eventsPage.waitForFunction(expected => window.__auroraDebug?.getNearbyActor() === expected, id, { timeout: 10000, polling: 100 });
-   await eventsPage.keyboard.press("e");
-   await eventsPage.locator("#dialogClose").click();
+   await page.waitForFunction(expected => window.__auroraDebug?.getNearbyActor() === expected, id, { timeout: 10000, polling: 100 });
+   await page.keyboard.press("e");
+   await page.locator("#dialogClose").click();
  }
  await moveToActor("portal", 0, -10.8);
  await moveToActor("elowen", 0, -1.5);
  await moveToActor("mural", 8.6, 1.8);
  await moveToActor("elowen", 0, -1.5);
- const firstLightStarted = await eventsPage.evaluate(() => window.__auroraSchoolEvents.getState().events.year1_first_light?.status);
+ const firstLightStarted = await page.evaluate(() => window.__auroraSchoolEvents.getState().events.year1_first_light?.status);
  if (firstLightStarted !== "active") throw new Error("Learning Lumen did not start the First Light event");
  for (const [id,x,z] of [["lantern1",-6.8,-4.7],["lantern2",6.8,-4.7],["lantern3",3.8,7.4]]) {
-   await eventsPage.evaluate(({x,z}) => {
+   await page.evaluate(({x,z}) => {
      const d = window.__auroraDebug;
      d.player.position.set(x,0,z); d.collider.position.set(x,0.86,z); d.camera.target.set(x,1.05,z);
    }, {x,z});
-   await eventsPage.waitForFunction(expected => window.__auroraDebug?.getNearbyLantern() === expected, id, { timeout: 10000, polling: 100 });
-   await eventsPage.keyboard.press("1");
-   await eventsPage.locator("#dialogClose").click();
+   await page.waitForFunction(expected => window.__auroraDebug?.getNearbyLantern() === expected, id, { timeout: 10000, polling: 100 });
+   await page.keyboard.press("1");
+   await page.locator("#dialogClose").click();
  }
- await eventsPage.locator("#houseChoices").waitFor({ state: "visible", timeout: 10000 });
- await eventsPage.locator('#houseChoices [data-house="Aurora"]').click();
- const completedEvents = await eventsPage.evaluate(() => ({
+ await page.locator("#houseChoices").waitFor({ state: "visible", timeout: 10000 });
+ await page.locator('#houseChoices [data-house="Aurora"]').click();
+ const completedEvents = await page.evaluate(() => ({
    state: window.__auroraSchoolEvents.getState(),
    panel: document.querySelector("#schoolEventPanel")?.innerText
  }));
@@ -69,24 +64,29 @@ try{
      !completedEvents.panel.includes("Título conquistado: Guardião da Primeira Luz")) {
    throw new Error("Year-one event completion/title/UI failed: " + JSON.stringify(completedEvents));
  }
- let repeatedRewardBlocked = await eventsPage.evaluate(() => {
+ const repeatedRewardBlocked = await page.evaluate(() => {
    try { window.__auroraSchoolEvents.finish("year1_first_light"); return false; }
    catch { return window.__auroraSchoolEvents.getState().earnedTitles.length === 2; }
  });
  if (!repeatedRewardBlocked) throw new Error("Completed event granted or allowed a repeated reward");
- await eventsPage.screenshot({ path: "../artifacts/aurora-year1-events.png", fullPage: false });
- await eventsPage.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
- await eventsPage.waitForFunction(() => window.__auroraSchoolEvents && window.__auroraSchoolEvents.getState().events.year1_arrival_ceremony?.status === "completed" && window.__auroraSchoolEvents.getState().events.year1_first_light?.status === "completed", undefined, { timeout: 90000, polling: 100 });
- const restoredEvents = await eventsPage.evaluate(() => ({
+ await page.screenshot({ path: "../artifacts/aurora-year1-events.png", fullPage: false });
+ await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+ await page.waitForFunction(() => window.__auroraSchoolEvents && window.__auroraSchoolEvents.getState().events.year1_arrival_ceremony?.status === "completed" && window.__auroraSchoolEvents.getState().events.year1_first_light?.status === "completed", undefined, { timeout: 90000, polling: 100 });
+ const restoredEvents = await page.evaluate(() => ({
    titles: window.__auroraSchoolEvents.getState().earnedTitles,
    arrival: window.__auroraSchoolEvents.getState().events.year1_arrival_ceremony.status,
    firstLight: window.__auroraSchoolEvents.getState().events.year1_first_light.status
  }));
  if (restoredEvents.titles.length !== 2 || restoredEvents.arrival !== "completed" || restoredEvents.firstLight !== "completed") throw new Error("Event save/restore failed: " + JSON.stringify(restoredEvents));
- if (eventErrors.length) throw new Error("Event page browser errors: " + eventErrors.join(" | "));
  console.log("YEAR1_PLAYABLE_EVENTS_PASS", JSON.stringify({ completedEvents, restoredEvents, repeatedRewardBlocked, screenshot: "../artifacts/aurora-year1-events.png" }));
- await eventsPage.close();
-
+ // Restore a clean first-arrival save for the remaining camera, collision and cutscene smoke checks.
+ await page.evaluate(() => {
+   for (const key of ["aurora-rpg-save-v1","aurora.schoolEvents.v1","aurora-pilot-v1","aurora-rpg-vitals-v1","aurora-rpg-economy-v1"]) localStorage.removeItem(key);
+ });
+ await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+ await page.waitForFunction(() => window.__auroraDebug && window.__auroraAssetStatus?.().courtyardLoaded && window.__auroraAssetStatus?.().protagonistLoaded, undefined, { timeout: 90000, polling: 100 });
+ await page.waitForFunction(() => document.querySelector("#scheduleChip")?.textContent === "Dia 1 · 08:00 · Pátio", undefined, { timeout: 15000, polling: 100 });
+ await page.waitForFunction(() => window.__auroraMiniMapStatus?.().renderCount > 0, undefined, { timeout: 15000, polling: 100 });
  const canonData=await page.evaluate(async()=>{const [schedule,glossary]=await Promise.all([fetch("/data/schedule.json").then(r=>r.json()),fetch("/data/year1/glossary.json").then(r=>r.json())]);const visual=window.__auroraVisualStatus?.();return {eventCount:schedule.specialEvents.length,allEventsPlayable:schedule.specialEvents.every(e=>e.playable),lumen:glossary.spells.find(s=>s.name==="Lumen")?.internalClip,particleSystems:visual?.particleSystems||[],palette:visual?.palette,audio:visual?.audio,scheduleChip:document.querySelector("#scheduleChip")?.textContent};});
  if(canonData.eventCount!==10||!canonData.allEventsPlayable||canonData.lumen!=="CastLume"||!canonData.particleSystems.includes("autumn-golden-leaves")||!canonData.particleSystems.includes("warm-fireflies")||canonData.palette!=="autumn-twilight-moss"||canonData.audio!==false)throw Error("Canonical data/visual system mismatch: "+JSON.stringify(canonData));
  console.log("CANON_DATA_AND_AUTUMN_VISUAL_PASS",JSON.stringify(canonData));
