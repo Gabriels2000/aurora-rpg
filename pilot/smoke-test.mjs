@@ -49,7 +49,8 @@ try{
  await page.waitForFunction(() => { const a = window.__auroraAssetStatus?.(); return a && a.courtyardLoaded && a.protagonistLoaded; }, undefined, { timeout: 90000, polling: 100 });
  const ipadProfile = await page.evaluate(() => window.__auroraDeviceProfile);
  if (!ipadProfile?.isTouchDevice || !ipadProfile?.isMobile || ipadProfile.maxTouchPoints !== 5) throw Error("iPadOS desktop user-agent touch detection failed: " + JSON.stringify(ipadProfile));
- await page.locator("#storyToggle").click();
+ if (await page.locator("#storyPanel").evaluate(el => el.classList.contains("is-collapsed"))) await page.locator("#storyToggle").click();
+ await page.locator("#houseChoices").waitFor({ state: "visible", timeout: 10000 });
  await page.locator('#houseChoices [data-house="Aurora"]').click();
  await page.locator("#dialogClose").click();
  await page.locator("#aurora-after-courtyard").waitFor({ state: "visible", timeout: 10000 });
@@ -265,7 +266,8 @@ try {
    })));
    await safariPage.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
    await safariPage.waitForFunction(() => { const a = window.__auroraAssetStatus?.(); return a && a.courtyardLoaded && a.protagonistLoaded; }, undefined, { timeout: 90000, polling: 100 });
-   await safariPage.locator("#storyToggle").click();
+   if (await safariPage.locator("#storyPanel").evaluate(el => el.classList.contains("is-collapsed"))) await safariPage.locator("#storyToggle").click();
+   await safariPage.locator("#houseChoices").waitFor({ state: "visible", timeout: 10000 });
    await safariPage.locator('#houseChoices [data-house="Aurora"]').click();
    await safariPage.locator("#dialogClose").click();
    await safariPage.locator("#aurora-after-courtyard").waitFor({ state: "visible", timeout: 10000 });
