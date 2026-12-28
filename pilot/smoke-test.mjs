@@ -9,6 +9,25 @@ try{
  await page.waitForFunction(()=>window.__auroraDebug&&document.querySelector("#status"),undefined,{timeout:45000,polling:100});
  for (const name of ["aurora_academy_courtyard.glb","aurora_protagonist_rig.glb"]) { const r=await page.request.get("http://127.0.0.1:4173/assets/"+name); const b=await r.body(); if(r.status()!==200||b.length<20||b.subarray(0,4).toString()!=="glTF") throw Error(name+" HTTP/GLB check failed: "+r.status()); console.log("GLB_HTTP_200",name,b.length); }
  await page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded&&!a.fatal&&["academy","cart","noticeboard","lantern3","east-wall","west-wall"].every(id=>a.colliderIds.includes(id))},undefined,{timeout:90000,polling:100});await frames(3);
+ // Assert the imported rig's visible front tracks actual movement, not its backward axis.
+ const movementFacingChecks = [];
+ for (const [key, expected] of [["d", 1], ["a", -1], ["w", -1], ["s", 1]]) {
+   await page.keyboard.down(key);
+   await page.waitForFunction(({key, expected}) => {
+     const m = window.__auroraDebug?.lastMovement;
+     return m && m.keys.includes(key) && (key === "d" || key === "a" ? m.input.right === expected : m.input.down === expected) &&
+       Math.hypot(m.displacement?.x || 0, m.displacement?.z || 0) > 0.001;
+   }, {key, expected}, {timeout:10000,polling:50});
+   await page.waitForFunction(() => {
+     const alignment = window.__auroraDebug?.facingAlignment;
+     return Number.isFinite(alignment) && alignment > 0.9;
+   }, undefined, {timeout:10000,polling:50});
+   const alignment = await page.evaluate(() => window.__auroraDebug.facingAlignment);
+   await page.keyboard.up(key);
+   if (!Number.isFinite(alignment) || alignment <= 0.9) throw new Error("Protagonist visual front is not aligned with " + key + ": dot=" + alignment);
+   movementFacingChecks.push({key, dot:+alignment.toFixed(4), result:"PASS"});
+ }
+ console.log("PROTAGONIST_MOVEMENT_FACING_DOT_PASS", JSON.stringify(movementFacingChecks));
  await page.waitForFunction(()=>document.querySelector("#scheduleChip")?.textContent==="Dia 1 · 08:00 · Pátio",undefined,{timeout:15000,polling:100});
  await page.waitForFunction(()=>window.__auroraMiniMapStatus?.().renderCount>0,undefined,{timeout:15000,polling:100});
  const mapInitial=await page.evaluate(()=>window.__auroraMiniMapStatus?.());
@@ -145,6 +164,18 @@ try{
      !["field_notebook", "ink_and_quill", "beginner_rune_kit", "ingredient_pouch"].every(id => economyResult.inventory.some(item => item.id === id))) {
    throw Error("Cutscene purchase/economy persistence failed: " + JSON.stringify(economyResult));
  }
+ await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+ await page.waitForFunction(() => window.__auroraAssetStatus?.().courtyardLoaded && window.__auroraAssetStatus?.().protagonistLoaded, undefined, { timeout: 90000, polling: 100 });
+ await page.waitForTimeout(250);
+ const restoredCutscene = await page.evaluate(() => ({
+   save: JSON.parse(localStorage.getItem("aurora-rpg-economy-v1") || "null"),
+   overlay: Boolean(document.querySelector("#aurora-after-courtyard")),
+   hudVisible: Boolean(document.querySelector("#aurora-corner-hud") && !document.querySelector("#aurora-corner-hud").hidden)
+ }));
+ if (!restoredCutscene.save?.cutsceneCompleted || restoredCutscene.overlay || !restoredCutscene.hudVisible) {
+   throw new Error("After-courtyard completion did not restore safely: " + JSON.stringify(restoredCutscene));
+ }
+ console.log("AFTER_COURTYARD_SAVE_RESTORE_PASS", JSON.stringify({ cutsceneCompleted: restoredCutscene.save.cutsceneCompleted, overlay: restoredCutscene.overlay, hudVisible: restoredCutscene.hudVisible }));
  const hudResult = await page.evaluate(() => {
    const root = document.querySelector("#aurora-corner-hud"), hud = window.__auroraDebug?.cornerHud;
    if (!root || !hud) return { missing: true };
@@ -205,9 +236,17 @@ try{
  for(const key of ["w","a","s","d","ArrowUp","ArrowLeft","ArrowDown","ArrowRight"]){
   const b=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z,a:window.__auroraDebug.camera.alpha,b:window.__auroraDebug.camera.beta,f:window.__auroraDebug.frameCount,camera:window.__auroraDebug.cameraFollowStatus()}));
   await page.keyboard.down(key);let f;
-  try{await page.waitForFunction(({start,k})=>{let d=window.__auroraDebug;return d&&d.frameCount>=start+4&&d.keys.has(k)&&d.lastMovement?.keys?.includes(k)},{start:b.f,k:key.toLowerCase()},{timeout:90000,polling:100});f=await page.evaluate(()=>window.__auroraDebug.frameCount)}finally{await page.keyboard.up(key)}
+  try{
+   await page.waitForFunction(({start,k})=>{let d=window.__auroraDebug;return d&&d.frameCount>=start+4&&d.keys.has(k)&&d.lastMovement?.keys?.includes(k)},{start:b.f,k:key.toLowerCase()},{timeout:90000,polling:100});
+   await page.waitForFunction(()=>Number.isFinite(window.__auroraDebug?.facingAlignment)&&window.__auroraDebug.facingAlignment>0.9,undefined,{timeout:10000,polling:50});
+   f=await page.evaluate(()=>window.__auroraDebug.frameCount);
+   if(key==="w") await page.screenshot({path:"../artifacts/aurora-protagonist-walking.png"});
+  }finally{await page.keyboard.up(key)}
   await frames(f+2);const a=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z,a:window.__auroraDebug.camera.alpha,b:window.__auroraDebug.camera.beta,f:window.__auroraDebug.frameCount,camera:window.__auroraDebug.cameraFollowStatus()}));
-  const dx=a.x-b.x,dz=a.z-b.z,dot=dx*expected[key].x+dz*expected[key].z;const facing=await page.evaluate(()=>window.__auroraDebug.facing);const moveYaw=Math.atan2(dx,dz);const yawError=Math.abs(Math.atan2(Math.sin(facing.worldYaw-moveYaw),Math.cos(facing.worldYaw-moveYaw)));const cameraDx=a.camera.target.x-b.camera.target.x,cameraDz=a.camera.target.z-b.camera.target.z,cameraDot=cameraDx*expected[key].x+cameraDz*expected[key].z;const pass=dot>.08&&cameraDot>.01&&a.camera.lag<1.5&&Math.abs(a.a-b.a)<1e-8&&Math.abs(a.b-b.b)<1e-8;const row={key,result:pass&&yawError<0.35?"PASS":"FAIL",dx:+dx.toFixed(3),dz:+dz.toFixed(3),expectedDot:+dot.toFixed(3),facingError:+yawError.toFixed(3),cameraDot:+cameraDot.toFixed(3),cameraLag:+a.camera.lag.toFixed(3)};report.push(row);console.log("DIRECTION",JSON.stringify(row));if(!pass||yawError>=0.35)throw Error("Direction/facing failed "+key)
+  const dx=a.x-b.x,dz=a.z-b.z,dot=dx*expected[key].x+dz*expected[key].z;
+  const alignment=await page.evaluate(()=>window.__auroraDebug.facingAlignment);
+  const yawError=Math.acos(Math.max(-1,Math.min(1,alignment)));
+  const cameraDx=a.camera.target.x-b.camera.target.x,cameraDz=a.camera.target.z-b.camera.target.z,cameraDot=cameraDx*expected[key].x+cameraDz*expected[key].z;const pass=dot>.08&&cameraDot>.01&&a.camera.lag<1.5&&Math.abs(a.a-b.a)<1e-8&&Math.abs(a.b-b.b)<1e-8;const row={key,result:pass&&yawError<0.35?"PASS":"FAIL",dx:+dx.toFixed(3),dz:+dz.toFixed(3),expectedDot:+dot.toFixed(3),facingDot:+alignment.toFixed(4),facingError:+yawError.toFixed(3),cameraDot:+cameraDot.toFixed(3),cameraLag:+a.camera.lag.toFixed(3)};report.push(row);console.log("DIRECTION",JSON.stringify(row));if(!pass||yawError>=0.35)throw Error("Direction/facing failed "+key)
  }
  const boundsStart=await page.evaluate(()=>{
    const d=window.__auroraDebug;d.player.position.set(19.2,0,15.2);d.collider.position.set(19.2,0.86,15.2);d.camera.target.set(0,1.05,0);return d.frameCount;
