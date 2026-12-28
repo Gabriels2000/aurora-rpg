@@ -30,7 +30,29 @@ try{
      throw new Error("PROTAGONIST_FORWARD_DOT_ASSERT_FAILED " + key + ": " + JSON.stringify(facing));
    movementFacingChecks.push({key, dot:+facing.dot.toFixed(4), alignment:+facing.alignment.toFixed(4), result:"PASS"});
  }
- console.log("PROTAGONIST_MOVEMENT_FACING_DOT_PASS", JSON.stringify(movementFacingChecks));
+ console.log("PROTAGONIST_VISUAL_FACE_MOVEMENT_PASS", JSON.stringify(movementFacingChecks));
+ // Capture the real touch D-pad while ▲ is physically held, and assert the
+ // imported face vector (not the player container's local axis) follows travel.
+ const mobileBeforeFacing = await mobilePage.evaluate(() => ({...window.__auroraDebug.player.position}));
+ const upFacingButton = mobilePage.locator('#touch [data-dir="up"]');
+ const upFacingBounds = await upFacingButton.boundingBox();
+ if (!upFacingBounds) throw new Error("UP_DPAD_CAPTURE_FAILED: ▲ is not visible");
+ await mobilePage.mouse.move(upFacingBounds.x + upFacingBounds.width/2, upFacingBounds.y + upFacingBounds.height/2);
+ await mobilePage.mouse.down();
+ await mobilePage.waitForFunction(() => {
+   const d=window.__auroraDebug, face=d?.visualFaceDirection, move=d?.lastMovement?.displacement;
+   const distance=Math.hypot(move?.x||0,move?.z||0);
+   return distance>0.001 && Number.isFinite(face?.x) && Number.isFinite(face?.z) &&
+     face.x*(move.x/distance)+face.z*(move.z/distance)>0.9;
+ }, undefined, {timeout:10000,polling:50});
+ await mobilePage.screenshot({path:"../artifacts/aurora-protagonist-walking.png"});
+ const upVisualFacing = await mobilePage.evaluate(() => ({face:window.__auroraDebug.visualFaceDirection,
+   movement:window.__auroraDebug.lastMovement.displacement,
+   dot:window.__auroraDebug.facingDot,alignment:window.__auroraDebug.facingAlignment}));
+ await mobilePage.mouse.up();
+ if (!Number.isFinite(upVisualFacing.alignment) || upVisualFacing.alignment <= 0.9)
+   throw new Error("PROTAGONIST_VISUAL_FACE_ASSERT_FAILED_UP: "+JSON.stringify(upVisualFacing));
+ console.log("PROTAGONIST_UP_DPAD_VISUAL_CAPTURE_PASS",JSON.stringify({before:mobileBeforeFacing,...upVisualFacing}));
  await page.waitForFunction(()=>document.querySelector("#scheduleChip")?.textContent==="Dia 1 · 08:00 · Pátio",undefined,{timeout:15000,polling:100});
  await page.waitForFunction(()=>window.__auroraMiniMapStatus?.().renderCount>0,undefined,{timeout:15000,polling:100});
  const mapInitial=await page.evaluate(()=>window.__auroraMiniMapStatus?.());
@@ -375,7 +397,16 @@ try{
  for(const name of ["aurora_academy_courtyard.glb","aurora_protagonist_rig.glb"]){const r=await mobilePage.request.get("http://127.0.0.1:4173/assets/"+name);if(r.status()!==200)throw Error("Mobile GLB HTTP failure "+name);}
  const storyMobile=await mobilePage.evaluate(()=>({collapsed:document.querySelector("#storyPanel")?.classList.contains("is-collapsed"),summary:document.querySelector("#storySummary")?.textContent,schedule:document.querySelector("#scheduleChip")?.textContent,scheduleVisible:getComputedStyle(document.querySelector("#scheduleChip")).display!=="none",qualityStatus:getComputedStyle(document.querySelector("#qualityStatus")).display}));
  const miniMapMobile=await mobilePage.locator("#miniMapPanel").boundingBox();
+ const mobileHudGeometry=await mobilePage.evaluate(()=>{
+   const box=id=>{const r=document.querySelector(id).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};
+   return {map:box("#miniMapPanel"),mission:box("#storyPanel"),controls:box("#hud>div:nth-child(2)"),
+     graphics:box("#hud>div:nth-child(2) label.chip"),interact:box("#touchInteract"),card:box("#aurora-corner-hud"),
+     crest:box("#aurora-corner-hud .ch-crest")};
+ });
  if(!miniMapMobile||miniMapMobile.width>160||miniMapMobile.x+miniMapMobile.width>390||miniMapMobile.y<0)throw Error("Mobile mini-map is outside its safe layout: "+JSON.stringify(miniMapMobile));
+ if(mobileHudGeometry.map.top < mobileHudGeometry.mission.bottom + 8)throw Error("MOBILE_MAP_MISSION_OVERLAP: "+JSON.stringify(mobileHudGeometry));
+ if(mobileHudGeometry.graphics.right > 390 || mobileHudGeometry.controls.right > 390)throw Error("MOBILE_GRAPHICS_CLIPPED: "+JSON.stringify(mobileHudGeometry));
+ if(mobileHudGeometry.interact.top < mobileHudGeometry.crest.bottom && mobileHudGeometry.interact.bottom > mobileHudGeometry.crest.top && mobileHudGeometry.interact.left < mobileHudGeometry.crest.right && mobileHudGeometry.interact.right > mobileHudGeometry.crest.left)throw Error("MOBILE_INTERACT_CREST_OVERLAP: "+JSON.stringify(mobileHudGeometry));
  await mobilePage.locator("#todayToggle").click();
  const todayMobile=await mobilePage.evaluate(()=>({visible:!document.querySelector("#todayPanel").hidden,day:document.querySelector("#todayDay").textContent,classes:document.querySelectorAll("#todayClasses li").length}));
  if(!todayMobile.visible||!todayMobile.day.startsWith("Segunda")||todayMobile.classes!==3)throw Error("Mobile Hoje panel failed: "+JSON.stringify(todayMobile));
