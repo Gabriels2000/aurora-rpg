@@ -103,6 +103,7 @@ assert.ok(schedule.specialEvents.every(e => e.playable === false && e.implementa
 assert.deepEqual(schedule.year1RuntimeEvents.map(e=>e.id), schoolEvents.events.map(e=>e.id));
 assert.ok(schedule.year1RuntimeEvents.every(e=>e.canonical && e.planned && e.implementationStatus === "IMPLEMENTED"));
 assert.ok(schoolEvents.events.every(e=>e.canonical && e.planned && e.implementationStatus === "IMPLEMENTED"));
+assert.ok([...schedule.specialEvents, ...schedule.year1RuntimeEvents].filter(e => e.implementationStatus === "IMPLEMENTED" || e.playable === true).every(e => schoolEvents.events.some(s => s.id === e.id)), "every implemented or playable event must exist in school-events-year1.json");
 assert.equal(schedule.schoolWeek.teachingDays, 5, "five teaching days");
 assert.equal(schedule.schoolWeek.freeDays, 2, "two free days");
 assert.equal(schedule.operatingHours.start, "07:00");
@@ -125,6 +126,7 @@ assert.throws(()=>validateSpecialSpaces(["Câmara com canteiros"]), /specialSpac
 assert.throws(()=>validateSpecialSpaces(["Câmara com cultivo e plantio"]), /specialSpaces/);
 assert.throws(()=>validateHerbariumMentions(["herbário"]), /strictly academic/);
 assert.throws(()=>validateHerbariumMentions(["herbário para estudo e consulta com cultivo e plantio"]), /explicitly forbid/);
+assert.throws(()=>validateHerbariumMentions(["herbário acadêmico de consulta e estudo; sem atividades práticas de plantio, cultivo ou colheita, mas com plantio jogável"]), /cannot include gardening mechanics/);
 assert.doesNotThrow(()=>validateHerbariumMentions(["herbário: recurso acadêmico de consulta e catalogação; sem atividades práticas de plantio, cultivo ou colheita"]));
 assert.deepEqual(world.canonicalScopeExclusions.prohibited, ["skins","pesca","culinária","xadrez","fotografia/modo foto","jardinagem","decoração","colecionáveis pesados","uniformes extras","outros pets","pets sem função"]);
 assert.equal(world.canonicalScopeExclusions.singlePet.id, "coelho_temporus");
