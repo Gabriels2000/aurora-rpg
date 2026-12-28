@@ -996,6 +996,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
   },
   telemetry() { return { drawCalls: engine._drawCalls?.current ?? null, activeTriangles: Math.round(scene.getActiveIndices() / 3), activeMeshes: scene.getActiveMeshes().length, effectiveDpr: 1 / engine.getHardwareScalingLevel() }; },
   get frameCount() { return frameCount; }, get lastFrameAt() { return lastFrameAt; },
+  get frameTimeSamples() { return [...frameTimeSamples]; },
   get paused() { return pauseMovement; },
   get input() { return { right: Number(keys.has("d") || keys.has("arrowright") || directionActive("right")) - Number(keys.has("a") || keys.has("arrowleft") || directionActive("left")), down: Number(keys.has("s") || keys.has("arrowdown") || directionActive("down")) - Number(keys.has("w") || keys.has("arrowup") || directionActive("up")) }; },
   get lastKeyEvent() { return lastKeyEvent; }, get lastPointerEvent() { return lastPointerEvent; }, get activePointers() { return [...activePointers.entries()]; },
@@ -1117,12 +1118,17 @@ let lowFpsSamples = 0;
 let recoveryFpsSamples = 0;
 let frameCount = 0;
 let lastFrameAt = performance.now();
+const frameTimeSamples = [];
 scene.onBeforeRenderObservable.add(() => {
   const now = performance.now();
   frameCount++;
   lastFrameAt = now;
   const rawDt = (now - lastTime) / 1000;
   const dt = Number.isFinite(rawDt) ? Math.max(0, Math.min(rawDt, 0.05)) : 0;
+  if (Number.isFinite(rawDt) && rawDt > 0) {
+    frameTimeSamples.push(rawDt * 1000);
+    if (frameTimeSamples.length > 120) frameTimeSamples.shift();
+  }
   lastTime = now;
   const inputRight = Number(keys.has("d") || keys.has("arrowright") || directionActive("right"))
     - Number(keys.has("a") || keys.has("arrowleft") || directionActive("left"));
