@@ -1,4 +1,7 @@
 import "@babylonjs/loaders/glTF";
+import { mountStartMenu } from "./ui/start-menu.js";
+
+mountStartMenu();
 import { mountAfterCourtyardCutscene } from "./cutscenes/after-courtyard.js";
 import { mountCornerHud } from "./ui/corner-hud.js";
 import { createSchoolEventEngine } from "./school-events.js";
@@ -840,6 +843,7 @@ touchInteract.addEventListener("click", () => {
   else interact();
 });
 window.addEventListener("keydown", event => {
+  if (document.getElementById("aurora-start-menu")) return;
   if (event.key === "1" && !event.repeat) {
     event.preventDefault();
     castLume();
@@ -879,6 +883,7 @@ let lastMovementDebug = { dt: 0, paused: pauseMovement, keys: [], input: { right
   right: { x: Math.SQRT1_2, z: Math.SQRT1_2 },
   desired: null, blocked: null, position: { x: player.position.x, z: player.position.z } };
 window.addEventListener("keydown", event => {
+  if (document.getElementById("aurora-start-menu")) return;
   const target = event.target;
   const editing = target instanceof HTMLElement &&
     (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));

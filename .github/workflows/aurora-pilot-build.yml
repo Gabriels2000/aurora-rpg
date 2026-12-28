@@ -328,6 +328,8 @@ jobs:
             page.on('pageerror',e=>errors.push(e.message));
             page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
             await page.goto('http://127.0.0.1:4173',{waitUntil:'domcontentloaded'});
+            await page.locator('#aurora-start-button').waitFor({state:'visible',timeout:45000});
+            await page.locator('#aurora-start-button').click();
             await page.waitForFunction(()=>window.__auroraDebug && window.__auroraAssetStatus,undefined,{timeout:45000,polling:100});
             await page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&(a.fatal||(a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded))},undefined,{timeout:90000,polling:100});
             const state=await page.evaluate(()=>{

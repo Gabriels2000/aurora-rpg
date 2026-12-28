@@ -7,6 +7,11 @@ async function frames(n){await page.waitForFunction(v=>window.__auroraDebug&&win
 try{
  await page.goto("http://127.0.0.1:4173",{waitUntil:"domcontentloaded"});
  await page.waitForFunction(()=>window.__auroraDebug&&document.querySelector("#status"),undefined,{timeout:45000,polling:100});
+ const preMenu=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
+ await page.keyboard.down("w"); await page.waitForTimeout(180); await page.keyboard.up("w");
+ const stillInMenu=await page.evaluate(()=>({visible:Boolean(document.querySelector("#aurora-start-menu")),x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
+ if(!stillInMenu.visible||Math.hypot(stillInMenu.x-preMenu.x,stillInMenu.z-preMenu.z)>0.01)throw Error("Initial menu did not pause movement: "+JSON.stringify({preMenu,stillInMenu}));
+ await page.locator("#aurora-start-button").click();
  for (const name of ["aurora_academy_courtyard.glb","aurora_protagonist_rig.glb"]) { const r=await page.request.get("http://127.0.0.1:4173/assets/"+name); const b=await r.body(); if(r.status()!==200||b.length<20||b.subarray(0,4).toString()!=="glTF") throw Error(name+" HTTP/GLB check failed: "+r.status()); console.log("GLB_HTTP_200",name,b.length); }
  await page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded&&!a.fatal&&["academy","cart","noticeboard","lantern3","east-wall","west-wall"].every(id=>a.colliderIds.includes(id))},undefined,{timeout:90000,polling:100});await frames(3);
  // Assert the imported rig's visible front tracks actual movement, not its backward axis.
@@ -337,6 +342,7 @@ try{
  mobilePage.on("request",r=>{if(new URL(r.url()).origin!=="http://127.0.0.1:4173")externalRequests.push(r.url())});
  await mobilePage.goto("http://127.0.0.1:4173",{waitUntil:"domcontentloaded"});
  await mobilePage.waitForFunction(()=>window.__auroraDebug&&document.querySelector("#status"),undefined,{timeout:45000,polling:100});
+ await mobilePage.locator("#aurora-start-button").click();
  await mobilePage.waitForFunction(()=>window.__auroraDebug.frameCount>=12,undefined,{timeout:90000,polling:100});
  await mobilePage.waitForFunction(()=>Number((document.querySelector("#fps")?.textContent||"").replace(/[^0-9]/g,""))>0,undefined,{timeout:90000,polling:100});
  await mobilePage.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded&&!a.fatal},undefined,{timeout:90000,polling:100});
@@ -369,6 +375,8 @@ try {
   safariPage.on("pageerror", error => safariErrors.push(error.message));
   safariPage.on("console", message => { if (message.type() === "error") safariErrors.push(message.text()); });
   await safariPage.goto("http://127.0.0.1:4173", { waitUntil: "domcontentloaded" });
+  await safariPage.locator("#aurora-start-button").waitFor({ state: "visible", timeout: 45000 });
+  await safariPage.locator("#aurora-start-button").click();
   await safariPage.waitForFunction(() => window.__auroraAssetStatus && document.querySelector("#storyPanel"), undefined, { timeout: 45000, polling: 100 });
   await safariPage.waitForFunction(() => { const a = window.__auroraAssetStatus?.(); return a && (a.fatal || (a.courtyardLoaded && a.protagonistLoaded && a.metadataLoaded)); }, undefined, { timeout: 90000, polling: 100 });
   await safariPage.waitForFunction(() => document.querySelector("#scheduleChip")?.textContent === "Dia 1 · 08:00 · Pátio", undefined, { timeout: 15000, polling: 100 });
