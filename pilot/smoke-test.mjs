@@ -36,30 +36,30 @@ try{
  if(!startup.build||startup.build.includes("__AURORA_BUILD_SHA__"))throw Error("Build SHA stamp was not replaced");
  if(startup.statusClass.includes("is-error")||await page.evaluate(()=>window.__auroraHasFatalError?.()))throw Error("Unexpected fatal status on successful startup");
  if(startup.interactVisible||startup.fallbackVisible)throw Error("Interaction/fallback visibility invalid: "+JSON.stringify(startup));
- const cutscenePage = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
- await cutscenePage.addInitScript(() => localStorage.setItem("aurora-rpg-save-v1", JSON.stringify({
+ await page.setViewportSize({ width: 390, height: 844 });
+ await page.evaluate(() => localStorage.setItem("aurora-rpg-save-v1", JSON.stringify({
    version: 1, questStep: 5, spellUnlocked: true,
    litLanterns: ["lantern1", "lantern2", "lantern3"], selectedHouse: null
  })));
- await cutscenePage.goto("http://127.0.0.1:4173", { waitUntil: "domcontentloaded" });
- await cutscenePage.waitForFunction(() => { const a = window.__auroraAssetStatus?.(); return a && a.courtyardLoaded && a.protagonistLoaded; }, undefined, { timeout: 90000, polling: 100 });
- await cutscenePage.locator("#storyToggle").click();
- await cutscenePage.locator('#houseChoices [data-house="Aurora"]').click();
- await cutscenePage.locator("#dialogClose").click();
- await cutscenePage.locator("#aurora-after-courtyard").waitFor({ state: "visible", timeout: 10000 });
- await cutscenePage.locator("#aurora-after-courtyard button").click();
- if (!(await cutscenePage.locator("#aurora-after-courtyard .ac-letter").isVisible())) throw Error("Cutscene letter was not displayed");
- for (let i = 0; i < 2; i++) await cutscenePage.locator("#aurora-after-courtyard button").click();
- await cutscenePage.locator("#aurora-after-courtyard button").click();
- await cutscenePage.locator("#aurora-after-courtyard .ac-wallet").waitFor({ state: "visible" });
- await cutscenePage.locator("#aurora-after-courtyard button", { hasText: "Confirmar compra" }).click();
- await cutscenePage.locator("#aurora-after-courtyard button", { hasText: "Voltar ao pátio" }).click();
- const economyResult = await cutscenePage.evaluate(() => JSON.parse(localStorage.getItem("aurora-rpg-economy-v1") || "null"));
+ await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+ await page.waitForFunction(() => { const a = window.__auroraAssetStatus?.(); return a && a.courtyardLoaded && a.protagonistLoaded; }, undefined, { timeout: 90000, polling: 100 });
+ await page.locator("#storyToggle").click();
+ await page.locator('#houseChoices [data-house="Aurora"]').click();
+ await page.locator("#dialogClose").click();
+ await page.locator("#aurora-after-courtyard").waitFor({ state: "visible", timeout: 10000 });
+ await page.locator("#aurora-after-courtyard button").click();
+ if (!(await page.locator("#aurora-after-courtyard .ac-letter").isVisible())) throw Error("Cutscene letter was not displayed");
+ for (let i = 0; i < 2; i++) await page.locator("#aurora-after-courtyard button").click();
+ await page.locator("#aurora-after-courtyard button").click();
+ await page.locator("#aurora-after-courtyard .ac-wallet").waitFor({ state: "visible" });
+ await page.locator("#aurora-after-courtyard button", { hasText: "Confirmar compra" }).click();
+ await page.locator("#aurora-after-courtyard button", { hasText: "Voltar ao pátio" }).click();
+ const economyResult = await page.evaluate(() => JSON.parse(localStorage.getItem("aurora-rpg-economy-v1") || "null"));
  if (!economyResult || economyResult.studentCoins !== 4 || !economyResult.cutsceneCompleted ||
      !["field_notebook", "ink_and_quill", "beginner_rune_kit", "ingredient_pouch"].every(id => economyResult.inventory.some(item => item.id === id))) {
    throw Error("Cutscene purchase/economy persistence failed: " + JSON.stringify(economyResult));
  }
- const hudResult = await cutscenePage.evaluate(async () => {
+ const hudResult = await page.evaluate(async () => {
    const { mountCornerHud } = await import("/src/ui/corner-hud.js");
    const hud = mountCornerHud({ getState: () => ({ name: "Estudante", hp: 76, maxHp: 100, house: "Aurora" }) });
    const root = hud.element, dpad = document.querySelector("#touch");
@@ -83,7 +83,7 @@ try{
  }
  console.log("AFTER_COURTYARD_CUTSCENE_PASS", JSON.stringify({ studentCoins: economyResult.studentCoins, inventory: economyResult.inventory.map(item => item.id) }));
  console.log("CORNER_HUD_MODULE_PASS", JSON.stringify(hudResult));
- await cutscenePage.close();
+ 
  if(externalRequests.length)throw Error("External requests detected (CDN forbidden): "+externalRequests.join(", "));
  const meshoptFree=await page.evaluate(async()=>{for(const name of ["aurora_academy_courtyard.glb","aurora_protagonist_rig.glb"]){const r=await fetch("/assets/"+name);const b=await r.arrayBuffer();const v=new DataView(b);const n=v.getUint32(12,true);const j=JSON.parse(new TextDecoder().decode(b.slice(20,20+n)));if((j.extensionsUsed||[]).includes("EXT_meshopt_compression")||(j.extensionsRequired||[]).includes("EXT_meshopt_compression"))return false;}return true});if(!meshoptFree)throw Error("A published GLB still requires EXT_meshopt_compression");
  const anim=await page.evaluate(()=>Object.fromEntries(Object.entries(window.__auroraAnimations||{}).map(([k,v])=>[k,Boolean(v)])));if(!anim.Idle||!anim.Walk||!anim.CastLume)throw Error("Idle/Walk/CastLume animation group missing: "+JSON.stringify(anim));
