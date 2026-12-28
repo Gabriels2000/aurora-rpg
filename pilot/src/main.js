@@ -1187,7 +1187,10 @@ scene.onBeforeRenderObservable.add(() => {
   // Smoothly keep the protagonist in frame without changing camera rotation,
   // input basis, collision resolution, action-block time, or render quality.
   updateCameraFollow(dt);
-  if (frameCount % 6 === 0) renderMiniMap();
+  // Keep the heading marker synchronized on every movement frame. When stationary,
+  // retain the six-frame cadence to avoid unnecessary canvas work on low-end GPUs.
+  const minimapMovement = lastMovementDebug?.displacement;
+  if ((minimapMovement && Math.hypot(minimapMovement.x, minimapMovement.z) > 1e-6) || frameCount % 6 === 0) renderMiniMap();
   nearbyActor = null;
   let nearestDistance = Infinity;
   for (const actor of storyActors) {
