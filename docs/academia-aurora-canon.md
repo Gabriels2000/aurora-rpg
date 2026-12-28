@@ -163,7 +163,7 @@ O branch de trabalho exclusivo continua `rebuild/blender-babylon-pilot`. Nunca a
 
 
 ## 22. Sistemas do 1º ano e exclusões obrigatórias
-O escopo autorizado inclui eventos jogáveis; conquistas com títulos; Taça das Casas com pontos, placares e histórico; moral/disciplina em quatro níveis; amizade, rivalidade e confiança com consequências; alas expansíveis com cutscene silenciosa, pulável e compatível com movimento reduzido; passagens secretas por retratos e senha textual; Coelho Temporus como único pet funcional; uniforme escolar único com cor da casa; receitas exclusivamente de Poções; bestiário/herbário apenas do que foi estudado; quadro de avisos; diário de descobertas; e New Game+ com grimório cumulativo.
+O escopo autorizado inclui eventos jogáveis; conquistas com títulos; Taça das Casas com pontos, placares e histórico; moral/disciplina em quatro níveis; amizade, rivalidade e confiança com consequências; alas expansíveis com cutscene silenciosa, pulável e compatível com movimento reduzido; passagens secretas por retratos e senha textual; Coelho Temporus como único pet funcional; uniforme escolar único com cor da casa; receitas exclusivamente de Poções; bestiário/herbário como recursos acadêmicos de consulta, estudo e catalogação; sem plantio, cultivo, colheita ou jardinagem jogável; quadro de avisos; diário de descobertas; e New Game+ com grimório cumulativo.
 
 São proibidos: skins, pesca, culinária, xadrez, fotografia/modo foto, jardinagem, decoração, colecionáveis pesados, uniformes extras, outros pets e pets sem função. Não reinterpretar esses itens como cosméticos, minijogos ou conteúdo opcional.
 
