@@ -750,8 +750,8 @@
         "resultado",
         "consequências"
       ],
-      "status": "NÃO IMPLEMENTADO — gameplay completo",
-      "engine": "motor persistente disponível em pilot/src/school-events.js; interface e gatilhos narrativos ainda NÃO IMPLEMENTADOS"
+      "status": "PARCIALMENTE IMPLEMENTADO — Cerimônia de ingresso e Primeira Luz jogáveis; demais eventos NÃO IMPLEMENTADOS",
+      "engine": "motor persistente, painel de objetivos, gatilhos das missões do pátio, títulos e save/restore implementados"
     },
     "achievements": {
       "titleGrantedOnVerifiedMilestone": true,
