@@ -108,7 +108,7 @@ export function mountAfterCourtyardCutscene({
     el.type = "button";
     el.className = secondary ? "secondary" : "";
     el.textContent = label;
-    el.addEventListener("click", handler, { once: true });
+    el.addEventListener("click", handler);
     actions.append(el);
   }
   function setProgress(value) { progress.style.width = `${value}%`; }
