@@ -343,8 +343,6 @@
     "fronteiras"
   ],
   "clubs": [
-    "xadrez mágico",
-    "jardinagem",
     "astronomia",
     "música visual",
     "exploração",
@@ -360,14 +358,14 @@
     "Grupos de estudo"
   ],
   "personalLife": [
-    "uniformes diário, esportivo e cerimonial",
     "mochila e inventário",
     "correspondências de família, amigos e professores",
     "aniversários",
     "mesada, pequenas compras e recompensas",
     "excursões",
     "intercâmbio",
-    "férias com atividades opcionais e gancho narrativo"
+    "férias com atividades opcionais e gancho narrativo",
+    "uniforme escolar padrão único; a cor de identificação muda conforme a casa escolhida"
   ],
   "studentCouncilElections": "Eleições anuais entre estudantes mais velhos, com debates e rivalidades.",
   "combatTypes": [
@@ -510,12 +508,10 @@
     "features": [
       "alvo rúnico para Magia/Duelo",
       "caldeirão pessoal para Poções/Alquimia",
-      "canteiros de Lírio de Luz, Lavanda Lunar e Rosa de Gelo",
-      "refúgio de Lumifelis, Corujalume e Coelho-de-Cristal",
       "altar dos oito selos, relíquias e páginas da fundação",
-      "personalização por Transfiguração: Outono, Inverno e Observatório",
       "paletas das casas Aurora, Brumafria e Raizalta",
-      "convites opcionais a colegas de confiança"
+      "convites opcionais a colegas de confiança",
+      "ponto de registro de descobertas e caminho de retorno; sem decoração ou jardinagem"
     ]
   },
   "interactivePortraitsAndStatues": {
@@ -527,7 +523,7 @@
     ]
   },
   "kitchenAndTrophyGallery": {
-    "centralKitchen": "ligada ao refeitório e ao Subsolo; Culinária Mágica, boatos e missões furtivas",
+    "centralKitchen": "Cozinha Central é cenário de serviço e passagem; culinária, receitas alimentares e minijogos de cozinha são proibidos.",
     "houseCupGallery": "histórico das competições, placas dos vencedores e segredos de ex-alunos"
   },
   "restrictedArchive": {
@@ -2745,5 +2741,206 @@
       "nenhuma regressão visual ou de desempenho"
     ],
     "physicalHardwareStatus": "NÃO MEDIDO até execução em aparelho real"
-  }
+  },
+  "canonicalScopeExclusions": {
+    "prohibited": [
+      "skins",
+      "pesca",
+      "culinária",
+      "xadrez",
+      "fotografia/modo foto",
+      "jardinagem",
+      "decoração",
+      "colecionáveis pesados",
+      "uniformes extras",
+      "pets sem função"
+    ],
+    "singlePet": {
+      "id": "coelho_temporus",
+      "name": "Coelho Temporus",
+      "appearance": "coelho branco",
+      "rule": "único pet do jogo; sem outros pets adotáveis",
+      "functions": [
+        "entregar e buscar cartas na aba Correio",
+        "abrir fenda visual para farejar personagens próximos",
+        "farejar passagens secretas",
+        "avisar ronda noturna",
+        "buscar item perdido",
+        "marcar caminho de volta na Câmara da Primeira Luz"
+      ],
+      "asset": {
+        "oneLightweightModel": true,
+        "noAudio": true,
+        "lazyLoad": true
+      },
+      "status": "NÃO IMPLEMENTADO"
+    }
+  },
+  "schoolSystems": {
+    "events": {
+      "description": "eventos escolares com etapas, objetivos, participação e consequências jogáveis",
+      "year1Scope": [
+        "Cerimônia de ingresso",
+        "evento narrativo Mistério da Primeira Luz",
+        "primeiro evento competitivo da turma"
+      ],
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "achievements": {
+      "titles": true,
+      "criteriaMustBeExplicit": true,
+      "noMissableCoreProgress": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "houseCup": {
+      "points": true,
+      "liveScoreboard": true,
+      "individualAndHouseRanking": true,
+      "annualHistory": true,
+      "eventResults": true,
+      "antiExploit": "pontuação única por ação/objetivo, sem repetição farmável",
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "moralityDiscipline": {
+      "levels": [
+        {
+          "level": 1,
+          "name": "Leve"
+        },
+        {
+          "level": 2,
+          "name": "Moderada"
+        },
+        {
+          "level": 3,
+          "name": "Grave"
+        },
+        {
+          "level": 4,
+          "name": "Muito grave"
+        }
+      ],
+      "factors": [
+        "intenção",
+        "conhecimento da regra",
+        "dano",
+        "contexto",
+        "reincidência",
+        "reparação"
+      ],
+      "proportionalConsequences": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "relationships": {
+      "dimensions": [
+        "amizade",
+        "rivalidade",
+        "confiança"
+      ],
+      "consequences": [
+        "diálogos",
+        "convites",
+        "ajuda em aula/eventos",
+        "testemunhos",
+        "rotas narrativas"
+      ],
+      "noSingleGoodMeter": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "portraits": {
+      "secretPassages": true,
+      "passwordRequired": true,
+      "portraitDialogue": "texto, sem áudio",
+      "unlockAction": "senha correta abre passagem física e registra descoberta",
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "uniform": {
+      "oneStandardSchoolUniform": true,
+      "houseColorChangesWithSelection": true,
+      "extraUniformsForbidden": true,
+      "skinsForbidden": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "potionNotebook": {
+      "recipesOnlyForPotions": true,
+      "recordOnlyAfterStudyOrExperiment": true,
+      "noFoodRecipes": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "fieldGuides": {
+      "bestiary": "somente criaturas estudadas",
+      "herbarium": "somente plantas estudadas",
+      "unknownEntriesRemainSilhouetteOrQuestionMark": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "noticeBoard": {
+      "sections": [
+        "avisos",
+        "eventos",
+        "prazos",
+        "resultados da Taça das Casas"
+      ],
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "discoveryJournal": {
+      "records": "descobertas efetivamente realizadas",
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "newGamePlus": {
+      "keepsCumulativeSpellbook": true,
+      "keepsMasteredSpellsAndTechniques": true,
+      "doesNotAutoUnlockStoryAreas": true,
+      "status": "NÃO IMPLEMENTADO"
+    }
+  },
+  "year1ImplementationOrder": [
+    {
+      "order": 1,
+      "system": "Eventos jogáveis + objetivos/estado de evento",
+      "scope": "Cerimônia e Mistério da Primeira Luz",
+      "status": "NÃO IMPLEMENTADO"
+    },
+    {
+      "order": 2,
+      "system": "Conquistas com títulos",
+      "scope": "marcos reais do 1º ano",
+      "status": "NÃO IMPLEMENTADO"
+    },
+    {
+      "order": 3,
+      "system": "Taça das Casas",
+      "scope": "pontos, placar, histórico e validação anti-farm",
+      "status": "NÃO IMPLEMENTADO"
+    },
+    {
+      "order": 4,
+      "system": "Moral/disciplina e relações",
+      "scope": "quatro níveis e consequências em NPCs",
+      "status": "NÃO IMPLEMENTADO"
+    },
+    {
+      "order": 5,
+      "system": "Retratos e passagens secretas",
+      "scope": "senha textual e abertura de passagem",
+      "status": "NÃO IMPLEMENTADO"
+    },
+    {
+      "order": 6,
+      "system": "Coelho Temporus",
+      "scope": "um modelo leve e seis funções definidas",
+      "status": "NÃO IMPLEMENTADO"
+    },
+    {
+      "order": 7,
+      "system": "Uniforme, cadernos e guias",
+      "scope": "uniforme único, receitas de Poções, bestiário/herbário estudados",
+      "status": "NÃO IMPLEMENTADO"
+    },
+    {
+      "order": 8,
+      "system": "Quadro, diário e New Game+",
+      "scope": "registros persistentes e grimório cumulativo",
+      "status": "NÃO IMPLEMENTADO"
+    }
+  ]
 }
