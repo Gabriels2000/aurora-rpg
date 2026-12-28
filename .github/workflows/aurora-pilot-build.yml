@@ -335,7 +335,7 @@ jobs:
           } finally { await browser.close(); }
           JS
       - name: Publish optimized Blender GLBs to isolated preview branch
-        if: github.event_name == 'push' && github.ref == 'refs/heads/rebuild/blender-babylon-pilot'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/rebuild/blender-babylon-pilot' && needs.changes.outputs.blender == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
