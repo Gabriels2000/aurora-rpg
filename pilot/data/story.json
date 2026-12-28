@@ -454,7 +454,10 @@
             "integridade dos selos"
           ]
         }
-      ]
+      ],
+      "playerChoiceIsFree": true,
+      "canCompleteGameWithoutLearningAnyRestrictedSpell": true,
+      "learnedRestrictedSpellRequiredForFinale": false
     }
   },
   "primaryAntagonist": {
@@ -529,6 +532,11 @@
       "dano temporal residual e risco de perda irreversível de memória ou força vital",
       "uma única intervenção estritamente necessária"
     ],
-    "antiTrivialization": "exceção narrativa irrepetível como ferramenta de gameplay; não desbloqueável pelo jogador"
+    "antiTrivialization": "exceção narrativa irrepetível como ferramenta de gameplay; não desbloqueável pelo jogador",
+    "teacherRole": "diretor",
+    "recipient": "NPC",
+    "exclusiveTeacher": true,
+    "onlyAtCriticalMoment": true,
+    "onlyToPreventDeaths": true
   }
 }

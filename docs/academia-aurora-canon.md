@@ -29,7 +29,7 @@ Diretor-geral: Aldren Valemont. Vice-diretora: Seraphina Veyr. Chefes: Celestine
 População canônica: 192 estudantes (24 por ano, oito por casa em cada ano) e 37 integrantes da equipe, totalizando 229 pessoas. Aproximadamente 40 personagens recebem arcos profundos: 24 estudantes recorrentes, cinco integrantes da direção/chefias e 11 professores/funcionários-chave. Futuras multidões 3D devem reutilizar rig base com variações de cor, cabelo e acessórios.
 
 ## 5. Espaço acadêmico
-O edifício tem oito andares principais: térreo administrativo e de recepção; 2º vida acadêmica e convivência; 3º combate e treinamento; 4º magia e encantamentos; 5º alquimia e ciências naturais; 6º biblioteca e pesquisa; 7º artes arcanas e runas; 8º observatório e conhecimento avançado. Os espaços especiais incluem Subsolo autorizado, Torre Norte, Torre Sul, Pátio, Jardins, Estufas e Terrenos de treinamento. O inventário canônico contém 36 áreas acadêmicas, discriminadas em `pilot/data/world.json`.
+O edifício tem oito andares principais: térreo administrativo e de recepção; 2º vida acadêmica e convivência; 3º combate e treinamento; 4º magia e encantamentos; 5º alquimia e ciências naturais; 6º biblioteca e pesquisa; 7º artes arcanas e runas; 8º observatório e conhecimento avançado. Os espaços especiais incluem Subsolo autorizado, Torre Norte, Torre Sul, Pátio, Jardins, Estufas e Terrenos de treinamento. O inventário canônico contém **41 áreas acadêmicas**, discriminadas em `pilot/data/world.json`.
 
 ## 6. Rotina, calendário e avaliação
 A rotina diária e a grade semanal estão em `pilot/data/schedule.json`. A semana escolar contém três blocos de aula por dia letivo, com eletivas, clubes, treino e estudos. A avaliação usa escala 0–100 e pesos: teóricas 20%, práticas 30%, trabalhos/projetos 25%, exercícios/participação 15%, contínua 10%. A média anual é 50% do semestre 1 + 50% do semestre 2. Faixas: 90–100 Excelente; 80–89 Muito bom; 70–79 Bom; 60–69 Aprovado; 40–59 Recuperação; 0–39 Risco de reprovação, sempre com oportunidades de recuperação.
@@ -66,7 +66,7 @@ O pátio adota **Crepúsculo de Outono/Musgo**: grama musgo escura e terra batid
 Orçamento R$ 0; zero áudio (sem Web Audio API, música, SFX ou controles); sem CDN externa; alvo Intel UHD 620/WebGL 2 e Safari iPhone com `env(safe-area-inset-*)`; sem EXT_meshopt_compression. Pátio GLB otimizado abaixo de 3 MB e protagonista abaixo de 1,5 MB. Auto-Deploy permanece desligado. Trabalhar apenas na branch `rebuild/blender-babylon-pilot`; nunca tocar em `main`, produção, secrets ou Deploy Hook.
 
 
-## 12. Câmara da Primeira Luz — cânone evolutivo
+## 14. Câmara da Primeira Luz — cânone evolutivo
 A Câmara fica no subsolo do Pátio e permanece acessível do 1º ao 8º ano. É um hub pessoal de treino, pesquisa e descanso; cada ano letivo e o domínio demonstrado nas matérias liberam um novo selo e uma ala interna. A progressão é narrativa e pedagógica: nenhum selo é liberado apenas por calendário.
 
 - **Magia e Duelo:** alvo rúnico para combinações, precisão e treino não verbal a partir do 6º ano.
@@ -79,7 +79,7 @@ A Câmara fica no subsolo do Pátio e permanece acessível do 1º ao 8º ano. É
 
 A Câmara é planejada como um único conjunto modular leve. A existência canônica não autoriza criar vários GLBs ou aumentar o escopo do Vertical Slice do 1º Ano.
 
-## 13. Espaços, fantasmas e vida noturna
+## 15. Espaços, fantasmas e vida noturna
 A Cozinha Central conecta o Refeitório ao Subsolo e sustenta aulas opcionais de Culinária Mágica, boatos e missões furtivas. A Galeria da Taça das Casas preserva placares históricos, placas de vencedores e pistas deixadas por ex-alunos.
 
 Quatro fantasmas residentes compartilham um rig translúcido azul/prata, com identidade por vestes, postura, efeitos visuais e voz textual (sem áudio):
@@ -90,7 +90,7 @@ Quatro fantasmas residentes compartilham um rig translúcido azul/prata, com ide
 
 Retratos e estátuas podem reagir a interações, oferecer humor, pistas e dicas de passagens secretas. Entre 21h e 22h começa a ronda noturna: corredores ficam mais silenciosos, fantasmas circulam, passagens ocultas tornam-se perceptíveis e ser flagrado em área ou horário proibido pode gerar advertência ou perda de pontos, com resposta proporcional e possibilidade de contestação. Fragmentos e páginas da fundação podem ser encontrados nos oito andares; cada item possui registro de origem e vínculo com um dos oito selos.
 
-## 14. Arcos narrativos oficiais — oito anos
+## 16. Arcos narrativos oficiais — oito anos
 1. **1º — O Mistério da Primeira Luz:** lanternas e medalhão revelam runas à noite. Lumen, Clarus, dez runas, Elowen e os fantasmas conduzem à entrada da Câmara e ao primeiro selo.
 2. **2º — O Sinal das Estufas:** plantas raras murcham e criaturas escapam do reservatório durante o Festival das Casas e o Campeonato de Voo. A investigação combina Herbologia, Poções e Criaturas e libera o segundo selo.
 3. **3º — O Duelo Sabotado:** a sabotagem no Grande Torneio de Duelos revela pacto antigo entre ex-alunos ligados a famílias da República Mágica. Magia, Runologia I e História sustentam a investigação e o terceiro selo.
@@ -102,7 +102,7 @@ Retratos e estátuas podem reagir a interações, oferecer humor, pistas e dicas
 
 Cada arco anual deve conter investigação, aulas que ensinam as ferramentas necessárias, escolhas com consequências e resolução própria, mantendo mistérios maiores interligados. Os anos 4–8 aprofundam as consequências dos anteriores; não substituem a experiência completa do 1º Ano no primeiro lançamento.
 
-## 15. Trilhas de especialização — 4º ao 8º ano
+## 17. Trilhas de especialização — 4º ao 8º ano
 A partir do 4º ano, o estudante pode aprofundar uma trilha principal ou combinar duas em ritmo mais exigente. Trilhas são percursos de aprofundamento das matérias e eletivas existentes, não novas matérias obrigatórias nem aumento artificial de carga horária:
 - **Guardião de Duelo & Estratégia:** Combate, Defesa, Duelo e Estratégia.
 - **Alquimista & Botânico:** Poções, Alquimia, Herbologia e Cura.
@@ -112,24 +112,26 @@ A partir do 4º ano, o estudante pode aprofundar uma trilha principal ou combina
 
 A trilha escolhida influencia projetos, mentores, desafios, oportunidades e finais, mas não bloqueia a conclusão das matérias centrais. A combinação de duas trilhas deve exigir planejamento e pode reduzir tempo disponível para atividades opcionais, sem punir escolhas narrativas.
 
-## 16. Regras de produção e implementação
+## 18. Regras de produção e implementação
 Este cânone pode ser representado em Markdown e JSON leve neste lote. Não criar modelos 3D, áudio, CDN, dependências pagas ou novos serviços. A Câmara, fantasmas, cozinha, galeria e demais espaços entram no planejamento e no inventário de mundo, mas a implementação 3D continua limitada ao Vertical Slice do 1º Ano até aprovação explícita de expansão. Zero áudio é regra global, inclusive em música, fantasmas, efeitos e interfaces.
 
 
-## 17. Acervo dos Selos Partidos
+## 19. Magias restritas, defesas, antagonista e Temporus
+
+### Acervo dos Selos Partidos
 O **Acervo dos Selos Partidos** é uma seção muito antiga e proibida no **6º andar da Biblioteca**. Seu acesso é protegido por autorização, camadas de contenção e rastros de intrusão. Os vestígios e pistas do local estão ligados ao Guardião da Biblioteca/Arquivo. Os tomos das cinco Magias Restritas não podem ser acessados livremente.
 
-## 18. As cinco Magias Restritas e suas defesas
+### As cinco Magias Restritas e suas defesas
 - **Umbra Mentis:** manipulação/invasão mental. Defesa: **Speculum Mentis**, proteção da autonomia mental, detecção de intrusão e quebra do efeito.
 - **Frango Nexus:** ruptura de vínculos e selos mágicos. Defesa: **Nodus Restituo**, estabilização e recomposição de vínculos/selos.
 - **Haurio Lux:** dreno de luz/energia arcana. Defesa: **Lux Refugium**, contenção, proteção da fonte e restauração gradual.
 - **Vinculum Vocis:** silenciamento/subjugação da voz e vontade. Defesa: **Vox Libera**, quebra da coerção e restituição da autonomia.
 - **Scindo Mora:** fratura/corrupção temporal proibida. Defesa: **Ordo Temporis**, contenção da fratura e ancoragem causal sem reescrever eventos.
 
-Para **cada tomo**, o jogador escolhe obrigatoriamente: (a) aprender o feitiço, assumindo consequências em ética mágica, confiança dos NPCs e finais; (b) estudar apenas sua defesa/contrafeitiço; ou (c) recusar o uso e ajudar a selar o tomo. Não há aprendizagem automática. As defesas priorizam proteção, quebra segura de efeitos e prevenção.
+Para **cada tomo**, o jogador escolhe obrigatoriamente: (a) aprender o feitiço, assumindo consequências em ética mágica, confiança dos NPCs e finais; (b) estudar apenas sua defesa/contrafeitiço; ou (c) recusar o uso e ajudar a selar o tomo. Não há aprendizagem automática. A escolha é livre e individual para cada tomo; é possível concluir o jogo sem aprender nenhuma magia restrita. As defesas priorizam proteção, quebra segura de efeitos e prevenção.
 
-## 19. Severin Duskhollow
+### Severin Duskhollow
 **Severin Duskhollow**, ex-prodígio e arquivista ligado a correntes políticas da República Mágica, é o antagonista central conectado ao Acervo, às sabotagens e ao uso indevido das cinco Magias Restritas. Pistas progressivas surgem do 3º ao 8º ano: sabotagem, documentos e mapas adulterados, financiamento externo, evidências internacionais, confirmação pelos quatro fantasmas e confronto/julgamento. Sua identidade não é revelada no Vertical Slice do 1º Ano.
 
-## 20. Temporus — exceção ética absoluta
+### Temporus — exceção ética absoluta
 **Temporus** é uma magia temporal suprema, extremamente avançada, capaz de manipular o tempo conforme a vontade do conjurador. Regra rígida: **o diretor Aldren Valemont a ensina exclusivamente ao NPC no momento crítico exato, apenas para evitar mortes iminentes**. O jogador nunca aprende Temporus. Seu custo inclui exaustão arcana extrema e dano temporal residual, com risco de perda irreversível; é uma única intervenção estritamente necessária. Não pode ser trivializada para conveniência, repetição de eventos ou solução retroativa. É o contraponto ético direto a Scindo Mora.

@@ -17,6 +17,7 @@ const lessons = read("year1/lessons.json");
 const exams = read("year1/exams.json");
 const npcSchema = read("npcs.schema.json");
 const runtimeSource = fs.readFileSync(path.join(root, "src", "main.js"), "utf8");
+const canonMarkdown = fs.readFileSync(path.join(root, "../docs/academia-aurora-canon.md"), "utf8");
 
 const collectIds = (value) => {
   const ids = [];
@@ -97,6 +98,33 @@ assert.equal(story.supremeTemporalMagic.teacher, "Aldren Valemont");
 assert.equal(story.supremeTemporalMagic.playerLearns, false);
 assert.ok(story.supremeTemporalMagic.teachingRule.includes("apenas para evitar mortes iminentes"));
 assert.equal(curriculum.supremeTemporalMagic.teacher, "Aldren Valemont");
+
+
+assert.deepEqual(world.floors.map(f => f.floor).sort((a,b)=>a-b), [1,2,3,4,5,6,7,8], "floor numbers must be exactly 1–8");
+assert.match(canonMarkdown, /Versão:\*\* 1\.2\.0/);
+assert.match(canonMarkdown, /inventário canônico contém \*\*41 áreas acadêmicas\*\*/);
+const canonSectionNumbers = [...canonMarkdown.matchAll(/^## (\\d+)\\./gm)].map(m => Number(m[1]));
+assert.deepEqual(canonSectionNumbers, Array.from({length:19}, (_,i)=>i+1), "Markdown sections must be numbered 1–19 without duplicates");
+assert.equal(story.restrictedMagic.playerChoice.playerChoiceIsFree, true, "per-tome choice must be free");
+assert.equal(story.restrictedMagic.playerChoice.canCompleteGameWithoutLearningAnyRestrictedSpell, true, "game can be completed without restricted spells");
+assert.equal(curriculum.restrictedMagicModule.playerChoice.canCompleteGameWithoutLearningAnyRestrictedSpell, true);
+assert.deepEqual(story.restrictedMagic.spells.map(s=>s.name), ["Umbra Mentis","Frango Nexus","Haurio Lux","Vinculum Vocis","Scindo Mora"]);
+assert.deepEqual(curriculum.restrictedMagicModule.spells.map(s=>s.name), story.restrictedMagic.spells.map(s=>s.name));
+assert.deepEqual(curriculum.restrictedMagicModule.spells.map(s=>s.defense.id), story.restrictedMagic.spells.map(s=>s.defense.id));
+assert.deepEqual(world.restrictedArchive.linkedSpellIds, story.restrictedMagic.spells.map(s=>s.id));
+assert.equal(world.floors.find(f=>f.floor===6).restrictedSection.archiveId, "broken_seals_archive");
+assert.equal(world.floors.find(f=>f.floor===6).restrictedSection.guardianTrace.ghostId, "ghost_archive");
+assert.equal(story.primaryAntagonist.name, "Severin Duskhollow");
+assert.equal(story.primaryAntagonist.yearlyClues.length, 8);
+assert.equal(story.primaryAntagonist.yearlyClues[0].named, false, "Severin must not be exposed in Year 1");
+assert.equal(story.supremeTemporalMagic.teacher, "Aldren Valemont");
+assert.equal(story.supremeTemporalMagic.teacherRole, "diretor");
+assert.equal(story.supremeTemporalMagic.recipient, "NPC");
+assert.equal(story.supremeTemporalMagic.exclusiveTeacher, true);
+assert.equal(story.supremeTemporalMagic.onlyAtCriticalMoment, true);
+assert.equal(story.supremeTemporalMagic.onlyToPreventDeaths, true);
+assert.equal(story.supremeTemporalMagic.playerLearns, false);
+assert.ok(story.supremeTemporalMagic.cost.length >= 2 && story.supremeTemporalMagic.limits.length >= 2, "Temporus must have explicit cost and limits");
 
 assert.equal(lessons.year, 1);
 assert.equal(exams.semesterExams.length, 18, "nine first-year subjects need two separate semester exams");
