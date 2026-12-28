@@ -289,7 +289,10 @@ jobs:
           node --check src/main.js
           node --check smoke-test.mjs
           python3 -m py_compile ../blender/build_courtyard.py ../blender/build_protagonist_rig.py
-      - run: npm run build
+      - name: Build and stamp the pull request source SHA
+        run: npm run build
+        env:
+          AURORA_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       - run: npx playwright install --with-deps chromium
       - name: Browser smoke test
         run: |
@@ -306,6 +309,30 @@ jobs:
         with:
           name: aurora-protagonist-walking-capture
           path: artifacts/aurora-protagonist-walking.png
+          if-no-files-found: warn
+      - name: Upload desktop spawn screenshot even if smoke checks fail
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-spawn-desktop-capture
+          path: artifacts/aurora-spawn-desktop.png
+          if-no-files-found: error
+      - name: Upload desktop and mobile spawn/directional PNG captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-camera-directional-captures
+          path: |
+            artifacts/aurora-spawn-desktop.png
+            artifacts/aurora-desktop-W.png
+            artifacts/aurora-desktop-A.png
+            artifacts/aurora-desktop-S.png
+            artifacts/aurora-desktop-D.png
+            artifacts/aurora-mobile-spawn.png
+            artifacts/aurora-mobile-W.png
+            artifacts/aurora-mobile-A.png
+            artifacts/aurora-mobile-S.png
+            artifacts/aurora-mobile-D.png
           if-no-files-found: warn
       - name: Upload first-year events screenshot even if later smoke checks fail
         if: always()
@@ -328,6 +355,8 @@ jobs:
             page.on('pageerror',e=>errors.push(e.message));
             page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
             await page.goto('http://127.0.0.1:4173',{waitUntil:'domcontentloaded'});
+            await page.locator('#aurora-start-button').waitFor({state:'visible',timeout:45000});
+            await page.locator('#aurora-start-button').click();
             await page.waitForFunction(()=>window.__auroraDebug && window.__auroraAssetStatus,undefined,{timeout:45000,polling:100});
             await page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&(a.fatal||(a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded))},undefined,{timeout:90000,polling:100});
             const state=await page.evaluate(()=>{
@@ -351,7 +380,7 @@ jobs:
             const bounds=await up.boundingBox(); if(!bounds)throw new Error('Android D-pad up button is not visible');
             const touch=await context.newCDPSession(page);
             await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2}]});
-            await page.waitForTimeout(700);
+            try{await page.waitForFunction(before=>Math.hypot(window.__auroraDebug.player.position.x-before.x,window.__auroraDebug.player.position.z-before.z)>0.08,before,{timeout:10000,polling:50});}catch{}
             const held=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
             await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
             await touch.detach();

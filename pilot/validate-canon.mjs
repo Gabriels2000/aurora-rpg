@@ -284,7 +284,7 @@ assert.equal(glossary.spells.find(spell => spell.name === "Lumen")?.internalClip
 assert.ok(!runtimeSource.includes("AudioContext") && !runtimeSource.includes("webkitAudioContext") && !runtimeSource.includes("new Audio("), "audio APIs are forbidden");
 assert.ok(runtimeSource.includes('fetch("/data/schedule.json")'), "runtime schedule must load from canonical JSON");
 assert.ok(runtimeSource.includes("new ParticleSystem") && runtimeSource.includes("autumn-golden-leaves") && runtimeSource.includes("warm-fireflies"), "autumn particles must use local ParticleSystem instances");
-assert.ok(runtimeSource.includes("if (!pauseMovement) advanceScheduleBlock()"), "action-block time must remain frozen while paused");
+assert.ok(/if\s*\(!pauseMovement\)\s*advanceScheduleBlock\s*\(\s*(?:\{\s*silent\s*:\s*true\s*\})?\s*\)/.test(runtimeSource), "action-block time must remain frozen while paused");
 assert.ok(!/Aprenda Lume(?!n)|Use Lume(?!n)|Feitiço aprendido: LUME(?!N)/.test(runtimeSource), "player-facing spell name must be Lumen");
 
 console.log("AURORA_CANON_VALIDATION_PASS", JSON.stringify({

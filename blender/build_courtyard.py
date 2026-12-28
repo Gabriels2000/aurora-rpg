@@ -1,6 +1,6 @@
 """Autumn-twilight moss courtyard for Aurora RPG, Blender 4.2.9."""
 # Final art pass: moss ground, organic slate path, layered firs, amber foliage and emissive gothic details.
-import bpy, math, sys, json, random
+import bpy, math, sys, json, random, os, atexit, struct, traceback
 from pathlib import Path
 from mathutils import Vector
 import numpy as np
@@ -8,6 +8,81 @@ random.seed(41)
 args=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
 OUT=Path(args[0]).resolve() if args else Path.cwd()/"exports"
 OUT.mkdir(parents=True,exist_ok=True)
+# Blender exits 0 after a Python exception unless --python-exit-code is set;
+# fail the process if the GLB export never completed (run #721 silent loss).
+_EXPORT_DONE=[False]
+def _norm_name(name):
+    return "-".join(str(name).lower().replace("_", " ").replace("|", " ").split())
+def _validate_glb(path, label, min_bytes, node_fragments, material_fragments):
+    """Fail loudly on a missing, truncated or structurally incomplete GLB.
+
+    Mesh/node presence and material presence are checked separately: a merged
+    mesh keeps its node name while its material keeps the descriptive name
+    (e.g. node 'elowen-illuminated-book' vs material
+    'Elowen illuminated amber book'), so neither may stand in for the other.
+    """
+    data = path.read_bytes() if path.is_file() else b""
+    if len(data) < min_bytes:
+        raise RuntimeError("%s GLB missing or truncated: %s (%d bytes, minimum %d)" % (label, path, len(data), min_bytes))
+    magic, version, total = struct.unpack_from("<4sII", data, 0)
+    if magic != b"glTF" or version != 2 or total != len(data):
+        raise RuntimeError("%s GLB header invalid: magic=%r version=%r declared=%d actual=%d" % (label, magic, version, total, len(data)))
+    chunk_len, chunk_type = struct.unpack_from("<I4s", data, 12)
+    if chunk_type != b"JSON" or 20 + chunk_len > len(data):
+        raise RuntimeError("%s GLB JSON chunk missing or truncated" % label)
+    gltf = json.loads(data[20:20 + chunk_len].decode("utf-8").rstrip(" \t\r\n\0"))
+    nodes = [_norm_name(n.get("name", "")) for n in gltf.get("nodes", [])]
+    meshes = gltf.get("meshes", [])
+    materials = [_norm_name(m.get("name", "")) for m in gltf.get("materials", [])]
+    if not nodes or not meshes or not materials:
+        raise RuntimeError("%s GLB incomplete: nodes=%d meshes=%d materials=%d" % (label, len(nodes), len(meshes), len(materials)))
+    for node in gltf.get("nodes", []):
+        if "mesh" in node and not 0 <= node["mesh"] < len(meshes):
+            raise RuntimeError("%s GLB node references missing mesh %r" % (label, node.get("mesh")))
+    for mesh in meshes:
+        for prim in mesh.get("primitives", []):
+            if "POSITION" not in prim.get("attributes", {}):
+                raise RuntimeError("%s GLB mesh %r has a primitive without POSITION" % (label, mesh.get("name")))
+            if "material" in prim and not 0 <= prim["material"] < len(materials):
+                raise RuntimeError("%s GLB mesh %r references missing material %r" % (label, mesh.get("name"), prim.get("material")))
+    missing_nodes = [f for f in node_fragments if not any(f in n for n in nodes)]
+    missing_materials = [f for f in material_fragments if not any(f in m for m in materials)]
+    if missing_nodes or missing_materials:
+        raise RuntimeError("%s GLB essential content missing: nodes=%r materials=%r (node names=%r, material names=%r)" % (label, missing_nodes, missing_materials, nodes, materials))
+    return {"bytes": len(data), "nodes": nodes, "meshCount": len(meshes), "materialCount": len(materials),
+            "animations": [a.get("name") for a in gltf.get("animations", [])]}
+
+def _validate_courtyard_export():
+    # Essential nodes: Elowen's merged detail meshes (book mesh included).
+    # The noticeboard/mural is merged into the static material groups, so its
+    # GLB evidence is its parchment/cedar materials plus the meta obstacle.
+    info = _validate_glb(OUT / "aurora_academy_courtyard.glb", "courtyard", 32768,
+        ["elowen-illuminated-book", "elowen-layered-robe", "elowen-warm-complexion"],
+        ["elowen-illuminated-amber-book", "old-parchment", "aged-red-cedar"])
+    elowen_nodes = [n for n in info["nodes"] if n.startswith("elowen-")]
+    if len(elowen_nodes) < 9:
+        raise RuntimeError("courtyard GLB Elowen detail meshes missing: %r" % elowen_nodes)
+    for extra in ("courtyard_meta.json", "courtyard_preview.png", "courtyard_facade_medallion.png"):
+        artifact = OUT / extra
+        if not artifact.is_file() or artifact.stat().st_size == 0:
+            raise RuntimeError("courtyard artifact missing or empty: %s" % artifact)
+    meta = json.loads((OUT / "courtyard_meta.json").read_text(encoding="utf8"))
+    required_obstacles = {o["id"] for o in [{"id": "entrance-stairs", "minX": -3.4, "maxX": 3.4, "minZ": -12.3, "maxZ": -9.18}, {"id": "academy", "minX": -10.4, "maxX": 10.4, "minZ": -16, "maxZ": -11.85}, {"id": "cart", "minX": -10.75, "maxX": -7.25, "minZ": 1.55, "maxZ": 3.26}, {"id": "noticeboard", "minX": 7.4, "maxX": 9.8, "minZ": 0.7, "maxZ": 1.18}, {"id": "lantern1", "minX": -6.94, "maxX": -6.66, "minZ": -4.84, "maxZ": -4.56}, {"id": "lantern2", "minX": 6.66, "maxX": 6.94, "minZ": -4.84, "maxZ": -4.56}, {"id": "lantern3", "minX": 3.66, "maxX": 3.94, "minZ": 7.26, "maxZ": 7.54}, {"id": "bench-west", "minX": -9.3, "maxX": -6.7, "minZ": 6.69, "maxZ": 7.32}, {"id": "bench-east", "minX": 6.7, "maxX": 9.3, "minZ": 6.69, "maxZ": 7.32}, {"id": "elowen", "minX": -0.55, "maxX": 0.55, "minZ": -2.05, "maxZ": -0.95}, {"id": "pine-1", "minX": -19.397, "maxX": -16.603, "minZ": -13.397, "maxZ": -10.603}, {"id": "pine-2", "minX": -16.27, "maxX": -13.73, "minZ": -6.27, "maxZ": -3.73}, {"id": "pine-3", "minX": -19.397, "maxX": -16.603, "minZ": 2.603, "maxZ": 5.397}, {"id": "pine-4", "minX": -15.143, "maxX": -12.857, "minZ": 10.857, "maxZ": 13.143}, {"id": "pine-5", "minX": 12.857, "maxX": 15.143, "minZ": 10.857, "maxZ": 13.143}, {"id": "pine-6", "minX": 16.603, "maxX": 19.397, "minZ": 2.603, "maxZ": 5.397}, {"id": "pine-7", "minX": 13.73, "maxX": 16.27, "minZ": -6.27, "maxZ": -3.73}, {"id": "pine-8", "minX": 16.603, "maxX": 19.397, "minZ": -13.397, "maxZ": -10.603}, {"id": "pine-9", "minX": -12.016, "maxX": -9.984, "minZ": 7.984, "maxZ": 10.016}, {"id": "pine-10", "minX": 9.984, "maxX": 12.016, "minZ": 7.984, "maxZ": 10.016}, {"id": "deciduous-1", "minX": -16.419999999999998, "maxX": -15.979999999999999, "minZ": 8.28, "maxZ": 8.72}, {"id": "deciduous-2", "minX": 15.88, "maxX": 16.32, "minZ": -1.42, "maxZ": -0.98}, {"id": "deciduous-3", "minX": -16.72, "maxX": -16.28, "minZ": -3.4200000000000004, "maxZ": -2.98}, {"id": "deciduous-4", "minX": 13.28, "maxX": 13.72, "minZ": 10.28, "maxZ": 10.72}, {"id": "barrel", "minX": -15.53, "maxX": -14.47, "minZ": -0.53, "maxZ": 0.53}, {"id": "carriage", "minX": -15.42, "maxX": -11.58, "minZ": 13.25, "maxZ": 14.75}, {"id": "east-wall", "minX": 17.25, "maxX": 18.15, "minZ": -15.5, "maxZ": 15.5}, {"id": "west-wall", "minX": -18.15, "maxX": -17.25, "minZ": -15.5, "maxZ": 15.5}]}
+    if {o.get("id") for o in meta.get("obstacles", [])} != required_obstacles:
+        raise RuntimeError("courtyard meta obstacle set mismatch")
+    print("COURTYARD_GLB_OK", {"bytes": info["bytes"], "meshes": info["meshCount"],
+          "materials": info["materialCount"], "elowenNodes": elowen_nodes}, flush=True)
+    return info
+def _require_export():
+    try:
+        if not _EXPORT_DONE[0]:
+            raise RuntimeError("courtyard GLB export never completed")
+        _validate_courtyard_export()
+    except Exception:
+        traceback.print_exc()
+        print("COURTYARD_EXPORT_MISSING_OR_INVALID", OUT / "aurora_academy_courtyard.glb", flush=True)
+        os._exit(1)
+atexit.register(_require_export)
 bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete(use_global=False)
 S=bpy.context.scene;S.render.engine="BLENDER_EEVEE_NEXT";S.render.resolution_x=1280;S.render.resolution_y=720;S.render.resolution_percentage=100;S.render.image_settings.file_format="PNG";S.view_settings.view_transform="AgX";S.world.color=(.08,.12,.19);S.world.use_nodes=True;world_bg=S.world.node_tree.nodes.get("Background");world_bg.inputs["Color"].default_value=(.025,.045,.085,1);world_bg.inputs["Strength"].default_value=.42
 def image(name,size,kind):
@@ -33,7 +108,10 @@ def mat(n,c,kind=None,metal=0,emit=None):
     if kind:
         t=m.node_tree.nodes.new("ShaderNodeTexImage");t.image=image(n+" procedural",512 if kind=="ground" else 256,kind);m.node_tree.links.new(t.outputs["Color"],p.inputs["Base Color"])
     return m
-MOSS=mat("Deep moss ground",(.13,.20,.13),"ground");ST=mat("Academy stone",(.43,.47,.49),"stone");SL=mat("Slate roofing",(.10,.15,.21),"slate");WD=mat("Aged red cedar",(.29,.11,.065),"wood");BR=mat("Brushed brass",(.58,.39,.15),"brass",.65);IR=mat("Forged dark iron",(.065,.08,.095),"iron",.8);PN=mat("Deep evergreen",(.025,.14,.10));PN2=mat("Evergreen highlight",(.045,.21,.14));AM=mat("Autumn amber foliage",(.48,.22,.055));GL=mat("Amber window glass",(.95,.38,.08),None,0,(1,.25,.035));GL.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=1.4;TE=mat("Teal rune glass",(.02,.3,.32),None,.45,(.02,.25,.27));TE.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=1.1;PAPER=mat("Old parchment",(.82,.72,.53));RED=mat("Oxblood cloth",(.38,.035,.05));EL=mat("Elowen layered robe",(.055,.13,.22));EL2=mat("Elowen teal mantle",(.055,.26,.28));ELHAIR=mat("Elowen chestnut hair",(.25,.085,.045));ELSKIN=mat("Elowen warm skin",(.72,.43,.31));BOOK=mat("Elowen illuminated amber book",(.82,.48,.13),None,.2,(1,.48,.14));BOOK.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=2.2
+MOSS=mat("Deep moss ground",(.086,.135,.070),"ground");ST=mat("Academy stone",(.135,.170,.200),"stone");SL=mat("Slate roofing",(.10,.15,.21),"slate");WD=mat("Aged red cedar",(.270,.090,.020),"wood");BR=mat("Brushed brass",(.680,.330,.060),"brass",.65);IR=mat("Forged dark iron",(.065,.08,.095),"iron",.8);PN=mat("Deep evergreen",(.025,.14,.10));PN2=mat("Evergreen highlight",(.045,.21,.14));AM=mat("Autumn amber foliage",(.48,.22,.055));GL=mat("Amber window glass",(.95,.38,.08),None,0,(1,.25,.035));GL.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=1.4;TE=mat("Neutral rune stone",(.34,.33,.27),None,.05);PAPER=mat("Old parchment",(.82,.72,.53));RED=mat("Oxblood cloth",(.38,.035,.05));EL=mat("Elowen layered robe",(.055,.13,.22));EL2=mat("Elowen teal mantle",(.055,.26,.28));ELHAIR=mat("Elowen chestnut hair",(.25,.085,.045));ELFACE=mat("Elowen warm complexion",(.72,.43,.31));BOOK=mat("Elowen illuminated amber book",(.82,.48,.13),None,.2,(1,.48,.14));BOOK.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=2.2
+EYEIVORY=mat("Elowen ivory sclera",(.90,.84,.72))
+EYES=mat("Elowen deep eyes",(.055,.035,.026))
+LIPS=mat("Elowen soft lips",(.48,.22,.20))
 def finish(o,m,b=.035):
     o.data.materials.append(m)
     if b:
@@ -90,9 +168,9 @@ for x in (-6.8,6.8):
 for x in (-10.2,10.2):
     cyl("Academy tower shaft",(x,-13.8,5),1.25,10,ST);cyl("Tower slate crown",(x,-13.8,10.2),1.5,.4,SL)
     bpy.ops.mesh.primitive_cone_add(vertices=12,radius1=1.05,radius2=.04,depth=2.6,location=(x,-13.8,12));finish(bpy.context.object,SL,0)
-# teal and gold medallion inlaid into paving
+# neutral stone and gold medallion inlaid into paving
 # Entrance medallion is embedded into the threshold approach, not under the teacher.
-cyl("Medallion outer brass",(0,-8.4,.12),1.5,.14,BR,48);cyl("Medallion teal enamel",(0,-8.4,.21),1.27,.07,TE,48);cyl("Medallion inner ring",(0,-8.4,.26),.9,.035,BR,48)
+cyl("Medallion outer brass",(0,-8.4,.12),1.5,.14,BR,48);cyl("Medallion neutral inlay",(0,-8.4,.21),1.27,.07,TE,48);cyl("Medallion inner ring",(0,-8.4,.26),.9,.035,BR,48)
 for i in range(8):
     a=i*math.tau/8;ball("Medallion star",(math.cos(a)*1.05,-8.4+math.sin(a)*1.05,.29),(.07,.07,.04),GL)
 def needle_mass(name,center,axis,length,width,material):
@@ -176,28 +254,47 @@ for x,y in [(-8,7),(8,7)]:
     box("Bench book",(x+.4,y-.15,.81),(.4,.28,.08),BR,.01)
 cyl("Barrel wood body",(-15,0,.52),.5,1.04,WD,12)
 for z in (.12,.5,.92):cyl("Barrel iron hoop",(-15,0,z),.53,.06,IR,12)
-box("Distant carriage",(0,15,.9),(3.5,1.5,1.35),WD,.08)
-for x in (-1.3,1.3):cyl("Carriage wheel",(x,15,.55),.62,.13,IR,16)
+box("Distant carriage",(-13.5,14,.9),(3.5,1.5,1.35),WD,.08)
+for x in (-14.8,-12.2):cyl("Carriage wheel",(x,14,.55),.62,.13,IR,16)
 # Blender-authored Elowen: layered robe, gold collar, chestnut hair and illuminated field book.
-cyl("Elowen rune dais",(0,-1.5,.05),1.7,.08,TE,32)
+cyl("Rune dais",(0,-1.5,.05),1.7,.08,TE,32)
 cyl("elowen-layered-robe",(0,-1.5,1.02),.50,1.82,EL,24)
 cyl("elowen-outer-mantle",(0,-1.52,1.04),.43,1.56,EL2,24)
 cyl("elowen-gold-robe-hem",(0,-1.5,.20),.51,.09,BR,32)
 bpy.ops.mesh.primitive_torus_add(major_radius=.28,minor_radius=.055,major_segments=24,minor_segments=8,location=(0,-1.5,1.68),rotation=(math.pi/2,0,0));finish(bpy.context.object,BR,.008);bpy.context.object.name="elowen-gold-collar"
-ball("elowen-face",(0,-1.52,1.95),(.27,.25,.32),ELSKIN)
+cyl("elowen-neck",(0,-1.52,1.68),.13,.27,ELFACE,16)
+ball("elowen-face",(0,-1.52,1.95),(.27,.25,.32),ELFACE)
 ball("elowen-swept-hair",(0,-1.49,2.16),(.32,.29,.23),ELHAIR)
+# Distinct facial landmarks make Elowen readable at the normal gameplay camera.
 for side in (-1,1):
+    ball("elowen-ear",(side*.255,-1.55,1.94),(.06,.075,.085),ELFACE)
+    ball("elowen-eye-ivory",(side*.095,-1.754,1.985),(.056,.035,.039),EYEIVORY)
+    ball("elowen-eye-iris",(side*.095,-1.785,1.985),(.027,.018,.028),EYES)
+    ball("elowen-eye-highlight",(side*.085,-1.802,1.999),(.009,.006,.009),EYEIVORY)
+    rod("elowen-eyebrow",(side*.05,-1.765,2.055),(side*.145,-1.75,2.072),.018,ELHAIR)
+    ball("elowen-cheek-blush",(side*.17,-1.766,1.89),(.045,.012,.026),LIPS)
     ball("elowen-long-hair-lock",(side*.24,-1.54,1.83),(.10,.13,.34),ELHAIR)
+    ball("elowen-swept-bang",(side*.105,-1.72,2.12),(.14,.075,.095),ELHAIR)
     rod("elowen-robe-sleeve",(side*.31,-1.52,1.48),(side*.55,-1.83,1.08),.12,EL2)
+    ball("elowen-hand",(side*.56,-1.86,1.06),(.105,.085,.12),ELFACE)
+    ball("elowen-boot",(side*.19,-2.05,.12),(.16,.25,.11),IR)
+ball("elowen-nose",(0,-1.79,1.93),(.035,.045,.058),ELFACE)
+rod("elowen-mouth",(-.058,-1.782,1.842),(.058,-1.782,1.842),.012,LIPS)
+# Fine gold details define the uniform without competing with the face or book.
+bpy.ops.mesh.primitive_torus_add(major_radius=.49,minor_radius=.022,major_segments=32,minor_segments=6,location=(0,-1.5,.82));finish(bpy.context.object,BR,.004);bpy.context.object.name="elowen-gold-waist-sash"
+for button_z in (.92,1.16,1.40):
+    ball("elowen-gold-robe-button",(0,-2.025,button_z),(.032,.018,.032),BR)
 box("elowen-illuminated-book",(.56,-1.92,1.18),(.34,.12,.42),BOOK,.025)
 box("elowen-book-pages",(.56,-2.0,1.18),(.28,.035,.34),PAPER,.012)
+rod("elowen-book-gold-spine",(.39,-2.0,.99),(.39,-2.0,1.37),.018,BR)
+ball("elowen-book-clasp",(.56,-2.005,1.18),(.045,.014,.055),BR)
 # Ambient occlusion is baked after static material merging, directly into the active
 # vertex-color layer exported as glTF COLOR_0. Warm/cool contrast is already in
-# the moss/slate ground texture and emissive amber/teal material textures.
+# the moss/slate ground texture and emissive amber material textures.
 # Exportable single source of truth for navigation/collision anchors.
-meta={"buildRevision":"aurora-final-performance-art-v1","visualStyle":"autumn-twilight-moss","geometryBudget":{"minTriangles":40000,"maxTriangles":60000,"maxDrawGroups":25},"bounds":{"minX":-18,"maxX":18,"minZ":-15.5,"maxZ":15.5},"walkable":[{"minX":-12,"maxX":12,"minZ":-12,"maxZ":13}],
-"obstacles":[{"id":"academy","minX":-11,"maxX":11,"minZ":-16,"maxZ":-12},{"id":"cart","minX":-11,"maxX":-7,"minZ":1.4,"maxZ":3.6},{"id":"noticeboard","minX":7.2,"maxX":10,"minZ":.4,"maxZ":1.6},{"id":"lantern3","minX":3.35,"maxX":4.25,"minZ":6.95,"maxZ":7.85},{"id":"east-wall","minX":17.4,"maxX":18.0,"minZ":-16,"maxZ":16},{"id":"west-wall","minX":-18.0,"maxX":-17.4,"minZ":-16,"maxZ":16}],
-"anchors":{"spawn":{"x":0,"z":10},"elowen":{"x":0,"z":-1.5},"portal":{"x":0,"z":-10.8},"noticeboard":{"x":8.6,"z":1.8},"lantern1":{"x":-6.8,"z":-4.7},"lantern2":{"x":6.8,"z":-4.7},"lantern3":{"x":3.8,"z":7.4}}}
+meta={"buildRevision":"aurora-final-performance-art-v1","visualStyle":"autumn-twilight-moss","geometryBudget":{"minTriangles":40000,"maxTriangles":60000,"maxDrawGroups":25},"bounds":{"minX":-18.15,"maxX":18.15,"minZ":-15.5,"maxZ":15.5},"walkable":[{"minX":-12,"maxX":12,"minZ":-12,"maxZ":13}],
+"obstacles":[{"id":"entrance-stairs","minX":-3.4,"maxX":3.4,"minZ":-12.3,"maxZ":-9.18},{"id":"academy","minX":-10.4,"maxX":10.4,"minZ":-16,"maxZ":-11.85},{"id":"cart","minX":-10.75,"maxX":-7.25,"minZ":1.55,"maxZ":3.26},{"id":"noticeboard","minX":7.4,"maxX":9.8,"minZ":0.7,"maxZ":1.18},{"id":"lantern1","minX":-6.94,"maxX":-6.66,"minZ":-4.84,"maxZ":-4.56},{"id":"lantern2","minX":6.66,"maxX":6.94,"minZ":-4.84,"maxZ":-4.56},{"id":"lantern3","minX":3.66,"maxX":3.94,"minZ":7.26,"maxZ":7.54},{"id":"bench-west","minX":-9.3,"maxX":-6.7,"minZ":6.69,"maxZ":7.32},{"id":"bench-east","minX":6.7,"maxX":9.3,"minZ":6.69,"maxZ":7.32},{"id":"elowen","minX":-0.55,"maxX":0.55,"minZ":-2.05,"maxZ":-0.95},{"id":"pine-1","minX":-19.397,"maxX":-16.603,"minZ":-13.397,"maxZ":-10.603},{"id":"pine-2","minX":-16.27,"maxX":-13.73,"minZ":-6.27,"maxZ":-3.73},{"id":"pine-3","minX":-19.397,"maxX":-16.603,"minZ":2.603,"maxZ":5.397},{"id":"pine-4","minX":-15.143,"maxX":-12.857,"minZ":10.857,"maxZ":13.143},{"id":"pine-5","minX":12.857,"maxX":15.143,"minZ":10.857,"maxZ":13.143},{"id":"pine-6","minX":16.603,"maxX":19.397,"minZ":2.603,"maxZ":5.397},{"id":"pine-7","minX":13.73,"maxX":16.27,"minZ":-6.27,"maxZ":-3.73},{"id":"pine-8","minX":16.603,"maxX":19.397,"minZ":-13.397,"maxZ":-10.603},{"id":"pine-9","minX":-12.016,"maxX":-9.984,"minZ":7.984,"maxZ":10.016},{"id":"pine-10","minX":9.984,"maxX":12.016,"minZ":7.984,"maxZ":10.016},{"id":"deciduous-1","minX":-16.419999999999998,"maxX":-15.979999999999999,"minZ":8.28,"maxZ":8.72},{"id":"deciduous-2","minX":15.88,"maxX":16.32,"minZ":-1.42,"maxZ":-0.98},{"id":"deciduous-3","minX":-16.72,"maxX":-16.28,"minZ":-3.4200000000000004,"maxZ":-2.98},{"id":"deciduous-4","minX":13.28,"maxX":13.72,"minZ":10.28,"maxZ":10.72},{"id":"barrel","minX":-15.53,"maxX":-14.47,"minZ":-0.53,"maxZ":0.53},{"id":"carriage","minX":-15.42,"maxX":-11.58,"minZ":13.25,"maxZ":14.75},{"id":"east-wall","minX":17.25,"maxX":18.15,"minZ":-15.5,"maxZ":15.5},{"id":"west-wall","minX":-18.15,"maxX":-17.25,"minZ":-15.5,"maxZ":15.5}],
+"anchors":{"spawn":{"x":1.5,"z":8},"elowen":{"x":0,"z":-1.5},"portal":{"x":0,"z":-10.8},"noticeboard":{"x":8.6,"z":1.8},"lantern1":{"x":-6.8,"z":-4.7},"lantern2":{"x":6.8,"z":-4.7},"lantern3":{"x":3.8,"z":7.4}}}
 (OUT/"courtyard_meta.json").write_text(json.dumps(meta,indent=2),encoding="utf8")
 # geometric review renders: game iso + facade/medallion close
 def cam(name,loc,target,scale):
@@ -226,7 +323,8 @@ for ob in [o for o in S.objects if o.type=="MESH"]:
 for key, objects in groups.items():
     if len(objects)<2:
         if objects and key and key[0]=="__ELOWEN__":
-            objects[0].name="elowen-"+objects[0].name.lower().replace(" ","-")
+            raw_name=objects[0].name.lower().replace(" ","-")
+            objects[0].name=raw_name if raw_name.startswith("elowen-") else "elowen-"+raw_name
         continue
     bpy.ops.object.select_all(action="DESELECT")
     for ob in objects: ob.select_set(True)
@@ -234,7 +332,9 @@ for key, objects in groups.items():
     bpy.ops.object.join()
     joined=objects[0]
     if key and key[0]=="__ELOWEN__":
-        joined.name="elowen-"+(joined.data.materials[0].name.lower().replace(" ","-") if joined.data.materials else "teacher-detail")
+        material_name=joined.data.materials[0].name.lower().replace(" ","-") if joined.data.materials else "teacher-detail"
+        if material_name.startswith("elowen-"):material_name=material_name[len("elowen-"):]
+        joined.name="elowen-"+material_name
     else:
         joined.name="STATIC_MERGED__"+"__".join(key)
 # Enforce a 40k–60k triangle budget after static material merging.
@@ -346,5 +446,11 @@ print("AO_BAKE",{"objects":baked_ao_count,"materials":baked_material_count,"targ
 S.render.filepath=str(OUT/"courtyard_facade_medallion.png")
 bpy.ops.render.render(write_still=True)
 bpy.ops.object.select_all(action="SELECT")
-bpy.ops.export_scene.gltf(filepath=str(OUT/"aurora_academy_courtyard.glb"),export_format="GLB",export_apply=True,export_yup=True,export_attributes=True,export_materials="EXPORT")
+try:
+    bpy.ops.export_scene.gltf(filepath=str(OUT/"aurora_academy_courtyard.glb"),export_format="GLB",export_apply=True,export_yup=True,export_attributes=True,export_materials="EXPORT")
+    _validate_courtyard_export()
+except Exception:
+    traceback.print_exc()
+    raise
+_EXPORT_DONE[0]=True
 print("COURTYARD_EXPORT",OUT,"AO base textures enabled","META",OUT/"courtyard_meta.json")

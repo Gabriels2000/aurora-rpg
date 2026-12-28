@@ -1,11 +1,14 @@
 import "@babylonjs/loaders/glTF";
+import { mountStartMenu } from "./ui/start-menu.js";
+
+mountStartMenu();
 import { mountAfterCourtyardCutscene } from "./cutscenes/after-courtyard.js";
 import { mountCornerHud } from "./ui/corner-hud.js";
 import { createSchoolEventEngine } from "./school-events.js";
 import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader.js";
 import {
   ArcRotateCamera, Color3, Color4, DirectionalLight, Engine, HemisphericLight,
-  Matrix, MeshBuilder, PBRMaterial, PointLight, Scene, ShadowGenerator, TransformNode, Vector3,
+  Matrix, MeshBuilder, PBRMaterial, Scene, StandardMaterial, TransformNode, Vector3,
   ImageProcessingConfiguration, ParticleSystem, DynamicTexture, Texture
 } from "@babylonjs/core";
 
@@ -83,20 +86,43 @@ function applyRenderScale(mode) {
 
 
 const scene = new Scene(engine);
-scene.clearColor = new Color4(0.18, 0.25, 0.34, 1);
+scene.clearColor = new Color4(0.13, 0.18, 0.23, 1);
 scene.fogMode = Scene.FOGMODE_EXP2;
-scene.fogDensity = 0.0038;
-scene.fogColor = new Color3(0.22, 0.30, 0.36);
+scene.fogDensity = 0.0028;
+scene.fogColor = new Color3(0.20, 0.27, 0.33);
 scene.collisionsEnabled = false;
 
-const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2, 1.02, 20, new Vector3(0, 1.05, 10), scene);
+// Draw-call telemetry, measured per completed frame. Babylon's
+// engine._drawCalls is a PerfCounter: addCount() accumulates into `current`
+// and only fetchNewFrame() zeroes it (endFrame() merely folds statistics).
+// SceneInstrumentation normally performs that reset; this pilot does not
+// import it, so reading `current` directly returned every draw call since
+// page load accumulated across frames -- the old "721 draw calls" reading
+// was roughly eleven frames at the real per-frame cost, not one frame.
+// Mirror Babylon's own DrawCallsStrategy: reset at frame start, sample the
+// completed frame after render, and report last/average/max honestly.
+const drawCallSamples = [];
+let runtimeMaterialClones = 0;
+scene.onBeforeAnimationsObservable.add(() => { engine._drawCalls?.fetchNewFrame(); });
+scene.onAfterRenderObservable.add(() => {
+  const calls = engine._drawCalls?.current;
+  if (Number.isFinite(calls)) {
+    drawCallSamples.push(calls);
+    if (drawCallSamples.length > 120) drawCallSamples.shift();
+  }
+});
+
+const SPAWN_POSITION = Object.freeze({ x: 1.5, z: 8 });
+const CAMERA_LOOK_AHEAD_Z = 0.9;
+const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2, 0.72, 10.5, new Vector3(SPAWN_POSITION.x, 1.05, SPAWN_POSITION.z - CAMERA_LOOK_AHEAD_Z), scene);
 camera.mode = ArcRotateCamera.ORTHOGRAPHIC_CAMERA;
+camera.minZ = 0.5;
 camera.inputs.clear();
-camera.lowerBetaLimit = 0.8;
-camera.upperBetaLimit = 1.15;
+camera.lowerBetaLimit = 0.62;
+camera.upperBetaLimit = 0.85;
 const setOrtho = () => {
   const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
-  const halfH = 9.2;
+  const halfH = aspect < 1 ? Math.max(6.8, Math.min(9.0, 4.4 / Math.max(0.45, aspect))) : 6.8;
   camera.orthoTop = halfH;
   camera.orthoBottom = -halfH;
   camera.orthoLeft = -halfH * aspect;
@@ -104,29 +130,26 @@ const setOrtho = () => {
 };
 setOrtho();
 
-scene.ambientColor = new Color3(0.13, 0.19, 0.20);
+scene.ambientColor = new Color3(0.26, 0.31, 0.29);
 const skyFill = new HemisphericLight("sky-fill", new Vector3(0.1, 1, -0.15), scene);
-skyFill.intensity = 1.02;
-skyFill.diffuse = new Color3(0.48, 0.59, 0.76);
-skyFill.groundColor = new Color3(0.10, 0.16, 0.13);
+skyFill.intensity = 1.48;
+skyFill.diffuse = new Color3(0.58, 0.68, 0.82);
+skyFill.groundColor = new Color3(0.15, 0.22, 0.17);
 const sun = new DirectionalLight("autumn-twilight", new Vector3(-0.48, -1, 0.32), scene);
 sun.position = new Vector3(-12, 9, -8);
-sun.diffuse = new Color3(1.0, 0.66, 0.38);
-sun.intensity = 0.78;
-const shadows = new ShadowGenerator(512, sun);
-if (engine.webGLVersion >= 2) {
-  shadows.usePercentageCloserFiltering = true;
-  shadows.filteringQuality = ShadowGenerator.QUALITY_LOW;
-} else {
-  shadows.usePoissonSampling = true;
-}
+sun.diffuse = new Color3(1.0, 0.72, 0.48);
+sun.intensity = 1.04;
+scene.shadowsEnabled = false;
 scene.imageProcessingConfiguration.toneMappingEnabled = true;
 scene.imageProcessingConfiguration.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
-scene.imageProcessingConfiguration.exposure = 1.0;
-scene.imageProcessingConfiguration.contrast = 1.12;
+scene.imageProcessingConfiguration.exposure = 1.30;
+scene.imageProcessingConfiguration.contrast = 1.06;
 
 function material(name, color, roughness = 0.9, metallic = 0) {
   const m = new PBRMaterial(name, scene);
+  // Set the light cap before this material can enter the first render frame.
+  // WebKit may compile procedural PBR materials before the GLB import resolves.
+  m.maxSimultaneousLights = 3;
   m.albedoColor = Color3.FromHexString(color);
   m.roughness = roughness;
   m.metallic = metallic;
@@ -148,26 +171,11 @@ const mats = {
   warmGlow: material("warm-lantern-glass", "#f5b85b", 0.24, 0.08)
 };
 
-// Poly Haven CC0 albedo maps are local build assets. These are applied only to
-// the reusable procedural modular kit; Blender's AO-baked GLB materials remain untouched.
-const localKitTextures = [
-  [mats.roof, "/assets/materials/slate-stone.webp", 2, 2],
-  [mats.grass, "/assets/materials/moss-ground.webp", 3, 3],
-  [mats.wood, "/assets/materials/weathered-wood.webp", 2, 2],
-  [mats.trim, "/assets/materials/aged-brass.webp", 2, 2]
-];
-for (const [target, url, uScale, vScale] of localKitTextures) {
-  const texture = new Texture(url, scene, false, false, Texture.TRILINEAR_SAMPLINGMODE);
-  texture.wrapU = Texture.WRAP_ADDRESSMODE; texture.wrapV = Texture.WRAP_ADDRESSMODE;
-  texture.uScale = uScale; texture.vScale = vScale; texture.gammaSpace = true;
-  target.albedoTexture = texture;
-}
-
+// Procedural blockout materials are disposed before gameplay GLBs are imported.
 function add(mesh, mat, cast = true, collision = true) {
   mesh.material = mat;
   mesh.checkCollisions = collision;
-  mesh.receiveShadows = true;
-  if (cast && shadows) shadows.addShadowCaster(mesh);
+  mesh.receiveShadows = false;
   return mesh;
 }
 add(MeshBuilder.CreateGround("courtyard-ground", { width: 42, height: 34, subdivisions: 1 }, scene), mats.grass, false, false);
@@ -304,15 +312,64 @@ warmFireflies.direction2 = new Vector3(0.08, 0.18, 0.08);
 warmFireflies.minEmitPower = 0.02; warmFireflies.maxEmitPower = 0.08;
 warmFireflies.blendMode = ParticleSystem.BLENDMODE_ADD;
 warmFireflies.start();
-window.__auroraVisualStatus = () => ({ particleSystems: scene.particleSystems.map(system => system.name), palette: "autumn-twilight-moss", audio: false });
-const lanternLights = [[-6.8, 2.55, -4.7], [6.8, 2.55, -4.7], [3.8, 2.55, 7.4]].map((position, index) => {
-  const light = new PointLight("amber-lantern-pool-" + index, new Vector3(...position), scene);
-  light.diffuse = new Color3(1, 0.58, 0.25);
-  light.intensity = 0.78;
-  light.range = 10;
-  return light;
+window.__auroraVisualStatus = () => ({
+  particleSystems: scene.particleSystems.map(system => system.name),
+  palette: "autumn-twilight-moss",
+  activeLights: scene.lights.filter(light => light.isEnabled()).length,
+  lightTypes: scene.lights.filter(light => light.isEnabled()).map(light => light.getClassName()),
+  amberPools: lanternLights.length,
+  shadowMode: "blob-shadows",
+  blobShadows: 2,
+  audio: false
 });
-const gameplayLights = new Set([skyFill, sun, ...lanternLights]);
+const runtimeOverlayMeshes = new Set();
+function createSoftRadialOpacityTexture(name, size = 64, innerStop = 0.15) {
+  const tex = new DynamicTexture(name, { width: size, height: size }, scene, false);
+  const ctx = tex.getContext();
+  const half = size / 2;
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, 0, size, size);
+  const grad = ctx.createRadialGradient(half, half, size * innerStop * 0.25, half, half, half);
+  grad.addColorStop(0, "rgb(255,255,255)");
+  grad.addColorStop(0.55, "rgb(145,145,145)");
+  grad.addColorStop(1, "rgb(0,0,0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+  tex.getAlphaFromRGB = true;
+  tex.update(false);
+  return tex;
+}
+// Amber pools are emissive surfaces, not extra dynamic lights. Keep only the
+// hemispheric twilight fill and directional key to avoid extra PBR light shaders.
+const amberPoolOpacityTexture = createSoftRadialOpacityTexture("amber-pool-radial", 64, 0.2);
+const lanternLights = [[-6.8, -4.7], [6.8, -4.7], [3.8, 7.4]].map(([x, z], index) => {
+  const poolMaterial = new StandardMaterial("amber-lantern-pool-material-" + index, scene);
+  poolMaterial.disableLighting = true;
+  poolMaterial.disableDepthWrite = true;
+  poolMaterial.diffuseColor = Color3.Black();
+  poolMaterial.specularColor = Color3.Black();
+  poolMaterial.emissiveColor = new Color3(0.16, 0.075, 0.022);
+  poolMaterial.opacityTexture = amberPoolOpacityTexture;
+  poolMaterial.alpha = 0.22;
+  poolMaterial.backFaceCulling = false;
+  const pool = MeshBuilder.CreateDisc("amber-lantern-pool-" + index, { radius: 1.9, tessellation: 32 }, scene);
+  pool.rotation.x = Math.PI / 2;
+  pool.position.set(x, 0.045, z);
+  pool.scaling.set(1.15, 1, 1.15);
+  pool.material = poolMaterial;
+  pool.receiveShadows = false;
+  pool.isPickable = false;
+  pool.computeWorldMatrix(true); pool.freezeWorldMatrix();
+  runtimeOverlayMeshes.add(pool);
+  return {
+    set intensity(value) {
+      const strength = Math.max(0, Math.min(1.15, Number(value) || 0));
+      poolMaterial.emissiveColor = new Color3(0.32 * strength, 0.15 * strength, 0.04 * strength);
+      poolMaterial.alpha = 0.10 + strength * 0.24;
+    }
+  };
+});
+const gameplayLights = new Set([skyFill, sun]);
 function enforceLightBudget() {
   // Imported GLBs may contain KHR_lights_punctual entries. Remove them before
   // any imported PBR material is allowed to compile its first shader.
@@ -334,9 +391,16 @@ const importedLightGuard = scene.onNewLightAddedObservable.add(light => {
   }
 });
 
+// Apply the PBR light cap as soon as imported materials enter the scene.
+// Setting it only after ImportMeshAsync can be too late on WebKit: the GLTF
+// loader may request the first shader variant while import is still resolving.
+const importedMaterialGuard = scene.onNewMaterialAddedObservable.add(material => {
+  if ("maxSimultaneousLights" in material) material.maxSimultaneousLights = 3;
+});
+
 // Visible protagonist is exclusively the Blender-authored rig; no procedural visual fallback.
 const player = new TransformNode("player-root", scene);
-player.position.set(0, 0, 10);
+player.position.set(SPAWN_POSITION.x, 0, SPAWN_POSITION.z);
 
 // Dedicated invisible body handles collisions against buildings and tree trunks.
 const collider = MeshBuilder.CreateCapsule("player-collider", { height: 1.7, radius: 0.34 }, scene);
@@ -344,7 +408,37 @@ collider.isVisible = false;
 collider.isPickable = false;
 collider.checkCollisions = true;
 collider.ellipsoid = new Vector3(0.34, 0.82, 0.34);
-collider.position.set(0, 0.86, 10);
+collider.position.set(SPAWN_POSITION.x, 0.86, SPAWN_POSITION.z);
+
+// Lightweight blob shadows avoid Babylon ShadowGenerator's poissonSamplers limit on WebKit.
+const blobShadowOpacityTexture = createSoftRadialOpacityTexture("blob-shadow-radial", 64, 0.12);
+const blobShadowMaterial = new StandardMaterial("blob-shadow-material", scene);
+blobShadowMaterial.disableLighting = true;
+blobShadowMaterial.disableDepthWrite = true;
+blobShadowMaterial.diffuseColor = Color3.Black();
+blobShadowMaterial.specularColor = Color3.Black();
+blobShadowMaterial.emissiveColor = Color3.Black();
+blobShadowMaterial.opacityTexture = blobShadowOpacityTexture;
+blobShadowMaterial.alpha = 0.80;
+blobShadowMaterial.backFaceCulling = false;
+
+const protagonistBlobShadow = MeshBuilder.CreateDisc("protagonist-blob-shadow", { radius: 0.80, tessellation: 24 }, scene);
+protagonistBlobShadow.rotation.x = Math.PI / 2;
+protagonistBlobShadow.position.set(0, 0.04, 0);
+protagonistBlobShadow.parent = player;
+protagonistBlobShadow.material = blobShadowMaterial;
+protagonistBlobShadow.receiveShadows = false;
+protagonistBlobShadow.isPickable = false;
+runtimeOverlayMeshes.add(protagonistBlobShadow);
+
+const elowenBlobShadow = MeshBuilder.CreateDisc("elowen-blob-shadow", { radius: 0.78, tessellation: 24 }, scene);
+elowenBlobShadow.rotation.x = Math.PI / 2;
+elowenBlobShadow.position.set(0, 0.04, -1.5);
+elowenBlobShadow.material = blobShadowMaterial;
+elowenBlobShadow.receiveShadows = false;
+elowenBlobShadow.isPickable = false;
+elowenBlobShadow.computeWorldMatrix(true); elowenBlobShadow.freezeWorldMatrix();
+runtimeOverlayMeshes.add(elowenBlobShadow);
 
 
 // --- Playable first-arrival slice: interaction, objectives and persistent story state.
@@ -494,6 +588,15 @@ add(noticeBoard, mats.wood, true, false);
 const noticeBoardFace = MeshBuilder.CreateBox("arrival-notice-board-face", { width: 1.62, height: 1.27, depth: 0.05 }, scene);
 noticeBoardFace.position.set(8.6, 1.55, 1.7);
 add(noticeBoardFace, mats.wall, false, false);
+// Objective marker: the board sits far east of spawn and players missed it.
+mats.warmGlow.emissiveColor = new Color3(0.55, 0.28, 0.05);
+const noticeBoardMarker = MeshBuilder.CreatePolyhedron("notice-board-objective-marker", { type: 1, size: 0.30 }, scene);
+noticeBoardMarker.position.set(8.6, 2.95, 1.8);
+noticeBoardMarker.rotation.y = Math.PI / 4;
+add(noticeBoardMarker, mats.warmGlow, false, false);
+noticeBoardMarker.isPickable = false;
+noticeBoardMarker.computeWorldMatrix(true); noticeBoardMarker.freezeWorldMatrix();
+runtimeOverlayMeshes.add(noticeBoardMarker); // survive the procedural-decor suppression below
 
 const lanternTargets = [
   { id: "lantern1", x: -6.8, z: -4.7 },
@@ -542,8 +645,8 @@ for (const x of [-3.1, 3.1]) {
 }
 const fountainWater = MeshBuilder.CreateCylinder("fountain enchanted water", { height: 0.045, diameter: 2.55, tessellation: 32 }, scene);
 fountainWater.position.set(0, 0.61, 2.3);
-const waterMat = material("fountain-water", "#477e91", 0.18, 0.24);
-waterMat.emissiveColor = new Color3(0.035, 0.12, 0.16);
+const waterMat = material("fountain-water", "#33505e", 0.32, 0.08);
+waterMat.emissiveColor = new Color3(0.008, 0.02, 0.028);
 add(fountainWater, waterMat, false, false);
 const runeRing = MeshBuilder.CreateTorus("fountain rune inlay", { diameter: 4.5, thickness: 0.055, tessellation: 48 }, scene);
 runeRing.position.set(0, 0.11, 2.3); add(runeRing, mats.trim, false, false);
@@ -573,9 +676,17 @@ function runSceneTransition(change, duration = 220) {
   }, duration);
 }
 window.__auroraTransition = runSceneTransition;
+const keys = new Set();
+const directions = new Set();
+const activePointers = new Map();
+const mouseDirections = new Set();
+const touchContacts = new Map();
+const latchedKeys = new Set(); // short tap between slow frames still moves once
+const clearDirectionalInput = () => { keys.clear(); latchedKeys.clear(); directions.clear(); activePointers.clear(); mouseDirections.clear(); touchContacts.clear(); };
 const cameraRotateButton = document.getElementById("cameraRotate");
 let cameraQuarterTurn = 0;
 cameraRotateButton?.addEventListener("click", () => {
+  clearDirectionalInput();
   cameraQuarterTurn = (cameraQuarterTurn + 1) % 4;
   runSceneTransition(() => {
     camera.alpha = Math.PI / 2 + cameraQuarterTurn * Math.PI / 2;
@@ -631,12 +742,13 @@ todayToggle?.addEventListener("click", () => {
 document.getElementById("todayClose")?.addEventListener("click", () => {
   todayPanel.hidden = true; todayToggle?.setAttribute("aria-expanded", "false");
 });
-function advanceScheduleBlock() {
+function advanceScheduleBlock({ silent = false } = {}) {
   if (!actionSchedule) return;
   const blocks = actionSchedule.schoolWeek.dailyBlocks || [];
   actionBlockIndex += 1;
   if (actionBlockIndex >= blocks.length) { actionBlockIndex = 0; actionDay += 1; }
-  runSceneTransition(renderScheduleBlock);
+  if (silent) renderScheduleBlock();
+  else runSceneTransition(renderScheduleBlock);
 }
 fetch("/data/schedule.json").then(response => {
   if (!response.ok) throw new Error("schedule.json HTTP " + response.status);
@@ -761,13 +873,14 @@ function startAfterCourtyardCutscene() {
   });
 }
 function closeDialog() {
+  clearDirectionalInput();
   dialogOpen = false;
   dialog.style.display = "none";
   if (questStep === 6 && selectedHouse && !afterCourtyardCutsceneStarted) {
     startAfterCourtyardCutscene();
     return;
   }
-  if (!pauseMovement) advanceScheduleBlock();
+  if (!pauseMovement) advanceScheduleBlock({ silent: true });
 }
 let nearbyLantern = null;
 function castLume() {
@@ -840,6 +953,7 @@ touchInteract.addEventListener("click", () => {
   else interact();
 });
 window.addEventListener("keydown", event => {
+  if (document.getElementById("aurora-start-menu")) return;
   if (event.key === "1" && !event.repeat) {
     event.preventDefault();
     castLume();
@@ -858,11 +972,6 @@ document.getElementById("resetProgress")?.addEventListener("click", () => {
   localStorage.removeItem("aurora-pilot-v1"); localStorage.removeItem("aurora-rpg-save-v1"); localStorage.removeItem("aurora-rpg-economy-v1"); window.location.reload();
 });
 
-const keys = new Set();
-const directions = new Set();
-const activePointers = new Map();
-const mouseDirections = new Set();
-const touchContacts = new Map();
 const directionActive = dir => directions.has(dir) || mouseDirections.has(dir) ||
   [...activePointers.values()].includes(dir) || [...touchContacts.values()].includes(dir);
 const movementKeys = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"];
@@ -879,6 +988,7 @@ let lastMovementDebug = { dt: 0, paused: pauseMovement, keys: [], input: { right
   right: { x: Math.SQRT1_2, z: Math.SQRT1_2 },
   desired: null, blocked: null, position: { x: player.position.x, z: player.position.z } };
 window.addEventListener("keydown", event => {
+  if (document.getElementById("aurora-start-menu")) return;
   const target = event.target;
   const editing = target instanceof HTMLElement &&
     (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
@@ -886,14 +996,13 @@ window.addEventListener("keydown", event => {
   const key = normalizeMovementKey(event);
   lastKeyEvent = { type: "keydown", code: event.code, key: event.key, normalized: key, repeat: event.repeat, at: performance.now() };
   if (movementKeys.includes(key) || key === " ") event.preventDefault();
-  keys.add(key);
+  keys.add(key); if (movementKeys.includes(key)) latchedKeys.add(key);
 }, { capture: true });
 window.addEventListener("keyup", event => {
   const key = normalizeMovementKey(event);
   lastKeyEvent = { type: "keyup", code: event.code, key: event.key, normalized: key, repeat: event.repeat, at: performance.now() };
   keys.delete(key);
 }, { capture: true });
-const clearDirectionalInput = () => { keys.clear(); directions.clear(); activePointers.clear(); mouseDirections.clear(); touchContacts.clear(); };
 window.addEventListener("blur", clearDirectionalInput);
 document.addEventListener("visibilitychange", () => { if (document.hidden) clearDirectionalInput(); });
 // Pointer state is keyed by pointerId and released at window level. Do not bind
@@ -959,7 +1068,7 @@ if (saved && saved.version === 1 && Number.isFinite(saved.x) && Number.isFinite(
 }
 // Start centered on the authoritative spawn/restored position; subsequent
 // movement is followed smoothly by the render-loop camera controller.
-camera.target.set(player.position.x, 1.05, player.position.z);
+camera.target.set(player.position.x, 1.05, player.position.z - CAMERA_LOOK_AHEAD_Z);
 // The restored position (or a fresh-game spawn) is now authoritative.
 progressRestoreComplete = true;
 function saveProgress() {
@@ -987,11 +1096,30 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
     return {
       target: { x: camera.target.x, y: camera.target.y, z: camera.target.z },
       player: { x: player.position.x, z: player.position.z },
-      lag: Math.hypot(camera.target.x - player.position.x, camera.target.z - player.position.z),
-      bounds: { minX: CAMERA_FOLLOW.minX, maxX: CAMERA_FOLLOW.maxX, minZ: CAMERA_FOLLOW.minZ, maxZ: CAMERA_FOLLOW.maxZ }
+      lag: Math.hypot(camera.target.x - player.position.x, camera.target.z - (player.position.z - CAMERA_LOOK_AHEAD_Z)),
+      bounds: cameraBounds()
     };
   },
-  telemetry() { return { drawCalls: engine._drawCalls?.current ?? null, activeTriangles: Math.round(scene.getActiveIndices() / 3), activeMeshes: scene.getActiveMeshes().length, effectiveDpr: 1 / engine.getHardwareScalingLevel() }; },
+  telemetry() {
+    const active = scene.getActiveMeshes();
+    let activeSubMeshes = 0;
+    for (let i = 0; i < active.length; i++) activeSubMeshes += Math.max(1, active.data[i].subMeshes?.length || 0);
+    const samples = drawCallSamples;
+    return {
+      drawCalls: samples.length ? samples[samples.length - 1] : null,
+      drawCallsAvg: samples.length ? Math.round((samples.reduce((a, b) => a + b, 0) / samples.length) * 10) / 10 : null,
+      drawCallsMax: samples.length ? Math.max(...samples) : null,
+      drawCallSamples: samples.length,
+      drawCallsMethod: "per-frame: fetchNewFrame@onBeforeAnimations + current@onAfterRender",
+      activeTriangles: Math.round(scene.getActiveIndices() / 3),
+      activeMeshes: active.length,
+      activeSubMeshes,
+      particleSystems: scene.particleSystems.length,
+      materials: scene.materials.length,
+      runtimeMaterialClones,
+      effectiveDpr: 1 / engine.getHardwareScalingLevel()
+    };
+  },
   get frameCount() { return frameCount; }, get lastFrameAt() { return lastFrameAt; },
   get paused() { return pauseMovement; },
   get input() { return { right: Number(keys.has("d") || keys.has("arrowright") || directionActive("right")) - Number(keys.has("a") || keys.has("arrowleft") || directionActive("left")), down: Number(keys.has("s") || keys.has("arrowdown") || directionActive("down")) - Number(keys.has("w") || keys.has("arrowup") || directionActive("up")) }; },
@@ -1003,16 +1131,18 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
     if (!protagonistRoot || !delta) return null;
     const distance = Math.hypot(delta.x, delta.z);
     if (distance <= 1e-6) return null;
-    const front = protagonistRoot.getDirection(new Vector3(0, 0, -1)).normalize();
+    const front = protagonistRoot.getDirection(protagonistFrontLocal).normalize();
     return front.x * (delta.x / distance) + front.z * (delta.z / distance);
   },
-  get spawnCollision() { return { blocked: isMovementBlocked(0, 10), xProbe: isMovementBlocked(0.1, 10), zProbe: isMovementBlocked(0, 10.1), clear: courtyardMeta !== null && !isMovementBlocked(0, 10) }; },
+  get spawnPosition() { return { ...SPAWN_POSITION }; },
+  get cameraLookAheadZ() { return CAMERA_LOOK_AHEAD_Z; },
+  get spawnCollision() { const { x, z } = SPAWN_POSITION; return { blocked: isMovementBlocked(x, z), xProbe: isMovementBlocked(x + 0.1, z), zProbe: isMovementBlocked(x, z + 0.1), clear: courtyardMeta !== null && !isMovementBlocked(x, z), position: { x, z } }; },
   getCollisionProbe(x, z) {
     const obstacle = courtyardMeta?.obstacles?.find(r => x >= r.minX - 0.34 && x <= r.maxX + 0.34 && z >= r.minZ - 0.34 && z <= r.maxZ + 0.34);
     return { blocked: isMovementBlocked(x, z), obstacleId: obstacle?.id ?? null };
   },
   setPaused(value) { pauseMovement = Boolean(value); },
-  getNearbyActor() { return nearbyActor?.id ?? null; }, getNearbyLantern() { return nearbyLantern?.id ?? null; }, getQuestStep() { return questStep; } };
+  getNearbyActor() { return nearbyActor?.id ?? null; }, getNearbyLantern() { return nearbyLantern?.id ?? null; }, getQuestStep() { return questStep; }, getFrameTimes() { return [...frameTimesMs]; } };
 fetch("/data/school-events-year1.json").then(response => {
   if (!response.ok) throw new Error("school-events-year1.json HTTP " + response.status);
   return response.json();
@@ -1044,6 +1174,7 @@ let courtyardMeta = null;
 const miniMapCanvas = document.getElementById("miniMapCanvas");
 const miniMapContext = miniMapCanvas?.getContext("2d") || null;
 let miniMapRenderCount = 0;
+let miniMapArrowDirection = { x: 0, y: -1 };
 function renderMiniMap() {
   if (!miniMapContext || !courtyardMeta?.bounds) return;
   const ctx = miniMapContext, width = miniMapCanvas.width, height = miniMapCanvas.height;
@@ -1070,14 +1201,23 @@ function renderMiniMap() {
     ctx.fill();
   }
   const playerPoint = point(player.position.x,player.position.z);
-  ctx.save(); ctx.translate(playerPoint.x,playerPoint.y); ctx.rotate(player.rotation.y);
+  const displacement = lastMovementDebug?.displacement;
+  const moving = displacement && Math.hypot(displacement.x, displacement.z) > 1e-6;
+  const heading = moving ? displacement : { x: Math.sin(player.rotation.y), z: Math.cos(player.rotation.y) };
+  const screenHeading = { x: heading.x * sx, y: -heading.z * sz };
+  const headingLength = Math.hypot(screenHeading.x, screenHeading.y);
+  miniMapArrowDirection = headingLength > 1e-6
+    ? { x: screenHeading.x / headingLength, y: screenHeading.y / headingLength }
+    : { x: 0, y: -1 };
+  ctx.save(); ctx.translate(playerPoint.x,playerPoint.y); ctx.rotate(Math.atan2(miniMapArrowDirection.x, -miniMapArrowDirection.y));
   ctx.beginPath(); ctx.moveTo(0,-6); ctx.lineTo(-4.5,4); ctx.lineTo(4.5,4); ctx.closePath();
   ctx.fillStyle = "#8fe0dc"; ctx.strokeStyle = "#102431"; ctx.lineWidth = 1.5; ctx.fill(); ctx.stroke(); ctx.restore();
   ctx.fillStyle = "#d8e5e8"; ctx.font = "bold 8px system-ui"; ctx.fillText("N",width-13,9);
   miniMapRenderCount++;
 }
 window.__auroraMiniMapStatus = () => ({ ready: Boolean(miniMapContext && courtyardMeta), renderCount: miniMapRenderCount,
-  anchorCount: Object.keys(courtyardMeta?.anchors || {}).length, player: { x: player.position.x, z: player.position.z } });
+  anchorCount: Object.keys(courtyardMeta?.anchors || {}).length, player: { x: player.position.x, z: player.position.z },
+  arrowDirection: { ...miniMapArrowDirection }, bounds: courtyardMeta?.bounds || null });
 fetch("/assets/courtyard_meta.json").then(response => {
   if (!response.ok) throw new Error("courtyard_meta.json HTTP " + response.status);
   return response.json();
@@ -1094,10 +1234,18 @@ function isMovementBlocked(px, pz) {
   return false;
 }
 
-const CAMERA_FOLLOW = Object.freeze({ smoothing: 12, minX: -18, maxX: 18, minZ: -15.5, maxZ: 15.5, targetY: 1.05 });
+const CAMERA_FOLLOW = Object.freeze({ smoothing: 12, targetY: 1.05 });
+// Single source of truth: courtyard_meta.json bounds (Blender), e.g. X ±18.15.
+// Hardcoding ±18 here diverged from meta after wall-pillar collision bounds.
+function cameraBounds() {
+  const b = courtyardMeta?.bounds;
+  return b ? { minX: b.minX, maxX: b.maxX, minZ: b.minZ, maxZ: b.maxZ }
+           : { minX: -18.15, maxX: 18.15, minZ: -15.5, maxZ: 15.5 };
+}
 function updateCameraFollow(dt) {
-  const desiredX = Math.max(CAMERA_FOLLOW.minX, Math.min(CAMERA_FOLLOW.maxX, player.position.x));
-  const desiredZ = Math.max(CAMERA_FOLLOW.minZ, Math.min(CAMERA_FOLLOW.maxZ, player.position.z));
+  const bounds = cameraBounds();
+  const desiredX = Math.max(bounds.minX, Math.min(bounds.maxX, player.position.x));
+  const desiredZ = Math.max(bounds.minZ, Math.min(bounds.maxZ, player.position.z)) - CAMERA_LOOK_AHEAD_Z;
   const blend = 1 - Math.exp(-CAMERA_FOLLOW.smoothing * Math.max(0, Math.min(dt, 0.05)));
   camera.target.x += (desiredX - camera.target.x) * blend;
   camera.target.z += (desiredZ - camera.target.z) * blend;
@@ -1106,23 +1254,30 @@ function updateCameraFollow(dt) {
 let lastTime = performance.now();
 let facingYaw = player.rotation.y;
 let protagonistRoot = null;
+let protagonistFrontLocal = new Vector3(0, 0, 1);
+let protagonistFrontAxisSource = "pending-landmark-calibration";
 let fpsFrames = 0;
 let fpsElapsed = 0;
 let lowFpsSamples = 0;
 let recoveryFpsSamples = 0;
 let frameCount = 0;
+const frameTimesMs = [];
 let lastFrameAt = performance.now();
 scene.onBeforeRenderObservable.add(() => {
   const now = performance.now();
   frameCount++;
   lastFrameAt = now;
   const rawDt = (now - lastTime) / 1000;
+  if (frameCount > 1 && Number.isFinite(rawDt)) { frameTimesMs.push(rawDt * 1000); if (frameTimesMs.length > 240) frameTimesMs.shift(); }
   const dt = Number.isFinite(rawDt) ? Math.max(0, Math.min(rawDt, 0.05)) : 0;
   lastTime = now;
-  const inputRight = Number(keys.has("d") || keys.has("arrowright") || directionActive("right"))
-    - Number(keys.has("a") || keys.has("arrowleft") || directionActive("left"));
-  const inputDown = Number(keys.has("s") || keys.has("arrowdown") || directionActive("down"))
-    - Number(keys.has("w") || keys.has("arrowup") || directionActive("up"));
+  if (dialogOpen || pauseMovement) clearDirectionalInput();
+  const held = k => keys.has(k) || latchedKeys.has(k);
+  const inputRight = Number(held("d") || held("arrowright") || directionActive("right"))
+- Number(held("a") || held("arrowleft") || directionActive("left"));
+  const inputDown = Number(held("s") || held("arrowdown") || directionActive("down"))
+- Number(held("w") || held("arrowup") || directionActive("up"));
+  latchedKeys.clear();
   // Project movement onto the current camera basis (Babylon left-handed coordinates).
   const forward = camera.target.subtract(camera.position); forward.y = 0; forward.normalize();
   const right = Vector3.Cross(Vector3.Up(), forward).normalize();
@@ -1139,9 +1294,10 @@ scene.onBeforeRenderObservable.add(() => {
     // Resolve the intended position explicitly, then mirror it to the visual root.
     const nextX = Math.max(-19.2, Math.min(19.2, player.position.x + x * speed * dt));
     const nextZ = Math.max(-15.2, Math.min(15.2, player.position.z + z * speed * dt));
-    const blockedX = isMovementBlocked(nextX, player.position.z);
+    const currentlyBlocked = isMovementBlocked(player.position.x, player.position.z);
+    const blockedX = !currentlyBlocked && isMovementBlocked(nextX, player.position.z);
     const tryX = blockedX ? player.position.x : nextX;
-    const blockedZ = isMovementBlocked(tryX, nextZ);
+    const blockedZ = !currentlyBlocked && isMovementBlocked(tryX, nextZ);
     const tryZ = blockedZ ? player.position.z : nextZ;
     lastMovementDebug = {
       dt, paused: pauseMovement, keys: [...keys],
@@ -1168,7 +1324,10 @@ scene.onBeforeRenderObservable.add(() => {
   // Smoothly keep the protagonist in frame without changing camera rotation,
   // input basis, collision resolution, action-block time, or render quality.
   updateCameraFollow(dt);
-  if (frameCount % 6 === 0) renderMiniMap();
+  // Keep the heading marker synchronized on every movement frame. When stationary,
+  // retain the six-frame cadence to avoid unnecessary canvas work on low-end GPUs.
+  const minimapMovement = lastMovementDebug?.displacement;
+  if ((minimapMovement && Math.hypot(minimapMovement.x, minimapMovement.z) > 1e-6) || frameCount % 6 === 0) renderMiniMap();
   nearbyActor = null;
   let nearestDistance = Infinity;
   for (const actor of storyActors) {
@@ -1235,12 +1394,15 @@ scene.onBeforeRenderObservable.add(() => {
   }
 });
 
-// Suppress procedural substitutes: a GLB failure must be explicit, never look like a successful fallback.
-blockoutMeshes.forEach(mesh => { mesh.setEnabled(false); mesh.isPickable = false; });
-// No runtime teacher or character substitutes remain; only Blender GLBs are visible.
-// Keep the invisible collision capsule, disable every other procedural visual mesh.
-const proceduralDecorMeshes = [...scene.meshes].filter(mesh => mesh !== collider);
-proceduralDecorMeshes.forEach(mesh => { mesh.setEnabled(false); mesh.isPickable = false; });
+// The procedural blockout is authoring scaffolding only. Dispose it before
+// importing the approved GLBs so unused meshes/materials/textures do not remain
+// in Babylon's scene registries or consume GPU resources.
+const proceduralDecorMeshes = [...scene.meshes].filter(mesh => mesh !== collider && !runtimeOverlayMeshes.has(mesh));
+proceduralDecorMeshes.forEach(mesh => mesh.dispose(false, false));
+blockoutMeshes.length = 0;
+for (const material of Object.values(mats)) {
+  if (!scene.meshes.some(mesh => mesh.material === material)) material.dispose(true, true);
+}
 // Load the real Blender-exported courtyard and the fixed protagonist rig.
 let courtyardLoaded = false;
 let protagonistLoaded = false;
@@ -1282,40 +1444,44 @@ async function preflightGlb(url) {
 preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_academy_courtyard.glb", scene))
   .then(result => {
     const remainingLights = enforceLightBudget();
-    if (remainingLights > 5) throw new Error("Imported GLB exceeded the five-light runtime budget: " + remainingLights);
+    if (remainingLights > 2) throw new Error("Imported GLB exceeded the two-light runtime budget: " + remainingLights);
     // Limit every imported material explicitly as a second line of defense
     // against driver-specific light selection during shader compilation.
     scene.materials.forEach(material => {
-      if ("maxSimultaneousLights" in material) material.maxSimultaneousLights = 5;
+      if ("maxSimultaneousLights" in material) material.maxSimultaneousLights = 3;
     });
-    blockoutMeshes.forEach(mesh => { mesh.visibility = 0; mesh.isPickable = false; });
     result.meshes.forEach(mesh => {
       if (mesh.getTotalVertices && mesh.getTotalVertices() > 0) {
         mesh.checkCollisions = false;
-        mesh.receiveShadows = true;
-        if (shadows) shadows.addShadowCaster(mesh);
+        mesh.receiveShadows = false;
+        mesh.isPickable = false;
       }
     });
     // Warm emissive lanterns/windows add depth without an expensive bloom pass.
     scene.materials.forEach(material => {
-      const name = (material.name || "").toLowerCase(), color = material.albedoColor;
+      const name = (material.name || "").toLowerCase();
       if (/snow|ice|frost|winter/i.test(name) && "albedoColor" in material) {
         material.albedoColor = new Color3(0.22, 0.31, 0.24);
         material.roughness = 0.94;
       }
       if (/ground|grass|terrain|moss/i.test(name) && "albedoColor" in material) {
-        material.albedoColor = new Color3(0.17, 0.27, 0.19);
+        material.albedoColor = new Color3(0.24, 0.37, 0.26);
       } else if (/path|paving|walkway|slate/i.test(name) && "albedoColor" in material) {
-        material.albedoColor = new Color3(0.25, 0.30, 0.31);
+        material.albedoColor = new Color3(0.36, 0.41, 0.42);
       }
       if (/pine|evergreen|conifer/i.test(name) && "albedoColor" in material) {
-        material.albedoColor = new Color3(0.08, 0.19, 0.14);
+        material.albedoColor = new Color3(0.13, 0.29, 0.20);
       } else if (/leaf|foliage|canopy|deciduous|autumn/i.test(name) && "albedoColor" in material) {
         material.albedoColor = new Color3(0.68, 0.39, 0.13);
       }
+      if (/water|pool|puddle/i.test(name) && "albedoColor" in material) {
+        // Muted twilight water only: no artificial turquoise neon pool.
+        material.albedoColor = new Color3(0.17, 0.29, 0.35);
+        if ("emissiveColor" in material) material.emissiveColor = new Color3(0.008, 0.02, 0.028);
+      }
       if (/medallion|emblem|crest/i.test(name) && "albedoColor" in material) {
-        material.albedoColor = new Color3(0.10, 0.54, 0.55);
-        if ("emissiveColor" in material) material.emissiveColor = new Color3(0.52, 0.34, 0.10);
+        material.albedoColor = new Color3(0.46, 0.37, 0.21);
+        if ("emissiveColor" in material) material.emissiveColor = new Color3(0.16, 0.10, 0.03);
       }
       if (/coat|robe|jacket|uniform|mantle|student.?cloth/i.test(name) && "albedoColor" in material) {
         material.albedoColor = new Color3(0.12, 0.43, 0.45);
@@ -1324,14 +1490,105 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
       } else if (/hair/i.test(name) && "albedoColor" in material) {
         material.albedoColor = new Color3(0.48, 0.24, 0.14);
       }
-      const warmPalette = color && color.r > 0.62 && color.g > 0.16 && color.g < 0.78 && color.b < 0.38;
-      if (name.includes("lantern") || name.includes("glowing core") || name.includes("amber") || warmPalette) {
-        if ("emissiveColor" in material) material.emissiveColor = new Color3(0.95, 0.43, 0.12);
+      const isLanternGlow = /lantern|glowing.?core|lamp.?glass|flame/i.test(name) &&
+        !/foliage|leaf|canopy|autumn|tree|shrub|bush|scarf|trim|gold|collar|wood|bench|post|pole|pool/i.test(name);
+      if (isLanternGlow && "emissiveColor" in material) {
+        material.emissiveColor = new Color3(0.95, 0.48, 0.16);
+      } else if (/foliage|leaf|canopy|autumn|tree|scarf|trim|gold|collar/i.test(name) && "emissiveColor" in material) {
+        material.emissiveColor = Color3.Black();
       }
     });
+    // Elowen readability: her GLB meshes rendered near-black in the #717
+    // captures (black cylinder + beige book). The exact same target colors
+    // are applied, but without cloning a material per mesh piece: a source
+    // material used only by Elowen meshes with one shared outcome is
+    // recolored in place (zero clones, original material name preserved).
+    // A clone is created only when the source is also shared with a static
+    // courtyard mesh -- recoloring it in place would tint the scenery --
+    // or when Elowen meshes sharing one source need different colors; even
+    // then clones are cached per (source material, target color), never
+    // per piece. No GLB geometry or merged static mesh is altered.
+    const elowenMeshes = result.meshes.filter(mesh => mesh.name.startsWith("elowen-") && mesh.material?.clone);
+    const elowenTargetColor = mesh => {
+      const meshName = mesh.name.toLowerCase();
+      if (/hair/.test(meshName)) return [0.42, 0.25, 0.16];
+      if (/book|cover|page/.test(meshName)) return [0.72, 0.52, 0.28];
+      if (/face|hand|head/.test(meshName)) return [0.78, 0.58, 0.44];
+      if (/collar|trim|gold|belt/.test(meshName)) return [0.80, 0.58, 0.24];
+      if (/eyes?|pupil|lash/.test(meshName)) return [0.12, 0.07, 0.045];
+      if (/lip|mouth/.test(meshName)) return [0.48, 0.22, 0.20];
+      if (/cheek|blush/.test(meshName)) return [0.62, 0.32, 0.29];
+      if (/boot|shoe|leather/.test(meshName)) return [0.15, 0.10, 0.075];
+      const c = mesh.material.albedoColor;
+      if (c && 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b < 0.16) return [0.13, 0.40, 0.44];
+      return null;
+    };
+    const materialsSharedWithStatic = new Set(
+      result.meshes.filter(mesh => !mesh.name.startsWith("elowen-") && mesh.material).map(mesh => mesh.material)
+    );
+    const elowenOutcomes = new Map();
+    elowenMeshes.forEach(mesh => {
+      const color = elowenTargetColor(mesh);
+      const outcome = color ? color.join(",") : "keep";
+      if (!elowenOutcomes.has(mesh.material)) elowenOutcomes.set(mesh.material, new Set());
+      elowenOutcomes.get(mesh.material).add(outcome);
+    });
+    const elowenMaterialCache = new Map();
+    const recoloredInPlace = new Set();
+    elowenMeshes.forEach(mesh => {
+      const source = mesh.material;
+      const color = elowenTargetColor(mesh);
+      const outcome = color ? color.join(",") : "keep";
+      const needsClone = materialsSharedWithStatic.has(source) || elowenOutcomes.get(source).size > 1;
+      let target;
+      if (!needsClone) {
+        if (recoloredInPlace.has(source)) return;
+        recoloredInPlace.add(source);
+        target = source;
+      } else {
+        const cacheKey = source.uniqueId + "|" + outcome;
+        if (elowenMaterialCache.has(cacheKey)) { mesh.material = elowenMaterialCache.get(cacheKey); return; }
+        target = source.clone(source.name + "-elowen-readable");
+        runtimeMaterialClones++;
+        elowenMaterialCache.set(cacheKey, target);
+      }
+      if ("maxSimultaneousLights" in target) target.maxSimultaneousLights = 3;
+      if (color && "albedoColor" in target) target.albedoColor = new Color3(color[0], color[1], color[2]);
+      if ("emissiveColor" in target) target.emissiveColor = new Color3(0.03, 0.035, 0.03);
+      mesh.material = target;
+    });
     const staticMeshes = result.meshes.filter(mesh => mesh.getTotalVertices?.() > 0);
+    window.__auroraCourtyardMeshes = () => staticMeshes.map(mesh => {
+      mesh.computeWorldMatrix(true);
+      const bb = mesh.getBoundingInfo().boundingBox;
+      return {
+        name: mesh.name,
+        mat: mesh.material?.name || null,
+        min: [Number(bb.minimumWorld.x.toFixed(2)), Number(bb.minimumWorld.y.toFixed(2)), Number(bb.minimumWorld.z.toFixed(2))],
+        max: [Number(bb.maximumWorld.x.toFixed(2)), Number(bb.maximumWorld.y.toFixed(2)), Number(bb.maximumWorld.z.toFixed(2))]
+      };
+    });
     courtyardTriangles = staticMeshes.reduce((sum, mesh) => sum + Math.round((mesh.getTotalIndices?.() || mesh.getIndices?.()?.length || 0) / 3), 0);
     courtyardDrawCalls = staticMeshes.reduce((sum, mesh) => sum + Math.max(1, mesh.subMeshes?.length || 0), 0);
+    // The courtyard (merged static groups + Elowen's detail meshes) never
+    // moves: freeze world matrices so the per-frame active-mesh evaluation
+    // skips recomputing them. Geometry, materials and draw order are
+    // untouched; the animated protagonist is deliberately not frozen.
+    staticMeshes.forEach(mesh => { mesh.computeWorldMatrix(true); mesh.freezeWorldMatrix(); mesh.doNotSyncBoundingInfo = true; });
+    // Pré-G1b: consolidate/freeze only materials exclusive to static courtyard
+    // meshes (never shared/protagonist), after lights are fixed at 2 active.
+    const staticMaterials = new Map();
+    staticMeshes.forEach(mesh => { if (mesh.material) staticMaterials.set(mesh.material.uniqueId, mesh.material); });
+    const nonStaticMaterialIds = new Set(scene.meshes.filter(m => !staticMeshes.includes(m) && m.material).map(m => m.material.uniqueId));
+    scene.executeWhenReady(() => {
+      let frozen = 0;
+      staticMaterials.forEach(material => {
+        if (nonStaticMaterialIds.has(material.uniqueId)) return;
+        material.metadata = { ...(material.metadata || {}), isStaticExclusive: true };
+        if (material.metadata.isStaticExclusive === true) { material.freeze(); frozen++; }
+      });
+      window.__auroraStaticMaterialFreeze = { frozen, candidates: staticMaterials.size, lights: scene.lights.filter(l => l.isEnabled()).length };
+    });
     courtyardLoaded = true;
     refreshAssetStatus();
   })
@@ -1351,10 +1608,11 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
     characterRoot.parent = player;
     characterRoot.position.set(0, 0, 0);
     characterRoot.rotationQuaternion = null;
-    // The Blender face is authored toward -Y. After glTF Y-up export and Babylon's
-    // left-handed conversion, the visible front is local -Z; compensate the 180-degree
-    // axis mismatch here, leaving movement yaw and camera projection unchanged.
-    characterRoot.rotation.y = Math.PI;
+    // The rig's authored face is on Blender -Y: nose and eyes sit at negative Y,
+    // while the hair crown is behind them at positive Y. glTF Y-up export maps that
+    // facial direction into the model's local +Z axis in Babylon. Keep the root at 0;
+    // calibrate the runtime facing vector from the imported facial landmarks below.
+    characterRoot.rotation.y = 0;
     protagonistRoot = characterRoot;
     const characterMeshes = result.meshes.filter(mesh => mesh.getTotalVertices?.() > 0 && mesh.getBoundingInfo);
     characterRoot.computeWorldMatrix(true);
@@ -1391,6 +1649,16 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
       new Vector3(worldMax.x, worldMin.y, worldMin.z), new Vector3(worldMax.x, worldMin.y, worldMax.z),
       new Vector3(worldMax.x, worldMax.y, worldMin.z), new Vector3(worldMax.x, worldMax.y, worldMax.z)
     ];
+    const noseLandmark = characterMeshes.find(mesh => /student nose/i.test(mesh.name));
+    const hairLandmark = characterMeshes.find(mesh => /student voluminous hair crown/i.test(mesh.name));
+    if (!noseLandmark || !hairLandmark) throw new Error("Protagonist facial landmarks missing; refusing assumed facing axis");
+    const noseCenter = noseLandmark.getBoundingInfo().boundingBox.centerWorld;
+    const hairCenter = hairLandmark.getBoundingInfo().boundingBox.centerWorld;
+    protagonistFrontLocal = noseCenter.subtract(hairCenter);
+    protagonistFrontLocal.y = 0;
+    if (protagonistFrontLocal.lengthSquared() < 1e-6) throw new Error("Protagonist facial landmarks do not define a horizontal facing axis");
+    protagonistFrontLocal.normalize();
+    protagonistFrontAxisSource = "imported-nose-minus-hair-crown";
     const screenCorners = worldCorners.map(point => Vector3.Project(point, Matrix.Identity(), scene.getTransformMatrix(), screenViewport));
     window.__auroraCharacterInfo = {
       sourceHeight, uniformScale,
@@ -1403,12 +1671,17 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
         maxY: Math.max(...screenCorners.map(point => point.y)) / viewHeight
       },
       facingYaw: characterRoot.rotation.y,
+      facingAxisSource: protagonistFrontAxisSource,
+      facingAxisLocal: { x: protagonistFrontLocal.x, z: protagonistFrontLocal.z },
       cameraTarget: { x: camera.target.x, y: camera.target.y, z: camera.target.z },
+      cameraPosition: { x: camera.position.x, y: camera.position.y, z: camera.position.z },
+      cameraAlpha: camera.alpha,
+      cameraBeta: camera.beta,
       cameraRadius: camera.radius
     };
     result.meshes.forEach(mesh => {
       mesh.checkCollisions = false;
-      mesh.receiveShadows = true;
+      mesh.receiveShadows = false;
       mesh.isPickable = false;
     });
     protagonistLoaded = true;
@@ -1433,7 +1706,7 @@ function setQuality(mode) {
   const selected = mode === "auto" ? (isTouchDevice || softwareRendererDetected || autoQualityDowngraded ? "low" : "balanced") : mode;
   const preset = DPR_CAPS[selected] ? selected : "balanced";
   applyRenderScale(preset);
-  scene.shadowsEnabled = preset !== "low" && Boolean(shadows);
+  scene.shadowsEnabled = false;
   const particleScale = preset === "low" ? 0.35 : (preset === "balanced" ? 0.65 : 1);
   autumnLeaves.emitRate = Math.round(8 * particleScale);
   warmFireflies.emitRate = Math.max(1, Math.round(2 * particleScale));
