@@ -878,6 +878,9 @@ let lastMovementDebug = { dt: 0, paused: pauseMovement, keys: [], input: { right
   forward: { x: -Math.SQRT1_2, z: Math.SQRT1_2 },
   right: { x: Math.SQRT1_2, z: Math.SQRT1_2 },
   desired: null, blocked: null, position: { x: player.position.x, z: player.position.z } };
+let lastFrameDebug = { frameCount: 0, dt: 0, rawDt: 0, paused: pauseMovement, dialogOpen: false,
+  visibilityState: document.visibilityState, focused: document.hasFocus(), input: { right: 0, down: 0 },
+  position: { x: player.position.x, z: player.position.z } };
 window.addEventListener("keydown", event => {
   const target = event.target;
   const editing = target instanceof HTMLElement &&
@@ -997,6 +1000,8 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
   get input() { return { right: Number(keys.has("d") || keys.has("arrowright") || directionActive("right")) - Number(keys.has("a") || keys.has("arrowleft") || directionActive("left")), down: Number(keys.has("s") || keys.has("arrowdown") || directionActive("down")) - Number(keys.has("w") || keys.has("arrowup") || directionActive("up")) }; },
   get lastKeyEvent() { return lastKeyEvent; }, get lastPointerEvent() { return lastPointerEvent; }, get activePointers() { return [...activePointers.entries()]; },
   get lastMovement() { return lastMovementDebug; },
+  get lastFrame() { return lastFrameDebug; },
+  get dialogOpen() { return dialogOpen; },
   get facing() { return protagonistRoot ? { rootYaw: player.rotation.y, modelYaw: protagonistRoot.rotation.y, worldYaw: player.rotation.y + protagonistRoot.rotation.y } : null; },
   get facingAlignment() {
     const delta = lastMovementDebug?.displacement;
@@ -1123,6 +1128,13 @@ scene.onBeforeRenderObservable.add(() => {
     - Number(keys.has("a") || keys.has("arrowleft") || directionActive("left"));
   const inputDown = Number(keys.has("s") || keys.has("arrowdown") || directionActive("down"))
     - Number(keys.has("w") || keys.has("arrowup") || directionActive("up"));
+  // Keep an unconditional per-frame trace so a held input can be distinguished
+  // from a stalled/hidden render loop even when no movement branch executes.
+  lastFrameDebug = { frameCount, at: now, dt, rawDt, paused: pauseMovement, dialogOpen,
+    visibilityState: document.visibilityState, focused: document.hasFocus(),
+    input: { right: inputRight, down: inputDown },
+    activePointers: [...activePointers.entries()], lastPointerEvent,
+    position: { x: player.position.x, z: player.position.z } };
   // Project movement onto the current camera basis (Babylon left-handed coordinates).
   const forward = camera.target.subtract(camera.position); forward.y = 0; forward.normalize();
   const right = Vector3.Cross(Vector3.Up(), forward).normalize();
