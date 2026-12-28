@@ -738,5 +738,131 @@
       "finais"
     ],
     "doesNotReplaceCoreSubjects": true
+  },
+  "restrictedMagicModule": {
+    "id": "restricted_magic_and_defenses",
+    "name": "Magias Restritas e Defesas",
+    "locationRef": "broken_seals_archive",
+    "accessFromYear": 6,
+    "spells": [
+      {
+        "id": "umbra_mentis",
+        "name": "Umbra Mentis",
+        "effect": "manipulação e invasão mental",
+        "restricted": true,
+        "defense": {
+          "id": "speculum_mentis",
+          "name": "Speculum Mentis",
+          "purpose": "proteger autonomia mental, detectar intrusão e desfazer influência"
+        }
+      },
+      {
+        "id": "frango_nexus",
+        "name": "Frango Nexus",
+        "effect": "ruptura de vínculos e selos mágicos",
+        "restricted": true,
+        "defense": {
+          "id": "nodus_restituo",
+          "name": "Nodus Restituo",
+          "purpose": "estabilizar vínculos, recompor selos e impedir rupturas em cadeia"
+        }
+      },
+      {
+        "id": "haurio_lux",
+        "name": "Haurio Lux",
+        "effect": "dreno de luz e energia arcana",
+        "restricted": true,
+        "defense": {
+          "id": "lux_refugium",
+          "name": "Lux Refugium",
+          "purpose": "conter o dreno, proteger a fonte e restaurar energia gradualmente"
+        }
+      },
+      {
+        "id": "vinculum_vocis",
+        "name": "Vinculum Vocis",
+        "effect": "silenciamento e subjugação da voz e vontade",
+        "restricted": true,
+        "defense": {
+          "id": "vox_libera",
+          "name": "Vox Libera",
+          "purpose": "romper coerção vocal e restituir comunicação e autonomia"
+        }
+      },
+      {
+        "id": "scindo_mora",
+        "name": "Scindo Mora",
+        "effect": "fratura e corrupção temporal proibida",
+        "restricted": true,
+        "defense": {
+          "id": "ordo_temporis",
+          "name": "Ordo Temporis",
+          "purpose": "conter a fratura e ancorar a sequência causal sem reescrever acontecimentos"
+        }
+      }
+    ],
+    "defenseSection": {
+      "principles": [
+        "proteção",
+        "detecção de efeito",
+        "quebra segura de efeito",
+        "prevenção e reparação"
+      ],
+      "noOffensiveEscalation": true
+    },
+    "playerChoice": {
+      "requiredForEachTome": true,
+      "playerMustChoosePerSpell": true,
+      "noAutomaticLearning": true,
+      "options": [
+        {
+          "id": "learn_restricted_spell",
+          "label": "Aprender o feitiço",
+          "effects": [
+            "ética mágica",
+            "confiança dos NPCs",
+            "finais"
+          ]
+        },
+        {
+          "id": "study_defense_only",
+          "label": "Estudar apenas a defesa/contrafeitiço",
+          "effects": [
+            "proteção",
+            "quebra de efeito",
+            "prevenção"
+          ]
+        },
+        {
+          "id": "refuse_and_seal",
+          "label": "Recusar o uso e ajudar a selar o tomo",
+          "effects": [
+            "ética mágica",
+            "confiança",
+            "integridade dos selos"
+          ]
+        }
+      ]
+    }
+  },
+  "supremeTemporalMagic": {
+    "id": "temporus",
+    "name": "Temporus",
+    "description": "magia temporal suprema e extremamente avançada, capaz de manipular o tempo conforme a vontade do conjurador",
+    "teacher": "Aldren Valemont",
+    "teachingRule": "Aldren Valemont ensina exclusivamente ao NPC presente no momento crítico exato, apenas para evitar mortes iminentes.",
+    "playerLearns": false,
+    "trigger": "momento crítico exato em que vidas seriam perdidas sem intervenção",
+    "ethicalCounterpoint": "contraponto ético direto a Scindo Mora: preservar vidas sem fraturar ou corromper a linha temporal",
+    "limits": [
+      "não permite viagem temporal livre, repetição de eventos ou conveniência narrativa",
+      "não apaga consequências comuns nem resolve conflitos retroativamente"
+    ],
+    "cost": [
+      "exaustão arcana extrema",
+      "dano temporal residual e risco de perda irreversível de memória ou força vital",
+      "uma única intervenção estritamente necessária"
+    ],
+    "antiTrivialization": "exceção narrativa irrepetível como ferramenta de gameplay; não desbloqueável pelo jogador"
   }
 }

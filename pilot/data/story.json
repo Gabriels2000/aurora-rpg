@@ -129,7 +129,8 @@
         "lanternas e medalhão pulsam runas à noite",
         "Lumen e Clarus permitem interpretar pistas iniciais",
         "reunir dez runas com ajuda de Elowen e dos fantasmas",
-        "descobrir a entrada e abrir o primeiro selo"
+        "descobrir a entrada e abrir o primeiro selo",
+        "O mistério da Primeira Luz permanece autônomo, sem revelar Severin Duskhollow no 1º Ano."
       ],
       "subjects": [
         "Magia",
@@ -164,7 +165,8 @@
         "sabotagem no Grande Torneio de Duelos",
         "indícios revelam pacto antigo entre ex-alunos ligados a famílias da República Mágica",
         "investigar com Duelo, Runologia I e História",
-        "expor responsáveis e abrir o terceiro selo"
+        "expor responsáveis e abrir o terceiro selo",
+        "Uma sabotagem revela assinatura arquivística ligada a registros apagados, sem identificar o responsável."
       ],
       "subjects": [
         "Duelo",
@@ -181,7 +183,8 @@
         "expedição escolar encontra ruínas de academia anterior à Aurora",
         "criaturas desconhecidas e mapas apagados desafiam a equipe",
         "relógio rúnico revela que a fundação oficial omitiu um desastre antigo",
-        "decifrar o registro e abrir o quarto selo"
+        "decifrar o registro e abrir o quarto selo",
+        "Mapas das ruínas e documentos da fundação foram adulterados por alguém com acesso de arquivista."
       ],
       "subjects": [
         "Alquimia",
@@ -198,7 +201,8 @@
         "composto proibido desaparece durante a Copa de Poções",
         "experimento altera o clima do vale inteiro",
         "escolher aliados entre Aurora, Brumafria e Raizalta sem apagar rivalidades",
-        "rastrear financiamento externo e abrir o quinto selo"
+        "rastrear financiamento externo e abrir o quinto selo",
+        "O financiamento externo e a fórmula desaparecida apontam para uma rede política conectada ao Acervo."
       ],
       "subjects": [
         "Poções",
@@ -215,7 +219,8 @@
         "delegação estrangeira acusa o governo da República Mágica de esconder relíquias na Câmara",
         "Desafio Interescolar coloca alunos de países diferentes em cooperação tensa",
         "Aparatação começa com restrições e destinos seguros; Magia Não Verbal estreia",
-        "negociar confiança e abrir o sexto selo"
+        "negociar confiança e abrir o sexto selo",
+        "A delegação estrangeira apresenta evidências que associam Severin Duskhollow às Magias Restritas."
       ],
       "subjects": [
         "Aparatação",
@@ -232,7 +237,8 @@
         "documentos restritos do Subsolo e os quatro fantasmas contradizem a versão oficial do fundador",
         "eleição estudantil polariza a Academia",
         "audiência no Parlamento e na Suprema Corte ameaça a autonomia acadêmica",
-        "provas e escolhas do jogador mudam o testemunho final e abrem o sétimo selo"
+        "provas e escolhas do jogador mudam o testemunho final e abrem o sétimo selo",
+        "O Guardião da Biblioteca/Arquivo e os demais fantasmas confirmam contradições documentais ligadas a Severin."
       ],
       "subjects": [
         "História da Magia",
@@ -249,7 +255,8 @@
         "Desafio de Maestria reúne competências acumuladas",
         "oitavo selo revela o verdadeiro propósito da Primeira Luz",
         "decisões acumuladas definem destino da Academia e do mundo mágico",
-        "formatura e epílogo refletem casa, amizades, notas, ética, especialização e postura política"
+        "formatura e epílogo refletem casa, amizades, notas, ética, especialização e postura política",
+        "O confronto expõe Severin Duskhollow; escolhas éticas e políticas definem o julgamento e o legado."
       ],
       "subjects": [
         "Especialização Arcana",
@@ -343,5 +350,185 @@
     "noAudio": true,
     "noExternalCdn": true,
     "verticalSliceFirstYearOnly": true
+  },
+  "restrictedMagic": {
+    "id": "restricted_magic_and_defenses",
+    "name": "Magias Restritas e Defesas",
+    "locationRef": "broken_seals_archive",
+    "accessFromYear": 6,
+    "spells": [
+      {
+        "id": "umbra_mentis",
+        "name": "Umbra Mentis",
+        "effect": "manipulação e invasão mental",
+        "restricted": true,
+        "defense": {
+          "id": "speculum_mentis",
+          "name": "Speculum Mentis",
+          "purpose": "proteger autonomia mental, detectar intrusão e desfazer influência"
+        }
+      },
+      {
+        "id": "frango_nexus",
+        "name": "Frango Nexus",
+        "effect": "ruptura de vínculos e selos mágicos",
+        "restricted": true,
+        "defense": {
+          "id": "nodus_restituo",
+          "name": "Nodus Restituo",
+          "purpose": "estabilizar vínculos, recompor selos e impedir rupturas em cadeia"
+        }
+      },
+      {
+        "id": "haurio_lux",
+        "name": "Haurio Lux",
+        "effect": "dreno de luz e energia arcana",
+        "restricted": true,
+        "defense": {
+          "id": "lux_refugium",
+          "name": "Lux Refugium",
+          "purpose": "conter o dreno, proteger a fonte e restaurar energia gradualmente"
+        }
+      },
+      {
+        "id": "vinculum_vocis",
+        "name": "Vinculum Vocis",
+        "effect": "silenciamento e subjugação da voz e vontade",
+        "restricted": true,
+        "defense": {
+          "id": "vox_libera",
+          "name": "Vox Libera",
+          "purpose": "romper coerção vocal e restituir comunicação e autonomia"
+        }
+      },
+      {
+        "id": "scindo_mora",
+        "name": "Scindo Mora",
+        "effect": "fratura e corrupção temporal proibida",
+        "restricted": true,
+        "defense": {
+          "id": "ordo_temporis",
+          "name": "Ordo Temporis",
+          "purpose": "conter a fratura e ancorar a sequência causal sem reescrever acontecimentos"
+        }
+      }
+    ],
+    "defenseSection": {
+      "principles": [
+        "proteção",
+        "detecção de efeito",
+        "quebra segura de efeito",
+        "prevenção e reparação"
+      ],
+      "noOffensiveEscalation": true
+    },
+    "playerChoice": {
+      "requiredForEachTome": true,
+      "playerMustChoosePerSpell": true,
+      "noAutomaticLearning": true,
+      "options": [
+        {
+          "id": "learn_restricted_spell",
+          "label": "Aprender o feitiço",
+          "effects": [
+            "ética mágica",
+            "confiança dos NPCs",
+            "finais"
+          ]
+        },
+        {
+          "id": "study_defense_only",
+          "label": "Estudar apenas a defesa/contrafeitiço",
+          "effects": [
+            "proteção",
+            "quebra de efeito",
+            "prevenção"
+          ]
+        },
+        {
+          "id": "refuse_and_seal",
+          "label": "Recusar o uso e ajudar a selar o tomo",
+          "effects": [
+            "ética mágica",
+            "confiança",
+            "integridade dos selos"
+          ]
+        }
+      ]
+    }
+  },
+  "primaryAntagonist": {
+    "id": "severin_duskhollow",
+    "name": "Severin Duskhollow",
+    "role": "antagonista central",
+    "background": "ex-prodígio e arquivista ligado a correntes políticas da República Mágica",
+    "connections": [
+      "Acervo dos Selos Partidos",
+      "sabotagens",
+      "uso indevido das cinco Magias Restritas"
+    ],
+    "revealPacing": "pistas progressivas do 3º ao 8º ano; sem revelação no Vertical Slice do 1º Ano",
+    "yearlyClues": [
+      {
+        "year": 1,
+        "named": false,
+        "clue": "mistério da Primeira Luz autônomo; nenhuma pista direta"
+      },
+      {
+        "year": 2,
+        "named": false,
+        "clue": "anomalias e rastros sem identificação"
+      },
+      {
+        "year": 3,
+        "named": false,
+        "clue": "assinatura arquivística ligada à sabotagem"
+      },
+      {
+        "year": 4,
+        "named": false,
+        "clue": "documentos adulterados e mapas apagados"
+      },
+      {
+        "year": 5,
+        "named": false,
+        "clue": "financiamento externo e fórmula desaparecida"
+      },
+      {
+        "year": 6,
+        "named": true,
+        "clue": "delegação estrangeira associa Duskhollow às magias e ao Acervo"
+      },
+      {
+        "year": 7,
+        "named": true,
+        "clue": "fantasmas e documentos contraditórios confirmam sua participação"
+      },
+      {
+        "year": 8,
+        "named": true,
+        "clue": "confronto e julgamento final moldados pelas escolhas do jogador"
+      }
+    ]
+  },
+  "supremeTemporalMagic": {
+    "id": "temporus",
+    "name": "Temporus",
+    "description": "magia temporal suprema e extremamente avançada, capaz de manipular o tempo conforme a vontade do conjurador",
+    "teacher": "Aldren Valemont",
+    "teachingRule": "Aldren Valemont ensina exclusivamente ao NPC presente no momento crítico exato, apenas para evitar mortes iminentes.",
+    "playerLearns": false,
+    "trigger": "momento crítico exato em que vidas seriam perdidas sem intervenção",
+    "ethicalCounterpoint": "contraponto ético direto a Scindo Mora: preservar vidas sem fraturar ou corromper a linha temporal",
+    "limits": [
+      "não permite viagem temporal livre, repetição de eventos ou conveniência narrativa",
+      "não apaga consequências comuns nem resolve conflitos retroativamente"
+    ],
+    "cost": [
+      "exaustão arcana extrema",
+      "dano temporal residual e risco de perda irreversível de memória ou força vital",
+      "uma única intervenção estritamente necessária"
+    ],
+    "antiTrivialization": "exceção narrativa irrepetível como ferramenta de gameplay; não desbloqueável pelo jogador"
   }
 }

@@ -320,10 +320,10 @@ jobs:
             if(state.fatal||!state.webgl||state.touch<1||state.touchDisplay==='none'||!state.safeArea)throw new Error('Android tablet startup/touch layout failed: '+JSON.stringify(state));
             const before=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
             const up=page.locator('#touch [data-dir="up"]');
-            await up.evaluate(el=>el.dispatchEvent(new Event('touchstart',{bubbles:true,cancelable:true})));
+            await up.evaluate(el=>el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:77,pointerType:'touch',isPrimary:true})));
             await page.waitForTimeout(700);
             const held=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
-            await up.evaluate(el=>el.dispatchEvent(new Event('touchend',{bubbles:true,cancelable:true})));
+            await up.evaluate(el=>el.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,cancelable:true,pointerId:77,pointerType:'touch',isPrimary:true})));
             const moved=Math.hypot(held.x-before.x,held.z-before.z);
             if(moved<0.08)throw new Error('Android tablet touch fallback did not move protagonist: '+JSON.stringify({before,held,moved}));
             await page.waitForTimeout(120);

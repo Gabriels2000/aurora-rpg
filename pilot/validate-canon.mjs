@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 const root = path.dirname(new URL(import.meta.url).pathname);
 const read = (name) => JSON.parse(fs.readFileSync(path.join(root, "data", name), "utf8"));
 const curriculum = read("curriculum.json");
+const story = read("story.json");
 const faculty = read("faculty.json");
 const houses = read("houses.json");
 const schedule = read("schedule.json");
@@ -44,7 +45,7 @@ assert.equal(schedule.timeModel, "action_blocks_only");
 assert.equal(schedule.pausedTimeAdvances, false);
 
 assert.equal(world.floors.length, 8, "eight main floors");
-assert.equal(world.academicAreas.length, 36, "36 academic areas");
+assert.equal(world.academicAreas.length, 41, "41 canonical academic areas");
 assert.equal(world.population.students, 192);
 assert.equal(world.population.staff, 37);
 assert.equal(world.population.total, 229);
@@ -53,6 +54,31 @@ assert.equal(faculty.studentCount, 192);
 assert.equal(faculty.totalPopulation, 229);
 assert.equal(faculty.electiveTeachers.filter(t=>t.year===1).length, 4, "all four first-year elective teachers");
 assert.equal(faculty.elowen.officialRole, "Monitora veterana da Casa Aurora e assistente de Celestine Arvand");
+
+
+assert.equal(story.annualArcs.length, 8, "eight annual story arcs");
+assert.equal(story.ghosts.length, 4, "four story ghosts");
+assert.equal(world.ghostResidents.length, 4, "four world ghosts");
+assert.equal(story.firstLightChamber.areas.length, 5, "First Light Chamber areas retained");
+assert.equal(story.annualArcs.map(a=>a.seal).join(","), "1,2,3,4,5,6,7,8", "eight annual seals");
+assert.equal(story.specializationTracks.length, 5, "five story specialization tracks");
+assert.equal(curriculum.specializationTracks.length, 5, "five curriculum specialization tracks");
+assert.equal(world.restrictedArchive.floor, 6, "restricted archive on library floor six");
+assert.equal(world.floors.find(f=>f.floor===6).restrictedSection.id, "broken_seals_archive");
+assert.equal(story.restrictedMagic.spells.length, 5, "five restricted spells");
+assert.equal(curriculum.restrictedMagicModule.spells.length, 5, "five curriculum restricted spells");
+assert.equal(new Set(story.restrictedMagic.spells.map(s=>s.id)).size, 5, "unique restricted spell IDs");
+assert.ok(story.restrictedMagic.spells.every(s=>s.defense && s.defense.id && s.defense.name && s.defense.purpose), "five dedicated defenses");
+assert.equal(new Set(story.restrictedMagic.spells.map(s=>s.defense.id)).size, 5, "unique defense IDs");
+assert.equal(story.restrictedMagic.playerChoice.options.length, 3, "three explicit choices per tome");
+assert.equal(story.restrictedMagic.playerChoice.playerMustChoosePerSpell, true);
+assert.equal(story.primaryAntagonist.name, "Severin Duskhollow");
+assert.equal(story.primaryAntagonist.yearlyClues.length, 8, "eight-year antagonist clue arc");
+assert.equal(story.supremeTemporalMagic.name, "Temporus");
+assert.equal(story.supremeTemporalMagic.teacher, "Aldren Valemont");
+assert.equal(story.supremeTemporalMagic.playerLearns, false);
+assert.ok(story.supremeTemporalMagic.teachingRule.includes("apenas para evitar mortes iminentes"));
+assert.equal(curriculum.supremeTemporalMagic.teacher, "Aldren Valemont");
 
 assert.equal(lessons.year, 1);
 assert.equal(exams.semesterExams.length, 18, "nine first-year subjects need two separate semester exams");

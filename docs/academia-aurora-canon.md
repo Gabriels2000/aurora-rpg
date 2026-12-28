@@ -1,6 +1,6 @@
 # Cânone oficial — Academia Aurora
 
-**Versão:** 1.1.0  
+**Versão:** 1.2.0  
 **Status:** fonte única oficial. Este documento substitui rascunhos anteriores que propunham três ou seis matérias por ano.  
 **Regra de implementação:** o cânone define o mundo completo; a implementação 3D deve avançar por vertical slices, começando pelo 1º ano.
 
@@ -114,3 +114,22 @@ A trilha escolhida influencia projetos, mentores, desafios, oportunidades e fina
 
 ## 16. Regras de produção e implementação
 Este cânone pode ser representado em Markdown e JSON leve neste lote. Não criar modelos 3D, áudio, CDN, dependências pagas ou novos serviços. A Câmara, fantasmas, cozinha, galeria e demais espaços entram no planejamento e no inventário de mundo, mas a implementação 3D continua limitada ao Vertical Slice do 1º Ano até aprovação explícita de expansão. Zero áudio é regra global, inclusive em música, fantasmas, efeitos e interfaces.
+
+
+## 17. Acervo dos Selos Partidos
+O **Acervo dos Selos Partidos** é uma seção muito antiga e proibida no **6º andar da Biblioteca**. Seu acesso é protegido por autorização, camadas de contenção e rastros de intrusão. Os vestígios e pistas do local estão ligados ao Guardião da Biblioteca/Arquivo. Os tomos das cinco Magias Restritas não podem ser acessados livremente.
+
+## 18. As cinco Magias Restritas e suas defesas
+- **Umbra Mentis:** manipulação/invasão mental. Defesa: **Speculum Mentis**, proteção da autonomia mental, detecção de intrusão e quebra do efeito.
+- **Frango Nexus:** ruptura de vínculos e selos mágicos. Defesa: **Nodus Restituo**, estabilização e recomposição de vínculos/selos.
+- **Haurio Lux:** dreno de luz/energia arcana. Defesa: **Lux Refugium**, contenção, proteção da fonte e restauração gradual.
+- **Vinculum Vocis:** silenciamento/subjugação da voz e vontade. Defesa: **Vox Libera**, quebra da coerção e restituição da autonomia.
+- **Scindo Mora:** fratura/corrupção temporal proibida. Defesa: **Ordo Temporis**, contenção da fratura e ancoragem causal sem reescrever eventos.
+
+Para **cada tomo**, o jogador escolhe obrigatoriamente: (a) aprender o feitiço, assumindo consequências em ética mágica, confiança dos NPCs e finais; (b) estudar apenas sua defesa/contrafeitiço; ou (c) recusar o uso e ajudar a selar o tomo. Não há aprendizagem automática. As defesas priorizam proteção, quebra segura de efeitos e prevenção.
+
+## 19. Severin Duskhollow
+**Severin Duskhollow**, ex-prodígio e arquivista ligado a correntes políticas da República Mágica, é o antagonista central conectado ao Acervo, às sabotagens e ao uso indevido das cinco Magias Restritas. Pistas progressivas surgem do 3º ao 8º ano: sabotagem, documentos e mapas adulterados, financiamento externo, evidências internacionais, confirmação pelos quatro fantasmas e confronto/julgamento. Sua identidade não é revelada no Vertical Slice do 1º Ano.
+
+## 20. Temporus — exceção ética absoluta
+**Temporus** é uma magia temporal suprema, extremamente avançada, capaz de manipular o tempo conforme a vontade do conjurador. Regra rígida: **o diretor Aldren Valemont a ensina exclusivamente ao NPC no momento crítico exato, apenas para evitar mortes iminentes**. O jogador nunca aprende Temporus. Seu custo inclui exaustão arcana extrema e dano temporal residual, com risco de perda irreversível; é uma única intervenção estritamente necessária. Não pode ser trivializada para conveniência, repetição de eventos ou solução retroativa. É o contraponto ético direto a Scindo Mora.

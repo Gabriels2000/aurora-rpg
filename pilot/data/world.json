@@ -30,7 +30,24 @@
     {
       "floor": 6,
       "name": "Biblioteca e pesquisa",
-      "description": "biblioteca central, arquivos históricos, estudo silencioso, coleções raras, projetos e pesquisa em grupo"
+      "description": "biblioteca central, arquivos históricos, estudo silencioso, coleções raras, projetos e pesquisa em grupo",
+      "restrictedSection": {
+        "id": "broken_seals_archive",
+        "name": "Acervo dos Selos Partidos",
+        "status": "proibido",
+        "age": "seção muito antiga",
+        "accessProtection": {
+          "controlled": true,
+          "authorizationRequired": true,
+          "intrusionTraces": true
+        },
+        "guardianTrace": {
+          "ghostId": "ghost_archive",
+          "role": "Guardião da Biblioteca/Arquivo"
+        },
+        "contents": "tomos das cinco Magias Restritas e registros históricos protegidos",
+        "noFreeAccess": true
+      }
     },
     {
       "floor": 7,
@@ -56,7 +73,8 @@
     "Câmara da Primeira Luz: hub pessoal evolutivo com altar dos oito selos, alvo rúnico, caldeirão, canteiros e refúgio de criaturas",
     "Ala Leste: residência e passagens associadas à Casa Aurora",
     "Ala Oeste: residência e passagens associadas à Casa Brumafria",
-    "Ala Sul: residência e passagens associadas à Casa Raizalta"
+    "Ala Sul: residência e passagens associadas à Casa Raizalta",
+    "6º andar da Biblioteca: Acervo dos Selos Partidos, seção muito antiga e proibida, com acesso protegido e rastros ligados ao Guardião da Biblioteca/Arquivo"
   ],
   "academicAreas": [
     {
@@ -510,5 +528,24 @@
   "kitchenAndTrophyGallery": {
     "centralKitchen": "ligada ao refeitório e ao Subsolo; Culinária Mágica, boatos e missões furtivas",
     "houseCupGallery": "histórico das competições, placas dos vencedores e segredos de ex-alunos"
+  },
+  "restrictedArchive": {
+    "id": "broken_seals_archive",
+    "floor": 6,
+    "building": "Biblioteca",
+    "status": "proibido",
+    "accessProtection": {
+      "controlled": true,
+      "authorizationRequired": true,
+      "intrusionTraces": true
+    },
+    "guardianGhostId": "ghost_archive",
+    "linkedSpellIds": [
+      "umbra_mentis",
+      "frango_nexus",
+      "haurio_lux",
+      "vinculum_vocis",
+      "scindo_mora"
+    ]
   }
 }
