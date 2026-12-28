@@ -1,22 +1,27 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "events": [
     {
       "id": "year1_arrival_ceremony",
       "year": 1,
       "title": "Cerimônia de ingresso",
+      "description": "Sua chegada, os primeiros encontros e a escolha da casa.",
       "objectives": [
         {
-          "id": "arrive_at_hall",
-          "title": "Chegar ao salão de cerimônias"
-        },
-        {
-          "id": "complete_house_selection",
-          "title": "Concluir a escolha da casa"
+          "id": "arrive_at_portal",
+          "title": "Chegar ao portal da Academia Aurora"
         },
         {
           "id": "meet_elowen",
-          "title": "Conhecer Elowen"
+          "title": "Conhecer Mestra Elowen"
+        },
+        {
+          "id": "read_noticeboard",
+          "title": "Consultar o mural de avisos"
+        },
+        {
+          "id": "choose_house",
+          "title": "Escolher sua casa"
         }
       ],
       "completionTitle": "Primeiro Dia na Aurora"
@@ -24,52 +29,34 @@
     {
       "id": "year1_first_light",
       "year": 1,
-      "title": "O Mistério da Primeira Luz",
+      "title": "Primeira Luz",
+      "description": "Aprenda Lumen e desperte as três lanternas do pátio.",
       "objectives": [
         {
-          "id": "inspect_medallion",
-          "title": "Examinar o medalhão"
+          "id": "learn_lumen",
+          "title": "Aprender o feitiço Lumen"
         },
         {
-          "id": "read_first_runes",
-          "title": "Interpretar as primeiras runas ensinadas"
+          "id": "light_lantern1",
+          "title": "Acender a lanterna oeste"
         },
         {
-          "id": "help_elowen",
-          "title": "Ajudar Elowen com as pistas"
+          "id": "light_lantern2",
+          "title": "Acender a lanterna leste"
         },
         {
-          "id": "discover_chamber",
-          "title": "Descobrir a entrada da Câmara da Primeira Luz"
+          "id": "light_lantern3",
+          "title": "Acender a lanterna do portão"
         }
       ],
       "completionTitle": "Guardião da Primeira Luz"
-    },
-    {
-      "id": "year1_first_competition",
-      "year": 1,
-      "title": "Desafio de Boas-vindas",
-      "objectives": [
-        {
-          "id": "register_competition",
-          "title": "Inscrever-se no desafio"
-        },
-        {
-          "id": "complete_practice",
-          "title": "Concluir o treino supervisionado"
-        },
-        {
-          "id": "finish_competition",
-          "title": "Concluir a atividade competitiva"
-        }
-      ],
-      "completionTitle": "Estreia Acadêmica"
     }
   ],
   "rules": {
     "noAudio": true,
     "objectiveCompletionMustBeExplicit": true,
     "noCalendarOnlyUnlock": true,
-    "oneTimeRewards": true
+    "oneTimeRewards": true,
+    "completionRequiresEveryObjective": true
   }
 }
