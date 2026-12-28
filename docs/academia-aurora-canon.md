@@ -135,3 +135,28 @@ Para **cada tomo**, o jogador escolhe obrigatoriamente: (a) aprender o feitiço,
 
 ### Temporus — exceção ética absoluta
 **Temporus** é uma magia temporal suprema, extremamente avançada, capaz de manipular o tempo conforme a vontade do conjurador. Regra rígida: **o diretor Aldren Valemont a ensina exclusivamente ao NPC no momento crítico exato, apenas para evitar mortes iminentes**. O jogador nunca aprende Temporus. Seu custo inclui exaustão arcana extrema e dano temporal residual, com risco de perda irreversível; é uma única intervenção estritamente necessária. Não pode ser trivializada para conveniência, repetição de eventos ou solução retroativa. É o contraponto ético direto a Scindo Mora.
+
+
+## 20. Castelo vivo e expansível (ordem canônica)
+
+O castelo é um mundo persistente que se expande do 1º ao 8º ano. Andares, alas, torres, subsolo, jardins, estufas, comunais, Câmara da Primeira Luz, Cozinha Central, Galeria da Taça e áreas secretas existem no cânone, mas entram em jogo progressivamente.
+
+A abertura de qualquer área exige ao menos uma condição demonstrável: domínio de aula, selo conquistado, arco narrativo, descoberta, permissão institucional ou escolha com consequência. O calendário isolado nunca é condição suficiente. Uma ala fechada deve permanecer visível como porta/portão selado, com cadeado rúnico e pista do pré-requisito; bloqueios por parede invisível sem explicação são proibidos.
+
+Toda área aberta precisa ter função jogável: aula, treino, segredo, serviço, clube, evento, missão, criatura, planta, relíquia ou descanso. O mapa/minimapa só registra a área depois de descoberta e mostra andar, objetivo e pontos de interesse já vistos. Segredos não são revelados automaticamente.
+
+A primeira abertura de cada ala recebe uma cutscene visual curta, silenciosa e pulável: tremor leve de câmera, poeira, runas em sequência, cadeado/selo girando e abrindo, luz pela fresta, portas abrindo, névoa/luz interna, nome da ala, registro no diário e na aba Hoje. Deve respeitar redução de movimento, restaurar input/câmera/D-pad/colisão, salvar o desbloqueio e não repetir a cerimônia em revisitas.
+
+**Zero áudio absoluto:** nenhuma cutscene, ala, instrumento, música arcana, fantasma ou objeto pode introduzir áudio, Web Audio API, música audível, SFX, elemento `audio` ou controle de som.
+
+A lista das 41 áreas acadêmicas e os 14 espaços especiais é mantida em `pilot/data/world.json`. A ordem, pré-requisitos, função jogável, NPCs/objetos, cutscene, estimativa de GLB e risco de performance ficam no plano oficial `docs/CASTELO_VIVO_EXPANSIVEL.md`. Os orçamentos são estimativas de planejamento, não assets já medidos.
+
+## 21. Produção por vertical slices
+
+A produção começa pela estabilização do Pátio e pelo primeiro ano. Não é permitido modelar 41 áreas, 229 NPCs ou oito anos simultaneamente. Cada nova área deve ser carregada modularmente e sob demanda, com AO baked quando possível, poucas luzes dinâmicas, partículas limitadas e orçamento de geometria/draw calls/texturas.
+
+Cada área só é considerada pronta com CI verde no commit exato, WebKit D-pad quatro direções e fallback touch, WASD/setas, colisões, autosave/restauração, safe-area, cutscene testada e pulável, minimapa atualizado, captura antes/depois e FPS/memória medidos. É obrigatório teste físico em iPhone Safari e Intel UHD 620; quando indisponível, registrar **NÃO MEDIDO**. SwiftShader/headless não substitui hardware real.
+
+A qualidade visual não pode regredir. Se uma área reduzir qualidade, FPS, memória, acessibilidade ou estabilidade, seu commit deve ser revertido. Mantêm-se R$0, ausência de CDN em runtime, ausência de `EXT_meshopt_compression`, Pátio GLB abaixo de 3 MB e protagonista abaixo de 1,5 MB.
+
+O branch de trabalho exclusivo continua `rebuild/blender-babylon-pilot`. Nunca alterar `main`, produção, secrets ou Deploy Hook. Auto-Deploy permanece desligado. Preview só pode ser atualizado após CI verde e confirmação explícita do usuário.
