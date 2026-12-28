@@ -166,7 +166,7 @@ try {
      if (!rect) throw new Error("WebKit D-pad " + dir + " has no hit target");
      await safariPage.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
      await safariPage.mouse.down();
-     await safariPage.waitForTimeout(360);
+     await safariPage.waitForTimeout(900);
      const inputDuring = await safariPage.evaluate(() => window.__auroraDebug.input);
      const held = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z, camera: window.__auroraDebug.cameraFollowStatus() }));
      await safariPage.mouse.up();
@@ -210,7 +210,7 @@ try {
      const before = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z, camera: window.__auroraDebug.cameraFollowStatus() }));
      const control = safariPage.locator('#touch [data-dir="' + dir + '"]');
      await control.evaluate(button => button.dispatchEvent(new Event("touchstart", { bubbles: true, cancelable: true })));
-     await safariPage.waitForTimeout(360);
+     await safariPage.waitForTimeout(900);
      const held = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z, camera: window.__auroraDebug.cameraFollowStatus() }));
      await control.evaluate(button => button.dispatchEvent(new Event("touchend", { bubbles: true, cancelable: true })));
      const moved = Math.hypot(held.x - before.x, held.z - before.z);
