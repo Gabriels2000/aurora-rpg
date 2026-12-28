@@ -24,7 +24,10 @@
           "title": "Escolher sua casa"
         }
       ],
-      "completionTitle": "Primeiro Dia na Aurora"
+      "completionTitle": "Primeiro Dia na Aurora",
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "IMPLEMENTED"
     },
     {
       "id": "year1_first_light",
@@ -49,7 +52,10 @@
           "title": "Acender a lanterna do portão"
         }
       ],
-      "completionTitle": "Guardião da Primeira Luz"
+      "completionTitle": "Guardião da Primeira Luz",
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "IMPLEMENTED"
     }
   ],
   "rules": {
