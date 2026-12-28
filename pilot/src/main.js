@@ -1012,7 +1012,6 @@ fetch("/data/school-events-year1.json").then(response => {
   schoolEventData = data;
   schoolEventEngine = createSchoolEventEngine({ events: data.events });
   window.__auroraSchoolEvents = schoolEventEngine;
-  if (window.__auroraDebug) window.__auroraDebug.schoolEvents = schoolEventEngine;
   const savedState = schoolEventEngine.getState();
   if (!Object.keys(savedState.events).length) startSchoolEvent("year1_arrival_ceremony");
   if (questStep >= 3 && savedState.events.year1_first_light?.status !== "completed") startSchoolEvent("year1_first_light");
