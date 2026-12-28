@@ -111,7 +111,7 @@
       position: fixed;
       top: calc(70px + var(--safe-top));
       right: calc(12px + var(--safe-right));
-      width: min(332px, calc(100vw - 24px));
+      width: min(292px, calc(100vw - 24px));
       max-height: calc(100dvh - 180px - var(--safe-top) - var(--safe-bottom));
       overflow-y: auto;
       overscroll-behavior: contain;
@@ -160,7 +160,7 @@
     #houseChoices button:hover { border-color: var(--accent); background: var(--accent-soft); }
     #schoolEventPanel { margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(188, 214, 224, 0.2); }
     .event-panel-title { font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 6px; }
-    #schoolEventList { display: grid; gap: 7px; max-height: 230px; overflow-y: auto; padding-right: 2px; }
+    #schoolEventList { display: grid; gap: 7px; max-height: 168px; overflow-y: auto; padding-right: 2px; }
     .school-event-card { background: rgba(16, 30, 42, 0.9); border: 1px solid rgba(188, 214, 224, 0.2); border-radius: 10px; padding: 8px 9px; }
     .school-event-card.is-complete { border-color: rgba(142, 224, 220, 0.55); background: rgba(17, 41, 47, 0.92); }
     .school-event-heading { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
@@ -173,12 +173,12 @@
     .school-event-card small { display: block; margin-top: 6px; font-size: 10.5px; color: #e5b567; }
     #interactHint { margin-top: 8px; font-size: 11px; color: var(--muted); border-top: 1px solid rgba(188, 214, 224, 0.16); padding-top: 6px; }
     #miniMapToggle { position: fixed; top: calc(74px + var(--safe-top)); left: calc(12px + var(--safe-left)); z-index: 25; display: none; font-size: 12px; padding: 6px 10px; background: var(--panel-strong); border-color: var(--line); }
-    #miniMapPanel { position: fixed; top: calc(76px + var(--safe-top)); left: calc(12px + var(--safe-left)); width: 190px; background: var(--panel-strong); border: 1px solid var(--line); border-radius: 12px; padding: 8px; z-index: 22; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36); }
+    #miniMapPanel { position: fixed; top: calc(76px + var(--safe-top)); left: calc(12px + var(--safe-left)); width: 168px; background: var(--panel-strong); border: 1px solid var(--line); border-radius: 12px; padding: 8px; z-index: 22; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36); }
     #miniMapPanel header { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #dce8ec; margin-bottom: 6px; }
     #miniMapCanvas { display: block; width: 100%; height: auto; border-radius: 8px; background: #0b1926; border: 1px solid rgba(145, 170, 180, 0.25); }
     .minimap-legend { display: flex; justify-content: space-between; gap: 6px; margin-top: 6px; font-size: 10px; color: var(--muted); }
     .minimap-legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 3px; vertical-align: middle; }
-    #todayToggle { position: fixed; top: calc(272px + var(--safe-top)); left: calc(12px + var(--safe-left)); z-index: 25; font-size: 12px; padding: 6px 11px; background: var(--panel-strong); border-color: rgba(229, 181, 103, 0.45); color: #fff2d6; }
+    #todayToggle { position: fixed; top: calc(238px + var(--safe-top)); left: calc(12px + var(--safe-left)); z-index: 25; font-size: 12px; padding: 6px 11px; background: var(--panel-strong); border-color: rgba(229, 181, 103, 0.45); color: #fff2d6; }
     #todayPanel { position: fixed; top: calc(114px + var(--safe-top)); left: calc(12px + var(--safe-left)); width: min(350px, calc(100vw - 24px)); max-height: calc(100dvh - 140px - var(--safe-top) - var(--safe-bottom)); overflow-y: auto; background: var(--panel-strong); border: 1px solid rgba(229, 181, 103, 0.45); border-radius: 14px; padding: 14px; z-index: 40; box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52); }
     .today-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .today-header strong { display: block; font-size: 15px; color: #fff6e5; }
@@ -206,14 +206,14 @@
       #hud { left: calc(8px + var(--safe-left)); right: calc(8px + var(--safe-right)); gap: 6px; }
       .chip { padding: 6px 8px; border-radius: 9px; }
       #hud > .chip { min-width: 0; }
-      #hud > .chip:first-child { flex: 1 1 auto; overflow: hidden; }
-      #hud > .chip:first-child strong { display: block; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #hud > .chip:first-child { flex: 1 1 124px; overflow: hidden; }
+      #hud > .chip:first-child strong { display: block; font-size: 10.5px; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; }
       #hud > .chip-row { flex: 0 1 auto; }
       .chip-row { gap: 5px; flex-wrap: nowrap; }
-      #hud label.chip-row { gap: 3px; font-size: 11px; white-space: nowrap; }
-      #quality { width: 58px; max-width: 58px; padding: 4px 2px; }
+      #hud label.chip-row { gap: 0; font-size: 0; white-space: nowrap; }
+      #quality { width: 54px; max-width: 54px; padding: 4px 2px; font-size: 11px; }
       .chip small, .chip-credit, #qualityStatus { display: none; }
-      #fps { min-width: 0; font-size: 11px; white-space: nowrap; }
+      #fps { flex: 0 0 auto; min-width: 0; font-size: 11px; white-space: nowrap; }
       #cameraRotate { padding: 4px 7px; font-size: 11px; white-space: nowrap; }
       select { width: auto; max-width: 96px; padding: 4px 6px; font-size: 11px; }
       #storyPanel { top: calc(62px + var(--safe-top)); left: calc(8px + var(--safe-left)); right: calc(8px + var(--safe-right)); width: auto; max-height: none; overflow-y: visible; padding: 8px 11px; border-left-width: 3px; }

@@ -86,15 +86,15 @@ function applyRenderScale(mode) {
 
 
 const scene = new Scene(engine);
-scene.clearColor = new Color4(0.08, 0.11, 0.14, 1);
+scene.clearColor = new Color4(0.13, 0.18, 0.23, 1);
 scene.fogMode = Scene.FOGMODE_EXP2;
-scene.fogDensity = 0.0038;
-scene.fogColor = new Color3(0.13, 0.18, 0.22);
+scene.fogDensity = 0.0028;
+scene.fogColor = new Color3(0.20, 0.27, 0.33);
 scene.collisionsEnabled = false;
 
 const SPAWN_POSITION = Object.freeze({ x: 1.5, z: 8 });
-const CAMERA_LOOK_AHEAD_Z = 1.6;
-const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2, 0.72, 10.5, new Vector3(SPAWN_POSITION.x, 1.05, SPAWN_POSITION.z - CAMERA_LOOK_AHEAD_Z), scene);
+const CAMERA_LOOK_AHEAD_Z = 0.9;
+const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2, 0.58, 10.5, new Vector3(SPAWN_POSITION.x, 1.05, SPAWN_POSITION.z - CAMERA_LOOK_AHEAD_Z), scene);
 camera.mode = ArcRotateCamera.ORTHOGRAPHIC_CAMERA;
 camera.minZ = 0.5;
 camera.inputs.clear();
@@ -110,20 +110,20 @@ const setOrtho = () => {
 };
 setOrtho();
 
-scene.ambientColor = new Color3(0.18, 0.22, 0.21);
+scene.ambientColor = new Color3(0.26, 0.31, 0.29);
 const skyFill = new HemisphericLight("sky-fill", new Vector3(0.1, 1, -0.15), scene);
-skyFill.intensity = 1.28;
+skyFill.intensity = 1.48;
 skyFill.diffuse = new Color3(0.58, 0.68, 0.82);
 skyFill.groundColor = new Color3(0.15, 0.22, 0.17);
 const sun = new DirectionalLight("autumn-twilight", new Vector3(-0.48, -1, 0.32), scene);
 sun.position = new Vector3(-12, 9, -8);
 sun.diffuse = new Color3(1.0, 0.72, 0.48);
-sun.intensity = 0.92;
+sun.intensity = 1.04;
 scene.shadowsEnabled = false;
 scene.imageProcessingConfiguration.toneMappingEnabled = true;
 scene.imageProcessingConfiguration.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
-scene.imageProcessingConfiguration.exposure = 1.12;
-scene.imageProcessingConfiguration.contrast = 1.12;
+scene.imageProcessingConfiguration.exposure = 1.30;
+scene.imageProcessingConfiguration.contrast = 1.06;
 
 function material(name, color, roughness = 0.9, metallic = 0) {
   const m = new PBRMaterial(name, scene);
@@ -410,12 +410,12 @@ blobShadowMaterial.disableLighting = true;
 blobShadowMaterial.disableDepthWrite = true;
 blobShadowMaterial.diffuseColor = Color3.Black();
 blobShadowMaterial.specularColor = Color3.Black();
-blobShadowMaterial.emissiveColor = new Color3(0.02, 0.03, 0.04);
+blobShadowMaterial.emissiveColor = Color3.Black();
 blobShadowMaterial.opacityTexture = blobShadowOpacityTexture;
-blobShadowMaterial.alpha = 0.62;
+blobShadowMaterial.alpha = 0.80;
 blobShadowMaterial.backFaceCulling = false;
 
-const protagonistBlobShadow = MeshBuilder.CreateDisc("protagonist-blob-shadow", { radius: 0.68, tessellation: 24 }, scene);
+const protagonistBlobShadow = MeshBuilder.CreateDisc("protagonist-blob-shadow", { radius: 0.80, tessellation: 24 }, scene);
 protagonistBlobShadow.rotation.x = Math.PI / 2;
 protagonistBlobShadow.position.set(0, 0.04, 0);
 protagonistBlobShadow.parent = player;
@@ -424,7 +424,7 @@ protagonistBlobShadow.receiveShadows = false;
 protagonistBlobShadow.isPickable = false;
 runtimeOverlayMeshes.add(protagonistBlobShadow);
 
-const elowenBlobShadow = MeshBuilder.CreateDisc("elowen-blob-shadow", { radius: 0.65, tessellation: 24 }, scene);
+const elowenBlobShadow = MeshBuilder.CreateDisc("elowen-blob-shadow", { radius: 0.78, tessellation: 24 }, scene);
 elowenBlobShadow.rotation.x = Math.PI / 2;
 elowenBlobShadow.position.set(0, 0.04, -1.5);
 elowenBlobShadow.material = blobShadowMaterial;
@@ -628,8 +628,8 @@ for (const x of [-3.1, 3.1]) {
 }
 const fountainWater = MeshBuilder.CreateCylinder("fountain enchanted water", { height: 0.045, diameter: 2.55, tessellation: 32 }, scene);
 fountainWater.position.set(0, 0.61, 2.3);
-const waterMat = material("fountain-water", "#477e91", 0.18, 0.24);
-waterMat.emissiveColor = new Color3(0.035, 0.12, 0.16);
+const waterMat = material("fountain-water", "#33505e", 0.32, 0.08);
+waterMat.emissiveColor = new Color3(0.008, 0.02, 0.028);
 add(fountainWater, waterMat, false, false);
 const runeRing = MeshBuilder.CreateTorus("fountain rune inlay", { diameter: 4.5, thickness: 0.055, tessellation: 48 }, scene);
 runeRing.position.set(0, 0.11, 2.3); add(runeRing, mats.trim, false, false);
@@ -1410,18 +1410,23 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
         material.roughness = 0.94;
       }
       if (/ground|grass|terrain|moss/i.test(name) && "albedoColor" in material) {
-        material.albedoColor = new Color3(0.17, 0.27, 0.19);
+        material.albedoColor = new Color3(0.24, 0.37, 0.26);
       } else if (/path|paving|walkway|slate/i.test(name) && "albedoColor" in material) {
-        material.albedoColor = new Color3(0.25, 0.30, 0.31);
+        material.albedoColor = new Color3(0.36, 0.41, 0.42);
       }
       if (/pine|evergreen|conifer/i.test(name) && "albedoColor" in material) {
-        material.albedoColor = new Color3(0.08, 0.19, 0.14);
+        material.albedoColor = new Color3(0.13, 0.29, 0.20);
       } else if (/leaf|foliage|canopy|deciduous|autumn/i.test(name) && "albedoColor" in material) {
         material.albedoColor = new Color3(0.68, 0.39, 0.13);
       }
+      if (/water|pool|puddle/i.test(name) && "albedoColor" in material) {
+        // Muted twilight water only: no artificial turquoise neon pool.
+        material.albedoColor = new Color3(0.17, 0.29, 0.35);
+        if ("emissiveColor" in material) material.emissiveColor = new Color3(0.008, 0.02, 0.028);
+      }
       if (/medallion|emblem|crest/i.test(name) && "albedoColor" in material) {
-        material.albedoColor = new Color3(0.10, 0.54, 0.55);
-        if ("emissiveColor" in material) material.emissiveColor = new Color3(0.52, 0.34, 0.10);
+        material.albedoColor = new Color3(0.46, 0.37, 0.21);
+        if ("emissiveColor" in material) material.emissiveColor = new Color3(0.16, 0.10, 0.03);
       }
       if (/coat|robe|jacket|uniform|mantle|student.?cloth/i.test(name) && "albedoColor" in material) {
         material.albedoColor = new Color3(0.12, 0.43, 0.45);
@@ -1437,6 +1442,26 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
       } else if (/foliage|leaf|canopy|autumn|tree|scarf|trim|gold|collar/i.test(name) && "emissiveColor" in material) {
         material.emissiveColor = Color3.Black();
       }
+    });
+    // Elowen readability: her GLB meshes rendered near-black in the #717
+    // captures (black cylinder + beige book). Recolor cloned materials only;
+    // no GLB geometry or STATIC_MERGED__* mesh is altered.
+    result.meshes.filter(mesh => mesh.name.startsWith("elowen-") && mesh.material?.clone).forEach(mesh => {
+      const cloned = mesh.material.clone(mesh.material.name + "-elowen-readable");
+      if ("maxSimultaneousLights" in cloned) cloned.maxSimultaneousLights = 3;
+      if ("albedoColor" in cloned) {
+        const meshName = mesh.name.toLowerCase();
+        if (/hair/.test(meshName)) cloned.albedoColor = new Color3(0.42, 0.25, 0.16);
+        else if (/book|cover|page/.test(meshName)) cloned.albedoColor = new Color3(0.72, 0.52, 0.28);
+        else if (/skin|face|hand/.test(meshName)) cloned.albedoColor = new Color3(0.78, 0.58, 0.44);
+        else if (/collar|trim|gold|belt/.test(meshName)) cloned.albedoColor = new Color3(0.80, 0.58, 0.24);
+        else {
+          const c = cloned.albedoColor;
+          if (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b < 0.16) cloned.albedoColor = new Color3(0.13, 0.40, 0.44);
+        }
+      }
+      if ("emissiveColor" in cloned) cloned.emissiveColor = new Color3(0.03, 0.035, 0.03);
+      mesh.material = cloned;
     });
     const staticMeshes = result.meshes.filter(mesh => mesh.getTotalVertices?.() > 0);
     window.__auroraCourtyardMeshes = () => staticMeshes.map(mesh => {
