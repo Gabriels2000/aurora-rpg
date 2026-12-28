@@ -191,13 +191,9 @@ for side in (-1,1):
     rod("elowen-robe-sleeve",(side*.31,-1.52,1.48),(side*.55,-1.83,1.08),.12,EL2)
 box("elowen-illuminated-book",(.56,-1.92,1.18),(.34,.12,.42),BOOK,.025)
 box("elowen-book-pages",(.56,-2.0,1.18),(.28,.035,.34),PAPER,.012)
-# Vertex ambient occlusion/contact tint in exported COLOR_0; generated per vertex.
-for ob in [o for o in S.objects if o.type=="MESH"]:
-    ca=ob.data.color_attributes.get("Color") or ob.data.color_attributes.new(name="Color",type="FLOAT_COLOR",domain="POINT")
-    for v in ob.data.vertices:
-        z=(ob.matrix_world@v.co).z
-        factor=max(.64,min(1,.80+.20*max(0,min(1,z/2.2))))
-        ca.data[v.index].color=(factor,factor,factor,1)
+# Ambient occlusion is baked after static material merging, directly into the active
+# vertex-color layer exported as glTF COLOR_0. Warm/cool contrast is already in
+# the moss/slate ground texture and emissive amber/teal material textures.
 # Exportable single source of truth for navigation/collision anchors.
 meta={"visualStyle":"autumn-twilight-moss","geometryBudget":{"minTriangles":40000,"maxTriangles":60000,"maxDrawGroups":25},"bounds":{"minX":-18,"maxX":18,"minZ":-15.5,"maxZ":15.5},"walkable":[{"minX":-12,"maxX":12,"minZ":-12,"maxZ":13}],
 "obstacles":[{"id":"academy","minX":-11,"maxX":11,"minZ":-16,"maxZ":-12},{"id":"cart","minX":-11,"maxX":-7,"minZ":1.4,"maxZ":3.6},{"id":"noticeboard","minX":7.2,"maxX":10,"minZ":.4,"maxZ":1.6},{"id":"lantern3","minX":3.35,"maxX":4.25,"minZ":6.95,"maxZ":7.85},{"id":"east-wall","minX":17.4,"maxX":18.0,"minZ":-16,"maxZ":16},{"id":"west-wall","minX":-18.0,"maxX":-17.4,"minZ":-16,"maxZ":16}],
@@ -261,6 +257,39 @@ draw_groups=sum(1 for ob in S.objects if ob.type=="MESH")
 if draw_groups>25:
     raise RuntimeError("Static material merge exceeds 25 mesh groups: %d"%draw_groups)
 print("COURTYARD_BUDGET",{"triangles":final_triangles,"drawGroups":draw_groups,"before":before_triangles})
+# Cycles AO bake to vertex colors on the final material-merged meshes.
+previous_engine=S.render.engine
+S.render.engine="CYCLES"
+S.cycles.device="CPU"
+S.cycles.samples=12
+S.render.bake.target="VERTEX_COLORS"
+S.render.bake.margin=4
+S.render.bake.max_ray_distance=4.0
+baked_ao_count=0
+for ob in [o for o in S.objects if o.type=="MESH" and len(o.data.polygons)>0]:
+    bpy.ops.object.select_all(action="DESELECT")
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active=ob
+    if not ob.data.uv_layers:
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.smart_project(island_margin=0.015)
+        bpy.ops.object.mode_set(mode="OBJECT")
+    else:
+        ob.data.uv_layers.active_index=0
+    old_color=ob.data.color_attributes.get("Color")
+    if old_color:
+        ob.data.color_attributes.remove(old_color)
+    ao=ob.data.color_attributes.new(name="Color",type="FLOAT_COLOR",domain="CORNER")
+    ob.data.color_attributes.active_color=ao
+    bpy.ops.object.bake(type="AO")
+    baked_ao_count+=1
+bpy.ops.object.select_all(action="DESELECT")
+S.render.engine=previous_engine
+if baked_ao_count<1:
+    raise RuntimeError("No ambient-occlusion meshes were baked")
+bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"aurora_academy_courtyard.blend"))
+print("AO_BAKE",{"objects":baked_ao_count,"target":"VERTEX_COLORS","samples":12})
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.gltf(filepath=str(OUT/"aurora_academy_courtyard.glb"),export_format="GLB",export_apply=True,export_yup=True,export_attributes=True,export_materials="EXPORT")
 print("COURTYARD_EXPORT",OUT,"COLOR_0 enabled","META",OUT/"courtyard_meta.json")
