@@ -44,7 +44,17 @@ for (const file of files) {
   } else if (file.path === "docs/academia-aurora-canon.md") {
     content = content.split(/\r?\n/).filter(line => !/^\s*(?:São proibidos:|Lista de exclusões obrigatórias:)/i.test(line)).join("\n");
   }
-  for (const match of content.matchAll(forbidden)) { const line = fs.readFileSync(file.absolute, "utf8").split(/\r?\n/).findIndex(value => value.includes(match[0])) + 1; hits.push({ file: file.path, line, match: match[0] }); }
+  for (const match of content.matchAll(forbidden)) {
+    const rawLines = fs.readFileSync(file.absolute, "utf8").split(/\r?\n/);
+    const line = rawLines.findIndex(value => value.includes(match[0])) + 1;
+    const sourceLine = rawLines[line - 1] || "";
+    const technicalSkinReference = match[0].toLowerCase() === "skin" &&
+      ((file.path === ".github/workflows/aurora-pilot-build.yml" && /skin attributes missing/i.test(sourceLine)) ||
+       (file.path === "blender/build_courtyard.py" && /ELSKIN=mat\(/.test(sourceLine)) ||
+       (file.path === "blender/build_protagonist_rig.py" && /SKIN=mat\(/.test(sourceLine)) ||
+       (file.path === "index.html" && /skin:mat\(/.test(sourceLine)));
+    if (!technicalSkinReference) hits.push({ file: file.path, line, match: match[0] });
+  }
 }
 assert.deepEqual(hits, [], "prohibited references must be absent outside explicit exclusion inventories");
 const requiredModules = ["pilot/src/school-events.js", "pilot/src/ui/corner-hud.js", "pilot/src/cutscenes/after-courtyard.js"];
