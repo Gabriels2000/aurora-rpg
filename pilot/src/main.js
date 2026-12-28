@@ -50,7 +50,7 @@ let rendererReady = false;
 let softwareRendererDetected = false;
 let autoQualityDowngraded = false;
 function qualityLabel(mode) {
-  const selected = mode === "auto" ? (isTouchDevice ? "low" : "balanced") : mode;
+  const selected = mode === "auto" ? (isTouchDevice || softwareRendererDetected || autoQualityDowngraded ? "low" : "balanced") : mode;
   return selected === "low" ? "Baixa" : (selected === "high" ? "Alta" : "Equilibrada");
 }
 quality?.addEventListener("change", () => {
