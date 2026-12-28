@@ -1620,7 +1620,7 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
     // Warm emissive lanterns/windows add depth without an expensive bloom pass.
     const courtyardMaterials = new Set(result.meshes.map(m => m.material).filter(Boolean));
     courtyardMaterials.forEach(material => {
-      const name = (material.name || "").toLowerCase(), color = material.albedoColor;
+      const name = (material.name || "").toLowerCase();
       if (/snow|ice|frost|winter/i.test(name) && "albedoColor" in material) {
         material.albedoColor = new Color3(0.22, 0.31, 0.24);
         material.roughness = 0.94;
@@ -1650,8 +1650,7 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
       } else if (/hair/i.test(name) && "albedoColor" in material) {
         material.albedoColor = new Color3(0.48, 0.24, 0.14);
       }
-      const warmPalette = color && color.r > 0.62 && color.g > 0.16 && color.g < 0.78 && color.b < 0.38;
-      if (name.includes("lantern") || name.includes("glowing core") || name.includes("amber") || warmPalette) {
+      if (name.includes("lantern") || name.includes("glowing core") || /amber.*(glass|light|glow)|emissive/.test(name)) {
         if ("emissiveColor" in material) material.emissiveColor = new Color3(0.95, 0.43, 0.12);
       }
     });
