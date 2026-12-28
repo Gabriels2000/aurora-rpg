@@ -324,15 +324,28 @@ try{
  console.log("FIRST_YEAR_JOURNEY_RESTORE_PASS",JSON.stringify(restoredJourney));
 
 
- const fpsWindowStart=await page.evaluate(()=>({frameCount:window.__auroraDebug.frameCount,at:performance.now()}));
- await page.waitForTimeout(1000);
- const fpsWindowEnd=await page.evaluate(()=>({frameCount:window.__auroraDebug.frameCount,at:performance.now(),lastFrameAt:window.__auroraDebug.lastFrameAt,visibilityState:document.visibilityState}));
- const telemetry=await page.evaluate(()=>window.__auroraDebug.telemetry());
- const fpsAverage=(fpsWindowEnd.frameCount-fpsWindowStart.frameCount)/Math.max(0.001,(fpsWindowEnd.at-fpsWindowStart.at)/1000);
- if(!Number.isFinite(fpsAverage)||fpsAverage<=0||!telemetry.activeTriangles||telemetry.drawCalls===null)
-   throw Error("Runtime telemetry incomplete: "+JSON.stringify({fpsAverage,fpsWindowStart,fpsWindowEnd,fpsLabel:await page.locator("#fps").textContent(),telemetry}));
- console.log("DESKTOP_TELEMETRY",JSON.stringify({fpsAverage:+fpsAverage.toFixed(2),frames:fpsWindowEnd.frameCount-fpsWindowStart.frameCount,...telemetry}));
- await page.screenshot({path:"../artifacts/aurora-browser-smoke.png"});
+ // Reload completion is not render-loop readiness: wait for 12 actual scene frames
+  // before measuring a sustained FPS window, avoiding startup/first-frame noise.
+  await page.bringToFront();
+  const readyFrame=await page.evaluate(()=>window.__auroraDebug.frameCount);
+  await frames(readyFrame+12);
+  await page.waitForFunction(()=>Number((document.querySelector("#fps")?.textContent||"").replace(/[^0-9]/g,""))>0,undefined,{timeout:90000,polling:100});
+  const fpsWindowStart=await page.evaluate(()=>({frameCount:window.__auroraDebug.frameCount,at:performance.now()}));
+  await page.waitForTimeout(3000);
+  const fpsWindowEnd=await page.evaluate(()=>({frameCount:window.__auroraDebug.frameCount,at:performance.now(),
+    lastFrameAt:window.__auroraDebug.lastFrameAt,visibilityState:document.visibilityState,
+    frameTimeSamples:window.__auroraDebug.frameTimeSamples}));
+  const telemetry=await page.evaluate(()=>window.__auroraDebug.telemetry());
+  const fpsAverage=(fpsWindowEnd.frameCount-fpsWindowStart.frameCount)/Math.max(0.001,(fpsWindowEnd.at-fpsWindowStart.at)/1000);
+  const frameTimes=fpsWindowEnd.frameTimeSamples.filter(value=>Number.isFinite(value)&&value>0).slice(-60).sort((a,b)=>a-b);
+  const frameTimeMedianMs=frameTimes.length?(frameTimes.length%2?frameTimes[(frameTimes.length-1)/2]:(frameTimes[frameTimes.length/2-1]+frameTimes[frameTimes.length/2])/2):0;
+  if(!Number.isFinite(fpsAverage)||fpsAverage<3.5||!Number.isFinite(frameTimeMedianMs)||frameTimeMedianMs<=0||
+     !telemetry.activeTriangles||telemetry.drawCalls===null||fpsWindowEnd.visibilityState!=="visible")
+    throw Error("Runtime telemetry incomplete: "+JSON.stringify({fpsAverage,requiredFpsAverage:3.5,frameTimeMedianMs,frameTimeSamples:frameTimes.length,
+      fpsWindowStart,fpsWindowEnd:{...fpsWindowEnd,frameTimeSamples:frameTimes.slice(-12)},fpsLabel:await page.locator("#fps").textContent(),telemetry}));
+  console.log("DESKTOP_TELEMETRY",JSON.stringify({fpsAverage:+fpsAverage.toFixed(2),frameTimeMedianMs:+frameTimeMedianMs.toFixed(2),
+    frameTimeSampleCount:frameTimes.length,frames:fpsWindowEnd.frameCount-fpsWindowStart.frameCount,...telemetry}));
+  await page.screenshot({path:"../artifacts/aurora-browser-smoke.png"});
  await page.close(); // Release desktop WebGL context before starting the mobile browser pass.
  const mobilePage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
  mobilePage.on("pageerror",e=>errors.push("mobile pageerror "+e.message));
