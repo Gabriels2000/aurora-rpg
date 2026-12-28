@@ -54,7 +54,7 @@ O 1º ano terá eventos jogáveis, conquistas que concedem títulos, Taça das C
 
 O Correio integra cartas e entregas. O único pet é o **Coelho Temporus**, coelho branco que salta em pequenas fendas temporais/espaciais e executa funções concretas: entregar/buscar cartas, farejar personagens próximos, farejar passagens secretas, avisar sobre ronda noturna, buscar item perdido e marcar o caminho de retorno à Câmara. Quando implementado, terá um único modelo leve; o modelo ainda está **NÃO IMPLEMENTADO**. Sem áudio; não concede viagem temporal ao jogador.
 
-O caderno de experimentos registra exclusivamente receitas de Poções após estudo ou experimentação. Bestiário e herbário revelam somente criaturas e plantas efetivamente estudadas. O quadro de avisos reúne eventos, prazos e resultados; o diário registra descobertas confirmadas. New Game+ preserva o grimório cumulativo e a maestria, mas não concede desbloqueios narrativos automaticamente.
+O caderno de experimentos registra exclusivamente receitas de Poções após estudo ou experimentação. Bestiário e herbário são recursos acadêmicos estritamente de consulta, estudo e catalogação de criaturas e espécimes efetivamente estudados; nunca oferecem atividades práticas de plantio, cultivo ou colheita. O quadro de avisos reúne eventos, prazos e resultados; o diário registra descobertas confirmadas. New Game+ preserva o grimório cumulativo e a maestria, mas não concede desbloqueios narrativos automaticamente.
 
 Clubes, atividades e sistemas que contrariem a lista de exclusões não devem ser reintroduzidos. Dois eventos do 1º ano estão parcialmente implementados no pátio: Cerimônia de ingresso e Primeira Luz, com objetivos, títulos e persistência. O terceiro evento competitivo e os demais arcos permanecem **NÃO IMPLEMENTADOS**. O modelo do Coelho Temporus também permanece **NÃO IMPLEMENTADO**. O estado de cada sistema está registrado em `pilot/data/world.json` e `pilot/data/story.json`.
 
@@ -77,7 +77,7 @@ A Câmara fica no subsolo do Pátio e permanece acessível do 1º ao 8º ano. É
 
 - **Magia e Duelo:** alvo rúnico para combinações, precisão e treino não verbal a partir do 6º ano.
 - **Poções e Alquimia:** caldeirão pessoal para experimentar receitas fora do horário de aula, com registro de tentativas.
-- **Herbologia:** bancada de observação de espécimes estudados, com registros no herbário.
+- **Herbologia:** bancada de consulta e catalogação acadêmica de espécimes estudados, com registros no herbário; sem atividades práticas de plantio, cultivo ou colheita.
 - **Criaturas:** bancada de estudo para registros das criaturas efetivamente estudadas; o Coelho Temporus permanece o único pet.
 - **Runologia e História:** altar dos oito selos, relíquias e páginas sobre a fundação.
 - **Transfiguração:** demonstrações visuais de transformação em aula, sem opções de aparência ou customização do personagem.
@@ -163,7 +163,7 @@ O branch de trabalho exclusivo continua `rebuild/blender-babylon-pilot`. Nunca a
 
 
 ## 22. Sistemas do 1º ano e exclusões obrigatórias
-O escopo autorizado inclui eventos jogáveis; conquistas com títulos; Taça das Casas com pontos, placares e histórico; moral/disciplina em quatro níveis; amizade, rivalidade e confiança com consequências; alas expansíveis com cutscene silenciosa, pulável e compatível com movimento reduzido; passagens secretas por retratos e senha textual; Coelho Temporus como único pet funcional; uniforme escolar único com cor da casa; receitas exclusivamente de Poções; bestiário/herbário apenas do que foi estudado; quadro de avisos; diário de descobertas; e New Game+ com grimório cumulativo.
+O escopo autorizado inclui eventos jogáveis; conquistas com títulos; Taça das Casas com pontos, placares e histórico; moral/disciplina em quatro níveis; amizade, rivalidade e confiança com consequências; alas expansíveis com cutscene silenciosa, pulável e compatível com movimento reduzido; passagens secretas por retratos e senha textual; Coelho Temporus como único pet funcional; uniforme escolar único com cor da casa; receitas exclusivamente de Poções; bestiário/herbário como recursos acadêmicos de consulta, estudo e catalogação; sem atividades práticas de plantio, cultivo ou colheita; quadro de avisos; diário de descobertas; e New Game+ com grimório cumulativo.
 
 São proibidos: skins, pesca, culinária, xadrez, fotografia/modo foto, jardinagem, decoração, colecionáveis pesados, uniformes extras, outros pets e pets sem função. Não reinterpretar esses itens como cosméticos, minijogos ou conteúdo opcional.
 

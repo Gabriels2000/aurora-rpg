@@ -346,53 +346,83 @@
     {
       "id": "opening",
       "name": "Cerimônia de abertura",
-      "playable": true
+      "playable": false,
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PLANNED"
     },
     {
       "id": "houses_festival",
       "name": "Festival das Casas",
-      "playable": true
+      "playable": false,
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PLANNED"
     },
     {
       "id": "alchemy_fair",
       "name": "Feira de Alquimia",
-      "playable": true
+      "playable": false,
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PLANNED"
     },
     {
       "id": "dueling_championship",
       "name": "Campeonato de Duelos",
-      "playable": true
+      "playable": false,
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PLANNED"
     },
     {
       "id": "arcane_music_festival",
       "name": "Festival de Música Arcana",
-      "playable": true,
-      "audio": false
+      "playable": false,
+      "audio": false,
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PLANNED"
     },
     {
       "id": "exploration_week",
       "name": "Semana de Exploração",
-      "playable": true
+      "playable": false,
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PLANNED"
     },
     {
       "id": "academic_ball",
       "name": "Baile acadêmico",
-      "playable": true
+      "playable": false,
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PLANNED"
     },
     {
       "id": "arcane_science_fair",
       "name": "Feira de Ciências Arcanas",
-      "playable": true
+      "playable": false,
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PLANNED"
     },
     {
       "id": "awards_ceremony",
       "name": "Cerimônia de premiação",
-      "playable": true
+      "playable": false,
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PLANNED"
     },
     {
       "id": "year_closing",
       "name": "Encerramento do ano letivo",
-      "playable": true
+      "playable": false,
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PLANNED"
     }
   ],
   "yearArcs": [
@@ -450,5 +480,34 @@
     "Copa de Poções",
     "Torneio de Duelos",
     "Campeonato de Voo"
+  ],
+  "eventImplementation": {
+    "canonical": true,
+    "planned": true,
+    "implementationStatus": "PARTIALLY_IMPLEMENTED",
+    "canonicalSpecialEventCount": 10,
+    "implementedYear1EventCount": 2,
+    "plannedSpecialEventCount": 10,
+    "implementedEventIds": [
+      "year1_arrival_ceremony",
+      "year1_first_light"
+    ],
+    "note": "Os dez eventos especiais do calendário permanecem planejados e não jogáveis. Separadamente, Cerimônia de ingresso e Primeira Luz são os dois eventos narrativos do 1º ano com definição executável em school-events-year1.json."
+  },
+  "year1RuntimeEvents": [
+    {
+      "id": "year1_arrival_ceremony",
+      "title": "Cerimônia de ingresso",
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "IMPLEMENTED"
+    },
+    {
+      "id": "year1_first_light",
+      "title": "Primeira Luz",
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "IMPLEMENTED"
+    }
   ]
 }

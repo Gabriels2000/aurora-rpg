@@ -21,6 +21,23 @@ const runtimeSource = fs.readFileSync(path.join(root, "src", "main.js"), "utf8")
 const htmlSource = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const canonMarkdown = fs.readFileSync(path.join(root, "../docs/academia-aurora-canon.md"), "utf8");
 
+const validateSpecialSpaces = (spaces) => {
+  for (const item of spaces) {
+    if (/(?:canteiros?|jardinagem|cultivo|plantio|colheita|irrigação|sementes)/i.test(item) && !/cenográfico|cenográfica|decorativo|decorativa|inerte|sem cultivo|sem plantio|sem jardinagem/i.test(item)) {
+      throw new Error("specialSpaces cannot contain active canteiros without an explicit inert scenic boundary");
+    }
+  }
+};
+const validateHerbariumMentions = (values) => {
+  const mentions = values.filter(value => /herb[aá]rio/i.test(value));
+  for (const mention of mentions) {
+    if (!/consulta|estudo|estudados|cataloga[cç][aã]o|acadêmic/i.test(mention)) throw new Error("herbarium must be strictly academic consultation/study/cataloging");
+    if (!/(?:sem (?:atividades práticas de )?(?:plantio|cultivo|colheita|jardinagem)|nunca oferecem atividades práticas de (?:plantio|cultivo|colheita)|nunca (?:plantio|cultivo|colheita|jardinagem)|não oferece (?:plantio|cultivo|colheita|jardinagem))/i.test(mention)) throw new Error("herbarium must explicitly forbid planting, cultivation, harvest and gardening gameplay");
+    if (/cultivo jogável|plantio jogável|colheita jogável|jardinagem jogável/i.test(mention)) throw new Error("herbarium cannot include gardening mechanics");
+  }
+};
+
+
 const collectIds = (value) => {
   const ids = [];
   const walk = (node) => {
@@ -60,7 +77,38 @@ assert.ok(houses.houses.every(h=>h.residenceLevels.length===3), "each residence 
 assert.equal(schedule.academicYear.weeks, 32, "academic year must contain 32 weeks");
 assert.equal(schedule.academicYear.semesters.length, 2, "two semesters");
 assert.equal(schedule.calendar.length, 32, "calendar must enumerate all 32 weeks");
-assert.ok(schedule.specialEvents.length===10 && schedule.specialEvents.every(e=>e.playable && schedule.calendar.some(w=>w.event===e.name)), "all ten special events must be scheduled and playable");
+assert.equal(schedule.specialEvents.length, 10, "all ten canonical special events must be preserved");
+assert.ok(schedule.specialEvents.every(e => schedule.calendar.some(w => w.event === e.name)), "all ten canonical events remain on the calendar");
+assert.ok(schedule.specialEvents.every(e=>e.canonical === true && e.planned === true && e.playable === false && e.implementationStatus === "PLANNED"), "canonical calendar events must not be mislabeled as playable");
+assert.equal(schedule.eventImplementation.implementationStatus, "PARTIALLY_IMPLEMENTED");
+assert.equal(schedule.eventImplementation.canonicalSpecialEventCount, 10);
+assert.equal(schedule.eventImplementation.implementedYear1EventCount, 2);
+assert.equal(schedule.eventImplementation.plannedSpecialEventCount, 10);
+assert.deepEqual(schoolEvents.events.map(e=>e.id), ["year1_arrival_ceremony", "year1_first_light"]);
+assert.equal(new Set(schoolEvents.events.map(e=>e.id)).size, schoolEvents.events.length, "year-one narrative event IDs must be unique");
+assert.ok(schoolEvents.events.every(e => e.implementationStatus === "IMPLEMENTED"), "only the two defined year-one narrative events are implemented");
+assert.ok(schedule.year1RuntimeEvents.every(e => schoolEvents.events.some(s => s.id === e.id)), "every implemented year-one event must exist in school-events-year1.json");
+assert.ok(schedule.specialEvents.every(e => e.playable === false && e.implementationStatus === "PLANNED"), "none of the ten calendar events may be playable or implemented");
+assert.deepEqual(schedule.eventImplementation.implementedEventIds, schoolEvents.events.map(e=>e.id));
+assert.deepEqual(systems.events.list, schedule.specialEvents.map(e=>e.name), "systems and schedule must preserve the same ten canonical event names");
+assert.equal(world.schoolSystems.events.canonicalSpecialEventCount, 10);
+assert.equal(story.schoolSystemsCanon.events.canonicalSpecialEventCount, 10);
+assert.equal(systems.events.canonicalSpecialEventCount, 10);
+assert.equal(world.schoolSystems.events.unimplementedSpecialEventCount, 10);
+assert.equal(story.schoolSystemsCanon.events.unimplementedSpecialEventCount, 10);
+assert.equal(systems.events.unimplementedSpecialEventCount, 10);
+assert.equal(world.schoolSystems.events.implementationStatus, "PARTIALLY_IMPLEMENTED");
+assert.equal(story.schoolSystemsCanon.events.implementationStatus, "PARTIALLY_IMPLEMENTED");
+assert.equal(systems.events.implementationStatus, "PARTIALLY_IMPLEMENTED");
+assert.equal(world.schoolSystems.events.implementedYear1EventCount, 2);
+assert.equal(story.schoolSystemsCanon.events.implementedYear1EventCount, 2);
+assert.equal(systems.events.implementedYear1EventCount, 2);
+assert.equal(systems.events.playable, false);
+assert.ok(schedule.specialEvents.every(e => e.playable === false && e.implementationStatus === "PLANNED"));
+assert.deepEqual(schedule.year1RuntimeEvents.map(e=>e.id), schoolEvents.events.map(e=>e.id));
+assert.ok(schedule.year1RuntimeEvents.every(e=>e.canonical && e.planned && e.implementationStatus === "IMPLEMENTED"));
+assert.ok(schoolEvents.events.every(e=>e.canonical && e.planned && e.implementationStatus === "IMPLEMENTED"));
+assert.ok([...schedule.specialEvents, ...schedule.year1RuntimeEvents].filter(e => e.implementationStatus === "IMPLEMENTED" || e.playable === true).every(e => schoolEvents.events.some(s => s.id === e.id)), "every implemented or playable event must exist in school-events-year1.json");
 assert.equal(schedule.schoolWeek.teachingDays, 5, "five teaching days");
 assert.equal(schedule.schoolWeek.freeDays, 2, "two free days");
 assert.equal(schedule.operatingHours.start, "07:00");
@@ -69,6 +117,22 @@ assert.equal(schedule.timeModel, "action_blocks_only");
 assert.equal(schedule.pausedTimeAdvances, false);
 
 assert.equal(world.floors.length, 8, "eight main floors");
+assert.equal(world.eventsPlayable, false, "generic event flag cannot claim all events are playable");
+assert.equal(world.eventsPlayableStatus, "PARTIALLY_IMPLEMENTED");
+validateSpecialSpaces(world.specialSpaces);
+assert.ok(!world.specialSpaces.some(item => /canteiros?/i.test(item)), "specialSpaces must not imply garden beds in the First Light Chamber");
+validateHerbariumMentions([
+  ...JSON.stringify(world).split(/[{}",]+/),
+  ...JSON.stringify(story).split(/[{}",]+/),
+  ...JSON.stringify(systems).split(/[{}",]+/),
+  ...canonMarkdown.split(/\r?\n/)
+]); 
+assert.throws(()=>validateSpecialSpaces(["Câmara com canteiros"]), /specialSpaces/);
+assert.throws(()=>validateSpecialSpaces(["Câmara com cultivo e plantio"]), /specialSpaces/);
+assert.throws(()=>validateHerbariumMentions(["herbário"]), /strictly academic/);
+assert.throws(()=>validateHerbariumMentions(["herbário para estudo e consulta com cultivo e plantio"]), /explicitly forbid/);
+assert.throws(()=>validateHerbariumMentions(["herbário acadêmico de consulta e estudo; sem atividades práticas de plantio, cultivo ou colheita, mas com plantio jogável"]), /cannot include gardening mechanics/);
+assert.doesNotThrow(()=>validateHerbariumMentions(["herbário: recurso acadêmico de consulta e catalogação; sem atividades práticas de plantio, cultivo ou colheita"]));
 assert.deepEqual(world.canonicalScopeExclusions.prohibited, ["skins","pesca","culinária","xadrez","fotografia/modo foto","jardinagem","decoração","colecionáveis pesados","uniformes extras","outros pets","pets sem função"]);
 assert.equal(world.canonicalScopeExclusions.singlePet.id, "coelho_temporus");
 assert.equal(world.canonicalScopeExclusions.singlePet.functions.length, 6);
@@ -119,6 +183,10 @@ assert.equal(story.schoolSystemsCanon.events.status, "PARCIALMENTE IMPLEMENTADO 
 assert.equal(world.schoolSystems.events.status, "PARCIALMENTE IMPLEMENTADO — dois eventos jogáveis do 1º ano; o terceiro evento e demais arcos NÃO IMPLEMENTADOS");
 assert.equal(world.canonicalScopeExclusions.singlePet.asset.singleLightweightModelRequired, true);
 assert.equal(schoolEvents.events.length, 2);
+assert.ok(schoolEvents.events.every(event => event.implementationStatus === "IMPLEMENTED" && event.canonical === true && event.planned === true), "only executable year-one events may be implemented");
+assert.deepEqual(world.schoolSystems.events.implementedEventIds, schoolEvents.events.map(e=>e.id));
+assert.deepEqual(story.schoolSystemsCanon.events.implementedEventIds, schoolEvents.events.map(e=>e.id));
+assert.deepEqual(systems.events.implementedEventIds, schoolEvents.events.map(e=>e.id));
 assert.deepEqual(schoolEvents.events.map(event=>event.id), ["year1_arrival_ceremony","year1_first_light"]);
 assert.ok(schoolEvents.events.every(event=>event.year===1 && event.objectives.length===4 && event.completionTitle));
 assert.equal(schoolEvents.rules.noAudio, true);

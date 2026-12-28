@@ -71,7 +71,7 @@
     "Terrenos de treinamento",
     "Subsolo do Pátio: Câmara da Primeira Luz, cozinha central, arquivos restritos e acessos autorizados",
     "Galeria da Taça das Casas: troféus, placas de vencedores e registros históricos",
-    "Câmara da Primeira Luz: hub pessoal evolutivo com altar dos oito selos, alvo rúnico, caldeirão, canteiros e registro de estudos de criaturas",
+    "Câmara da Primeira Luz: hub pessoal evolutivo com altar dos oito selos, alvo rúnico, caldeirão e registro acadêmico de consulta a espécimes estudados",
     "Ala Leste: residência e passagens associadas à Casa Aurora",
     "Ala Oeste: residência e passagens associadas à Casa Brumafria",
     "Ala Sul: residência e passagens associadas à Casa Raizalta",
@@ -428,7 +428,7 @@
       "focus": "maestria individual"
     }
   ],
-  "eventsPlayable": true,
+  "eventsPlayable": false,
   "verticalSlice": {
     "priority": "1º ano completo antes de expansão",
     "scope": [
@@ -2788,7 +2788,17 @@
         "primeiro evento competitivo da turma"
       ],
       "status": "PARCIALMENTE IMPLEMENTADO — dois eventos jogáveis do 1º ano; o terceiro evento e demais arcos NÃO IMPLEMENTADOS",
-      "engine": "motor persistente, painel de objetivos, gatilhos das missões do pátio, títulos e save/restore implementados"
+      "engine": "motor persistente; somente os dois eventos declarados em school-events-year1.json possuem definição executável",
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PARTIALLY_IMPLEMENTED",
+      "implementedEventIds": [
+        "year1_arrival_ceremony",
+        "year1_first_light"
+      ],
+      "canonicalSpecialEventCount": 10,
+      "implementedYear1EventCount": 2,
+      "unimplementedSpecialEventCount": 10
     },
     "achievements": {
       "titles": true,
@@ -2937,7 +2947,7 @@
     {
       "order": 7,
       "system": "Uniforme, cadernos e guias",
-      "scope": "uniforme único, receitas de Poções, bestiário/herbário estudados",
+      "scope": "uniforme único, receitas de Poções, bestiário/herbário como recursos acadêmicos de consulta e catalogação de espécimes estudados; sem atividades práticas de plantio, cultivo ou colheita",
       "status": "NÃO IMPLEMENTADO"
     },
     {
@@ -2946,5 +2956,6 @@
       "scope": "registros persistentes e grimório cumulativo",
       "status": "NÃO IMPLEMENTADO"
     }
-  ]
+  ],
+  "eventsPlayableStatus": "PARTIALLY_IMPLEMENTED"
 }
