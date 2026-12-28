@@ -114,12 +114,12 @@ scene.onAfterRenderObservable.add(() => {
 
 const SPAWN_POSITION = Object.freeze({ x: 1.5, z: 8 });
 const CAMERA_LOOK_AHEAD_Z = 0.9;
-const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2, 0.40, 10.5, new Vector3(SPAWN_POSITION.x, 1.05, SPAWN_POSITION.z - CAMERA_LOOK_AHEAD_Z), scene);
+const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2, 0.72, 10.5, new Vector3(SPAWN_POSITION.x, 1.05, SPAWN_POSITION.z - CAMERA_LOOK_AHEAD_Z), scene);
 camera.mode = ArcRotateCamera.ORTHOGRAPHIC_CAMERA;
 camera.minZ = 0.5;
 camera.inputs.clear();
-camera.lowerBetaLimit = 0.32; // must stay below the authored beta or Babylon clamps the spawn framing back behind the foreground wall
-camera.upperBetaLimit = 1.15;
+camera.lowerBetaLimit = 0.62;
+camera.upperBetaLimit = 0.85;
 const setOrtho = () => {
   const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
   const halfH = aspect < 1 ? Math.max(6.8, Math.min(9.0, 4.4 / Math.max(0.45, aspect))) : 6.8;
