@@ -103,7 +103,14 @@ assert.equal(curriculum.supremeTemporalMagic.teacher, "Aldren Valemont");
 assert.deepEqual(world.floors.map(f => f.floor).sort((a,b)=>a-b), [1,2,3,4,5,6,7,8], "floor numbers must be exactly 1–8");
 assert.match(canonMarkdown, /Versão:\*\* 1\.2\.0/);
 assert.match(canonMarkdown, /inventário canônico contém \*\*41 áreas acadêmicas\*\*/);
-const canonSectionNumbers = [...canonMarkdown.matchAll(/^## (\d+)\./gm)].map(m => Number(m[1]));
+const canonSectionNumbers = canonMarkdown.split(/\r?\n/).flatMap((line) => {
+  if (!line.startsWith("## ")) return [];
+  const heading = line.slice(3);
+  const dot = heading.indexOf(".");
+  if (dot < 1) return [];
+  const number = Number(heading.slice(0, dot));
+  return Number.isInteger(number) ? [number] : [];
+});
 assert.deepEqual(canonSectionNumbers, Array.from({length:19}, (_,i)=>i+1), "Markdown sections must be numbered 1–19 without duplicates");
 assert.equal(story.restrictedMagic.playerChoice.playerChoiceIsFree, true, "per-tome choice must be free");
 assert.equal(story.restrictedMagic.playerChoice.canCompleteGameWithoutLearningAnyRestrictedSpell, true, "game can be completed without restricted spells");
