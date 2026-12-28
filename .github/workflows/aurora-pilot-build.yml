@@ -27,7 +27,8 @@ jobs:
           set -euo pipefail
           base=""
           courtyard=false
-          protagonist=false
+          # The legacy rig bundle lacks RIG_QA.json and the six angle reviews.
+          protagonist=true
           asset_sources=false
           if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
             courtyard=true
@@ -144,15 +145,6 @@ jobs:
           repository: ${{ github.repository }}
           run-id: 52196570512
           github-token: ${{ github.token }}
-      - name: Reuse verified protagonist artifact for front-end-only changes
-        if: needs.changes.outputs.protagonist != 'true'
-        uses: actions/download-artifact@v4
-        with:
-          name: aurora-protagonist-rig
-          path: artifacts/protagonist
-          repository: ${{ github.repository }}
-          run-id: 52196570512
-          github-token: ${{ github.token }}
       - name: Verify Blender artifacts
         run: |
           set -euo pipefail
@@ -180,12 +172,6 @@ jobs:
             fi
           done
           echo "BLENDER_ARTIFACTS_OK count=${#required[@]}"
-      - name: Stage Blender GLBs in runner for optimization
-        run: |
-          mkdir -p public/assets
-          cp ../artifacts/blender/aurora_academy_courtyard.glb public/assets/
-          cp ../artifacts/protagonist/aurora_protagonist_rig.glb public/assets/
-          cp ../artifacts/blender/courtyard_meta.json public/assets/
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -303,6 +289,8 @@ jobs:
 
           validate_optimized("artifacts/optimized/aurora_academy_courtyard.glb", 3 * 1024 * 1024, "COURTYARD")
           validate_optimized("artifacts/optimized/aurora_protagonist_rig.glb", 1536 * 1024, "PROTAGONIST", require_rig=True)
+          validate_optimized("public/assets/aurora_academy_courtyard.glb", 3 * 1024 * 1024, "COURTYARD")
+          validate_optimized("public/assets/aurora_protagonist_rig.glb", 1536 * 1024, "PROTAGONIST", require_rig=True)
           PY
 
           python3 - <<'PY'
@@ -319,7 +307,8 @@ jobs:
           assert m["anchors"]["portal"]["z"] - academy["maxZ"] >= 1.0, "portal clearance below 1m"
           print("COURTYARD_META_OK")
           PY
-          cp artifacts/optimized/*.glb public/assets/
+          # Browser tests and dist must use exactly the committed assets.
+          git diff --exit-code -- public/assets
       - name: Syntax checks
         run: |
           node --check src/main.js
