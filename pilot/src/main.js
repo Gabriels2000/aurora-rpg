@@ -8,7 +8,7 @@ import { createSchoolEventEngine } from "./school-events.js";
 import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader.js";
 import {
   ArcRotateCamera, Color3, Color4, DirectionalLight, Engine, HemisphericLight,
-  Matrix, MeshBuilder, PBRMaterial, Scene, ShadowGenerator, StandardMaterial, TransformNode, Vector3,
+  Matrix, MeshBuilder, PBRMaterial, Scene, StandardMaterial, TransformNode, Vector3,
   ImageProcessingConfiguration, ParticleSystem, DynamicTexture, Texture
 } from "@babylonjs/core";
 
@@ -86,22 +86,23 @@ function applyRenderScale(mode) {
 
 
 const scene = new Scene(engine);
-scene.clearColor = new Color4(0.18, 0.25, 0.34, 1);
+scene.clearColor = new Color4(0.08, 0.11, 0.14, 1);
 scene.fogMode = Scene.FOGMODE_EXP2;
 scene.fogDensity = 0.0038;
-scene.fogColor = new Color3(0.22, 0.30, 0.36);
+scene.fogColor = new Color3(0.13, 0.18, 0.22);
 scene.collisionsEnabled = false;
 
 const SPAWN_POSITION = Object.freeze({ x: 1.5, z: 8 });
 const CAMERA_LOOK_AHEAD_Z = 1.6;
-const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2, 0.70, 12.5, new Vector3(SPAWN_POSITION.x, 1.05, SPAWN_POSITION.z - CAMERA_LOOK_AHEAD_Z), scene);
+const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2, 0.72, 10.5, new Vector3(SPAWN_POSITION.x, 1.05, SPAWN_POSITION.z - CAMERA_LOOK_AHEAD_Z), scene);
 camera.mode = ArcRotateCamera.ORTHOGRAPHIC_CAMERA;
+camera.minZ = 0.5;
 camera.inputs.clear();
 camera.lowerBetaLimit = 0.65;
 camera.upperBetaLimit = 1.15;
 const setOrtho = () => {
   const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
-  const halfH = 9.2;
+  const halfH = aspect < 1 ? Math.max(6.8, Math.min(9.0, 4.4 / Math.max(0.45, aspect))) : 6.8;
   camera.orthoTop = halfH;
   camera.orthoBottom = -halfH;
   camera.orthoLeft = -halfH * aspect;
@@ -118,14 +119,7 @@ const sun = new DirectionalLight("autumn-twilight", new Vector3(-0.48, -1, 0.32)
 sun.position = new Vector3(-12, 9, -8);
 sun.diffuse = new Color3(1.0, 0.72, 0.48);
 sun.intensity = 0.92;
-const shadows = new ShadowGenerator(512, sun);
-// Babylon silently downgrades PCF to Poisson sampling when the engine reports no
-// shadow-sampler support (WebKit headless and some mobile drivers). Poisson binds
-// sixteen shadow samplers, which exceeds the per-stage sampler limit and breaks
-// every shadowed PBR shader. One blurred ESM sampler keeps soft contact shadows
-// on WebGL1 and WebGL2 without that fallback.
-shadows.useBlurExponentialShadowMap = true;
-shadows.blurScale = 2;
+scene.shadowsEnabled = false;
 scene.imageProcessingConfiguration.toneMappingEnabled = true;
 scene.imageProcessingConfiguration.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
 scene.imageProcessingConfiguration.exposure = 1.12;
@@ -175,8 +169,7 @@ for (const [target, url, uScale, vScale] of localKitTextures) {
 function add(mesh, mat, cast = true, collision = true) {
   mesh.material = mat;
   mesh.checkCollisions = collision;
-  mesh.receiveShadows = true;
-  if (cast && shadows) shadows.addShadowCaster(mesh);
+  mesh.receiveShadows = false;
   return mesh;
 }
 add(MeshBuilder.CreateGround("courtyard-ground", { width: 42, height: 34, subdivisions: 1 }, scene), mats.grass, false, false);
@@ -319,28 +312,53 @@ window.__auroraVisualStatus = () => ({
   activeLights: scene.lights.filter(light => light.isEnabled()).length,
   lightTypes: scene.lights.filter(light => light.isEnabled()).map(light => light.getClassName()),
   amberPools: lanternLights.length,
+  shadowMode: "blob-shadows",
+  blobShadows: 2,
   audio: false
 });
+const runtimeOverlayMeshes = new Set();
+function createSoftRadialOpacityTexture(name, size = 64, innerStop = 0.15) {
+  const tex = new DynamicTexture(name, { width: size, height: size }, scene, false);
+  const ctx = tex.getContext();
+  const half = size / 2;
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, 0, size, size);
+  const grad = ctx.createRadialGradient(half, half, size * innerStop * 0.25, half, half, half);
+  grad.addColorStop(0, "rgb(255,255,255)");
+  grad.addColorStop(0.55, "rgb(145,145,145)");
+  grad.addColorStop(1, "rgb(0,0,0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+  tex.getAlphaFromRGB = true;
+  tex.update(false);
+  return tex;
+}
 // Amber pools are emissive surfaces, not extra dynamic lights. Keep only the
-// hemispheric twilight fill and directional key to avoid 5-light PBR shaders.
+// hemispheric twilight fill and directional key to avoid extra PBR light shaders.
+const amberPoolOpacityTexture = createSoftRadialOpacityTexture("amber-pool-radial", 64, 0.2);
 const lanternLights = [[-6.8, -4.7], [6.8, -4.7], [3.8, 7.4]].map(([x, z], index) => {
   const poolMaterial = new StandardMaterial("amber-lantern-pool-material-" + index, scene);
   poolMaterial.disableLighting = true;
-  poolMaterial.diffuseColor = new Color3(0.10, 0.045, 0.015);
-  poolMaterial.emissiveColor = new Color3(0.055, 0.020, 0.006);
-  poolMaterial.alpha = 0.15;
+  poolMaterial.disableDepthWrite = true;
+  poolMaterial.diffuseColor = Color3.Black();
+  poolMaterial.specularColor = Color3.Black();
+  poolMaterial.emissiveColor = new Color3(0.16, 0.075, 0.022);
+  poolMaterial.opacityTexture = amberPoolOpacityTexture;
+  poolMaterial.alpha = 0.22;
   poolMaterial.backFaceCulling = false;
-  const pool = MeshBuilder.CreateDisc("amber-lantern-pool-" + index, { radius: 1.6, tessellation: 32 }, scene);
-  pool.rotation.x = -Math.PI / 2;
-  pool.position.set(x, 0.035, z);
+  const pool = MeshBuilder.CreateDisc("amber-lantern-pool-" + index, { radius: 1.9, tessellation: 32 }, scene);
+  pool.rotation.x = Math.PI / 2;
+  pool.position.set(x, 0.045, z);
   pool.scaling.set(1.15, 1, 1.15);
   pool.material = poolMaterial;
+  pool.receiveShadows = false;
   pool.isPickable = false;
+  runtimeOverlayMeshes.add(pool);
   return {
     set intensity(value) {
       const strength = Math.max(0, Math.min(1.15, Number(value) || 0));
-      poolMaterial.emissiveColor = new Color3(0.20 * strength, 0.075 * strength, 0.018 * strength);
-      poolMaterial.alpha = 0.10 + strength * 0.09;
+      poolMaterial.emissiveColor = new Color3(0.32 * strength, 0.15 * strength, 0.04 * strength);
+      poolMaterial.alpha = 0.10 + strength * 0.24;
     }
   };
 });
@@ -384,6 +402,35 @@ collider.isPickable = false;
 collider.checkCollisions = true;
 collider.ellipsoid = new Vector3(0.34, 0.82, 0.34);
 collider.position.set(SPAWN_POSITION.x, 0.86, SPAWN_POSITION.z);
+
+// Lightweight blob shadows avoid Babylon ShadowGenerator's poissonSamplers limit on WebKit.
+const blobShadowOpacityTexture = createSoftRadialOpacityTexture("blob-shadow-radial", 64, 0.12);
+const blobShadowMaterial = new StandardMaterial("blob-shadow-material", scene);
+blobShadowMaterial.disableLighting = true;
+blobShadowMaterial.disableDepthWrite = true;
+blobShadowMaterial.diffuseColor = Color3.Black();
+blobShadowMaterial.specularColor = Color3.Black();
+blobShadowMaterial.emissiveColor = new Color3(0.02, 0.03, 0.04);
+blobShadowMaterial.opacityTexture = blobShadowOpacityTexture;
+blobShadowMaterial.alpha = 0.62;
+blobShadowMaterial.backFaceCulling = false;
+
+const protagonistBlobShadow = MeshBuilder.CreateDisc("protagonist-blob-shadow", { radius: 0.68, tessellation: 24 }, scene);
+protagonistBlobShadow.rotation.x = Math.PI / 2;
+protagonistBlobShadow.position.set(0, 0.04, 0);
+protagonistBlobShadow.parent = player;
+protagonistBlobShadow.material = blobShadowMaterial;
+protagonistBlobShadow.receiveShadows = false;
+protagonistBlobShadow.isPickable = false;
+runtimeOverlayMeshes.add(protagonistBlobShadow);
+
+const elowenBlobShadow = MeshBuilder.CreateDisc("elowen-blob-shadow", { radius: 0.65, tessellation: 24 }, scene);
+elowenBlobShadow.rotation.x = Math.PI / 2;
+elowenBlobShadow.position.set(0, 0.04, -1.5);
+elowenBlobShadow.material = blobShadowMaterial;
+elowenBlobShadow.receiveShadows = false;
+elowenBlobShadow.isPickable = false;
+runtimeOverlayMeshes.add(elowenBlobShadow);
 
 
 // --- Playable first-arrival slice: interaction, objectives and persistent story state.
@@ -670,12 +717,13 @@ todayToggle?.addEventListener("click", () => {
 document.getElementById("todayClose")?.addEventListener("click", () => {
   todayPanel.hidden = true; todayToggle?.setAttribute("aria-expanded", "false");
 });
-function advanceScheduleBlock() {
+function advanceScheduleBlock({ silent = false } = {}) {
   if (!actionSchedule) return;
   const blocks = actionSchedule.schoolWeek.dailyBlocks || [];
   actionBlockIndex += 1;
   if (actionBlockIndex >= blocks.length) { actionBlockIndex = 0; actionDay += 1; }
-  runSceneTransition(renderScheduleBlock);
+  if (silent) renderScheduleBlock();
+  else runSceneTransition(renderScheduleBlock);
 }
 fetch("/data/schedule.json").then(response => {
   if (!response.ok) throw new Error("schedule.json HTTP " + response.status);
@@ -806,7 +854,7 @@ function closeDialog() {
     startAfterCourtyardCutscene();
     return;
   }
-  if (!pauseMovement) advanceScheduleBlock();
+  if (!pauseMovement) advanceScheduleBlock({ silent: true });
 }
 let nearbyLantern = null;
 function castLume() {
@@ -1000,7 +1048,7 @@ if (saved && saved.version === 1 && Number.isFinite(saved.x) && Number.isFinite(
 }
 // Start centered on the authoritative spawn/restored position; subsequent
 // movement is followed smoothly by the render-loop camera controller.
-camera.target.set(player.position.x, 1.05, player.position.z);
+camera.target.set(player.position.x, 1.05, player.position.z - CAMERA_LOOK_AHEAD_Z);
 // The restored position (or a fresh-game spawn) is now authoritative.
 progressRestoreComplete = true;
 function saveProgress() {
@@ -1175,9 +1223,9 @@ scene.onBeforeRenderObservable.add(() => {
   const dt = Number.isFinite(rawDt) ? Math.max(0, Math.min(rawDt, 0.05)) : 0;
   lastTime = now;
   const inputRight = Number(keys.has("d") || keys.has("arrowright") || directionActive("right"))
-    - Number(keys.has("a") || keys.has("arrowleft") || directionActive("left"));
+- Number(keys.has("a") || keys.has("arrowleft") || directionActive("left"));
   const inputDown = Number(keys.has("s") || keys.has("arrowdown") || directionActive("down"))
-    - Number(keys.has("w") || keys.has("arrowup") || directionActive("up"));
+- Number(keys.has("w") || keys.has("arrowup") || directionActive("up"));
   // Project movement onto the current camera basis (Babylon left-handed coordinates).
   const forward = camera.target.subtract(camera.position); forward.y = 0; forward.normalize();
   const right = Vector3.Cross(Vector3.Up(), forward).normalize();
@@ -1296,8 +1344,9 @@ scene.onBeforeRenderObservable.add(() => {
 // Suppress procedural substitutes: a GLB failure must be explicit, never look like a successful fallback.
 blockoutMeshes.forEach(mesh => { mesh.setEnabled(false); mesh.isPickable = false; });
 // No runtime teacher or character substitutes remain; only Blender GLBs are visible.
-// Keep the invisible collision capsule, disable every other procedural visual mesh.
-const proceduralDecorMeshes = [...scene.meshes].filter(mesh => mesh !== collider);
+// Keep the invisible collision capsule and runtime overlay discs (pools + blob shadows),
+// disable every other procedural visual mesh.
+const proceduralDecorMeshes = [...scene.meshes].filter(mesh => mesh !== collider && !runtimeOverlayMeshes.has(mesh));
 proceduralDecorMeshes.forEach(mesh => { mesh.setEnabled(false); mesh.isPickable = false; });
 // Load the real Blender-exported courtyard and the fixed protagonist rig.
 let courtyardLoaded = false;
@@ -1350,13 +1399,12 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
     result.meshes.forEach(mesh => {
       if (mesh.getTotalVertices && mesh.getTotalVertices() > 0) {
         mesh.checkCollisions = false;
-        mesh.receiveShadows = true;
-        if (shadows) shadows.addShadowCaster(mesh);
+        mesh.receiveShadows = false;
       }
     });
     // Warm emissive lanterns/windows add depth without an expensive bloom pass.
     scene.materials.forEach(material => {
-      const name = (material.name || "").toLowerCase(), color = material.albedoColor;
+      const name = (material.name || "").toLowerCase();
       if (/snow|ice|frost|winter/i.test(name) && "albedoColor" in material) {
         material.albedoColor = new Color3(0.22, 0.31, 0.24);
         material.roughness = 0.94;
@@ -1382,12 +1430,25 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
       } else if (/hair/i.test(name) && "albedoColor" in material) {
         material.albedoColor = new Color3(0.48, 0.24, 0.14);
       }
-      const warmPalette = color && color.r > 0.62 && color.g > 0.16 && color.g < 0.78 && color.b < 0.38;
-      if (name.includes("lantern") || name.includes("glowing core") || name.includes("amber") || warmPalette) {
-        if ("emissiveColor" in material) material.emissiveColor = new Color3(0.95, 0.43, 0.12);
+      const isLanternGlow = /lantern|glowing.?core|lamp.?glass|flame/i.test(name) &&
+        !/foliage|leaf|canopy|autumn|tree|shrub|bush|scarf|trim|gold|collar|wood|bench|post|pole|pool/i.test(name);
+      if (isLanternGlow && "emissiveColor" in material) {
+        material.emissiveColor = new Color3(0.95, 0.48, 0.16);
+      } else if (/foliage|leaf|canopy|autumn|tree|scarf|trim|gold|collar/i.test(name) && "emissiveColor" in material) {
+        material.emissiveColor = Color3.Black();
       }
     });
     const staticMeshes = result.meshes.filter(mesh => mesh.getTotalVertices?.() > 0);
+    window.__auroraCourtyardMeshes = () => staticMeshes.map(mesh => {
+      mesh.computeWorldMatrix(true);
+      const bb = mesh.getBoundingInfo().boundingBox;
+      return {
+        name: mesh.name,
+        mat: mesh.material?.name || null,
+        min: [Number(bb.minimumWorld.x.toFixed(2)), Number(bb.minimumWorld.y.toFixed(2)), Number(bb.minimumWorld.z.toFixed(2))],
+        max: [Number(bb.maximumWorld.x.toFixed(2)), Number(bb.maximumWorld.y.toFixed(2)), Number(bb.maximumWorld.z.toFixed(2))]
+      };
+    });
     courtyardTriangles = staticMeshes.reduce((sum, mesh) => sum + Math.round((mesh.getTotalIndices?.() || mesh.getIndices?.()?.length || 0) / 3), 0);
     courtyardDrawCalls = staticMeshes.reduce((sum, mesh) => sum + Math.max(1, mesh.subMeshes?.length || 0), 0);
     courtyardLoaded = true;
@@ -1482,7 +1543,7 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
     };
     result.meshes.forEach(mesh => {
       mesh.checkCollisions = false;
-      mesh.receiveShadows = true;
+      mesh.receiveShadows = false;
       mesh.isPickable = false;
     });
     protagonistLoaded = true;
@@ -1507,7 +1568,7 @@ function setQuality(mode) {
   const selected = mode === "auto" ? (isTouchDevice || softwareRendererDetected || autoQualityDowngraded ? "low" : "balanced") : mode;
   const preset = DPR_CAPS[selected] ? selected : "balanced";
   applyRenderScale(preset);
-  scene.shadowsEnabled = preset !== "low" && Boolean(shadows);
+  scene.shadowsEnabled = false;
   const particleScale = preset === "low" ? 0.35 : (preset === "balanced" ? 0.65 : 1);
   autumnLeaves.emitRate = Math.round(8 * particleScale);
   warmFireflies.emitRate = Math.max(1, Math.round(2 * particleScale));
