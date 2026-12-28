@@ -2769,7 +2769,9 @@
         "marcar caminho de volta na Câmara da Primeira Luz"
       ],
       "asset": {
-        "oneLightweightModel": true,
+        "singleLightweightModelRequired": true,
+        "modelPresent": false,
+        "modelStatus": "NÃO IMPLEMENTADO",
         "noAudio": true,
         "lazyLoad": true
       },
