@@ -38,6 +38,8 @@ try{
   if(!Number.isFinite(effectiveDpr)||effectiveDpr>dprCap+0.01)throw Error("DPR cap exceeded for "+value+": "+effectiveDpr+" > "+dprCap);
  }
  await page.locator("#quality").selectOption("auto");
+ const autoDpr=await page.evaluate(()=>window.__auroraDebug.telemetry().effectiveDpr);
+ if(!Number.isFinite(autoDpr)||autoDpr>1.25+0.01)throw Error("Auto DPR cap exceeded: "+autoDpr+" > 1.25");
  const env=await page.evaluate(()=>({renderer:document.querySelector("#renderCanvas")?.getContext("webgl2")?.getParameter(0x1F01)||"unknown",frame:window.__auroraDebug.frameCount}));console.log("ENV",JSON.stringify(env));
  const basis=await page.evaluate(()=>{const f=window.__auroraDebug.camera.target.subtract(window.__auroraDebug.camera.position);f.y=0;f.normalize();return {forward:{x:f.x,z:f.z},right:{x:f.z,z:-f.x}}});
  const expected={w:basis.forward,s:{x:-basis.forward.x,z:-basis.forward.z},ArrowUp:basis.forward,ArrowDown:{x:-basis.forward.x,z:-basis.forward.z},d:basis.right,ArrowRight:basis.right,a:{x:-basis.right.x,z:-basis.right.z},ArrowLeft:{x:-basis.right.x,z:-basis.right.z}};
