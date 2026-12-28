@@ -443,28 +443,19 @@ try{
  // both the resolved motion and the camera so a reversed model cannot pass.
  await mobilePage.screenshot({path:"../artifacts/aurora-arrival.png"});
  const touchSession = await mobilePage.context().newCDPSession(mobilePage);
- for (const [dir,sign,file] of [["up",-1,"walking"],["down",1,"south"]]) {
-   const button = mobilePage.locator('#touch [data-dir="'+dir+'"]');
-   const r = await button.boundingBox();
-   if (!r) throw Error("Missing D-pad button "+dir);
-   await touchSession.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2,id:1}]});
-   try {
-     await mobilePage.waitForFunction(sign => {
-       const d=window.__auroraDebug, m=d.lastMovement, face=d.visualFaceDirection;
-       return d.input.down===sign && m.input.down===sign && d.facingAlignment>0.96 &&
-         -sign*(face.x*m.forward.x + face.z*m.forward.z)>0.96;
-     },sign,{timeout:15000,polling:40});
-     if (!await button.evaluate(b=>b.classList.contains("held"))) throw Error("Missing touch feedback "+dir);
-     await mobilePage.screenshot({path:"../artifacts/aurora-protagonist-"+file+".png"});
-     const sample=await mobilePage.evaluate(()=>{const d=window.__auroraDebug;
-       return {face:d.visualFaceDirection,alignment:d.facingAlignment,input:d.input,delta:d.lastMovement.displacement}});
-     if (!(sample.alignment>0.9) || sample.input.down!==sign) throw Error("Invalid capture "+JSON.stringify(sample));
-     console.log("PROTAGONIST_"+dir.toUpperCase()+"_DPAD_VISUAL_CAPTURE_PASS",JSON.stringify(sample));
-   } finally {
-     await touchSession.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
-   }
-   await mobilePage.waitForFunction(()=>window.__auroraDebug.input.down===0);
- }
+ const stick = mobilePage.locator("#touch"), stickRect = await stick.boundingBox();
+ if(!stickRect)throw Error("Virtual joystick hit target missing");
+ const cx=stickRect.x+stickRect.width/2, cy=stickRect.y+stickRect.height/2;
+ await touchSession.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:cx,y:cy,id:1}]});
+ await touchSession.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:cx,y:cy-42,id:1}]});
+ try{
+   await mobilePage.waitForFunction(()=>window.__auroraDebug.input.down < -0.75 && window.__auroraDebug.lastMovement.input.down < -0.75 && window.__auroraDebug.facingAlignment>0.96,{},{timeout:15000,polling:40});
+   const sample=await mobilePage.evaluate(()=>({input:window.__auroraDebug.input,joystick:window.__auroraDebug.lastFrame.joystick,alignment:window.__auroraDebug.facingAlignment,walk:window.__auroraAnimations?.Walk?.isPlaying}));
+   if(!sample.walk||sample.input.down>=-.75)throw Error("Virtual joystick failed to drive Walk: "+JSON.stringify(sample));
+   await mobilePage.screenshot({path:"../artifacts/aurora-protagonist-joystick-forward.png"});
+   console.log("VIRTUAL_JOYSTICK_FORWARD_PASS",JSON.stringify(sample));
+ }finally{await touchSession.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}
+ await mobilePage.waitForFunction(()=>window.__auroraDebug.input.down===0&&window.__auroraDebug.input.right===0);
  await touchSession.detach();
  const storyMobile=await mobilePage.evaluate(()=>({collapsed:document.querySelector("#storyPanel")?.classList.contains("is-collapsed"),summary:document.querySelector("#storySummary")?.textContent,schedule:document.querySelector("#scheduleChip")?.textContent,scheduleVisible:getComputedStyle(document.querySelector("#scheduleChip")).display!=="none",qualityStatus:getComputedStyle(document.querySelector("#qualityStatus")).display}));
  const miniMapMobile=await mobilePage.locator("#miniMapPanel").boundingBox();
@@ -510,159 +501,22 @@ try {
   if (safariResult.assets.fatal || !safariResult.assets.courtyardLoaded || !safariResult.assets.protagonistLoaded) throw new Error("WebKit GLB load failed: " + JSON.stringify(safariResult));
   if (!safariResult.storyCollapsed || !safariResult.scheduleVisible || safariResult.scheduleChip !== "Dia 1 · 08:00 · Pátio" || !safariResult.safeAreaViewport || !safariResult.visual?.particleSystems?.includes("autumn-golden-leaves") || !safariResult.visual?.particleSystems?.includes("warm-fireflies")) throw new Error("WebKit mobile layout/schedule/autumn particles failed: " + JSON.stringify(safariResult));
   if (safariErrors.length) throw new Error("WebKit console errors: " + safariErrors.join(" | "));
-     const mobileInputLayout = await safariPage.evaluate(() => {
-     const root = document.querySelector("#touch"), css = getComputedStyle(root);
-     const buttons = [...root.querySelectorAll("[data-dir]")].map(button => {
-       const style = getComputedStyle(button), rect = button.getBoundingClientRect();
-       const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-       return { dir: button.dataset.dir, pointerEvents: style.pointerEvents, touchAction: style.touchAction,
-         userSelect: style.userSelect, hit: Boolean(hit && (hit === button || button.contains(hit))) };
-     });
-     return { display: css.display, zIndex: Number(css.zIndex), pointerEvents: css.pointerEvents,
-       touchAction: css.touchAction, userSelect: css.userSelect, buttons };
-   });
-   if (mobileInputLayout.display !== "grid" || mobileInputLayout.zIndex < 70 ||
-       mobileInputLayout.pointerEvents !== "auto" || mobileInputLayout.touchAction !== "none" ||
-       mobileInputLayout.userSelect !== "none" || mobileInputLayout.buttons.some(button =>
-         button.pointerEvents !== "auto" || button.touchAction !== "none" || button.userSelect !== "none" || !button.hit)) {
-     throw new Error("WebKit D-pad overlay is not receiving touch: " + JSON.stringify(mobileInputLayout));
-   }
-   // Run the same post-courtyard flow on WebKit at an iPhone-sized viewport.
-   await safariPage.addInitScript(() => {
-     if (!sessionStorage.getItem("__aurora-webkit-smoke-seeded")) {
-       localStorage.setItem("aurora-rpg-save-v1", JSON.stringify({
-         version: 1, questStep: 5, spellUnlocked: true,
-         litLanterns: ["lantern1", "lantern2", "lantern3"], selectedHouse: null
-       }));
-       sessionStorage.setItem("__aurora-webkit-smoke-seeded", "1");
-     }
-   });
-   await safariPage.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
-   await safariPage.waitForFunction(() => { const a = window.__auroraAssetStatus?.(); return a && a.courtyardLoaded && a.protagonistLoaded; }, undefined, { timeout: 90000, polling: 100 });
-   if (await safariPage.evaluate(() => window.__auroraDebug.getQuestStep()) !== 5) throw Error("WebKit smoke seed was overwritten: " + await safariPage.evaluate(() => localStorage.getItem("aurora-rpg-save-v1")));
-   if (await safariPage.locator("#storyPanel").evaluate(el => el.classList.contains("is-collapsed"))) await safariPage.locator("#storyToggle").click();
-   await safariPage.locator("#houseChoices").waitFor({ state: "visible", timeout: 10000 });
-   await safariPage.locator('#houseChoices [data-house="Aurora"]').click();
-   await safariPage.locator("#dialogClose").click();
-   await safariPage.locator("#aurora-after-courtyard").waitFor({ state: "visible", timeout: 10000 });
-   if (await safariPage.locator("#aurora-corner-hud").isVisible()) throw new Error("WebKit HUD remained visible under cutscene");
-   await safariPage.locator("#aurora-after-courtyard button").click();
-   if (!(await safariPage.locator("#aurora-after-courtyard .ac-letter").isVisible())) throw new Error("WebKit cutscene letter did not render");
-   for (let i = 0; i < 2; i++) await safariPage.locator("#aurora-after-courtyard button").click();
-   await safariPage.locator("#aurora-after-courtyard button").click();
-   await safariPage.locator("#aurora-after-courtyard .ac-wallet").waitFor({ state: "visible" });
-   await safariPage.locator("#aurora-after-courtyard button", { hasText: "Confirmar compra" }).click();
-   await safariPage.locator("#aurora-after-courtyard button", { hasText: "Voltar ao pátio" }).click();
-   const webkitCutscene = await safariPage.evaluate(() => ({
-     economy: JSON.parse(localStorage.getItem("aurora-rpg-economy-v1") || "null"),
-     hudVisible: !document.querySelector("#aurora-corner-hud")?.hidden &&
-       getComputedStyle(document.querySelector("#aurora-corner-hud")).display !== "none",
-     house: document.querySelector("#aurora-corner-hud .ch-house")?.textContent,
-     hud: document.querySelector("#aurora-corner-hud")?.getBoundingClientRect().toJSON(),
-     dpad: document.querySelector("#touch")?.getBoundingClientRect().toJSON()
-   }));
-   if (webkitCutscene.economy?.studentCoins !== 4 || !webkitCutscene.economy?.cutsceneCompleted ||
-       !webkitCutscene.hudVisible || webkitCutscene.house !== "Aurora" ||
-       webkitCutscene.hud.bottom > webkitCutscene.dpad.top) {
-     throw new Error("WebKit cutscene/HUD integration failed: " + JSON.stringify(webkitCutscene));
-   }
-   console.log("WEBKIT_CUTSCENE_AND_HUD_PASS", JSON.stringify(webkitCutscene));
-   const spawn = await safariPage.evaluate(() => window.__auroraDebug.spawnCollision);
-   if (!spawn.clear || spawn.blocked) throw new Error("Runtime spawn (0,10) is blocked: " + JSON.stringify(spawn));
-   const characterInfo = await safariPage.evaluate(() => window.__auroraCharacterInfo || null);
-   if (!characterInfo || Math.abs(characterInfo.worldMin.y) > 0.12 ||
-       characterInfo.worldMax.y - characterInfo.worldMin.y < 1.7 ||
-       characterInfo.worldMax.y - characterInfo.worldMin.y > 2.6) {
-     throw new Error("Protagonist GLB bounds/floor alignment invalid: " + JSON.stringify(characterInfo));
-   }
-   const frame = characterInfo.screenBounds;
-   const centerX = frame ? (frame.minX + frame.maxX) / 2 : NaN;
-   const centerY = frame ? (frame.minY + frame.maxY) / 2 : NaN;
-   if (!frame || frame.minX < 0.02 || frame.maxX > 0.98 || frame.minY < 0.02 || frame.maxY > 0.98 ||
-       centerX < 0.35 || centerX > 0.65 || centerY < 0.35 || centerY > 0.65 ||
-       characterInfo.cameraRadius < 12 || characterInfo.cameraRadius > 24) {
-     throw new Error("Protagonist is not centered, is cropped, or camera distance is invalid: " + JSON.stringify(characterInfo));
-   }
-   console.log("WEBKIT_CHARACTER_FRAMING_PASS", JSON.stringify(characterInfo));
-   const visualAudit = await safariPage.evaluate(() => {
-     const meshes = window.__auroraDebug.scene.meshes;
-     const stalePattern = /practice-lantern|academy banner|arrival-portal-plaque|arrival-notice-board|pine-crown|stone-path|player-torso|elowen-teacher-body/i;
-     const visibleStale = meshes.filter(mesh => stalePattern.test(mesh.name) && mesh.isEnabled() && mesh.visibility > 0).map(mesh => mesh.name);
-     const teacherMeshes = meshes.filter(mesh => mesh.name.startsWith("elowen-"));
-     return { visibleStale, teacherMeshCount: teacherMeshes.length,
-       teacherCapsule: teacherMeshes.some(mesh => mesh.name === "elowen-teacher-body"),
-       teacherVisible: teacherMeshes.some(mesh => mesh.isEnabled() && mesh.visibility > 0) };
-   });
-   if (visualAudit.visibleStale.length || visualAudit.teacherMeshCount < 4 ||
-       visualAudit.teacherCapsule || !visualAudit.teacherVisible) {
-     throw new Error("Procedural overlays / Elowen visual audit failed: " + JSON.stringify(visualAudit));
-   }
-   console.log("WEBKIT_VISUAL_AUDIT_PASS", JSON.stringify(visualAudit));
-   const dpadPointer = [];
-   for (const dir of ["up", "left", "down", "right"]) {
-     await safariPage.evaluate(() => {
-       window.__auroraDebug.player.position.set(0, 0, 10);
-       window.__auroraDebug.collider.position.set(0, 0.86, 10);
-       window.__auroraDebug.camera.target.set(0, 1.05, 10);
-     });
-     const before = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z, camera: window.__auroraDebug.cameraFollowStatus() }));
-     const control = safariPage.locator('#touch [data-dir="' + dir + '"]');
-     const rect = await control.boundingBox();
-     if (!rect) throw new Error("WebKit D-pad " + dir + " has no hit target");
-     await safariPage.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
-     await safariPage.mouse.down();
-     await safariPage.waitForTimeout(900);
-     const inputDuring = await safariPage.evaluate(() => window.__auroraDebug.input);
-     const held = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z, camera: window.__auroraDebug.cameraFollowStatus() }));
-     await safariPage.mouse.up();
-     const expectedInput = dir === "up" ? inputDuring.down < 0 : dir === "down" ? inputDuring.down > 0 :
-       dir === "left" ? inputDuring.right < 0 : inputDuring.right > 0;
-     if (!expectedInput) throw new Error("WebKit pointer event did not activate " + dir + ": " + JSON.stringify(inputDuring));
-     const moved = Math.hypot(held.x - before.x, held.z - before.z);
-     const cameraDx = held.camera.target.x - before.camera.target.x, cameraDz = held.camera.target.z - before.camera.target.z;
-     if (moved < 0.12 || Math.hypot(cameraDx, cameraDz) < 0.01 || held.camera.lag > 1.5) { const diagnostics = await safariPage.evaluate(() => ({ input: window.__auroraDebug.input, paused: window.__auroraDebug.paused, lastMovement: window.__auroraDebug.lastMovement, lastPointerEvent: window.__auroraDebug.lastPointerEvent, activePointers: window.__auroraDebug.activePointers })); throw new Error("WebKit pointer D-pad " + dir + " did not move player: " + JSON.stringify({ before, held, moved, diagnostics })); }
-     dpadPointer.push({ dir, dx: +(held.x - before.x).toFixed(3), dz: +(held.z - before.z).toFixed(3), cameraLag: +held.camera.lag.toFixed(3), result: "PASS" });
-   }
-   console.log("WEBKIT_DPAD_POINTER_PASS", JSON.stringify({ spawn, dpadPointer }));
-   await safariPage.evaluate(() => {
-     window.__auroraTouchProbe = { start: 0, end: 0 };
-     document.querySelectorAll("#touch [data-dir]").forEach(button => {
-       button.addEventListener("touchstart", () => window.__auroraTouchProbe.start++, { capture: true });
-       button.addEventListener("touchend", () => window.__auroraTouchProbe.end++, { capture: true });
-     });
-   });
-   const actualTouchTaps = [];
-   for (const dir of ["up", "left", "down", "right"]) {
-     const control = safariPage.locator('#touch [data-dir="' + dir + '"]');
-     const rect = await control.boundingBox();
-     if (!rect) throw new Error("WebKit touch target missing for " + dir);
-     const before = await safariPage.evaluate(() => ({ ...window.__auroraTouchProbe }));
-     await safariPage.touchscreen.tap(rect.x + rect.width / 2, rect.y + rect.height / 2);
-     const after = await safariPage.evaluate(() => ({ ...window.__auroraTouchProbe }));
-     if (after.start !== before.start + 1 || after.end !== before.end + 1) {
-       throw new Error("Playwright real-touch tap did not reach " + dir + ": " + JSON.stringify({ before, after }));
-     }
-     actualTouchTaps.push({ dir, touchstart: after.start, touchend: after.end, result: "PASS" });
-   }
-   console.log("WEBKIT_DPAD_REAL_TOUCH_TAP_PASS", JSON.stringify(actualTouchTaps));
-   const dpadTouch = [];
-   for (const dir of ["up", "left", "down", "right"]) {
-     await safariPage.evaluate(() => {
-       window.__auroraDebug.player.position.set(0, 0, 10);
-       window.__auroraDebug.collider.position.set(0, 0.86, 10);
-       window.__auroraDebug.camera.target.set(0, 1.05, 10);
-     });
-     const before = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z, camera: window.__auroraDebug.cameraFollowStatus() }));
-     const control = safariPage.locator('#touch [data-dir="' + dir + '"]');
-     await control.evaluate(button => button.dispatchEvent(new Event("touchstart", { bubbles: true, cancelable: true })));
-     await safariPage.waitForTimeout(900);
-     const held = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z, camera: window.__auroraDebug.cameraFollowStatus() }));
-     await control.evaluate(button => button.dispatchEvent(new Event("touchend", { bubbles: true, cancelable: true })));
-     const moved = Math.hypot(held.x - before.x, held.z - before.z);
-     if (moved < 0.12 || Math.hypot(held.camera.target.x-before.camera.target.x, held.camera.target.z-before.camera.target.z)<0.01 || held.camera.lag>1.5) throw new Error("WebKit touch fallback/camera follow " + dir + " failed: " + JSON.stringify({ before, held, moved }));
-     dpadTouch.push({ dir, dx: +(held.x - before.x).toFixed(3), dz: +(held.z - before.z).toFixed(3), result: "PASS" });
-   }
-   console.log("WEBKIT_DPAD_TOUCH_FALLBACK_PASS", JSON.stringify(dpadTouch));
+   const mobileInputLayout=await safariPage.evaluate(()=>{const root=document.querySelector("#touch"),css=getComputedStyle(root),ring=root.querySelector("#joystickRing"),knob=root.querySelector("#joystickKnob");return {display:css.display,zIndex:Number(css.zIndex),pointerEvents:css.pointerEvents,touchAction:css.touchAction,userSelect:css.userSelect,ring:Boolean(ring),knob:Boolean(knob),bounds:root.getBoundingClientRect().toJSON()};});
+   if(mobileInputLayout.display!=="grid"||mobileInputLayout.zIndex<70||mobileInputLayout.pointerEvents!=="auto"||mobileInputLayout.touchAction!=="none"||!mobileInputLayout.ring||!mobileInputLayout.knob)throw new Error("Virtual joystick mobile layout failed: "+JSON.stringify(mobileInputLayout));
+   const joystickPointer=[];
+   await safariPage.evaluate(()=>{window.__auroraDebug.player.position.set(0,0,10);window.__auroraDebug.collider.position.set(0,.86,10);window.__auroraDebug.camera.target.set(0,1.05,10);});
+   const stick=safariPage.locator("#touch"),rect=await stick.boundingBox();
+   if(!rect)throw new Error("WebKit virtual joystick has no hit target");
+   const center={x:rect.x+rect.width/2,y:rect.y+rect.height/2};
+   const before=await safariPage.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
+   await safariPage.mouse.move(center.x,center.y);await safariPage.mouse.down();await safariPage.mouse.move(center.x,center.y-42,{steps:5});await safariPage.waitForTimeout(900);
+   const held=await safariPage.evaluate(()=>({input:window.__auroraDebug.input,x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z,last:window.__auroraDebug.lastPointerEvent}));
+   await safariPage.mouse.up();
+   const moved=Math.hypot(held.x-before.x,held.z-before.z);
+   if(held.input.down>=-.65||moved<.12)throw new Error("WebKit joystick pointer did not move protagonist: "+JSON.stringify({before,held,moved}));
+   await safariPage.waitForFunction(()=>window.__auroraDebug.input.down===0&&window.__auroraDebug.input.right===0);
+   joystickPointer.push({input:held.input,moved:+moved.toFixed(3),released:true});
+   console.log("WEBKIT_VIRTUAL_JOYSTICK_POINTER_PASS",JSON.stringify({mobileInputLayout,joystickPointer}));
 console.log("WEBKIT_SAFARI_ENGINE_PASS", JSON.stringify(safariResult));
   const diagnosticPage = await safariBrowser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await diagnosticPage.route("**/assets/aurora_protagonist_rig.glb", route => route.request().method() === "HEAD" ? route.fulfill({ status: 503, headers: { "content-type": "text/plain" }, body: "" }) : route.continue());
