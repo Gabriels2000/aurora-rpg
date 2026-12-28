@@ -93,10 +93,11 @@ scene.fogColor = new Color3(0.22, 0.30, 0.36);
 scene.collisionsEnabled = false;
 
 const SPAWN_POSITION = Object.freeze({ x: 1.5, z: 8 });
-const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2, 1.02, 20, new Vector3(SPAWN_POSITION.x, 1.05, SPAWN_POSITION.z), scene);
+const CAMERA_LOOK_AHEAD_Z = 1.6;
+const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2, 0.70, 12.5, new Vector3(SPAWN_POSITION.x, 1.05, SPAWN_POSITION.z - CAMERA_LOOK_AHEAD_Z), scene);
 camera.mode = ArcRotateCamera.ORTHOGRAPHIC_CAMERA;
 camera.inputs.clear();
-camera.lowerBetaLimit = 0.8;
+camera.lowerBetaLimit = 0.65;
 camera.upperBetaLimit = 1.15;
 const setOrtho = () => {
   const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
@@ -1026,7 +1027,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
     return {
       target: { x: camera.target.x, y: camera.target.y, z: camera.target.z },
       player: { x: player.position.x, z: player.position.z },
-      lag: Math.hypot(camera.target.x - player.position.x, camera.target.z - player.position.z),
+      lag: Math.hypot(camera.target.x - player.position.x, camera.target.z - (player.position.z - CAMERA_LOOK_AHEAD_Z)),
       bounds: { minX: CAMERA_FOLLOW.minX, maxX: CAMERA_FOLLOW.maxX, minZ: CAMERA_FOLLOW.minZ, maxZ: CAMERA_FOLLOW.maxZ }
     };
   },
@@ -1046,6 +1047,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
     return front.x * (delta.x / distance) + front.z * (delta.z / distance);
   },
   get spawnPosition() { return { ...SPAWN_POSITION }; },
+  get cameraLookAheadZ() { return CAMERA_LOOK_AHEAD_Z; },
   get spawnCollision() { const { x, z } = SPAWN_POSITION; return { blocked: isMovementBlocked(x, z), xProbe: isMovementBlocked(x + 0.1, z), zProbe: isMovementBlocked(x, z + 0.1), clear: courtyardMeta !== null && !isMovementBlocked(x, z), position: { x, z } }; },
   getCollisionProbe(x, z) {
     const obstacle = courtyardMeta?.obstacles?.find(r => x >= r.minX - 0.34 && x <= r.maxX + 0.34 && z >= r.minZ - 0.34 && z <= r.maxZ + 0.34);
@@ -1147,7 +1149,7 @@ function isMovementBlocked(px, pz) {
 const CAMERA_FOLLOW = Object.freeze({ smoothing: 12, minX: -18, maxX: 18, minZ: -15.5, maxZ: 15.5, targetY: 1.05 });
 function updateCameraFollow(dt) {
   const desiredX = Math.max(CAMERA_FOLLOW.minX, Math.min(CAMERA_FOLLOW.maxX, player.position.x));
-  const desiredZ = Math.max(CAMERA_FOLLOW.minZ, Math.min(CAMERA_FOLLOW.maxZ, player.position.z));
+  const desiredZ = Math.max(CAMERA_FOLLOW.minZ, Math.min(CAMERA_FOLLOW.maxZ, player.position.z)) - CAMERA_LOOK_AHEAD_Z;
   const blend = 1 - Math.exp(-CAMERA_FOLLOW.smoothing * Math.max(0, Math.min(dt, 0.05)));
   camera.target.x += (desiredX - camera.target.x) * blend;
   camera.target.z += (desiredZ - camera.target.z) * blend;
@@ -1472,6 +1474,9 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
       facingAxisSource: protagonistFrontAxisSource,
       facingAxisLocal: { x: protagonistFrontLocal.x, z: protagonistFrontLocal.z },
       cameraTarget: { x: camera.target.x, y: camera.target.y, z: camera.target.z },
+      cameraPosition: { x: camera.position.x, y: camera.position.y, z: camera.position.z },
+      cameraAlpha: camera.alpha,
+      cameraBeta: camera.beta,
       cameraRadius: camera.radius
     };
     result.meshes.forEach(mesh => {

@@ -289,7 +289,10 @@ jobs:
           node --check src/main.js
           node --check smoke-test.mjs
           python3 -m py_compile ../blender/build_courtyard.py ../blender/build_protagonist_rig.py
-      - run: npm run build
+      - name: Build and stamp the pull request source SHA
+        run: npm run build
+        env:
+          AURORA_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       - run: npx playwright install --with-deps chromium
       - name: Browser smoke test
         run: |
@@ -314,6 +317,23 @@ jobs:
           name: aurora-spawn-desktop-capture
           path: artifacts/aurora-spawn-desktop.png
           if-no-files-found: error
+      - name: Upload desktop and mobile spawn/directional PNG captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-camera-directional-captures
+          path: |
+            artifacts/aurora-spawn-desktop.png
+            artifacts/aurora-desktop-W.png
+            artifacts/aurora-desktop-A.png
+            artifacts/aurora-desktop-S.png
+            artifacts/aurora-desktop-D.png
+            artifacts/aurora-mobile-spawn.png
+            artifacts/aurora-mobile-W.png
+            artifacts/aurora-mobile-A.png
+            artifacts/aurora-mobile-S.png
+            artifacts/aurora-mobile-D.png
+          if-no-files-found: warn
       - name: Upload first-year events screenshot even if later smoke checks fail
         if: always()
         uses: actions/upload-artifact@v4

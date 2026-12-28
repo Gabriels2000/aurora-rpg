@@ -14,10 +14,10 @@ try{
  await page.locator("#aurora-start-button").click();
  for (const name of ["aurora_academy_courtyard.glb","aurora_protagonist_rig.glb"]) { const r=await page.request.get("http://127.0.0.1:4173/assets/"+name); const b=await r.body(); if(r.status()!==200||b.length<20||b.subarray(0,4).toString()!=="glTF") throw Error(name+" HTTP/GLB check failed: "+r.status()); console.log("GLB_HTTP_200",name,b.length); }
  await page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded&&!a.fatal&&["academy","cart","noticeboard","lantern3","east-wall","west-wall"].every(id=>a.colliderIds.includes(id))},undefined,{timeout:90000,polling:100});await frames(3);
- const initialSpawn=await page.evaluate(()=>({position:{x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z},expected:window.__auroraDebug.spawnPosition,collision:window.__auroraDebug.spawnCollision}));
+ const initialSpawn=await page.evaluate(()=>({position:{x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z},expected:window.__auroraDebug.spawnPosition,collision:window.__auroraDebug.spawnCollision,camera:{x:window.__auroraDebug.camera.position.x,y:window.__auroraDebug.camera.position.y,z:window.__auroraDebug.camera.position.z},cameraTarget:{x:window.__auroraDebug.camera.target.x,y:window.__auroraDebug.camera.target.y,z:window.__auroraDebug.camera.target.z},screenBounds:window.__auroraCharacterInfo?.screenBounds}));
  // Preserve the initial desktop spawn frame before later assertions can terminate the smoke test.
  await page.screenshot({path:"../artifacts/aurora-spawn-desktop.png"});
- if(Math.abs(initialSpawn.position.x-initialSpawn.expected.x)>0.001||Math.abs(initialSpawn.position.z-initialSpawn.expected.z)>0.001||!initialSpawn.collision.clear)throw Error("Initial spawn is not at the clear authored spawn anchor: "+JSON.stringify(initialSpawn));
+ if(Math.abs(initialSpawn.position.x-initialSpawn.expected.x)>0.001||Math.abs(initialSpawn.position.z-initialSpawn.expected.z)>0.001||!initialSpawn.collision.clear||!(initialSpawn.camera.z<15.0&&initialSpawn.camera.y>2)||!(initialSpawn.cameraTarget.z<initialSpawn.position.z)||!initialSpawn.screenBounds||initialSpawn.screenBounds.minX<0||initialSpawn.screenBounds.maxX>1||initialSpawn.screenBounds.minY<0||initialSpawn.screenBounds.maxY>1)throw Error("Spawn/camera must be fully inside the courtyard with the protagonist inside the viewport: "+JSON.stringify(initialSpawn));
  // Validate the imported rig's front against actual displacement.
  const movementFacingChecks = [];
  for (const [key, expected] of [["d", 1], ["a", -1], ["w", -1], ["s", 1]]) {
@@ -35,6 +35,7 @@ try{
    const alignment = await page.evaluate(() => window.__auroraDebug.facingAlignment);
    await page.waitForFunction(before=>window.__auroraMiniMapStatus?.().renderCount>before,mapRenderBefore,{timeout:5000,polling:50});
    const mapHeading=await page.evaluate(()=>{const status=window.__auroraMiniMapStatus(),move=window.__auroraDebug.lastMovement.displacement;const sx=172/(status.bounds.maxX-status.bounds.minX),sz=128/(status.bounds.maxZ-status.bounds.minZ);const ex=move.x*sx,ey=-move.z*sz,el=Math.hypot(ex,ey),a=status.arrowDirection;return {dot:(a.x*ex+a.y*ey)/el,arrow:a,expected:{x:ex/el,y:ey/el}};});
+   await page.screenshot({path:"../artifacts/aurora-desktop-"+key.toUpperCase()+".png",fullPage:false});
    await page.keyboard.up(key);
    if (!Number.isFinite(alignment) || alignment <= 0.9) throw new Error("Protagonist visual front is not aligned with " + key + ": dot=" + alignment);
    if (!Number.isFinite(mapHeading.dot) || mapHeading.dot < 0.995) throw new Error("Minimap arrow is not aligned with actual " + key + " movement: " + JSON.stringify(mapHeading));
@@ -60,7 +61,7 @@ try{
  async function moveToActor(id, x, z) {
    await page.evaluate(({x,z}) => {
      const d = window.__auroraDebug;
-     d.player.position.set(x,0,z); d.collider.position.set(x,0.86,z); d.camera.target.set(x,1.05,z);
+     d.player.position.set(x,0,z); d.collider.position.set(x,0.86,z); d.camera.target.set(x,1.05,z - d.cameraLookAheadZ);
    }, {x,z});
    await page.waitForFunction(expected => window.__auroraDebug?.getNearbyActor() === expected, id, { timeout: 10000, polling: 100 });
    await page.keyboard.press("e");
@@ -75,7 +76,7 @@ try{
  for (const [id,x,z] of [["lantern1",-6.8,-4.7],["lantern2",6.8,-4.7],["lantern3",3.8,7.4]]) {
    await page.evaluate(({x,z}) => {
      const d = window.__auroraDebug;
-     d.player.position.set(x,0,z); d.collider.position.set(x,0.86,z); d.camera.target.set(x,1.05,z);
+     d.player.position.set(x,0,z); d.collider.position.set(x,0.86,z); d.camera.target.set(x,1.05,z - d.cameraLookAheadZ);
    }, {x,z});
    await page.waitForFunction(expected => window.__auroraDebug?.getNearbyLantern() === expected, id, { timeout: 10000, polling: 100 });
    await page.keyboard.press("1");
@@ -117,7 +118,7 @@ try{
  // Restore a clean first-arrival save for the remaining camera, collision and cutscene smoke checks.
  await page.evaluate(() => {
    const d = window.__auroraDebug;
-   const spawn=d.spawnPosition; d.player.position.set(spawn.x,0,spawn.z); d.collider.position.set(spawn.x,0.86,spawn.z); d.camera.target.set(spawn.x,1.05,spawn.z);
+   const spawn=d.spawnPosition; d.player.position.set(spawn.x,0,spawn.z); d.collider.position.set(spawn.x,0.86,spawn.z); d.camera.target.set(spawn.x,1.05,spawn.z - d.cameraLookAheadZ);
    d.setStoryStateForTest({ questStep: 0, spellUnlocked: false, litLanterns: [], selectedHouse: null });
    for (const key of ["aurora-rpg-save-v1","aurora.schoolEvents.v1","aurora-pilot-v1","aurora-rpg-vitals-v1","aurora-rpg-economy-v1"]) localStorage.removeItem(key);
  });
@@ -266,13 +267,13 @@ try{
   const cameraDx=a.camera.target.x-b.camera.target.x,cameraDz=a.camera.target.z-b.camera.target.z,cameraDot=cameraDx*expected[key].x+cameraDz*expected[key].z;const pass=dot>.08&&cameraDot>.01&&a.camera.lag<1.5&&Math.abs(a.a-b.a)<1e-8&&Math.abs(a.b-b.b)<1e-8;const row={key,result:pass&&yawError<0.35?"PASS":"FAIL",dx:+dx.toFixed(3),dz:+dz.toFixed(3),expectedDot:+dot.toFixed(3),facingDot:+alignment.toFixed(4),facingError:+yawError.toFixed(3),cameraDot:+cameraDot.toFixed(3),cameraLag:+a.camera.lag.toFixed(3)};report.push(row);console.log("DIRECTION",JSON.stringify(row));if(!pass||yawError>=0.35)throw Error("Direction/facing failed "+key)
  }
  const boundsStart=await page.evaluate(()=>{
-   const d=window.__auroraDebug;d.player.position.set(19.2,0,15.2);d.collider.position.set(19.2,0.86,15.2);d.camera.target.set(0,1.05,0);return d.frameCount;
+   const d=window.__auroraDebug;d.player.position.set(19.2,0,15.2);d.collider.position.set(19.2,0.86,15.2);d.camera.target.set(0,1.05,0 - d.cameraLookAheadZ);return d.frameCount;
  });
  await frames(boundsStart+90);
  const cameraBounds=await page.evaluate(()=>{
    const d=window.__auroraDebug,status=d.cameraFollowStatus();
-   const ok=status.target.x<=status.bounds.maxX+0.001&&status.target.x>=status.bounds.minX-0.001&&status.target.z<=status.bounds.maxZ+0.001&&status.target.z>=status.bounds.minZ-0.001&&status.target.x>17.5&&status.target.z>14.5&&status.lag<1.5;
-   const spawn=d.spawnPosition;d.player.position.set(spawn.x,0,spawn.z);d.collider.position.set(spawn.x,0.86,spawn.z);d.camera.target.set(spawn.x,1.05,spawn.z);
+   const ok=status.target.x<=status.bounds.maxX+0.001&&status.target.x>=status.bounds.minX-0.001&&status.target.z<=status.bounds.maxZ+0.001&&status.target.z>=status.bounds.minZ-0.001&&status.target.x>17.5&&status.target.z>13.5&&status.lag<1.5;
+   const spawn=d.spawnPosition;d.player.position.set(spawn.x,0,spawn.z);d.collider.position.set(spawn.x,0.86,spawn.z);d.camera.target.set(spawn.x,1.05,spawn.z - d.cameraLookAheadZ);
    return {ok,target:status.target,lag:status.lag,bounds:status.bounds};
  });
  if(!cameraBounds.ok)throw Error("Camera follow/map bounds failed: "+JSON.stringify(cameraBounds));
@@ -288,7 +289,7 @@ try{
 
  // Complete the playable first-arrival quest, not only engine startup and movement.
  async function moveStoryActor(x,z,id){
-  await page.evaluate(({x,z})=>{const d=window.__auroraDebug;d.player.position.set(x,0,z);d.collider.position.set(x,0.86,z);d.camera.target.set(x,1.05,z);},{x,z});
+  await page.evaluate(({x,z})=>{const d=window.__auroraDebug;d.player.position.set(x,0,z);d.collider.position.set(x,0.86,z);d.camera.target.set(x,1.05,z - d.cameraLookAheadZ);},{x,z});
   const start=await page.evaluate(()=>window.__auroraDebug.frameCount);await frames(start+5);
   await page.waitForFunction(expected=>window.__auroraDebug.getNearbyActor()===expected,id,{timeout:10000,polling:100});
  }
@@ -299,7 +300,7 @@ try{
   await page.waitForFunction(()=>getComputedStyle(document.querySelector("#storyDialog")).display==="none",undefined,{timeout:5000});
  }
  async function castAtLantern(x,z,id){
-  await page.evaluate(({x,z})=>{const d=window.__auroraDebug;d.player.position.set(x,0,z);d.collider.position.set(x,0.86,z);d.camera.target.set(x,1.05,z);},{x,z});
+  await page.evaluate(({x,z})=>{const d=window.__auroraDebug;d.player.position.set(x,0,z);d.collider.position.set(x,0.86,z);d.camera.target.set(x,1.05,z - d.cameraLookAheadZ);},{x,z});
   const start=await page.evaluate(()=>window.__auroraDebug.frameCount);await frames(start+5);
   await page.waitForFunction(expected=>window.__auroraDebug.getNearbyLantern()===expected,id,{timeout:10000,polling:100});
   await page.keyboard.press("1");
@@ -382,6 +383,29 @@ try{
  if(!miniMapOpened.open||!miniMapOpened.withinViewport||miniMapOpened.overlapsObjective||miniMapOpened.overlapsSchedule||miniMapOpened.textNodes.some(n=>n.scrollWidth>n.clientWidth+1||n.rect.x<miniMapOpened.panel.x||n.rect.right>miniMapOpened.panel.right))throw Error("Opened mobile minimap exceeds safe layout, overlaps the objective, or clips text: "+JSON.stringify(miniMapOpened));
  await mobilePage.locator("#miniMapToggle").click();
  if(await mobilePage.locator("#miniMapPanel").evaluate(el=>getComputedStyle(el).display!=="none"||el.classList.contains("is-open")))throw Error("Mobile minimap did not return to collapsed state");
+ await mobilePage.screenshot({path:"../artifacts/aurora-mobile-spawn.png",fullPage:false});
+ const mobileDirectionCaptures=[];
+ for(const {dir,key} of [{dir:"up",key:"W"},{dir:"left",key:"A"},{dir:"down",key:"S"},{dir:"right",key:"D"}]){
+   await mobilePage.evaluate(()=>{const d=window.__auroraDebug,p=d.spawnPosition;d.player.position.set(p.x,0,p.z);d.collider.position.set(p.x,0.86,p.z);d.camera.target.set(p.x,1.05,p.z-d.cameraLookAheadZ);});
+   const button=mobilePage.locator("#touch [data-dir=\""+dir+"\"]");
+   const bounds=await button.boundingBox();
+   if(!bounds)throw Error("Mobile D-pad button is not visible for "+dir);
+   const before=await mobilePage.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
+   const pointerId=70+mobileDirectionCaptures.length;
+   await button.dispatchEvent("pointerdown",{pointerId,pointerType:"touch",isPrimary:true,button:0,buttons:1,clientX:bounds.x+bounds.width/2,clientY:bounds.y+bounds.height/2});
+   try{
+     const expected={right:dir==="right"?1:dir==="left"?-1:0,down:dir==="down"?1:dir==="up"?-1:0};
+     await mobilePage.waitForFunction(({expected,before})=>{const d=window.__auroraDebug;return d&&d.input.right===expected.right&&d.input.down===expected.down&&Math.hypot(d.player.position.x-before.x,d.player.position.z-before.z)>0.01;},{expected,before},{timeout:10000,polling:50});
+     await mobilePage.waitForFunction(()=>Number.isFinite(window.__auroraDebug?.facingAlignment)&&window.__auroraDebug.facingAlignment>0.9,undefined,{timeout:10000,polling:50});
+     const facingDot=await mobilePage.evaluate(()=>window.__auroraDebug.facingAlignment);
+     await mobilePage.screenshot({path:"../artifacts/aurora-mobile-"+key+".png",fullPage:false});
+     mobileDirectionCaptures.push({key,dir,facingDot:+facingDot.toFixed(4),result:"PASS"});
+   }finally{
+     await button.dispatchEvent("pointerup",{pointerId,pointerType:"touch",isPrimary:true,button:0,buttons:0,clientX:bounds.x+bounds.width/2,clientY:bounds.y+bounds.height/2});
+   }
+ }
+ if(mobileDirectionCaptures.length!==4)throw Error("Expected four mobile directional captures: "+JSON.stringify(mobileDirectionCaptures));
+ console.log("MOBILE_DIRECTIONAL_CAPTURES_PASS",JSON.stringify(mobileDirectionCaptures));
  await mobilePage.locator("#todayToggle").click();
  const todayMobile=await mobilePage.evaluate(()=>({visible:!document.querySelector("#todayPanel").hidden,day:document.querySelector("#todayDay").textContent,classes:document.querySelectorAll("#todayClasses li").length}));
  if(!todayMobile.visible||!todayMobile.day.startsWith("Segunda")||todayMobile.classes!==3)throw Error("Mobile Hoje panel failed: "+JSON.stringify(todayMobile));
@@ -396,13 +420,40 @@ if(!storyMobile.collapsed||!storyMobile.summary?.startsWith("Chegue ao portal")|
  await mobilePage.close();
  if(externalRequests.length)throw Error("External requests detected (CDN forbidden): "+externalRequests.join(", "));
  if(errors.length)throw Error(errors.join(" | "));
- console.log("SMOKE_PASS",JSON.stringify({directions:report,collisions:collisionChecks,autosave:"PASS",quality:"PASS",fpsAverage,telemetry,meshoptFree:"PASS",glbHttp200:"PASS",safeArea:"PASS",desktop:"PASS",mobile:"PASS",errors:errors.length}));
+ console.log("SMOKE_PASS",JSON.stringify({directions:report,collisions:collisionChecks,autosave:"PASS",quality:"PASS",fpsAverage,telemetry,meshoptFree:"PASS",glbHttp200:"PASS",safeArea:"PASS",desktop:"PASS",mobile:"PASS",mobileDirectionCaptures,errors:errors.length}));
 }finally{await browser.close()}
 
 // Safari-engine pass: real WebKit browser, not Chromium mobile emulation.
 const safariBrowser = await webkit.launch({ headless: true });
 try {
   const safariPage = await safariBrowser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+  await safariPage.addInitScript(() => {
+    const diagnostics = [];
+    Object.defineProperty(window, "__auroraShaderDiagnostics", { value: diagnostics, configurable: false });
+    for (const Ctor of [window.WebGLRenderingContext, window.WebGL2RenderingContext].filter(Boolean)) {
+      const proto = Ctor.prototype;
+      if (Object.prototype.hasOwnProperty.call(proto, "__auroraCompileHook")) continue;
+      Object.defineProperty(proto, "__auroraCompileHook", { value: true });
+      const compile = proto.compileShader;
+      proto.compileShader = function(shader) {
+        compile.call(this, shader);
+        if (!this.getShaderParameter(shader, this.COMPILE_STATUS)) diagnostics.push({
+          type: this.getShaderParameter(shader, this.SHADER_TYPE) === this.VERTEX_SHADER ? "vertex" : "fragment",
+          info: this.getShaderInfoLog(shader) || "(empty shader info log)",
+          sourceStart: (this.getShaderSource(shader) || "").slice(0, 500),
+          sourceEnd: (this.getShaderSource(shader) || "").slice(-500)
+        });
+      };
+      const link = proto.linkProgram;
+      proto.linkProgram = function(program) {
+        link.call(this, program);
+        if (!this.getProgramParameter(program, this.LINK_STATUS)) diagnostics.push({
+          type: "link",
+          info: this.getProgramInfoLog(program) || "(empty program info log)"
+        });
+      };
+    }
+  });
   const safariErrors = [];
   safariPage.on("pageerror", error => safariErrors.push(error.message));
   safariPage.on("console", message => { if (message.type() === "error") safariErrors.push(message.text()); });
@@ -415,7 +466,8 @@ try {
   const safariResult = await safariPage.evaluate(() => ({ assets: window.__auroraAssetStatus(), status: document.querySelector("#status")?.textContent, storyCollapsed: document.querySelector("#storyPanel")?.classList.contains("is-collapsed"), scheduleChip: document.querySelector("#scheduleChip")?.textContent, scheduleVisible: getComputedStyle(document.querySelector("#scheduleChip")).display !== "none", visual: window.__auroraVisualStatus?.(), safeAreaViewport: document.querySelector("meta[name=viewport]")?.content.includes("viewport-fit=cover"), webgl: Boolean(document.querySelector("#renderCanvas")?.getContext("webgl2") || document.querySelector("#renderCanvas")?.getContext("webgl")) }));
   if (safariResult.assets.fatal || !safariResult.assets.courtyardLoaded || !safariResult.assets.protagonistLoaded) throw new Error("WebKit GLB load failed: " + JSON.stringify(safariResult));
   if (!safariResult.storyCollapsed || !safariResult.scheduleVisible || safariResult.scheduleChip !== "Dia 1 · 08:00 · Pátio" || !safariResult.safeAreaViewport || !safariResult.visual?.particleSystems?.includes("autumn-golden-leaves") || !safariResult.visual?.particleSystems?.includes("warm-fireflies")) throw new Error("WebKit mobile layout/schedule/autumn particles failed: " + JSON.stringify(safariResult));
-  if (safariErrors.length) throw new Error("WebKit console errors: " + safariErrors.join(" | "));
+  const shaderDiagnostics = await safariPage.evaluate(() => window.__auroraShaderDiagnostics || []);
+  if (safariErrors.length) throw new Error("WebKit console errors: " + safariErrors.join(" | ") + " | shaderDiagnostics: " + JSON.stringify(shaderDiagnostics));
      const mobileInputLayout = await safariPage.evaluate(() => {
      const root = document.querySelector("#touch"), css = getComputedStyle(root);
      const buttons = [...root.querySelectorAll("[data-dir]")].map(button => {
@@ -509,7 +561,7 @@ try {
      await safariPage.evaluate(() => {
        window.__auroraDebug.player.position.set(0, 0, 10);
        window.__auroraDebug.collider.position.set(0, 0.86, 10);
-       window.__auroraDebug.camera.target.set(0, 1.05, 10);
+       window.__auroraDebug.camera.target.set(0, 1.05, 10 - window.__auroraDebug.cameraLookAheadZ);
      });
      const before = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z, camera: window.__auroraDebug.cameraFollowStatus() }));
      const control = safariPage.locator('#touch [data-dir="' + dir + '"]');
@@ -556,7 +608,7 @@ try {
      await safariPage.evaluate(() => {
        window.__auroraDebug.player.position.set(0, 0, 10);
        window.__auroraDebug.collider.position.set(0, 0.86, 10);
-       window.__auroraDebug.camera.target.set(0, 1.05, 10);
+       window.__auroraDebug.camera.target.set(0, 1.05, 10 - window.__auroraDebug.cameraLookAheadZ);
      });
      const before = await safariPage.evaluate(() => ({ x: window.__auroraDebug.player.position.x, z: window.__auroraDebug.player.position.z, camera: window.__auroraDebug.cameraFollowStatus() }));
      const control = safariPage.locator('#touch [data-dir="' + dir + '"]');
