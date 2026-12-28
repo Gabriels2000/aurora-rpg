@@ -3,8 +3,6 @@
   "actionBlockTime": true,
   "pausedTimeAdvances": false,
   "clubs": [
-    "xadrez mágico",
-    "jardinagem",
     "astronomia",
     "música visual",
     "exploração",
@@ -20,14 +18,14 @@
     "Grupos de estudo"
   ],
   "personalLife": [
-    "uniformes diário, esportivo e cerimonial",
     "mochila e inventário",
     "correspondências de família, amigos e professores",
     "aniversários",
     "mesada, pequenas compras e recompensas",
     "excursões",
     "intercâmbio",
-    "férias com atividades opcionais e gancho narrativo"
+    "férias com atividades opcionais e gancho narrativo",
+    "uniforme escolar único com variação de cor por casa"
   ],
   "studentCouncil": {
     "structure": [
@@ -68,8 +66,9 @@
       "intenção",
       "conhecimento da regra",
       "dano",
-      "ajuda a colega",
-      "reincidência"
+      "contexto",
+      "reincidência",
+      "reparação"
     ]
   },
   "houseCup": {
@@ -177,6 +176,11 @@
       "Feira de Ciências Arcanas",
       "Cerimônia de premiação",
       "Encerramento do ano letivo"
+    ],
+    "year1": [
+      "Cerimônia de ingresso",
+      "Mistério da Primeira Luz",
+      "evento competitivo inicial"
     ]
   },
   "assessment": {
@@ -240,5 +244,46 @@
     "Histórico de notas",
     "Guias de revisão",
     "Materiais de recuperação"
-  ]
+  ],
+  "pets": {
+    "onlyPet": "coelho_temporus",
+    "functions": [
+      "Correio: entrega e busca de cartas",
+      "farejar personagens próximos",
+      "farejar passagens secretas",
+      "alertar ronda noturna",
+      "buscar item perdido",
+      "marcar caminho de retorno à Câmara"
+    ],
+    "singleLightweightModel": true,
+    "audio": false,
+    "status": "NÃO IMPLEMENTADO"
+  },
+  "schoolSystemsRef": "world.schoolSystems",
+  "exclusions": [
+    "skins",
+    "pesca",
+    "culinária",
+    "xadrez",
+    "fotografia/modo foto",
+    "jardinagem",
+    "decoração",
+    "colecionáveis pesados",
+    "uniformes extras",
+    "pets sem função"
+  ],
+  "potionNotebook": {
+    "recipesOnlyForPotions": true,
+    "recordOnlyAfterStudyOrExperiment": true,
+    "status": "NÃO IMPLEMENTADO"
+  },
+  "bestiaryHerbarium": {
+    "showOnlyStudiedEntries": true,
+    "status": "NÃO IMPLEMENTADO"
+  },
+  "newGamePlus": {
+    "preserveCumulativeSpellbook": true,
+    "requireStoryUnlocksAgain": true,
+    "status": "NÃO IMPLEMENTADO"
+  }
 }
