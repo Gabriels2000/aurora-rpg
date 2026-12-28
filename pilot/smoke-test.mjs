@@ -69,6 +69,9 @@ try{
    catch { return window.__auroraSchoolEvents.getState().earnedTitles.length === 2; }
  });
  if (!repeatedRewardBlocked) throw new Error("Completed event granted or allowed a repeated reward");
+ await page.setViewportSize({ width: 1600, height: 900 });
+ await page.locator("#schoolEventList").evaluate(element => { element.style.maxHeight = "340px"; element.scrollTop = 0; });
+ await page.waitForTimeout(150);
  await page.screenshot({ path: "../artifacts/aurora-year1-events.png", fullPage: false });
  await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
  await page.waitForFunction(() => window.__auroraSchoolEvents && window.__auroraSchoolEvents.getState().events.year1_arrival_ceremony?.status === "completed" && window.__auroraSchoolEvents.getState().events.year1_first_light?.status === "completed", undefined, { timeout: 90000, polling: 100 });
