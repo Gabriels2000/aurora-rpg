@@ -231,6 +231,14 @@ jobs:
           assert len(baked_images) >= 10, f"raw courtyard Cycles AO base textures missing: {len(baked_images)}"
           raw_animations = {a.get("name") for a in raw_rig.get("animations", [])}
           assert {"Idle", "Walk", "CastLume"} <= raw_animations, f"raw rig animations missing: {raw_animations}"
+          rig_qa = json.loads(Path("../artifacts/protagonist/RIG_QA.json").read_text())
+          assert set(rig_qa["contacts"]) == {"Idle", "Walk", "CastLume"}, "rig contact report missing an action"
+          assert len(rig_qa["contacts"]["Walk"]) == 49, "walk ground-contact audit must cover every frame"
+          for clip, samples in rig_qa["contacts"].items():
+              assert samples, f"{clip}: empty contact audit"
+              for sample in samples:
+                  assert min(sample["after"].values()) >= -0.002, f"{clip} frame {sample['frame']}: boot penetrates floor"
+          assert len(rig_qa["weights"]) > 0 and rig_qa["evaluatedTriangles"] > 0, "rig skinning/triangle report missing"
 
           def validate_optimized(path, max_bytes, label, require_rig=False):
               glb = read_glb(path)
@@ -269,12 +277,19 @@ jobs:
                   primitives = [p for mesh in glb.get("meshes", []) for p in mesh.get("primitives", [])]
                   assert primitives and all("TEXCOORD_0" in p.get("attributes", {}) for p in primitives), f"{label}: optimized AO UVs missing"
                   assert all(m.get("pbrMetallicRoughness", {}).get("baseColorTexture") for m in materials), f"{label}: optimized baked base-color textures missing"
+              triangles = 0
               if require_rig:
                   primitives = [p for mesh in glb.get("meshes", []) for p in mesh.get("primitives", [])]
                   assert primitives and all({"JOINTS_0", "WEIGHTS_0"} <= set(p.get("attributes", {})) for p in primitives), f"{label}: optimized skin attributes missing"
                   animations = {a.get("name") for a in glb.get("animations", [])}
                   assert {"Idle", "Walk", "CastLume"} <= animations, f"{label}: optimized rig animations missing {animations}"
-              print(f"{label}_OPTIMIZED_OK bytes={actual_bytes} webp={webp_count} extensions={sorted(used)}")
+                  accessors = glb.get("accessors", [])
+                  for primitive in primitives:
+                      if primitive.get("mode", 4) != 4: continue
+                      count = accessors[primitive["indices"]]["count"] if "indices" in primitive else accessors[primitive["attributes"]["POSITION"]]["count"]
+                      triangles += count // 3
+                  assert triangles > 0, f"{label}: optimized rig has no triangles"
+              print(f"{label}_OPTIMIZED_OK bytes={actual_bytes} triangles={triangles} webp={webp_count} extensions={sorted(used)}")
 
           validate_optimized("artifacts/optimized/aurora_academy_courtyard.glb", 3 * 1024 * 1024, "COURTYARD")
           validate_optimized("artifacts/optimized/aurora_protagonist_rig.glb", 1536 * 1024, "PROTAGONIST", require_rig=True)
