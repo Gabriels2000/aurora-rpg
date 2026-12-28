@@ -605,12 +605,13 @@ function startAfterCourtyardCutscene() {
   if (afterCourtyardCutsceneStarted) return;
   afterCourtyardCutsceneStarted = true;
   pauseMovement = true;
-  let economy = { studentCoins: 12, inventory: [] };
+  let economy = { studentCoins: 12, inventory: [], cutsceneCompleted: false };
   try {
     const saved = JSON.parse(localStorage.getItem("aurora-rpg-economy-v1") || "null");
     if (saved && saved.version === 1) {
       economy.studentCoins = Math.max(0, Math.min(500, Math.floor(Number(saved.studentCoins) || 0)));
       economy.inventory = Array.isArray(saved.inventory) ? saved.inventory : [];
+      economy.cutsceneCompleted = Boolean(saved.cutsceneCompleted);
     }
   } catch {}
   mountAfterCourtyardCutscene({
@@ -618,14 +619,14 @@ function startAfterCourtyardCutscene() {
     onComplete: ({ items, spent, remaining }) => {
       const existing = new Set(economy.inventory.map(item => item.id));
       const inventory = [...economy.inventory, ...items.filter(item => !existing.has(item.id))];
-      const next = { version: 1, studentCoins: remaining, inventory, updatedAt: Date.now() };
+      const next = { version: 1, studentCoins: remaining, inventory, cutsceneCompleted: true, updatedAt: Date.now() };
       try { localStorage.setItem("aurora-rpg-economy-v1", JSON.stringify(next)); } catch {}
       window.__auroraEconomyStatus = () => ({ studentCoins: next.studentCoins, inventory: next.inventory.map(item => item.id), spent });
       pauseMovement = false;
       saveStory();
       setStatus(items.length
         ? "Materiais guardados. Volte a explorar a Academia Aurora."
-        : "Você pode preparar seus materiais mais tarde.");
+        : "Você deixou a compra para depois. O primeiro dia pode continuar.");
     },
     onCancel: () => {
       pauseMovement = false;
