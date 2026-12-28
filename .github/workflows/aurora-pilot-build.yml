@@ -433,6 +433,10 @@ jobs:
             held.framesDuringHold=held.frameCount-holdStart.frameCount;
             held.elapsedMs=+(performance.now()-holdStart.at).toFixed(1);
             const moved=Math.hypot(held.x-before.x,held.z-before.z);
+            const facing=await page.evaluate(()=>({dot:window.__auroraDebug.facingDot,alignment:window.__auroraDebug.facingAlignment,
+              displacement:window.__auroraDebug.lastMovement?.displacement}));
+            if(!Number.isFinite(facing.dot)||facing.dot<=0||!Number.isFinite(facing.alignment)||facing.alignment<=0.9)
+              throw new Error('ANDROID_PROTAGONIST_FORWARD_DOT_ASSERT_FAILED: '+JSON.stringify(facing));
             await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
             await touch.detach();
             if(moved<0.08)throw new Error('Android D-pad pointer contact did not move protagonist by 0.08: '+JSON.stringify({before,held,moved}));
