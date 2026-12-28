@@ -1308,7 +1308,7 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
     // Limit every imported material explicitly as a second line of defense
     // against driver-specific light selection during shader compilation.
     scene.materials.forEach(material => {
-      if ("maxSimultaneousLights" in material) material.maxSimultaneousLights = 5;
+      if ("maxSimultaneousLights" in material) material.maxSimultaneousLights = 3;
     });
     blockoutMeshes.forEach(mesh => { mesh.visibility = 0; mesh.isPickable = false; });
     result.meshes.forEach(mesh => {
