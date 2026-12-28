@@ -1,4 +1,5 @@
 import "@babylonjs/loaders/glTF";
+import { mountAfterCourtyardCutscene } from "./cutscenes/after-courtyard.js";
 import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader.js";
 import {
   ArcRotateCamera, Color3, Color4, DirectionalLight, Engine, HemisphericLight,
@@ -573,6 +574,7 @@ for (const house of houseOptions) {
 }
 let nearbyActor = null;
 let dialogOpen = false;
+let afterCourtyardCutsceneStarted = false;
 function updateStoryUI() {
   const step = storySteps[questStep];
   document.getElementById("questTitle").textContent = step.title;
@@ -599,9 +601,45 @@ function saveStory() {
     saveProgress();
   } catch {}
 }
+function startAfterCourtyardCutscene() {
+  if (afterCourtyardCutsceneStarted) return;
+  afterCourtyardCutsceneStarted = true;
+  pauseMovement = true;
+  let economy = { studentCoins: 12, inventory: [] };
+  try {
+    const saved = JSON.parse(localStorage.getItem("aurora-rpg-economy-v1") || "null");
+    if (saved && saved.version === 1) {
+      economy.studentCoins = Math.max(0, Math.min(500, Math.floor(Number(saved.studentCoins) || 0)));
+      economy.inventory = Array.isArray(saved.inventory) ? saved.inventory : [];
+    }
+  } catch {}
+  mountAfterCourtyardCutscene({
+    balance: economy.studentCoins,
+    onComplete: ({ items, spent, remaining }) => {
+      const existing = new Set(economy.inventory.map(item => item.id));
+      const inventory = [...economy.inventory, ...items.filter(item => !existing.has(item.id))];
+      const next = { version: 1, studentCoins: remaining, inventory, updatedAt: Date.now() };
+      try { localStorage.setItem("aurora-rpg-economy-v1", JSON.stringify(next)); } catch {}
+      window.__auroraEconomyStatus = () => ({ studentCoins: next.studentCoins, inventory: next.inventory.map(item => item.id), spent });
+      pauseMovement = false;
+      saveStory();
+      setStatus(items.length
+        ? "Materiais guardados. Volte a explorar a Academia Aurora."
+        : "Você pode preparar seus materiais mais tarde.");
+    },
+    onCancel: () => {
+      pauseMovement = false;
+      afterCourtyardCutsceneStarted = false;
+    }
+  });
+}
 function closeDialog() {
   dialogOpen = false;
   dialog.style.display = "none";
+  if (questStep === 6 && selectedHouse && !afterCourtyardCutsceneStarted) {
+    startAfterCourtyardCutscene();
+    return;
+  }
   if (!pauseMovement) advanceScheduleBlock();
 }
 let nearbyLantern = null;
