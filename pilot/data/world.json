@@ -511,7 +511,7 @@
       "altar dos oito selos, relíquias e páginas da fundação",
       "paletas das casas Aurora, Brumafria e Raizalta",
       "convites opcionais a colegas de confiança",
-      "ponto de registro de descobertas e caminho de retorno; sem decoração ou jardinagem"
+      "ponto de registro de descobertas e caminho de retorno; sem atividades de cultivo ou personalização do espaço"
     ]
   },
   "interactivePortraitsAndStatues": {
@@ -523,7 +523,7 @@
     ]
   },
   "kitchenAndTrophyGallery": {
-    "centralKitchen": "Cozinha Central é cenário de serviço e passagem; culinária, receitas alimentares e minijogos de cozinha são proibidos.",
+    "centralKitchen": "Cozinha Central é somente cenário de serviço e passagem; não possui mecânicas de preparo de alimentos.",
     "houseCupGallery": "histórico das competições, placas dos vencedores e segredos de ex-alunos"
   },
   "restrictedArchive": {
@@ -2759,7 +2759,7 @@
       "id": "coelho_temporus",
       "name": "Coelho Temporus",
       "appearance": "coelho branco",
-      "rule": "único pet do jogo; sem outros pets adotáveis",
+      "rule": "único pet autorizado no cânone",
       "functions": [
         "entregar e buscar cartas na aba Correio",
         "abrir fenda visual para farejar personagens próximos",
@@ -2859,8 +2859,8 @@
       "oneStandardSchoolUniform": true,
       "houseColorChangesWithSelection": true,
       "extraUniformsForbidden": true,
-      "skinsForbidden": true,
-      "status": "NÃO IMPLEMENTADO"
+      "status": "NÃO IMPLEMENTADO",
+      "appearanceCustomizationForbidden": true
     },
     "potionNotebook": {
       "recipesOnlyForPotions": true,
