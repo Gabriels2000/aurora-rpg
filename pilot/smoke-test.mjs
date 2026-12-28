@@ -42,7 +42,8 @@ try{
    litLanterns: ["lantern1", "lantern2", "lantern3"], selectedHouse: null
  })));
  await cutscenePage.goto("http://127.0.0.1:4173", { waitUntil: "domcontentloaded" });
- await cutscenePage.waitForFunction(() => window.__auroraAssetStatus?.().courtyardLoaded && window.__auroraAssetStatus?.().protagonistLoaded, undefined, { timeout: 90000, polling: 100 });
+ await cutscenePage.waitForFunction(() => { const a = window.__auroraAssetStatus?.(); return a && a.courtyardLoaded && a.protagonistLoaded; }, undefined, { timeout: 90000, polling: 100 });
+ await cutscenePage.locator("#storyToggle").click();
  await cutscenePage.locator('#houseChoices [data-house="Aurora"]').click();
  await cutscenePage.locator("#dialogClose").click();
  await cutscenePage.locator("#aurora-after-courtyard").waitFor({ state: "visible", timeout: 10000 });
