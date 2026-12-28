@@ -39,7 +39,7 @@ mountAfterCourtyardCutscene({
 
 No runtime atual, o callback concreto usa localStorage isolado para evitar alterar o formato dos saves existentes. A loja 3D física/rua comercial ainda não existe: esta versão usa um overlay jogável e não finge que um mapa comercial já foi construído.
 
-## 2. HUD inferior — módulo pronto, integração pendente
+## 2. HUD inferior — módulo integrado ao pátio
 
 Arquivo: `pilot/src/ui/corner-hud.js`.
 
@@ -64,11 +64,11 @@ hud.setVisible(false); // esconder durante diálogos/cutscenes, se necessário
 ```
 
 - Retrato e brasão são URLs locais fornecidas pelo jogo; sem assets, o módulo mostra placeholders CSS.
-- Não foram criados retratos nem brasões oficiais nesta alteração.
-- O protagonista é fixo, mas o nome final ainda deve vir da fonte canônica do personagem; fallback atual: “Estudante”.
-- O motor ainda não possui sistema de HP/combate integrado a esta fatia. Não ligar uma barra HP fictícia a valores decorativos.
-- Em telas pequenas, o HUD fica acima do direcional tátil; usa safe-area e não adiciona listener ao loop de render.
-- O módulo não é importado por `main.js` ainda, justamente para não inventar HP, retrato ou identidade de casa.
+- O módulo já é importado por `pilot/src/main.js` e aparece no pátio.
+- HP inicial: 100/100, persistido em `aurora-rpg-vitals-v1`; os métodos `window.__auroraPlayerVitals.damage/heal/reset` atualizam o valor e o HUD. Ainda não há combate que aplique dano automaticamente.
+- Não foram criados retratos nem brasões oficiais: placeholders CSS são usados até os assets autorais estarem prontos.
+- O nome atual é “Estudante”, porque o protagonista é fixo e ainda não há nome próprio definido nesta fatia.
+- Em telas pequenas, o HUD é estreito e fica acima do direcional; durante a cutscene ele é ocultado e reaparece ao retornar ao pátio.
 
 ## 3. Arquitetura independente do Aurora
 
@@ -124,7 +124,7 @@ Exclusões explícitas: `tesana.com/game/hockey-on-ice` não foi encontrado e n�
 ## 6. Estado de integração e critérios de aceite
 
 - Cutscene: integrada ao fluxo de seleção da casa; compra e persistência em chave separada.
-- HUD: módulo criado, não ligado ao jogo até existir HP real e assets oficiais.
+- HUD: integrado ao pátio; HP básico persiste. Retrato/brasão ainda usam placeholders.
 - Nenhum asset externo novo foi baixado; nenhum pacote ou dependência foi adicionado.
 - Nenhum renderer Three.js foi adicionado; Babylon continua como núcleo.
 - Nenhuma API/CDN, som, música, SFX, Web Audio, `<audio>` ou controle de som.
@@ -135,3 +135,11 @@ Aceite mínimo antes de integrar o HUD:
 2. Retrato oficial do protagonista e brasões licenciados/autorais, com fallbacks.
 3. Capturas em desktop 1920×1080 e mobile 390×844; confirmar que não cobre D-pad, Hoje, minimapa ou diálogos.
 4. Teste Safari iPhone real e Chromium desktop; registrar FPS, memória, draw calls e tamanho de assets.
+
+## 7. Perfil de desempenho adaptativo
+
+- iPhone, iPadOS (inclusive Safari com user-agent de desktop) e tablets touch/coarse iniciam em qualidade baixa: escala de renderização 1.0, sombras desativadas e partículas reduzidas.
+- PCs com GPU dedicada/integrada iniciam em equilibrada. Em `Auto`, se a taxa medida ficar abaixo de 48 FPS em três janelas consecutivas de 0,5 s, o jogo reduz para o preset leve; só tenta recuperar o preset equilibrado após 12 janelas acima de 56 FPS.
+- Escolhas manuais Baixa/Equilibrada/Alta não são substituídas pelo ajuste automático.
+- A renderização é suspensa quando a página fica oculta e retomada ao voltar. Redimensionamento, rotação e mudanças da visual viewport são agrupados num único resize por frame.
+- O CI verifica o perfil e limites de escala, mas FPS de CI/SwiftShader não representa benchmark de GPU física. Intel UHD 620 e Safari em iPhone real continuam exigindo medição no dispositivo.
