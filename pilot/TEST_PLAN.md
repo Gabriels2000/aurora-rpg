@@ -10,7 +10,7 @@
 - CI downloads the generated Blender GLB and places it in `pilot/public/assets/`.
 - Playwright opens the Vite preview in headless Chromium with SwiftShader.
 - The Chromium pass validates GLB/animation loading, collision probes, five active lights, camera rotation/follow/bounds, all eight movement directions and facing, quality/DPR caps, no external requests/audio UI, and localStorage position restore.
-- It also walks the complete first-arrival mission: portal → Elowen → notice board → Lumen → three lanterns → house choice, then verifies the saved quest state.
+- It also walks the complete first-arrival mission: portal → Elowen → notice board → Lumen → three lanterns → house choice, then verifies the saved quest state. The minimap must load all six courtyard anchors, and the Hoje panel must show the current mission, three Monday classes and all thirteen daily schedule blocks.
 - A separate Playwright WebKit pass checks the mobile HUD, safe areas, character framing, all four D-pad directions through pointer and touch paths, and visible load-error diagnostics.
 - These are automated browser-engine checks; they do not prove physical iPhone Safari behavior or performance on Intel UHD 620 / a physical Galaxy Tab.
 

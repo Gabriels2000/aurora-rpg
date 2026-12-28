@@ -482,7 +482,42 @@ function renderScheduleBlock() {
   const blocks = actionSchedule?.schoolWeek?.dailyBlocks || [];
   const block = blocks[actionBlockIndex] || blocks[2];
   if (scheduleChip && block) scheduleChip.textContent = "Dia " + actionDay + " · " + block.start + " · Pátio";
+  renderTodayPanel();
 }
+const todayPanel = document.getElementById("todayPanel");
+const todayToggle = document.getElementById("todayToggle");
+const todayClasses = document.getElementById("todayClasses");
+const todayAgenda = document.getElementById("todayAgenda");
+function renderTodayPanel() {
+  if (!actionSchedule || !todayPanel) return;
+  const days = actionSchedule.schoolWeek.days || [];
+  const dayIndex = (actionDay - 1) % 7;
+  const dayName = days[dayIndex] || ("Dia " + actionDay);
+  const dayPlan = actionSchedule.schoolWeek.weeklyGrid?.find(day => day.day === dayName);
+  const step = storySteps[questStep];
+  document.getElementById("todayDay").textContent = dayName + " · Dia " + actionDay;
+  document.getElementById("todayMissionTitle").textContent = step?.title || "Jornada concluída";
+  document.getElementById("todayMissionDetail").textContent = step?.detail || "Você concluiu as atividades disponíveis nesta etapa.";
+  todayClasses.replaceChildren(...(dayPlan?.lessons || []).map(name => {
+    const item = document.createElement("li"); item.textContent = name; return item;
+  }));
+  const blocks = actionSchedule.schoolWeek.dailyBlocks || [];
+  todayAgenda.replaceChildren(...blocks.map((block, index) => {
+    const item = document.createElement("li");
+    if (index === actionBlockIndex) item.className = "is-current";
+    const time = document.createElement("time"); time.textContent = block.start + "–" + block.end;
+    const activity = document.createElement("span"); activity.textContent = block.activity;
+    item.append(time, activity); return item;
+  }));
+  document.getElementById("todaySideQuest").textContent = "Missões secundárias: ainda não há tarefas extras desbloqueadas nesta etapa.";
+}
+todayToggle?.addEventListener("click", () => {
+  todayPanel.hidden = !todayPanel.hidden;
+  todayToggle.setAttribute("aria-expanded", String(!todayPanel.hidden));
+});
+document.getElementById("todayClose")?.addEventListener("click", () => {
+  todayPanel.hidden = true; todayToggle?.setAttribute("aria-expanded", "false");
+});
 function advanceScheduleBlock() {
   if (!actionSchedule) return;
   const blocks = actionSchedule.schoolWeek.dailyBlocks || [];
@@ -553,6 +588,7 @@ function updateStoryUI() {
   progress.innerHTML = '<div class="progress-track"><span style="width:' + (completed / total * 100) + '%"></span></div><div class="progress-caption">JORNADA · ' + completed + ' / ' + total + ' ETAPAS</div>' +
     (questStep === 4 ? '<div class="lantern-pips">' + [0,1,2].map(i => '<i class="' + (i < litLanterns.length ? 'lit' : '') + '"></i>').join('') + '</div>' : '');
   houseChoices.style.display = questStep === 5 && !selectedHouse ? "grid" : "none";
+  renderTodayPanel();
 }
 let progressRestoreComplete = false;
 function saveStory() {
@@ -793,10 +829,47 @@ window.setInterval(() => { saveProgress(); saveStory(); }, 500);
 
 // courtyard_meta.json is the sole source of collision geometry.
 let courtyardMeta = null;
+const miniMapCanvas = document.getElementById("miniMapCanvas");
+const miniMapContext = miniMapCanvas?.getContext("2d") || null;
+let miniMapRenderCount = 0;
+function renderMiniMap() {
+  if (!miniMapContext || !courtyardMeta?.bounds) return;
+  const ctx = miniMapContext, width = miniMapCanvas.width, height = miniMapCanvas.height;
+  const bounds = courtyardMeta.bounds, pad = 10;
+  const sx = (width - pad * 2) / (bounds.maxX - bounds.minX);
+  const sz = (height - pad * 2) / (bounds.maxZ - bounds.minZ);
+  const point = (x,z) => ({ x: pad + (x - bounds.minX) * sx, y: pad + (bounds.maxZ - z) * sz });
+  const rect = area => {
+    const topLeft = point(area.minX, area.maxZ), bottomRight = point(area.maxX, area.minZ);
+    ctx.fillRect(topLeft.x, topLeft.y, bottomRight.x - topLeft.x, bottomRight.y - topLeft.y);
+  };
+  ctx.clearRect(0,0,width,height);
+  ctx.fillStyle = "#0b1926"; ctx.fillRect(0,0,width,height);
+  ctx.strokeStyle = "#91aab455"; ctx.lineWidth = 1; ctx.strokeRect(pad,pad,width-pad*2,height-pad*2);
+  ctx.fillStyle = "#527b6b66"; (courtyardMeta.walkable || []).forEach(rect);
+  ctx.fillStyle = "#6c7880"; (courtyardMeta.obstacles || []).forEach(rect);
+  const activeTarget = storySteps[questStep]?.target;
+  const activeAnchors = activeTarget === "portal" ? ["portal"] : activeTarget === "elowen" ? ["elowen"] :
+    activeTarget === "mural" ? ["noticeboard"] : activeTarget === "lanterns" ? lanternTargets.filter(l => !l.lit).map(l => l.id) : [];
+  for (const [id,anchor] of Object.entries(courtyardMeta.anchors || {})) {
+    const p = point(anchor.x,anchor.z);
+    ctx.beginPath(); ctx.arc(p.x,p.y,activeAnchors.includes(id) ? 4.5 : 3,0,Math.PI*2);
+    ctx.fillStyle = activeAnchors.includes(id) ? "#efbd6c" : (id.startsWith("lantern") ? "#bd9b62" : "#91b9d2");
+    ctx.fill();
+  }
+  const playerPoint = point(player.position.x,player.position.z);
+  ctx.save(); ctx.translate(playerPoint.x,playerPoint.y); ctx.rotate(player.rotation.y);
+  ctx.beginPath(); ctx.moveTo(0,-6); ctx.lineTo(-4.5,4); ctx.lineTo(4.5,4); ctx.closePath();
+  ctx.fillStyle = "#8fe0dc"; ctx.strokeStyle = "#102431"; ctx.lineWidth = 1.5; ctx.fill(); ctx.stroke(); ctx.restore();
+  ctx.fillStyle = "#d8e5e8"; ctx.font = "bold 8px system-ui"; ctx.fillText("N",width-13,9);
+  miniMapRenderCount++;
+}
+window.__auroraMiniMapStatus = () => ({ ready: Boolean(miniMapContext && courtyardMeta), renderCount: miniMapRenderCount,
+  anchorCount: Object.keys(courtyardMeta?.anchors || {}).length, player: { x: player.position.x, z: player.position.z } });
 fetch("/assets/courtyard_meta.json").then(response => {
   if (!response.ok) throw new Error("courtyard_meta.json HTTP " + response.status);
   return response.json();
-}).then(meta => { courtyardMeta = meta; }).catch(error => setFatalError(error, "Falha ao carregar colisões do pátio"));
+}).then(meta => { courtyardMeta = meta; renderMiniMap(); }).catch(error => setFatalError(error, "Falha ao carregar colisões do pátio"));
 function isMovementBlocked(px, pz) {
   if (!courtyardMeta) return true;
   if (courtyardMeta) {
@@ -880,6 +953,7 @@ scene.onBeforeRenderObservable.add(() => {
   // Smoothly keep the protagonist in frame without changing camera rotation,
   // input basis, collision resolution, action-block time, or render quality.
   updateCameraFollow(dt);
+  if (frameCount % 6 === 0) renderMiniMap();
   nearbyActor = null;
   let nearestDistance = Infinity;
   for (const actor of storyActors) {

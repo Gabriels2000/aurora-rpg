@@ -97,6 +97,30 @@
 #hud>div:nth-child(2) select{max-width:58px;padding:2px 0;font-size:9px;white-space:nowrap}
 #qualityStatus{display:none!important}
     }
+    #miniMapPanel{position:fixed;top:calc(76px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));width:190px;padding:8px;background:linear-gradient(145deg,#14263bea,#091522ed);border:1px solid #d6b87888;border-radius:14px;box-shadow:0 12px 30px #0007;z-index:28;pointer-events:none;backdrop-filter:blur(10px)}
+    #miniMapPanel header{display:flex;justify-content:space-between;align-items:center;margin:0 2px 6px;color:#e9d4a8;font-size:9px;letter-spacing:.14em;font-weight:900}
+    #miniMapCoords{font-size:8px;letter-spacing:.04em;color:#b9c9d3;font-weight:600}
+    #miniMapCanvas{display:block;width:100%;height:auto;aspect-ratio:192/148;border-radius:8px;background:#102235}
+    .mini-map-legend{display:flex;justify-content:space-between;gap:4px;margin:6px 2px 0;color:#c7d1d9;font-size:8px}
+    .mini-map-legend span:before{content:"";display:inline-block;width:6px;height:6px;margin-right:3px;border-radius:50%;background:#8fd1d1}
+    .mini-map-legend span:nth-child(2):before{background:#e9bd72}.mini-map-legend span:nth-child(3):before{background:#91b9d2}
+    #todayToggle{position:fixed;top:calc(254px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));z-index:31;min-height:38px;padding:8px 14px;border:1px solid #d6b878;border-radius:11px;background:linear-gradient(135deg,#263e54f5,#101e2df5);color:#f2d89f;font-weight:800;box-shadow:0 8px 22px #0007;cursor:pointer}
+    #todayPanel{position:fixed;top:calc(300px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));width:min(252px,calc(100vw - 28px));max-height:44vh;overflow:auto;padding:13px 14px;background:linear-gradient(145deg,#14263bf5,#091522f5);border:1px solid #d6b878aa;border-radius:16px;box-shadow:0 18px 45px #0009;backdrop-filter:blur(14px);z-index:32;color:#e9eef1}
+    #todayPanel[hidden]{display:none!important}
+    #todayPanel header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    #todayPanel h2{margin:0;color:#f0d49a;font:700 15px Georgia,serif}
+    #todayClose{border:0;background:transparent;color:#e9d4a8;font-size:20px;cursor:pointer;min-width:32px;min-height:32px}
+    #todayDay{margin:0 0 10px;color:#a9c5ce;font-size:10px;font-weight:700}
+    .today-section{margin-top:10px;padding-top:9px;border-top:1px solid #ffffff20}
+    .today-section h3{margin:0 0 6px;color:#d9c08e;font-size:9px;letter-spacing:.13em}
+    #todayMissionTitle{display:block;color:#fff2d8;font-size:12px}
+    #todayMissionDetail,#todaySideQuest{margin:4px 0 0;color:#c7d1d9;font-size:10px;line-height:1.45}
+    #todayClasses,#todayAgenda{margin:0;padding-left:17px;color:#d7e0e4;font-size:10px;line-height:1.6}
+    #todayAgenda{list-style:none;padding:0}
+    #todayAgenda li{display:flex;gap:8px;padding:2px 5px;border-radius:6px}
+    #todayAgenda li.is-current{background:#d6b87822;color:#f5d99e}
+    #todayAgenda time{min-width:78px;color:#9eb8c4;font-variant-numeric:tabular-nums}
+    @media(max-width:760px){#miniMapPanel{top:calc(68px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:146px;padding:6px;border-radius:11px}#miniMapPanel header{font-size:8px}#miniMapCoords{font-size:7px}.mini-map-legend{font-size:7px}#todayToggle{top:calc(218px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));min-height:34px;padding:6px 11px;font-size:10px}#todayPanel{top:calc(260px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:min(220px,calc(100vw - 20px));max-height:36vh;padding:10px 11px}}
     #sceneTransition{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at center,#263b4a 0%,#09131f 78%);opacity:0;pointer-events:none;transition:opacity .22s ease-out;will-change:opacity}
     #sceneTransition.is-active{opacity:.88;transition-duration:.22s}
     @media(prefers-reduced-motion:reduce){#sceneTransition{transition-duration:.01ms}}
@@ -106,6 +130,20 @@
   <main id="game"><canvas id="renderCanvas" aria-label="Piloto 3D do pátio da Academia Aurora" tabindex="-1"></canvas></main>
   <div id="hud"><div class="chip">✦ AURORA · A CHEGADA <span id="buildCommit">BUILD · __AURORA_BUILD_SHA__</span><span id="assetCredit">Texturas: Poly Haven (CC0)</span></div><div style="display:flex;gap:6px;pointer-events:auto;align-items:center"><div class="chip" id="fps">FPS —</div><button class="chip" id="cameraRotate" type="button" aria-label="Girar câmera 90 graus">↻ Câmera</button><label class="chip">Gráficos <select id="quality" aria-label="Qualidade gráfica" style="background:#172a3d;color:#fff;border:0"><option value="auto">Auto</option><option value="low">Baixa</option><option value="balanced">Equilibrada</option><option value="high">Alta</option></select> <span id="qualityStatus">Auto</span></label></div></div>
   <div id="status" role="status" aria-live="polite">Exploração da Academia Aurora · WASD / setas ou direcional na tela · E para interagir · 1 para lançar Lumen</div>
+  <aside id="miniMapPanel" aria-label="Minimapa do pátio">
+    <header><strong>MAPA DO PÁTIO</strong><span id="miniMapCoords">Pátio central</span></header>
+    <canvas id="miniMapCanvas" width="192" height="148" role="img" aria-label="Mapa superior do pátio com posição do estudante e pontos de interesse"></canvas>
+    <div class="mini-map-legend"><span>Você</span><span>Objetivo</span><span>Locais</span></div>
+  </aside>
+  <button id="todayToggle" type="button" aria-expanded="false" aria-controls="todayPanel">☷ Hoje</button>
+  <section id="todayPanel" hidden aria-labelledby="todayTitle">
+    <header><h2 id="todayTitle">Hoje na Aurora</h2><button id="todayClose" type="button" aria-label="Fechar agenda">×</button></header>
+    <p id="todayDay">Segunda · Dia 1</p>
+    <section class="today-section"><h3>MISSÃO PRINCIPAL</h3><strong id="todayMissionTitle">Chegue ao portal</strong><p id="todayMissionDetail"></p></section>
+    <section class="today-section"><h3>AULAS DE HOJE</h3><ul id="todayClasses"></ul></section>
+    <section class="today-section"><h3>ROTINA DO DIA</h3><ol id="todayAgenda"></ol></section>
+    <p id="todaySideQuest">Missões secundárias ainda não desbloqueadas.</p>
+  </section>
   <div id="touch" aria-label="Controles de movimento">
     <button data-dir="up" aria-label="Mover para cima">▲</button>
     <button data-dir="left" aria-label="Mover para esquerda">◀</button>
