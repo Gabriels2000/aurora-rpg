@@ -120,6 +120,14 @@ action("Idle",[(1,{}),(24,{"spine":(.015,0,0),"head":(-.02,0,.01)}),(48,{})])
 action("Walk",[(1,{"thigh.L":(-.32,0,0),"thigh.R":(.32,0,0),"upper_arm.L":(.2,0,0),"upper_arm.R":(-.2,0,0)}),(13,{"thigh.L":(.32,0,0),"thigh.R":(-.32,0,0),"upper_arm.L":(-.2,0,0),"upper_arm.R":(.2,0,0)}),(25,{"thigh.L":(-.32,0,0),"thigh.R":(.32,0,0),"upper_arm.L":(.2,0,0),"upper_arm.R":(-.2,0,0)}),(37,{"thigh.L":(.32,0,0),"thigh.R":(-.32,0,0),"upper_arm.L":(-.2,0,0),"upper_arm.R":(.2,0,0)}),(49,{"thigh.L":(-.32,0,0),"thigh.R":(.32,0,0),"upper_arm.L":(.2,0,0),"upper_arm.R":(-.2,0,0)})])
 action("CastLume",[(1,{"upper_arm.R":(-.2,0,0)}),(12,{"upper_arm.R":(-1.0,0,0),"forearm.R":(-.45,0,0),"spine":(-.08,0,0)}),(24,{"upper_arm.R":(-.85,0,0),"forearm.R":(-.35,0,0)}),(36,{"upper_arm.R":(-.2,0,0)})])
 
+def select_clip(name):
+    found=False
+    for track in arm.animation_data.nla_tracks:
+        track.mute=(track.name!=name)
+        if track.name==name: found=True
+    if not found: raise RuntimeError("Missing NLA clip "+name)
+    bpy.context.view_layer.update()
+
 # Keep the boot sole on z=0 through all three actions. The original rig animated
 # the thighs without a foot-contact solve, so one boot could penetrate the floor.
 boot_names={"L":"Student structured boot -1","R":"Student structured boot 1"}
@@ -161,22 +169,34 @@ def fit_floor_contact(clip,frames):
             raise RuntimeError(f"{clip} frame {frame}: both boots must contact z=0: {after}")
         if clip=="Walk" and min(after.values()) > 0.003:
             raise RuntimeError(f"{clip} frame {frame}: no planted boot at z=0: {after}")
-        verified.append({"frame":frame,"before":before,"after":after,"rootLift":_[0] if isinstance(_,tuple) else _})
+        verified.append({"frame":frame,"before":before,"after":after,"rootLift":lift})
     return verified
 
 contact_report={}
 contact_report["Idle"]=fit_floor_contact("Idle",[1,12,24,36,48])
 contact_report["Walk"]=fit_floor_contact("Walk",list(range(1,50)))
 contact_report["CastLume"]=fit_floor_contact("CastLume",[1,8,12,18,24,30,36])
+
+# Validate normalized, bounded skin influences and record the exact evaluated mesh budget.
+weight_report={}
+for obj in [o for o in S.objects if o.type=="MESH" and o!=arm]:
+    max_influences=0
+    for vertex in obj.data.vertices:
+        weights=[g.weight for g in vertex.groups if g.weight>1e-6]
+        if not weights or abs(sum(weights)-1.0)>1e-3:
+            raise RuntimeError(f"{obj.name} vertex {vertex.index}: invalid skin weights {weights}")
+        max_influences=max(max_influences,len(weights))
+        if len(weights)>2:
+            raise RuntimeError(f"{obj.name} vertex {vertex.index}: more than two bone influences")
+    weight_report[obj.name]={"vertices":len(obj.data.vertices),"maxInfluences":max_influences}
+triangles=0
+for obj in [o for o in S.objects if o.type=="MESH" and o!=arm]:
+    evaluated=obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    mesh=evaluated.to_mesh()
+    try: triangles+=sum(max(0,len(poly.vertices)-2) for poly in mesh.polygons)
+    finally: evaluated.to_mesh_clear()
 # Render isolated clips: the original NLA tracks overlap in time, so mute every
 # non-target strip during review instead of accidentally compositing all three actions.
-def select_clip(name):
-    found=False
-    for track in arm.animation_data.nla_tracks:
-        track.mute=(track.name!=name)
-        if track.name==name: found=True
-    if not found: raise RuntimeError("Missing NLA clip "+name)
-    bpy.context.view_layer.update()
 def shot(clip,frame,file,angle):
     select_clip(clip)
     S.frame_set(frame);bpy.context.view_layer.update()
@@ -198,10 +218,17 @@ shot("CastLume",12,"castlume_threequarter.png","threequarter")
 # Keep every authored clip enabled for the GLB exporter and NLA-strip export.
 for track in arm.animation_data.nla_tracks: track.mute=False
 S.frame_start=1;S.frame_end=49
+(OUT/"RIG_QA.json").write_text(__import__("json").dumps({
+    "contacts":contact_report,"weights":weight_report,"evaluatedTriangles":triangles,
+    "clips":["Idle","Walk","CastLume"],"previewFrames":{"Idle":24,"Walk":13,"CastLume":12},
+    "previewAngles":["front","threequarter"]
+},indent=2))
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"aurora_protagonist_rig.blend"))
 bpy.ops.object.select_all(action="DESELECT");arm.select_set(True)
 for o in S.objects:
     if o.type=="MESH":o.select_set(True)
 bpy.context.view_layer.objects.active=arm
 bpy.ops.export_scene.gltf(filepath=str(OUT/"aurora_protagonist_rig.glb"),export_format="GLB",use_selection=True,export_apply=True,export_yup=True,export_skins=True,export_animations=True,export_force_sampling=True,export_frame_range=True,export_nla_strips=True)
-print("RIG_EXPORT",OUT,"clips Idle Walk CastLume","materials",SCARF.name,CREST.name)
+glb_path=OUT/"aurora_protagonist_rig.glb"
+print("RIG_EXPORT",OUT,"clips Idle Walk CastLume","materials",SCARF.name,CREST.name,
+      "bytes",glb_path.stat().st_size,"evaluatedTriangles",triangles)
