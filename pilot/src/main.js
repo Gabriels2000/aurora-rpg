@@ -32,12 +32,17 @@ function setFatalError(error, context = "Falha inesperada no Aurora RPG") {
   console.error("[Aurora fatal]", context, error);
 }
 
-const isTouchDevice = (() => {
-  const ua = navigator.userAgent || "";
-  const iPadDesktopUA = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-  const coarseTouch = navigator.maxTouchPoints > 0 && window.matchMedia?.("(pointer: coarse)").matches === true;
-  return /Mobi|iPhone|iPad|Android/i.test(ua) || iPadDesktopUA || coarseTouch;
-})();
+function detectTouchDevice({ userAgent = "", platform = "", maxTouchPoints = 0, coarsePointer = false } = {}) {
+  const iPadDesktopUA = platform === "MacIntel" && maxTouchPoints > 1;
+  const coarseTouch = maxTouchPoints > 0 && coarsePointer;
+  return /Mobi|iPhone|iPad|Android/i.test(userAgent) || iPadDesktopUA || coarseTouch;
+}
+const isTouchDevice = detectTouchDevice({
+  userAgent: navigator.userAgent || "",
+  platform: navigator.platform || "",
+  maxTouchPoints: navigator.maxTouchPoints || 0,
+  coarsePointer: window.matchMedia?.("(pointer: coarse)").matches === true
+});
 const quality = document.getElementById("quality");
 const qualityStatus = document.getElementById("qualityStatus");
 let pendingQuality = quality?.value || "auto";
@@ -895,6 +900,7 @@ function saveProgress() {
   } catch {}
 }
 window.__auroraDeviceProfile = { isTouchDevice, isMobile, userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints || 0 };
+window.__auroraDetectTouchDevice = detectTouchDevice;
 window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, saveStory, cornerHud,
   cameraFollowStatus() {
     return {
