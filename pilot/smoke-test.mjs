@@ -324,9 +324,14 @@ try{
  console.log("FIRST_YEAR_JOURNEY_RESTORE_PASS",JSON.stringify(restoredJourney));
 
 
- const fpsSamples=[];for(let i=0;i<12;i++){const n=Number((await page.locator("#fps").textContent()||"").replace(/[^0-9]/g,""));if(n>0)fpsSamples.push(n);await page.waitForTimeout(125)}
- const telemetry=await page.evaluate(()=>window.__auroraDebug.telemetry());const fpsAverage=fpsSamples.length?fpsSamples.reduce((a,b)=>a+b,0)/fpsSamples.length:0;
- if(!fpsAverage||!telemetry.activeTriangles||telemetry.drawCalls===null)throw Error("Runtime telemetry incomplete: "+JSON.stringify({fpsAverage,telemetry}));console.log("DESKTOP_TELEMETRY",JSON.stringify({fpsAverage,...telemetry}));
+ const fpsWindowStart=await page.evaluate(()=>({frameCount:window.__auroraDebug.frameCount,at:performance.now()}));
+ await page.waitForTimeout(1000);
+ const fpsWindowEnd=await page.evaluate(()=>({frameCount:window.__auroraDebug.frameCount,at:performance.now(),lastFrameAt:window.__auroraDebug.lastFrameAt,visibilityState:document.visibilityState}));
+ const telemetry=await page.evaluate(()=>window.__auroraDebug.telemetry());
+ const fpsAverage=(fpsWindowEnd.frameCount-fpsWindowStart.frameCount)/Math.max(0.001,(fpsWindowEnd.at-fpsWindowStart.at)/1000);
+ if(!Number.isFinite(fpsAverage)||fpsAverage<=0||!telemetry.activeTriangles||telemetry.drawCalls===null)
+   throw Error("Runtime telemetry incomplete: "+JSON.stringify({fpsAverage,fpsWindowStart,fpsWindowEnd,fpsLabel:await page.locator("#fps").textContent(),telemetry}));
+ console.log("DESKTOP_TELEMETRY",JSON.stringify({fpsAverage:+fpsAverage.toFixed(2),frames:fpsWindowEnd.frameCount-fpsWindowStart.frameCount,...telemetry}));
  await page.screenshot({path:"../artifacts/aurora-browser-smoke.png"});
  await page.close(); // Release desktop WebGL context before starting the mobile browser pass.
  const mobilePage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
