@@ -181,10 +181,15 @@ jobs:
         with:
           node-version: 20
       - run: npm install --no-audit --no-fund
-      - name: Fetch and convert Poly Haven CC0 kit textures
+      - name: Verify bundled Poly Haven CC0 kit used by Preview
         run: |
-          sudo apt-get update && sudo apt-get install -y webp
-          python3 scripts/fetch-polyhaven-textures.py
+          set -euo pipefail
+          for name in aged-brass moss-ground slate-stone weathered-wood; do
+            file="public/assets/materials/$name.webp"
+            test -s "$file"
+            test "$(stat -c %s "$file")" -le 184320
+            test "$(dd if="$file" bs=1 skip=8 count=4 status=none)" = WEBP
+          done
       - name: Install Playwright WebKit for Safari-engine smoke test
         run: npx playwright install --with-deps webkit
       - name: Inspect source, optimize and inspect optimized GLBs

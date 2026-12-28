@@ -1,3 +1,4 @@
+import { stops, errands, plan, blocked, makeHall } from "./reception.js";
 import "@babylonjs/loaders/glTF";
 import { mountAfterCourtyardCutscene } from "./cutscenes/after-courtyard.js";
 import { mountCornerHud } from "./ui/corner-hud.js";
@@ -391,6 +392,17 @@ let questStep = 0;
 let spellUnlocked = false;
 let litLanterns = [];
 let selectedHouse = null;
+let hall = null, inside = false, registration = 0, prepared = false;
+let outdoorRoot = null, outdoorDetails = [];
+function canEnter() {
+  return questStep === 6 && selectedHouse && prepared && spellUnlocked && litLanterns.length === 3;
+}
+function objective() {
+  if (inside) return errands[registration];
+  if (canEnter() && registration === 5) return errands[5];
+  if (canEnter()) return {target:"portal", title:"Entre na Academia", detail:"Volte ao portal ao norte e interaja para entrar no térreo."};
+  return storySteps[questStep];
+}
 try {
   const storySave = JSON.parse(localStorage.getItem("aurora-rpg-save-v1") || "null");
   if (storySave && storySave.version === 1 && Number.isInteger(storySave.questStep)) {
@@ -399,6 +411,8 @@ try {
     litLanterns = Array.isArray(storySave.litLanterns)
       ? [...new Set(storySave.litLanterns.map(id => ({ west: "lantern1", east: "lantern2", gate: "lantern3" }[id] || id)).filter(id => ["lantern1", "lantern2", "lantern3"].includes(id)))]
       : [];
+    if (questStep === 6 && Number.isInteger(storySave.registration))
+      registration = Math.max(0, Math.min(errands.length - 1, storySave.registration));
     selectedHouse = typeof storySave.selectedHouse === "string" ? storySave.selectedHouse : null;
   }
 } catch {}
@@ -633,7 +647,7 @@ let actionBlockIndex = 2;
 function renderScheduleBlock() {
   const blocks = actionSchedule?.schoolWeek?.dailyBlocks || [];
   const block = blocks[actionBlockIndex] || blocks[2];
-  if (scheduleChip && block) scheduleChip.textContent = "Dia " + actionDay + " · " + block.start + " · Pátio";
+  if (scheduleChip && block) scheduleChip.textContent = "Dia " + actionDay + " · " + block.start + (inside ? " · Térreo" : " · Pátio");
   renderTodayPanel();
 }
 const todayPanel = document.getElementById("todayPanel");
@@ -646,7 +660,7 @@ function renderTodayPanel() {
   const dayIndex = (actionDay - 1) % 7;
   const dayName = days[dayIndex] || ("Dia " + actionDay);
   const dayPlan = actionSchedule.schoolWeek.weeklyGrid?.find(day => day.day === dayName);
-  const step = storySteps[questStep];
+  const step = objective();
   document.getElementById("todayDay").textContent = dayName + " · Dia " + actionDay;
   document.getElementById("todayMissionTitle").textContent = step?.title || "Jornada concluída";
   document.getElementById("todayMissionDetail").textContent = step?.detail || "Você concluiu as atividades disponíveis nesta etapa.";
@@ -729,7 +743,7 @@ let nearbyActor = null;
 let dialogOpen = false;
 let afterCourtyardCutsceneStarted = false;
 function updateStoryUI() {
-  const step = storySteps[questStep];
+  const step = objective();
   document.getElementById("questTitle").textContent = step.title;
   document.getElementById("questDetail").textContent =
     questStep === 4 ? step.detail + " (" + litLanterns.length + "/3)" : step.detail;
@@ -737,9 +751,9 @@ function updateStoryUI() {
     (spellUnlocked ? "✦ Feitiço aprendido: LUMEN · tecla 1" : "Feitiços: ainda não aprendidos") +
     (selectedHouse ? " · Casa: " + selectedHouse : "");
   const progress = document.getElementById("questProgress");
-  const total = 6;
-  const completed = Math.min(questStep, total);
-  document.getElementById("storySummary").textContent = "Chegue ao portal · " + completed + "/" + total;
+  const total = inside ? errands.length - 1 : 6;
+  const completed = inside ? registration : Math.min(questStep, total);
+  document.getElementById("storySummary").textContent = step.title + " · " + completed + "/" + total;
   progress.innerHTML = '<div class="progress-track"><span style="width:' + (completed / total * 100) + '%"></span></div><div class="progress-caption">JORNADA · ' + completed + ' / ' + total + ' ETAPAS</div>' +
     (questStep === 4 ? '<div class="lantern-pips">' + [0,1,2].map(i => '<i class="' + (i < litLanterns.length ? 'lit' : '') + '"></i>').join('') + '</div>' : '');
   houseChoices.style.display = questStep === 5 && !selectedHouse ? "grid" : "none";
@@ -750,7 +764,7 @@ let progressRestoreComplete = false;
 function saveStory() {
   try {
     localStorage.setItem("aurora-rpg-save-v1", JSON.stringify({
-      version: 1, questStep, spellUnlocked, litLanterns, selectedHouse, updatedAt: Date.now()
+      version: 1, questStep, spellUnlocked, litLanterns, selectedHouse, registration, updatedAt: Date.now()
     }));
     saveProgress();
   } catch {}
@@ -770,6 +784,7 @@ function startAfterCourtyardCutscene() {
     }
   } catch {}
   if (economy.cutsceneCompleted) {
+    prepared = true; updateStoryUI();
     pauseMovement = false;
     cornerHud.setVisible(true);
     setStatus("Sua preparação inicial já foi concluída.");
@@ -779,6 +794,7 @@ function startAfterCourtyardCutscene() {
   mountAfterCourtyardCutscene({
     balance: economy.studentCoins,
     onComplete: ({ items, spent, remaining }) => {
+      prepared = true; updateStoryUI();
       const existing = new Set(economy.inventory.map(item => item.id));
       const inventory = [...economy.inventory, ...items.filter(item => !existing.has(item.id))];
       const next = { version: 1, studentCoins: remaining, inventory, cutsceneCompleted: true, updatedAt: Date.now() };
@@ -809,9 +825,63 @@ function closeDialog() {
   if (!pauseMovement) advanceScheduleBlock();
 }
 let nearbyLantern = null;
+function showRoom(enabled) {
+  if (enabled && !hall) hall = makeHall(scene, mats.wood.albedoTexture);
+  inside = enabled;
+  hall?.root.setEnabled(inside);
+  hall?.light(registration >= 4);
+  outdoorRoot?.setEnabled(!inside);
+  for (const mesh of outdoorDetails) mesh.setEnabled(!inside);
+  for (const system of [autumnLeaves, warmFireflies]) {
+    if (inside) { system.stop(); system.reset(); } else system.start();
+  }
+  scene.clearColor = inside ? new Color4(.042,.066,.102,1) : new Color4(.18,.25,.34,1);
+  document.querySelector("#miniMapPanel strong").textContent = inside ? "TÉRREO" : "MAPA DO PÁTIO";
+  document.getElementById("miniMapCoords").textContent = inside ? "1º andar" : "Pátio central";
+  document.getElementById("miniMapPanel").setAttribute("aria-label",inside ? "Mapa do térreo":"Mapa do pátio");
+  document.getElementById("miniMapCanvas").setAttribute("aria-label",inside ? "Térreo e objetivo atual":"Pátio e objetivo atual");
+  document.querySelector(".story-kicker").textContent = inside ? "TÉRREO · O SELO DE MATRÍCULA" : "CAPÍTULO 1 · A CHEGADA";
+  nearbyActor = null;
+  nearbyLantern = null;
+  updateStoryUI(); renderScheduleBlock(); renderMiniMap();
+}
+function changeRoom(enabled) {
+  if (pauseMovement) return;
+  pauseMovement = true;
+  clearDirectionalInput();
+  runSceneTransition(()=>{
+    showRoom(enabled);
+    pauseMovement = false;
+    saveProgress();
+  });
+}
+function speak(text) {
+  dialogOpen = true;
+  document.getElementById("dialogText").textContent = text;
+  dialog.style.display = "block";
+}
+function visit(useLight = false) {
+  const id = nearbyActor?.id;
+  if (id === "exit" && !useLight) return changeRoom(false);
+  const goal = errands[registration];
+  if (id === "stairs") return speak("A escadaria está selada. O acesso ao segundo andar exige autorização acadêmica.");
+  if (!id || id !== goal.target || (useLight && id !== "seal"))
+    return speak((nearbyActor ? nearbyActor.label + " • " : "") + goal.detail);
+  if (id === "seal" && !useLight) return speak("O disco tem um encaixe vazio. Use Lumen aqui para recuperar sua matrícula.");
+  if (useLight) {
+    protagonistIdleGroup?.stop();
+    protagonistCastGroup?.start(false);
+    protagonistCastGroup?.onAnimationGroupEndObservable.addOnce(()=>protagonistIdleGroup?.start(true));
+  }
+  registration++;
+  hall.light(registration>=4);
+  updateStoryUI(); saveStory(); renderMiniMap();
+  speak(goal.line);
+}
 function castLume() {
-  if (!spellUnlocked || questStep !== 4) return;
-  if (dialogOpen) return;
+  if (dialogOpen || pauseMovement || !spellUnlocked) return;
+  if (inside) return visit(true);
+  if (questStep !== 4) return speak("Lumen • As três lanternas já estão acesas. Procure o selo no térreo.");
   if (!nearbyLantern) {
     document.getElementById("dialogText").textContent = "Lumen! A luz surge na ponta dos seus dedos, mas você precisa se aproximar de uma das lanternas apagadas.";
     dialogOpen = true;
@@ -837,7 +907,9 @@ function castLume() {
   }
 }
 function interact() {
-  if (dialogOpen) return;
+  if (dialogOpen || pauseMovement) return;
+  if (inside) return visit();
+  if (nearbyActor?.id === "portal" && canEnter()) return changeRoom(true);
   if (!nearbyActor) {
     document.getElementById("dialogText").textContent =
       "Você está no pátio da Academia Aurora. Caminhe até o portal, a Mestra Elowen ou o mural; quando estiver perto, pressione E ou toque em INTERAGIR.";
@@ -874,6 +946,9 @@ function interact() {
   dialog.style.display = "block";
 }
 document.getElementById("dialogClose").addEventListener("click", closeDialog);
+document.getElementById("magic").addEventListener("click",castLume);
+document.getElementById("missions").addEventListener("click",()=>document.getElementById("storyToggle").click());
+document.getElementById("compass").addEventListener("click",()=>todayToggle.click());
 touchInteract.addEventListener("click", () => {
   if (questStep === 4 && nearbyLantern) castLume();
   else interact();
@@ -997,7 +1072,12 @@ document.querySelectorAll("#touch [data-dir]").forEach(button => {
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null"); } catch {}
 if (saved && saved.version === 1 && Number.isFinite(saved.x) && Number.isFinite(saved.z)) {
-  player.position.set(Math.max(-19.2, Math.min(19.2, saved.x)), 0, Math.max(-15.2, Math.min(15.2, saved.z)));
+  if (saved.room === "hall" && canEnter() && !blocked(saved.x,saved.z)) {
+    inside = true;
+    player.position.set(saved.x, 0, saved.z);
+  } else if (!saved.room || saved.room === "court") {
+    player.position.set(Math.max(-19.2, Math.min(19.2, saved.x)), 0, Math.max(-15.2, Math.min(15.2, saved.z)));
+  }
   collider.position.set(player.position.x, 0.86, player.position.z);
 }
 // Start centered on the authoritative spawn/restored position; subsequent
@@ -1009,7 +1089,7 @@ function saveProgress() {
   if (!progressRestoreComplete) return;
   try {
     localStorage.setItem("aurora-pilot-v1", JSON.stringify({
-      version: 1, x: player.position.x, z: player.position.z, savedAt: Date.now()
+      version: 1, room: inside ? "hall":"court", x: player.position.x, z: player.position.z, savedAt: Date.now()
     }));
   } catch {}
 }
@@ -1041,6 +1121,8 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
   get paused() { return pauseMovement; },
   get input() { return { right: Number(keys.has("d") || keys.has("arrowright") || directionActive("right")) - Number(keys.has("a") || keys.has("arrowleft") || directionActive("left")), down: Number(keys.has("s") || keys.has("arrowdown") || directionActive("down")) - Number(keys.has("w") || keys.has("arrowup") || directionActive("up")) }; },
   get lastKeyEvent() { return lastKeyEvent; }, get lastPointerEvent() { return lastPointerEvent; }, get activePointers() { return [...activePointers.entries()]; },
+  get room() { return inside ? "hall":"court"; },
+  get registration() { return registration; },
   get lastMovement() { return lastMovementDebug; },
   get lastFrame() { return lastFrameDebug; },
   get dialogOpen() { return dialogOpen; },
@@ -1105,10 +1187,11 @@ let miniMapRenderCount = 0;
 function renderMiniMap() {
   if (!miniMapContext || !courtyardMeta?.bounds) return;
   const ctx = miniMapContext, width = miniMapCanvas.width, height = miniMapCanvas.height;
-  const bounds = courtyardMeta.bounds, pad = 10;
+  const map = inside ? plan : courtyardMeta;
+  const bounds = map.bounds, pad = 10;
   const sx = (width - pad * 2) / (bounds.maxX - bounds.minX);
   const sz = (height - pad * 2) / (bounds.maxZ - bounds.minZ);
-  const point = (x,z) => ({ x: pad + (x - bounds.minX) * sx, y: pad + (bounds.maxZ - z) * sz });
+  const point = (x,z) => ({ x: pad + (x - bounds.minX) * sx, y: pad + (z - bounds.minZ) * sz });
   const rect = area => {
     const topLeft = point(area.minX, area.maxZ), bottomRight = point(area.maxX, area.minZ);
     ctx.fillRect(topLeft.x, topLeft.y, bottomRight.x - topLeft.x, bottomRight.y - topLeft.y);
@@ -1116,19 +1199,19 @@ function renderMiniMap() {
   ctx.clearRect(0,0,width,height);
   ctx.fillStyle = "#0b1926"; ctx.fillRect(0,0,width,height);
   ctx.strokeStyle = "#91aab455"; ctx.lineWidth = 1; ctx.strokeRect(pad,pad,width-pad*2,height-pad*2);
-  ctx.fillStyle = "#527b6b66"; (courtyardMeta.walkable || []).forEach(rect);
-  ctx.fillStyle = "#6c7880"; (courtyardMeta.obstacles || []).forEach(rect);
-  const activeTarget = storySteps[questStep]?.target;
-  const activeAnchors = activeTarget === "portal" ? ["portal"] : activeTarget === "elowen" ? ["elowen"] :
+  ctx.fillStyle = "#527b6b66"; (map.walkable || []).forEach(rect);
+  ctx.fillStyle = "#6c7880"; (map.obstacles || []).forEach(rect);
+  const activeTarget = objective().target;
+  const activeAnchors = inside ? [activeTarget] : activeTarget === "portal" ? ["portal"] : activeTarget === "elowen" ? ["elowen"] :
     activeTarget === "mural" ? ["noticeboard"] : activeTarget === "lanterns" ? lanternTargets.filter(l => !l.lit).map(l => l.id) : [];
-  for (const [id,anchor] of Object.entries(courtyardMeta.anchors || {})) {
+  for (const [id,anchor] of Object.entries(map.anchors || {})) {
     const p = point(anchor.x,anchor.z);
     ctx.beginPath(); ctx.arc(p.x,p.y,activeAnchors.includes(id) ? 4.5 : 3,0,Math.PI*2);
     ctx.fillStyle = activeAnchors.includes(id) ? "#efbd6c" : (id.startsWith("lantern") ? "#bd9b62" : "#91b9d2");
     ctx.fill();
   }
   const playerPoint = point(player.position.x,player.position.z);
-  ctx.save(); ctx.translate(playerPoint.x,playerPoint.y); ctx.rotate(player.rotation.y);
+  ctx.save(); ctx.translate(playerPoint.x,playerPoint.y); ctx.rotate(Math.PI - player.rotation.y);
   ctx.beginPath(); ctx.moveTo(0,-6); ctx.lineTo(-4.5,4); ctx.lineTo(4.5,4); ctx.closePath();
   ctx.fillStyle = "#8fe0dc"; ctx.strokeStyle = "#102431"; ctx.lineWidth = 1.5; ctx.fill(); ctx.stroke(); ctx.restore();
   ctx.fillStyle = "#d8e5e8"; ctx.font = "bold 8px system-ui"; ctx.fillText("N",width-13,9);
@@ -1141,6 +1224,7 @@ fetch("/assets/courtyard_meta.json").then(response => {
   return response.json();
 }).then(meta => { courtyardMeta = meta; renderMiniMap(); }).catch(error => setFatalError(error, "Falha ao carregar colisões do pátio"));
 function isMovementBlocked(px, pz) {
+  if (inside) return blocked(px,pz);
   if (!courtyardMeta) return true;
   if (courtyardMeta) {
     const b = courtyardMeta.bounds;
@@ -1155,7 +1239,7 @@ function isMovementBlocked(px, pz) {
 const CAMERA_FOLLOW = Object.freeze({ smoothing: 12, minX: -18, maxX: 18, minZ: -15.5, maxZ: 15.5, targetY: 2.25 });
 function updateCameraFollow(dt) {
   const desiredX = Math.max(CAMERA_FOLLOW.minX, Math.min(CAMERA_FOLLOW.maxX, player.position.x));
-  const desiredZ = Math.max(CAMERA_FOLLOW.minZ, Math.min(CAMERA_FOLLOW.maxZ, player.position.z));
+  const desiredZ = inside ? player.position.z : Math.max(CAMERA_FOLLOW.minZ, Math.min(CAMERA_FOLLOW.maxZ, player.position.z));
   const blend = 1 - Math.exp(-CAMERA_FOLLOW.smoothing * Math.max(0, Math.min(dt, 0.05)));
   camera.target.x += (desiredX - camera.target.x) * blend;
   camera.target.z += (desiredZ - camera.target.z) * blend;
@@ -1223,7 +1307,7 @@ scene.onBeforeRenderObservable.add(() => {
   const movement = right.scale(inputRight).add(forward.scale(-inputDown));
   let x = movement.x, z = movement.z;
   const length = Math.hypot(x, z);
-  if (!pauseMovement && length > 0) {
+  if (!pauseMovement && !dialogOpen && length > 0) {
 
     x /= length;
     z /= length;
@@ -1232,7 +1316,7 @@ scene.onBeforeRenderObservable.add(() => {
     // swallow input on devices where no active collision meshes were registered.
     // Resolve the intended position explicitly, then mirror it to the visual root.
     const nextX = Math.max(-19.2, Math.min(19.2, player.position.x + x * speed * dt));
-    const nextZ = Math.max(-15.2, Math.min(15.2, player.position.z + z * speed * dt));
+    const nextZ = Math.max(inside ? -32 : -15.2, Math.min(15.2, player.position.z + z * speed * dt));
     const blockedX = isMovementBlocked(nextX, player.position.z);
     const tryX = blockedX ? player.position.x : nextX;
     const blockedZ = isMovementBlocked(tryX, nextZ);
@@ -1275,7 +1359,7 @@ scene.onBeforeRenderObservable.add(() => {
   if (frameCount % 6 === 0) renderMiniMap();
   nearbyActor = null;
   let nearestDistance = Infinity;
-  for (const actor of storyActors) {
+  for (const actor of inside ? stops : storyActors) {
     const distance = Math.hypot(player.position.x - actor.x, player.position.z - actor.z);
     if (distance <= actor.radius && distance < nearestDistance) {
       nearbyActor = actor;
@@ -1284,7 +1368,7 @@ scene.onBeforeRenderObservable.add(() => {
   }
   nearbyLantern = null;
   let lanternDistance = Infinity;
-  for (const lantern of lanternTargets) {
+  for (const lantern of inside ? [] : lanternTargets) {
     const distance = Math.hypot(player.position.x - lantern.x, player.position.z - lantern.z);
     if (!lantern.lit && distance <= lantern.radius && distance < lanternDistance) {
       nearbyLantern = lantern;
@@ -1298,12 +1382,15 @@ scene.onBeforeRenderObservable.add(() => {
     touchInteract.style.display = "block";
   } else if (nearbyActor && !dialogOpen) {
     hint.textContent = "E / INTERAGIR · " + nearbyActor.label;
-    touchInteract.textContent = "INTERAGIR";
+    touchInteract.textContent = nearbyActor.id === "exit" ? "PÁTIO" :
+      nearbyActor.id === "portal" && canEnter() ? "ENTRAR" : "INTERAGIR";
     touchInteract.style.display = "block";
   } else {
-    hint.textContent = "Explore o pátio · WASD / setas · E para interagir";
+    hint.textContent = (inside ? "Térreo" : "Pátio") + " · WASD / setas · E para interagir";
     touchInteract.style.display = "none";
   }
+  document.getElementById("actions").hidden = pauseMovement || dialogOpen;
+  document.getElementById("magic").disabled = !spellUnlocked;
   const windTime = now * 0.00035;
   // ParticleSystem updates its own lightweight leaf and firefly particles.
 
@@ -1506,6 +1593,10 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
     // Details on the approach side of the baked teacher. Keep her original
     // silhouette and interaction anchor. Merge matching pieces into static batches.
     const details = addMentorDetails();
+    outdoorRoot = courtyardRoot;
+    outdoorDetails = details;
+    if (inside) showRoom(true);
+    contact.setEnabled(true);
     const staticMeshes = result.meshes.filter(mesh => mesh.getTotalVertices?.() > 0).concat(details);
     courtyardTriangles = staticMeshes.reduce((sum, mesh) => sum + Math.round((mesh.getTotalIndices?.() || mesh.getIndices?.()?.length || 0) / 3), 0);
     courtyardDrawCalls = staticMeshes.reduce((sum, mesh) => sum + Math.max(1, mesh.subMeshes?.length || 0), 0);

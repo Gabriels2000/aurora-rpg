@@ -175,6 +175,26 @@
     #touch button:is([data-dir="left"],[data-dir="right"]){font-size:0}
     #touch button:is([data-dir="left"],[data-dir="right"])::before{content:"";display:block;margin:auto;width:16px;height:18px;background:currentColor;clip-path:polygon(100% 0,100% 100%,0 50%)}
     #touch button[data-dir="right"]::before{transform:rotate(180deg)}
+    #actions:not([hidden]){position:fixed;z-index:29;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:4px;background:linear-gradient(90deg,transparent,#08101bd9 25%,#08101bd9 75%,transparent);border-radius:40px}
+    #actions button{display:grid;place-items:center;position:relative;border:1px solid #ba995d;box-shadow:0 0 0 2px #111a26,0 4px 9px #050b17a8,inset 0 0 0 3px #15232e;width:46px;height:46px;border-radius:50%;background:radial-gradient(#204459,#0c1c2a);color:#9edccc;cursor:pointer;padding:0;touch-action:manipulation}
+    #actions svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+    #actions #magic{width:56px;height:56px;color:#ffda86;background:radial-gradient(#955526,#211921);border-color:#f8cd79}
+    #actions #magic:disabled{filter:grayscale(1);opacity:.67;cursor:default}
+    #actions #magic:not(:disabled){box-shadow:0 0 12px #ffc46077,inset 0 0 0 3px #332a21}
+    #actions button:active{transform:scale(.94)}
+    #magic span{position:absolute;top:-26px;font:600 12px Georgia,serif;background:#0b1724ed;border-radius:8px;padding:3px 9px;white-space:nowrap}
+    #magic:disabled span{display:none}
+    @media(min-width:761px){#storyPanel.is-collapsed{width:230px}#storyPanel.is-collapsed>*{display:none}#storyPanel.is-collapsed>.story-mobile-bar{display:flex}#storyPanel.is-collapsed #scheduleChip{display:none}}
+    @media(max-width:1000px){#actions:not([hidden]){bottom:calc(102px + env(safe-area-inset-bottom))}}
+    @media(max-width:600px) and (orientation:portrait){
+      #actions:not([hidden]){left:calc(8px + env(safe-area-inset-left));bottom:calc(76px + env(safe-area-inset-bottom));transform:none;gap:4px;padding:0}
+      #actions button,#actions #magic{width:44px;height:44px}
+      #actions #magic span{top:-22px;font-size:10px}
+      #touchInteract{bottom:calc(16px + env(safe-area-inset-bottom))}
+      #storyPanel:not(.is-collapsed){z-index:82;max-height:calc(100dvh - 105px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+      body:has(#storyDialog[style*="block"]) #storyPanel:not(.is-collapsed){visibility:hidden}
+    }
+    @media(max-width:350px){#touch{grid-template-columns:repeat(3,45px);grid-template-rows:repeat(2,45px);gap:4px;right:6px}#touch button{width:45px;height:45px}}
 </style>
 </head>
 <body>
@@ -201,6 +221,11 @@
     <button data-dir="down" aria-label="Mover para baixo">▼</button>
     <button data-dir="right" aria-label="Mover para direita">▶︎</button>
   </div>
+  <nav id="actions" aria-label="Ações rápidas" hidden>
+    <button id="missions" aria-label="Missões" title="Missões"><svg viewBox="0 0 24 24"><path d="M5 4h13a2 2 0 0 1 2 2v12M5 4a2 2 0 0 0-2 2v2h4V6a2 2 0 0 0-2-2m2 4v11a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-2H10v2M10 9h7m-7 4h5"/></svg></button>
+    <button id="magic" disabled aria-label="Lumen, tecla 1" title="Lumen · 1"><svg viewBox="0 0 24 24"><path d="M12 1 14.5 9 22 12 14.5 15 12 23 9.5 15 2 12 9.5 9Z M4 4l2 2m12 12 2 2M20 4l-2 2M6 18l-2 2"/></svg><span>Lumen · 1</span></button>
+    <button id="compass" aria-label="Agenda de hoje" title="Hoje"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2M12 1v2m0 18v2M1 12h2m18 0h2"/></svg></button>
+  </nav>
   <div id="sceneTransition" aria-hidden="true"></div>
   <script type="module" src="/src/main.js"></script>
 </body>

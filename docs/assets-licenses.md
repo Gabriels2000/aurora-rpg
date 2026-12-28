@@ -2,7 +2,7 @@
 
 ## Texturas locais (Poly Haven, CC0)
 
-As texturas são baixadas no build, convertidas para WebP 1K e servidas localmente em `/assets/materials/`. O jogo não requisita Poly Haven/CDN em runtime. O AO baked dos GLBs do Blender não é substituído: estes albedos são ligados apenas aos materiais do kit modular procedural reutilizável.
+As texturas CC0 são mantidas no repositório em WebP 1K e servidas localmente em `/assets/materials/`. O jogo não requisita Poly Haven/CDN em runtime. O AO baked dos GLBs do Blender não é substituído: estes albedos são ligados apenas aos materiais do kit modular procedural reutilizável.
 
 | Arquivo | Origem | Uso |
 |---|---|---|
@@ -11,7 +11,7 @@ As texturas são baixadas no build, convertidas para WebP 1K e servidas localmen
 | `weathered-wood.webp` | [Weathered Planks](https://polyhaven.com/a/weathered_planks) | madeira envelhecida |
 | `aged-brass.webp` | [Brass Pan 01](https://polyhaven.com/a/brass_pan_01) | mapa difuso de latão envelhecido reutilizado como albedo |
 
-Poly Haven declara seus assets como CC0. A API pública é gratuita; o build usa User-Agent próprio. Créditos recomendados: “Texturas: Poly Haven (CC0)”. Consulte [licença](https://polyhaven.com/license) e [API/termos](https://polyhaven.com/our-api).
+Poly Haven declara seus assets como CC0. A API pública é gratuita; o script de atualização usa User-Agent próprio. Créditos recomendados: “Texturas: Poly Haven (CC0)”. Consulte [licença](https://polyhaven.com/license) e [API/termos](https://polyhaven.com/our-api).
 
 ## Código de transição
 

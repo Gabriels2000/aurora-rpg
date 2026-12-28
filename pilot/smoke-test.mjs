@@ -326,6 +326,41 @@ try{
  const restoredJourney=await page.evaluate(()=>({step:window.__auroraDebug.getQuestStep(),save:JSON.parse(localStorage.getItem("aurora-rpg-save-v1")||"null")}));
  if(restoredJourney.step!==6||restoredJourney.save?.selectedHouse!=="Aurora"||restoredJourney.save?.litLanterns?.length!==3||!restoredJourney.save?.spellUnlocked)throw Error("First-year story progress did not restore after reload: "+JSON.stringify(restoredJourney));
  console.log("FIRST_YEAR_JOURNEY_RESTORE_PASS",JSON.stringify(restoredJourney));
+ // Place test fixtures at interaction radii. Production transitions preserve coordinates.
+ async function arrive(x,z,id) {
+   await page.evaluate(([x,z])=>{const d=window.__auroraDebug;
+     d.player.position.set(x,0,z);d.collider.position.set(x,.86,z);d.camera.target.set(x,2.25,z);
+   },[x,z]);
+   await page.waitForFunction(id=>window.__auroraDebug.getNearbyActor()===id,id,{timeout:12000});
+ }
+ async function visitStop(x,z,id,count) {
+   await arrive(x,z,id);
+   if(id==="seal") await page.locator("#magic").click();
+   else await page.keyboard.press("e");
+   await page.locator("#dialogClose").click();
+   if(await page.evaluate(()=>window.__auroraDebug.registration)!==count)throw Error("Registration failed at "+id);
+ }
+ await arrive(0,-10.8,"portal");
+ await page.keyboard.press("e");
+ await page.waitForFunction(()=>window.__auroraDebug.room==="hall");
+ await page.waitForTimeout(450);
+ await page.keyboard.down("w");
+ await page.waitForFunction(()=>window.__auroraDebug.player.position.z < -12.5);
+ await page.keyboard.up("w");
+ await page.screenshot({path:"../artifacts/review/recepcao.png"});
+ await visitStop(0,-15.7,"veyr",1);
+ await visitStop(-7,-18.4,"register",2);
+ await visitStop(7,-18.4,"director",3);
+ await visitStop(0,-24.6,"seal",4);
+ await page.reload({waitUntil:"domcontentloaded"});
+ await page.waitForFunction(()=>window.__auroraAssetStatus?.().courtyardLoaded&&window.__auroraAssetStatus?.().protagonistLoaded&&window.__auroraDebug.room==="hall"&&window.__auroraDebug.registration===4);
+ await page.screenshot({path:"../artifacts/review/salao.png"});
+ await visitStop(0,-15.7,"veyr",5);
+ await visitStop(0,-15.7,"veyr",5);
+ await arrive(0,-10.8,"exit");
+ await page.keyboard.press("e");
+ await page.waitForFunction(()=>window.__auroraDebug.room==="court");
+ console.log("GROUND_FLOOR_REGISTRATION_RESTORE_PASS");
 
 
  // Reload completion is not render-loop readiness: wait for 12 actual scene frames
