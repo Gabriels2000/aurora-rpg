@@ -131,6 +131,9 @@ scene.imageProcessingConfiguration.contrast = 1.12;
 
 function material(name, color, roughness = 0.9, metallic = 0) {
   const m = new PBRMaterial(name, scene);
+  // Set the light cap before this material can enter the first render frame.
+  // WebKit may compile procedural PBR materials before the GLB import resolves.
+  m.maxSimultaneousLights = 3;
   m.albedoColor = Color3.FromHexString(color);
   m.roughness = roughness;
   m.metallic = metallic;
