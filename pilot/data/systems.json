@@ -164,7 +164,7 @@
     }
   ],
   "events": {
-    "playable": true,
+    "playable": false,
     "list": [
       "Cerimônia de abertura",
       "Festival das Casas",
@@ -181,7 +181,17 @@
       "Cerimônia de ingresso",
       "Mistério da Primeira Luz",
       "evento competitivo inicial"
-    ]
+    ],
+    "canonical": true,
+    "planned": true,
+    "implementationStatus": "PARTIALLY_IMPLEMENTED",
+    "implementedCount": 2,
+    "canonicalEventCount": 10,
+    "implementedEventIds": [
+      "year1_arrival_ceremony",
+      "year1_first_light"
+    ],
+    "unimplementedCount": 8
   },
   "assessment": {
     "scale": [
@@ -280,11 +290,13 @@
   },
   "bestiaryHerbarium": {
     "showOnlyStudiedEntries": true,
-    "status": "NÃO IMPLEMENTADO"
+    "status": "NÃO IMPLEMENTADO",
+    "description": "Recurso acadêmico de consulta, estudo e catalogação de criaturas e espécimes efetivamente estudados; nunca oferece plantio, cultivo, colheita ou mecânica de jardinagem jogável.",
+    "studyOnly": true
   },
   "newGamePlus": {
     "preserveCumulativeSpellbook": true,
     "requireStoryUnlocksAgain": true,
     "status": "NÃO IMPLEMENTADO"
   }
-}
+}\n
