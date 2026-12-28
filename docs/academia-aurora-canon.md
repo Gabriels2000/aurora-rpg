@@ -17,7 +17,7 @@ O ciclo pedagógico é Chegada → Explicação → Exercício → Avaliação �
 - **Casa Brumafria**, Ala Oeste — chefe Theron Voss; disciplina, perseverança, estratégia e determinação.
 - **Casa Raizalta**, Ala Sul — chefe Lysandra Florent; natureza, cooperação, equilíbrio e criatividade prática.
 
-Cada ala residencial tem três níveis: inferior (salão comunal, lareira, jogos, copa e reuniões); intermediário (biblioteca particular, estudos e dormitórios); superior (dormitórios adicionais, banheiros, terraços e descanso). Há sala dos monitores, mural, armários individuais e decoração que evolui com a Taça. A própria comunal é livre aos moradores autorizados. Outra casa exige convite, senha válida ou acompanhamento de professor. A Cerimônia de Seleção é influenciada pela personalidade e pelas escolhas do jogador.
+Cada ala residencial tem três níveis: inferior (salão comunal, lareira, jogos, copa e reuniões); intermediário (biblioteca particular, estudos e dormitórios); superior (dormitórios adicionais, banheiros, terraços e descanso). Há sala dos monitores, mural e armários individuais; a Taça evolui por pontos, placares e histórico, sem personalização de ambientes. A própria comunal é livre aos moradores autorizados. Outra casa exige convite, senha válida ou acompanhamento de professor. A Cerimônia de Seleção é influenciada pela personalidade e pelas escolhas do jogador.
 
 Pontos: excelente desempenho +10; trabalho excepcional +15; vitória em competição +30; ajudar colega +5; desafio acadêmico +10; representar a Academia +20; cooperação exemplar +10. Existem placares individual, coletivo da casa e histórico anual.
 
@@ -50,7 +50,7 @@ A República tem presidente eleito (mandato de cinco anos, uma reeleição), Par
 Os seguintes dados permanecem **a definir no próximo documento de lore**: nome/história do Presidente atual, fundador da República, capital política, cidades, regiões e fronteiras. Não inventar esses elementos.
 
 ## 10. Sistemas de vida escolar — escopo revisado
-O 1º ano terá eventos jogáveis, conquistas que concedem títulos, Taça das Casas com pontos/placares/histórico, moral e disciplina em quatro níveis, e relações separadas de amizade, rivalidade e confiança com consequências reais. O uniforme é único e padrão; somente a cor de identificação muda conforme a casa escolhida. Não existem skins nem uniformes extras.
+O 1º ano terá eventos jogáveis, conquistas que concedem títulos, Taça das Casas com pontos/placares/histórico, moral e disciplina em quatro níveis, e relações separadas de amizade, rivalidade e confiança com consequências reais. O uniforme é único e padrão; somente a cor de identificação muda conforme a casa escolhida.
 
 O Correio integra cartas e entregas. O único pet é o **Coelho Temporus**, coelho branco que salta em pequenas fendas temporais/espaciais e executa funções concretas: entregar/buscar cartas, farejar personagens próximos, farejar passagens secretas, avisar sobre ronda noturna, buscar item perdido e marcar o caminho de retorno à Câmara. Um único modelo leve; sem áudio; não concede viagem temporal ao jogador.
 
@@ -77,16 +77,16 @@ A Câmara fica no subsolo do Pátio e permanece acessível do 1º ao 8º ano. É
 
 - **Magia e Duelo:** alvo rúnico para combinações, precisão e treino não verbal a partir do 6º ano.
 - **Poções e Alquimia:** caldeirão pessoal para experimentar receitas fora do horário de aula, com registro de tentativas.
-- **Herbologia:** canteiros próprios de Lírio de Luz, Lavanda Lunar e Rosa de Gelo.
-- **Criaturas:** refúgio protegido para Lumifelis, Corujalume e Coelho-de-Cristal conquistados pelo jogador.
+- **Herbologia:** bancada de observação de espécimes estudados, com registros no herbário.
+- **Criaturas:** bancada de estudo para registros das criaturas efetivamente estudadas; o Coelho Temporus permanece o único pet.
 - **Runologia e História:** altar dos oito selos, relíquias e páginas sobre a fundação.
-- **Transfiguração:** personalização visual entre Outono, Inverno e Observatório, além das paletas Aurora, Brumafria e Raizalta. A personalização não altera atributos competitivos.
+- **Transfiguração:** demonstrações visuais de transformação em aula, sem opções de aparência ou customização do personagem.
 - Convites a colegas de confiança são opcionais, com permissões de visita e treino em grupo; não transformam a Câmara em área pública.
 
 A Câmara é planejada como um único conjunto modular leve. A existência canônica não autoriza criar vários GLBs ou aumentar o escopo do Vertical Slice do 1º Ano.
 
 ## 15. Espaços, retratos e vida noturna
-A Cozinha Central permanece apenas como espaço de serviço, circulação e narrativa; culinária, receitas alimentares e minijogos de cozinha estão fora do jogo. Retratos podem conversar por texto, exigir senha e abrir passagens secretas físicas após a solução correta. Nenhuma passagem secreta é revelada automaticamente no mapa.
+A Cozinha Central permanece apenas como espaço de serviço, circulação e narrativa; não há mecânicas de preparo de alimentos. Retratos podem conversar por texto, exigir senha e abrir passagens secretas físicas após a solução correta. Nenhuma passagem secreta é revelada automaticamente no mapa.
 
 Quatro fantasmas residentes compartilham um rig translúcido azul/prata e comunicam-se exclusivamente por texto, sem voz ou áudio. Entre 21h e 22h ocorre a ronda noturna; o Coelho Temporus pode alertar o jogador. Consequências disciplinares devem ser proporcionais e considerar contexto, intenção, dano, reincidência e reparação. Descobertas e pistas só entram no diário/minimapa após confirmação pelo jogador.
 
