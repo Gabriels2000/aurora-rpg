@@ -1,4 +1,13 @@
 {
+  "buildRevision": "aurora-final-performance-art-v1",
+  "visualStyle": "autumn-twilight-moss",
+  "geometryBudget": {
+    "minTriangles": 40000,
+    "maxTriangles": 60000,
+    "maxDrawGroups": 25,
+    "actualTriangles": 42244,
+    "actualDrawGroups": 21
+  },
   "bounds": {
     "minX": -18,
     "maxX": 18,
@@ -86,5 +95,9 @@
       "x": 3.8,
       "z": 7.4
     }
+  },
+  "bake": {
+    "ambientOcclusion": "Cycles AO multiplied into baseColor textures",
+    "warmCoolContrast": "moss/slate ground albedo texture"
   }
 }
