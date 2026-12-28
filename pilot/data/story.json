@@ -349,7 +349,14 @@
     "noNew3dAssets": true,
     "noAudio": true,
     "noExternalCdn": true,
-    "verticalSliceFirstYearOnly": true
+    "verticalSliceFirstYearOnly": true,
+    "oneSystemAtATime": true,
+    "firstYearFirst": true,
+    "noForbiddenFeatureReintroduction": true,
+    "zeroAudio": true,
+    "budgetBRL": 0,
+    "branch": "rebuild/blender-babylon-pilot",
+    "previewRequiresGreenCiAndExplicitUserConfirmation": true
   },
   "restrictedMagic": {
     "id": "restricted_magic_and_defenses",
@@ -727,5 +734,157 @@
         "Deploy Hook"
       ]
     }
+  },
+  "schoolSystemsCanon": {
+    "events": {
+      "year1": [
+        "Cerimônia de ingresso",
+        "Mistério da Primeira Luz",
+        "evento competitivo inicial"
+      ],
+      "eachEventHas": [
+        "gatilho",
+        "objetivos",
+        "participantes",
+        "etapas",
+        "resultado",
+        "consequências"
+      ],
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "achievements": {
+      "titleGrantedOnVerifiedMilestone": true,
+      "criteriaVisible": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "houseCup": {
+      "scoreboard": [
+        "Aurora",
+        "Brumafria",
+        "Raizalta"
+      ],
+      "records": [
+        "pontuação por evento",
+        "placar atual",
+        "classificação individual",
+        "histórico anual",
+        "campeões"
+      ],
+      "antiRepeatFarm": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "moralAndDiscipline": {
+      "levels": [
+        "Leve",
+        "Moderada",
+        "Grave",
+        "Muito grave"
+      ],
+      "decisionFactors": [
+        "intenção",
+        "conhecimento da regra",
+        "dano",
+        "contexto",
+        "reincidência",
+        "reparação"
+      ],
+      "proportionalConsequences": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "relationships": {
+      "axes": [
+        "amizade",
+        "rivalidade",
+        "confiança"
+      ],
+      "consequenceDriven": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "portraitsAndSecretPassages": {
+      "passwordRequired": true,
+      "textOnlyPortraitDialog": true,
+      "secretNotRevealedOnMapBeforeDiscovery": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "pet": {
+      "id": "coelho_temporus",
+      "name": "Coelho Temporus",
+      "appearance": "coelho branco",
+      "singlePetOnly": true,
+      "functions": [
+        "entregar/buscar cartas no Correio",
+        "farejar personagens próximos por fenda visual",
+        "farejar passagens secretas",
+        "avisar ronda noturna",
+        "buscar item perdido",
+        "marcar retorno à Câmara"
+      ],
+      "lightweightSingleModel": true,
+      "silent": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "uniform": {
+      "singleStandardUniform": true,
+      "houseColorVariantOnly": true,
+      "noSkinsOrExtraUniforms": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "potionNotebook": {
+      "potionsOnly": true,
+      "recordAfterStudyOrExperiment": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "bestiaryAndHerbarium": {
+      "showOnlyStudiedCreaturesAndPlants": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "noticeBoard": {
+      "items": [
+        "avisos",
+        "eventos",
+        "prazos",
+        "resultados"
+      ],
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "discoveryJournal": {
+      "onlyConfirmedDiscoveries": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "newGamePlus": {
+      "spellbookCumulative": true,
+      "masteryPersists": true,
+      "storyUnlocksMustBeEarnedAgain": true,
+      "status": "NÃO IMPLEMENTADO"
+    }
+  },
+  "excludedFeatures": [
+    "skins",
+    "pesca",
+    "culinária",
+    "xadrez",
+    "fotografia/modo foto",
+    "jardinagem",
+    "decoração",
+    "colecionáveis pesados",
+    "uniformes extras",
+    "pets sem função"
+  ],
+  "petCanon": {
+    "id": "coelho_temporus",
+    "name": "Coelho Temporus",
+    "appearance": "coelho branco",
+    "description": "salta no tempo/espaço em pequenas fendas visuais; não altera a linha temporal nem concede viagem temporal ao jogador",
+    "onlyPet": true,
+    "audio": false,
+    "functions": [
+      "Correio: entrega e busca cartas",
+      "farejar pessoas próximas",
+      "farejar passagens secretas",
+      "alerta de ronda noturna",
+      "buscar item perdido",
+      "marcar trilha de retorno à Câmara da Primeira Luz"
+    ],
+    "status": "NÃO IMPLEMENTADO"
   }
 }
