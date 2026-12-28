@@ -55,6 +55,8 @@ try{
    return {ok,target:status.target,lag:status.lag,bounds:status.bounds};
  });
  if(!cameraBounds.ok)throw Error("Camera follow/map bounds failed: "+JSON.stringify(cameraBounds));
+ const metaBounds=await page.evaluate(async()=>{const r=await fetch("/assets/courtyard_meta.json");return (await r.json()).bounds;});
+ if(Object.keys(metaBounds).some(key=>Math.abs(cameraBounds.bounds[key]-metaBounds[key])>0.001))throw Error("Camera bounds differ from courtyard_meta.json: "+JSON.stringify({camera:cameraBounds.bounds,meta:metaBounds}));
  const pos=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
  await page.evaluate(()=>{window.__auroraDebug.saveProgress();window.__auroraDebug.saveStory()});
  await page.waitForFunction(({x,z})=>{let s=JSON.parse(localStorage.getItem("aurora-pilot-v1")||"null");return s&&Math.abs(s.x-x)<.02&&Math.abs(s.z-z)<.02},pos,{timeout:15000,polling:100});
