@@ -654,5 +654,89 @@
     "recoveryOpportunities": true,
     "examMayOnlyAssessTaughtContent": true,
     "masteryRequiresPracticeAndFeedback": true
+  },
+  "specializationTracks": [
+    {
+      "id": "duel_guardian_strategist",
+      "name": "Guardião de Duelo & Estratégia",
+      "fromYear": 4,
+      "toYear": 8,
+      "subjects": [
+        "Combate",
+        "Defesa",
+        "Duelo",
+        "Estratégia"
+      ],
+      "focus": "tática, proteção, precisão e liderança"
+    },
+    {
+      "id": "alchemist_botanist",
+      "name": "Alquimista & Botânico",
+      "fromYear": 4,
+      "toYear": 8,
+      "subjects": [
+        "Poções",
+        "Alquimia",
+        "Herbologia",
+        "Cura"
+      ],
+      "focus": "formulações, cultivo, ecossistemas e cuidado"
+    },
+    {
+      "id": "archivist_runologist",
+      "name": "Arquivista & Runólogo",
+      "fromYear": 4,
+      "toYear": 8,
+      "subjects": [
+        "História",
+        "Runologia",
+        "Línguas Antigas",
+        "Pesquisa"
+      ],
+      "focus": "fontes, tradução, inscrições e investigação"
+    },
+    {
+      "id": "naturalist_explorer",
+      "name": "Naturalista & Explorador",
+      "fromYear": 4,
+      "toYear": 8,
+      "subjects": [
+        "Criaturas",
+        "Voo",
+        "Cartografia",
+        "Sobrevivência"
+      ],
+      "focus": "observação, orientação, expedição e preservação"
+    },
+    {
+      "id": "diplomat_arcane_lawgiver",
+      "name": "Diplomata & Legislador Arcano",
+      "fromYear": 4,
+      "toYear": 8,
+      "subjects": [
+        "Ética",
+        "Política",
+        "Direito",
+        "Etiqueta"
+      ],
+      "focus": "negociação, instituições, responsabilidade e legislação"
+    }
+  ],
+  "specializationRules": {
+    "availableFromYear": 4,
+    "availableThroughYear": 8,
+    "primaryTrackLimit": 1,
+    "secondaryTrackOptional": true,
+    "combineTwoTracks": "ritmo mais exigente; maior custo de tempo opcional, sem bloquear matérias centrais",
+    "tracksAreDeepeningPaths": true,
+    "noNewMandatorySubjects": true,
+    "affects": [
+      "projetos",
+      "mentores",
+      "desafios",
+      "oportunidades",
+      "finais"
+    ],
+    "doesNotReplaceCoreSubjects": true
   }
 }
