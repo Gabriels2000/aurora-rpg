@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "units": {
+    "grade": {"min": 0, "max": 100, "precision": 1},
+    "houseCupPoints": {"min": 0, "max": 1000, "integer": true},
+    "studentCoins": {"min": 0, "max": 500, "integer": true}
+  },
+  "grades": {
+    "excellent": {"min": 90, "max": 100},
+    "good": {"min": 75, "max": 89.99},
+    "developing": {"min": 60, "max": 74.99},
+    "recovery": {"min": 40, "max": 59.99},
+    "incomplete": {"min": 0, "max": 39.99}
+  },
+  "houseCup": {
+    "lessonParticipation": 2,
+    "homeworkCompleted": 3,
+    "excellentAssessment": 8,
+    "helpingAnotherStudent": 4,
+    "sportsmanship": 5,
+    "ruleBreaking": -4,
+    "antiFarmDailyCap": 30
+  },
+  "studentEconomy": {
+    "weeklyAllowance": 12,
+    "dailyTaskReward": 2,
+    "optionalLessonReward": 3,
+    "cosmeticPriceRange": [8, 80],
+    "payToWin": false,
+    "realMoney": false,
+    "debt": false
+  },
+  "balanceNotes": "Dados iniciais para playtest, não valores finais. Ajustar com telemetria e testes de progressão."
+}

@@ -169,6 +169,10 @@ jobs:
         with:
           node-version: 20
       - run: npm install --no-audit --no-fund
+      - name: Fetch and convert Poly Haven CC0 kit textures
+        run: |
+          sudo apt-get update && sudo apt-get install -y webp
+          python3 scripts/fetch-polyhaven-textures.py
       - name: Install Playwright WebKit for Safari-engine smoke test
         run: npx playwright install --with-deps webkit
       - name: Inspect source, optimize and inspect optimized GLBs

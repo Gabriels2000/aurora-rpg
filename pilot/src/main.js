@@ -3,7 +3,7 @@ import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader.js";
 import {
   ArcRotateCamera, Color3, Color4, DirectionalLight, Engine, HemisphericLight,
   Matrix, MeshBuilder, PBRMaterial, PointLight, Scene, ShadowGenerator, TransformNode, Vector3,
-  ImageProcessingConfiguration, ParticleSystem, DynamicTexture
+  ImageProcessingConfiguration, ParticleSystem, DynamicTexture, Texture
 } from "@babylonjs/core";
 
 
@@ -73,7 +73,7 @@ scene.fogDensity = 0.0038;
 scene.fogColor = new Color3(0.22, 0.30, 0.36);
 scene.collisionsEnabled = false;
 
-const camera = new ArcRotateCamera("isometric-camera", 3 * Math.PI / 4, 1.02, 19, new Vector3(0, 1.05, 10), scene);
+const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2, 1.02, 20, new Vector3(0, 1.05, 10), scene);
 camera.mode = ArcRotateCamera.ORTHOGRAPHIC_CAMERA;
 camera.inputs.clear();
 camera.lowerBetaLimit = 0.8;
@@ -90,7 +90,7 @@ setOrtho();
 
 scene.ambientColor = new Color3(0.13, 0.19, 0.20);
 const skyFill = new HemisphericLight("sky-fill", new Vector3(0.1, 1, -0.15), scene);
-skyFill.intensity = 0.68;
+skyFill.intensity = 1.02;
 skyFill.diffuse = new Color3(0.48, 0.59, 0.76);
 skyFill.groundColor = new Color3(0.10, 0.16, 0.13);
 const sun = new DirectionalLight("autumn-twilight", new Vector3(-0.48, -1, 0.32), scene);
@@ -131,6 +131,21 @@ const mats = {
   darkMetal: material("dark-iron", "#293b49", 0.42, 0.68),
   warmGlow: material("warm-lantern-glass", "#f5b85b", 0.24, 0.08)
 };
+
+// Poly Haven CC0 albedo maps are local build assets. These are applied only to
+// the reusable procedural modular kit; Blender's AO-baked GLB materials remain untouched.
+const localKitTextures = [
+  [mats.roof, "/assets/materials/slate-stone.webp", 2, 2],
+  [mats.grass, "/assets/materials/moss-ground.webp", 3, 3],
+  [mats.wood, "/assets/materials/weathered-wood.webp", 2, 2],
+  [mats.trim, "/assets/materials/aged-brass.webp", 2, 2]
+];
+for (const [target, url, uScale, vScale] of localKitTextures) {
+  const texture = new Texture(url, scene, false, false, Texture.TRILINEAR_SAMPLINGMODE);
+  texture.wrapU = Texture.WRAP_ADDRESSMODE; texture.wrapV = Texture.WRAP_ADDRESSMODE;
+  texture.uScale = uScale; texture.vScale = vScale; texture.gammaSpace = true;
+  target.albedoTexture = texture;
+}
 
 function add(mesh, mat, cast = true, collision = true) {
   mesh.material = mat;
@@ -277,8 +292,8 @@ window.__auroraVisualStatus = () => ({ particleSystems: scene.particleSystems.ma
 const lanternLights = [[-6.8, 2.55, -4.7], [6.8, 2.55, -4.7], [3.8, 2.55, 7.4]].map((position, index) => {
   const light = new PointLight("amber-lantern-pool-" + index, new Vector3(...position), scene);
   light.diffuse = new Color3(1, 0.58, 0.25);
-  light.intensity = 0.48;
-  light.range = 7;
+  light.intensity = 0.78;
+  light.range = 10;
   return light;
 });
 const gameplayLights = new Set([skyFill, sun, ...lanternLights]);
@@ -374,7 +389,7 @@ const lanternTargets = [
 ].map((target, index) => {
   const isLit = litLanterns.includes(target.id);
   const glowLight = lanternLights[index];
-  glowLight.intensity = isLit ? 0.85 : 0.18;
+  glowLight.intensity = isLit ? 1.05 : 0.28;
   return { ...target, glowLight, lit: isLit, radius: 2.4 };
 });
 
@@ -432,6 +447,20 @@ for (const x of [-15.5, 15.5]) {
   crystal.position.set(x, 1.35, -2.0); crystal.rotation.z = 0.08; add(crystal, mats.glass, true, false);
 }
 
+const transitionOverlay = document.getElementById("sceneTransition");
+let transitionBusy = false;
+function runSceneTransition(change, duration = 220) {
+  if (transitionBusy) { change?.(); return; }
+  transitionBusy = true;
+  transitionOverlay.classList.add("is-active");
+  window.setTimeout(() => {
+    try { change?.(); } finally {
+      window.setTimeout(() => { transitionOverlay.classList.remove("is-active"); transitionBusy = false; }, duration);
+    }
+  }, duration);
+}
+window.__auroraTransition = runSceneTransition;
+
 const storyPanel = document.createElement("section");
 storyPanel.id = "storyPanel";
 storyPanel.innerHTML = '<div class="story-mobile-bar"><strong id="storySummary">Chegue ao portal · 0/6</strong><span id="scheduleChip">Dia 1 · 08:00 · Pátio</span><button id="storyToggle" type="button" aria-expanded="false" aria-label="Expandir missão">＋</button></div><div class="story-kicker">CAPÍTULO 1 · A CHEGADA</div><strong id="questTitle"></strong><p id="questDetail"></p><div id="questProgress" aria-label="Progresso da missão"></div><button id="resetProgress" type="button">↺ Reiniciar jornada</button><div id="spellState"></div><div id="houseChoices"></div><div id="interactHint">Explore o pátio · WASD / setas · E para interagir</div>';
@@ -450,7 +479,7 @@ function advanceScheduleBlock() {
   const blocks = actionSchedule.schoolWeek.dailyBlocks || [];
   actionBlockIndex += 1;
   if (actionBlockIndex >= blocks.length) { actionBlockIndex = 0; actionDay += 1; }
-  renderScheduleBlock();
+  runSceneTransition(renderScheduleBlock);
 }
 fetch("/data/schedule.json").then(response => {
   if (!response.ok) throw new Error("schedule.json HTTP " + response.status);
@@ -736,6 +765,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
   get input() { return { right: Number(keys.has("d") || keys.has("arrowright") || directionActive("right")) - Number(keys.has("a") || keys.has("arrowleft") || directionActive("left")), down: Number(keys.has("s") || keys.has("arrowdown") || directionActive("down")) - Number(keys.has("w") || keys.has("arrowup") || directionActive("up")) }; },
   get lastKeyEvent() { return lastKeyEvent; }, get lastPointerEvent() { return lastPointerEvent; }, get activePointers() { return [...activePointers.entries()]; },
   get lastMovement() { return lastMovementDebug; },
+  get facing() { return protagonistRoot ? { rootYaw: player.rotation.y, modelYaw: protagonistRoot.rotation.y, worldYaw: player.rotation.y + protagonistRoot.rotation.y } : null; },
   get spawnCollision() { return { blocked: isMovementBlocked(0, 10), xProbe: isMovementBlocked(0.1, 10), zProbe: isMovementBlocked(0, 10.1), clear: courtyardMeta !== null && !isMovementBlocked(0, 10) }; },
   getCollisionProbe(x, z) {
     const obstacle = courtyardMeta?.obstacles?.find(r => x >= r.minX - 0.34 && x <= r.maxX + 0.34 && z >= r.minZ - 0.34 && z <= r.maxZ + 0.34);
@@ -781,6 +811,7 @@ function updateCameraFollow(dt) {
 }
 let lastTime = performance.now();
 let facingYaw = player.rotation.y;
+let protagonistRoot = null;
 let fpsFrames = 0;
 let fpsElapsed = 0;
 let frameCount = 0;
@@ -1011,7 +1042,8 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
     characterRoot.rotationQuaternion = null;
     // Blender's authored face points along its front axis; align it to Babylon's
     // forward (+Z) and normalize the imported hierarchy to a clear ~2.15m silhouette.
-    characterRoot.rotation.y = Math.PI;
+    characterRoot.rotation.y = 0;
+    protagonistRoot = characterRoot;
     const characterMeshes = result.meshes.filter(mesh => mesh.getTotalVertices?.() > 0 && mesh.getBoundingInfo);
     characterRoot.computeWorldMatrix(true);
     characterMeshes.forEach(mesh => mesh.computeWorldMatrix(true));

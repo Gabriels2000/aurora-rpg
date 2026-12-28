@@ -97,6 +97,9 @@
 #hud>div:nth-child(2) select{max-width:58px;padding:2px 0;font-size:9px;white-space:nowrap}
 #qualityStatus{display:none!important}
     }
+    #sceneTransition{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at center,#263b4a 0%,#09131f 78%);opacity:0;pointer-events:none;transition:opacity .22s ease-out;will-change:opacity}
+    #sceneTransition.is-active{opacity:.88;transition-duration:.22s}
+    @media(prefers-reduced-motion:reduce){#sceneTransition{transition-duration:.01ms}}
   </style>
 </head>
 <body>
