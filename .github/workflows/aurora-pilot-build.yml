@@ -380,7 +380,7 @@ jobs:
             const bounds=await up.boundingBox(); if(!bounds)throw new Error('Android D-pad up button is not visible');
             const touch=await context.newCDPSession(page);
             await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2}]});
-            await page.waitForTimeout(700);
+            try{await page.waitForFunction(before=>Math.hypot(window.__auroraDebug.player.position.x-before.x,window.__auroraDebug.player.position.z-before.z)>0.08,before,{timeout:10000,polling:50});}catch{}
             const held=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
             await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
             await touch.detach();
