@@ -203,9 +203,15 @@
     #touchInteract { position: fixed; right: calc(14px + var(--safe-right)); bottom: calc(204px + var(--safe-bottom)); display: none; z-index: 35; background: linear-gradient(180deg, #f0c275, #cf9642); color: #16130d; border: 0; border-radius: 999px; padding: 10px 16px; font-weight: 700; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); }
     @media (hover: none) and (pointer: coarse), (max-width: 900px) { #touch { display: grid; } }
     @media (max-width: 760px) {
-      #hud { gap: 6px; }
+      #hud { left: calc(8px + var(--safe-left)); right: calc(8px + var(--safe-right)); gap: 6px; }
       .chip { padding: 6px 8px; border-radius: 9px; }
+      #hud > .chip { min-width: 0; }
+      #hud > .chip:first-child { flex: 1 1 auto; overflow: hidden; }
+      #hud > .chip:first-child strong { display: block; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #hud > .chip-row { flex: 0 1 auto; }
       .chip-row { gap: 5px; flex-wrap: nowrap; }
+      #hud label.chip-row { gap: 3px; font-size: 11px; white-space: nowrap; }
+      #quality { width: 58px; max-width: 58px; padding: 4px 2px; }
       .chip small, .chip-credit, #qualityStatus { display: none; }
       #fps { min-width: 0; font-size: 11px; white-space: nowrap; }
       #cameraRotate { padding: 4px 7px; font-size: 11px; white-space: nowrap; }
@@ -287,6 +293,14 @@
     <button type="button" data-dir="down" aria-label="Mover para baixo">▼</button>
   </div>
   <canvas id="renderCanvas"></canvas>
+  <script>
+    document.querySelector("#miniMapToggle")?.addEventListener("click", () => {
+      const panel = document.querySelector("#miniMapPanel");
+      const toggle = document.querySelector("#miniMapToggle");
+      const open = panel.classList.toggle("is-open");
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+  </script>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
