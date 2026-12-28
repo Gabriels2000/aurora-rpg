@@ -1,6 +1,7 @@
 import "@babylonjs/loaders/glTF";
 import { mountAfterCourtyardCutscene } from "./cutscenes/after-courtyard.js";
 import { mountCornerHud } from "./ui/corner-hud.js";
+import { createSchoolEventEngine } from "./school-events.js";
 import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader.js";
 import {
   ArcRotateCamera, Color3, Color4, DirectionalLight, Engine, HemisphericLight,
@@ -934,6 +935,15 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
   },
   setPaused(value) { pauseMovement = Boolean(value); },
   getNearbyActor() { return nearbyActor?.id ?? null; }, getNearbyLantern() { return nearbyLantern?.id ?? null; }, getQuestStep() { return questStep; } };
+fetch("/data/school-events-year1.json").then(response => {
+  if (!response.ok) throw new Error("school-events-year1.json HTTP " + response.status);
+  return response.json();
+}).then(data => {
+  const eventEngine = createSchoolEventEngine({ events: data.events });
+  window.__auroraSchoolEvents = eventEngine;
+  if (window.__auroraDebug) window.__auroraDebug.schoolEvents = eventEngine;
+}).catch(error => setFatalError(error, "Falha ao inicializar eventos escolares"));
+
 window.addEventListener("pagehide", () => { saveProgress(); saveStory(); });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { saveProgress(); saveStory(); }
