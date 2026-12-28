@@ -20,7 +20,7 @@ for (const dir of ["pilot/src", "pilot/data", "pilot/public/assets", "pilot/scri
   const absolute = path.join(repoRoot, dir);
   if (fs.existsSync(absolute)) walk(absolute, dir, files);
 }
-for (const file of ["README.md", "pilot/README.md", "pilot/TEST_PLAN.md", "pilot/index.html", "pilot/package.json", "manifest.webmanifest", "sw.js"]) {
+for (const file of ["README.md", "index.html", "pilot/README.md", "pilot/TEST_PLAN.md", "pilot/index.html", "pilot/package.json", "manifest.webmanifest", "sw.js"]) {
   const absolute = path.join(repoRoot, file);
   if (fs.existsSync(absolute)) files.push({ path: file, absolute });
 }
