@@ -412,7 +412,9 @@ jobs:
             },undefined,{timeout:3000,polling:25});
             const released=await page.evaluate(()=>window.__auroraDebug.input);
             if(errors.length)throw new Error(errors.join(' | '));
-            console.log('ANDROID_TABLET_TOUCH_PROFILE_PASS',JSON.stringify({state,moved:+moved.toFixed(3),released,heldInput:held.input}));
+            console.log('ANDROID_TABLET_TOUCH_DIAGNOSTICS',JSON.stringify({before,held:{...held,framesDuringHold:held.framesDuringHold,elapsedMs:held.elapsedMs},moved:+moved.toFixed(3),released}));
+            console.log('ANDROID_TABLET_TOUCH_PROFILE_PASS',JSON.stringify({state,moved:+moved.toFixed(3),framesDuringHold:held.framesDuringHold,elapsedMs:held.elapsedMs,
+              frameDt:held.lastFrame?.dt,rawFrameDt:held.lastFrame?.rawDt,spawnCollision:held.spawnCollision,upProbe:held.upProbe,released}));
             await context.close();
           } finally { await browser.close(); }
           JS
