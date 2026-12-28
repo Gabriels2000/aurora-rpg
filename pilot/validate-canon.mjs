@@ -34,7 +34,7 @@ const collectIds = (value) => {
 };
 for (const [label, data] of [["story", story], ["world", world], ["curriculum", curriculum]]) {
   const ids = collectIds(data);
-  assert.equal(new Set(ids).size, ids.length, label + " IDs must be globally unique");
+  assert.equal(new Set(ids).size, ids.length, label + " IDs must be unique within its canonical file");
 }
 
 
@@ -69,6 +69,12 @@ assert.equal(schedule.pausedTimeAdvances, false);
 assert.equal(world.floors.length, 8, "eight main floors");
 assert.equal(world.floors[0].name, "Térreo e recepção", "ground floor reception label retained");
 assert.equal(world.academicAreas.length, 41, "41 canonical academic areas");
+assert.equal(world.castleExpansion.areaProgression.length, 41, "all 41 areas must have progressive unlock plans");
+assert.equal(new Set(world.castleExpansion.areaProgression.map(a => a.name)).size, 41, "area progression names must be unique");
+assert.ok(world.castleExpansion.areaProgression.every(a => a.unlock.calendarAlone === false && a.unlock.visibleWhileLocked && a.firstOpeningCutscene.silent && a.firstOpeningCutscene.skippable), "every area must have a gated, visible, silent and skippable first-opening plan");
+assert.equal(world.castleExpansion.cutsceneTemplate.silent, true, "castle opening ceremonies must remain silent");
+assert.equal(world.castleExpansion.rules.oneAreaPerVerticalSlice, true, "only one area per vertical slice");
+assert.equal(world.castleExpansion.rules.budgetBRL, 0, "castle expansion budget must remain zero");
 assert.equal(world.population.students, 192);
 assert.equal(world.population.staff, 37);
 assert.equal(world.population.total, 229);
@@ -80,6 +86,10 @@ assert.equal(faculty.elowen.officialRole, "Monitora veterana da Casa Aurora e as
 
 
 assert.equal(story.annualArcs.length, 8, "eight annual story arcs");
+assert.equal(story.castleExpansion.annualProgression.length, 8, "castle expansion must define all eight annual unlock arcs");
+assert.equal(story.castleExpansion.firstOpeningCeremony.silent, true, "story opening ceremony must remain silent");
+assert.equal(story.castleExpansion.firstOpeningCeremony.skippable, true, "story opening ceremony must be skippable");
+assert.equal(story.castleExpansion.productionFence.all41AreasAtOnceForbidden, true, "bulk modeling all areas is forbidden");
 assert.equal(story.ghosts.length, 4, "four story ghosts");
 assert.equal(world.ghostResidents.length, 4, "four world ghosts");
 assert.equal(story.firstLightChamber.areas.length, 5, "First Light Chamber areas retained");
@@ -115,7 +125,7 @@ const canonSectionNumbers = canonMarkdown.split(/\r?\n/).flatMap((line) => {
   const number = Number(heading.slice(0, dot));
   return Number.isInteger(number) ? [number] : [];
 });
-assert.deepEqual(canonSectionNumbers, Array.from({length:19}, (_,i)=>i+1), "Markdown sections must be numbered 1–19 without duplicates");
+assert.deepEqual(canonSectionNumbers, Array.from({length:21}, (_,i)=>i+1), "Markdown sections must be numbered 1–21 without duplicates");
 assert.equal(story.restrictedMagic.playerChoice.playerChoiceIsFree, true, "per-tome choice must be free");
 assert.equal(story.restrictedMagic.playerChoice.canCompleteGameWithoutLearningAnyRestrictedSpell, true, "game can be completed without restricted spells");
 assert.equal(curriculum.restrictedMagicModule.playerChoice.canCompleteGameWithoutLearningAnyRestrictedSpell, true);
