@@ -2786,8 +2786,8 @@
         "evento narrativo Mistério da Primeira Luz",
         "primeiro evento competitivo da turma"
       ],
-      "status": "NÃO IMPLEMENTADO — gameplay completo",
-      "engine": "MOTOR PERSISTENTE IMPLEMENTADO; interface do jogador, gatilhos narrativos e integração com o Hoje ainda NÃO IMPLEMENTADOS"
+      "status": "PARCIALMENTE IMPLEMENTADO — dois eventos jogáveis do 1º ano; o terceiro evento e demais arcos NÃO IMPLEMENTADOS",
+      "engine": "motor persistente, painel de objetivos, gatilhos das missões do pátio, títulos e save/restore implementados"
     },
     "achievements": {
       "titles": true,
