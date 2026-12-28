@@ -93,7 +93,9 @@ try {
 }
 const DPR_CAPS = Object.freeze({ low: 1.0, balanced: 1.25, high: 1.5 });
 function applyRenderScale(mode) {
-  const maxDpr = softwareRendererDetected ? 0.5 : (DPR_CAPS[mode] ?? DPR_CAPS.balanced);
+  // Headless SwiftShader is a CPU rasterizer; keep its diagnostic fallback
+  // at quarter scale so smoke tests measure a live loop instead of pixel fill cost.
+  const maxDpr = softwareRendererDetected ? 0.25 : (DPR_CAPS[mode] ?? DPR_CAPS.balanced);
   const effectiveDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
   engine.setHardwareScalingLevel(1 / effectiveDpr);
 }
