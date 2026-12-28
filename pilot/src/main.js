@@ -847,7 +847,8 @@ function saveProgress() {
     }));
   } catch {}
 }
-window.__auroraDeviceProfile = { isTouchDevice, isMobile, userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints || 0 };\nwindow.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, saveStory,
+window.__auroraDeviceProfile = { isTouchDevice, isMobile, userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints || 0 };
+window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, saveStory,
   cameraFollowStatus() {
     return {
       target: { x: camera.target.x, y: camera.target.y, z: camera.target.z },
