@@ -108,11 +108,11 @@ scene.fogDensity = 0.0038;
 scene.fogColor = new Color3(0.22, 0.30, 0.36);
 scene.collisionsEnabled = false;
 
-const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2, 1.02, 20, new Vector3(0, 2.25, 4.5), scene);
+const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2, 0.88, 20, new Vector3(0, 2.75, 4.5), scene);
 camera.mode = ArcRotateCamera.ORTHOGRAPHIC_CAMERA;
 camera.inputs.clear();
-camera.lowerBetaLimit = 0.8;
-camera.upperBetaLimit = 1.15;
+camera.lowerBetaLimit = 0.76;
+camera.upperBetaLimit = 1.02;
 const setOrtho = () => {
   const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
   const halfH = 9.2;
@@ -123,15 +123,15 @@ const setOrtho = () => {
 };
 setOrtho();
 
-scene.ambientColor = new Color3(0.20, 0.25, 0.22);
+scene.ambientColor = new Color3(0.28, 0.32, 0.28);
 const skyFill = new HemisphericLight("sky-fill", new Vector3(0.1, 1, -0.15), scene);
-skyFill.intensity = 1.12;
+skyFill.intensity = 1.42;
 skyFill.diffuse = new Color3(0.48, 0.59, 0.76);
 skyFill.groundColor = new Color3(0.10, 0.16, 0.13);
 const sun = new DirectionalLight("autumn-twilight", new Vector3(-0.48, -1, 0.32), scene);
 sun.position = new Vector3(-12, 9, -8);
 sun.diffuse = new Color3(1.0, 0.66, 0.38);
-sun.intensity = 0.78;
+sun.intensity = 0.98;
 const shadows = new ShadowGenerator(512, sun);
 if (engine.webGLVersion >= 2) {
   shadows.usePercentageCloserFiltering = true;
@@ -141,8 +141,8 @@ if (engine.webGLVersion >= 2) {
 }
 scene.imageProcessingConfiguration.toneMappingEnabled = true;
 scene.imageProcessingConfiguration.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
-scene.imageProcessingConfiguration.exposure = 1.0;
-scene.imageProcessingConfiguration.contrast = 1.12;
+scene.imageProcessingConfiguration.exposure = 1.22;
+scene.imageProcessingConfiguration.contrast = 1.05;
 
 function material(name, color, roughness = 0.9, metallic = 0) {
   const m = new PBRMaterial(name, scene);
@@ -1351,9 +1351,13 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
         material.roughness = 0.94;
       }
       if (/ground|grass|terrain|moss/i.test(name) && "albedoColor" in material) {
-        material.albedoColor = new Color3(0.27, 0.39, 0.25);
+        material.albedoColor = new Color3(0.34, 0.47, 0.31);
+        if ("emissiveColor" in material) material.emissiveColor = new Color3(0.035, 0.055, 0.03);
       } else if (/path|paving|walkway|slate/i.test(name) && "albedoColor" in material) {
-        material.albedoColor = new Color3(0.36, 0.41, 0.43);
+        material.albedoColor = new Color3(0.44, 0.50, 0.53);
+      } else if (/academy stone|facade|limestone|academy wall/i.test(name) && "albedoColor" in material) {
+        material.albedoColor = new Color3(0.58, 0.61, 0.57);
+        if ("emissiveColor" in material) material.emissiveColor = new Color3(0.055, 0.06, 0.05);
       }
       if (/pine|evergreen|conifer/i.test(name) && "albedoColor" in material) {
         material.albedoColor = new Color3(0.08, 0.19, 0.14);
