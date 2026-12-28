@@ -370,6 +370,13 @@ try{
  console.log("FIRST_YEAR_JOURNEY_RESTORE_PASS",JSON.stringify(restoredJourney));
 
 
+ // The performance gate must not benefit from the software-renderer auto-low preset.
+ // Measure the complete visual preset at native device DPR, with antialiasing still enabled.
+ await page.locator("#quality").selectOption("high");
+ await page.waitForFunction(()=>document.querySelector("#qualityStatus")?.textContent==="Alta",undefined,{timeout:5000,polling:100});
+ const benchmarkProfile=await page.evaluate(()=>({quality:document.querySelector("#quality")?.value,effectiveDpr:window.__auroraDebug.telemetry().effectiveDpr,deviceDpr:window.devicePixelRatio}));
+ if(benchmarkProfile.quality!=="high"||Math.abs(benchmarkProfile.effectiveDpr-benchmarkProfile.deviceDpr)>0.01)throw Error("Performance gate must run at high quality and native DPR: "+JSON.stringify(benchmarkProfile));
+ console.log("BENCHMARK_PROFILE",JSON.stringify({...benchmarkProfile,antialias:"enabled"}));
  const frameStart=await page.evaluate(()=>window.__auroraDebug.frameCount);await frames(frameStart+70);
  const frameTimes=(await page.evaluate(()=>window.__auroraDebug.getFrameTimes())).slice(-70);
  const warmup=frameTimes.slice(0,10),measured=frameTimes.slice(10);
