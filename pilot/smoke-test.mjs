@@ -28,7 +28,12 @@ try{
    await page.keyboard.up(key);
    if (!Number.isFinite(facing.dot) || facing.dot <= 0 || !Number.isFinite(facing.alignment) || facing.alignment <= 0.9)
      throw new Error("PROTAGONIST_FORWARD_DOT_ASSERT_FAILED " + key + ": " + JSON.stringify(facing));
-   movementFacingChecks.push({key, dot:+facing.dot.toFixed(4), alignment:+facing.alignment.toFixed(4), result:"PASS"});
+   const walkPlaying = await page.evaluate(() => window.__auroraAnimations?.Walk?.isPlaying === true);
+   if (!walkPlaying) throw new Error("PROTAGONIST_WALK_ANIMATION_NOT_PLAYING " + key);
+   await page.keyboard.up(key);
+   await page.waitForFunction(() => window.__auroraAnimations?.Idle?.isPlaying === true &&
+     window.__auroraAnimations?.Walk?.isPlaying === false, undefined, {timeout:10000,polling:50});
+   movementFacingChecks.push({key, dot:+facing.dot.toFixed(4), alignment:+facing.alignment.toFixed(4), walk:"PASS", idleRestore:"PASS"});
  }
  console.log("PROTAGONIST_VISUAL_FACE_MOVEMENT_PASS", JSON.stringify(movementFacingChecks));
 
