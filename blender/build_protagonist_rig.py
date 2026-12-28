@@ -38,7 +38,7 @@ for side in (-1,1):
     ell("Student glove",(side*.62,-.05,.82),(.14,.13,.13),DARK)
     x=side*.19
     parts.append(loft("Student trouser leg "+str(side),[(.12,.17,.18,x,0),(.35,.16,.17,x,0),(.62,.17,.18,x,0),(.72,.18,.18,x,0)],DARK,16))
-    parts.append(loft("Student structured boot "+str(side),[(.025,.19,.27,x,-.08),(.13,.19,.26,x,-.07),(.25,.17,.2,x,0)],BOOT,16))
+    parts.append(loft("Student structured boot "+str(side),[(0,.19,.27,x,-.08),(.13,.19,.26,x,-.07),(.25,.17,.2,x,0)],BOOT,16))
 parts.append(loft("Student neck",[(1.5,.12,.12,0,0),(1.73,.12,.12,0,0)],SKIN,16))
 parts.append(ell("Student clean stylized face",(0,-.015,1.91),(.29,.27,.34),SKIN))
 for side in (-1,1):
@@ -58,21 +58,47 @@ def bone(n,h,t,parent=None):
     b=ad.edit_bones.new(n);b.head=h;b.tail=t
     if parent:b.parent=ad.edit_bones[parent]
 bone("root",(0,0,0),(0,0,.18));bone("pelvis",(0,0,.58),(0,0,.82),"root");bone("spine",(0,0,.82),(0,0,1.42),"pelvis");bone("neck",(0,0,1.42),(0,0,1.68),"spine");bone("head",(0,0,1.68),(0,0,2.12),"neck")
+# Dedicated lower-coat controls prevent the long front panel from inheriting leg twist.
+bone("coat_skirt.front",(0,-.04,.98),(0,-.04,.45),"pelvis")
+bone("coat_skirt.back",(0,.22,.98),(0,.22,.45),"pelvis")
+bone("coat_skirt.L",(-.22,0,.98),(-.42,0,.45),"pelvis")
+bone("coat_skirt.R",(.22,0,.98),(.42,0,.45),"pelvis")
 for s,l in [(-1,"L"),(1,"R")]:
     bone("thigh."+l,(s*.18,0,.68),(s*.18,0,.38),"pelvis");bone("shin."+l,(s*.18,0,.38),(s*.18,-.02,.14),"thigh."+l);bone("foot."+l,(s*.18,-.02,.14),(s*.18,-.26,.1),"shin."+l)
     bone("upper_arm."+l,(s*.28,0,1.42),(s*.53,0,1.12),"spine");bone("forearm."+l,(s*.53,0,1.12),(s*.62,-.02,.9),"upper_arm."+l);bone("hand."+l,(s*.62,-.02,.9),(s*.62,-.05,.78),"forearm."+l)
 bpy.ops.object.mode_set(mode="OBJECT")
 segments={b.name:(Vector(b.head_local),Vector(b.tail_local)) for b in ad.bones}
-def nearest(p):
+SKIRT_BONES={"coat_skirt.front","coat_skirt.back","coat_skirt.L","coat_skirt.R"}
+def nearest(p,allowed=None):
     out=[]
     for n,(a,b) in segments.items():
+        if allowed is not None and n not in allowed: continue
         d=b-a;t=max(0,min(1,(p-a).dot(d)/(d.length_squared or 1)));out.append(((p-(a+d*t)).length,n))
     return sorted(out)[:2]
 for o in [o for o in S.objects if o.type=="MESH" and o!=arm]:
     groups={n:o.vertex_groups.new(name=n) for n in segments}
     for v in o.data.vertices:
-        p=o.matrix_world@v.co;near=nearest(p);d0,d1=near[0][0],near[1][0];w=.75 if d0+d1<1e-6 else max(.55,min(.92,d1/(d0+d1)))
-        groups[near[0][1]].add([v.index],w,"REPLACE");groups[near[1][1]].add([v.index],1-w,"ADD")
+        p=o.matrix_world@v.co
+        low=o.name.lower()
+        if "structured boot" in low:
+            side="L" if low.endswith("-1") else "R"
+            groups["foot."+side].add([v.index],1.0,"REPLACE")
+        elif "hair" in low or "fringe" in low:
+            groups["head"].add([v.index],1.0,"REPLACE")
+        elif o.name=="Student | continuous long academic coat" and p.z<1.04:
+            if p.y < -.12: skirt="coat_skirt.front"
+            elif p.y > .12: skirt="coat_skirt.back"
+            elif p.x < -.04: skirt="coat_skirt.L"
+            else: skirt="coat_skirt.R"
+            blend=max(0.0,min(1.0,(1.04-p.z)/.16))
+            if blend>0: groups[skirt].add([v.index],blend,"REPLACE")
+            if blend<1: groups["pelvis"].add([v.index],1.0-blend,"REPLACE")
+        else:
+            allowed=set(segments)-SKIRT_BONES
+            near=nearest(p,allowed);d0,d1=near[0][0],near[1][0]
+            w=.75 if d0+d1<1e-6 else max(.55,min(.92,d1/(d0+d1)))
+            groups[near[0][1]].add([v.index],w,"REPLACE")
+            groups[near[1][1]].add([v.index],1-w,"ADD")
     mod=o.modifiers.new("Smooth deformation","ARMATURE");mod.object=arm;o.parent=arm;parts.append(o)
 # actions are separate named animation clips, all in-place (root never translated)
 def action(name,keys):
@@ -93,13 +119,37 @@ def action(name,keys):
 action("Idle",[(1,{}),(24,{"spine":(.015,0,0),"head":(-.02,0,.01)}),(48,{})])
 action("Walk",[(1,{"thigh.L":(-.32,0,0),"thigh.R":(.32,0,0),"upper_arm.L":(.2,0,0),"upper_arm.R":(-.2,0,0)}),(13,{"thigh.L":(.32,0,0),"thigh.R":(-.32,0,0),"upper_arm.L":(-.2,0,0),"upper_arm.R":(.2,0,0)}),(25,{"thigh.L":(-.32,0,0),"thigh.R":(.32,0,0),"upper_arm.L":(.2,0,0),"upper_arm.R":(-.2,0,0)}),(37,{"thigh.L":(.32,0,0),"thigh.R":(-.32,0,0),"upper_arm.L":(-.2,0,0),"upper_arm.R":(.2,0,0)}),(49,{"thigh.L":(-.32,0,0),"thigh.R":(.32,0,0),"upper_arm.L":(.2,0,0),"upper_arm.R":(-.2,0,0)})])
 action("CastLume",[(1,{"upper_arm.R":(-.2,0,0)}),(12,{"upper_arm.R":(-1.0,0,0),"forearm.R":(-.45,0,0),"spine":(-.08,0,0)}),(24,{"upper_arm.R":(-.85,0,0),"forearm.R":(-.35,0,0)}),(36,{"upper_arm.R":(-.2,0,0)})])
-# review renders: front, three-quarter walk, cast
-bpy.ops.object.camera_add(location=(3.2,-5.5,2.65));cam=bpy.context.object;cam.name="Character review";cam.rotation_euler=(Vector((0,0,1.05))-cam.location).to_track_quat("-Z","Y").to_euler();cam.data.type="ORTHO";cam.data.ortho_scale=3;S.camera=cam
+# Render isolated clips: the original NLA tracks overlap in time, so mute every
+# non-target strip during review instead of accidentally compositing all three actions.
+def select_clip(name):
+    found=False
+    for track in arm.animation_data.nla_tracks:
+        track.mute=(track.name!=name)
+        if track.name==name: found=True
+    if not found: raise RuntimeError("Missing NLA clip "+name)
+    bpy.context.view_layer.update()
+def shot(clip,frame,file,angle):
+    select_clip(clip)
+    S.frame_set(frame);bpy.context.view_layer.update()
+    if angle=="front":
+        cam.location=(0,-5.6,1.12)
+    else:
+        cam.location=(3.7,-4.7,2.6)
+    cam.rotation_euler=(Vector((0,0,1.05))-cam.location).to_track_quat("-Z","Y").to_euler()
+    S.render.filepath=str(OUT/file);bpy.ops.render.render(write_still=True)
+bpy.ops.object.camera_add(location=(0,-5.6,1.12));cam=bpy.context.object;cam.name="Character review";cam.rotation_euler=(Vector((0,0,1.05))-cam.location).to_track_quat("-Z","Y").to_euler();cam.data.type="ORTHO";cam.data.ortho_scale=3;S.camera=cam
 bpy.ops.object.light_add(type="AREA",location=(-3,-4,5));light=bpy.context.object;light.data.energy=850;light.data.size=4;light.rotation_euler=(Vector((0,0,1))-light.location).to_track_quat("-Z","Y").to_euler()
-def shot(frame,file):
-    S.frame_set(frame);S.render.filepath=str(OUT/file);bpy.ops.render.render(write_still=True)
-shot(1,"aurora_protagonist_preview.png");cam.location=(3.7,-4.7,2.6);cam.rotation_euler=(Vector((0,0,1.05))-cam.location).to_track_quat("-Z","Y").to_euler();shot(13,"protagonist_threequarter_walk.png");shot(12,"protagonist_castlume.png")
-S.frame_start=1;S.frame_end=49;bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"aurora_protagonist_rig.blend"))
+# Critical frames: neutral idle, maximum alternating stride, and raised-hand CastLume.
+shot("Idle",24,"idle_front.png","front")
+shot("Idle",24,"idle_threequarter.png","threequarter")
+shot("Walk",13,"walk_front.png","front")
+shot("Walk",13,"protagonist_threequarter_walk.png","threequarter")
+shot("CastLume",12,"castlume_front.png","front")
+shot("CastLume",12,"castlume_threequarter.png","threequarter")
+# Keep every authored clip enabled for the GLB exporter and NLA-strip export.
+for track in arm.animation_data.nla_tracks: track.mute=False
+S.frame_start=1;S.frame_end=49
+bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"aurora_protagonist_rig.blend"))
 bpy.ops.object.select_all(action="DESELECT");arm.select_set(True)
 for o in S.objects:
     if o.type=="MESH":o.select_set(True)
