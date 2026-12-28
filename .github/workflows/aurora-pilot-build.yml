@@ -307,6 +307,13 @@ jobs:
           name: aurora-protagonist-walking-capture
           path: artifacts/aurora-protagonist-walking.png
           if-no-files-found: warn
+      - name: Upload desktop spawn screenshot even if smoke checks fail
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-spawn-desktop-capture
+          path: artifacts/aurora-spawn-desktop.png
+          if-no-files-found: error
       - name: Upload first-year events screenshot even if later smoke checks fail
         if: always()
         uses: actions/upload-artifact@v4

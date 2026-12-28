@@ -15,8 +15,9 @@ try{
  for (const name of ["aurora_academy_courtyard.glb","aurora_protagonist_rig.glb"]) { const r=await page.request.get("http://127.0.0.1:4173/assets/"+name); const b=await r.body(); if(r.status()!==200||b.length<20||b.subarray(0,4).toString()!=="glTF") throw Error(name+" HTTP/GLB check failed: "+r.status()); console.log("GLB_HTTP_200",name,b.length); }
  await page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded&&!a.fatal&&["academy","cart","noticeboard","lantern3","east-wall","west-wall"].every(id=>a.colliderIds.includes(id))},undefined,{timeout:90000,polling:100});await frames(3);
  const initialSpawn=await page.evaluate(()=>({position:{x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z},expected:window.__auroraDebug.spawnPosition,collision:window.__auroraDebug.spawnCollision}));
- if(Math.abs(initialSpawn.position.x-initialSpawn.expected.x)>0.001||Math.abs(initialSpawn.position.z-initialSpawn.expected.z)>0.001||!initialSpawn.collision.clear)throw Error("Initial spawn is not at the clear authored spawn anchor: "+JSON.stringify(initialSpawn));
+ // Preserve the initial desktop spawn frame before later assertions can terminate the smoke test.
  await page.screenshot({path:"../artifacts/aurora-spawn-desktop.png"});
+ if(Math.abs(initialSpawn.position.x-initialSpawn.expected.x)>0.001||Math.abs(initialSpawn.position.z-initialSpawn.expected.z)>0.001||!initialSpawn.collision.clear)throw Error("Initial spawn is not at the clear authored spawn anchor: "+JSON.stringify(initialSpawn));
  // Validate the imported rig's front against actual displacement.
  const movementFacingChecks = [];
  for (const [key, expected] of [["d", 1], ["a", -1], ["w", -1], ["s", 1]]) {
@@ -359,8 +360,28 @@ try{
  await mobilePage.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded&&!a.fatal},undefined,{timeout:90000,polling:100});
  for(const name of ["aurora_academy_courtyard.glb","aurora_protagonist_rig.glb"]){const r=await mobilePage.request.get("http://127.0.0.1:4173/assets/"+name);if(r.status()!==200)throw Error("Mobile GLB HTTP failure "+name);}
  const storyMobile=await mobilePage.evaluate(()=>({collapsed:document.querySelector("#storyPanel")?.classList.contains("is-collapsed"),summary:document.querySelector("#storySummary")?.textContent,schedule:document.querySelector("#scheduleChip")?.textContent,scheduleVisible:getComputedStyle(document.querySelector("#scheduleChip")).display!=="none",qualityStatus:getComputedStyle(document.querySelector("#qualityStatus")).display}));
- const miniMapMobile=await mobilePage.locator("#miniMapPanel").boundingBox();
- if(!miniMapMobile||miniMapMobile.width>160||miniMapMobile.x+miniMapMobile.width>390||miniMapMobile.y<0)throw Error("Mobile mini-map is outside its safe layout: "+JSON.stringify(miniMapMobile));
+ const miniMapMobile=await mobilePage.evaluate(()=>{
+   const panel=document.querySelector("#miniMapPanel"),toggle=document.querySelector("#miniMapToggle"),objective=document.querySelector("#storyPanel"),schedule=document.querySelector("#scheduleChip");
+   const rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom}};
+   const intersects=(a,b)=>a.x<b.right&&a.right>b.x&&a.y<b.bottom&&a.bottom>b.y;
+   const p=rect(panel),t=rect(toggle),o=rect(objective),s=rect(schedule);
+   const hidden=getComputedStyle(panel).display==="none"&&!panel.classList.contains("is-open");
+   const toggleVisible=getComputedStyle(toggle).display!=="none"&&t.width>0&&t.height>0&&t.x>=0&&t.y>=0&&t.right<=innerWidth&&t.bottom<=innerHeight;
+   return {hidden,toggleVisible,toggleOverlapsObjective:intersects(t,o),toggleOverlapsSchedule:intersects(t,s),panel:p};
+ });
+ if(!miniMapMobile.hidden||!miniMapMobile.toggleVisible||miniMapMobile.toggleOverlapsObjective||miniMapMobile.toggleOverlapsSchedule)throw Error("Mobile minimap must start collapsed with a visible, unobstructed safe-area toggle: "+JSON.stringify(miniMapMobile));
+ await mobilePage.locator("#miniMapToggle").click();
+ const miniMapOpened=await mobilePage.evaluate(()=>{
+   const panel=document.querySelector("#miniMapPanel"),objective=document.querySelector("#storyPanel"),schedule=document.querySelector("#scheduleChip"),toggle=document.querySelector("#miniMapToggle");
+   const rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom}};
+   const intersects=(a,b)=>a.x<b.right&&a.right>b.x&&a.y<b.bottom&&a.bottom>b.y;
+   const p=rect(panel),o=rect(objective),s=rect(schedule),t=rect(toggle);
+   const textNodes=[...panel.querySelectorAll("header,strong,span")].map(el=>({text:el.textContent.trim(),rect:rect(el),scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,overflow:getComputedStyle(el).overflow,textOverflow:getComputedStyle(el).textOverflow}));
+   return {open:panel.classList.contains("is-open")&&getComputedStyle(panel).display!=="none"&&toggle.getAttribute("aria-expanded")==="true",panel:p,withinViewport:p.x>=0&&p.y>=0&&p.right<=innerWidth&&p.bottom<=innerHeight,overlapsObjective:intersects(p,o),overlapsSchedule:intersects(p,s),textNodes};
+ });
+ if(!miniMapOpened.open||!miniMapOpened.withinViewport||miniMapOpened.overlapsObjective||miniMapOpened.overlapsSchedule||miniMapOpened.textNodes.some(n=>n.scrollWidth>n.clientWidth+1||n.rect.x<miniMapOpened.panel.x||n.rect.right>miniMapOpened.panel.right))throw Error("Opened mobile minimap exceeds safe layout, overlaps the objective, or clips text: "+JSON.stringify(miniMapOpened));
+ await mobilePage.locator("#miniMapToggle").click();
+ if(await mobilePage.locator("#miniMapPanel").evaluate(el=>getComputedStyle(el).display!=="none"||el.classList.contains("is-open")))throw Error("Mobile minimap did not return to collapsed state");
  await mobilePage.locator("#todayToggle").click();
  const todayMobile=await mobilePage.evaluate(()=>({visible:!document.querySelector("#todayPanel").hidden,day:document.querySelector("#todayDay").textContent,classes:document.querySelectorAll("#todayClasses li").length}));
  if(!todayMobile.visible||!todayMobile.day.startsWith("Segunda")||todayMobile.classes!==3)throw Error("Mobile Hoje panel failed: "+JSON.stringify(todayMobile));
