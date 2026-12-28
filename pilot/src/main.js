@@ -1587,7 +1587,21 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
     // moves: freeze world matrices so the per-frame active-mesh evaluation
     // skips recomputing them. Geometry, materials and draw order are
     // untouched; the animated protagonist is deliberately not frozen.
-    staticMeshes.forEach(mesh => { mesh.computeWorldMatrix(true); mesh.freezeWorldMatrix(); });
+    staticMeshes.forEach(mesh => { mesh.computeWorldMatrix(true); mesh.freezeWorldMatrix(); mesh.doNotSyncBoundingInfo = true; });
+    // Pré-G1b: consolidate/freeze only materials exclusive to static courtyard
+    // meshes (never shared/protagonist), after lights are fixed at 2 active.
+    const staticMaterials = new Map();
+    staticMeshes.forEach(mesh => { if (mesh.material) staticMaterials.set(mesh.material.uniqueId, mesh.material); });
+    const nonStaticMaterialIds = new Set(scene.meshes.filter(m => !staticMeshes.includes(m) && m.material).map(m => m.material.uniqueId));
+    scene.executeWhenReady(() => {
+      let frozen = 0;
+      staticMaterials.forEach(material => {
+        if (nonStaticMaterialIds.has(material.uniqueId)) return;
+        material.metadata = { ...(material.metadata || {}), isStaticExclusive: true };
+        if (material.metadata.isStaticExclusive === true) { material.freeze(); frozen++; }
+      });
+      window.__auroraStaticMaterialFreeze = { frozen, candidates: staticMaterials.size, lights: scene.lights.filter(l => l.isEnabled()).length };
+    });
     courtyardLoaded = true;
     refreshAssetStatus();
   })
