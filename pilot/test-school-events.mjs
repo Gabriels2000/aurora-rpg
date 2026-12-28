@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import { createSchoolEventEngine } from "./src/school-events.js";
+const event = { id:"test_event", title:"Evento de teste", completionTitle:"Título de teste", objectives:[{id:"one"},{id:"two"}] };
+const values = new Map();
+const storage = { getItem:key=>values.get(key) ?? null, setItem:(key,value)=>values.set(key,value) };
+const engine = createSchoolEventEngine({ events:[event], storage, key:"test" });
+engine.start("test_event");
+engine.completeObjective("test_event","one");
+assert.throws(()=>engine.finish("test_event"), /objectives remain/);
+engine.completeObjective("test_event","two");
+const finished = engine.finish("test_event");
+assert.equal(finished.events.test_event.status,"completed");
+assert.deepEqual(finished.earnedTitles,["Título de teste"]);
+assert.equal(engine.finish, engine.finish);
+const restored = createSchoolEventEngine({ events:[event], storage, key:"test" });
+assert.equal(restored.getState().events.test_event.status,"completed");
+assert.throws(()=>restored.start("missing"), /Unknown school event/);
+console.log("SCHOOL_EVENTS_ENGINE_PASS");
