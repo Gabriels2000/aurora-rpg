@@ -44,15 +44,16 @@ for (const file of files) {
   } else if (file.path === "docs/academia-aurora-canon.md") {
     content = content.split(/\r?\n/).filter(line => !/^\s*(?:São proibidos:|Lista de exclusões obrigatórias:)/i.test(line)).join("\n");
   }
+  const rawLines = content.split(/\r?\n/);
   for (const match of content.matchAll(forbidden)) {
-    const rawLines = fs.readFileSync(file.absolute, "utf8").split(/\r?\n/);
-    const line = rawLines.findIndex(value => value.includes(match[0])) + 1;
+    const line = content.slice(0, match.index).split(/\r?\n/).length;
     const sourceLine = rawLines[line - 1] || "";
-    const technicalSkinReference = match[0].toLowerCase() === "skin" &&
-      ((file.path === ".github/workflows/aurora-pilot-build.yml" && /skin attributes missing/i.test(sourceLine)) ||
-       (file.path === "blender/build_courtyard.py" && /ELSKIN=mat\(/.test(sourceLine)) ||
-       (file.path === "blender/build_protagonist_rig.py" && /SKIN=mat\(/.test(sourceLine)) ||
-       (file.path === "index.html" && /skin:mat\(/.test(sourceLine)));
+    const technicalSkinReference = match[0].toLowerCase() === "skin" && (
+      (file.path === ".github/workflows/aurora-pilot-build.yml" && /skin attributes missing/i.test(sourceLine)) ||
+      (file.path === "blender/build_courtyard.py" && (/\bELSKIN=mat\(/.test(sourceLine) || /,ELSKIN\)/.test(sourceLine))) ||
+      (file.path === "blender/build_protagonist_rig.py" && (/\bSKIN=mat\(/.test(sourceLine) || /,SKIN[,)]/.test(sourceLine))) ||
+      (file.path === "index.html" && (/\bskin:mat\(/.test(sourceLine) || /\bskin=mat\(/.test(sourceLine) || /,skin[,)]/.test(sourceLine)))
+    );
     if (!technicalSkinReference) hits.push({ file: file.path, line, match: match[0] });
   }
 }
