@@ -92,6 +92,26 @@ scene.fogDensity = 0.0028;
 scene.fogColor = new Color3(0.20, 0.27, 0.33);
 scene.collisionsEnabled = false;
 
+// Draw-call telemetry, measured per completed frame. Babylon's
+// engine._drawCalls is a PerfCounter: addCount() accumulates into `current`
+// and only fetchNewFrame() zeroes it (endFrame() merely folds statistics).
+// SceneInstrumentation normally performs that reset; this pilot does not
+// import it, so reading `current` directly returned every draw call since
+// page load accumulated across frames -- the old "721 draw calls" reading
+// was roughly eleven frames at the real per-frame cost, not one frame.
+// Mirror Babylon's own DrawCallsStrategy: reset at frame start, sample the
+// completed frame after render, and report last/average/max honestly.
+const drawCallSamples = [];
+let runtimeMaterialClones = 0;
+scene.onBeforeAnimationsObservable.add(() => { engine._drawCalls?.fetchNewFrame(); });
+scene.onAfterRenderObservable.add(() => {
+  const calls = engine._drawCalls?.current;
+  if (Number.isFinite(calls)) {
+    drawCallSamples.push(calls);
+    if (drawCallSamples.length > 120) drawCallSamples.shift();
+  }
+});
+
 const SPAWN_POSITION = Object.freeze({ x: 1.5, z: 8 });
 const CAMERA_LOOK_AHEAD_Z = 0.9;
 const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2, 0.40, 10.5, new Vector3(SPAWN_POSITION.x, 1.05, SPAWN_POSITION.z - CAMERA_LOOK_AHEAD_Z), scene);
@@ -353,6 +373,7 @@ const lanternLights = [[-6.8, -4.7], [6.8, -4.7], [3.8, 7.4]].map(([x, z], index
   pool.material = poolMaterial;
   pool.receiveShadows = false;
   pool.isPickable = false;
+  pool.computeWorldMatrix(true); pool.freezeWorldMatrix();
   runtimeOverlayMeshes.add(pool);
   return {
     set intensity(value) {
@@ -430,6 +451,7 @@ elowenBlobShadow.position.set(0, 0.04, -1.5);
 elowenBlobShadow.material = blobShadowMaterial;
 elowenBlobShadow.receiveShadows = false;
 elowenBlobShadow.isPickable = false;
+elowenBlobShadow.computeWorldMatrix(true); elowenBlobShadow.freezeWorldMatrix();
 runtimeOverlayMeshes.add(elowenBlobShadow);
 
 
@@ -587,6 +609,7 @@ noticeBoardMarker.position.set(8.6, 2.95, 1.8);
 noticeBoardMarker.rotation.y = Math.PI / 4;
 add(noticeBoardMarker, mats.warmGlow, false, false);
 noticeBoardMarker.isPickable = false;
+noticeBoardMarker.computeWorldMatrix(true); noticeBoardMarker.freezeWorldMatrix();
 runtimeOverlayMeshes.add(noticeBoardMarker); // survive the procedural-decor suppression below
 
 const lanternTargets = [
@@ -1090,7 +1113,26 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
       bounds: { minX: CAMERA_FOLLOW.minX, maxX: CAMERA_FOLLOW.maxX, minZ: CAMERA_FOLLOW.minZ, maxZ: CAMERA_FOLLOW.maxZ }
     };
   },
-  telemetry() { return { drawCalls: engine._drawCalls?.current ?? null, activeTriangles: Math.round(scene.getActiveIndices() / 3), activeMeshes: scene.getActiveMeshes().length, effectiveDpr: 1 / engine.getHardwareScalingLevel() }; },
+  telemetry() {
+    const active = scene.getActiveMeshes();
+    let activeSubMeshes = 0;
+    for (let i = 0; i < active.length; i++) activeSubMeshes += Math.max(1, active.data[i].subMeshes?.length || 0);
+    const samples = drawCallSamples;
+    return {
+      drawCalls: samples.length ? samples[samples.length - 1] : null,
+      drawCallsAvg: samples.length ? Math.round((samples.reduce((a, b) => a + b, 0) / samples.length) * 10) / 10 : null,
+      drawCallsMax: samples.length ? Math.max(...samples) : null,
+      drawCallSamples: samples.length,
+      drawCallsMethod: "per-frame: fetchNewFrame@onBeforeAnimations + current@onAfterRender",
+      activeTriangles: Math.round(scene.getActiveIndices() / 3),
+      activeMeshes: active.length,
+      activeSubMeshes,
+      particleSystems: scene.particleSystems.length,
+      materials: scene.materials.length,
+      runtimeMaterialClones,
+      effectiveDpr: 1 / engine.getHardwareScalingLevel()
+    };
+  },
   get frameCount() { return frameCount; }, get lastFrameAt() { return lastFrameAt; },
   get paused() { return pauseMovement; },
   get input() { return { right: Number(keys.has("d") || keys.has("arrowright") || directionActive("right")) - Number(keys.has("a") || keys.has("arrowleft") || directionActive("left")), down: Number(keys.has("s") || keys.has("arrowdown") || directionActive("down")) - Number(keys.has("w") || keys.has("arrowup") || directionActive("up")) }; },
@@ -1411,6 +1453,7 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
       if (mesh.getTotalVertices && mesh.getTotalVertices() > 0) {
         mesh.checkCollisions = false;
         mesh.receiveShadows = false;
+        mesh.isPickable = false;
       }
     });
     // Warm emissive lanterns/windows add depth without an expensive bloom pass.
@@ -1462,32 +1505,63 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
       }
     });
     // Elowen readability: her GLB meshes rendered near-black in the #717
-    // captures (black cylinder + beige book). Recolor cloned materials only;
-    // no GLB geometry or STATIC_MERGED__* mesh is altered.
+    // captures (black cylinder + beige book). The exact same target colors
+    // are applied, but without cloning a material per mesh piece: a source
+    // material used only by Elowen meshes with one shared outcome is
+    // recolored in place (zero clones, original material name preserved).
+    // A clone is created only when the source is also shared with a static
+    // courtyard mesh -- recoloring it in place would tint the scenery --
+    // or when Elowen meshes sharing one source need different colors; even
+    // then clones are cached per (source material, target color), never
+    // per piece. No GLB geometry or merged static mesh is altered.
+    const elowenMeshes = result.meshes.filter(mesh => mesh.name.startsWith("elowen-") && mesh.material?.clone);
+    const elowenTargetColor = mesh => {
+      const meshName = mesh.name.toLowerCase();
+      if (/hair/.test(meshName)) return [0.42, 0.25, 0.16];
+      if (/book|cover|page/.test(meshName)) return [0.72, 0.52, 0.28];
+      if (/face|hand|head/.test(meshName)) return [0.78, 0.58, 0.44];
+      if (/collar|trim|gold|belt/.test(meshName)) return [0.80, 0.58, 0.24];
+      if (/eyes?|pupil|lash/.test(meshName)) return [0.12, 0.07, 0.045];
+      if (/lip|mouth/.test(meshName)) return [0.48, 0.22, 0.20];
+      if (/cheek|blush/.test(meshName)) return [0.62, 0.32, 0.29];
+      if (/boot|shoe|leather/.test(meshName)) return [0.15, 0.10, 0.075];
+      const c = mesh.material.albedoColor;
+      if (c && 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b < 0.16) return [0.13, 0.40, 0.44];
+      return null;
+    };
+    const materialsSharedWithStatic = new Set(
+      result.meshes.filter(mesh => !mesh.name.startsWith("elowen-") && mesh.material).map(mesh => mesh.material)
+    );
+    const elowenOutcomes = new Map();
+    elowenMeshes.forEach(mesh => {
+      const color = elowenTargetColor(mesh);
+      const outcome = color ? color.join(",") : "keep";
+      if (!elowenOutcomes.has(mesh.material)) elowenOutcomes.set(mesh.material, new Set());
+      elowenOutcomes.get(mesh.material).add(outcome);
+    });
     const elowenMaterialCache = new Map();
-    result.meshes.filter(mesh => mesh.name.startsWith("elowen-") && mesh.material?.clone).forEach(mesh => {
-      const cacheKey = mesh.material.name + "|" + mesh.name.toLowerCase();
-      if (elowenMaterialCache.has(cacheKey)) { mesh.material = elowenMaterialCache.get(cacheKey); return; }
-      const cloned = mesh.material.clone(mesh.material.name + "-elowen-readable");
-      elowenMaterialCache.set(cacheKey, cloned);
-      if ("maxSimultaneousLights" in cloned) cloned.maxSimultaneousLights = 3;
-      if ("albedoColor" in cloned) {
-        const meshName = mesh.name.toLowerCase();
-        if (/hair/.test(meshName)) cloned.albedoColor = new Color3(0.42, 0.25, 0.16);
-        else if (/book|cover|page/.test(meshName)) cloned.albedoColor = new Color3(0.72, 0.52, 0.28);
-        else if (/face|hand|head/.test(meshName)) cloned.albedoColor = new Color3(0.78, 0.58, 0.44);
-        else if (/collar|trim|gold|belt/.test(meshName)) cloned.albedoColor = new Color3(0.80, 0.58, 0.24);
-        else if (/eyes?|pupil|lash/.test(meshName)) cloned.albedoColor = new Color3(0.12, 0.07, 0.045);
-        else if (/lip|mouth/.test(meshName)) cloned.albedoColor = new Color3(0.48, 0.22, 0.20);
-        else if (/cheek|blush/.test(meshName)) cloned.albedoColor = new Color3(0.62, 0.32, 0.29);
-        else if (/boot|shoe|leather/.test(meshName)) cloned.albedoColor = new Color3(0.15, 0.10, 0.075);
-        else {
-          const c = cloned.albedoColor;
-          if (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b < 0.16) cloned.albedoColor = new Color3(0.13, 0.40, 0.44);
-        }
+    const recoloredInPlace = new Set();
+    elowenMeshes.forEach(mesh => {
+      const source = mesh.material;
+      const color = elowenTargetColor(mesh);
+      const outcome = color ? color.join(",") : "keep";
+      const needsClone = materialsSharedWithStatic.has(source) || elowenOutcomes.get(source).size > 1;
+      let target;
+      if (!needsClone) {
+        if (recoloredInPlace.has(source)) return;
+        recoloredInPlace.add(source);
+        target = source;
+      } else {
+        const cacheKey = source.uniqueId + "|" + outcome;
+        if (elowenMaterialCache.has(cacheKey)) { mesh.material = elowenMaterialCache.get(cacheKey); return; }
+        target = source.clone(source.name + "-elowen-readable");
+        runtimeMaterialClones++;
+        elowenMaterialCache.set(cacheKey, target);
       }
-      if ("emissiveColor" in cloned) cloned.emissiveColor = new Color3(0.03, 0.035, 0.03);
-      mesh.material = cloned;
+      if ("maxSimultaneousLights" in target) target.maxSimultaneousLights = 3;
+      if (color && "albedoColor" in target) target.albedoColor = new Color3(color[0], color[1], color[2]);
+      if ("emissiveColor" in target) target.emissiveColor = new Color3(0.03, 0.035, 0.03);
+      mesh.material = target;
     });
     const staticMeshes = result.meshes.filter(mesh => mesh.getTotalVertices?.() > 0);
     window.__auroraCourtyardMeshes = () => staticMeshes.map(mesh => {
@@ -1502,6 +1576,11 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
     });
     courtyardTriangles = staticMeshes.reduce((sum, mesh) => sum + Math.round((mesh.getTotalIndices?.() || mesh.getIndices?.()?.length || 0) / 3), 0);
     courtyardDrawCalls = staticMeshes.reduce((sum, mesh) => sum + Math.max(1, mesh.subMeshes?.length || 0), 0);
+    // The courtyard (merged static groups + Elowen's detail meshes) never
+    // moves: freeze world matrices so the per-frame active-mesh evaluation
+    // skips recomputing them. Geometry, materials and draw order are
+    // untouched; the animated protagonist is deliberately not frozen.
+    staticMeshes.forEach(mesh => { mesh.computeWorldMatrix(true); mesh.freezeWorldMatrix(); });
     courtyardLoaded = true;
     refreshAssetStatus();
   })

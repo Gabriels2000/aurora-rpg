@@ -373,6 +373,12 @@ try{
  const fpsSamples=[];for(let i=0;i<12;i++){const n=Number((await page.locator("#fps").textContent()||"").replace(/[^0-9]/g,""));if(n>0)fpsSamples.push(n);await page.waitForTimeout(125)}
  const telemetry=await page.evaluate(()=>window.__auroraDebug.telemetry());const fpsAverage=fpsSamples.length?fpsSamples.reduce((a,b)=>a+b,0)/fpsSamples.length:0;
  if(!fpsAverage||!telemetry.activeTriangles||telemetry.drawCalls===null)throw Error("Runtime telemetry incomplete: "+JSON.stringify({fpsAverage,telemetry}));console.log("DESKTOP_TELEMETRY",JSON.stringify({fpsAverage,...telemetry}));
+ // Draw calls are sampled per completed frame (fetchNewFrame at frame start,
+ // current after render); the old accumulated reading is not comparable.
+ // Budget: <=150 draw calls/frame with the full scene, Elowen detail and
+ // particles visible -- no resolution/quality reduction involved.
+ if(telemetry.drawCallSamples<3||telemetry.drawCalls>150||telemetry.drawCallsAvg>150)throw Error("Per-frame draw-call budget failed (<=150): "+JSON.stringify(telemetry));
+ console.log("DRAW_CALLS_PER_FRAME",JSON.stringify({method:telemetry.drawCallsMethod,last:telemetry.drawCalls,avg:telemetry.drawCallsAvg,max:telemetry.drawCallsMax,samples:telemetry.drawCallSamples,activeMeshes:telemetry.activeMeshes,activeSubMeshes:telemetry.activeSubMeshes,particleSystems:telemetry.particleSystems,materials:telemetry.materials,runtimeMaterialClones:telemetry.runtimeMaterialClones,activeTriangles:telemetry.activeTriangles,fpsAverage}));
  await page.screenshot({path:"../artifacts/aurora-browser-smoke.png"});
  await page.close(); // Release desktop WebGL context before starting the mobile browser pass.
  const mobilePage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
