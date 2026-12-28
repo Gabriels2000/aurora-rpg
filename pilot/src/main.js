@@ -31,12 +31,18 @@ function setFatalError(error, context = "Falha inesperada no Aurora RPG") {
   console.error("[Aurora fatal]", context, error);
 }
 
+const isTouchDevice = (() => {
+  const ua = navigator.userAgent || "";
+  const iPadDesktopUA = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+  return /Mobi|iPhone|iPad|Android/i.test(ua) || iPadDesktopUA ||
+    navigator.maxTouchPoints > 0 || window.matchMedia?.("(pointer: coarse)").matches === true;
+})();
 const quality = document.getElementById("quality");
 const qualityStatus = document.getElementById("qualityStatus");
 let pendingQuality = quality?.value || "auto";
 let rendererReady = false;
 function qualityLabel(mode) {
-  const selected = mode === "auto" ? (/Mobi|iPhone|iPad|Android/i.test(navigator.userAgent) ? "low" : "balanced") : mode;
+  const selected = mode === "auto" ? (isTouchDevice ? "low" : "balanced") : mode;
   return selected === "low" ? "Baixa" : (selected === "high" ? "Alta" : "Equilibrada");
 }
 quality?.addEventListener("change", () => {
@@ -45,7 +51,7 @@ quality?.addEventListener("change", () => {
   if (rendererReady) setQuality(pendingQuality);
 });
 const canvas = document.getElementById("renderCanvas");
-const isMobile = /Mobi|iPhone|iPad|Android/i.test(navigator.userAgent);
+const isMobile = isTouchDevice;
 let engine;
 try {
   engine = new Engine(canvas, !isMobile, {
@@ -841,7 +847,7 @@ function saveProgress() {
     }));
   } catch {}
 }
-window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, saveStory,
+window.__auroraDeviceProfile = { isTouchDevice, isMobile, userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints || 0 };\nwindow.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, saveStory,
   cameraFollowStatus() {
     return {
       target: { x: camera.target.x, y: camera.target.y, z: camera.target.z },
@@ -1247,7 +1253,7 @@ function setQuality(mode) {
     } catch { return ""; }
   })();
   const softwareRenderer = /swiftshader|llvmpipe|software rasterizer/i.test(rendererInfo);
-  const selected = mode === "auto" ? (isMobile || softwareRenderer ? "low" : "balanced") : mode;
+  const selected = mode === "auto" ? (isTouchDevice || softwareRenderer ? "low" : "balanced") : mode;
   const preset = DPR_CAPS[selected] ? selected : "balanced";
   applyRenderScale(preset);
   scene.shadowsEnabled = preset !== "low" && Boolean(shadows);
@@ -1260,12 +1266,29 @@ function setQuality(mode) {
 rendererReady = true;
 setQuality(pendingQuality);
 
-window.addEventListener("resize", () => {
-  engine.resize();
-  setOrtho();
-});
-engine.runRenderLoop(() => {
+let resizeQueued = false;
+function resizeRenderer() {
+  if (resizeQueued) return;
+  resizeQueued = true;
+  requestAnimationFrame(() => {
+    resizeQueued = false;
+    if (engine.isDisposed) return;
+    engine.resize();
+    setOrtho();
+  });
+}
+window.addEventListener("resize", resizeRenderer, { passive: true });
+window.addEventListener("orientationchange", resizeRenderer, { passive: true });
+window.visualViewport?.addEventListener("resize", resizeRenderer, { passive: true });
+
+const renderFrame = () => {
+  if (document.hidden || engine.isDisposed) return;
   try { scene.render(); }
   catch (error) { window.__auroraRenderError = String(error?.stack || error); setFatalError(error, "Falha durante a renderização do cenário"); }
+};
+engine.runRenderLoop(renderFrame);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) engine.stopRenderLoop(renderFrame);
+  else engine.runRenderLoop(renderFrame);
 });
 setStatus("Piloto técnico Babylon.js · WASD/setas ou controles táteis · progresso salvo automaticamente. Arte final e testes em dispositivos reais ainda pendentes.");
