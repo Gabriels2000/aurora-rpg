@@ -14,8 +14,8 @@ delete world.canonicalScopeExclusions.prohibited;
 delete story.excludedFeatures;
 delete systems.exclusions;
 const canonical = read("../docs/academia-aurora-canon.md")
-  .replace(/São proibidos:[^\\n]*/gi, "")
-  .replace(/Lista de exclusões obrigatórias:[^\\n]*/gi, "");
+  .replace(/São proibidos:[^\n]*/gi, "")
+  .replace(/Lista de exclusões obrigatórias:[^\n]*/gi, "");
 const sources = [
   ["world.json", JSON.stringify(world)],
   ["story.json", JSON.stringify(story)],
@@ -30,7 +30,7 @@ const sources = [
   ["official canon (excluding the explicit prohibition list)", canonical],
   ["castle expansion plan", read("../docs/CASTELO_VIVO_EXPANSIVEL.md")]
 ];
-const forbidden = /\\bskins?\\b|\\bpesca\\b|\\bculin[aá]ria\\b|\\bxadrez\\b|\\bfotografia\\b|\\bmodo foto\\b|\\bjardinagem\\b|\\bdecora[cç][aã]o\\b|\\bcolecion[aá]veis pesados\\b|\\buniformes extras\\b|\\boutros pets\\b|\\bother pets\\b|\\bextra uniforms\\b|\\bgardening\\b|\\bchess\\b|\\bfishing\\b|\\bcooking\\b|\\bphotography\\b|\\bheavy collectibles\\b/gi;
+const forbidden = /\bskins?\b|\bpesca\b|\bculin[aá]ria\b|\bxadrez\b|\bfotografia\b|\bmodo foto\b|\bjardinagem\b|\bdecora[cç][aã]o\b|\bcolecion[aá]veis pesados\b|\buniformes extras\b|\boutros pets\b|\bother pets\b|\bextra uniforms\b|\bgardening\b|\bchess\b|\bfishing\b|\bcooking\b|\bphotography\b|\bheavy collectibles\b/gi;
 const hits = [];
 for (const [source, content] of sources) {
   for (const match of content.matchAll(forbidden)) hits.push({ source, match: match[0] });
