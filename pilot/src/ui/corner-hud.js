@@ -38,7 +38,7 @@ function injectStyles(doc) {
     #${ROOT_ID} .ch-crest{width:42px;height:48px;flex:0 0 42px;display:grid;place-items:center;clip-path:polygon(50% 0,94% 14%,88% 72%,50% 100%,12% 72%,6% 14%);background:linear-gradient(145deg,#d6b878,#765d35);color:#172638;font:700 18px/1 Georgia,serif;text-shadow:0 1px #fff8}
     #${ROOT_ID}[data-hp-state="low"] .ch-fill{background:linear-gradient(90deg,#8f2938,#e34b55)}
     #${ROOT_ID}[data-hp-state="mid"] .ch-fill{background:linear-gradient(90deg,#a66d2e,#e8b85d)}
-    @media(max-width:600px){#${ROOT_ID}{left:calc(8px + env(safe-area-inset-left));bottom:calc(148px + env(safe-area-inset-bottom));min-height:62px;padding:7px 9px;gap:8px;width:min(300px,calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)));border-radius:13px}#${ROOT_ID} .ch-portrait{width:44px;height:44px;flex-basis:44px}#${ROOT_ID} .ch-crest{width:34px;height:40px;flex-basis:34px}#${ROOT_ID} .ch-name{font-size:12px}}
+    @media(max-width:600px){#${ROOT_ID}{left:calc(8px + env(safe-area-inset-left));bottom:calc(148px + env(safe-area-inset-bottom));min-height:62px;padding:7px 9px;gap:8px;width:min(228px,calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)));border-radius:13px}#${ROOT_ID} .ch-portrait{width:44px;height:44px;flex-basis:44px}#${ROOT_ID} .ch-crest{width:34px;height:40px;flex-basis:34px}#${ROOT_ID} .ch-name{font-size:12px}}
     @media(prefers-reduced-motion:reduce){#${ROOT_ID} .ch-fill{transition:none}}
   `;
   doc.head.append(style);
@@ -139,6 +139,7 @@ export function mountCornerHud({ root = document.body, getState = () => ({}), in
   return {
     update,
     getState: () => ({ ...state }),
+    setVisible: visible => { host.hidden = !visible; },
     destroy: () => host.remove(),
     element: host
   };
