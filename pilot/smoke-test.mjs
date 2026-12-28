@@ -53,6 +53,7 @@ try{
  await page.locator('#houseChoices [data-house="Aurora"]').click();
  await page.locator("#dialogClose").click();
  await page.locator("#aurora-after-courtyard").waitFor({ state: "visible", timeout: 10000 });
+ if (await page.locator("#aurora-corner-hud").isVisible()) throw Error("HUD should be hidden during the cutscene");
  await page.locator("#aurora-after-courtyard button").click();
  if (!(await page.locator("#aurora-after-courtyard .ac-letter").isVisible())) throw Error("Cutscene letter was not displayed");
  for (let i = 0; i < 2; i++) await page.locator("#aurora-after-courtyard button").click();
@@ -60,6 +61,7 @@ try{
  await page.locator("#aurora-after-courtyard .ac-wallet").waitFor({ state: "visible" });
  await page.locator("#aurora-after-courtyard button", { hasText: "Confirmar compra" }).click();
  await page.locator("#aurora-after-courtyard button", { hasText: "Voltar ao pátio" }).click();
+ if (!(await page.locator("#aurora-corner-hud").isVisible())) throw Error("HUD did not return after the cutscene");
  const economyResult = await page.evaluate(() => JSON.parse(localStorage.getItem("aurora-rpg-economy-v1") || "null"));
  if (!economyResult || economyResult.studentCoins !== 4 || !economyResult.cutsceneCompleted ||
      !["field_notebook", "ink_and_quill", "beginner_rune_kit", "ingredient_pouch"].every(id => economyResult.inventory.some(item => item.id === id))) {
@@ -256,6 +258,39 @@ try {
          button.pointerEvents !== "auto" || button.touchAction !== "none" || button.userSelect !== "none" || !button.hit)) {
      throw new Error("WebKit D-pad overlay is not receiving touch: " + JSON.stringify(mobileInputLayout));
    }
+   // Run the same post-courtyard flow on WebKit at an iPhone-sized viewport.
+   await safariPage.evaluate(() => localStorage.setItem("aurora-rpg-save-v1", JSON.stringify({
+     version: 1, questStep: 5, spellUnlocked: true,
+     litLanterns: ["lantern1", "lantern2", "lantern3"], selectedHouse: null
+   })));
+   await safariPage.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+   await safariPage.waitForFunction(() => { const a = window.__auroraAssetStatus?.(); return a && a.courtyardLoaded && a.protagonistLoaded; }, undefined, { timeout: 90000, polling: 100 });
+   await safariPage.locator("#storyToggle").click();
+   await safariPage.locator('#houseChoices [data-house="Aurora"]').click();
+   await safariPage.locator("#dialogClose").click();
+   await safariPage.locator("#aurora-after-courtyard").waitFor({ state: "visible", timeout: 10000 });
+   if (await safariPage.locator("#aurora-corner-hud").isVisible()) throw new Error("WebKit HUD remained visible under cutscene");
+   await safariPage.locator("#aurora-after-courtyard button").click();
+   if (!(await safariPage.locator("#aurora-after-courtyard .ac-letter").isVisible())) throw new Error("WebKit cutscene letter did not render");
+   for (let i = 0; i < 2; i++) await safariPage.locator("#aurora-after-courtyard button").click();
+   await safariPage.locator("#aurora-after-courtyard button").click();
+   await safariPage.locator("#aurora-after-courtyard .ac-wallet").waitFor({ state: "visible" });
+   await safariPage.locator("#aurora-after-courtyard button", { hasText: "Confirmar compra" }).click();
+   await safariPage.locator("#aurora-after-courtyard button", { hasText: "Voltar ao pátio" }).click();
+   const webkitCutscene = await safariPage.evaluate(() => ({
+     economy: JSON.parse(localStorage.getItem("aurora-rpg-economy-v1") || "null"),
+     hudVisible: !document.querySelector("#aurora-corner-hud")?.hidden &&
+       getComputedStyle(document.querySelector("#aurora-corner-hud")).display !== "none",
+     house: document.querySelector("#aurora-corner-hud .ch-house")?.textContent,
+     hud: document.querySelector("#aurora-corner-hud")?.getBoundingClientRect().toJSON(),
+     dpad: document.querySelector("#touch")?.getBoundingClientRect().toJSON()
+   }));
+   if (webkitCutscene.economy?.studentCoins !== 4 || !webkitCutscene.economy?.cutsceneCompleted ||
+       !webkitCutscene.hudVisible || webkitCutscene.house !== "Aurora" ||
+       webkitCutscene.hud.bottom > webkitCutscene.dpad.top) {
+     throw new Error("WebKit cutscene/HUD integration failed: " + JSON.stringify(webkitCutscene));
+   }
+   console.log("WEBKIT_CUTSCENE_AND_HUD_PASS", JSON.stringify(webkitCutscene));
    const spawn = await safariPage.evaluate(() => window.__auroraDebug.spawnCollision);
    if (!spawn.clear || spawn.blocked) throw new Error("Runtime spawn (0,10) is blocked: " + JSON.stringify(spawn));
    const characterInfo = await safariPage.evaluate(() => window.__auroraCharacterInfo || null);
