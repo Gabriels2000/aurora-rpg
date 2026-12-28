@@ -41,7 +41,10 @@ try{
    }
    console.log("GLB_HTTP_200",name,b.length); console.log("GLB_STRUCTURE_OK",name,JSON.stringify({nodes:nodeNames.length,meshes:gltf.meshes.length,materials:materialNames.length}));
  }
- await page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded&&!a.fatal&&["academy","cart","noticeboard","lantern3","east-wall","west-wall"].every(id=>a.colliderIds.includes(id))},undefined,{timeout:90000,polling:100});await frames(3);
+ await page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&(a.fatal||(a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded&&["academy","cart","noticeboard","lantern3","east-wall","west-wall"].every(id=>a.colliderIds.includes(id))))},undefined,{timeout:90000,polling:100});
+ const assetDiagnostic=await page.evaluate(()=>({assets:window.__auroraAssetStatus?.(),status:document.querySelector("#status")?.textContent,renderError:window.__auroraRenderError||null,visual:window.__auroraVisualStatus?.()}));
+ if(assetDiagnostic.assets?.fatal||!assetDiagnostic.assets?.courtyardLoaded||!assetDiagnostic.assets?.protagonistLoaded||!assetDiagnostic.assets?.metadataLoaded)throw Error("Asset import did not complete: "+JSON.stringify({...assetDiagnostic,consoleErrors:errors}));
+ await frames(3);
  const initialSpawn=await page.evaluate(()=>({position:{x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z},expected:window.__auroraDebug.spawnPosition,collision:window.__auroraDebug.spawnCollision,camera:{x:window.__auroraDebug.camera.position.x,y:window.__auroraDebug.camera.position.y,z:window.__auroraDebug.camera.position.z},cameraTarget:{x:window.__auroraDebug.camera.target.x,y:window.__auroraDebug.camera.target.y,z:window.__auroraDebug.camera.target.z},screenBounds:window.__auroraCharacterInfo?.screenBounds}));
  // Preserve the initial desktop spawn frame before later assertions can terminate the smoke test.
  await page.screenshot({path:"../artifacts/aurora-spawn-desktop.png"});
