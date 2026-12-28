@@ -171,21 +171,7 @@ const mats = {
   warmGlow: material("warm-lantern-glass", "#f5b85b", 0.24, 0.08)
 };
 
-// Poly Haven CC0 albedo maps are local build assets. These are applied only to
-// the reusable procedural modular kit; Blender's AO-baked GLB materials remain untouched.
-const localKitTextures = [
-  [mats.roof, "/assets/materials/slate-stone.webp", 2, 2],
-  [mats.grass, "/assets/materials/moss-ground.webp", 3, 3],
-  [mats.wood, "/assets/materials/weathered-wood.webp", 2, 2],
-  [mats.trim, "/assets/materials/aged-brass.webp", 2, 2]
-];
-for (const [target, url, uScale, vScale] of localKitTextures) {
-  const texture = new Texture(url, scene, false, false, Texture.TRILINEAR_SAMPLINGMODE);
-  texture.wrapU = Texture.WRAP_ADDRESSMODE; texture.wrapV = Texture.WRAP_ADDRESSMODE;
-  texture.uScale = uScale; texture.vScale = vScale; texture.gammaSpace = true;
-  target.albedoTexture = texture;
-}
-
+// Procedural blockout materials are disposed before gameplay GLBs are imported.
 function add(mesh, mat, cast = true, collision = true) {
   mesh.material = mat;
   mesh.checkCollisions = collision;
@@ -1408,13 +1394,15 @@ scene.onBeforeRenderObservable.add(() => {
   }
 });
 
-// Suppress procedural substitutes: a GLB failure must be explicit, never look like a successful fallback.
-blockoutMeshes.forEach(mesh => { mesh.setEnabled(false); mesh.isPickable = false; });
-// No runtime teacher or character substitutes remain; only Blender GLBs are visible.
-// Keep the invisible collision capsule and runtime overlay discs (pools + blob shadows),
-// disable every other procedural visual mesh.
+// The procedural blockout is authoring scaffolding only. Dispose it before
+// importing the approved GLBs so unused meshes/materials/textures do not remain
+// in Babylon's scene registries or consume GPU resources.
 const proceduralDecorMeshes = [...scene.meshes].filter(mesh => mesh !== collider && !runtimeOverlayMeshes.has(mesh));
-proceduralDecorMeshes.forEach(mesh => { mesh.setEnabled(false); mesh.isPickable = false; });
+proceduralDecorMeshes.forEach(mesh => mesh.dispose(false, false));
+blockoutMeshes.length = 0;
+for (const material of Object.values(mats)) {
+  if (!scene.meshes.some(mesh => mesh.material === material)) material.dispose(true, true);
+}
 // Load the real Blender-exported courtyard and the fixed protagonist rig.
 let courtyardLoaded = false;
 let protagonistLoaded = false;
@@ -1462,7 +1450,6 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
     scene.materials.forEach(material => {
       if ("maxSimultaneousLights" in material) material.maxSimultaneousLights = 3;
     });
-    blockoutMeshes.forEach(mesh => { mesh.visibility = 0; mesh.isPickable = false; });
     result.meshes.forEach(mesh => {
       if (mesh.getTotalVertices && mesh.getTotalVertices() > 0) {
         mesh.checkCollisions = false;

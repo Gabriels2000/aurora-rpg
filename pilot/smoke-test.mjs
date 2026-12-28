@@ -378,7 +378,9 @@ try{
  console.log("FRAME_TIME",JSON.stringify(frameStats));
  const telemetry=await page.evaluate(()=>window.__auroraDebug.telemetry());const fpsAverage=meanMs?1000/meanMs:0;
  if(fpsAverage<3.5)throw Error("fpsAverage gate failed (>=3.5): "+JSON.stringify({fpsAverage,frameStats}));
- if(!fpsAverage||!telemetry.activeTriangles||telemetry.drawCalls===null)throw Error("Runtime telemetry incomplete: "+JSON.stringify({fpsAverage,telemetry}));console.log("DESKTOP_TELEMETRY",JSON.stringify({fpsAverage,...telemetry}));
+ if(!fpsAverage||!telemetry.activeTriangles||telemetry.drawCalls===null)throw Error("Runtime telemetry incomplete: "+JSON.stringify({fpsAverage,telemetry}));
+ if(telemetry.runtimeMaterialClones!==0)throw Error("Runtime material clone budget failed (must remain zero): "+JSON.stringify(telemetry));
+ console.log("DESKTOP_TELEMETRY",JSON.stringify({fpsAverage,...telemetry}));
  // Draw calls are sampled per completed frame (fetchNewFrame at frame start,
  // current after render); the old accumulated reading is not comparable.
  // Budget: <=150 draw calls/frame with the full scene, Elowen detail and

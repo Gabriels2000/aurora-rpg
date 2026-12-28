@@ -54,6 +54,8 @@ def _validate_rig_export():
     missing_clips = [c for c in ("Idle", "Walk", "CastLume") if c not in info["animations"]]
     if missing_clips:
         raise RuntimeError("protagonist GLB animation clips missing: %r (found %r)" % (missing_clips, info["animations"]))
+    if info["meshCount"] > 9:
+        raise RuntimeError("protagonist draw-group budget exceeded: %d meshes (maximum 9, one per material)" % info["meshCount"])
     for extra in ("aurora_protagonist_preview.png", "protagonist_threequarter_walk.png", "protagonist_castlume.png"):
         artifact = OUT / extra
         if not artifact.is_file() or artifact.stat().st_size == 0:
@@ -142,6 +144,37 @@ for o in [o for o in S.objects if o.type=="MESH" and o!=arm]:
         p=o.matrix_world@v.co;near=nearest(p);d0,d1=near[0][0],near[1][0];w=.75 if d0+d1<1e-6 else max(.55,min(.92,d1/(d0+d1)))
         groups[near[0][1]].add([v.index],w,"REPLACE");groups[near[1][1]].add([v.index],1-w,"ADD")
     mod=o.modifiers.new("Smooth deformation","ARMATURE");mod.object=arm;o.parent=arm;parts.append(o)
+# Merge skinned character parts by material after weight assignment. Every part
+# shares the same armature and vertex-group names, so weights and animation remain.
+source_meshes=[o for o in S.objects if o.type=="MESH"]
+material_groups={}
+for ob in source_meshes:
+    if len(ob.data.materials)!=1 or ob.data.materials[0] is None:
+        raise RuntimeError("Character mesh must have exactly one assigned material: %s" % ob.name)
+    material_groups.setdefault(ob.data.materials[0].name,[]).append(ob)
+for material_name, objects in material_groups.items():
+    if len(objects)<2:
+        continue
+    bpy.ops.object.select_all(action="DESELECT")
+    for ob in objects:
+        ob.select_set(True)
+    bpy.context.view_layer.objects.active=objects[0]
+    bpy.ops.object.join()
+    joined=objects[0]
+    joined.name="AuroraStudent | "+material_name
+    joined.data.name=joined.name+" mesh"
+    joined.parent=arm
+    armature_modifiers=[mod for mod in joined.modifiers if mod.type=="ARMATURE"]
+    if len(armature_modifiers)!=1 or armature_modifiers[0].object!=arm:
+        raise RuntimeError("Merged character mesh lost its single Aurora armature modifier: %s" % joined.name)
+    missing_groups=[bone_name for bone_name in segments if joined.vertex_groups.get(bone_name) is None]
+    if missing_groups:
+        raise RuntimeError("Merged character mesh lost bone vertex groups: %s %r" % (joined.name,missing_groups))
+merged_meshes=[o for o in S.objects if o.type=="MESH"]
+if len(merged_meshes)>9:
+    raise RuntimeError("Character batching failed: %d meshes remain for %d materials" % (len(merged_meshes),len(material_groups)))
+print("PROTAGONIST_BATCHING",{"sourceMeshes":len(source_meshes),"mergedMeshes":len(merged_meshes),"materials":len(material_groups),"armature":"preserved","vertexGroups":"preserved"},flush=True)
+
 # actions are separate named animation clips, all in-place (root never translated)
 def action(name,keys):
     arm.animation_data_create();arm.animation_data.action=None
