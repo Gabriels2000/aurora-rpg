@@ -737,12 +737,19 @@ try {
      const stalePattern = /practice-lantern|academy banner|arrival-portal-plaque|arrival-notice-board|pine-crown|stone-path|player-torso|elowen-teacher-body/i;
      const visibleStale = meshes.filter(mesh => stalePattern.test(mesh.name) && mesh.isEnabled() && mesh.visibility > 0).map(mesh => mesh.name);
      const teacherMeshes = meshes.filter(mesh => mesh.name.startsWith("elowen-"));
+     const names = teacherMeshes.map(mesh => mesh.name.toLowerCase());
      return { visibleStale, teacherMeshCount: teacherMeshes.length,
        teacherCapsule: teacherMeshes.some(mesh => mesh.name === "elowen-teacher-body"),
-       teacherVisible: teacherMeshes.some(mesh => mesh.isEnabled() && mesh.visibility > 0) };
+       teacherVisible: teacherMeshes.some(mesh => mesh.isEnabled() && mesh.visibility > 0),
+       hasEyes: names.some(name => name.includes("deep-eyes")),
+       hasIvoryEyes: names.some(name => name.includes("ivory-sclera")),
+       hasMouth: names.some(name => name.includes("soft-lips") || name.includes("mouth")),
+       hasHands: names.some(name => name.includes("hand-skin")),
+       hasBook: names.some(name => name.includes("illuminated-amber-book")) };
    });
    if (visualAudit.visibleStale.length || visualAudit.teacherMeshCount < 4 ||
-       visualAudit.teacherCapsule || !visualAudit.teacherVisible) {
+       visualAudit.teacherCapsule || !visualAudit.teacherVisible || !visualAudit.hasEyes ||
+       !visualAudit.hasIvoryEyes || !visualAudit.hasMouth || !visualAudit.hasHands || !visualAudit.hasBook) {
      throw new Error("Procedural overlays / Elowen visual audit failed: " + JSON.stringify(visualAudit));
    }
    console.log("WEBKIT_VISUAL_AUDIT_PASS", JSON.stringify(visualAudit));

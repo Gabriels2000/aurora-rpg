@@ -34,6 +34,13 @@ def mat(n,c,kind=None,metal=0,emit=None):
         t=m.node_tree.nodes.new("ShaderNodeTexImage");t.image=image(n+" procedural",512 if kind=="ground" else 256,kind);m.node_tree.links.new(t.outputs["Color"],p.inputs["Base Color"])
     return m
 MOSS=mat("Deep moss ground",(.13,.20,.13),"ground");ST=mat("Academy stone",(.43,.47,.49),"stone");SL=mat("Slate roofing",(.10,.15,.21),"slate");WD=mat("Aged red cedar",(.29,.11,.065),"wood");BR=mat("Brushed brass",(.58,.39,.15),"brass",.65);IR=mat("Forged dark iron",(.065,.08,.095),"iron",.8);PN=mat("Deep evergreen",(.025,.14,.10));PN2=mat("Evergreen highlight",(.045,.21,.14));AM=mat("Autumn amber foliage",(.48,.22,.055));GL=mat("Amber window glass",(.95,.38,.08),None,0,(1,.25,.035));GL.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=1.4;TE=mat("Teal rune glass",(.02,.3,.32),None,.45,(.02,.25,.27));TE.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=1.1;PAPER=mat("Old parchment",(.82,.72,.53));RED=mat("Oxblood cloth",(.38,.035,.05));EL=mat("Elowen layered robe",(.055,.13,.22));EL2=mat("Elowen teal mantle",(.055,.26,.28));ELHAIR=mat("Elowen chestnut hair",(.25,.085,.045));ELSKIN=mat("Elowen warm skin",(.72,.43,.31));BOOK=mat("Elowen illuminated amber book",(.82,.48,.13),None,.2,(1,.48,.14));BOOK.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=2.2
+EYEIVORY=mat("Elowen ivory sclera",(.90,.84,.72))
+EYES=mat("Elowen deep eyes",(.055,.035,.026))
+EYEGLINT=mat("Elowen eye glint",(.96,.90,.75))
+LIPS=mat("Elowen soft lips",(.48,.22,.20))
+CHEEK=mat("Elowen cheek blush",(.62,.32,.29))
+HAND=mat("Elowen hand skin",(.72,.43,.31))
+LEATHER=mat("Elowen dark leather",(.12,.085,.065))
 def finish(o,m,b=.035):
     o.data.materials.append(m)
     if b:
@@ -184,13 +191,32 @@ cyl("elowen-layered-robe",(0,-1.5,1.02),.50,1.82,EL,24)
 cyl("elowen-outer-mantle",(0,-1.52,1.04),.43,1.56,EL2,24)
 cyl("elowen-gold-robe-hem",(0,-1.5,.20),.51,.09,BR,32)
 bpy.ops.mesh.primitive_torus_add(major_radius=.28,minor_radius=.055,major_segments=24,minor_segments=8,location=(0,-1.5,1.68),rotation=(math.pi/2,0,0));finish(bpy.context.object,BR,.008);bpy.context.object.name="elowen-gold-collar"
+cyl("elowen-neck",(0,-1.52,1.68),.13,.27,ELSKIN,16)
 ball("elowen-face",(0,-1.52,1.95),(.27,.25,.32),ELSKIN)
 ball("elowen-swept-hair",(0,-1.49,2.16),(.32,.29,.23),ELHAIR)
+# Distinct facial landmarks make Elowen readable at the normal gameplay camera.
 for side in (-1,1):
+    ball("elowen-ear",(side*.255,-1.55,1.94),(.06,.075,.085),ELSKIN)
+    ball("elowen-eye-ivory",(side*.095,-1.754,1.985),(.056,.035,.039),EYEIVORY)
+    ball("elowen-eye-iris",(side*.095,-1.785,1.985),(.027,.018,.028),EYES)
+    ball("elowen-eye-highlight",(side*.085,-1.802,1.999),(.009,.006,.009),EYEGLINT)
+    rod("elowen-eyebrow",(side*.05,-1.765,2.055),(side*.145,-1.75,2.072),.018,ELHAIR)
+    ball("elowen-cheek-blush",(side*.17,-1.766,1.89),(.045,.012,.026),CHEEK)
     ball("elowen-long-hair-lock",(side*.24,-1.54,1.83),(.10,.13,.34),ELHAIR)
+    ball("elowen-swept-bang",(side*.105,-1.72,2.12),(.14,.075,.095),ELHAIR)
     rod("elowen-robe-sleeve",(side*.31,-1.52,1.48),(side*.55,-1.83,1.08),.12,EL2)
+    ball("elowen-hand",(side*.56,-1.86,1.06),(.105,.085,.12),HAND)
+    ball("elowen-boot",(side*.19,-2.05,.12),(.16,.25,.11),LEATHER)
+ball("elowen-nose",(0,-1.79,1.93),(.035,.045,.058),ELSKIN)
+rod("elowen-mouth",(-.058,-1.782,1.842),(.058,-1.782,1.842),.012,LIPS)
+# Fine gold details define the uniform without competing with the face or book.
+bpy.ops.mesh.primitive_torus_add(major_radius=.49,minor_radius=.022,major_segments=32,minor_segments=6,location=(0,-1.5,.82));finish(bpy.context.object,BR,.004);bpy.context.object.name="elowen-gold-waist-sash"
+for button_z in (.92,1.16,1.40):
+    ball("elowen-gold-robe-button",(0,-2.025,button_z),(.032,.018,.032),BR)
 box("elowen-illuminated-book",(.56,-1.92,1.18),(.34,.12,.42),BOOK,.025)
 box("elowen-book-pages",(.56,-2.0,1.18),(.28,.035,.34),PAPER,.012)
+rod("elowen-book-gold-spine",(.39,-2.0,.99),(.39,-2.0,1.37),.018,BR)
+ball("elowen-book-clasp",(.56,-2.005,1.18),(.045,.014,.055),BR)
 # Ambient occlusion is baked after static material merging, directly into the active
 # vertex-color layer exported as glTF COLOR_0. Warm/cool contrast is already in
 # the moss/slate ground texture and emissive amber/teal material textures.
