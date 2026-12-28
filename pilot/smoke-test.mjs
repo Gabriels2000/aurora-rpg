@@ -73,6 +73,49 @@ try{
  await page.waitForFunction(()=>Number((document.querySelector("#fps")?.textContent||"").replace(/[^0-9]/g,""))>0,undefined,{timeout:90000,polling:100});
  const restored=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
  if(Math.abs(restored.x-saved.x)>.05||Math.abs(restored.z-saved.z)>.05)throw Error("Autosave restore failed");
+
+ // Complete the playable first-arrival quest, not only engine startup and movement.
+ async function moveStoryActor(x,z,id){
+  await page.evaluate(({x,z})=>{const d=window.__auroraDebug;d.player.position.set(x,0,z);d.collider.position.set(x,0.86,z);d.camera.target.set(x,1.05,z);},{x,z});
+  const start=await page.evaluate(()=>window.__auroraDebug.frameCount);await frames(start+5);
+  await page.waitForFunction(expected=>window.__auroraDebug.getNearbyActor()===expected,id,{timeout:10000,polling:100});
+ }
+ async function interactStoryActor(x,z,id){
+  await moveStoryActor(x,z,id);await page.keyboard.press("e");
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector("#storyDialog")).display==="block",undefined,{timeout:5000});
+  await page.locator("#dialogClose").click();
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector("#storyDialog")).display==="none",undefined,{timeout:5000});
+ }
+ async function castAtLantern(x,z,id){
+  await page.evaluate(({x,z})=>{const d=window.__auroraDebug;d.player.position.set(x,0,z);d.collider.position.set(x,0.86,z);d.camera.target.set(x,1.05,z);},{x,z});
+  const start=await page.evaluate(()=>window.__auroraDebug.frameCount);await frames(start+5);
+  await page.waitForFunction(expected=>window.__auroraDebug.getNearbyLantern()===expected,id,{timeout:10000,polling:100});
+  await page.keyboard.press("1");
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector("#storyDialog")).display==="block",undefined,{timeout:5000});
+  await page.locator("#dialogClose").click();
+  await page.waitForFunction(()=>{const s=JSON.parse(localStorage.getItem("aurora-rpg-save-v1")||"null");return s?.litLanterns?.includes(id)},undefined,{timeout:5000});
+ }
+ if(await page.evaluate(()=>window.__auroraDebug.getQuestStep())!==0)throw Error("Fresh browser context did not start at first-year quest step 0");
+ await interactStoryActor(0,-10.8,"portal");
+ if(await page.evaluate(()=>window.__auroraDebug.getQuestStep())!==1)throw Error("Portal interaction did not advance first-year quest");
+ await interactStoryActor(0,-1.5,"elowen");
+ if(await page.evaluate(()=>window.__auroraDebug.getQuestStep())!==2)throw Error("First Elowen conversation did not advance quest");
+ await interactStoryActor(8.6,1.8,"mural");
+ if(await page.evaluate(()=>window.__auroraDebug.getQuestStep())!==3)throw Error("Notice board interaction did not advance quest");
+ await interactStoryActor(0,-1.5,"elowen");
+ const spellState=await page.evaluate(()=>({step:window.__auroraDebug.getQuestStep(),save:JSON.parse(localStorage.getItem("aurora-rpg-save-v1")||"null")}));
+ if(spellState.step!==4||!spellState.save?.spellUnlocked)throw Error("Elowen did not unlock Lumen: "+JSON.stringify(spellState));
+ await castAtLantern(-6.8,-4.7,"lantern1");
+ await castAtLantern(6.8,-4.7,"lantern2");
+ await castAtLantern(3.8,7.4,"lantern3");
+ if(await page.evaluate(()=>window.__auroraDebug.getQuestStep())!==5)throw Error("Lighting all three lanterns did not unlock house selection");
+ await page.locator('#houseChoices [data-house="Aurora"]').click();
+ await page.waitForFunction(()=>window.__auroraDebug.getQuestStep()===6,undefined,{timeout:5000});
+ const journeySave=await page.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")||"null"));
+ if(journeySave?.selectedHouse!=="Aurora"||journeySave.litLanterns?.length!==3||!journeySave.spellUnlocked)throw Error("First-year journey did not persist its complete state: "+JSON.stringify(journeySave));
+ await page.locator("#dialogClose").click();
+ console.log("FIRST_YEAR_JOURNEY_PASS",JSON.stringify({questStep:6,spell:"Lumen",litLanterns:journeySave.litLanterns,selectedHouse:journeySave.selectedHouse,persisted:true}));
+
  const fpsSamples=[];for(let i=0;i<12;i++){const n=Number((await page.locator("#fps").textContent()||"").replace(/[^0-9]/g,""));if(n>0)fpsSamples.push(n);await page.waitForTimeout(125)}
  const telemetry=await page.evaluate(()=>window.__auroraDebug.telemetry());const fpsAverage=fpsSamples.length?fpsSamples.reduce((a,b)=>a+b,0)/fpsSamples.length:0;
  if(!fpsAverage||!telemetry.activeTriangles||telemetry.drawCalls===null)throw Error("Runtime telemetry incomplete: "+JSON.stringify({fpsAverage,telemetry}));console.log("DESKTOP_TELEMETRY",JSON.stringify({fpsAverage,...telemetry}));

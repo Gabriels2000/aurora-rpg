@@ -9,8 +9,10 @@
 ## Automated browser smoke test
 - CI downloads the generated Blender GLB and places it in `pilot/public/assets/`.
 - Playwright opens the Vite preview in headless Chromium with SwiftShader.
-- The test waits for the courtyard GLB, skinned protagonist GLB and exported walk-cycle animation group, starts the clip for a browser capture, moves the player, verifies localStorage autosave, reloads the page and confirms the saved position is restored. It also checks page/request errors and saves a real browser screenshot.
-- This validates Chromium asset loading only; it does not prove performance on Intel UHD 620 or Safari iOS.
+- The Chromium pass validates GLB/animation loading, collision probes, five active lights, camera rotation/follow/bounds, all eight movement directions and facing, quality/DPR caps, no external requests/audio UI, and localStorage position restore.
+- It also walks the complete first-arrival mission: portal → Elowen → notice board → Lumen → three lanterns → house choice, then verifies the saved quest state.
+- A separate Playwright WebKit pass checks the mobile HUD, safe areas, character framing, all four D-pad directions through pointer and touch paths, and visible load-error diagnostics.
+- These are automated browser-engine checks; they do not prove physical iPhone Safari behavior or performance on Intel UHD 620 / a physical Galaxy Tab.
 
 ## PC de referência
 - Intel Core i5 de 8ª geração.
