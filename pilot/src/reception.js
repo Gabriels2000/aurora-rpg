@@ -76,8 +76,8 @@ export function makeHall(scene,woodTexture) {
   const orb=(m,x,y,z,diameterX,diameterY,diameterZ)=>part(m,x,y,z,MeshBuilder.CreateSphere("bead",{diameterX,diameterY,diameterZ,segments:5},scene));
   for(let i=0;i<24;i++){
     const w=i<20?20:5.8;
-    box(oak,0,-.085,-31.5+i,w,.17,.99);
-    for(let x=-w/2+.25;x<w/2;x+=2) box(walnut,x,-.005,-31.5+i,.018,.014,1);
+    box(oak,0,-.085,-31.5+i,w,.17,1.01);
+    for(let x=-w/2+.25;x<w/2;x+=2) box(walnut,x+(i%2)*.65,-.005,-31.5+i,.012,.012,1);
   }
   box(blue,0,.019,-18,4,.036,20);
   for(const s of [-1,1]){
@@ -115,7 +115,39 @@ export function makeHall(scene,woodTexture) {
     box(walnut,side*4.1,2.48,-20,.48,.24,3.08);
     box(brass,side*4.1,2.63,-20,.52,.09,3.16);
   }
-  box(shadow,0,3,-32,20,6,.4);
+  // Architectural detail shares the existing material batches.
+  for(const side of [-1,1]){
+    const x=side*9.84;
+    for(const z of [-16.5,-19.5,-22.5,-25.5,-28.5]){
+      box(walnut,x,.48,z,.14,.78,2.55);
+      box(brass,x-side*.09,.88,z,.08,.065,2.58);
+      box(stone,x,1.55,z,.19,1.1,.19);
+    }
+    for(const z of [-18,-26]){
+      box(walnut,x-side*.12,1.57,z,.15,1.1,.85);
+      box(brass,x-side*.21,1.57,z,.04,.93,.69);
+      box(blue,x-side*.24,1.57,z,.04,.78,.54);
+      orb(ice,x-side*.28,1.67,z,.06,.31,.28);
+    }
+    for(const z of [-15,-23]){
+      box(walnut,side*4.25,.12,z,.98,.12,.98);
+    }
+    // Border inlays, flush with floor and outside the central rug.
+    box(brass,side*3.05,.012,-21,.035,.014,18);
+    box(walnut,side*3.22,.012,-21,.09,.014,18);
+  }
+  for(const z of [-13,-29]){
+    box(walnut,0,.014,z,6.2,.018,.12);
+    box(brass,0,.025,z+.14,6.2,.014,.035);
+  }
+  // Recessed window surrounds and stone pilasters.
+  for(let i=-4;i<=4;i++){
+    const x=i*2.12;
+    for(const dx of [-.78,.78])box(stone,x+dx,3.65,-31.49,.16,3.2,.18);
+    box(stone,x,2.12,-31.47,1.72,.17,.32);
+    box(brass,x,5.18,-31.46,1.64,.09,.15);
+  }
+    box(shadow,0,3,-32,20,6,.4);
   for(let i=-4;i<=4;i++){
     const x=i*2.12;
     box(ember,x,3.65,-31.75,1.35,2.94,.08);
