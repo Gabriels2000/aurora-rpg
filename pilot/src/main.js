@@ -1,5 +1,6 @@
 import "@babylonjs/loaders/glTF";
 import { mountAfterCourtyardCutscene } from "./cutscenes/after-courtyard.js";
+import { mountCornerHud } from "./ui/corner-hud.js";
 import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader.js";
 import {
   ArcRotateCamera, Color3, Color4, DirectionalLight, Engine, HemisphericLight,
@@ -358,6 +359,43 @@ try {
   }
 } catch {}
 
+let playerVitals = { hp: 100, maxHp: 100 };
+try {
+  const savedVitals = JSON.parse(localStorage.getItem("aurora-rpg-vitals-v1") || "null");
+  if (savedVitals && savedVitals.version === 1) {
+    playerVitals.maxHp = Math.max(1, Math.min(1000, Math.floor(Number(savedVitals.maxHp) || 100)));
+    playerVitals.hp = Math.max(0, Math.min(playerVitals.maxHp, Math.floor(Number(savedVitals.hp) || playerVitals.maxHp)));
+  }
+} catch {}
+const cornerHud = mountCornerHud({
+  getState: () => ({
+    name: "Estudante",
+    hp: playerVitals.hp,
+    maxHp: playerVitals.maxHp,
+    house: selectedHouse || "Academia Aurora",
+    houseInitial: selectedHouse ? selectedHouse.slice(0, 1) : "A"
+  })
+});
+function updateCornerHud() {
+  cornerHud.update({
+    name: "Estudante",
+    hp: playerVitals.hp,
+    maxHp: playerVitals.maxHp,
+    house: selectedHouse || "Academia Aurora",
+    houseInitial: selectedHouse ? selectedHouse.slice(0, 1) : "A"
+  });
+}
+function savePlayerVitals() {
+  try { localStorage.setItem("aurora-rpg-vitals-v1", JSON.stringify({ version: 1, ...playerVitals, updatedAt: Date.now() })); } catch {}
+}
+window.__auroraPlayerVitals = {
+  get: () => ({ ...playerVitals }),
+  damage: amount => { playerVitals.hp = Math.max(0, playerVitals.hp - Math.max(0, Number(amount) || 0)); savePlayerVitals(); updateCornerHud(); return playerVitals.hp; },
+  heal: amount => { playerVitals.hp = Math.min(playerVitals.maxHp, playerVitals.hp + Math.max(0, Number(amount) || 0)); savePlayerVitals(); updateCornerHud(); return playerVitals.hp; },
+  reset: () => { playerVitals.hp = playerVitals.maxHp; savePlayerVitals(); updateCornerHud(); return playerVitals.hp; }
+};
+savePlayerVitals();
+
 const storySteps = [
   { title: "Chegue ao portal", detail: "Atravesse o pátio e examine o portal da Academia Aurora.", target: "portal" },
   { title: "Conheça a Mestra Elowen", detail: "Procure a professora junto ao caminho de entrada.", target: "elowen" },
@@ -570,6 +608,7 @@ for (const house of houseOptions) {
   button.textContent = house.id + " — " + house.description;
   button.addEventListener("click", () => {
     selectedHouse = house.id;
+    updateCornerHud();
     questStep = 6;
     saveStory();
     updateStoryUI();
