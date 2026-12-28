@@ -695,7 +695,8 @@ const directions = new Set();
 const activePointers = new Map();
 const mouseDirections = new Set();
 const touchContacts = new Map();
-const clearDirectionalInput = () => { keys.clear(); directions.clear(); activePointers.clear(); mouseDirections.clear(); touchContacts.clear(); };
+const latchedKeys = new Set(); // short tap between slow frames still moves once
+const clearDirectionalInput = () => { keys.clear(); latchedKeys.clear(); directions.clear(); activePointers.clear(); mouseDirections.clear(); touchContacts.clear(); };
 const cameraRotateButton = document.getElementById("cameraRotate");
 let cameraQuarterTurn = 0;
 cameraRotateButton?.addEventListener("click", () => {
@@ -1009,7 +1010,7 @@ window.addEventListener("keydown", event => {
   const key = normalizeMovementKey(event);
   lastKeyEvent = { type: "keydown", code: event.code, key: event.key, normalized: key, repeat: event.repeat, at: performance.now() };
   if (movementKeys.includes(key) || key === " ") event.preventDefault();
-  keys.add(key);
+  keys.add(key); if (movementKeys.includes(key)) latchedKeys.add(key);
 }, { capture: true });
 window.addEventListener("keyup", event => {
   const key = normalizeMovementKey(event);
@@ -1155,7 +1156,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
     return { blocked: isMovementBlocked(x, z), obstacleId: obstacle?.id ?? null };
   },
   setPaused(value) { pauseMovement = Boolean(value); },
-  getNearbyActor() { return nearbyActor?.id ?? null; }, getNearbyLantern() { return nearbyLantern?.id ?? null; }, getQuestStep() { return questStep; } };
+  getNearbyActor() { return nearbyActor?.id ?? null; }, getNearbyLantern() { return nearbyLantern?.id ?? null; }, getQuestStep() { return questStep; }, getFrameTimes() { return [...frameTimesMs]; } };
 fetch("/data/school-events-year1.json").then(response => {
   if (!response.ok) throw new Error("school-events-year1.json HTTP " + response.status);
   return response.json();
@@ -1274,19 +1275,23 @@ let fpsElapsed = 0;
 let lowFpsSamples = 0;
 let recoveryFpsSamples = 0;
 let frameCount = 0;
+const frameTimesMs = [];
 let lastFrameAt = performance.now();
 scene.onBeforeRenderObservable.add(() => {
   const now = performance.now();
   frameCount++;
   lastFrameAt = now;
   const rawDt = (now - lastTime) / 1000;
+  if (frameCount > 1 && Number.isFinite(rawDt)) { frameTimesMs.push(rawDt * 1000); if (frameTimesMs.length > 240) frameTimesMs.shift(); }
   const dt = Number.isFinite(rawDt) ? Math.max(0, Math.min(rawDt, 0.05)) : 0;
   lastTime = now;
   if (dialogOpen || pauseMovement) clearDirectionalInput();
-  const inputRight = Number(keys.has("d") || keys.has("arrowright") || directionActive("right"))
-- Number(keys.has("a") || keys.has("arrowleft") || directionActive("left"));
-  const inputDown = Number(keys.has("s") || keys.has("arrowdown") || directionActive("down"))
-- Number(keys.has("w") || keys.has("arrowup") || directionActive("up"));
+  const held = k => keys.has(k) || latchedKeys.has(k);
+  const inputRight = Number(held("d") || held("arrowright") || directionActive("right"))
+- Number(held("a") || held("arrowleft") || directionActive("left"));
+  const inputDown = Number(held("s") || held("arrowdown") || directionActive("down"))
+- Number(held("w") || held("arrowup") || directionActive("up"));
+  latchedKeys.clear();
   // Project movement onto the current camera basis (Babylon left-handed coordinates).
   const forward = camera.target.subtract(camera.position); forward.y = 0; forward.normalize();
   const right = Vector3.Cross(Vector3.Up(), forward).normalize();

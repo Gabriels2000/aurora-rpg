@@ -370,8 +370,14 @@ try{
  console.log("FIRST_YEAR_JOURNEY_RESTORE_PASS",JSON.stringify(restoredJourney));
 
 
- const fpsSamples=[];for(let i=0;i<12;i++){const n=Number((await page.locator("#fps").textContent()||"").replace(/[^0-9]/g,""));if(n>0)fpsSamples.push(n);await page.waitForTimeout(125)}
- const telemetry=await page.evaluate(()=>window.__auroraDebug.telemetry());const fpsAverage=fpsSamples.length?fpsSamples.reduce((a,b)=>a+b,0)/fpsSamples.length:0;
+ const frameStart=await page.evaluate(()=>window.__auroraDebug.frameCount);await frames(frameStart+70);
+ const frameTimes=(await page.evaluate(()=>window.__auroraDebug.getFrameTimes())).slice(-70);
+ const warmup=frameTimes.slice(0,10),measured=frameTimes.slice(10);
+ const sorted=[...measured].sort((a,b)=>a-b);const meanMs=measured.reduce((a,b)=>a+b,0)/Math.max(1,measured.length);
+ const frameStats={warmupFrames:warmup.length,measuredFrames:measured.length,minMs:sorted[0]??null,medianMs:sorted[Math.floor(sorted.length/2)]??null,p95Ms:sorted[Math.floor(sorted.length*.95)]??null,maxMs:sorted.at(-1)??null,meanMs};
+ console.log("FRAME_TIME",JSON.stringify(frameStats));
+ const telemetry=await page.evaluate(()=>window.__auroraDebug.telemetry());const fpsAverage=meanMs?1000/meanMs:0;
+ if(fpsAverage<3.5)throw Error("fpsAverage gate failed (>=3.5): "+JSON.stringify({fpsAverage,frameStats}));
  if(!fpsAverage||!telemetry.activeTriangles||telemetry.drawCalls===null)throw Error("Runtime telemetry incomplete: "+JSON.stringify({fpsAverage,telemetry}));console.log("DESKTOP_TELEMETRY",JSON.stringify({fpsAverage,...telemetry}));
  // Draw calls are sampled per completed frame (fetchNewFrame at frame start,
  // current after render); the old accumulated reading is not comparable.
