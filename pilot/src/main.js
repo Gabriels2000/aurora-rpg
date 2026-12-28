@@ -931,7 +931,7 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("beforeunload", () => { saveProgress(); saveStory(); });
 // A wall-clock autosave remains reliable even when the render loop is throttled.
-window.setInterval(() => { saveProgress(); saveStory(); }, 500);
+window.setInterval(() => { saveStory(); }, 1000);
 
 // courtyard_meta.json is the sole source of collision geometry.
 let courtyardMeta = null;
@@ -1101,12 +1101,6 @@ scene.onBeforeRenderObservable.add(() => {
   fpsFrames++;
   // Report real render cadence, not the clamped simulation timestep.
   fpsElapsed += Math.max(0, rawDt);
-  // Persistence uses wall-clock time, not clamped simulation dt: under SwiftShader
-  // a slow render frame must not postpone saving for many real seconds.
-  if (frameCount % 8 === 0) {
-    saveProgress();
-    saveStory();
-  }
   if (frameCount === 1) document.getElementById("fps").textContent = "FPS 0";
   if (fpsElapsed >= 0.5) {
     const sampledFps = fpsFrames / Math.max(0.001, fpsElapsed);
