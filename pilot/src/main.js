@@ -1626,12 +1626,12 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
         material.roughness = 0.94;
       }
       if (/ground|grass|terrain|moss/i.test(name) && "albedoColor" in material) {
-        material.albedoColor = new Color3(0.34, 0.47, 0.31);
+        material.albedoColor = material.albedoTexture ? new Color3(0.72, 0.80, 0.68) : new Color3(0.34, 0.47, 0.31);
         if ("emissiveColor" in material) material.emissiveColor = new Color3(0.035, 0.055, 0.03);
       } else if (/path|paving|walkway|slate/i.test(name) && "albedoColor" in material) {
-        material.albedoColor = new Color3(0.44, 0.50, 0.53);
+        material.albedoColor = material.albedoTexture ? new Color3(0.82, 0.85, 0.87) : new Color3(0.44, 0.50, 0.53);
       } else if (/academy stone|facade|limestone|academy wall/i.test(name) && "albedoColor" in material) {
-        material.albedoColor = new Color3(0.58, 0.61, 0.57);
+        material.albedoColor = material.albedoTexture ? new Color3(0.86, 0.86, 0.80) : new Color3(0.58, 0.61, 0.57);
         if ("emissiveColor" in material) material.emissiveColor = new Color3(0.055, 0.06, 0.05);
       }
       if (/pine|evergreen|conifer/i.test(name) && "albedoColor" in material) {
