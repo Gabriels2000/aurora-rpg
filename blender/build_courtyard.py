@@ -1,5 +1,5 @@
-"""Procedural Ashlock-inspired winter courtyard for Blender 4.2.9."""
-# Final Safari QA build: curved paver ribbon, efficient layered fir silhouettes, amber lantern cages, live touch controls, and stable export budgets.
+"""Autumn-twilight moss courtyard for Aurora RPG, Blender 4.2.9."""
+# Final art pass: moss ground, organic slate path, layered firs, amber foliage and emissive gothic details.
 import bpy, math, sys, json, random
 from pathlib import Path
 from mathutils import Vector
@@ -9,21 +9,19 @@ args=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
 OUT=Path(args[0]).resolve() if args else Path.cwd()/"exports"
 OUT.mkdir(parents=True,exist_ok=True)
 bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete(use_global=False)
-S=bpy.context.scene;S.render.engine="BLENDER_EEVEE_NEXT";S.render.resolution_x=1280;S.render.resolution_y=720;S.render.resolution_percentage=100;S.render.image_settings.file_format="PNG";S.view_settings.view_transform="AgX";S.world.color=(.12,.17,.26);S.world.use_nodes=True;world_bg=S.world.node_tree.nodes.get("Background");world_bg.inputs["Color"].default_value=(.055,.085,.16,1);world_bg.inputs["Strength"].default_value=.48
+S=bpy.context.scene;S.render.engine="BLENDER_EEVEE_NEXT";S.render.resolution_x=1280;S.render.resolution_y=720;S.render.resolution_percentage=100;S.render.image_settings.file_format="PNG";S.view_settings.view_transform="AgX";S.world.color=(.08,.12,.19);S.world.use_nodes=True;world_bg=S.world.node_tree.nodes.get("Background");world_bg.inputs["Color"].default_value=(.025,.045,.085,1);world_bg.inputs["Strength"].default_value=.42
 def image(name,size,kind):
     rng=np.random.default_rng(sum(map(ord,name)));noise=rng.normal(0,1,(size,size)).astype(np.float32)
     coarse=rng.normal(0,1,(size//16,size//16)).astype(np.float32);coarse=np.repeat(np.repeat(coarse,16,0),16,1)
     y,x=np.mgrid[0:size,0:size].astype(np.float32);x/=size;y/=size
     if kind=="ground":
-        snow=np.zeros((size,size,3),np.float32);snow[:]=(.70,.81,.89)
-        # One broad, softly blended winter walk: a winding stone ribbon, not a tiled grid.
-        center=.5+.085*np.sin(y*math.tau*1.15)+.025*np.sin(y*math.tau*3.4)
-        width=.14+.018*np.sin(y*math.tau*2.3)
-        edge=np.clip((width-np.abs(x-center))/.045,0,1)
+        moss=np.stack([.105+noise*.018+coarse*.016,.17+noise*.024+coarse*.018,.105+noise*.014+coarse*.012],axis=-1)
+        center=.5+.082*np.sin(y*math.tau*1.12)+.022*np.sin(y*math.tau*3.1)
+        width=.13+.016*np.sin(y*math.tau*2.1)
+        edge=np.clip((width-np.abs(x-center))/.04,0,1)
         path=edge*edge*(3-2*edge)
-        stones=np.stack([.48+noise*.018+coarse*.012,.45+noise*.016+coarse*.01,.39+noise*.014],axis=-1)
-        snow=snow+np.stack([noise*.006+coarse*.004]*3,axis=-1)
-        a=snow*(1-path[...,None])+stones*path[...,None]
+        slate=np.stack([.22+noise*.018+coarse*.01,.255+noise*.018+coarse*.012,.27+noise*.02+coarse*.012],axis=-1)
+        a=moss*(1-path[...,None])+slate*path[...,None]
     else:
         base={"stone":(.43,.47,.49),"slate":(.10,.145,.20),"wood":(.29,.11,.065),"brass":(.58,.39,.15),"iron":(.065,.08,.095)}[kind]
         a=np.stack([np.full((size,size),c)+noise*.025+coarse*.012 for c in base],axis=-1)
@@ -35,7 +33,7 @@ def mat(n,c,kind=None,metal=0,emit=None):
     if kind:
         t=m.node_tree.nodes.new("ShaderNodeTexImage");t.image=image(n+" procedural",512 if kind=="ground" else 256,kind);m.node_tree.links.new(t.outputs["Color"],p.inputs["Base Color"])
     return m
-SN=mat("Snow | blue white",(.7,.82,.9),"ground");ST=mat("Academy stone",(.43,.47,.49),"stone");SL=mat("Slate roofing",(.1,.15,.21),"slate");WD=mat("Aged red cedar",(.29,.11,.065),"wood");BR=mat("Brushed brass",(.58,.39,.15),"brass",.65);IR=mat("Forged dark iron",(.065,.08,.095),"iron",.8);PN=mat("Deep evergreen",(.025,.14,.10));PN2=mat("Evergreen highlight",(.045,.21,.14));GL=mat("Amber window glass",(.95,.38,.08),None,0,(1,.25,.035));GL.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=3.5;TE=mat("Teal rune glass",(.02,.3,.32),None,.45,(.02,.25,.27));PAPER=mat("Old parchment",(.82,.72,.53));RED=mat("Oxblood cloth",(.38,.035,.05))
+MOSS=mat("Deep moss ground",(.13,.20,.13),"ground");ST=mat("Academy stone",(.43,.47,.49),"stone");SL=mat("Slate roofing",(.10,.15,.21),"slate");WD=mat("Aged red cedar",(.29,.11,.065),"wood");BR=mat("Brushed brass",(.58,.39,.15),"brass",.65);IR=mat("Forged dark iron",(.065,.08,.095),"iron",.8);PN=mat("Deep evergreen",(.025,.14,.10));PN2=mat("Evergreen highlight",(.045,.21,.14));AM=mat("Autumn amber foliage",(.48,.22,.055));GL=mat("Amber window glass",(.95,.38,.08),None,0,(1,.25,.035));GL.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=1.4;TE=mat("Teal rune glass",(.02,.3,.32),None,.45,(.02,.25,.27));TE.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=1.1;PAPER=mat("Old parchment",(.82,.72,.53));RED=mat("Oxblood cloth",(.38,.035,.05));EL=mat("Elowen layered robe",(.055,.13,.22));EL2=mat("Elowen teal mantle",(.055,.26,.28));ELHAIR=mat("Elowen chestnut hair",(.25,.085,.045));ELSKIN=mat("Elowen warm skin",(.72,.43,.31));BOOK=mat("Elowen illuminated amber book",(.82,.48,.13),None,.2,(1,.48,.14));BOOK.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=2.2
 def finish(o,m,b=.035):
     o.data.materials.append(m)
     if b:
@@ -49,9 +47,9 @@ def rod(n,a,b,r,m):
     a,b=Vector(a),Vector(b);d=b-a;bpy.ops.mesh.primitive_cylinder_add(vertices=8,radius=r,depth=d.length,location=(a+b)/2);o=bpy.context.object;o.name=n;o.rotation_mode="QUATERNION";o.rotation_quaternion=d.to_track_quat("Z","Y");return finish(o,m,0)
 def cyl(n,p,r,d,m,v=16):
     bpy.ops.mesh.primitive_cylinder_add(vertices=v,radius=r,depth=d,location=p);o=bpy.context.object;o.name=n;return finish(o,m,.018)
-# hero snow ground, UVs and broad organic cobble path
-box("Snow ground",(0,0,-.2),(42,34,.4),SN,.1)
-bpy.ops.mesh.primitive_plane_add(size=2,location=(0,0,.012));g=bpy.context.object;g.name="Ground hero 1024";g.scale=(21,17,1);bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+# Moss ground and winding slate path texture.
+box("Moss ground",(0,0,-.2),(42,34,.4),MOSS,.1)
+bpy.ops.mesh.primitive_plane_add(size=2,location=(0,0,.012));g=bpy.context.object;g.name="Ground hero 1024";g.scale=(21,17,1);bpy.ops.object.transform_apply(location=False,rotation=False,scale=True);g.data.materials.append(MOSS)
 # Hand-cut irregular pavers follow a single winding route; each outline is organic.
 def paver(x,y,z,rx,ry):
     sides=random.randint(6,8);phase=random.random()*math.tau;outline=[]
@@ -62,13 +60,13 @@ def paver(x,y,z,rx,ry):
     faces=[tuple(range(sides-1,-1,-1)),tuple(range(sides,2*sides))]
     for i in range(sides):faces.append((i,(i+1)%sides,(i+1)%sides+sides,i+sides))
     me=bpy.data.meshes.new("Organic paver mesh");me.from_pydata(verts,[],faces);me.materials.append(ST);me.update()
-    ob=bpy.data.objects.new("Hand-cut winter cobble",me);S.collection.objects.link(ob)
+    ob=bpy.data.objects.new("Organic slate paver",me);S.collection.objects.link(ob)
     bevel=ob.modifiers.new("Soft worn stone edge","BEVEL");bevel.width=.035;bevel.segments=2
     ob.modifiers.new("Paver weighted normals","WEIGHTED_NORMAL")
     return ob
-for row in range(32):
-    y=-15+row*.98+random.uniform(-.12,.12)
-    center=2.2*math.sin(y*.17)+.48*math.sin(y*.43)
+for row in range(24):
+    y=-14+row*1.2+random.uniform(-.12,.12)
+    center=1.8*math.sin(y*.17)+.38*math.sin(y*.43)
     for col in range(-2,3):
         offset=col*1.28+random.uniform(-.22,.22)
         if abs(offset)<3.35:
@@ -89,16 +87,14 @@ for x in (-6.8,6.8):
     box("Mansard lower slate",(x,-14.2,8.45),(7,3.5,.4),SL,.12);box("Mansard upper slate",(x,-14.2,9.3),(7,2,.35),SL,.12)
     for dx in (-2.2,0,2.2):
         box("Dormer stone",(x+dx,-15.25,9.2),(1.2,.4,1.35),ST,.04);box("Dormer amber pane",(x+dx,-15.48,9.28),(.7,.05,.8),GL,.04)
-    for dx in (-3.2,0,3.2):ball("Rounded thick roof snow",(x+dx,-15.55,8.55),(.95,.42,.24),SN)
 for x in (-10.2,10.2):
-    cyl("Academy tower shaft",(x,-13.8,5),1.25,10,ST);cyl("Tower slate crown",(x,-13.8,10.2),1.5,.4,SL);ball("Tower snow cap",(x,-13.8,10.5),(1.45,1.45,.3),SN)
+    cyl("Academy tower shaft",(x,-13.8,5),1.25,10,ST);cyl("Tower slate crown",(x,-13.8,10.2),1.5,.4,SL)
     bpy.ops.mesh.primitive_cone_add(vertices=12,radius1=1.05,radius2=.04,depth=2.6,location=(x,-13.8,12));finish(bpy.context.object,SL,0)
-for x in range(-10,11,2):ball("Snow pillow eave",(x,-15.35,8.32),(1.0,.38,.22),SN)
 # teal and gold medallion inlaid into paving
-cyl("Medallion outer brass",(0,-1.5,.12),1.5,.14,BR,48);cyl("Medallion teal enamel",(0,-1.5,.21),1.27,.07,TE,48);cyl("Medallion inner ring",(0,-1.5,.26),.9,.035,BR,48)
+# Entrance medallion is embedded into the threshold approach, not under the teacher.
+cyl("Medallion outer brass",(0,-8.4,.12),1.5,.14,BR,48);cyl("Medallion teal enamel",(0,-8.4,.21),1.27,.07,TE,48);cyl("Medallion inner ring",(0,-8.4,.26),.9,.035,BR,48)
 for i in range(8):
-    a=i*math.tau/8;ball("Medallion star",(math.cos(a)*1.05,-1.5+math.sin(a)*1.05,.29),(.07,.07,.04),GL)
-# Layered firs use tapered, swept foliage meshes and broken snow shelves, never stacked cones.
+    a=i*math.tau/8;ball("Medallion star",(math.cos(a)*1.05,-8.4+math.sin(a)*1.05,.29),(.07,.07,.04),GL)
 def needle_mass(name,center,axis,length,width,material):
     direction=Vector(axis).normalized()
     side=direction.cross(Vector((0,0,1)))
@@ -134,19 +130,21 @@ def pine(x,y,s):
             rod("Swept fir branch",start,end,.045*s,WD if level==0 else PN)
             center=(Vector(start)+Vector(end))*.52
             needle_mass("Layered evergreen spray",center,axis,L*.9,.38*s,PN if k%3 else PN2)
-            snow_center=Vector(center)+Vector((0,0,.13*s))
-            needle_mass("Clean snow resting on fir",snow_center,axis,L*.72,.19*s,SN)
+            # Exposed evergreen sprays keep their clean silhouette.
 for x,y,s in [(-18,-12,1.1),(-15,-5,1),(-18,4,1.1),(-14,12,.9),(14,12,.9),(18,4,1.1),(15,-5,1),(18,-12,1.1),(-11,9,.8),(11,9,.8)]:pine(x,y,s)
-for x,y in [(-17,9),(17,-1),(-17,-3)]:
-    rod("Bare winter tree trunk",(x,y,0),(x+.3,y,4.2),.15,WD)
+def deciduous(x,y,s):
+    rod("Autumn tree trunk",(x,y,0),(x+.22*s,y,4.2*s),.16*s,WD)
     for i in range(5):
-        side=-1 if i%2 else 1;a=(x+.3,y,2+i*.35);b=(x+side*(.8+i*.1),y+.15,2.8+i*.4)
-        rod("Twisted bare branch",a,b,.07,WD);rod("Forked twig",b,(b[0]+side*.45,b[1],b[2]+.5),.04,WD)
-# perimeter low wall, snowy stone piers and forged railings
+        side=-1 if i%2 else 1
+        a=(x+.22*s,y,2.0*s+i*.28*s);b=(x+side*(.85+i*.08)*s,y+.12*s,(2.9+i*.34)*s)
+        rod("Autumn branch",a,b,.07*s,WD)
+        ball("Amber autumn canopy",(b[0]+side*.22*s,b[1],b[2]+.18*s),(.58*s,.48*s,.56*s),AM)
+for x,y,s in [(-16.2,8.5,1.05),(16.1,-1.2,1.0),(-16.5,-3.2,.92),(13.5,10.5,.9)]:
+    deciduous(x,y,s)
 for side in (-1,1):
     x=side*17.7;box("Low perimeter wall",(x,0,.52),(.6,31,1.04),ST,.06)
     for y in range(-15,16,3):
-        box("Snow-capped stone pillar",(x,y,1.15),(.9,.9,2.1),ST,.08);ball("Pillar snow cap",(x,y,2.28),(.62,.62,.18),SN)
+        box("Carved stone pillar",(x,y,1.15),(.9,.9,2.1),ST,.08);box("Brass pillar cap",(x,y,2.23),(.72,.72,.12),BR,.025)
         for yy in (y-.9,y,y+.9):rod("Forged fence picket",(x-side*.3,yy,.3),(x-side*.3,yy,1.65),.035,IR)
         rod("Fence rail",(x-side*.3,y-.95,.85),(x-side*.3,y+.95,.85),.05,IR)
 # exactly three interactive lantern props
@@ -161,7 +159,7 @@ for i,(x,y) in enumerate(lanterns,1):
         for dx in (-.22,.22):rod("Lantern%d brass cage rail"%i,(x+dx,y-.22,z),(x+dx,y+.22,z),.022,BR)
         for dy in (-.22,.22):rod("Lantern%d brass cage rail"%i,(x-.22,y+dy,z),(x+.22,y+dy,z),.022,BR)
     cyl("Lantern%d brass crown"%i,(x,y,3.61),.34,.12,BR,8)
-    ball("Lantern%d snow hat"%i,(x,y,3.72),(.34,.34,.12),SN)
+    cyl("Lantern%d brass crown"%i,(x,y,3.68),.34,.12,BR,8)
     bpy.ops.object.light_add(type="POINT",location=(x,y,3.25));lamp_light=bpy.context.object;lamp_light.name="Lantern%d warm pool"%i;lamp_light.data.energy=70;lamp_light.data.color=(1,.38,.12);lamp_light.data.shadow_soft_size=1.25
 # story props: noticeboard, cart with parcels/books, benches, barrel, distant carriage
 box("Noticeboard timber kiosk",(8.6,1,1.5),(2.4,.35,2.6),WD,.06);box("Noticeboard parchment",(8.6,.79,1.6),(2,.07,2.05),PAPER,.02)
@@ -175,13 +173,24 @@ for i in range(3):box("Cart book",(-9.6+i*.48,1.8,1.75),(.38,.52,.1),BR,.015)
 for x,y in [(-8,7),(8,7)]:
     box("Bench wooden seat",(x,y,.6),(2.6,.62,.16),WD,.04);box("Bench back",(x,y+.25,1.02),(2.6,.14,.8),WD,.04)
     for dx in (-.9,.9):box("Bench iron leg",(x+dx,y,.3),(.14,.45,.58),IR,.02)
-    box("Bench snow",(x,y,.7),(2.5,.58,.07),SN,.03);box("Bench book",(x+.4,y-.15,.81),(.4,.28,.08),BR,.01)
+    box("Bench book",(x+.4,y-.15,.81),(.4,.28,.08),BR,.01)
 cyl("Barrel wood body",(-15,0,.52),.5,1.04,WD,12)
 for z in (.12,.5,.92):cyl("Barrel iron hoop",(-15,0,z),.53,.06,IR,12)
 box("Distant carriage",(0,15,.9),(3.5,1.5,1.35),WD,.08)
 for x in (-1.3,1.3):cyl("Carriage wheel",(x,15,.55),.62,.13,IR,16)
-# Elowen focal dais
+# Blender-authored Elowen: layered robe, gold collar, chestnut hair and illuminated field book.
 cyl("Elowen rune dais",(0,-1.5,.05),1.7,.08,TE,32)
+cyl("elowen-layered-robe",(0,-1.5,1.02),.50,1.82,EL,24)
+cyl("elowen-outer-mantle",(0,-1.52,1.04),.43,1.56,EL2,24)
+cyl("elowen-gold-robe-hem",(0,-1.5,.20),.51,.09,BR,32)
+bpy.ops.mesh.primitive_torus_add(major_radius=.28,minor_radius=.055,major_segments=24,minor_segments=8,location=(0,-1.5,1.68),rotation=(math.pi/2,0,0));finish(bpy.context.object,BR,.008);bpy.context.object.name="elowen-gold-collar"
+ball("elowen-face",(0,-1.52,1.95),(.27,.25,.32),ELSKIN)
+ball("elowen-swept-hair",(0,-1.49,2.16),(.32,.29,.23),ELHAIR)
+for side in (-1,1):
+    ball("elowen-long-hair-lock",(side*.24,-1.54,1.83),(.10,.13,.34),ELHAIR)
+    rod("elowen-robe-sleeve",(side*.31,-1.52,1.48),(side*.55,-1.83,1.08),.12,EL2)
+box("elowen-illuminated-book",(.56,-1.92,1.18),(.34,.12,.42),BOOK,.025)
+box("elowen-book-pages",(.56,-2.0,1.18),(.28,.035,.34),PAPER,.012)
 # Vertex ambient occlusion/contact tint in exported COLOR_0; generated per vertex.
 for ob in [o for o in S.objects if o.type=="MESH"]:
     ca=ob.data.color_attributes.get("Color") or ob.data.color_attributes.new(name="Color",type="FLOAT_COLOR",domain="POINT")
@@ -190,7 +199,7 @@ for ob in [o for o in S.objects if o.type=="MESH"]:
         factor=max(.64,min(1,.80+.20*max(0,min(1,z/2.2))))
         ca.data[v.index].color=(factor,factor,factor,1)
 # Exportable single source of truth for navigation/collision anchors.
-meta={"bounds":{"minX":-18,"maxX":18,"minZ":-15.5,"maxZ":15.5},"walkable":[{"minX":-12,"maxX":12,"minZ":-12,"maxZ":13}],
+meta={"visualStyle":"autumn-twilight-moss","bounds":{"minX":-18,"maxX":18,"minZ":-15.5,"maxZ":15.5},"walkable":[{"minX":-12,"maxX":12,"minZ":-12,"maxZ":13}],
 "obstacles":[{"id":"academy","minX":-11,"maxX":11,"minZ":-16,"maxZ":-12},{"id":"cart","minX":-11,"maxX":-7,"minZ":1.4,"maxZ":3.6},{"id":"noticeboard","minX":7.2,"maxX":10,"minZ":.4,"maxZ":1.6},{"id":"lantern3","minX":3.35,"maxX":4.25,"minZ":6.95,"maxZ":7.85},{"id":"east-wall","minX":17.4,"maxX":18.0,"minZ":-16,"maxZ":16},{"id":"west-wall","minX":-18.0,"maxX":-17.4,"minZ":-16,"maxZ":16}],
 "anchors":{"spawn":{"x":0,"z":10},"elowen":{"x":0,"z":-1.5},"portal":{"x":0,"z":-10.8},"noticeboard":{"x":8.6,"z":1.8},"lantern1":{"x":-6.8,"z":-4.7},"lantern2":{"x":6.8,"z":-4.7},"lantern3":{"x":3.8,"z":7.4}}}
 (OUT/"courtyard_meta.json").write_text(json.dumps(meta,indent=2),encoding="utf8")
@@ -212,32 +221,46 @@ for ob in [o for o in S.objects if o.type=="MESH"]:
     for mod in list(ob.modifiers):
         try: bpy.ops.object.modifier_apply(modifier=mod.name)
         except Exception: pass
-    # Reduce export geometry before joining: quantization alone cannot keep this scene below 3 MiB without Meshopt.
-    # Preserve small props; decimate only dense meshes, interpolating point-domain COLOR_0.
-    if len(ob.data.vertices) > 64:
-        dec = ob.modifiers.new("Safari export geometry budget", "DECIMATE")
-        dec.ratio = 0.10
-        dec.use_collapse_triangulate = True
-        bpy.ops.object.modifier_apply(modifier=dec.name)
     ob.select_set(False)
-    key=tuple(sorted(m.name for m in ob.data.materials if m))
+    if ob.name.lower().startswith("elowen"):
+        key=("__ELOWEN__",)+tuple(sorted(m.name for m in ob.data.materials if m))
+    else:
+        key=tuple(sorted(m.name for m in ob.data.materials if m))
     groups.setdefault(key,[]).append(ob)
 for key, objects in groups.items():
-    if len(objects)<2: continue
+    if len(objects)<2:
+        if objects and key and key[0]=="__ELOWEN__":
+            objects[0].name="elowen-"+objects[0].name.lower().replace(" ","-")
+        continue
     bpy.ops.object.select_all(action="DESELECT")
     for ob in objects: ob.select_set(True)
     bpy.context.view_layer.objects.active=objects[0]
     bpy.ops.object.join()
     joined=objects[0]
-    # Gentle post-merge reduction keeps the new foliage/paver detail within the
-    # Intel UHD + Safari payload budget while retaining point-domain COLOR_0.
-    if len(joined.data.vertices)>6000:
-        dec=joined.modifiers.new("Merged Safari geometry budget","DECIMATE")
-        dec.ratio=.78
-        dec.use_collapse_triangulate=True
-        bpy.context.view_layer.objects.active=joined
-        bpy.ops.object.modifier_apply(modifier=dec.name)
-    joined.name="STATIC_MERGED__"+"__".join(key)
+    if key and key[0]=="__ELOWEN__":
+        joined.name="elowen-"+(joined.data.materials[0].name.lower().replace(" ","-") if joined.data.materials else "teacher-detail")
+    else:
+        joined.name="STATIC_MERGED__"+"__".join(key)
+# Enforce a 40k–60k triangle budget after static material merging.
+def triangle_count():
+    return sum(max(1,len(poly.vertices)-2) for ob in S.objects if ob.type=="MESH" for poly in ob.data.polygons)
+before_triangles=triangle_count()
+if before_triangles>60000:
+    reduction=max(.05,min(1.0,50000.0/before_triangles))
+    for ob in [o for o in S.objects if o.type=="MESH"]:
+        tri=sum(max(1,len(poly.vertices)-2) for poly in ob.data.polygons)
+        if tri>200:
+            dec=ob.modifiers.new("Global 50k triangle budget","DECIMATE")
+            dec.ratio=reduction;dec.use_collapse_triangulate=True
+            bpy.context.view_layer.objects.active=ob
+            bpy.ops.object.modifier_apply(modifier=dec.name)
+final_triangles=triangle_count()
+if not 40000<=final_triangles<=60000:
+    raise RuntimeError("Courtyard triangle budget outside 40k–60k: %d (before=%d)"%(final_triangles,before_triangles))
+draw_groups=sum(1 for ob in S.objects if ob.type=="MESH")
+if draw_groups>25:
+    raise RuntimeError("Static material merge exceeds 25 mesh groups: %d"%draw_groups)
+print("COURTYARD_BUDGET",{"triangles":final_triangles,"drawGroups":draw_groups,"before":before_triangles})
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.gltf(filepath=str(OUT/"aurora_academy_courtyard.glb"),export_format="GLB",export_apply=True,export_yup=True,export_attributes=True,export_materials="EXPORT")
 print("COURTYARD_EXPORT",OUT,"COLOR_0 enabled","META",OUT/"courtyard_meta.json")

@@ -18,7 +18,9 @@ try{
  await page.waitForFunction(()=>Number((document.querySelector("#fps")?.textContent||"").replace(/[^0-9]/g,""))>0,undefined,{timeout:15000,polling:100});
  const startup=await page.evaluate(()=>({fps:document.querySelector("#fps")?.textContent,build:document.querySelector("#buildCommit")?.textContent,statusClass:document.querySelector("#status")?.className,audio:document.querySelectorAll("audio,button[aria-label*=som i],button[aria-label*=audio i]").length,interactVisible:getComputedStyle(document.querySelector("#touchInteract")).display!=="none",fallbackVisible:window.__auroraDebug.player.getChildMeshes().some(m=>m.name.startsWith("player-")&&m.visibility>0),activeLights:window.__auroraDebug.scene.lights.filter(light=>light.isEnabled()).length,telemetry:window.__auroraDebug.telemetry()}));
  if(!startup.fps||startup.fps.includes("—"))throw Error("FPS did not leave placeholder after first rendered frame");
-  if(startup.activeLights>5)throw Error("Active light budget exceeded WebGL-safe limit: "+startup.activeLights);
+  if(startup.activeLights!==5)throw Error("Runtime must use exactly five essential lights: "+startup.activeLights);
+ const assetBudget=await page.evaluate(()=>window.__auroraAssetStatus?.());
+ if(!assetBudget||assetBudget.courtyardTriangles<40000||assetBudget.courtyardTriangles>60000||assetBudget.courtyardDrawCalls>25)throw Error("Courtyard geometry/draw-call budget failed: "+JSON.stringify(assetBudget));
  if(!startup.build||startup.build.includes("__AURORA_BUILD_SHA__"))throw Error("Build SHA stamp was not replaced");
  if(startup.statusClass.includes("is-error")||await page.evaluate(()=>window.__auroraHasFatalError?.()))throw Error("Unexpected fatal status on successful startup");
  if(startup.interactVisible||startup.fallbackVisible)throw Error("Interaction/fallback visibility invalid: "+JSON.stringify(startup));
@@ -148,7 +150,7 @@ try {
        teacherCapsule: teacherMeshes.some(mesh => mesh.name === "elowen-teacher-body"),
        teacherVisible: teacherMeshes.some(mesh => mesh.isEnabled() && mesh.visibility > 0) };
    });
-   if (visualAudit.visibleStale.length || visualAudit.teacherMeshCount < 8 ||
+   if (visualAudit.visibleStale.length || visualAudit.teacherMeshCount < 4 ||
        visualAudit.teacherCapsule || !visualAudit.teacherVisible) {
      throw new Error("Procedural overlays / Elowen visual audit failed: " + JSON.stringify(visualAudit));
    }

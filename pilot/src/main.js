@@ -16,7 +16,11 @@ function setFatalError(error, context = "Falha inesperada no Aurora RPG") {
   if (hasFatalError) return;
   hasFatalError = true;
   const detail = error?.message || String(error);
-  const message = context + "\n" + detail;
+  const response = error?.response;
+  const url = error?.url || window.location.href;
+  const http = error?.status ?? response?.status ?? "não aplicável";
+  const contentType = response?.headers?.get?.("content-type") || "não disponível";
+  const message = context + "\n" + detail + "\nURL: " + url + "\nHTTP: " + http + "\nContent-Type: " + contentType;
   if (statusElement) {
     statusElement.textContent = message;
     statusElement.classList.add("is-error");
@@ -270,7 +274,7 @@ warmFireflies.minEmitPower = 0.02; warmFireflies.maxEmitPower = 0.08;
 warmFireflies.blendMode = ParticleSystem.BLENDMODE_ADD;
 warmFireflies.start();
 window.__auroraVisualStatus = () => ({ particleSystems: scene.particleSystems.map(system => system.name), palette: "autumn-twilight-moss", audio: false });
-const lanternLights = [[-8, 2.4, 5], [0, 2.5, -1], [8, 2.4, 5]].map((position, index) => {
+const lanternLights = [[-6.8, 2.55, -4.7], [6.8, 2.55, -4.7], [3.8, 2.55, 7.4]].map((position, index) => {
   const light = new PointLight("amber-lantern-pool-" + index, new Vector3(...position), scene);
   light.diffuse = new Color3(1, 0.58, 0.25);
   light.intensity = 0.48;
@@ -299,42 +303,9 @@ const importedLightGuard = scene.onNewLightAddedObservable.add(light => {
   }
 });
 
-// Placeholder silhouette; final character will be a rigged GLB authored in Blender.
+// Visible protagonist is exclusively the Blender-authored rig; no procedural visual fallback.
 const player = new TransformNode("player-root", scene);
-const torso = MeshBuilder.CreateCapsule("player-torso", { height: 1.25, radius: 0.32 }, scene);
-torso.parent = player;
-torso.position.y = 1.05;
-add(torso, mats.robe, true, false);
-const head = MeshBuilder.CreateSphere("player-head", { diameter: 0.52, segments: 12 }, scene);
-head.parent = player;
-head.position.y = 1.9;
-add(head, mats.skin, true, false);
-const hair = MeshBuilder.CreateSphere("player-hair", { diameter: 0.54, segments: 10 }, scene);
-hair.parent = player;
-hair.position.set(0, 2.08, -0.04);
-hair.scaling.y = 0.52;
-add(hair, mats.hair, true, false);
-const legs = [-0.16, 0.16].map((x, i) => {
-  const leg = MeshBuilder.CreateCapsule("player-leg-" + i, { height: 0.78, radius: 0.12 }, scene);
-  leg.parent = player;
-  leg.position.set(x, 0.42, 0);
-  add(leg, mats.roof, true, false);
-  return leg;
-});
 player.position.set(0, 0, 10);
-const placeholderMeshes = [torso, head, hair, ...legs];
-const protagonistScarf = MeshBuilder.CreateTorus("player-scarf-gold", { diameter: 0.58, thickness: 0.085, tessellation: 16 }, scene);
-protagonistScarf.parent = player;
-protagonistScarf.position.set(0, 1.68, 0);
-add(protagonistScarf, mats.trim, false, false);
-const protagonistScarfTail = MeshBuilder.CreateBox("player-scarf-tail", { width: 0.16, height: 0.46, depth: 0.07 }, scene);
-protagonistScarfTail.parent = player;
-protagonistScarfTail.position.set(0.18, 1.43, -0.22);
-protagonistScarfTail.rotation.z = -0.18;
-add(protagonistScarfTail, mats.trim, false, false);
-// These two accessories belong to the procedural fallback too; hide them with
-// the rest of the placeholder when the authored GLB rig finishes loading.
-placeholderMeshes.push(protagonistScarf, protagonistScarfTail);
 
 // Dedicated invisible body handles collisions against buildings and tree trunks.
 const collider = MeshBuilder.CreateCapsule("player-collider", { height: 1.7, radius: 0.34 }, scene);
@@ -389,54 +360,6 @@ const portalPlaqueFace = MeshBuilder.CreateBox("arrival-portal-plaque-face", { w
 portalPlaqueFace.position.set(0, 2.25, -10.72);
 add(portalPlaqueFace, mats.roof, false, false);
 
-// Elowen is a readable stylized teacher, not a capsule placeholder.
-const elowenBody = MeshBuilder.CreateCylinder("elowen-tailored-robe", {
-  height: 1.62, diameterTop: 0.62, diameterBottom: 1.02, tessellation: 16
-}, scene);
-elowenBody.position.set(0, 0.84, -1.5);
-add(elowenBody, mats.roof, true, false);
-const elowenMantle = MeshBuilder.CreateCylinder("elowen-teal-mantle", {
-  height: 1.28, diameterTop: 0.7, diameterBottom: 1.08, tessellation: 16
-}, scene);
-elowenMantle.position.set(0, 0.88, -1.5);
-add(elowenMantle, mats.robe, true, false);
-const elowenHem = MeshBuilder.CreateTorus("elowen-gold-hem", { diameter: 0.94, thickness: 0.045, tessellation: 24 }, scene);
-elowenHem.position.set(0, 0.18, -1.5);
-add(elowenHem, mats.trim, false, false);
-const elowenHead = MeshBuilder.CreateSphere("elowen-teacher-face", { diameter: 0.48, segments: 16 }, scene);
-elowenHead.position.set(0, 1.93, -1.5);
-add(elowenHead, mats.skin, true, false);
-const elowenHair = MeshBuilder.CreateSphere("elowen-swept-hair", { diameter: 0.57, segments: 16 }, scene);
-elowenHair.position.set(0, 2.13, -1.53);
-elowenHair.scaling.set(1.05, 0.72, 0.9);
-add(elowenHair, mats.hair, true, false);
-for (const side of [-1, 1]) {
-  const lock = MeshBuilder.CreateSphere("elowen-long-hair-lock", { diameter: 0.25, segments: 10 }, scene);
-  lock.position.set(side * 0.23, 1.78, -1.57);
-  lock.scaling.set(0.78, 1.8, 0.82);
-  add(lock, mats.hair, true, false);
-  const eye = MeshBuilder.CreateSphere("elowen-eye", { diameter: 0.055, segments: 8 }, scene);
-  eye.position.set(side * 0.095, 1.96, -1.27);
-  add(eye, mats.darkMetal, false, false);
-  const sleeve = MeshBuilder.CreateCylinder("elowen-robe-sleeve", {
-    height: 0.78, diameterTop: 0.2, diameterBottom: 0.3, tessellation: 10
-  }, scene);
-  sleeve.position.set(side * 0.43, 1.12, -1.5);
-  sleeve.rotation.z = side * -0.48;
-  add(sleeve, mats.roof, true, false);
-}
-const elowenCollar = MeshBuilder.CreateTorus("elowen-gold-collar", { diameter: 0.48, thickness: 0.075, tessellation: 20 }, scene);
-elowenCollar.position.set(0, 1.65, -1.5);
-add(elowenCollar, mats.trim, false, false);
-const elowenBook = MeshBuilder.CreateBox("elowen-field-book", { width: 0.34, height: 0.42, depth: 0.09 }, scene);
-elowenBook.position.set(0.46, 0.98, -1.24);
-elowenBook.rotation.z = -0.22;
-add(elowenBook, mats.wood, true, false);
-const elowenBookGlow = new PointLight("elowen-illuminated-book", new Vector3(0.46, 1.16, -1.08), scene);
-elowenBookGlow.diffuse = new Color3(1, 0.68, 0.32);
-elowenBookGlow.intensity = 0.24;
-elowenBookGlow.range = 2.4;
-
 const noticeBoard = MeshBuilder.CreateBox("arrival-notice-board", { width: 1.9, height: 1.55, depth: 0.16 }, scene);
 noticeBoard.position.set(8.6, 1.55, 1.8);
 add(noticeBoard, mats.wood, true, false);
@@ -448,31 +371,12 @@ const lanternTargets = [
   { id: "lantern1", x: -6.8, z: -4.7 },
   { id: "lantern2", x: 6.8, z: -4.7 },
   { id: "lantern3", x: 3.8, z: 7.4 }
-].map(target => {
-  const post = MeshBuilder.CreateCylinder("practice-lantern-post-" + target.id, { height: 2.1, diameter: 0.14, tessellation: 8 }, scene);
-  post.position.set(target.x, 1.05, target.z);
-  add(post, mats.trim, true, false);
-  const lampMaterial = material("practice-lantern-" + target.id, "#59636a", 0.3, 0.12);
-  const lamp = MeshBuilder.CreateSphere("practice-lantern-glow-" + target.id, { diameter: 0.48, segments: 8 }, scene);
-  lamp.position.set(target.x, 2.22, target.z);
-  add(lamp, lampMaterial, true, false);
+].map((target, index) => {
   const isLit = litLanterns.includes(target.id);
-  lampMaterial.emissiveColor = new Color3(1, 0.48, 0.16);
-  lampMaterial.emissiveIntensity = isLit ? 1.5 : 0.48;
-  const glowLight = new PointLight("lantern-point-light-" + target.id, new Vector3(target.x, 2.2, target.z), scene);
-  glowLight.diffuse = new Color3(1, 0.58, 0.25);
-  glowLight.intensity = isLit ? 0.95 : 0.32;
-  glowLight.range = 7;
-  return { ...target, lamp, lampMaterial, glowLight, lit: isLit, radius: 2.4 };
+  const glowLight = lanternLights[index];
+  glowLight.intensity = isLit ? 0.85 : 0.18;
+  return { ...target, glowLight, lit: isLit, radius: 2.4 };
 });
-
-// Warm amber pools at the academy windows complement the cold blue dusk.
-for (const x of [-7, 7]) {
-  const windowLight = new PointLight("academy-window-amber-" + x, new Vector3(x, 3.2, -10.8), scene);
-  windowLight.diffuse = new Color3(1, 0.56, 0.29);
-  windowLight.intensity = 0.28;
-  windowLight.range = 8;
-}
 
 // --- Environmental storytelling pass: foreground architecture, garden beds,
 // carved paths, house banners, benches and restrained magical light accents.
@@ -526,8 +430,6 @@ for (const x of [-15.5, 15.5]) {
   plinth.position.set(x, 0.21, -2.0); add(plinth, mats.darkMetal, true, false);
   const crystal = MeshBuilder.CreateCylinder("twilight medallion obelisk", { height: 2.1, diameterTop: 0, diameterBottom: 0.85, tessellation: 6 }, scene);
   crystal.position.set(x, 1.35, -2.0); crystal.rotation.z = 0.08; add(crystal, mats.glass, true, false);
-  const crystalLight = new PointLight("crystal ambience", new Vector3(x, 1.6, -2.0), scene);
-  crystalLight.diffuse = new Color3(0.38, 0.76, 0.92); crystalLight.intensity = 0.22; crystalLight.range = 5;
 }
 
 const storyPanel = document.createElement("section");
@@ -643,8 +545,6 @@ function castLume() {
     protagonistIdleGroup?.stop();
     if (protagonistCastGroup) { protagonistCastGroup.stop(); protagonistCastGroup.start(false); protagonistCastGroup.onAnimationGroupEndObservable.addOnce(() => protagonistIdleGroup?.start(true)); }
     nearbyLantern.lit = true;
-    nearbyLantern.lampMaterial.emissiveColor = new Color3(1, 0.55, 0.16);
-    nearbyLantern.lampMaterial.emissiveIntensity = 1.5;
     nearbyLantern.glowLight.intensity = 0.85;
     if (!litLanterns.includes(nearbyLantern.id)) litLanterns.push(nearbyLantern.id);
     if (litLanterns.length === 3) questStep = 5;
@@ -713,7 +613,9 @@ const keys = new Set();
 const directions = new Set();
 const activePointers = new Map();
 const mouseDirections = new Set();
-const directionActive = dir => directions.has(dir) || mouseDirections.has(dir) || [...activePointers.values()].includes(dir);
+const touchContacts = new Map();
+const directionActive = dir => directions.has(dir) || mouseDirections.has(dir) ||
+  [...activePointers.values()].includes(dir) || [...touchContacts.values()].includes(dir);
 const movementKeys = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"];
 const codeMap = Object.freeze({
   KeyW: "w", KeyA: "a", KeyS: "s", KeyD: "d",
@@ -742,7 +644,7 @@ window.addEventListener("keyup", event => {
   lastKeyEvent = { type: "keyup", code: event.code, key: event.key, normalized: key, repeat: event.repeat, at: performance.now() };
   keys.delete(key);
 }, { capture: true });
-const clearDirectionalInput = () => { keys.clear(); directions.clear(); activePointers.clear(); };
+const clearDirectionalInput = () => { keys.clear(); directions.clear(); activePointers.clear(); mouseDirections.clear(); touchContacts.clear(); };
 window.addEventListener("blur", clearDirectionalInput);
 document.addEventListener("visibilitychange", () => { if (document.hidden) clearDirectionalInput(); });
 // Pointer state is keyed by pointerId and released at window level. Do not bind
@@ -768,10 +670,7 @@ window.addEventListener("pointercancel", event => {
 // WebKit can deliver Pointer Events without maintaining a held pointer through
 // the whole press when the page is in mobile emulation. Keep a mouse fallback
 // independent from pointer capture; real touch continues through Touch Events.
-window.addEventListener("mouseup", event => {
-  const target = event.target instanceof Element ? event.target.closest("#touch [data-dir]") : null;
-  if (target?.dataset?.dir) mouseDirections.delete(target.dataset.dir);
-}, { capture: true });
+window.addEventListener("mouseup", () => mouseDirections.clear(), { capture: true });
 document.querySelectorAll("#touch [data-dir]").forEach(button => {
   button.addEventListener("mousedown", event => {
     event.preventDefault();
@@ -779,11 +678,20 @@ document.querySelectorAll("#touch [data-dir]").forEach(button => {
   }, { passive: false });
   const pressTouch = event => {
     event.preventDefault();
-    directions.add(event.currentTarget.dataset.dir);
+    const dir = event.currentTarget.dataset.dir;
+    if (event.changedTouches?.length) {
+      for (const touch of event.changedTouches) touchContacts.set(touch.identifier, dir);
+    } else {
+      directions.add(dir);
+    }
   };
   const releaseTouch = event => {
     event.preventDefault();
-    directions.delete(event.currentTarget.dataset.dir);
+    if (event.changedTouches?.length) {
+      for (const touch of event.changedTouches) touchContacts.delete(touch.identifier);
+    } else {
+      directions.delete(event.currentTarget.dataset.dir);
+    }
   };
   // Touch Events remain a separate fallback path for Safari versions that
   // do not deliver Pointer Events. Both inputs feed directionActive() below.
@@ -822,7 +730,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
       bounds: { minX: CAMERA_FOLLOW.minX, maxX: CAMERA_FOLLOW.maxX, minZ: CAMERA_FOLLOW.minZ, maxZ: CAMERA_FOLLOW.maxZ }
     };
   },
-  telemetry() { return { drawCalls: engine._drawCalls?.current ?? null, activeTriangles: Math.round(scene.getActiveIndices() / 3), activeMeshes: scene.getActiveMeshes().length }; },
+  telemetry() { return { drawCalls: engine._drawCalls?.current ?? null, activeTriangles: Math.round(scene.getActiveIndices() / 3), activeMeshes: scene.getActiveMeshes().length, effectiveDpr: 1 / engine.getHardwareScalingLevel() }; },
   get frameCount() { return frameCount; }, get lastFrameAt() { return lastFrameAt; },
   get paused() { return pauseMovement; },
   get input() { return { right: Number(keys.has("d") || keys.has("arrowright") || directionActive("right")) - Number(keys.has("a") || keys.has("arrowleft") || directionActive("left")), down: Number(keys.has("s") || keys.has("arrowdown") || directionActive("down")) - Number(keys.has("w") || keys.has("arrowup") || directionActive("up")) }; },
@@ -862,7 +770,7 @@ function isMovementBlocked(px, pz) {
   return false;
 }
 
-const CAMERA_FOLLOW = Object.freeze({ smoothing: 12, minX: -19.2, maxX: 19.2, minZ: -15.2, maxZ: 15.2, targetY: 1.05 });
+const CAMERA_FOLLOW = Object.freeze({ smoothing: 12, minX: -17.6, maxX: 17.6, minZ: -15.1, maxZ: 15.1, targetY: 1.05 });
 function updateCameraFollow(dt) {
   const desiredX = Math.max(CAMERA_FOLLOW.minX, Math.min(CAMERA_FOLLOW.maxX, player.position.x));
   const desiredZ = Math.max(CAMERA_FOLLOW.minZ, Math.min(CAMERA_FOLLOW.maxZ, player.position.z));
@@ -987,21 +895,16 @@ scene.onBeforeRenderObservable.add(() => {
 
 // Suppress procedural substitutes: a GLB failure must be explicit, never look like a successful fallback.
 blockoutMeshes.forEach(mesh => { mesh.setEnabled(false); mesh.isPickable = false; });
-placeholderMeshes.forEach(mesh => { mesh.visibility = 0; mesh.setEnabled(false); mesh.isPickable = false; });
-// All late-created procedural decor was also only a blockout: hide duplicate
-// banners, square-path tiles, bench props, capsule lanterns and noticeboard
-// meshes so the authored Blender courtyard is the single visible environment.
-// Keep only the deliberately modeled Elowen, the invisible player collider,
-// and the new gold-leaf/firefly particle systems from this runtime layer.
-const proceduralDecorMeshes = [...scene.meshes].filter(mesh =>
-  !mesh.name.startsWith("elowen-") &&
-  !mesh.name.startsWith("player-")
-);
+// No runtime teacher or character substitutes remain; only Blender GLBs are visible.
+// Keep the invisible collision capsule, disable every other procedural visual mesh.
+const proceduralDecorMeshes = [...scene.meshes].filter(mesh => mesh !== collider);
 proceduralDecorMeshes.forEach(mesh => { mesh.setEnabled(false); mesh.isPickable = false; });
 // Load the real Blender-exported courtyard and the fixed protagonist rig.
 let courtyardLoaded = false;
 let protagonistLoaded = false;
-window.__auroraAssetStatus = () => ({ courtyardLoaded, protagonistLoaded, metadataLoaded: Boolean(courtyardMeta), fatal: hasFatalError, colliderIds: courtyardMeta?.obstacles?.map(item => item.id) || [] });
+let courtyardTriangles = 0;
+let courtyardDrawCalls = 0;
+window.__auroraAssetStatus = () => ({ courtyardLoaded, protagonistLoaded, metadataLoaded: Boolean(courtyardMeta), fatal: hasFatalError, colliderIds: courtyardMeta?.obstacles?.map(item => item.id) || [], courtyardTriangles, courtyardDrawCalls });
 window.__auroraHasFatalError = () => hasFatalError;
 let protagonistWalkGroup = null;
 let protagonistIdleGroup = null;
@@ -1084,6 +987,9 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
         if ("emissiveColor" in material) material.emissiveColor = new Color3(0.95, 0.43, 0.12);
       }
     });
+    const staticMeshes = result.meshes.filter(mesh => mesh.getTotalVertices?.() > 0);
+    courtyardTriangles = staticMeshes.reduce((sum, mesh) => sum + Math.round((mesh.getTotalIndices?.() || mesh.getIndices?.()?.length || 0) / 3), 0);
+    courtyardDrawCalls = staticMeshes.reduce((sum, mesh) => sum + Math.max(1, mesh.subMeshes?.length || 0), 0);
     courtyardLoaded = true;
     refreshAssetStatus();
   })
@@ -1161,7 +1067,6 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
       mesh.receiveShadows = true;
       mesh.isPickable = false;
     });
-    placeholderMeshes.forEach(mesh => { mesh.visibility = 0; mesh.setEnabled(false); mesh.isPickable = false; });
     protagonistLoaded = true;
     if (protagonistIdleGroup) protagonistIdleGroup.start(true);
     refreshAssetStatus();
