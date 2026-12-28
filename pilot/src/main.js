@@ -626,7 +626,7 @@ function startAfterCourtyardCutscene() {
       saveStory();
       setStatus(items.length
         ? "Materiais guardados. Volte a explorar a Academia Aurora."
-        : "Você deixou a compra para depois. O primeiro dia pode continuar.");
+        : "Você concluiu a preparação sem comprar materiais.");
     },
     onCancel: () => {
       pauseMovement = false;
