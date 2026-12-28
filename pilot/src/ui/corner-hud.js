@@ -21,7 +21,7 @@ function injectStyles(doc) {
   const style = doc.createElement("style");
   style.id = STYLE_ID;
   style.textContent = `
-    #${ROOT_ID}{position:fixed;z-index:25;left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;width:min(340px,calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)));min-height:74px;padding:9px 12px;border:1px solid #d8bd806b;border-radius:16px;background:linear-gradient(145deg,#14263bea,#091522f0);box-shadow:0 10px 30px #0007,inset 0 1px #ffffff20;color:#f5efe3;font:12px/1.35 system-ui,-apple-system,sans-serif;pointer-events:none;backdrop-filter:blur(10px)}
+    #${ROOT_ID}[hidden]{display:none!important}\n    #${ROOT_ID}{position:fixed;z-index:25;left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;width:min(340px,calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)));min-height:74px;padding:9px 12px;border:1px solid #d8bd806b;border-radius:16px;background:linear-gradient(145deg,#14263bea,#091522f0);box-shadow:0 10px 30px #0007,inset 0 1px #ffffff20;color:#f5efe3;font:12px/1.35 system-ui,-apple-system,sans-serif;pointer-events:none;backdrop-filter:blur(10px)}
     #${ROOT_ID} *{box-sizing:border-box}
     #${ROOT_ID} .ch-portrait{width:52px;height:52px;flex:0 0 52px;overflow:hidden;border-radius:12px;border:1px solid #e4c98f99;background:radial-gradient(circle at 50% 28%,#8c9caa,#31465a 62%,#172638);display:grid;place-items:center}
     #${ROOT_ID} .ch-portrait img{width:100%;height:100%;object-fit:cover;display:block}
