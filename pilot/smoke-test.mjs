@@ -18,8 +18,12 @@ try{
      return m && m.keys.includes(key) && (key === "d" || key === "a" ? m.input.right === expected : m.input.down === expected) &&
        Math.hypot(m.displacement?.x || 0, m.displacement?.z || 0) > 0.001;
    }, {key, expected}, {timeout:10000,polling:50});
-   await page.keyboard.up(key);
+   await page.waitForFunction(() => {
+     const alignment = window.__auroraDebug?.facingAlignment;
+     return Number.isFinite(alignment) && alignment > 0.9;
+   }, undefined, {timeout:10000,polling:50});
    const alignment = await page.evaluate(() => window.__auroraDebug.facingAlignment);
+   await page.keyboard.up(key);
    if (!Number.isFinite(alignment) || alignment <= 0.9) throw new Error("Protagonist visual front is not aligned with " + key + ": dot=" + alignment);
    movementFacingChecks.push({key, dot:+alignment.toFixed(4), result:"PASS"});
  }
