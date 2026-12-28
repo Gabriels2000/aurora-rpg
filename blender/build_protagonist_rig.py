@@ -119,6 +119,55 @@ def action(name,keys):
 action("Idle",[(1,{}),(24,{"spine":(.015,0,0),"head":(-.02,0,.01)}),(48,{})])
 action("Walk",[(1,{"thigh.L":(-.32,0,0),"thigh.R":(.32,0,0),"upper_arm.L":(.2,0,0),"upper_arm.R":(-.2,0,0)}),(13,{"thigh.L":(.32,0,0),"thigh.R":(-.32,0,0),"upper_arm.L":(-.2,0,0),"upper_arm.R":(.2,0,0)}),(25,{"thigh.L":(-.32,0,0),"thigh.R":(.32,0,0),"upper_arm.L":(.2,0,0),"upper_arm.R":(-.2,0,0)}),(37,{"thigh.L":(.32,0,0),"thigh.R":(-.32,0,0),"upper_arm.L":(-.2,0,0),"upper_arm.R":(.2,0,0)}),(49,{"thigh.L":(-.32,0,0),"thigh.R":(.32,0,0),"upper_arm.L":(.2,0,0),"upper_arm.R":(-.2,0,0)})])
 action("CastLume",[(1,{"upper_arm.R":(-.2,0,0)}),(12,{"upper_arm.R":(-1.0,0,0),"forearm.R":(-.45,0,0),"spine":(-.08,0,0)}),(24,{"upper_arm.R":(-.85,0,0),"forearm.R":(-.35,0,0)}),(36,{"upper_arm.R":(-.2,0,0)})])
+
+# Keep the boot sole on z=0 through all three actions. The original rig animated
+# the thighs without a foot-contact solve, so one boot could penetrate the floor.
+boot_names={"L":"Student structured boot -1","R":"Student structured boot 1"}
+def boot_floor(name):
+    dg=bpy.context.evaluated_depsgraph_get()
+    obj=bpy.data.objects[name].evaluated_get(dg)
+    mesh=obj.to_mesh()
+    try:
+        return min((obj.matrix_world @ vertex.co).z for vertex in mesh.vertices)
+    finally:
+        obj.to_mesh_clear()
+
+def fit_floor_contact(clip,frames):
+    select_clip(clip)
+    samples=[]
+    for frame in frames:
+        arm.location=(0,0,0)
+        S.frame_set(frame);bpy.context.view_layer.update()
+        before={side:boot_floor(name) for side,name in boot_names.items()}
+        lift=-min(before.values())
+        samples.append((frame,lift,before))
+    track=next(t for t in arm.animation_data.nla_tracks if t.name==clip)
+    action_data=track.strips[0].action
+    for t in arm.animation_data.nla_tracks:t.mute=True
+    arm.animation_data.action=action_data
+    for frame,lift,_ in samples:
+        S.frame_set(frame)
+        arm.location=(0,0,lift)
+        arm.keyframe_insert(data_path="location",frame=frame,group="Ground contact")
+    arm.animation_data.action=None
+    for t in arm.animation_data.nla_tracks:t.mute=(t.name!=clip)
+    verified=[]
+    for frame,_,before in samples:
+        S.frame_set(frame);bpy.context.view_layer.update()
+        after={side:boot_floor(name) for side,name in boot_names.items()}
+        if min(after.values()) < -0.002:
+            raise RuntimeError(f"{clip} frame {frame}: boot penetrates ground: {after}")
+        if clip in ("Idle","CastLume") and max(abs(z) for z in after.values()) > 0.025:
+            raise RuntimeError(f"{clip} frame {frame}: both boots must contact z=0: {after}")
+        if clip=="Walk" and min(after.values()) > 0.003:
+            raise RuntimeError(f"{clip} frame {frame}: no planted boot at z=0: {after}")
+        verified.append({"frame":frame,"before":before,"after":after,"rootLift":_[0] if isinstance(_,tuple) else _})
+    return verified
+
+contact_report={}
+contact_report["Idle"]=fit_floor_contact("Idle",[1,12,24,36,48])
+contact_report["Walk"]=fit_floor_contact("Walk",list(range(1,50)))
+contact_report["CastLume"]=fit_floor_contact("CastLume",[1,8,12,18,24,30,36])
 # Render isolated clips: the original NLA tracks overlap in time, so mute every
 # non-target strip during review instead of accidentally compositing all three actions.
 def select_clip(name):
