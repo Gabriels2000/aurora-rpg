@@ -20,6 +20,8 @@ assert.equal(finished.activeEventId,null);
 const restored = createSchoolEventEngine({ events:definitions.events, storage, key:"test" });
 assert.equal(restored.getState().events[event.id].status,"completed");
 assert.deepEqual(restored.getState().earnedTitles,[event.completionTitle]);
+assert.throws(()=>restored.finish(event.id), /not active/);
+assert.equal(restored.getState().earnedTitles.length, 1, "completed event title cannot be awarded twice");
 assert.throws(()=>restored.start("missing"), /Unknown school event/);
 assert.throws(()=>restored.completeObjective(event.id,event.objectives[0].id), /must be active/);
 console.log("SCHOOL_EVENTS_ENGINE_PASS");
