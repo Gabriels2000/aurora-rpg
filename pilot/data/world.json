@@ -3,18 +3,9 @@
   "school": "Academia Aurora",
   "floors": [
     {
-      "floor": 0,
-      "name": "Térreo",
-      "spaces": [
-        "Grande Salão",
-        "refeitório",
-        "secretaria",
-        "direção",
-        "salão de cerimônias",
-        "murais",
-        "acesso ao pátio",
-        "escadarias"
-      ]
+      "floor": 1,
+      "name": "Piso acadêmico e circulação",
+      "description": "corredores de ligação, escadarias, acesso controlado às alas residenciais e distribuição vertical entre os oito andares principais"
     },
     {
       "floor": 2,
@@ -59,7 +50,13 @@
     "Pátio da Academia",
     "Jardins",
     "Estufas",
-    "Terrenos de treinamento"
+    "Terrenos de treinamento",
+    "Subsolo do Pátio: Câmara da Primeira Luz, cozinha central, arquivos restritos e acessos autorizados",
+    "Galeria da Taça das Casas: troféus, placas de vencedores e registros históricos",
+    "Câmara da Primeira Luz: hub pessoal evolutivo com altar dos oito selos, alvo rúnico, caldeirão, canteiros e refúgio de criaturas",
+    "Ala Leste: residência e passagens associadas à Casa Aurora",
+    "Ala Oeste: residência e passagens associadas à Casa Brumafria",
+    "Ala Sul: residência e passagens associadas à Casa Raizalta"
   ],
   "academicAreas": [
     {
@@ -205,9 +202,29 @@
     {
       "sector": "Circulação e especiais",
       "name": "Subsolo autorizado"
+    },
+    {
+      "sector": "Subsolo e mistérios",
+      "name": "Câmara da Primeira Luz"
+    },
+    {
+      "sector": "Subsolo e convivência",
+      "name": "Cozinha Central do Castelo"
+    },
+    {
+      "sector": "História e competições",
+      "name": "Galeria da Taça das Casas"
+    },
+    {
+      "sector": "História e mistérios",
+      "name": "Altar dos Oito Selos"
+    },
+    {
+      "sector": "Convivência e exploração",
+      "name": "Galerias de Retratos e Estátuas Interativas"
     }
   ],
-  "academicAreaCount": 36,
+  "academicAreaCount": 41,
   "population": {
     "students": 192,
     "staff": 37,
@@ -408,6 +425,90 @@
       "1 evento narrativo",
       "Taça das Casas"
     ],
-    "doNotModelAllAreasOrAllNpcsAtOnce": true
+    "doNotModelAllAreasOrAllNpcsAtOnce": true,
+    "implementationFence": "cânone dos oito anos não autoriza expansão 3D além do Vertical Slice do 1º Ano"
+  },
+  "ghostResidents": [
+    {
+      "id": "ghost_aurora",
+      "name": "Guardião da Casa Aurora",
+      "house": "Aurora",
+      "domain": "memórias, enigmas e atalhos da Ala Leste",
+      "sharedRig": "ghost_translucent_blue_silver"
+    },
+    {
+      "id": "ghost_brumafria",
+      "name": "Guardião da Casa Brumafria",
+      "house": "Brumafria",
+      "domain": "histórias de duelos, honra e atalhos da Ala Oeste",
+      "sharedRig": "ghost_translucent_blue_silver"
+    },
+    {
+      "id": "ghost_raizalta",
+      "name": "Guardião da Casa Raizalta",
+      "house": "Raizalta",
+      "domain": "segredos botânicos, estufas e Ala Sul",
+      "sharedRig": "ghost_translucent_blue_silver"
+    },
+    {
+      "id": "ghost_archive",
+      "name": "Guardião da Biblioteca/Arquivo",
+      "house": null,
+      "domain": "pistas de História da Magia e passagens para o Subsolo",
+      "sharedRig": "ghost_translucent_blue_silver"
+    }
+  ],
+  "nightPatrol": {
+    "startsAt": "21:00",
+    "endsAt": "22:00",
+    "activeGhosts": true,
+    "hiddenPassagesVisuallyHinted": true,
+    "consequences": [
+      "advertência",
+      "perda proporcional de pontos"
+    ],
+    "requiresProportionalResponse": true
+  },
+  "foundationCollectibles": {
+    "name": "Páginas e fragmentos da fundação",
+    "distributedAcrossFloors": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "linkedToEightSeals": true
+  },
+  "firstLightChamber": {
+    "location": "Subsolo do Pátio",
+    "access": "permanente do 1º ao 8º ano",
+    "unlockRule": "um selo/ala interna por ano mediante domínio demonstrado nas matérias",
+    "modularGlbCount": 1,
+    "features": [
+      "alvo rúnico para Magia/Duelo",
+      "caldeirão pessoal para Poções/Alquimia",
+      "canteiros de Lírio de Luz, Lavanda Lunar e Rosa de Gelo",
+      "refúgio de Lumifelis, Corujalume e Coelho-de-Cristal",
+      "altar dos oito selos, relíquias e páginas da fundação",
+      "personalização por Transfiguração: Outono, Inverno e Observatório",
+      "paletas das casas Aurora, Brumafria e Raizalta",
+      "convites opcionais a colegas de confiança"
+    ]
+  },
+  "interactivePortraitsAndStatues": {
+    "enabledInCanon": true,
+    "purpose": [
+      "humor",
+      "dicas de passagens secretas",
+      "pistas ambientais"
+    ]
+  },
+  "kitchenAndTrophyGallery": {
+    "centralKitchen": "ligada ao refeitório e ao Subsolo; Culinária Mágica, boatos e missões furtivas",
+    "houseCupGallery": "histórico das competições, placas dos vencedores e segredos de ex-alunos"
   }
 }
