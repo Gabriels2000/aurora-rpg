@@ -828,7 +828,8 @@
       "singleStandardUniform": true,
       "houseColorVariantOnly": true,
       "status": "NÃO IMPLEMENTADO",
-      "appearanceCustomizationForbidden": true
+      "appearanceCustomizationForbidden": true,
+      "onlyStandardUniform": true
     },
     "potionNotebook": {
       "potionsOnly": true,
