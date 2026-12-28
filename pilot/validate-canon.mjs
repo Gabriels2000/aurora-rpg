@@ -116,10 +116,10 @@ assert.equal(world.eventsPlayableStatus, "PARTIALLY_IMPLEMENTED");
 validateSpecialSpaces(world.specialSpaces);
 assert.ok(!world.specialSpaces.some(item => /canteiros?/i.test(item)), "specialSpaces must not imply garden beds in the First Light Chamber");
 validateHerbariumMentions([
-  ...JSON.stringify(world).split(/[{},"\\n]+/),
-  ...JSON.stringify(story).split(/[{},"\\n]+/),
-  ...JSON.stringify(systems).split(/[{},"\\n]+/),
-  ...canonMarkdown.split(/\\r?\\n/)
+  ...JSON.stringify(world).split(/[{}",]+/),
+  ...JSON.stringify(story).split(/[{}",]+/),
+  ...JSON.stringify(systems).split(/[{}",]+/),
+  ...canonMarkdown.split(/\r?\n/)
 ]); 
 assert.throws(()=>validateSpecialSpaces(["Câmara com canteiros"]), /specialSpaces/);
 assert.throws(()=>validateSpecialSpaces(["Câmara com cultivo e plantio"]), /specialSpaces/);
