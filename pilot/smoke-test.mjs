@@ -36,6 +36,53 @@ try{
  if(!startup.build||startup.build.includes("__AURORA_BUILD_SHA__"))throw Error("Build SHA stamp was not replaced");
  if(startup.statusClass.includes("is-error")||await page.evaluate(()=>window.__auroraHasFatalError?.()))throw Error("Unexpected fatal status on successful startup");
  if(startup.interactVisible||startup.fallbackVisible)throw Error("Interaction/fallback visibility invalid: "+JSON.stringify(startup));
+ const cutscenePage = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+ await cutscenePage.addInitScript(() => localStorage.setItem("aurora-rpg-save-v1", JSON.stringify({
+   version: 1, questStep: 5, spellUnlocked: true,
+   litLanterns: ["lantern1", "lantern2", "lantern3"], selectedHouse: null
+ })));
+ await cutscenePage.goto("http://127.0.0.1:4173", { waitUntil: "domcontentloaded" });
+ await cutscenePage.waitForFunction(() => window.__auroraAssetStatus?.().courtyardLoaded && window.__auroraAssetStatus?.().protagonistLoaded, undefined, { timeout: 90000, polling: 100 });
+ await cutscenePage.locator('#houseChoices [data-house="Aurora"]').click();
+ await cutscenePage.locator("#dialogClose").click();
+ await cutscenePage.locator("#aurora-after-courtyard").waitFor({ state: "visible", timeout: 10000 });
+ await cutscenePage.locator("#aurora-after-courtyard button").click();
+ if (!(await cutscenePage.locator("#aurora-after-courtyard .ac-letter").isVisible())) throw Error("Cutscene letter was not displayed");
+ for (let i = 0; i < 2; i++) await cutscenePage.locator("#aurora-after-courtyard button").click();
+ await cutscenePage.locator("#aurora-after-courtyard button").click();
+ await cutscenePage.locator("#aurora-after-courtyard .ac-wallet").waitFor({ state: "visible" });
+ await cutscenePage.locator("#aurora-after-courtyard button", { hasText: "Confirmar compra" }).click();
+ await cutscenePage.locator("#aurora-after-courtyard button", { hasText: "Voltar ao pátio" }).click();
+ const economyResult = await cutscenePage.evaluate(() => JSON.parse(localStorage.getItem("aurora-rpg-economy-v1") || "null"));
+ if (!economyResult || economyResult.studentCoins !== 4 || !economyResult.cutsceneCompleted ||
+     !["field_notebook", "ink_and_quill", "beginner_rune_kit", "ingredient_pouch"].every(id => economyResult.inventory.some(item => item.id === id))) {
+   throw Error("Cutscene purchase/economy persistence failed: " + JSON.stringify(economyResult));
+ }
+ const hudResult = await cutscenePage.evaluate(async () => {
+   const { mountCornerHud } = await import("/src/ui/corner-hud.js");
+   const hud = mountCornerHud({ getState: () => ({ name: "Estudante", hp: 76, maxHp: 100, house: "Aurora" }) });
+   const root = hud.element, dpad = document.querySelector("#touch");
+   const rect = root.getBoundingClientRect(), dpadRect = dpad.getBoundingClientRect();
+   const state = hud.getState();
+   const progress = root.querySelector('[role="progressbar"]');
+   const initial = { name: root.querySelector(".ch-name").textContent, hp: root.querySelector(".ch-hp-value").textContent,
+     value: progress.getAttribute("aria-valuenow"), house: root.querySelector(".ch-house").textContent,
+     verticalGap: Math.round(dpadRect.top - rect.bottom), visible: getComputedStyle(root).display !== "none" };
+   hud.update({ hp: 25 });
+   const updated = root.querySelector(".ch-hp-value").textContent;
+   hud.setVisible(false);
+   const hidden = getComputedStyle(root).display === "none";
+   hud.destroy();
+   return { ...initial, updated, hidden, state };
+ });
+ if (hudResult.name !== "Estudante" || hudResult.hp !== "76/100" || hudResult.value !== "76" ||
+     hudResult.house !== "Aurora" || hudResult.verticalGap < 0 || !hudResult.visible ||
+     hudResult.updated !== "25/100" || !hudResult.hidden) {
+   throw Error("Mobile corner HUD contract/overlap failed: " + JSON.stringify(hudResult));
+ }
+ console.log("AFTER_COURTYARD_CUTSCENE_PASS", JSON.stringify({ studentCoins: economyResult.studentCoins, inventory: economyResult.inventory.map(item => item.id) }));
+ console.log("CORNER_HUD_MODULE_PASS", JSON.stringify(hudResult));
+ await cutscenePage.close();
  if(externalRequests.length)throw Error("External requests detected (CDN forbidden): "+externalRequests.join(", "));
  const meshoptFree=await page.evaluate(async()=>{for(const name of ["aurora_academy_courtyard.glb","aurora_protagonist_rig.glb"]){const r=await fetch("/assets/"+name);const b=await r.arrayBuffer();const v=new DataView(b);const n=v.getUint32(12,true);const j=JSON.parse(new TextDecoder().decode(b.slice(20,20+n)));if((j.extensionsUsed||[]).includes("EXT_meshopt_compression")||(j.extensionsRequired||[]).includes("EXT_meshopt_compression"))return false;}return true});if(!meshoptFree)throw Error("A published GLB still requires EXT_meshopt_compression");
  const anim=await page.evaluate(()=>Object.fromEntries(Object.entries(window.__auroraAnimations||{}).map(([k,v])=>[k,Boolean(v)])));if(!anim.Idle||!anim.Walk||!anim.CastLume)throw Error("Idle/Walk/CastLume animation group missing: "+JSON.stringify(anim));
