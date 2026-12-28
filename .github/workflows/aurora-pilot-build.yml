@@ -367,5 +367,6 @@ jobs:
             pilot/dist/
             artifacts/aurora-browser-smoke.png
             artifacts/aurora-browser-smoke-mobile.png
+            artifacts/aurora-year1-events.png
             artifacts/review/*.png
           if-no-files-found: error
