@@ -213,12 +213,12 @@
     @media(max-width:600px){#compass small{top:auto;bottom:100%}}
 
     /* Translucent virtual analog stick with a single, explicitly released pointer. */
-    #touch{position:fixed;left:calc(18px + env(safe-area-inset-left));right:auto;bottom:calc(18px + env(safe-area-inset-bottom));display:none;width:clamp(112px,29vw,148px);height:clamp(112px,29vw,148px);border:1px solid #e7c98755;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffffff20,#0b1724a8 72%);box-shadow:0 8px 26px #0005,inset 0 1px 12px #ffffff14;backdrop-filter:blur(5px);z-index:80;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;pointer-events:auto;isolation:isolate}
+    #touch{position:fixed;display:grid;left:calc(18px + env(safe-area-inset-left));right:auto;bottom:calc(18px + env(safe-area-inset-bottom));display:none;width:clamp(112px,29vw,148px);height:clamp(112px,29vw,148px);border:1px solid #e7c98755;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffffff20,#0b1724a8 72%);box-shadow:0 8px 26px #0005,inset 0 1px 12px #ffffff14;backdrop-filter:blur(5px);z-index:80;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;pointer-events:auto;isolation:isolate}
     #joystickRing{position:absolute;inset:13%;border:1px solid #e7c98738;border-radius:50%;pointer-events:none}
     #joystickKnob{position:absolute;left:50%;top:50%;width:43%;height:43%;margin:-21.5% 0 0 -21.5%;border:1px solid #f4d99caa;border-radius:50%;background:linear-gradient(145deg,#d8bd80c9,#557e86d9);box-shadow:0 4px 14px #0007,inset 0 1px #ffffff80;pointer-events:none;will-change:transform}
     .joystick-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:11px;color:#fff0c7a0;pointer-events:none}
     #touch.is-active #joystickKnob{background:linear-gradient(145deg,#f0d49ad9,#7eaaadf0);border-color:#fff0c9}
-    @media(pointer:coarse),(max-width:760px){#touch{display:block}}
+    @media(pointer:coarse),(max-width:760px){#touch{display:grid}}
     @media(max-width:760px){#touch{left:calc(12px + env(safe-area-inset-left));right:auto;bottom:calc(14px + env(safe-area-inset-bottom));width:clamp(108px,30vw,132px);height:clamp(108px,30vw,132px)}}
 </style>
 </head>
@@ -240,7 +240,12 @@
     <section class="today-section"><h3>ROTINA DO DIA</h3><ol id="todayAgenda"></ol></section>
     <p id="todaySideQuest">Missões secundárias ainda não desbloqueadas.</p>
   </section>
-  <div id="touch" role="group" aria-label="Analógico virtual para movimentação" aria-roledescription="controle analógico">\n    <div id="joystickRing" aria-hidden="true"></div>\n    <div id="joystickKnob" aria-hidden="true"></div>\n    <span class="joystick-center" aria-hidden="true">✦</span>\n  </div>  <button id="journeyButton" aria-haspopup="dialog">Salvar</button>
+  <div id="touch" role="group" aria-label="Analógico virtual para movimentação" aria-roledescription="controle analógico">
+    <div id="joystickRing" aria-hidden="true"></div>
+    <div id="joystickKnob" aria-hidden="true"></div>
+    <span class="joystick-center" aria-hidden="true">✦</span>
+  </div>
+  <button id="journeyButton" aria-haspopup="dialog">Salvar</button>
   <dialog id="journey" aria-labelledby="saveTitle">
     <h2 id="saveTitle">Minha jornada</h2>
     <p id="currentSave"></p><p id="saveReport" role="status"></p>
