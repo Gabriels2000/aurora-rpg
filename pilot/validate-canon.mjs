@@ -44,6 +44,7 @@ assert.equal(curriculum.schoolYears, 8, "curriculum must contain 8 school years"
 assert.equal(curriculum.coreSubjects.length, 5, "exactly five continuous core subjects");
 assert.ok(curriculum.coreSubjects.every(s => s.progression.length === 8), "each core subject must progress across 8 years");
 assert.equal(curriculum.yearlyElectives.length, 32, "four annual electives across eight years");
+assert.ok(![...curriculum.yearlyElectives,...curriculum.additionalElectives].some(e=>/culinária|xadrez|jardinagem|pesca|fotografia/i.test(e.name)), "prohibited activities cannot return as electives");
 assert.equal(curriculum.yearlyElectives.filter(e => e.year === 1).length, 4, "first year must offer four electives");
 assert.equal(curriculum.additionalElectives.length, 20, "twenty extra catalog electives");
 const electiveIds = [...curriculum.yearlyElectives, ...curriculum.additionalElectives].map(e => e.id);
