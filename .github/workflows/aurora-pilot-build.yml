@@ -27,8 +27,7 @@ jobs:
           set -euo pipefail
           base=""
           courtyard=false
-          # The legacy rig bundle lacks RIG_QA.json and the six angle reviews.
-          protagonist=true
+          protagonist=false
           asset_sources=false
           if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
             courtyard=true
@@ -50,9 +49,6 @@ jobs:
               changed_files="$(git diff --name-only "$base" "$GITHUB_SHA")"
               grep -qx 'blender/build_courtyard.py' <<< "$changed_files" && courtyard=true && asset_sources=true || true
               grep -qx 'blender/build_protagonist_rig.py' <<< "$changed_files" && protagonist=true && asset_sources=true || true
-              # Rebuild the review/QA bundle when front-end direction or browser assertions change;
-              # do not publish regenerated GLBs unless a Blender source script itself changed.
-              if grep -Eq '^pilot/(src/main[.]js|smoke-test[.]mjs)$' <<< "$changed_files"; then protagonist=true; fi
             fi
           fi
           echo "COURTYARD_CHANGED=$courtyard PROTAGONIST_CHANGED=$protagonist BASE=$base HEAD=$GITHUB_SHA"
@@ -144,6 +140,15 @@ jobs:
           path: artifacts/blender
           repository: ${{ github.repository }}
           run-id: 52196570512
+          github-token: ${{ github.token }}
+      - name: Reuse verified protagonist artifact for front-end-only changes
+        if: needs.changes.outputs.protagonist != 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-protagonist-rig
+          path: artifacts/protagonist
+          repository: ${{ github.repository }}
+          run-id: 52402164884
           github-token: ${{ github.token }}
       - name: Verify Blender artifacts
         run: |
@@ -326,12 +331,18 @@ jobs:
           npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/aurora-vite-preview.log 2>&1 &
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           npm run test:browser
+          for shot in aurora-protagonist-walking aurora-protagonist-south aurora-arrival aurora-browser-smoke aurora-browser-smoke-mobile aurora-year1-events; do
+            test -s "../artifacts/$shot.png" || { echo "::error::Missing $shot"; exit 1; }
+          done
       - name: Upload protagonist walking screenshot even if smoke checks fail
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: aurora-protagonist-walking-capture
-          path: artifacts/aurora-protagonist-walking.png
+          path: |
+            artifacts/aurora-protagonist-walking.png
+            artifacts/aurora-protagonist-south.png
+            artifacts/aurora-arrival.png
           if-no-files-found: error
       - name: Upload first-year events screenshot even if later smoke checks fail
         if: always()
@@ -453,6 +464,8 @@ jobs:
           name: aurora-pilot-dist
           path: |
             pilot/dist/
+            artifacts/aurora-protagonist-*.png
+            artifacts/aurora-arrival.png
             artifacts/aurora-browser-smoke.png
             artifacts/aurora-browser-smoke-mobile.png
             artifacts/aurora-year1-events.png

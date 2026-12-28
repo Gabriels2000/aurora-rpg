@@ -5,7 +5,7 @@ import { createSchoolEventEngine } from "./school-events.js";
 import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader.js";
 import {
   ArcRotateCamera, Color3, Color4, DirectionalLight, Engine, HemisphericLight,
-  Matrix, MeshBuilder, PBRMaterial, PointLight, Scene, ShadowGenerator, TransformNode, Vector3,
+  Matrix, Mesh, MeshBuilder, PBRMaterial, PointLight, Scene, ShadowGenerator, TransformNode, Vector3,
   ImageProcessingConfiguration, ParticleSystem, DynamicTexture, Texture
 } from "@babylonjs/core";
 
@@ -115,7 +115,7 @@ camera.lowerBetaLimit = 0.82;
 camera.upperBetaLimit = 1.08;
 const setOrtho = () => {
   const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
-  const halfH = 9.2;
+  const halfH = aspect < 0.75 ? 10.4 : 9.2;
   camera.orthoTop = halfH;
   camera.orthoBottom = -halfH;
   camera.orthoLeft = -halfH * aspect;
@@ -356,6 +356,25 @@ const importedLightGuard = scene.onNewLightAddedObservable.add(light => {
 // Visible protagonist is exclusively the Blender-authored rig; no procedural visual fallback.
 const player = new TransformNode("player-root", scene);
 player.position.set(0, 0, 10);
+// Soft contact on the cobbles even on mobile presets without real-time shadows.
+const contact = MeshBuilder.CreateGround("shoe contact", {width:1.55, height:1.15}, scene);
+contact.parent = player;
+contact.position.y = 0.148;
+contact.isPickable = false;
+const shade = new DynamicTexture("contact falloff", 64, scene, false);
+const ink = shade.getContext();
+const gradient = ink.createRadialGradient(32,32,0,32,32,32);
+gradient.addColorStop(0, "rgba(0,0,0,0.56)");
+gradient.addColorStop(1, "rgba(0,0,0,0)");
+ink.fillStyle = gradient;
+ink.fillRect(0,0,64,64);
+shade.hasAlpha = true;
+shade.update();
+const contactMaterial = material("ambient contact", "#141828");
+contactMaterial.albedoTexture = shade;
+contactMaterial.useAlphaFromAlbedoTexture = true;
+contactMaterial.transparencyMode = PBRMaterial.PBRMATERIAL_ALPHABLEND;
+contact.material = contactMaterial;
 
 // Dedicated invisible body handles collisions against buildings and tree trunks.
 const collider = MeshBuilder.CreateCapsule("player-collider", { height: 1.7, radius: 0.34 }, scene);
@@ -593,11 +612,12 @@ function runSceneTransition(change, duration = 220) {
 }
 window.__auroraTransition = runSceneTransition;
 const cameraRotateButton = document.getElementById("cameraRotate");
+const initialAzimuth = camera.alpha;
 let cameraQuarterTurn = 0;
 cameraRotateButton?.addEventListener("click", () => {
   cameraQuarterTurn = (cameraQuarterTurn + 1) % 4;
   runSceneTransition(() => {
-    camera.alpha = Math.PI / 2 + cameraQuarterTurn * Math.PI / 2;
+    camera.alpha = initialAzimuth + cameraQuarterTurn * Math.PI / 2;
     cameraRotateButton.setAttribute("aria-label", "Girar câmera; orientação " + (cameraQuarterTurn * 90) + " graus");
   }, 140);
 });
@@ -884,6 +904,7 @@ const mouseDirections = new Set();
 const touchContacts = new Map();
 const directionActive = dir => directions.has(dir) || mouseDirections.has(dir) ||
   [...activePointers.values()].includes(dir) || [...touchContacts.values()].includes(dir);
+const directionButtons = [...document.querySelectorAll("#touch [data-dir]")];
 const movementKeys = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"];
 const codeMap = Object.freeze({
   KeyW: "w", KeyA: "a", KeyS: "s", KeyD: "d",
@@ -1026,13 +1047,13 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
   get facing() { return protagonistRoot ? { rootYaw: player.rotation.y, modelYaw: protagonistRoot.rotation.y, worldYaw: player.rotation.y + protagonistRoot.rotation.y } : null; },
   get visualFaceDirection() {
     if (!protagonistRoot) return null;
-    const face = protagonistRoot.getDirection(new Vector3(0, 0, -1)).normalize();
+    const face = visualFront();
     return { x: face.x, z: face.z };
   },
   get facingDot() {
     const delta = lastMovementDebug?.displacement;
     if (!protagonistRoot || !delta) return null;
-    const forward = protagonistRoot.getDirection(new Vector3(0, 0, -1)).normalize();
+    const forward = visualFront();
     return forward.x * delta.x + forward.z * delta.z;
   },
   get facingAlignment() {
@@ -1040,7 +1061,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
     if (!protagonistRoot || !delta) return null;
     const distance = Math.hypot(delta.x, delta.z);
     if (distance <= 1e-6) return null;
-    const front = protagonistRoot.getDirection(new Vector3(0, 0, -1)).normalize();
+    const front = visualFront();
     return front.x * (delta.x / distance) + front.z * (delta.z / distance);
   },
   get spawnCollision() { return { blocked: isMovementBlocked(0, 10), xProbe: isMovementBlocked(0.1, 10), zProbe: isMovementBlocked(0, 10.1), clear: courtyardMeta !== null && !isMovementBlocked(0, 10) }; },
@@ -1143,6 +1164,24 @@ function updateCameraFollow(dt) {
 let lastTime = performance.now();
 let facingYaw = player.rotation.y;
 let protagonistRoot = null;
+let noseMesh, headMesh;
+// Diagnostic only. Read deformed vertices because the quantized GLB stores
+// the offsets of the nose and head in the inverse bind matrices, not the node translations.
+function skinCenter(mesh) {
+  const points = mesh.getPositionData(true);
+  const center = Vector3.Zero();
+  for (let i = 0; i < points.length; i += 3) {
+    center.x += points[i];
+    center.y += points[i + 1];
+    center.z += points[i + 2];
+  }
+  return Vector3.TransformCoordinates(center.scaleInPlace(3 / points.length), mesh.getWorldMatrix());
+}
+function visualFront() {
+  const front = skinCenter(noseMesh).subtract(skinCenter(headMesh));
+  front.y = 0;
+  return front.normalize();
+}
 let fpsFrames = 0;
 let fpsElapsed = 0;
 let lowFpsSamples = 0;
@@ -1167,6 +1206,10 @@ scene.onBeforeRenderObservable.add(() => {
     - Number(keys.has("a") || keys.has("arrowleft") || directionActive("left"));
   const inputDown = Number(keys.has("s") || keys.has("arrowdown") || directionActive("down"))
     - Number(keys.has("w") || keys.has("arrowup") || directionActive("up"));
+  for (const button of directionButtons) {
+    const held = directionActive(button.dataset.dir);
+    if (held !== button.classList.contains("held")) button.classList.toggle("held", held);
+  }
   // Keep an unconditional per-frame trace so a held input can be distinguished
   // from a stalled/hidden render loop even when no movement branch executes.
   lastFrameDebug = { frameCount, at: now, dt, rawDt, paused: pauseMovement, dialogOpen,
@@ -1181,7 +1224,7 @@ scene.onBeforeRenderObservable.add(() => {
   let x = movement.x, z = movement.z;
   const length = Math.hypot(x, z);
   if (!pauseMovement && length > 0) {
-    if (protagonistWalkGroup && !protagonistWalkGroup.isPlaying) protagonistWalkGroup.start(true);
+
     x /= length;
     z /= length;
     const speed = 5.6;
@@ -1208,9 +1251,17 @@ scene.onBeforeRenderObservable.add(() => {
     player.position.z = tryZ;
     collider.position.x = player.position.x;
     collider.position.z = player.position.z;
-    // The Blender GLB's visible face is +Z. Its child rig is rotated PI below,
-    // so the resulting visual front is local -Z and follows this movement yaw.
-    const targetYaw = Math.atan2(x, z);
+    const travel = lastMovementDebug.displacement;
+    const moving = Math.hypot(travel.x, travel.z) > 1e-6;
+    if (moving && protagonistWalkGroup && !protagonistWalkGroup.isPlaying) {
+      protagonistIdleGroup?.stop();
+      protagonistWalkGroup.start(true);
+    } else if (!moving && protagonistWalkGroup?.isPlaying) {
+      protagonistWalkGroup.stop();
+      protagonistIdleGroup?.start(true);
+    }
+    const targetYaw = moving
+      ? Math.atan2(travel.x, travel.z) : facingYaw;
     const yawDelta = Math.atan2(Math.sin(targetYaw - facingYaw), Math.cos(targetYaw - facingYaw));
     facingYaw += yawDelta * Math.min(1, dt * 12);
     player.rotation.y = facingYaw;
@@ -1332,8 +1383,73 @@ async function preflightGlb(url) {
   if (response.status !== 200) throw new Error(url + " HTTP " + response.status + " | content-type: " + mime);
   if (/text\/html/i.test(mime) || (size > 0 && size < 20)) throw new Error(url + " resposta GLB inválida | HTTP " + response.status + " | content-type: " + mime + " | bytes: " + size);
 }
+function addMentorDetails() {
+  const mentor = storyActors.find(actor => actor.id === "elowen");
+  const gold = material("Elowen | filigree", "#efbb50", 0.45, 0.32);
+  gold.emissiveColor = new Color3(0.34, 0.16, 0.025);
+  const dark = material("Elowen | eyes and braid", "#452332");
+  const jade = material("Elowen | embroidered stole", "#218583");
+  jade.emissiveColor = new Color3(0.012, 0.084, 0.074);
+  const porcelain = material("Elowen | warm features", "#f0b58a");
+  const groups = new Map();
+  const batches = [];
+  function bead(mat, x, y, z, width, height, depth, tilt = 0) {
+    const bead = MeshBuilder.CreateSphere("detail", {
+      segments: 6, diameterX: width, diameterY: height, diameterZ: depth
+    }, scene);
+    bead.position.set(mentor.x + x, y, mentor.z + z);
+    bead.rotation.z = tilt;
+    bead.material = mat;
+    if (!groups.has(mat)) groups.set(mat, []);
+    groups.get(mat).push(bead);
+  }
+  for (const side of [-1, 1]) {
+    bead(dark, side * 0.106, 2.074, 0.355, 0.053, 0.089, 0.052);
+    bead(dark, side * 0.155, 2.244, 0.238, 0.37, 0.17, 0.25, -side * 0.31);
+    bead(gold, side * 0.275, 1.96, 0.224, 0.078, 0.125, 0.075);
+    bead(dark, side * 0.248, 1.99, 0.105, 0.126, 0.46, 0.154, side * 0.19);
+    bead(jade, side * 0.27, 1.58, 0.355, 0.23, 0.83, 0.245, -side * 0.54);
+    bead(gold, side * 0.147, 1.79, 0.478, 0.038, 0.405, 0.046, -side * 0.83);
+  }
+  bead(porcelain, 0, 2.03, 0.149, 0.53, 0.568, 0.46);
+  bead(porcelain, 0, 2.017, 0.379, 0.062, 0.085, 0.071);
+  bead(dark, 0, 2.34, -0.083, 0.40, 0.38, 0.39);
+  const skirt = MeshBuilder.CreateCylinder("robe", {height: 1.27, diameterTop: 0.88, diameterBottom: 1.47, tessellation: 16}, scene);
+  skirt.position.set(mentor.x, 0.83, mentor.z);
+  skirt.material = jade;
+  groups.get(jade).push(skirt);
+  for (const [height, diameter, thickness, mat] of [[0.21,1.44,0.055,gold],[0.145,3.36,0.062,gold],[0.139,3.25,0.12,jade]]) {
+    const ring = MeshBuilder.CreateTorus("inlay", {diameter,thickness,tessellation:36},scene);
+    ring.position.set(mentor.x, height, mentor.z);
+    ring.material = mat;
+    groups.get(mat).push(ring);
+  }
+  const dais = MeshBuilder.CreateCylinder("dais", {height:0.04,diameter:3.23,tessellation:36},scene);
+  dais.position.set(mentor.x,0.121,mentor.z);
+  dais.material = dark;
+  groups.get(dark).push(dais);
+  bead(gold, 0, 1.64, 0.524, 0.32, 0.365, 0.095);
+  bead(jade, 0, 1.64, 0.579, 0.194, 0.239, 0.06);
+  bead(gold, 0, 1.65, 0.612, 0.058, 0.142, 0.02);
+  for (const [mat, parts] of groups) {
+    const batch = Mesh.MergeMeshes(parts, true);
+    batch.name = mat.name;
+    batch.isPickable = false;
+    batch.freezeWorldMatrix();
+    batches.push(batch);
+  }
+  return batches;
+}
 preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_academy_courtyard.glb", scene))
   .then(result => {
+    // Blender (x,y,height) -> glTF (x,height,-y) -> metadata (x,height,y).
+    // Keep the Z reflection but remove the loader's half-turn on the static scene.
+    const courtyardRoot = result.meshes.find(mesh => mesh.name === "__root__");
+    if (!courtyardRoot) throw new Error("Courtyard import root missing");
+    courtyardRoot.rotationQuaternion = null;
+    courtyardRoot.rotation.set(0, 0, 0);
+    courtyardRoot.scaling.z = -1;
+    courtyardRoot.computeWorldMatrix(true);
     const remainingLights = enforceLightBudget();
     if (remainingLights > 5) throw new Error("Imported GLB exceeded the five-light runtime budget: " + remainingLights);
     // Limit every imported material explicitly as a second line of defense
@@ -1350,7 +1466,8 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
       }
     });
     // Warm emissive lanterns/windows add depth without an expensive bloom pass.
-    scene.materials.forEach(material => {
+    const courtyardMaterials = new Set(result.meshes.map(m => m.material).filter(Boolean));
+    courtyardMaterials.forEach(material => {
       const name = (material.name || "").toLowerCase(), color = material.albedoColor;
       if (/snow|ice|frost|winter/i.test(name) && "albedoColor" in material) {
         material.albedoColor = new Color3(0.22, 0.31, 0.24);
@@ -1386,7 +1503,10 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
         if ("emissiveColor" in material) material.emissiveColor = new Color3(0.95, 0.43, 0.12);
       }
     });
-    const staticMeshes = result.meshes.filter(mesh => mesh.getTotalVertices?.() > 0);
+    // Details on the approach side of the baked teacher. Keep her original
+    // silhouette and interaction anchor. Merge matching pieces into static batches.
+    const details = addMentorDetails();
+    const staticMeshes = result.meshes.filter(mesh => mesh.getTotalVertices?.() > 0).concat(details);
     courtyardTriangles = staticMeshes.reduce((sum, mesh) => sum + Math.round((mesh.getTotalIndices?.() || mesh.getIndices?.()?.length || 0) / 3), 0);
     courtyardDrawCalls = staticMeshes.reduce((sum, mesh) => sum + Math.max(1, mesh.subMeshes?.length || 0), 0);
     courtyardLoaded = true;
@@ -1408,9 +1528,11 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
     characterRoot.parent = player;
     characterRoot.position.set(0, 0, 0);
     characterRoot.rotationQuaternion = null;
-    // The GLB's facial details (eyes/nose/buttons) face +Z. Flip the imported
-    // child rig once so its visual front is local -Z; player yaw then owns movement.
-    characterRoot.rotation.y = Math.PI;
+    noseMesh = result.meshes.find(m => m.name === "Student nose");
+    headMesh = result.meshes.find(m => m.name === "Student clean stylized face");
+    if (!noseMesh || !headMesh) throw new Error("Missing face geometry in student rig");
+    // Reparenting removes the glTF import conversion. The nose is already on +Z.
+    characterRoot.rotation.y = 0;
     protagonistRoot = characterRoot;
     const characterMeshes = result.meshes.filter(mesh => mesh.getTotalVertices?.() > 0 && mesh.getBoundingInfo);
     characterRoot.computeWorldMatrix(true);

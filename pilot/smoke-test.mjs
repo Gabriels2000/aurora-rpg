@@ -244,7 +244,7 @@ try{
    await page.waitForFunction(({start,k})=>{let d=window.__auroraDebug;return d&&d.frameCount>=start+4&&d.keys.has(k)&&d.lastMovement?.keys?.includes(k)},{start:b.f,k:key.toLowerCase()},{timeout:90000,polling:100});
    await page.waitForFunction(()=>Number.isFinite(window.__auroraDebug?.facingAlignment)&&window.__auroraDebug.facingAlignment>0.9,undefined,{timeout:10000,polling:50});
    f=await page.evaluate(()=>window.__auroraDebug.frameCount);
-   if(key==="w") await page.screenshot({path:"../artifacts/aurora-protagonist-walking.png"});
+   
   }finally{await page.keyboard.up(key)}
   await frames(f+2);const a=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z,a:window.__auroraDebug.camera.alpha,b:window.__auroraDebug.camera.beta,f:window.__auroraDebug.frameCount,camera:window.__auroraDebug.cameraFollowStatus()}));
   const dx=a.x-b.x,dz=a.z-b.z,dot=dx*expected[key].x+dz*expected[key].z;
@@ -374,28 +374,33 @@ try{
  await mobilePage.waitForFunction(()=>Number((document.querySelector("#fps")?.textContent||"").replace(/[^0-9]/g,""))>0,undefined,{timeout:90000,polling:100});
  await mobilePage.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded&&!a.fatal},undefined,{timeout:90000,polling:100});
  for(const name of ["aurora_academy_courtyard.glb","aurora_protagonist_rig.glb"]){const r=await mobilePage.request.get("http://127.0.0.1:4173/assets/"+name);if(r.status()!==200)throw Error("Mobile GLB HTTP failure "+name);}
- // Capture the real touch D-pad while ▲ is physically held, and assert the
- // imported face vector (not the player container's local axis) follows travel.
- const mobileBeforeFacing = await mobilePage.evaluate(() => ({...window.__auroraDebug.player.position}));
- const upFacingButton = mobilePage.locator('#touch [data-dir="up"]');
- const upFacingBounds = await upFacingButton.boundingBox();
- if (!upFacingBounds) throw new Error("UP_DPAD_CAPTURE_FAILED: ▲ is not visible");
- await mobilePage.mouse.move(upFacingBounds.x + upFacingBounds.width/2, upFacingBounds.y + upFacingBounds.height/2);
- await mobilePage.mouse.down();
- await mobilePage.waitForFunction(() => {
-   const d=window.__auroraDebug, face=d?.visualFaceDirection, move=d?.lastMovement?.displacement;
-   const distance=Math.hypot(move?.x||0,move?.z||0);
-   return distance>0.001 && Number.isFinite(face?.x) && Number.isFinite(face?.z) &&
-     face.x*(move.x/distance)+face.z*(move.z/distance)>0.9;
- }, undefined, {timeout:10000,polling:50});
- await mobilePage.screenshot({path:"../artifacts/aurora-protagonist-walking.png"});
- const upVisualFacing = await mobilePage.evaluate(() => ({face:window.__auroraDebug.visualFaceDirection,
-   movement:window.__auroraDebug.lastMovement.displacement,
-   dot:window.__auroraDebug.facingDot,alignment:window.__auroraDebug.facingAlignment}));
- await mobilePage.mouse.up();
- if (!Number.isFinite(upVisualFacing.alignment) || upVisualFacing.alignment <= 0.9)
-   throw new Error("PROTAGONIST_VISUAL_FACE_ASSERT_FAILED_UP: "+JSON.stringify(upVisualFacing));
- console.log("PROTAGONIST_UP_DPAD_VISUAL_CAPTURE_PASS",JSON.stringify({before:mobileBeforeFacing,...upVisualFacing}));
+ // Keep a touch contact down through capture. Check the deformed face against
+ // both the resolved motion and the camera so a reversed model cannot pass.
+ await mobilePage.screenshot({path:"../artifacts/aurora-arrival.png"});
+ const touchSession = await mobilePage.context().newCDPSession(mobilePage);
+ for (const [dir,sign,file] of [["up",-1,"walking"],["down",1,"south"]]) {
+   const button = mobilePage.locator('#touch [data-dir="'+dir+'"]');
+   const r = await button.boundingBox();
+   if (!r) throw Error("Missing D-pad button "+dir);
+   await touchSession.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2,id:1}]});
+   try {
+     await mobilePage.waitForFunction(sign => {
+       const d=window.__auroraDebug, m=d.lastMovement, face=d.visualFaceDirection;
+       return d.input.down===sign && m.input.down===sign && d.facingAlignment>0.96 &&
+         -sign*(face.x*m.forward.x + face.z*m.forward.z)>0.96;
+     },sign,{timeout:15000,polling:40});
+     if (!await button.evaluate(b=>b.classList.contains("held"))) throw Error("Missing touch feedback "+dir);
+     await mobilePage.screenshot({path:"../artifacts/aurora-protagonist-"+file+".png"});
+     const sample=await mobilePage.evaluate(()=>{const d=window.__auroraDebug;
+       return {face:d.visualFaceDirection,alignment:d.facingAlignment,input:d.input,delta:d.lastMovement.displacement}});
+     if (!(sample.alignment>0.9) || sample.input.down!==sign) throw Error("Invalid capture "+JSON.stringify(sample));
+     console.log("PROTAGONIST_"+dir.toUpperCase()+"_DPAD_VISUAL_CAPTURE_PASS",JSON.stringify(sample));
+   } finally {
+     await touchSession.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+   }
+   await mobilePage.waitForFunction(()=>window.__auroraDebug.input.down===0);
+ }
+ await touchSession.detach();
  const storyMobile=await mobilePage.evaluate(()=>({collapsed:document.querySelector("#storyPanel")?.classList.contains("is-collapsed"),summary:document.querySelector("#storySummary")?.textContent,schedule:document.querySelector("#scheduleChip")?.textContent,scheduleVisible:getComputedStyle(document.querySelector("#scheduleChip")).display!=="none",qualityStatus:getComputedStyle(document.querySelector("#qualityStatus")).display}));
  const miniMapMobile=await mobilePage.locator("#miniMapPanel").boundingBox();
  const mobileHudGeometry=await mobilePage.evaluate(()=>{
