@@ -23,7 +23,7 @@ const canonMarkdown = fs.readFileSync(path.join(root, "../docs/academia-aurora-c
 
 const validateSpecialSpaces = (spaces) => {
   for (const item of spaces) {
-    if (/canteiros?/i.test(item) && !/cenográfico|cenográfica|decorativo|decorativa|inerte|sem cultivo|sem plantio|sem jardinagem/i.test(item)) {
+    if (/(?:canteiros?|jardinagem|cultivo|plantio|colheita|irrigação|sementes)/i.test(item) && !/cenográfico|cenográfica|decorativo|decorativa|inerte|sem cultivo|sem plantio|sem jardinagem/i.test(item)) {
       throw new Error("specialSpaces cannot contain active canteiros without an explicit inert scenic boundary");
     }
   }
@@ -78,6 +78,7 @@ assert.equal(schedule.academicYear.weeks, 32, "academic year must contain 32 wee
 assert.equal(schedule.academicYear.semesters.length, 2, "two semesters");
 assert.equal(schedule.calendar.length, 32, "calendar must enumerate all 32 weeks");
 assert.equal(schedule.specialEvents.length, 10, "all ten canonical special events must be preserved");
+assert.ok(schedule.specialEvents.every(e => schedule.calendar.some(w => w.event === e.name)), "all ten canonical events remain on the calendar");
 assert.ok(schedule.specialEvents.every(e=>e.canonical === true && e.planned === true && e.playable === false && e.implementationStatus === "PLANNED"), "canonical calendar events must not be mislabeled as playable");
 assert.equal(schedule.eventImplementation.implementationStatus, "PARTIALLY_IMPLEMENTED");
 assert.equal(schedule.eventImplementation.canonicalSpecialEventCount, 10);
@@ -95,6 +96,8 @@ assert.equal(schedule.timeModel, "action_blocks_only");
 assert.equal(schedule.pausedTimeAdvances, false);
 
 assert.equal(world.floors.length, 8, "eight main floors");
+assert.equal(world.eventsPlayable, false, "generic event flag cannot claim all events are playable");
+assert.equal(world.eventsPlayableStatus, "PARTIALLY_IMPLEMENTED");
 validateSpecialSpaces(world.specialSpaces);
 assert.ok(!world.specialSpaces.some(item => /canteiros?/i.test(item)), "specialSpaces must not imply garden beds in the First Light Chamber");
 validateHerbariumMentions([
@@ -104,6 +107,7 @@ validateHerbariumMentions([
   ...canonMarkdown.split(/\\r?\\n/)
 ]); 
 assert.throws(()=>validateSpecialSpaces(["Câmara com canteiros"]), /specialSpaces/);
+assert.throws(()=>validateSpecialSpaces(["Câmara com cultivo e plantio"]), /specialSpaces/);
 assert.throws(()=>validateHerbariumMentions(["herbário"]), /strictly academic/);
 assert.throws(()=>validateHerbariumMentions(["herbário para estudo e consulta com cultivo e plantio"]), /explicitly forbid/);
 assert.doesNotThrow(()=>validateHerbariumMentions(["herbário: recurso acadêmico de consulta e catalogação; sem plantio, cultivo, colheita ou jardinagem jogável"]));
