@@ -2905,7 +2905,8 @@
       "keepsMasteredSpellsAndTechniques": true,
       "doesNotAutoUnlockStoryAreas": true,
       "status": "NÃO IMPLEMENTADO"
-    }
+    },
+    "plannedSystems": []
   },
   "year1ImplementationOrder": [
     {
