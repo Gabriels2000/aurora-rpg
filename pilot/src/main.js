@@ -146,16 +146,13 @@ scene.imageProcessingConfiguration.exposure = 1.30;
 scene.imageProcessingConfiguration.contrast = 1.06;
 
 function material(name, color, roughness = 0.9, metallic = 0) {
-  // Pré-G1b (ataque novo): procedural static kit is opaque diorama scenery.
-  // StandardMaterial keeps the exact Foto 2 color with a far cheaper fragment
-  // shader than PBR under software rendering; no DPR/AA/texture change.
-  const m = new StandardMaterial(name, scene);
+  const m = new PBRMaterial(name, scene);
+  // Set the light cap before this material can enter the first render frame.
+  // WebKit may compile procedural PBR materials before the GLB import resolves.
   m.maxSimultaneousLights = 3;
-  m.diffuseColor = Color3.FromHexString(color);
-  const specular = Math.max(0, 1 - roughness) * (0.18 + metallic * 0.62);
-  m.specularColor = m.diffuseColor.scale(specular);
-  m.specularPower = 8 + Math.max(0, 1 - roughness) * 72;
-  m.ambientColor = m.diffuseColor.scale(0.55);
+  m.albedoColor = Color3.FromHexString(color);
+  m.roughness = roughness;
+  m.metallic = metallic;
   return m;
 }
 const mats = {
@@ -186,7 +183,7 @@ for (const [target, url, uScale, vScale] of localKitTextures) {
   const texture = new Texture(url, scene, false, false, Texture.TRILINEAR_SAMPLINGMODE);
   texture.wrapU = Texture.WRAP_ADDRESSMODE; texture.wrapV = Texture.WRAP_ADDRESSMODE;
   texture.uScale = uScale; texture.vScale = vScale; texture.gammaSpace = true;
-  target.diffuseTexture = texture;
+  target.albedoTexture = texture;
 }
 
 function add(mesh, mat, cast = true, collision = true) {
@@ -1591,50 +1588,19 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
     // skips recomputing them. Geometry, materials and draw order are
     // untouched; the animated protagonist is deliberately not frozen.
     staticMeshes.forEach(mesh => { mesh.computeWorldMatrix(true); mesh.freezeWorldMatrix(); mesh.doNotSyncBoundingInfo = true; });
-    // Pré-G1b (ataque novo): fragment PBR em tela cheia é o gargalo no
-    // renderer de software (freeze/consolidação não atacaram isso e o FPS
-    // caiu). Converter SOMENTE materiais PBR opacos exclusivos do pátio
-    // estático (nunca Elowen/protagonista/compartilhados/transparentes) para
-    // StandardMaterial com a MESMA cor, textura, emissivo e nome — Foto 2 /
-    // diorama preservados, sem clone (o PBR é descartado após a troca),
-    // sem mexer em DPR/AA/CC0, 2 luzes ativas, maxSimultaneousLights = 3.
-    const elowenMaterialIds = new Set(result.meshes.filter(mesh => mesh.name.startsWith("elowen-") && mesh.material).map(mesh => mesh.material.uniqueId));
-    const nonStaticMaterialIds = new Set(scene.meshes.filter(m => !staticMeshes.includes(m) && m.material).map(m => m.material.uniqueId));
+    // Pré-G1b: consolidate/freeze only materials exclusive to static courtyard
+    // meshes (never shared/protagonist), after lights are fixed at 2 active.
     const staticMaterials = new Map();
     staticMeshes.forEach(mesh => { if (mesh.material) staticMaterials.set(mesh.material.uniqueId, mesh.material); });
-    const convertedMaterials = [];
-    staticMaterials.forEach(source => {
-      if (elowenMaterialIds.has(source.uniqueId) || nonStaticMaterialIds.has(source.uniqueId)) return;
-      if (!(source instanceof PBRMaterial)) return;
-      const opaque = (source.alpha ?? 1) >= 0.999 && !source.transparencyMode;
-      if (!opaque) return;
-      const target = new StandardMaterial(source.name, scene);
-      target.maxSimultaneousLights = 3;
-      target.diffuseColor = source.albedoColor ? source.albedoColor.clone() : Color3.White();
-      target.diffuseTexture = source.albedoTexture || null;
-      target.emissiveColor = source.emissiveColor ? source.emissiveColor.clone() : Color3.Black();
-      target.emissiveTexture = source.emissiveTexture || null;
-      target.bumpTexture = source.bumpTexture || null;
-      target.ambientColor = target.diffuseColor.scale(0.55);
-      const roughness = source.roughness ?? 0.9;
-      const metallic = source.metallic ?? 0;
-      const specular = Math.max(0, 1 - roughness) * (0.18 + metallic * 0.62);
-      target.specularColor = target.diffuseColor.scale(specular);
-      target.specularPower = 8 + Math.max(0, 1 - roughness) * 72;
-      target.backFaceCulling = source.backFaceCulling;
-      target.sideOrientation = source.sideOrientation;
-      target.alpha = 1;
-      target.metadata = { ...(source.metadata || {}), isStaticExclusive: true, convertedFromPBR: true };
-      staticMeshes.forEach(mesh => { if (mesh.material === source) mesh.material = target; });
-      source.dispose(false, false);
-      convertedMaterials.push(target);
-    });
+    const nonStaticMaterialIds = new Set(scene.meshes.filter(m => !staticMeshes.includes(m) && m.material).map(m => m.material.uniqueId));
     scene.executeWhenReady(() => {
       let frozen = 0;
-      convertedMaterials.forEach(material => {
-        if (material.metadata?.isStaticExclusive === true) { material.freeze(); frozen++; }
+      staticMaterials.forEach(material => {
+        if (nonStaticMaterialIds.has(material.uniqueId)) return;
+        material.metadata = { ...(material.metadata || {}), isStaticExclusive: true };
+        if (material.metadata.isStaticExclusive === true) { material.freeze(); frozen++; }
       });
-      window.__auroraStaticMaterialFreeze = { frozen, candidates: staticMaterials.size, converted: convertedMaterials.length, lights: scene.lights.filter(l => l.isEnabled()).length };
+      window.__auroraStaticMaterialFreeze = { frozen, candidates: staticMaterials.size, lights: scene.lights.filter(l => l.isEnabled()).length };
     });
     courtyardLoaded = true;
     refreshAssetStatus();
