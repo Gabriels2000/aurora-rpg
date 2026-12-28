@@ -143,11 +143,19 @@
     @media (max-width:430px) and (orientation:portrait) {
       #hud { left:calc(8px + env(safe-area-inset-left)); right:calc(8px + env(safe-area-inset-right)); top:calc(8px + env(safe-area-inset-top)); flex-wrap:wrap; gap:4px; }
       #hud>.chip:first-child { max-width:calc(100vw - 16px); }
-      #miniMapPanel { top:calc(104px + env(safe-area-inset-top)); right:calc(8px + env(safe-area-inset-right)); width:148px; padding:6px; }
+      /* Keep the map clearly below the complete mission/status pill. */
+      #miniMapPanel { top:calc(148px + env(safe-area-inset-top)); right:calc(8px + env(safe-area-inset-right)); width:142px; padding:5px; }
       #miniMapPanel header { font-size:8px; letter-spacing:.08em; }
       #miniMapCoords,.mini-map-legend { display:none; }
-      #todayToggle { top:calc(226px + env(safe-area-inset-top)); right:calc(8px + env(safe-area-inset-right)); min-height:34px; padding:6px 10px; }
-      #todayPanel { top:calc(268px + env(safe-area-inset-top)); right:calc(8px + env(safe-area-inset-right)); }
+      #hud>div:nth-child(2) { gap:3px; max-width:100%; min-width:0; }
+      #hud>div:nth-child(2) #fps { min-width:43px; padding:5px 4px; font-size:9px; }
+      #hud>div:nth-child(2) #cameraRotate { padding:4px 5px; min-height:30px; font-size:8px; }
+      #hud>div:nth-child(2) label.chip { max-width:104px; min-width:0; gap:2px; padding:4px 5px; font-size:8px; }
+      #hud>div:nth-child(2) select { width:42px; max-width:42px; min-width:0; padding:1px 0; font-size:8px; }
+      #todayToggle { top:calc(266px + env(safe-area-inset-top)); right:calc(8px + env(safe-area-inset-right)); min-height:34px; padding:6px 10px; }
+      #todayPanel { top:calc(308px + env(safe-area-inset-top)); right:calc(8px + env(safe-area-inset-right)); }
+      /* Keep INTERAGIR above the lower-left status card and clear of the D-pad. */
+      #touchInteract { right:calc(14px + env(safe-area-inset-right)); bottom:calc(222px + env(safe-area-inset-bottom)); min-width:112px; min-height:46px; padding:8px 11px; font-size:11px; }
     }
 </style>
 </head>
