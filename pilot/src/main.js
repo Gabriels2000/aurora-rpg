@@ -614,6 +614,12 @@ function startAfterCourtyardCutscene() {
       economy.cutsceneCompleted = Boolean(saved.cutsceneCompleted);
     }
   } catch {}
+  if (economy.cutsceneCompleted) {
+    pauseMovement = false;
+    setStatus("Sua preparação inicial já foi concluída.");
+    advanceScheduleBlock();
+    return;
+  }
   mountAfterCourtyardCutscene({
     balance: economy.studentCoins,
     onComplete: ({ items, spent, remaining }) => {
@@ -627,6 +633,7 @@ function startAfterCourtyardCutscene() {
       setStatus(items.length
         ? "Materiais guardados. Volte a explorar a Academia Aurora."
         : "Você concluiu a preparação sem comprar materiais.");
+      advanceScheduleBlock();
     },
     onCancel: () => {
       pauseMovement = false;
