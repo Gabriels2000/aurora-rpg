@@ -49,8 +49,14 @@ A República tem presidente eleito (mandato de cinco anos, uma reeleição), Par
 
 Os seguintes dados permanecem **a definir no próximo documento de lore**: nome/história do Presidente atual, fundador da República, capital política, cidades, regiões e fronteiras. Não inventar esses elementos.
 
-## 10. Sistemas de vida escolar
-Clubes são separados das eletivas: xadrez mágico, jardinagem, astronomia, música visual, exploração e duelos. Serviços: biblioteca, enfermaria, refeitório, dormitórios, mural, deveres com prazo e grupos de estudo. Vida pessoal: uniformes diário/esportivo/cerimonial, mochila/inventário, correspondências, aniversários, mesada e pequenas compras, excursões, intercâmbio e férias opcionais com ganchos narrativos. Monitores e Conselho Estudantil têm eleições anuais entre os mais velhos, debates e rivalidades.
+## 10. Sistemas de vida escolar — escopo revisado
+O 1º ano terá eventos jogáveis, conquistas que concedem títulos, Taça das Casas com pontos/placares/histórico, moral e disciplina em quatro níveis, e relações separadas de amizade, rivalidade e confiança com consequências reais. O uniforme é único e padrão; somente a cor de identificação muda conforme a casa escolhida. Não existem skins nem uniformes extras.
+
+O Correio integra cartas e entregas. O único pet é o **Coelho Temporus**, coelho branco que salta em pequenas fendas temporais/espaciais e executa funções concretas: entregar/buscar cartas, farejar personagens próximos, farejar passagens secretas, avisar sobre ronda noturna, buscar item perdido e marcar o caminho de retorno à Câmara. Um único modelo leve; sem áudio; não concede viagem temporal ao jogador.
+
+O caderno de experimentos registra exclusivamente receitas de Poções após estudo ou experimentação. Bestiário e herbário revelam somente criaturas e plantas efetivamente estudadas. O quadro de avisos reúne eventos, prazos e resultados; o diário registra descobertas confirmadas. New Game+ preserva o grimório cumulativo e a maestria, mas não concede desbloqueios narrativos automaticamente.
+
+Clubes, atividades e sistemas que contrariem a lista de exclusões não devem ser reintroduzidos. O estado de implementação de cada sistema está registrado em `pilot/data/world.json` e `pilot/data/story.json`.
 
 ## 11. Primeiro ano — glossário e aulas
 O glossário imutável está em `pilot/data/year1/glossary.json`. O nome exibido é **Lumen**, mapeado internamente ao clip GLB `CastLume`. A Música Arcana é silenciosa inclusive na aula 5. As 252 aulas do primeiro ano (28 por cada uma das cinco matérias principais e quatro eletivas) estão em `pilot/data/year1/lessons.json`; provas são registros separados e nunca substituem o ensino.
@@ -79,16 +85,10 @@ A Câmara fica no subsolo do Pátio e permanece acessível do 1º ao 8º ano. É
 
 A Câmara é planejada como um único conjunto modular leve. A existência canônica não autoriza criar vários GLBs ou aumentar o escopo do Vertical Slice do 1º Ano.
 
-## 15. Espaços, fantasmas e vida noturna
-A Cozinha Central conecta o Refeitório ao Subsolo e sustenta aulas opcionais de Culinária Mágica, boatos e missões furtivas. A Galeria da Taça das Casas preserva placares históricos, placas de vencedores e pistas deixadas por ex-alunos.
+## 15. Espaços, retratos e vida noturna
+A Cozinha Central permanece apenas como espaço de serviço, circulação e narrativa; culinária, receitas alimentares e minijogos de cozinha estão fora do jogo. Retratos podem conversar por texto, exigir senha e abrir passagens secretas físicas após a solução correta. Nenhuma passagem secreta é revelada automaticamente no mapa.
 
-Quatro fantasmas residentes compartilham um rig translúcido azul/prata, com identidade por vestes, postura, efeitos visuais e voz textual (sem áudio):
-1. Guardião da Casa Aurora — memórias, enigmas e atalhos da Ala Leste.
-2. Guardião da Casa Brumafria — relatos de duelos e honra da Ala Oeste.
-3. Guardião da Casa Raizalta — segredos botânicos, estufas e Ala Sul.
-4. Guardião da Biblioteca/Arquivo — pistas de História da Magia e passagens ao Subsolo.
-
-Retratos e estátuas podem reagir a interações, oferecer humor, pistas e dicas de passagens secretas. Entre 21h e 22h começa a ronda noturna: corredores ficam mais silenciosos, fantasmas circulam, passagens ocultas tornam-se perceptíveis e ser flagrado em área ou horário proibido pode gerar advertência ou perda de pontos, com resposta proporcional e possibilidade de contestação. Fragmentos e páginas da fundação podem ser encontrados nos oito andares; cada item possui registro de origem e vínculo com um dos oito selos.
+Quatro fantasmas residentes compartilham um rig translúcido azul/prata e comunicam-se exclusivamente por texto, sem voz ou áudio. Entre 21h e 22h ocorre a ronda noturna; o Coelho Temporus pode alertar o jogador. Consequências disciplinares devem ser proporcionais e considerar contexto, intenção, dano, reincidência e reparação. Descobertas e pistas só entram no diário/minimapa após confirmação pelo jogador.
 
 ## 16. Arcos narrativos oficiais — oito anos
 1. **1º — O Mistério da Primeira Luz:** lanternas e medalhão revelam runas à noite. Lumen, Clarus, dez runas, Elowen e os fantasmas conduzem à entrada da Câmara e ao primeiro selo.
@@ -160,3 +160,11 @@ Cada área só é considerada pronta com CI verde no commit exato, WebKit D-pad 
 A qualidade visual não pode regredir. Se uma área reduzir qualidade, FPS, memória, acessibilidade ou estabilidade, seu commit deve ser revertido. Mantêm-se R$0, ausência de CDN em runtime, ausência de `EXT_meshopt_compression`, Pátio GLB abaixo de 3 MB e protagonista abaixo de 1,5 MB.
 
 O branch de trabalho exclusivo continua `rebuild/blender-babylon-pilot`. Nunca alterar `main`, produção, secrets ou Deploy Hook. Auto-Deploy permanece desligado. Preview só pode ser atualizado após CI verde e confirmação explícita do usuário.
+
+
+## 22. Sistemas do 1º ano e exclusões obrigatórias
+O escopo autorizado inclui eventos jogáveis; conquistas com títulos; Taça das Casas com pontos, placares e histórico; moral/disciplina em quatro níveis; amizade, rivalidade e confiança com consequências; alas expansíveis com cutscene silenciosa, pulável e compatível com movimento reduzido; passagens secretas por retratos e senha textual; Coelho Temporus como único pet funcional; uniforme escolar único com cor da casa; receitas exclusivamente de Poções; bestiário/herbário apenas do que foi estudado; quadro de avisos; diário de descobertas; e New Game+ com grimório cumulativo.
+
+São proibidos: skins, pesca, culinária, xadrez, fotografia/modo foto, jardinagem, decoração, colecionáveis pesados, uniformes extras e pets sem função. Não reinterpretar esses itens como cosméticos, minijogos ou conteúdo opcional.
+
+A implementação ocorre um sistema por vez, começando pelo 1º ano. Todos os recursos ainda não codificados e testados devem permanecer identificados como **NÃO IMPLEMENTADO**. Zero áudio, R$ 0, sem CDN externa, sem EXT_meshopt_compression, sem regressão gráfica e com FPS medido são requisitos permanentes. WebKit deve validar quatro direções e fallback; iPhone Safari físico e Intel UHD 620 exigem medições reais, nunca inferidas por SwiftShader. Somente a branch `rebuild/blender-babylon-pilot` pode receber commits. Preview exige CI verde no SHA exato e confirmação explícita; produção, main, secrets e Deploy Hook permanecem intocados.
