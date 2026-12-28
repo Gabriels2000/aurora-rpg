@@ -1110,7 +1110,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
       target: { x: camera.target.x, y: camera.target.y, z: camera.target.z },
       player: { x: player.position.x, z: player.position.z },
       lag: Math.hypot(camera.target.x - player.position.x, camera.target.z - (player.position.z - CAMERA_LOOK_AHEAD_Z)),
-      bounds: { minX: CAMERA_FOLLOW.minX, maxX: CAMERA_FOLLOW.maxX, minZ: CAMERA_FOLLOW.minZ, maxZ: CAMERA_FOLLOW.maxZ }
+      bounds: cameraBounds()
     };
   },
   telemetry() {
@@ -1247,10 +1247,18 @@ function isMovementBlocked(px, pz) {
   return false;
 }
 
-const CAMERA_FOLLOW = Object.freeze({ smoothing: 12, minX: -18, maxX: 18, minZ: -15.5, maxZ: 15.5, targetY: 1.05 });
+const CAMERA_FOLLOW = Object.freeze({ smoothing: 12, targetY: 1.05 });
+// Single source of truth: courtyard_meta.json bounds (Blender), e.g. X ±18.15.
+// Hardcoding ±18 here diverged from meta after wall-pillar collision bounds.
+function cameraBounds() {
+  const b = courtyardMeta?.bounds;
+  return b ? { minX: b.minX, maxX: b.maxX, minZ: b.minZ, maxZ: b.maxZ }
+           : { minX: -18.15, maxX: 18.15, minZ: -15.5, maxZ: 15.5 };
+}
 function updateCameraFollow(dt) {
-  const desiredX = Math.max(CAMERA_FOLLOW.minX, Math.min(CAMERA_FOLLOW.maxX, player.position.x));
-  const desiredZ = Math.max(CAMERA_FOLLOW.minZ, Math.min(CAMERA_FOLLOW.maxZ, player.position.z)) - CAMERA_LOOK_AHEAD_Z;
+  const bounds = cameraBounds();
+  const desiredX = Math.max(bounds.minX, Math.min(bounds.maxX, player.position.x));
+  const desiredZ = Math.max(bounds.minZ, Math.min(bounds.maxZ, player.position.z)) - CAMERA_LOOK_AHEAD_Z;
   const blend = 1 - Math.exp(-CAMERA_FOLLOW.smoothing * Math.max(0, Math.min(dt, 0.05)));
   camera.target.x += (desiredX - camera.target.x) * blend;
   camera.target.z += (desiredZ - camera.target.z) * blend;
