@@ -36,7 +36,7 @@ parts=[body]
 for side in (-1,1):
     arm=loft("Student | shaped sleeve "+str(side),[(.88,.13,.13,side*.62,-.03),(1.08,.15,.15,side*.58,-.02),(1.3,.17,.16,side*.46,0),(1.48,.19,.18,side*.34,0)],COAT,16);parts.append(arm)
     ell("Student glove",(side*.62,-.05,.82),(.14,.13,.13),DARK)
-    x=side*.19
+    x=side*.22
     parts.append(loft("Student trouser leg "+str(side),[(.12,.17,.18,x,0),(.35,.16,.17,x,0),(.62,.17,.18,x,0),(.72,.18,.18,x,0)],DARK,16))
     parts.append(loft("Student structured boot "+str(side),[(0,.19,.27,x,-.08),(.13,.19,.26,x,-.07),(.25,.17,.2,x,0)],BOOT,16))
 parts.append(loft("Student neck",[(1.5,.12,.12,0,0),(1.73,.12,.12,0,0)],SKIN,16))
@@ -64,7 +64,7 @@ bone("coat_skirt.back",(0,.22,.98),(0,.22,.45),"pelvis")
 bone("coat_skirt.L",(-.22,0,.98),(-.42,0,.45),"pelvis")
 bone("coat_skirt.R",(.22,0,.98),(.42,0,.45),"pelvis")
 for s,l in [(-1,"L"),(1,"R")]:
-    bone("thigh."+l,(s*.18,0,.68),(s*.18,0,.38),"pelvis");bone("shin."+l,(s*.18,0,.38),(s*.18,-.02,.14),"thigh."+l);bone("foot."+l,(s*.18,-.02,.14),(s*.18,-.26,.1),"shin."+l)
+    bone("thigh."+l,(s*.22,0,.68),(s*.22,0,.38),"pelvis");bone("shin."+l,(s*.22,0,.38),(s*.22,-.02,.14),"thigh."+l);bone("foot."+l,(s*.22,-.02,.14),(s*.22,-.26,.1),"shin."+l)
     bone("upper_arm."+l,(s*.28,0,1.42),(s*.53,0,1.12),"spine");bone("forearm."+l,(s*.53,0,1.12),(s*.62,-.02,.9),"upper_arm."+l);bone("hand."+l,(s*.62,-.02,.9),(s*.62,-.05,.78),"forearm."+l)
 bpy.ops.object.mode_set(mode="OBJECT")
 segments={b.name:(Vector(b.head_local),Vector(b.tail_local)) for b in ad.bones}
@@ -162,7 +162,7 @@ def fit_floor_contact(clip,frames):
     arm.animation_data.action=None
     for t in arm.animation_data.nla_tracks:t.mute=(t.name!=clip)
     verified=[]
-    for frame,_,before in samples:
+    for frame,lift,before in samples:
         S.frame_set(frame);bpy.context.view_layer.update()
         after={side:boot_floor(name) for side,name in boot_names.items()}
         if min(after.values()) < -0.002:
@@ -180,7 +180,17 @@ contact_report["Walk"]=fit_floor_contact("Walk",list(range(1,50)))
 contact_report["CastLume"]=fit_floor_contact("CastLume",[1,8,12,18,24,30,36])
 
 # Validate normalized, bounded vertex influences and record the exact evaluated mesh budget.
-weight_report={}
+# Ensure the two boot shells have a real lateral gap in the neutral pose.
+def boot_x_bounds(name):
+    obj=bpy.data.objects[name]
+    values=[(obj.matrix_world @ vertex.co).x for vertex in obj.data.vertices]
+    return (min(values),max(values))
+left_bounds=boot_x_bounds(boot_names["L"])
+right_bounds=boot_x_bounds(boot_names["R"])
+boot_gap=right_bounds[0]-left_bounds[1]
+if boot_gap<=0.02:
+    raise RuntimeError(f"Boots visually overlap in the neutral pose: gap={boot_gap:.4f}")
+weight_report={"bootSeparation":{"left":left_bounds,"right":right_bounds,"gap":boot_gap}}
 for obj in [o for o in S.objects if o.type=="MESH" and o!=arm]:
     max_influences=0
     for vertex in obj.data.vertices:
