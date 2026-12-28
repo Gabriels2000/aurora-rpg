@@ -21,6 +21,8 @@ try{
   if(startup.activeLights!==5)throw Error("Runtime must use exactly five essential lights: "+startup.activeLights);
  const assetBudget=await page.evaluate(()=>window.__auroraAssetStatus?.());
  if(!assetBudget||assetBudget.courtyardTriangles<40000||assetBudget.courtyardTriangles>60000||assetBudget.courtyardDrawCalls>25)throw Error("Courtyard geometry/draw-call budget failed: "+JSON.stringify(assetBudget));
+ const visualMeta=await page.evaluate(async()=>{const r=await fetch("/assets/courtyard_meta.json");return r.json();});
+ if(!visualMeta.geometryBudget||visualMeta.geometryBudget.actualTriangles<40000||visualMeta.geometryBudget.actualTriangles>60000||visualMeta.geometryBudget.actualDrawGroups>25||visualMeta.bake?.ambientOcclusion!=="Cycles AO multiplied into baseColor textures")throw Error("Courtyard metadata/AO bake gate failed: "+JSON.stringify(visualMeta));
  if(!startup.build||startup.build.includes("__AURORA_BUILD_SHA__"))throw Error("Build SHA stamp was not replaced");
  if(startup.statusClass.includes("is-error")||await page.evaluate(()=>window.__auroraHasFatalError?.()))throw Error("Unexpected fatal status on successful startup");
  if(startup.interactVisible||startup.fallbackVisible)throw Error("Interaction/fallback visibility invalid: "+JSON.stringify(startup));

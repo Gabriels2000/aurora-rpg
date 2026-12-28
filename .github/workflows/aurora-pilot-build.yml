@@ -215,7 +215,9 @@ jobs:
           raw_courtyard = read_glb("../artifacts/blender/aurora_academy_courtyard.glb")
           raw_rig = read_glb("../artifacts/protagonist/aurora_protagonist_rig.glb")
           raw_primitives = [p for mesh in raw_courtyard.get("meshes", []) for p in mesh.get("primitives", [])]
-          assert raw_primitives and all("COLOR_0" in p.get("attributes", {}) for p in raw_primitives), "raw courtyard COLOR_0 missing"
+          assert raw_primitives and all("TEXCOORD_0" in p.get("attributes", {}) for p in raw_primitives), "raw courtyard UVs missing for AO textures"
+          raw_materials = raw_courtyard.get("materials", [])
+          assert raw_materials and all(m.get("pbrMetallicRoughness", {}).get("baseColorTexture") for m in raw_materials), "raw courtyard AO/base-color textures missing"
           raw_animations = {a.get("name") for a in raw_rig.get("animations", [])}
           assert {"Idle", "Walk", "CastLume"} <= raw_animations, f"raw rig animations missing: {raw_animations}"
 
@@ -254,7 +256,8 @@ jobs:
               assert len(materials) > 0, f"{label}: optimized GLB has no valid materials"
               if label == "COURTYARD":
                   primitives = [p for mesh in glb.get("meshes", []) for p in mesh.get("primitives", [])]
-                  assert primitives and all("COLOR_0" in p.get("attributes", {}) for p in primitives), f"{label}: optimized COLOR_0 missing"
+                  assert primitives and all("TEXCOORD_0" in p.get("attributes", {}) for p in primitives), f"{label}: optimized AO UVs missing"
+                  assert all(m.get("pbrMetallicRoughness", {}).get("baseColorTexture") for m in materials), f"{label}: optimized baked base-color textures missing"
               if require_rig:
                   primitives = [p for mesh in glb.get("meshes", []) for p in mesh.get("primitives", [])]
                   assert primitives and all({"JOINTS_0", "WEIGHTS_0"} <= set(p.get("attributes", {})) for p in primitives), f"{label}: optimized skin attributes missing"
@@ -269,6 +272,10 @@ jobs:
           python3 - <<'PY'
           import json
           m=json.load(open("public/assets/courtyard_meta.json"))
+          assert m["visualStyle"] == "autumn-twilight-moss"
+          assert 40000 <= m["geometryBudget"]["actualTriangles"] <= 60000
+          assert m["geometryBudget"]["actualDrawGroups"] <= 25
+          assert m["bake"]["ambientOcclusion"] == "Cycles AO multiplied into baseColor textures"
           assert m["anchors"]["lantern3"]["x"] != 0, "lantern3 blocks central corridor"
           assert m["bounds"]["minX"] <= m["obstacles"][-1]["minX"] <= m["obstacles"][-1]["maxX"] <= m["bounds"]["maxX"]
           assert m["bounds"]["minX"] <= m["obstacles"][-2]["minX"] <= m["obstacles"][-2]["maxX"] <= m["bounds"]["maxX"]

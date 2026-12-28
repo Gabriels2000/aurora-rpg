@@ -242,11 +242,11 @@ def triangle_count():
     return sum(max(1,len(poly.vertices)-2) for ob in S.objects if ob.type=="MESH" for poly in ob.data.polygons)
 before_triangles=triangle_count()
 if before_triangles>60000:
-    reduction=max(.05,min(1.0,50000.0/before_triangles))
+    reduction=max(.05,min(1.0,42000.0/before_triangles))
     for ob in [o for o in S.objects if o.type=="MESH"]:
         tri=sum(max(1,len(poly.vertices)-2) for poly in ob.data.polygons)
         if tri>200:
-            dec=ob.modifiers.new("Global 50k triangle budget","DECIMATE")
+            dec=ob.modifiers.new("Global 42k triangle budget","DECIMATE")
             dec.ratio=reduction;dec.use_collapse_triangulate=True
             bpy.context.view_layer.objects.active=ob
             bpy.ops.object.modifier_apply(modifier=dec.name)
@@ -256,6 +256,9 @@ if not 40000<=final_triangles<=60000:
 draw_groups=sum(1 for ob in S.objects if ob.type=="MESH")
 if draw_groups>25:
     raise RuntimeError("Static material merge exceeds 25 mesh groups: %d"%draw_groups)
+meta["geometryBudget"].update({"actualTriangles":final_triangles,"actualDrawGroups":draw_groups})
+meta["bake"]={"ambientOcclusion":"Cycles AO multiplied into baseColor textures","warmCoolContrast":"moss/slate ground albedo texture"}
+(OUT/"courtyard_meta.json").write_text(json.dumps(meta,indent=2),encoding="utf8")
 print("COURTYARD_BUDGET",{"triangles":final_triangles,"drawGroups":draw_groups,"before":before_triangles})
 # Cycles AO bake directly into the final base-color textures.
 # Each material gets a temporary AO image; its grayscale result is multiplied
@@ -340,6 +343,8 @@ if baked_ao_count<1 or baked_material_count<1:
     raise RuntimeError("No ambient-occlusion base textures were baked")
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"aurora_academy_courtyard.blend"))
 print("AO_BAKE",{"objects":baked_ao_count,"materials":baked_material_count,"target":"BASE_COLOR_TEXTURES","samples":12})
+S.render.filepath=str(OUT/"courtyard_facade_medallion.png")
+bpy.ops.render.render(write_still=True)
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.gltf(filepath=str(OUT/"aurora_academy_courtyard.glb"),export_format="GLB",export_apply=True,export_yup=True,export_attributes=True,export_materials="EXPORT")
-print("COURTYARD_EXPORT",OUT,"COLOR_0 enabled","META",OUT/"courtyard_meta.json")
+print("COURTYARD_EXPORT",OUT,"AO base textures enabled","META",OUT/"courtyard_meta.json")
