@@ -89,7 +89,7 @@
     }
   ],
   "spaces": {
-    "centralKitchen": "ligada ao refeitório e Subsolo; Culinária Mágica, boatos e missões furtivas",
+    "centralKitchen": "Cozinha Central: cenário de serviço e circulação, sem mecânicas de preparo de alimentos.",
     "houseCupGallery": "histórico das competições, placas dos vencedores e segredos de ex-alunos",
     "interactivePortraitsAndStatues": "interações de humor, dicas e pistas de passagens secretas"
   },
@@ -827,8 +827,8 @@
     "uniform": {
       "singleStandardUniform": true,
       "houseColorVariantOnly": true,
-      "noSkinsOrExtraUniforms": true,
-      "status": "NÃO IMPLEMENTADO"
+      "status": "NÃO IMPLEMENTADO",
+      "appearanceCustomizationForbidden": true
     },
     "potionNotebook": {
       "potionsOnly": true,
