@@ -37,7 +37,7 @@ for asset, output in ASSETS.items():
     raw = OUT / (output + ".source")
     raw.write_bytes(get(url))
     target = OUT / (output + ".webp")
-    subprocess.run(["cwebp", "-quiet", "-q", "78", "-resize", "1024", "1024", str(raw), "-o", str(target)], check=True)
+    subprocess.run(["cwebp", "-quiet", "-q", "60", "-m", "6", "-resize", "1024", "1024", str(raw), "-o", str(target)], check=True)
     raw.unlink()
     if target.stat().st_size > 180 * 1024:
         raise SystemExit(f"{target} exceeds 180 KiB: {target.stat().st_size}")
