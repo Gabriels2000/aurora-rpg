@@ -32,7 +32,7 @@ const validateHerbariumMentions = (values) => {
   const mentions = values.filter(value => /herb[aá]rio/i.test(value));
   for (const mention of mentions) {
     if (!/consulta|estudo|estudados|cataloga[cç][aã]o|acadêmic/i.test(mention)) throw new Error("herbarium must be strictly academic consultation/study/cataloging");
-    if (!/sem (?:plantio|cultivo|colheita|jardinagem)|nunca (?:plantio|cultivo|colheita|jardinagem)|não oferece (?:plantio|cultivo|colheita|jardinagem)/i.test(mention)) throw new Error("herbarium must explicitly forbid planting, cultivation, harvest and gardening gameplay");
+    if (!/(?:sem (?:atividades práticas de )?(?:plantio|cultivo|colheita|jardinagem)|nunca oferecem atividades práticas de (?:plantio|cultivo|colheita)|nunca (?:plantio|cultivo|colheita|jardinagem)|não oferece (?:plantio|cultivo|colheita|jardinagem))/i.test(mention)) throw new Error("herbarium must explicitly forbid planting, cultivation, harvest and gardening gameplay");
     if (/cultivo jogável|plantio jogável|colheita jogável|jardinagem jogável/i.test(mention)) throw new Error("herbarium cannot include gardening mechanics");
   }
 };
