@@ -428,37 +428,205 @@ const safariBrowser = await webkit.launch({ headless: true });
 try {
   const safariPage = await safariBrowser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await safariPage.addInitScript(() => {
-    const diagnostics = [];
+    const diagnostics = {
+      contexts: [],
+      shaderCompileFailures: [],
+      programLinkFailures: [],
+      hookFailures: []
+    };
     Object.defineProperty(window, "__auroraShaderDiagnostics", { value: diagnostics, configurable: false });
+    const contextInfos = new WeakMap();
+    const safeParameter = (gl, parameter) => {
+      try { return gl.getParameter(parameter); } catch (error) { return "unavailable: " + error.message; }
+    };
+    const recordShaderCompile = (gl, shader) => {
+      const compiled = Boolean(gl.getShaderParameter(shader, gl.COMPILE_STATUS));
+      if (!compiled) {
+        // Capture the complete native driver log immediately after compileShader,
+        // before Effect.onError emits Babylon's expanded GLSL dump.
+        const infoLog = gl.getShaderInfoLog(shader) || "(empty getShaderInfoLog)";
+        const record = {
+          stage: gl.getShaderParameter(shader, gl.SHADER_TYPE) === gl.VERTEX_SHADER ? "vertex" : "fragment",
+          infoLog,
+          completeInfoLogLength: infoLog.length,
+          shaderSourceLength: (gl.getShaderSource(shader) || "").length,
+          context: contextInfos.get(gl) || null
+        };
+        diagnostics.shaderCompileFailures.push(record);
+        console.info("AURORA_WEBKIT_SHADER_COMPILE_FAILURE", JSON.stringify(record));
+      }
+    };
+    const recordProgramLink = (gl, program) => {
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        const attachedShaders = (gl.getAttachedShaders(program) || []).map(shader => {
+          const infoLog = gl.getShaderInfoLog(shader) || "";
+          return {
+            stage: gl.getShaderParameter(shader, gl.SHADER_TYPE) === gl.VERTEX_SHADER ? "vertex" : "fragment",
+            infoLog,
+            completeInfoLogLength: infoLog.length,
+            shaderSourceLength: (gl.getShaderSource(shader) || "").length
+          };
+        });
+        const record = {
+          infoLog: gl.getProgramInfoLog(program) || "(empty getProgramInfoLog)",
+          attachedShaders,
+          context: contextInfos.get(gl) || null
+        };
+        diagnostics.programLinkFailures.push(record);
+        console.info("AURORA_WEBKIT_PROGRAM_LINK_FAILURE", JSON.stringify(record));
+      }
+    };
+    const originalGetContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(type, attributes) {
+      const gl = originalGetContext.call(this, type, attributes);
+      if (!gl || !/^(webgl2?|experimental-webgl)$/i.test(String(type))) return gl;
+      if (!contextInfos.has(gl)) {
+        const debugInfo = (() => { try { return gl.getExtension("WEBGL_debug_renderer_info"); } catch { return null; } })();
+        const contextInfo = {
+          requestedContext: String(type),
+          version: safeParameter(gl, gl.VERSION),
+          shadingLanguageVersion: safeParameter(gl, gl.SHADING_LANGUAGE_VERSION),
+          vendor: safeParameter(gl, gl.VENDOR),
+          renderer: safeParameter(gl, gl.RENDERER),
+          unmaskedVendor: debugInfo ? safeParameter(gl, debugInfo.UNMASKED_VENDOR_WEBGL) : "extension unavailable",
+          unmaskedRenderer: debugInfo ? safeParameter(gl, debugInfo.UNMASKED_RENDERER_WEBGL) : "extension unavailable"
+        };
+        contextInfos.set(gl, contextInfo);
+        diagnostics.contexts.push(contextInfo);
+        console.info("AURORA_WEBKIT_WEBGL_CONTEXT", JSON.stringify(contextInfo));
+      }
+      return gl;
+    };
     for (const Ctor of [window.WebGLRenderingContext, window.WebGL2RenderingContext].filter(Boolean)) {
       const proto = Ctor.prototype;
-      if (Object.prototype.hasOwnProperty.call(proto, "__auroraCompileHook")) continue;
+      if (proto.__auroraCompileHook) continue;
       Object.defineProperty(proto, "__auroraCompileHook", { value: true });
-      const compile = proto.compileShader;
+      const compileShader = proto.compileShader;
       proto.compileShader = function(shader) {
-        compile.call(this, shader);
-        if (!this.getShaderParameter(shader, this.COMPILE_STATUS)) diagnostics.push({
-          type: this.getShaderParameter(shader, this.SHADER_TYPE) === this.VERTEX_SHADER ? "vertex" : "fragment",
-          info: this.getShaderInfoLog(shader) || "(empty shader info log)",
-          sourceStart: (this.getShaderSource(shader) || "").slice(0, 500),
-          sourceEnd: (this.getShaderSource(shader) || "").slice(-500)
-        });
+        compileShader.call(this, shader);
+        recordShaderCompile(this, shader);
       };
-      const link = proto.linkProgram;
+      const linkProgram = proto.linkProgram;
       proto.linkProgram = function(program) {
-        link.call(this, program);
-        if (!this.getProgramParameter(program, this.LINK_STATUS)) diagnostics.push({
-          type: "link",
-          info: this.getProgramInfoLog(program) || "(empty program info log)"
-        });
+        linkProgram.call(this, program);
+        recordProgramLink(this, program);
       };
     }
   });
   const safariErrors = [];
-  safariPage.on("pageerror", error => safariErrors.push(error.message));
-  safariPage.on("console", message => { if (message.type() === "error") safariErrors.push(message.text()); });
+  const safariConsoleLines = [];
+  safariPage.on("pageerror", error => {
+    safariErrors.push(error.message);
+    safariConsoleLines.push("[pageerror] " + error.message);
+  });
+  safariPage.on("console", message => {
+    const text = message.text();
+    safariConsoleLines.push(...text.split(String.fromCharCode(10)).map(line => "[" + message.type() + "] " + line));
+    if (text.startsWith("AURORA_WEBKIT_")) console.log(text);
+    if (message.type() === "error") safariErrors.push(text);
+  });
   await safariPage.goto("http://127.0.0.1:4173", { waitUntil: "domcontentloaded" });
   await safariPage.locator("#aurora-start-button").waitFor({ state: "visible", timeout: 45000 });
+  await safariPage.waitForFunction(() => {
+    const scene = window.__auroraDebug?.scene;
+    return scene && scene.getEngine && scene.onNewMaterialAddedObservable;
+  }, undefined, { timeout: 45000, polling: 50 });
+  const effectInstrumentation = await safariPage.evaluate(() => {
+    const scene = window.__auroraDebug.scene;
+    const engine = scene.getEngine();
+    const diagnostics = {
+      babylonVersion: engine.constructor?.Version || engine.version || "not exposed by Engine",
+      engineClass: engine.getClassName?.() || engine.constructor?.name || "unknown",
+      materials: [],
+      effectFailures: [],
+      instrumentationFailures: []
+    };
+    Object.defineProperty(window, "__auroraMaterialEffectDiagnostics", { value: diagnostics, configurable: false });
+    const effectOwners = new WeakMap();
+    const reportedEffects = new WeakSet();
+    let activeMaterial = null;
+    const describeMaterial = material => ({
+      name: material.name || "(unnamed material)",
+      className: material.getClassName?.() || material.constructor?.name || "unknown",
+      uniqueId: material.uniqueId ?? null
+    });
+    const recordEffectFailure = (effect, errors, owner, source) => {
+      if (effect && reportedEffects.has(effect)) return;
+      if (effect) reportedEffects.add(effect);
+      const resolvedOwner = owner || (effect ? effectOwners.get(effect) : null) || null;
+      const record = {
+        source,
+        material: resolvedOwner,
+        effectKey: effect?._key || effect?.key || null,
+        shaderLanguage: effect?._shaderLanguage || effect?.shaderLanguage || null,
+        defines: effect?.defines || effect?._defines || null,
+        error: typeof errors === "string" ? errors : String(errors ?? effect?._compilationError ?? ""),
+        vertexSourceLength: (effect?._vertexSourceCode || "").length,
+        fragmentSourceLength: (effect?._fragmentSourceCode || "").length
+      };
+      diagnostics.effectFailures.push(record);
+      console.info("AURORA_WEBKIT_EFFECT_FAILURE", JSON.stringify(record));
+    };
+    const instrumentMaterial = material => {
+      if (!material) return;
+      const descriptor = describeMaterial(material);
+      if (!diagnostics.materials.some(item => item.uniqueId === descriptor.uniqueId)) diagnostics.materials.push(descriptor);
+      if (typeof material._prepareEffect === "function" && !material.__auroraPrepareEffectWrapped) {
+        const originalPrepareEffect = material._prepareEffect;
+        try {
+          Object.defineProperty(material, "__auroraPrepareEffectWrapped", { value: true });
+          material._prepareEffect = function(...args) {
+            const previousMaterial = activeMaterial;
+            activeMaterial = describeMaterial(this);
+            try { return originalPrepareEffect.apply(this, args); }
+            finally { activeMaterial = previousMaterial; }
+          };
+        } catch (error) {
+          diagnostics.instrumentationFailures.push({
+            material: descriptor,
+            hook: "_prepareEffect",
+            message: error.message
+          });
+        }
+      }
+    };
+    scene.materials.forEach(instrumentMaterial);
+    scene.onNewMaterialAddedObservable.add(instrumentMaterial);
+    const originalCreateEffect = engine.createEffect;
+    engine.createEffect = function(...args) {
+      const owner = activeMaterial;
+      if (args[1] && typeof args[1] === "object" && !Array.isArray(args[1])) {
+        const options = { ...args[1] };
+        const originalOnError = options.onError;
+        options.onError = function(effect, errors) {
+          recordEffectFailure(effect, errors, owner, "effect.onError");
+          if (typeof originalOnError === "function") return originalOnError.call(this, effect, errors);
+        };
+        args[1] = options;
+      } else {
+        const originalOnError = args[7];
+        args[7] = function(effect, errors) {
+          recordEffectFailure(effect, errors, owner, "effect.onError");
+          if (typeof originalOnError === "function") return originalOnError.call(this, effect, errors);
+        };
+      }
+      const effect = originalCreateEffect.apply(this, args);
+      if (effect && owner) effectOwners.set(effect, owner);
+      return effect;
+    };
+    if (engine.onEffectErrorObservable?.add) {
+      engine.onEffectErrorObservable.add(({ effect, errors }) => {
+        recordEffectFailure(effect, errors, null, "engine.onEffectErrorObservable");
+      });
+    }
+    return {
+      installed: true,
+      babylonVersion: diagnostics.babylonVersion,
+      engineClass: diagnostics.engineClass,
+      initialMaterialCount: diagnostics.materials.length
+    };
+  });
+  if (!effectInstrumentation.installed) throw new Error("WebKit material/effect diagnostics could not be installed");
   await safariPage.locator("#aurora-start-button").click();
   await safariPage.waitForFunction(() => window.__auroraAssetStatus && document.querySelector("#storyPanel"), undefined, { timeout: 45000, polling: 100 });
   await safariPage.waitForFunction(() => { const a = window.__auroraAssetStatus?.(); return a && (a.fatal || (a.courtyardLoaded && a.protagonistLoaded && a.metadataLoaded)); }, undefined, { timeout: 90000, polling: 100 });
@@ -466,8 +634,30 @@ try {
   const safariResult = await safariPage.evaluate(() => ({ assets: window.__auroraAssetStatus(), status: document.querySelector("#status")?.textContent, storyCollapsed: document.querySelector("#storyPanel")?.classList.contains("is-collapsed"), scheduleChip: document.querySelector("#scheduleChip")?.textContent, scheduleVisible: getComputedStyle(document.querySelector("#scheduleChip")).display !== "none", visual: window.__auroraVisualStatus?.(), safeAreaViewport: document.querySelector("meta[name=viewport]")?.content.includes("viewport-fit=cover"), webgl: Boolean(document.querySelector("#renderCanvas")?.getContext("webgl2") || document.querySelector("#renderCanvas")?.getContext("webgl")) }));
   if (safariResult.assets.fatal || !safariResult.assets.courtyardLoaded || !safariResult.assets.protagonistLoaded) throw new Error("WebKit GLB load failed: " + JSON.stringify(safariResult));
   if (!safariResult.storyCollapsed || !safariResult.scheduleVisible || safariResult.scheduleChip !== "Dia 1 · 08:00 · Pátio" || !safariResult.safeAreaViewport || !safariResult.visual?.particleSystems?.includes("autumn-golden-leaves") || !safariResult.visual?.particleSystems?.includes("warm-fireflies")) throw new Error("WebKit mobile layout/schedule/autumn particles failed: " + JSON.stringify(safariResult));
-  const shaderDiagnostics = await safariPage.evaluate(() => window.__auroraShaderDiagnostics || []);
-  if (safariErrors.length) throw new Error("WebKit console errors: " + safariErrors.join(" | ") + " | shaderDiagnostics: " + JSON.stringify(shaderDiagnostics));
+  const structuredWebKitDiagnostics = await safariPage.evaluate(() => ({
+    webgl: window.__auroraShaderDiagnostics || null,
+    effects: window.__auroraMaterialEffectDiagnostics || null
+  }));
+  if (safariErrors.length) {
+    // Keep native driver/material diagnostics separate from Babylon's long GLSL
+    // dump so the actionable text cannot be cut off by an oversized thrown Error.
+    const consoleTail = safariConsoleLines.slice(-25);
+    console.log("AURORA_WEBKIT_BABYLON_VERSION", effectInstrumentation.babylonVersion);
+    console.log("AURORA_WEBKIT_ENGINE_CLASS", effectInstrumentation.engineClass);
+    console.log("AURORA_WEBKIT_WEBGL_CONTEXTS", JSON.stringify(structuredWebKitDiagnostics.webgl?.contexts || []));
+    console.log("AURORA_WEBKIT_SHADER_COMPILE_FAILURES", JSON.stringify(structuredWebKitDiagnostics.webgl?.shaderCompileFailures || []));
+    console.log("AURORA_WEBKIT_PROGRAM_LINK_FAILURES", JSON.stringify(structuredWebKitDiagnostics.webgl?.programLinkFailures || []));
+    console.log("AURORA_WEBKIT_MATERIAL_REGISTRY", JSON.stringify(structuredWebKitDiagnostics.effects?.materials || []));
+    console.log("AURORA_WEBKIT_EFFECT_FAILURES", JSON.stringify(structuredWebKitDiagnostics.effects?.effectFailures || []));
+    console.log("AURORA_WEBKIT_INSTRUMENTATION_FAILURES", JSON.stringify({
+      webgl: structuredWebKitDiagnostics.webgl?.hookFailures || [],
+      effects: structuredWebKitDiagnostics.effects?.instrumentationFailures || []
+    }));
+    console.log("AURORA_WEBKIT_CONSOLE_LAST_25_BEGIN");
+    consoleTail.forEach((line, index) => console.log("WEBKIT_CONSOLE[" + String(index + 1).padStart(2, "0") + "] " + line));
+    console.log("AURORA_WEBKIT_CONSOLE_LAST_25_END");
+    throw new Error("WebKit console errors=" + safariErrors.length + "; full WebGL/material diagnostics were emitted above.");
+  }
      const mobileInputLayout = await safariPage.evaluate(() => {
      const root = document.querySelector("#touch"), css = getComputedStyle(root);
      const buttons = [...root.querySelectorAll("[data-dir]")].map(button => {
