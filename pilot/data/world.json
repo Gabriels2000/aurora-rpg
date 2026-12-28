@@ -428,7 +428,7 @@
       "focus": "maestria individual"
     }
   ],
-  "eventsPlayable": true,
+  "eventsPlayable": false,
   "verticalSlice": {
     "priority": "1º ano completo antes de expansão",
     "scope": [
@@ -2948,7 +2948,7 @@
     {
       "order": 7,
       "system": "Uniforme, cadernos e guias",
-      "scope": "uniforme único, receitas de Poções, bestiário/herbário estudados",
+      "scope": "uniforme único, receitas de Poções, bestiário/herbário como recursos acadêmicos de consulta e catalogação de espécimes estudados; sem plantio, cultivo, colheita ou jardinagem jogável",
       "status": "NÃO IMPLEMENTADO"
     },
     {
@@ -2957,5 +2957,6 @@
       "scope": "registros persistentes e grimório cumulativo",
       "status": "NÃO IMPLEMENTADO"
     }
-  ]
+  ],
+  "eventsPlayableStatus": "PARTIALLY_IMPLEMENTED"
 }
