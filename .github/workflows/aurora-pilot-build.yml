@@ -320,10 +320,13 @@ jobs:
             if(state.fatal||!state.webgl||state.touch<1||state.touchDisplay==='none'||!state.safeArea)throw new Error('Android tablet startup/touch layout failed: '+JSON.stringify(state));
             const before=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
             const up=page.locator('#touch [data-dir="up"]');
-            await up.evaluate(el=>el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:77,pointerType:'touch',isPrimary:true})));
+            const bounds=await up.boundingBox(); if(!bounds)throw new Error('Android D-pad up button is not visible');
+            const touch=await context.newCDPSession(page);
+            await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2}]});
             await page.waitForTimeout(700);
             const held=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
-            await up.evaluate(el=>el.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,cancelable:true,pointerId:77,pointerType:'touch',isPrimary:true})));
+            await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+            await touch.detach();
             const moved=Math.hypot(held.x-before.x,held.z-before.z);
             if(moved<0.08)throw new Error('Android tablet touch fallback did not move protagonist: '+JSON.stringify({before,held,moved}));
             await page.waitForTimeout(120);
