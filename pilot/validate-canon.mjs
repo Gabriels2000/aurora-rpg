@@ -67,6 +67,18 @@ assert.equal(schedule.timeModel, "action_blocks_only");
 assert.equal(schedule.pausedTimeAdvances, false);
 
 assert.equal(world.floors.length, 8, "eight main floors");
+assert.deepEqual(world.canonicalScopeExclusions.prohibited, ["skins","pesca","culinária","xadrez","fotografia/modo foto","jardinagem","decoração","colecionáveis pesados","uniformes extras","pets sem função"]);
+assert.equal(world.canonicalScopeExclusions.singlePet.id, "coelho_temporus");
+assert.equal(world.canonicalScopeExclusions.singlePet.functions.length, 6);
+assert.equal(world.schoolSystems.houseCup.status, "NÃO IMPLEMENTADO");
+assert.deepEqual(world.schoolSystems.moralityDiscipline.levels.map(x=>x.name), ["Leve","Moderada","Grave","Muito grave"]);
+assert.deepEqual(world.schoolSystems.relationships.dimensions, ["amizade","rivalidade","confiança"]);
+assert.equal(world.schoolSystems.uniform.oneStandardSchoolUniform, true);
+assert.equal(world.schoolSystems.potionNotebook.recipesOnlyForPotions, true);
+assert.equal(world.schoolSystems.newGamePlus.keepsCumulativeSpellbook, true);
+assert.ok(!world.clubs.some(x=>/xadrez|jardinagem/i.test(x)));
+assert.ok(!world.personalLife.some(x=>/uniformes.*esportivo|cerimonial/i.test(x)));
+assert.ok(!world.firstLightChamber.features.some(x=>/canteiros|jardinagem|refúgio de.*criaturas|personalização/i.test(x)));
 assert.equal(world.floors[0].name, "Térreo e recepção", "ground floor reception label retained");
 assert.equal(world.academicAreas.length, 41, "41 canonical academic areas");
 assert.equal(world.castleExpansion.areaProgression.length, 41, "all 41 areas must have progressive unlock plans");
@@ -86,6 +98,10 @@ assert.equal(faculty.elowen.officialRole, "Monitora veterana da Casa Aurora e as
 
 
 assert.equal(story.annualArcs.length, 8, "eight annual story arcs");
+assert.equal(story.schoolSystemsCanon.pet.id, "coelho_temporus");
+assert.equal(story.schoolSystemsCanon.newGamePlus.spellbookCumulative, true);
+assert.deepEqual(story.excludedFeatures, world.canonicalScopeExclusions.prohibited);
+assert.equal(story.schoolSystemsCanon.events.status, "NÃO IMPLEMENTADO");
 assert.equal(story.castleExpansion.annualProgression.length, 8, "castle expansion must define all eight annual unlock arcs");
 assert.equal(story.castleExpansion.firstOpeningCeremony.silent, true, "story opening ceremony must remain silent");
 assert.equal(story.castleExpansion.firstOpeningCeremony.skippable, true, "story opening ceremony must be skippable");
@@ -125,7 +141,7 @@ const canonSectionNumbers = canonMarkdown.split(/\r?\n/).flatMap((line) => {
   const number = Number(heading.slice(0, dot));
   return Number.isInteger(number) ? [number] : [];
 });
-assert.deepEqual(canonSectionNumbers, Array.from({length:21}, (_,i)=>i+1), "Markdown sections must be numbered 1–21 without duplicates");
+assert.deepEqual(canonSectionNumbers, Array.from({length:22}, (_,i)=>i+1), "Markdown sections must be numbered 1–22 without duplicates");
 assert.equal(story.restrictedMagic.playerChoice.playerChoiceIsFree, true, "per-tome choice must be free");
 assert.equal(story.restrictedMagic.playerChoice.canCompleteGameWithoutLearningAnyRestrictedSpell, true, "game can be completed without restricted spells");
 assert.equal(curriculum.restrictedMagicModule.playerChoice.canCompleteGameWithoutLearningAnyRestrictedSpell, true);
