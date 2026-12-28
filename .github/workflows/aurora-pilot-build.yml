@@ -18,6 +18,7 @@ jobs:
     outputs:
       courtyard: ${{ steps.diff.outputs.courtyard }}
       protagonist: ${{ steps.diff.outputs.protagonist }}
+      asset_sources: ${{ steps.diff.outputs.asset_sources }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,9 +28,11 @@ jobs:
         run: |
           courtyard=false
           protagonist=false
+          asset_sources=false
           if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
             courtyard=true
             protagonist=true
+            asset_sources=true
           else
             if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
               base="${{ github.event.before }}"
@@ -44,8 +47,446 @@ jobs:
               protagonist=true
             else
               changed_files="$(git diff --name-only "$base" "$GITHUB_SHA")"
-              grep -qx 'blender/build_courtyard.py' <<< "$changed_files" && courtyard=true || true
-              grep -qx 'blender/build_protagonist_rig.py' <<< "$changed_files" && protagonist=true || true
+              grep -qx 'blender/build_courtyard.py' <<< "$changed_files" && courtyard=true && asset_sources=true || true
+              grep -qx 'blender/build_protagonist_rig.py' <<< "$changed_files" && protagonist=true && asset_sources=true || true
+              # Rebuild the review/QA bundle when front-end direction or browser assertions change;
+              # do not publish regenerated GLBs unless a Blender source script itself changed.
+              grep -Eq '^pilot/(src/main\.js|smoke-test\.mjs)
+              # Workflow changes can alter rig validation/export; rebuild instead of reusing stale review PNGs.
+              grep -qx '.github/workflows/aurora-pilot-build.yml' <<< "$changed_files" && protagonist=true || true
+              grep -qx 'pilot/src/main.js' <<< "$changed_files" && protagonist=true || true
+            fi
+          fi
+          echo "COURTYARD_CHANGED=$courtyard PROTAGONIST_CHANGED=$protagonist BASE=$base HEAD=$GITHUB_SHA"
+          echo "courtyard=$courtyard" >> "$GITHUB_OUTPUT"
+          echo "protagonist=$protagonist" >> "$GITHUB_OUTPUT"
+          echo "asset_sources=$asset_sources" >> "$GITHUB_OUTPUT"
+  blender-scene:
+    needs: [changes]
+    if: needs.changes.outputs.courtyard == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Blender 4.2.9
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/blender
+          key: blender-4.2.9-linux-x64-v1
+      - name: Download Blender 4.2.9
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          curl -L --retry 3 -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
+          mkdir -p /tmp/blender && tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Install graphics runtime
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libgles2 libxkbcommon0 libxrender1 libxi6 libxfixes3 libxrandr2 libxinerama1 libxcursor1 libsm6 libice6 libxxf86vm1
+      - name: Build courtyard and preview renders
+        run: |
+          mkdir -p artifacts/blender
+          /tmp/blender/blender --background --python blender/build_courtyard.py -- "$GITHUB_WORKSPACE/artifacts/blender"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aurora-blender-courtyard
+          path: artifacts/blender/
+          if-no-files-found: error
+  protagonist-rig:
+    needs: [changes]
+    if: needs.changes.outputs.protagonist == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Blender 4.2.9
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/blender
+          key: blender-4.2.9-linux-x64-v1
+      - name: Download Blender 4.2.9
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          curl -L --retry 3 -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
+          mkdir -p /tmp/blender && tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Install graphics runtime
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libgles2 libxkbcommon0 libxrender1 libxi6 libxfixes3 libxrandr2 libxinerama1 libxcursor1 libsm6 libice6 libxxf86vm1
+      - name: Build protagonist rig and review renders
+        run: |
+          mkdir -p artifacts/protagonist
+          /tmp/blender/blender --background --python blender/build_protagonist_rig.py -- "$GITHUB_WORKSPACE/artifacts/protagonist"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aurora-protagonist-rig
+          path: artifacts/protagonist/
+          if-no-files-found: error
+  build:
+    needs: [changes, blender-scene, protagonist-rig]
+    if: always() && needs.changes.result == 'success' && (needs.changes.outputs.courtyard != 'true' || needs.blender-scene.result == 'success') && (needs.changes.outputs.protagonist != 'true' || needs.protagonist-rig.result == 'success')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pilot
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Blender artifacts from this run
+        if: needs.changes.outputs.courtyard == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-blender-courtyard
+          path: artifacts/blender
+      - name: Download protagonist artifacts from this run
+        if: needs.changes.outputs.protagonist == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-protagonist-rig
+          path: artifacts/protagonist
+      - name: Reuse verified courtyard artifact for front-end-only changes
+        if: needs.changes.outputs.courtyard != 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-blender-courtyard
+          path: artifacts/blender
+          repository: ${{ github.repository }}
+          run-id: 52196570512
+          github-token: ${{ github.token }}
+      - name: Reuse verified protagonist artifact for front-end-only changes
+        if: needs.changes.outputs.protagonist != 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-protagonist-rig
+          path: artifacts/protagonist
+          repository: ${{ github.repository }}
+          run-id: 52196570512
+          github-token: ${{ github.token }}
+      - name: Verify Blender artifacts
+        run: |
+          set -euo pipefail
+          root="$GITHUB_WORKSPACE"
+          echo "Workspace: $root"
+          find "$root/artifacts" -maxdepth 3 -type f -printf '%P (%s bytes)\\n' | sort
+          required=(
+            "$root/artifacts/blender/aurora_academy_courtyard.glb"
+            "$root/artifacts/blender/courtyard_meta.json"
+            "$root/artifacts/blender/courtyard_preview.png"
+            "$root/artifacts/blender/courtyard_facade_medallion.png"
+            "$root/artifacts/protagonist/aurora_protagonist_rig.glb"
+            "$root/artifacts/protagonist/RIG_QA.json"
+            "$root/artifacts/protagonist/idle_front.png"
+            "$root/artifacts/protagonist/idle_threequarter.png"
+            "$root/artifacts/protagonist/walk_front.png"
+            "$root/artifacts/protagonist/protagonist_threequarter_walk.png"
+            "$root/artifacts/protagonist/castlume_front.png"
+            "$root/artifacts/protagonist/castlume_threequarter.png"
+          )
+          for file in "${required[@]}"; do
+            if [[ ! -s "$file" ]]; then
+              echo "::error file=$file::Required Blender artifact missing or empty"
+              exit 1
+            fi
+          done
+          echo "BLENDER_ARTIFACTS_OK count=${#required[@]}"
+      - name: Install #426 Blender GLBs for optimization
+        run: |
+          mkdir -p public/assets
+          cp ../artifacts/blender/aurora_academy_courtyard.glb public/assets/
+          cp ../artifacts/protagonist/aurora_protagonist_rig.glb public/assets/
+          cp ../artifacts/blender/courtyard_meta.json public/assets/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - name: Fetch and convert Poly Haven CC0 kit textures
+        run: |
+          sudo apt-get update && sudo apt-get install -y webp
+          python3 scripts/fetch-polyhaven-textures.py
+      - name: Install Playwright WebKit for Safari-engine smoke test
+        run: npx playwright install --with-deps webkit
+      - name: Inspect source, optimize and inspect optimized GLBs
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/optimized
+          test -s public/assets/aurora_academy_courtyard.glb
+          test -s public/assets/aurora_protagonist_rig.glb
+          test -s public/assets/courtyard_meta.json
+
+          # Raw Blender exports: validate source artifacts only; never apply optimized size/extension gates here.
+          npx --yes @gltf-transform/cli@4.5.1 inspect ../artifacts/blender/aurora_academy_courtyard.glb | tee artifacts/courtyard-source-inspect.txt
+          npx --yes @gltf-transform/cli@4.5.1 inspect ../artifacts/protagonist/aurora_protagonist_rig.glb | tee artifacts/rig-source-inspect.txt
+
+          # Always optimize the verified Blender artifacts. This run reuses #426's raw assets
+          # and disables palette merging so baked baseColor textures remain attached to materials.
+          npx --yes @gltf-transform/cli@4.5.1 optimize ../artifacts/blender/aurora_academy_courtyard.glb artifacts/optimized/aurora_academy_courtyard.glb --compress quantize --simplify false --palette false --prune-solid-textures false --texture-compress webp --texture-size 512
+          npx --yes @gltf-transform/cli@4.5.1 optimize ../artifacts/protagonist/aurora_protagonist_rig.glb artifacts/optimized/aurora_protagonist_rig.glb --compress quantize
+          test -s artifacts/optimized/aurora_academy_courtyard.glb
+          test -s artifacts/optimized/aurora_protagonist_rig.glb
+          npx --yes @gltf-transform/cli@4.5.1 inspect artifacts/optimized/aurora_academy_courtyard.glb | tee artifacts/courtyard-optimized-inspect.txt
+          npx --yes @gltf-transform/cli@4.5.1 inspect artifacts/optimized/aurora_protagonist_rig.glb | tee artifacts/rig-optimized-inspect.txt
+
+          python3 - <<'PY'
+          import json, struct
+          from pathlib import Path
+
+          def read_glb(path):
+              data = Path(path).read_bytes()
+              assert len(data) >= 20, f"{path}: GLB missing/truncated"
+              magic, version, total = struct.unpack_from("<4sII", data, 0)
+              assert magic == b"glTF" and version == 2 and total == len(data), f"{path}: invalid GLB header"
+              length, kind = struct.unpack_from("<I4s", data, 12)
+              assert kind == b"JSON" and 20 + length <= len(data), f"{path}: missing/invalid JSON chunk"
+              return json.loads(data[20:20+length].decode("utf-8").rstrip(" \\t\\r\\n\\0"))
+
+          # Raw files are deliberately not subjected to compression, extension, or size gates.
+          raw_courtyard = read_glb("../artifacts/blender/aurora_academy_courtyard.glb")
+          raw_rig = read_glb("../artifacts/protagonist/aurora_protagonist_rig.glb")
+          raw_primitives = [p for mesh in raw_courtyard.get("meshes", []) for p in mesh.get("primitives", [])]
+          assert raw_primitives and all("TEXCOORD_0" in p.get("attributes", {}) for p in raw_primitives), "raw courtyard UVs missing for AO textures"
+          raw_materials = raw_courtyard.get("materials", [])
+          assert raw_materials and all(m.get("pbrMetallicRoughness", {}).get("baseColorTexture") for m in raw_materials), "raw courtyard AO/base-color textures missing"
+          baked_images = [image for image in raw_courtyard.get("images", []) if "_AO_Baked_Base" in image.get("name", "")]
+          assert len(baked_images) >= 10, f"raw courtyard Cycles AO base textures missing: {len(baked_images)}"
+          raw_animations = {a.get("name") for a in raw_rig.get("animations", [])}
+          assert {"Idle", "Walk", "CastLume"} <= raw_animations, f"raw rig animations missing: {raw_animations}"
+          rig_qa = json.loads(Path("../artifacts/protagonist/RIG_QA.json").read_text())
+          assert set(rig_qa["contacts"]) == {"Idle", "Walk", "CastLume"}, "rig contact report missing an action"
+          assert len(rig_qa["contacts"]["Walk"]) == 49, "walk ground-contact audit must cover every frame"
+          for clip, samples in rig_qa["contacts"].items():
+              assert samples, f"{clip}: empty contact audit"
+              for sample in samples:
+                  assert min(sample["after"].values()) >= -0.002, f"{clip} frame {sample['frame']}: boot penetrates floor"
+          assert len(rig_qa["weights"]) > 0 and rig_qa["evaluatedTriangles"] > 0, "rig skinning/triangle report missing"
+
+          def validate_optimized(path, max_bytes, label, require_rig=False):
+              glb = read_glb(path)
+              used = set(glb.get("extensionsUsed", []))
+              required = set(glb.get("extensionsRequired", []))
+              assert "EXT_meshopt_compression" not in used and "EXT_meshopt_compression" not in required, f"{label}: Safari build must not contain EXT_meshopt_compression"
+              assert "KHR_mesh_quantization" in used, f"{label}: optimized GLB missing KHR_mesh_quantization"
+
+              images = glb.get("images", [])
+              views = glb.get("bufferViews", [])
+              webp_count = 0
+              for image in images:
+                  mime = image.get("mimeType", "")
+                  if "bufferView" in image:
+                      index = image["bufferView"]
+                      assert isinstance(index, int) and 0 <= index < len(views), f"{label}: invalid image bufferView"
+                      size = views[index].get("byteLength", 0)
+                  else:
+                      size = 0
+                  if mime == "image/png":
+                      assert size <= 16 * 1024, f"{label}: PNG exceeds 16 KiB ({size} bytes)"
+                  elif mime == "image/webp":
+                      webp_count += 1
+                  else:
+                      raise AssertionError(f"{label}: unsupported/missing image MIME {mime!r}")
+              if webp_count:
+                  assert "EXT_texture_webp" in used and "EXT_texture_webp" in required, f"{label}: WebP extension missing"
+
+              actual_bytes = Path(path).stat().st_size
+              assert actual_bytes < max_bytes, f"{label}: optimized size {actual_bytes} is not below {max_bytes}"
+              materials = glb.get("materials", [])
+              material_names = [m.get("name") or "<unnamed>" for m in materials]
+              print(f"{label}_MATERIALS count={len(materials)} names={material_names}")
+              assert len(materials) > 0, f"{label}: optimized GLB has no valid materials"
+              if label == "COURTYARD":
+                  primitives = [p for mesh in glb.get("meshes", []) for p in mesh.get("primitives", [])]
+                  assert primitives and all("TEXCOORD_0" in p.get("attributes", {}) for p in primitives), f"{label}: optimized AO UVs missing"
+                  assert all(m.get("pbrMetallicRoughness", {}).get("baseColorTexture") for m in materials), f"{label}: optimized baked base-color textures missing"
+              triangles = 0
+              if require_rig:
+                  primitives = [p for mesh in glb.get("meshes", []) for p in mesh.get("primitives", [])]
+                  assert primitives and all({"JOINTS_0", "WEIGHTS_0"} <= set(p.get("attributes", {})) for p in primitives), f"{label}: optimized skin attributes missing"
+                  animations = {a.get("name") for a in glb.get("animations", [])}
+                  assert {"Idle", "Walk", "CastLume"} <= animations, f"{label}: optimized rig animations missing {animations}"
+                  accessors = glb.get("accessors", [])
+                  for primitive in primitives:
+                      if primitive.get("mode", 4) != 4: continue
+                      count = accessors[primitive["indices"]]["count"] if "indices" in primitive else accessors[primitive["attributes"]["POSITION"]]["count"]
+                      triangles += count // 3
+                  assert triangles > 0, f"{label}: optimized rig has no triangles"
+              print(f"{label}_OPTIMIZED_OK bytes={actual_bytes} triangles={triangles} webp={webp_count} extensions={sorted(used)}")
+
+          validate_optimized("artifacts/optimized/aurora_academy_courtyard.glb", 3 * 1024 * 1024, "COURTYARD")
+          validate_optimized("artifacts/optimized/aurora_protagonist_rig.glb", 1536 * 1024, "PROTAGONIST", require_rig=True)
+          PY
+
+          python3 - <<'PY'
+          import json
+          m=json.load(open("public/assets/courtyard_meta.json"))
+          assert m["visualStyle"] == "autumn-twilight-moss"
+          assert 40000 <= m["geometryBudget"]["actualTriangles"] <= 60000
+          assert m["geometryBudget"]["actualDrawGroups"] <= 25
+          assert m["bake"]["ambientOcclusion"] == "Cycles AO multiplied into baseColor textures"
+          assert m["anchors"]["lantern3"]["x"] != 0, "lantern3 blocks central corridor"
+          assert m["bounds"]["minX"] <= m["obstacles"][-1]["minX"] <= m["obstacles"][-1]["maxX"] <= m["bounds"]["maxX"]
+          assert m["bounds"]["minX"] <= m["obstacles"][-2]["minX"] <= m["obstacles"][-2]["maxX"] <= m["bounds"]["maxX"]
+          academy=next(o for o in m["obstacles"] if o["id"]=="academy")
+          assert m["anchors"]["portal"]["z"] - academy["maxZ"] >= 1.0, "portal clearance below 1m"
+          print("COURTYARD_META_OK")
+          PY
+          cp artifacts/optimized/*.glb public/assets/
+      - name: Syntax checks
+        run: |
+          node --check src/main.js
+          node --check smoke-test.mjs
+          python3 -m py_compile ../blender/build_courtyard.py ../blender/build_protagonist_rig.py
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Browser smoke test
+        run: |
+          mkdir -p ../artifacts/review
+          cp ../artifacts/blender/courtyard_preview.png ../artifacts/review/courtyard_preview.png
+          cp ../artifacts/blender/courtyard_facade_medallion.png ../artifacts/review/courtyard_facade_medallion.png
+          cp ../artifacts/protagonist/protagonist_threequarter_walk.png ../artifacts/review/aurora_protagonist_preview.png
+          cp ../artifacts/protagonist/*.png ../artifacts/review/
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/aurora-vite-preview.log 2>&1 &
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          npm run test:browser
+      - name: Upload protagonist walking screenshot even if smoke checks fail
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-protagonist-walking-capture
+          path: artifacts/aurora-protagonist-walking.png
+          if-no-files-found: warn
+      - name: Upload first-year events screenshot even if later smoke checks fail
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-year1-events-capture
+          path: artifacts/aurora-year1-events.png
+          if-no-files-found: warn
+      - name: Android tablet touch smoke (Samsung Internet compatibility profile)
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({headless:true,args:['--no-sandbox','--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
+          try {
+            const context = await browser.newContext({
+              viewport:{width:800,height:1280}, deviceScaleFactor:1.5, isMobile:false, hasTouch:true,
+              userAgent:'Mozilla/5.0 (Linux; Android 14; SM-X620) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 SamsungBrowser/27.0'
+            });
+            const page = await context.newPage(); const errors=[];
+            page.on('pageerror',e=>errors.push(e.message));
+            page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+            await page.goto('http://127.0.0.1:4173',{waitUntil:'domcontentloaded'});
+            await page.waitForFunction(()=>window.__auroraDebug && window.__auroraAssetStatus,undefined,{timeout:45000,polling:100});
+            await page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&(a.fatal||(a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded))},undefined,{timeout:90000,polling:100});
+            const state=await page.evaluate(()=>{
+              const hud=document.querySelector('#aurora-corner-hud'),dpad=document.querySelector('#touch');
+              const h=hud?.getBoundingClientRect(),d=dpad?.getBoundingClientRect();
+              const overlaps=Boolean(h&&d&&h.left<d.right&&h.right>d.left&&h.top<d.bottom&&h.bottom>d.top);
+              return {ua:navigator.userAgent,touch:navigator.maxTouchPoints,
+                webgl:Boolean(document.querySelector('#renderCanvas')?.getContext('webgl2')||document.querySelector('#renderCanvas')?.getContext('webgl')),
+                fatal:window.__auroraHasFatalError?.(),touchDisplay:getComputedStyle(dpad).display,
+                safeArea:(document.querySelector('meta[name="viewport"]')?.content||'').includes('viewport-fit=cover'),
+                touchProfile:window.__auroraDeviceProfile?.isTouchDevice,
+                quality:document.querySelector('#qualityStatus')?.textContent,
+                effectiveDpr:window.__auroraDebug.telemetry().effectiveDpr,
+                hudVisible:Boolean(hud&&getComputedStyle(hud).display!=='none'),hudOverlapsDpad:overlaps};
+            });
+            if(state.fatal||!state.webgl||state.touch<1||state.touchDisplay==='none'||!state.safeArea||
+              !state.touchProfile||state.quality!=='Baixa'||state.effectiveDpr>1.01||
+              !state.hudVisible||state.hudOverlapsDpad)throw new Error('Android tablet startup/touch/HUD quality profile failed: '+JSON.stringify(state));
+            await page.bringToFront();
+            const before=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z,
+              frameCount:window.__auroraDebug.frameCount,lastFrameAt:window.__auroraDebug.lastFrameAt,
+              paused:window.__auroraDebug.paused,dialogOpen:window.__auroraDebug.dialogOpen,
+              visibilityState:document.visibilityState,focused:document.hasFocus(),
+              spawnCollision:window.__auroraDebug.spawnCollision,upProbe:window.__auroraDebug.getCollisionProbe(0,10.5)}));
+            if(before.visibilityState!=='visible'||before.paused||before.dialogOpen||before.spawnCollision.blocked||before.upProbe.blocked)
+              throw new Error('Android pre-touch movement state invalid: '+JSON.stringify(before));
+            const up=page.locator('#touch [data-dir="up"]');
+            const bounds=await up.boundingBox(); if(!bounds)throw new Error('Android D-pad up button is not visible');
+            const point={id:1,x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2,radiusX:3,radiusY:3,force:1};
+            const touch=await context.newCDPSession(page);
+            // Send a complete held contact (start + move) and prove that Chromium
+            // delivered it to the actual D-pad Pointer Events handler before timing movement.
+            await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+            await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point]});
+            await page.waitForFunction(()=> {
+              const d=window.__auroraDebug;
+              return d?.lastPointerEvent?.type==='pointerdown' &&
+                d.lastPointerEvent.pointerType==='touch' &&
+                d.lastPointerEvent.dir==='up' &&
+                d.activePointers.some(([,dir])=>dir==='up') &&
+                d.input.down===-1;
+            },undefined,{timeout:5000,polling:25}).catch(async error=>{
+              const diagnostic=await page.evaluate(({x,y})=>({lastPointerEvent:window.__auroraDebug?.lastPointerEvent,
+                activePointers:window.__auroraDebug?.activePointers,input:window.__auroraDebug?.input,
+                hit:document.elementFromPoint(x,y)?.outerHTML}),{x:point.x,y:point.y});
+              throw new Error('Android CDP touch did not reach D-pad pointer handler: '+JSON.stringify(diagnostic)+'; '+error.message);
+            });
+            const contactFrame=await page.evaluate(()=>window.__auroraDebug.frameCount);
+            await page.waitForFunction(start=>{
+              const d=window.__auroraDebug;
+              return d&&d.frameCount>start&&d.lastFrame?.input?.down===-1&&
+                d.lastFrame.visibilityState==='visible'&&!d.lastFrame.paused&&!d.lastFrame.dialogOpen;
+            },contactFrame,{timeout:5000,polling:25}).catch(async error=>{
+              const diagnostic=await page.evaluate(()=>({frameCount:window.__auroraDebug?.frameCount,
+                lastFrameAt:window.__auroraDebug?.lastFrameAt,lastFrame:window.__auroraDebug?.lastFrame,
+                lastMovement:window.__auroraDebug?.lastMovement,input:window.__auroraDebug?.input,
+                paused:window.__auroraDebug?.paused,dialogOpen:window.__auroraDebug?.dialogOpen,
+                visibilityState:document.visibilityState,focused:document.hasFocus(),
+                spawnCollision:window.__auroraDebug?.spawnCollision,upProbe:window.__auroraDebug?.getCollisionProbe(0,10.5),
+                activePointers:window.__auroraDebug?.activePointers,lastPointerEvent:window.__auroraDebug?.lastPointerEvent}));
+              throw new Error('Android touch was not consumed by a visible render frame: '+JSON.stringify(diagnostic)+'; '+error.message);
+            });
+            const holdStart=await page.evaluate(()=>({frameCount:window.__auroraDebug.frameCount,at:performance.now()}));
+            await page.waitForTimeout(700);
+            const held=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z,
+              movement:window.__auroraDebug.lastMovement,lastFrame:window.__auroraDebug.lastFrame,
+              frameCount:window.__auroraDebug.frameCount,lastFrameAt:window.__auroraDebug.lastFrameAt,
+              input:window.__auroraDebug.input,paused:window.__auroraDebug.paused,
+              dialogOpen:window.__auroraDebug.dialogOpen,visibilityState:document.visibilityState,
+              focused:document.hasFocus(),spawnCollision:window.__auroraDebug.spawnCollision,
+              upProbe:window.__auroraDebug.getCollisionProbe(0,10.5),
+              activePointers:window.__auroraDebug.activePointers,lastPointerEvent:window.__auroraDebug.lastPointerEvent}));
+            held.framesDuringHold=held.frameCount-holdStart.frameCount;
+            held.elapsedMs=+(performance.now()-holdStart.at).toFixed(1);
+            const moved=Math.hypot(held.x-before.x,held.z-before.z);
+            const facing=await page.evaluate(()=>({dot:window.__auroraDebug.facingDot,alignment:window.__auroraDebug.facingAlignment,
+              displacement:window.__auroraDebug.lastMovement?.displacement}));
+            if(!Number.isFinite(facing.dot)||facing.dot<=0||!Number.isFinite(facing.alignment)||facing.alignment<=0.9)
+              throw new Error('ANDROID_PROTAGONIST_FORWARD_DOT_ASSERT_FAILED: '+JSON.stringify(facing));
+            await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+            await touch.detach();
+            if(moved<0.08)throw new Error('Android D-pad pointer contact did not move protagonist by 0.08: '+JSON.stringify({before,held,moved}));
+            await page.waitForFunction(()=> {
+              const d=window.__auroraDebug;
+              return d && d.activePointers.length===0 && Math.abs(d.input.down)<=0.001 && Math.abs(d.input.right)<=0.001;
+            },undefined,{timeout:3000,polling:25});
+            const released=await page.evaluate(()=>window.__auroraDebug.input);
+            if(errors.length)throw new Error(errors.join(' | '));
+            console.log('ANDROID_TABLET_TOUCH_DIAGNOSTICS',JSON.stringify({before,held:{...held,framesDuringHold:held.framesDuringHold,elapsedMs:held.elapsedMs},moved:+moved.toFixed(3),released}));
+            console.log('ANDROID_TABLET_TOUCH_PROFILE_PASS',JSON.stringify({state,moved:+moved.toFixed(3),framesDuringHold:held.framesDuringHold,elapsedMs:held.elapsedMs,
+              frameDt:held.lastFrame?.dt,rawFrameDt:held.lastFrame?.rawDt,spawnCollision:held.spawnCollision,upProbe:held.upProbe,released}));
+            await context.close();
+          } finally { await browser.close(); }
+          JS
+      - name: Publish optimized Blender GLBs to isolated preview branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/rebuild/blender-babylon-pilot' && needs.changes.outputs.asset_sources == 'true'
+        run: |
+          remote_head="$(git ls-remote origin refs/heads/rebuild/blender-babylon-pilot | awk '{print $1}')"
+          if [[ "$remote_head" != "$GITHUB_SHA" ]]; then
+            echo "Skipping stale artifact publish: branch advanced from $GITHUB_SHA to $remote_head"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/aurora_academy_courtyard.glb public/assets/aurora_protagonist_rig.glb public/assets/courtyard_meta.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "chore: publish optimized Blender GLBs [skip ci]"
+          git push origin HEAD:refs/heads/rebuild/blender-babylon-pilot
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aurora-pilot-dist
+          path: |
+            pilot/dist/
+            artifacts/aurora-browser-smoke.png
+            artifacts/aurora-browser-smoke-mobile.png
+            artifacts/aurora-year1-events.png
+            artifacts/review/*.png
+          if-no-files-found: error
+ <<< "$changed_files" && protagonist=true || true
               # Workflow changes can alter rig validation/export; rebuild instead of reusing stale review PNGs.
               grep -qx '.github/workflows/aurora-pilot-build.yml' <<< "$changed_files" && protagonist=true || true
               grep -qx 'pilot/src/main.js' <<< "$changed_files" && protagonist=true || true
