@@ -1276,8 +1276,8 @@ function setQuality(mode) {
       return ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || "") : "";
     } catch { return ""; }
   })();
-  const softwareRenderer = /swiftshader|llvmpipe|software rasterizer/i.test(rendererInfo);
-  const selected = mode === "auto" ? (isTouchDevice || softwareRenderer ? "low" : "balanced") : mode;
+  softwareRendererDetected = /swiftshader|llvmpipe|software rasterizer/i.test(rendererInfo);
+  const selected = mode === "auto" ? (isTouchDevice || softwareRendererDetected || autoQualityDowngraded ? "low" : "balanced") : mode;
   const preset = DPR_CAPS[selected] ? selected : "balanced";
   applyRenderScale(preset);
   scene.shadowsEnabled = preset !== "low" && Boolean(shadows);
