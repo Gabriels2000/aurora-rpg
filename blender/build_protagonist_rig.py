@@ -1,4 +1,4 @@
-"""Aurora fixed student — stylized continuous coat silhouette, rig and three in-place actions."""
+"""Aurora fixed student — tailored coat rig, isolated clips, planted boots and two-view QA."""
 import bpy, math, sys
 from pathlib import Path
 from mathutils import Vector
