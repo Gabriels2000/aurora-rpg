@@ -185,13 +185,13 @@
     "canonical": true,
     "planned": true,
     "implementationStatus": "PARTIALLY_IMPLEMENTED",
-    "implementedCount": 2,
-    "canonicalEventCount": 10,
     "implementedEventIds": [
       "year1_arrival_ceremony",
       "year1_first_light"
     ],
-    "unimplementedCount": 8
+    "canonicalSpecialEventCount": 10,
+    "implementedYear1EventCount": 2,
+    "unimplementedSpecialEventCount": 8
   },
   "assessment": {
     "scale": [
