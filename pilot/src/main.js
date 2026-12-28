@@ -1020,102 +1020,36 @@ document.getElementById("resetProgress")?.addEventListener("click", () => {
 });
 
 const keys = new Set();
-const directions = new Set();
-const activePointers = new Map();
-const mouseDirections = new Set();
-const touchContacts = new Map();
-const directionActive = dir => directions.has(dir) || mouseDirections.has(dir) ||
-  [...activePointers.values()].includes(dir) || [...touchContacts.values()].includes(dir);
-const directionButtons = [...document.querySelectorAll("#touch [data-dir]")];
 const movementKeys = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"];
-const codeMap = Object.freeze({
-  KeyW: "w", KeyA: "a", KeyS: "s", KeyD: "d",
-  ArrowUp: "arrowup", ArrowDown: "arrowdown",
-  ArrowLeft: "arrowleft", ArrowRight: "arrowright"
-});
+const codeMap = Object.freeze({KeyW:"w",KeyA:"a",KeyS:"s",KeyD:"d",ArrowUp:"arrowup",ArrowDown:"arrowdown",ArrowLeft:"arrowleft",ArrowRight:"arrowright"});
 const normalizeMovementKey = event => codeMap[event.code] || event.key.toLowerCase();
-let lastKeyEvent = null;
-let lastPointerEvent = null;
-let lastMovementDebug = { dt: 0, paused: pauseMovement, keys: [], input: { right: 0, down: 0 },
-  forward: { x: -Math.SQRT1_2, z: Math.SQRT1_2 },
-  right: { x: Math.SQRT1_2, z: Math.SQRT1_2 },
-  desired: null, blocked: null, position: { x: player.position.x, z: player.position.z } };
-let lastFrameDebug = { frameCount: 0, dt: 0, rawDt: 0, paused: pauseMovement, dialogOpen: false,
-  visibilityState: document.visibilityState, focused: document.hasFocus(), input: { right: 0, down: 0 },
-  position: { x: player.position.x, z: player.position.z } };
-window.addEventListener("keydown", event => {
-  const target = event.target;
-  const editing = target instanceof HTMLElement &&
-    (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
-  if (editing) return;
-  const key = normalizeMovementKey(event);
-  lastKeyEvent = { type: "keydown", code: event.code, key: event.key, normalized: key, repeat: event.repeat, at: performance.now() };
-  if (movementKeys.includes(key) || key === " ") event.preventDefault();
-  keys.add(key);
-}, { capture: true });
-window.addEventListener("keyup", event => {
-  const key = normalizeMovementKey(event);
-  lastKeyEvent = { type: "keyup", code: event.code, key: event.key, normalized: key, repeat: event.repeat, at: performance.now() };
-  keys.delete(key);
-}, { capture: true });
-const clearDirectionalInput = () => { keys.clear(); directions.clear(); activePointers.clear(); mouseDirections.clear(); touchContacts.clear(); };
-window.addEventListener("blur", clearDirectionalInput);
-document.addEventListener("visibilitychange", () => { if (document.hidden) clearDirectionalInput(); });
-// Pointer state is keyed by pointerId and released at window level. Do not bind
-// movement lifetime to pointer capture/lostpointercapture: WebKit can revoke
-// capture during a held touch, which previously cleared the direction mid-press.
-window.addEventListener("pointerdown", event => {
-  const target = event.target instanceof Element ? event.target.closest("#touch [data-dir]") : null;
-  const dir = target?.dataset?.dir;
-  lastPointerEvent = { type: "pointerdown", pointerId: event.pointerId, pointerType: event.pointerType, dir: dir || null, at: performance.now() };
-  if (!dir) return;
-  event.preventDefault();
-  activePointers.set(event.pointerId, dir);
-}, { capture: true, passive: false });
-window.addEventListener("pointerup", event => {
-  const dir = activePointers.get(event.pointerId);
-  lastPointerEvent = { type: "pointerup", pointerId: event.pointerId, pointerType: event.pointerType, dir: dir || null, at: performance.now() };
-  if (dir) activePointers.delete(event.pointerId);
-}, { capture: true, passive: false });
-window.addEventListener("pointercancel", event => {
-  lastPointerEvent = { type: "pointercancel", pointerId: event.pointerId, pointerType: event.pointerType, dir: activePointers.get(event.pointerId) || null, at: performance.now() };
-  activePointers.delete(event.pointerId);
-}, { capture: true, passive: false });
-// WebKit can deliver Pointer Events without maintaining a held pointer through
-// the whole press when the page is in mobile emulation. Keep a mouse fallback
-// independent from pointer capture; real touch continues through Touch Events.
-window.addEventListener("mouseup", () => mouseDirections.clear(), { capture: true });
-document.querySelectorAll("#touch [data-dir]").forEach(button => {
-  button.addEventListener("mousedown", event => {
-    event.preventDefault();
-    mouseDirections.add(event.currentTarget.dataset.dir);
-  }, { passive: false });
-  const pressTouch = event => {
-    event.preventDefault();
-    const dir = event.currentTarget.dataset.dir;
-    if (event.changedTouches?.length) {
-      for (const touch of event.changedTouches) touchContacts.set(touch.identifier, dir);
-    } else {
-      directions.add(dir);
-    }
-  };
-  const releaseTouch = event => {
-    event.preventDefault();
-    if (event.changedTouches?.length) {
-      for (const touch of event.changedTouches) touchContacts.delete(touch.identifier);
-    } else {
-      directions.delete(event.currentTarget.dataset.dir);
-    }
-  };
-  // Touch Events remain a separate fallback path for Safari versions that
-  // do not deliver Pointer Events. Both inputs feed directionActive() below.
-  button.addEventListener("touchstart", pressTouch, { passive: false });
-  button.addEventListener("touchend", releaseTouch, { passive: false });
-  button.addEventListener("touchcancel", releaseTouch, { passive: false });
-  button.addEventListener("touchmove", event => event.preventDefault(), { passive: false });
-  button.addEventListener("contextmenu", event => event.preventDefault());
-});
-
+let lastKeyEvent = null, lastPointerEvent = null;
+const joystickElement = document.getElementById("touch"), joystickKnob = document.getElementById("joystickKnob");
+const joystickVector = {x:0,y:0}, JOYSTICK_DEAD_ZONE = 0.16;
+let joystickPointerId = null, joystickCenter = {x:0,y:0}, joystickRadius = 1;
+function updateJoystick(clientX,clientY) {
+ const dx=clientX-joystickCenter.x, dy=clientY-joystickCenter.y, distance=Math.hypot(dx,dy);
+ const clamped=Math.min(1,distance/joystickRadius);
+ const dead=clamped<=JOYSTICK_DEAD_ZONE?0:(clamped-JOYSTICK_DEAD_ZONE)/(1-JOYSTICK_DEAD_ZONE);
+ const scale=distance>0?dead/distance:0;
+ joystickVector.x=dx*scale; joystickVector.y=dy*scale;
+ if(joystickKnob){const limit=joystickRadius*.68, k=distance>limit?limit/distance:.68;joystickKnob.style.transform="translate("+dx*k+"px,"+dy*k+"px)";}
+}
+function resetJoystick(){joystickPointerId=null;joystickVector.x=0;joystickVector.y=0;if(joystickKnob)joystickKnob.style.transform="translate(0,0)";joystickElement?.classList.remove("is-active");}
+let lastMovementDebug = {dt:0,paused:pauseMovement,keys:[],input:{right:0,down:0},forward:{x:-Math.SQRT1_2,z:Math.SQRT1_2},right:{x:Math.SQRT1_2,z:Math.SQRT1_2},desired:null,blocked:null,position:{x:player.position.x,z:player.position.z}};
+let lastFrameDebug = {frameCount:0,dt:0,rawDt:0,paused:pauseMovement,dialogOpen:false,visibilityState:document.visibilityState,focused:document.hasFocus(),input:{right:0,down:0},position:{x:player.position.x,z:player.position.z}};
+window.addEventListener("keydown",event=>{const target=event.target;const editing=target instanceof HTMLElement&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));if(editing)return;const key=normalizeMovementKey(event);lastKeyEvent={type:"keydown",code:event.code,key:event.key,normalized:key,repeat:event.repeat,at:performance.now()};if(movementKeys.includes(key)||key===" ")event.preventDefault();keys.add(key);},{capture:true});
+window.addEventListener("keyup",event=>{const key=normalizeMovementKey(event);lastKeyEvent={type:"keyup",code:event.code,key:event.key,normalized:key,repeat:event.repeat,at:performance.now()};keys.delete(key);},{capture:true});
+const clearDirectionalInput=()=>{keys.clear();resetJoystick();};
+window.addEventListener("blur",clearDirectionalInput);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)clearDirectionalInput();});
+joystickElement?.addEventListener("pointerdown",event=>{if(event.pointerType==="mouse"&&event.button!==0)return;event.preventDefault();if(joystickPointerId!==null)return;const rect=joystickElement.getBoundingClientRect();joystickCenter={x:rect.left+rect.width/2,y:rect.top+rect.height/2};joystickRadius=Math.max(1,Math.min(rect.width,rect.height)*.38);joystickPointerId=event.pointerId;joystickElement.classList.add("is-active");try{joystickElement.setPointerCapture(event.pointerId);}catch{}updateJoystick(event.clientX,event.clientY);lastPointerEvent={type:"pointerdown",pointerId:event.pointerId,pointerType:event.pointerType,at:performance.now()};},{passive:false});
+joystickElement?.addEventListener("pointermove",event=>{if(event.pointerId!==joystickPointerId)return;event.preventDefault();updateJoystick(event.clientX,event.clientY);},{passive:false});
+function releaseJoystickPointer(event){if(event.pointerId!==joystickPointerId)return;lastPointerEvent={type:event.type,pointerId:event.pointerId,pointerType:event.pointerType,at:performance.now()};resetJoystick();}
+joystickElement?.addEventListener("pointerup",releaseJoystickPointer);
+joystickElement?.addEventListener("pointercancel",releaseJoystickPointer);
+joystickElement?.addEventListener("lostpointercapture",releaseJoystickPointer);
+joystickElement?.addEventListener("contextmenu",event=>event.preventDefault());
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null"); } catch {}
 if (saved && saved.version === 1 && Number.isFinite(saved.x) && Number.isFinite(saved.z)) {
@@ -1170,8 +1104,8 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
   get frameTimeSamples() { return [...frameTimeSamples]; },
   get frameTimeSampleTotal() { return frameTimeSampleTotal; },
   get paused() { return pauseMovement; },
-  get input() { return { right: Number(keys.has("d") || keys.has("arrowright") || directionActive("right")) - Number(keys.has("a") || keys.has("arrowleft") || directionActive("left")), down: Number(keys.has("s") || keys.has("arrowdown") || directionActive("down")) - Number(keys.has("w") || keys.has("arrowup") || directionActive("up")) }; },
-  get lastKeyEvent() { return lastKeyEvent; }, get lastPointerEvent() { return lastPointerEvent; }, get activePointers() { return [...activePointers.entries()]; },
+  get input() { const x=Number(keys.has("d")||keys.has("arrowright"))-Number(keys.has("a")||keys.has("arrowleft"))+joystickVector.x; const y=Number(keys.has("s")||keys.has("arrowdown"))-Number(keys.has("w")||keys.has("arrowup"))+joystickVector.y; const n=Math.hypot(x,y); return {right:n>1?x/n:x,down:n>1?y/n:y}; },
+  get lastKeyEvent() { return lastKeyEvent; }, get lastPointerEvent() { return lastPointerEvent; }, get activePointers() { return joystickPointerId===null?[]:[[joystickPointerId,{...joystickVector}]]; },
   get room() { return inside ? "hall":"court"; },
   get registration() { return registration; },
   get lastMovement() { return lastMovementDebug; },
@@ -1356,20 +1290,17 @@ scene.onBeforeRenderObservable.add(() => {
     if (frameTimeSamples.length > 600) frameTimeSamples.shift();
   }
   lastTime = now;
-  const inputRight = Number(keys.has("d") || keys.has("arrowright") || directionActive("right"))
-    - Number(keys.has("a") || keys.has("arrowleft") || directionActive("left"));
-  const inputDown = Number(keys.has("s") || keys.has("arrowdown") || directionActive("down"))
-    - Number(keys.has("w") || keys.has("arrowup") || directionActive("up"));
-  for (const button of directionButtons) {
-    const held = directionActive(button.dataset.dir);
-    if (held !== button.classList.contains("held")) button.classList.toggle("held", held);
-  }
+  const keyboardRight=Number(keys.has("d")||keys.has("arrowright"))-Number(keys.has("a")||keys.has("arrowleft"));
+  const keyboardDown=Number(keys.has("s")||keys.has("arrowdown"))-Number(keys.has("w")||keys.has("arrowup"));
+  const combinedX=keyboardRight+joystickVector.x, combinedY=keyboardDown+joystickVector.y, combinedLength=Math.hypot(combinedX,combinedY);
+  const inputRight=combinedLength>1?combinedX/combinedLength:combinedX;
+  const inputDown=combinedLength>1?combinedY/combinedLength:combinedY;
   // Keep an unconditional per-frame trace so a held input can be distinguished
   // from a stalled/hidden render loop even when no movement branch executes.
   lastFrameDebug = { frameCount, at: now, dt, rawDt, paused: pauseMovement, dialogOpen,
     visibilityState: document.visibilityState, focused: document.hasFocus(),
     input: { right: inputRight, down: inputDown },
-    activePointers: [...activePointers.entries()], lastPointerEvent,
+    joystick: { ...joystickVector, deadZone: JOYSTICK_DEAD_ZONE }, lastPointerEvent,
     position: { x: player.position.x, z: player.position.z } };
   // Project movement onto the current camera basis (Babylon left-handed coordinates).
   const forward = camera.target.subtract(camera.position); forward.y = 0; forward.normalize();
