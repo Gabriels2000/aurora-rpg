@@ -712,7 +712,8 @@ document.getElementById("resetProgress")?.addEventListener("click", () => {
 const keys = new Set();
 const directions = new Set();
 const activePointers = new Map();
-const directionActive = dir => directions.has(dir) || [...activePointers.values()].includes(dir);
+const mouseDirections = new Set();
+const directionActive = dir => directions.has(dir) || mouseDirections.has(dir) || [...activePointers.values()].includes(dir);
 const movementKeys = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"];
 const codeMap = Object.freeze({
   KeyW: "w", KeyA: "a", KeyS: "s", KeyD: "d",
@@ -764,7 +765,18 @@ window.addEventListener("pointercancel", event => {
   lastPointerEvent = { type: "pointercancel", pointerId: event.pointerId, pointerType: event.pointerType, dir: activePointers.get(event.pointerId) || null, at: performance.now() };
   activePointers.delete(event.pointerId);
 }, { capture: true, passive: false });
+// WebKit can deliver Pointer Events without maintaining a held pointer through
+// the whole press when the page is in mobile emulation. Keep a mouse fallback
+// independent from pointer capture; real touch continues through Touch Events.
+window.addEventListener("mouseup", event => {
+  const target = event.target instanceof Element ? event.target.closest("#touch [data-dir]") : null;
+  if (target?.dataset?.dir) mouseDirections.delete(target.dataset.dir);
+}, { capture: true });
 document.querySelectorAll("#touch [data-dir]").forEach(button => {
+  button.addEventListener("mousedown", event => {
+    event.preventDefault();
+    mouseDirections.add(event.currentTarget.dataset.dir);
+  }, { passive: false });
   const pressTouch = event => {
     event.preventDefault();
     directions.add(event.currentTarget.dataset.dir);
@@ -1157,7 +1169,19 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
   .catch(error => reportGlbFailure(error, "/assets/aurora_protagonist_rig.glb", "Falha ao carregar o personagem GLB (aurora_protagonist_rig.glb)"));
 
 function setQuality(mode) {
-  const selected = mode === "auto" ? (isMobile ? "low" : "balanced") : mode;
+  // Software WebGL (CI/headless and unsupported GPU fallback) cannot sustain
+  // the desktop shadow pipeline. Auto-select the low-cost path there rather
+  // than reporting an unusable frame rate; real Intel/AMD/NVIDIA GPUs retain
+  // the balanced desktop preset and the user can still override it manually.
+  const gl = engine._gl;
+  const rendererInfo = (() => {
+    try {
+      const ext = gl?.getExtension("WEBGL_debug_renderer_info");
+      return ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || "") : "";
+    } catch { return ""; }
+  })();
+  const softwareRenderer = /swiftshader|llvmpipe|software rasterizer/i.test(rendererInfo);
+  const selected = mode === "auto" ? (isMobile || softwareRenderer ? "low" : "balanced") : mode;
   const preset = DPR_CAPS[selected] ? selected : "balanced";
   applyRenderScale(preset);
   scene.shadowsEnabled = preset !== "low" && Boolean(shadows);
