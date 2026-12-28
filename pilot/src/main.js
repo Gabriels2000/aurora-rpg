@@ -953,13 +953,47 @@ function interact() {
 document.getElementById("dialogClose").addEventListener("click", closeDialog);
 document.getElementById("magic").addEventListener("click",castLume);
 document.getElementById("missions").addEventListener("click",()=>document.getElementById("storyToggle").click());
-document.getElementById("compass").addEventListener("click",()=>todayToggle.click());
+const book = document.getElementById("book");
+function openBook() {
+  if (dialogOpen || pauseMovement || document.querySelector("dialog[open]")) return;
+  clearDirectionalInput();
+  const pages = document.getElementById("bookPages");
+  pages.replaceChildren();
+  const addLine = (tag,text) => {
+    const line = document.createElement(tag);
+    line.textContent = text;
+    pages.append(line);
+  };
+  addLine("p", (selectedHouse ? "Casa "+selectedHouse : "Casa por escolher")+" · Dia "+actionDay);
+  addLine("h3","Conquistas e títulos");
+  const titles = schoolEventEngine?.getState().earnedTitles || [];
+  for (const title of titles) addLine("p","✦ "+title);
+  if (!titles.length && questStep < 6) addLine("p","Conclua a chegada e a primeira aula de luz para registrar títulos.");
+  if (registration===5) addLine("p","✦ Selo de matrícula · Térreo");
+  addLine("h3","Magia");
+  addLine("p",spellUnlocked ? "Lumen · Luz dourada. Aprendido com Mestra Elowen. Use a tecla 1 ou o botão de estrela." : "Encontre Elowen e conclua sua primeira lição.");
+  addLine("p","Lanternas acesas · "+litLanterns.length+" de 3");
+  addLine("h3","Materiais");
+  let items=[];
+  try { items=JSON.parse(localStorage.getItem("aurora-rpg-economy-v1")||"{}").inventory||[]; } catch {}
+  if (!items.length) addLine("p","Nenhum material adquirido.");
+  for (const item of items) addLine("p",item.name+" × "+item.quantity);
+  addLine("h3","Próximo passo");
+  addLine("p",objective().detail);
+  book.showModal();
+}
+document.getElementById("compass").addEventListener("click",openBook);
+book.addEventListener("close",clearBookInput);
+function clearBookInput(){ clearDirectionalInput(); }
+window.addEventListener("keydown",event=>{
+  if (!event.repeat && event.key.toLowerCase()==="g" && !event.ctrlKey && !event.metaKey) openBook();
+});
 touchInteract.addEventListener("click", () => {
   if (questStep === 4 && nearbyLantern) castLume();
   else interact();
 });
 window.addEventListener("keydown", event => {
-  if (document.getElementById("journey").open) return;
+  if ((book.open || document.getElementById("journey").open)) return;
   if (event.key === "1" && !event.repeat) {
     event.preventDefault();
     castLume();
@@ -1201,7 +1235,7 @@ function renderMiniMap() {
   const bounds = map.bounds, pad = 10;
   const sx = (width - pad * 2) / (bounds.maxX - bounds.minX);
   const sz = (height - pad * 2) / (bounds.maxZ - bounds.minZ);
-  const point = (x,z) => ({ x: pad + (x - bounds.minX) * sx, y: pad + (z - bounds.minZ) * sz });
+  const point = (x,z) => ({ x: pad + (bounds.maxX - x) * sx, y: pad + (z - bounds.minZ) * sz });
   const rect = area => {
     const topLeft = point(area.minX, area.maxZ), bottomRight = point(area.maxX, area.minZ);
     ctx.fillRect(topLeft.x, topLeft.y, bottomRight.x - topLeft.x, bottomRight.y - topLeft.y);
@@ -1221,7 +1255,7 @@ function renderMiniMap() {
     ctx.fill();
   }
   const playerPoint = point(player.position.x,player.position.z);
-  ctx.save(); ctx.translate(playerPoint.x,playerPoint.y); ctx.rotate(Math.PI - player.rotation.y);
+  ctx.save(); ctx.translate(playerPoint.x,playerPoint.y); ctx.rotate(Math.PI + player.rotation.y);
   ctx.beginPath(); ctx.moveTo(0,-6); ctx.lineTo(-4.5,4); ctx.lineTo(4.5,4); ctx.closePath();
   ctx.fillStyle = "#8fe0dc"; ctx.strokeStyle = "#102431"; ctx.lineWidth = 1.5; ctx.fill(); ctx.stroke(); ctx.restore();
   ctx.fillStyle = "#d8e5e8"; ctx.font = "bold 8px system-ui"; ctx.fillText("N",width-13,9);
@@ -1232,7 +1266,26 @@ window.__auroraMiniMapStatus = () => ({ ready: Boolean(miniMapContext && courtya
 fetch("/assets/courtyard_meta.json").then(response => {
   if (!response.ok) throw new Error("courtyard_meta.json HTTP " + response.status);
   return response.json();
-}).then(meta => { courtyardMeta = meta; renderMiniMap(); }).catch(error => setFatalError(error, "Falha ao carregar colisões do pátio"));
+}).then(meta => {
+  // Body footprints in Blender coordinates. Keep interaction radii outside solids.
+  for (const [id,x,z,rx,rz] of [
+    ["benchWest",-8,7,1.3,.34],["benchEast",8,7,1.3,.34],
+    ["pineWest",-11,9,.22,.22],["pineEast",11,9,.22,.22],
+    ["lantern1",-6.8,-4.7,.14,.14],["lantern2",6.8,-4.7,.14,.14],
+    ["elowen",0,-1.5,.57,.57]
+  ]) meta.obstacles.push({id,minX:x-rx,maxX:x+rx,minZ:z-rz,maxZ:z+rz});
+  courtyardMeta = meta;
+  renderMiniMap();
+}).catch(error => setFatalError(error, "Falha ao carregar colisões do pátio"));
+function blocksStep(x,z,nx,nz) {
+  if (!isMovementBlocked(nx,nz)) return false;
+  if (inside || !courtyardMeta || !isMovementBlocked(x,z)) return true;
+  const depth=(r,a,b)=>Math.min(a-r.minX+.34,r.maxX+.34-a,b-r.minZ+.34,r.maxZ+.34-b);
+  const prior=courtyardMeta.obstacles.find(r=>depth(r,x,z)>=0);
+  if (!prior || depth(prior,nx,nz)<0) return true;
+  const distance=(a,b)=>Math.hypot(a-(prior.minX+prior.maxX)/2,b-(prior.minZ+prior.maxZ)/2);
+  return distance(nx,nz)<=distance(x,z);
+}
 function isMovementBlocked(px, pz) {
   if (inside) return blocked(px,pz);
   if (!courtyardMeta) return true;
@@ -1317,7 +1370,7 @@ scene.onBeforeRenderObservable.add(() => {
   const movement = right.scale(inputRight).add(forward.scale(-inputDown));
   let x = movement.x, z = movement.z;
   const length = Math.hypot(x, z);
-  if (!pauseMovement && !dialogOpen && !document.getElementById("journey").open && length > 0) {
+  if (!pauseMovement && !dialogOpen && !(book.open || document.getElementById("journey").open) && length > 0) {
 
     x /= length;
     z /= length;
@@ -1327,9 +1380,11 @@ scene.onBeforeRenderObservable.add(() => {
     // Resolve the intended position explicitly, then mirror it to the visual root.
     const nextX = Math.max(-19.2, Math.min(19.2, player.position.x + x * speed * dt));
     const nextZ = Math.max(inside ? -32 : -15.2, Math.min(15.2, player.position.z + z * speed * dt));
-    const blockedX = isMovementBlocked(nextX, player.position.z);
+    // A legacy save may be inside a newly solid prop. Allow only motion out
+    // of its footprint until clear, without snapping or moving the spawn.
+    const blockedX = blocksStep(player.position.x,player.position.z,nextX,player.position.z);
     const tryX = blockedX ? player.position.x : nextX;
-    const blockedZ = isMovementBlocked(tryX, nextZ);
+    const blockedZ = blocksStep(tryX,player.position.z,tryX,nextZ);
     const tryZ = blockedZ ? player.position.z : nextZ;
     lastMovementDebug = {
       dt, paused: pauseMovement, keys: [...keys],
