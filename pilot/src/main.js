@@ -1009,9 +1009,11 @@ fetch("/data/school-events-year1.json").then(response => {
   if (!response.ok) throw new Error("school-events-year1.json HTTP " + response.status);
   return response.json();
 }).then(data => {
-  const eventEngine = createSchoolEventEngine({ events: data.events });
-  window.__auroraSchoolEvents = eventEngine;
-  const savedState = eventEngine.getState();
+  schoolEventData = data;
+  schoolEventEngine = createSchoolEventEngine({ events: data.events });
+  window.__auroraSchoolEvents = schoolEventEngine;
+  if (window.__auroraDebug) window.__auroraDebug.schoolEvents = schoolEventEngine;
+  const savedState = schoolEventEngine.getState();
   if (!Object.keys(savedState.events).length) startSchoolEvent("year1_arrival_ceremony");
   if (questStep >= 3 && savedState.events.year1_first_light?.status !== "completed") startSchoolEvent("year1_first_light");
   for (const action of pendingSchoolEventActions.splice(0)) {
