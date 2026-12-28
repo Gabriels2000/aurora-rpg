@@ -184,6 +184,8 @@ try{
  if(startup.audio)throw Error("Audio UI detected; project must remain silent");
  for(const [value,label] of [["low","Baixa"],["balanced","Equilibrada"],["high","Alta"]]){
   await page.locator("#quality").selectOption(value);
+  const qualityState = await page.evaluate(() => ({ value: document.querySelector("#quality")?.value, status: document.querySelector("#qualityStatus")?.textContent, renderer: window.__auroraDebug.telemetry().effectiveDpr }));
+  console.log("QUALITY_SELECTION", JSON.stringify({ requested: value, expected: label, state: qualityState }));
   await page.waitForFunction(expected=>document.querySelector("#qualityStatus")?.textContent===expected,label,{timeout:5000});
   const effectiveDpr=await page.evaluate(()=>window.__auroraDebug.telemetry().effectiveDpr);
   const dprCap={low:1.0,balanced:1.25,high:1.5}[value];
