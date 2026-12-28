@@ -179,10 +179,6 @@ for o in [o for o in S.objects if o.type=="MESH" and o!=arm]:
             groups["neck" if point.z<1.66 else "head"].add([v.index],1.0,"REPLACE")
         elif any(token in mesh_name for token in ("student clean stylized face","student ear","student eye","student nose","hair","swept fringe")):
             groups["head"].add([v.index],1.0,"REPLACE")
-        elif "housesc arf" in mesh_name or "housesc arf" in mesh_name:
-            groups["spine"].add([v.index],1.0,"REPLACE")
-        elif "housesc arf" in mesh_name or "housesc arf" in mesh_name:
-            groups["spine"].add([v.index],1.0,"REPLACE")
         elif "housesc" in mesh_name or "houseemblem" in mesh_name:
             groups["spine"].add([v.index],1.0,"REPLACE")
         else:
