@@ -195,6 +195,15 @@
       body:has(#storyDialog[style*="block"]) #storyPanel:not(.is-collapsed){visibility:hidden}
     }
     @media(max-width:350px){#touch{grid-template-columns:repeat(3,45px);grid-template-rows:repeat(2,45px);gap:4px;right:6px}#touch button{width:45px;height:45px}}
+    #journeyButton{position:fixed;right:calc(14px + env(safe-area-inset-right));top:calc(303px + env(safe-area-inset-top));z-index:30;border:1px solid #b5a273;border-radius:11px;background:#142538ed;color:#ffe0a3;font-weight:700;min-height:40px;padding:5px 12px;font-size:12px}
+    body:has(#todayPanel:not([hidden]),#aurora-after-courtyard) #journeyButton{display:none}
+    #journey{width:min(390px,94vw);border:1px solid #ac915c;border-radius:18px;background:#102235;color:#e6eef5;padding:22px;line-height:1.45;font-size:14px}
+    #journey::backdrop{background:#04101dd9}
+    #journey h2{margin:0;color:#ffdc9a;font:24px Georgia,serif}
+    #journey button{min-height:44px;padding:8px;border:1px solid #ad9768;border-radius:10px;width:100%;margin-top:8px;background:#223b50;color:white}
+    #journey #exportSave{background:#edca8b;color:#102235;font-weight:bold}
+    @media(max-width:600px) and (orientation:portrait){#journeyButton{right:calc(75px + env(safe-area-inset-right));top:calc(260px + env(safe-area-inset-top));min-height:34px;font-size:11px;padding:4px 8px}}
+    @media(max-height:540px){#journeyButton{right:6px;top:55px;min-height:34px}}
 </style>
 </head>
 <body>
@@ -221,6 +230,16 @@
     <button data-dir="down" aria-label="Mover para baixo">▼</button>
     <button data-dir="right" aria-label="Mover para direita">▶︎</button>
   </div>
+  <button id="journeyButton" aria-haspopup="dialog">Salvar</button>
+  <dialog id="journey" aria-labelledby="saveTitle">
+    <h2 id="saveTitle">Minha jornada</h2>
+    <p id="currentSave"></p><p id="saveReport" role="status"></p>
+    <button id="exportSave">Baixar cópia da partida</button>
+    <button id="importSave">Abrir cópia de outro aparelho</button>
+    <input id="saveFile" type="file" accept=".json,application/json" hidden>
+    <button id="undoSave" hidden>Restaurar anterior</button>
+    <form method="dialog"><button>Voltar ao jogo</button></form>
+  </dialog>
   <nav id="actions" aria-label="Ações rápidas" hidden>
     <button id="missions" aria-label="Missões" title="Missões"><svg viewBox="0 0 24 24"><path d="M5 4h13a2 2 0 0 1 2 2v12M5 4a2 2 0 0 0-2 2v2h4V6a2 2 0 0 0-2-2m2 4v11a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-2H10v2M10 9h7m-7 4h5"/></svg></button>
     <button id="magic" disabled aria-label="Lumen, tecla 1" title="Lumen · 1"><svg viewBox="0 0 24 24"><path d="M12 1 14.5 9 22 12 14.5 15 12 23 9.5 15 2 12 9.5 9Z M4 4l2 2m12 12 2 2M20 4l-2 2M6 18l-2 2"/></svg><span>Lumen · 1</span></button>

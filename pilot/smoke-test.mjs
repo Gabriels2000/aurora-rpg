@@ -361,6 +361,25 @@ try{
  await page.keyboard.press("e");
  await page.waitForFunction(()=>window.__auroraDebug.room==="court");
  console.log("GROUND_FLOOR_REGISTRATION_RESTORE_PASS");
+ await page.locator("#journeyButton").click();
+ const [download]=await Promise.all([page.waitForEvent("download",{timeout:10000}),page.locator("#exportSave").click()]);
+ await page.locator("#journey form button").click();
+ const second=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try {
+   await second.goto("http://127.0.0.1:4173",{waitUntil:"domcontentloaded"});
+   await second.waitForFunction(()=>window.__auroraAssetStatus?.().protagonistLoaded);
+   await second.locator("#journeyButton").click();
+   await second.locator("#saveFile").setInputFiles({name:"broken.json",mimeType:"application/json",buffer:Buffer.from("{}")});
+   await second.waitForFunction(()=>document.querySelector("#saveReport").textContent.includes("incompatível"));
+   if(await second.evaluate(()=>window.__auroraDebug.getQuestStep()!==0))throw Error("Corrupt save changed game");
+   second.on("dialog",d=>d.accept());
+   await Promise.all([second.waitForEvent("domcontentloaded"),second.locator("#saveFile").setInputFiles(await download.path())]);
+   await second.waitForFunction(()=>window.__auroraAssetStatus?.().courtyardLoaded&&window.__auroraDebug.registration===5&&window.__auroraDebug.getQuestStep()===6);
+   await second.locator("#journeyButton").click();
+   await Promise.all([second.waitForEvent("domcontentloaded"),second.locator("#undoSave").click()]);
+   await second.waitForFunction(()=>window.__auroraDebug?.getQuestStep()===0);
+   console.log("CROSS_DEVICE_BACKUP_RESTORE_UNDO_PASS");
+ }finally {await second.close();await page.bringToFront();}
 
 
  // Reload completion is not render-loop readiness: wait for 12 actual scene frames

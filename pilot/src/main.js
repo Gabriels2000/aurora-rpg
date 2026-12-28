@@ -1,3 +1,4 @@
+import { mountJourney } from "./journey.js";
 import { stops, errands, plan, blocked, makeHall } from "./reception.js";
 import "@babylonjs/loaders/glTF";
 import { mountAfterCourtyardCutscene } from "./cutscenes/after-courtyard.js";
@@ -133,6 +134,8 @@ const sun = new DirectionalLight("autumn-twilight", new Vector3(-0.48, -1, 0.32)
 sun.position = new Vector3(-12, 9, -8);
 sun.diffuse = new Color3(1.0, 0.66, 0.38);
 sun.intensity = 0.98;
+// WebKit can reject the PCF sampler array at shader compilation. Keep baked AO and contact shadows there.
+const useShadowMap = !(/AppleWebKit/i.test(navigator.userAgent) && !/Chrome\/|Chromium\//i.test(navigator.userAgent));
 const shadows = new ShadowGenerator(512, sun);
 if (engine.webGLVersion >= 2) {
   shadows.usePercentageCloserFiltering = true;
@@ -186,7 +189,7 @@ for (const [target, url, uScale, vScale] of localKitTextures) {
 function add(mesh, mat, cast = true, collision = true) {
   mesh.material = mat;
   mesh.checkCollisions = collision;
-  mesh.receiveShadows = true;
+  mesh.receiveShadows = useShadowMap;
   if (cast && shadows) shadows.addShadowCaster(mesh);
   return mesh;
 }
@@ -387,8 +390,9 @@ collider.position.set(0, 0.86, 10);
 
 
 // --- Playable first-arrival slice: interaction, objectives and persistent story state.
-let pauseMovement = false;
+let pauseMovement = false, restoring = false;
 let questStep = 0;
+let actionDay = 1, actionBlockIndex = 2;
 let spellUnlocked = false;
 let litLanterns = [];
 let selectedHouse = null;
@@ -407,6 +411,8 @@ try {
   const storySave = JSON.parse(localStorage.getItem("aurora-rpg-save-v1") || "null");
   if (storySave && storySave.version === 1 && Number.isInteger(storySave.questStep)) {
     questStep = Math.max(0, Math.min(6, storySave.questStep));
+    if (Number.isSafeInteger(storySave.actionDay) && storySave.actionDay > 0) actionDay = storySave.actionDay;
+    if (Number.isInteger(storySave.actionBlockIndex) && storySave.actionBlockIndex >= 0 && storySave.actionBlockIndex < 13) actionBlockIndex = storySave.actionBlockIndex;
     spellUnlocked = Boolean(storySave.spellUnlocked);
     litLanterns = Array.isArray(storySave.litLanterns)
       ? [...new Set(storySave.litLanterns.map(id => ({ west: "lantern1", east: "lantern2", gate: "lantern3" }[id] || id)).filter(id => ["lantern1", "lantern2", "lantern3"].includes(id)))]
@@ -642,8 +648,7 @@ storyPanel.innerHTML = '<div class="story-mobile-bar"><strong id="storySummary">
 document.body.appendChild(storyPanel);
 const scheduleChip = document.getElementById("scheduleChip");
 let actionSchedule = null;
-let actionDay = 1;
-let actionBlockIndex = 2;
+
 function renderScheduleBlock() {
   const blocks = actionSchedule?.schoolWeek?.dailyBlocks || [];
   const block = blocks[actionBlockIndex] || blocks[2];
@@ -762,12 +767,13 @@ function updateStoryUI() {
 }
 let progressRestoreComplete = false;
 function saveStory() {
+  if (restoring) return;
   try {
     localStorage.setItem("aurora-rpg-save-v1", JSON.stringify({
-      version: 1, questStep, spellUnlocked, litLanterns, selectedHouse, registration, updatedAt: Date.now()
+      version: 1, questStep, spellUnlocked, litLanterns, selectedHouse, registration, actionDay, actionBlockIndex, updatedAt: Date.now()
     }));
-    saveProgress();
-  } catch {}
+    return saveProgress();
+  } catch { return false; }
 }
 function startAfterCourtyardCutscene() {
   if (afterCourtyardCutsceneStarted) return;
@@ -788,7 +794,6 @@ function startAfterCourtyardCutscene() {
     pauseMovement = false;
     cornerHud.setVisible(true);
     setStatus("Sua preparação inicial já foi concluída.");
-    advanceScheduleBlock();
     return;
   }
   mountAfterCourtyardCutscene({
@@ -954,6 +959,7 @@ touchInteract.addEventListener("click", () => {
   else interact();
 });
 window.addEventListener("keydown", event => {
+  if (document.getElementById("journey").open) return;
   if (event.key === "1" && !event.repeat) {
     event.preventDefault();
     castLume();
@@ -1085,13 +1091,16 @@ if (saved && saved.version === 1 && Number.isFinite(saved.x) && Number.isFinite(
 camera.target.set(player.position.x, 1.05, player.position.z);
 // The restored position (or a fresh-game spawn) is now authoritative.
 progressRestoreComplete = true;
+mountJourney({flush:()=>{ clearDirectionalInput(); if (!saveStory()) throw Error("Sem espaço ou armazenamento indisponível."); },freeze:value=>{restoring=value;}});
+document.getElementById("journey").addEventListener("close",clearDirectionalInput);
 function saveProgress() {
-  if (!progressRestoreComplete) return;
+  if (!progressRestoreComplete || restoring) return;
   try {
     localStorage.setItem("aurora-pilot-v1", JSON.stringify({
       version: 1, room: inside ? "hall":"court", x: player.position.x, z: player.position.z, savedAt: Date.now()
     }));
-  } catch {}
+    return true;
+  } catch { return false; }
 }
 window.__auroraDeviceProfile = { isTouchDevice, isMobile, userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints || 0 };
 window.__auroraDetectTouchDevice = detectTouchDevice;
@@ -1101,6 +1110,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
     questStep = Math.max(0, Math.min(6, Number.isInteger(state.questStep) ? state.questStep : questStep));
     spellUnlocked = state.spellUnlocked ?? spellUnlocked;
     litLanterns = Array.isArray(state.litLanterns) ? [...state.litLanterns] : litLanterns;
+    if (questStep === 0) { actionDay = 1; actionBlockIndex = 2; registration = 0; }
     selectedHouse = state.selectedHouse ?? null;
     updateStoryUI();
     saveStory();
@@ -1307,7 +1317,7 @@ scene.onBeforeRenderObservable.add(() => {
   const movement = right.scale(inputRight).add(forward.scale(-inputDown));
   let x = movement.x, z = movement.z;
   const length = Math.hypot(x, z);
-  if (!pauseMovement && !dialogOpen && length > 0) {
+  if (!pauseMovement && !dialogOpen && !document.getElementById("journey").open && length > 0) {
 
     x /= length;
     z /= length;
@@ -1548,7 +1558,7 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
     result.meshes.forEach(mesh => {
       if (mesh.getTotalVertices && mesh.getTotalVertices() > 0) {
         mesh.checkCollisions = false;
-        mesh.receiveShadows = true;
+        mesh.receiveShadows = useShadowMap;
         if (shadows) shadows.addShadowCaster(mesh);
       }
     });
@@ -1677,7 +1687,7 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
     };
     result.meshes.forEach(mesh => {
       mesh.checkCollisions = false;
-      mesh.receiveShadows = true;
+      mesh.receiveShadows = useShadowMap;
       mesh.isPickable = false;
     });
     protagonistLoaded = true;
@@ -1702,7 +1712,7 @@ function setQuality(mode) {
   const selected = mode === "auto" ? (isTouchDevice || softwareRendererDetected || autoQualityDowngraded ? "low" : "balanced") : mode;
   const preset = DPR_CAPS[selected] ? selected : "balanced";
   applyRenderScale(preset);
-  scene.shadowsEnabled = preset !== "low" && Boolean(shadows);
+  scene.shadowsEnabled = useShadowMap && preset !== "low" && Boolean(shadows);
   const particleScale = preset === "low" ? 0.35 : (preset === "balanced" ? 0.65 : 1);
   autumnLeaves.emitRate = Math.round(8 * particleScale);
   warmFireflies.emitRate = Math.max(1, Math.round(2 * particleScale));
