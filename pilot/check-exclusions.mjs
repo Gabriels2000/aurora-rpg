@@ -25,6 +25,8 @@ const sources = [
     "year1/glossary.json","year1/lessons.json","year1/exams.json","npcs.schema.json",
     "school-events-year1.json"
   ].map(file => [file, read("data/" + file)]),
+  ["asset metadata courtyard_meta.json", read("public/assets/courtyard_meta.json")],
+  ["package.json", read("package.json")],
   ["runtime main.js", read("src/main.js")],
   ["runtime index.html", read("index.html")],
   ["official canon (excluding the explicit prohibition list)", canonical],
