@@ -1593,6 +1593,22 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
     const staticMaterials = new Map();
     staticMeshes.forEach(mesh => { if (mesh.material) staticMaterials.set(mesh.material.uniqueId, mesh.material); });
     const nonStaticMaterialIds = new Set(scene.meshes.filter(m => !staticMeshes.includes(m) && m.material).map(m => m.material.uniqueId));
+    // Consolidate exact-signature static-exclusive materials onto one instance
+    // (same class/colors/roughness/metallic/textures/alpha): fewer shader
+    // program switches in software rendering, identical Foto2 appearance.
+    const signatureOf = m => [m.getClassName?.(),m.albedoColor?.toHexString?.(),m.emissiveColor?.toHexString?.(),m.roughness,m.metallic,m.alpha,m.albedoTexture?.name||"",m.emissiveTexture?.name||"",m.bumpTexture?.name||"",m.backFaceCulling].join("|");
+    const canonical = new Map(); let consolidated = 0;
+    staticMeshes.forEach(mesh => {
+      const m = mesh.material; if (!m) return;
+      const sig = signatureOf(m);
+      if (!canonical.has(sig)) canonical.set(sig, m);
+      else if (canonical.get(sig) !== m) { mesh.material = canonical.get(sig); consolidated++; }
+    });
+    // Dispose materials no longer referenced by any mesh (hidden procedural kit).
+    const referenced = new Set(scene.meshes.map(m => m.material).filter(Boolean));
+    let disposed = 0;
+    [...scene.materials].forEach(m => { if (!referenced.has(m)) { m.dispose(); disposed++; } });
+    window.__auroraMaterialConsolidation = { consolidated, disposed, remaining: scene.materials.length };
     scene.executeWhenReady(() => {
       let frozen = 0;
       staticMaterials.forEach(material => {
