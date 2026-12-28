@@ -177,7 +177,7 @@ export function mountAfterCourtyardCutscene({
       actions.replaceChildren(); setProgress(100);
       button("Voltar ao pátio", () => finish({ items: purchased, spent, remaining }));
     });
-    button("Agora não", () => finish({ items: [], spent: 0, remaining: wallet }), true);
+    button("Concluir sem comprar", () => finish({ items: [], spent: 0, remaining: wallet }), true);
   }
   function render() {
     if (page < script.length) renderDialogue(page);
