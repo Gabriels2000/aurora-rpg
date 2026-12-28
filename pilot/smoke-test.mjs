@@ -335,15 +335,16 @@ try{
     window.__auroraRafProbe=probe;
     const tick=now=>{probe.count++;if(probe.lastAt)probe.deltas.push(now-probe.lastAt);probe.lastAt=now;requestAnimationFrame(tick)};
     requestAnimationFrame(tick);
-    return {frameCount:window.__auroraDebug.frameCount,frameTimeSampleCount:window.__auroraDebug.frameTimeSamples.length,at:performance.now()};
+    return {frameCount:window.__auroraDebug.frameCount,frameTimeSampleTotal:window.__auroraDebug.frameTimeSampleTotal,at:performance.now()};
   });
   await page.waitForTimeout(3000);
   const fpsWindowEnd=await page.evaluate(()=>({frameCount:window.__auroraDebug.frameCount,at:performance.now(),
     lastFrameAt:window.__auroraDebug.lastFrameAt,visibilityState:document.visibilityState,focused:document.hasFocus(),
-    frameTimeSamples:window.__auroraDebug.frameTimeSamples,rafProbe:{...window.__auroraRafProbe,deltas:[...window.__auroraRafProbe.deltas]}}));
+    frameTimeSamples:window.__auroraDebug.frameTimeSamples,frameTimeSampleTotal:window.__auroraDebug.frameTimeSampleTotal,rafProbe:{...window.__auroraRafProbe,deltas:[...window.__auroraRafProbe.deltas]}}));
   const telemetry=await page.evaluate(()=>window.__auroraDebug.telemetry());
   const fpsAverage=(fpsWindowEnd.frameCount-fpsWindowStart.frameCount)/Math.max(0.001,(fpsWindowEnd.at-fpsWindowStart.at)/1000);
-  const frameTimes=fpsWindowEnd.frameTimeSamples.slice(fpsWindowStart.frameTimeSampleCount).filter(value=>Number.isFinite(value)&&value>0).sort((a,b)=>a-b);
+  const frameSampleCount=fpsWindowEnd.frameTimeSampleTotal-fpsWindowStart.frameTimeSampleTotal;
+  const frameTimes=fpsWindowEnd.frameTimeSamples.slice(-Math.min(frameSampleCount,fpsWindowEnd.frameTimeSamples.length)).filter(value=>Number.isFinite(value)&&value>0).sort((a,b)=>a-b);
   const frameTimeMedianMs=frameTimes.length?(frameTimes.length%2?frameTimes[(frameTimes.length-1)/2]:(frameTimes[frameTimes.length/2-1]+frameTimes[frameTimes.length/2])/2):0;
   const rafDeltas=fpsWindowEnd.rafProbe.deltas.filter(value=>Number.isFinite(value)&&value>0).sort((a,b)=>a-b);
   const rafMedianMs=rafDeltas.length?(rafDeltas.length%2?rafDeltas[(rafDeltas.length-1)/2]:(rafDeltas[rafDeltas.length/2-1]+rafDeltas[rafDeltas.length/2])/2):0;
