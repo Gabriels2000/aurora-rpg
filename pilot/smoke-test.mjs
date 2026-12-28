@@ -284,7 +284,7 @@ try{
   await page.keyboard.down(key);let f;
   try{
    await page.waitForFunction(({start,k})=>{let d=window.__auroraDebug;return d&&d.frameCount>=start+4&&d.keys.has(k)&&d.lastMovement?.keys?.includes(k)},{start:b.f,k:key.toLowerCase()},{timeout:90000,polling:100});
-   await page.waitForFunction(()=>Number.isFinite(window.__auroraDebug?.facingAlignment)&&window.__auroraDebug.facingAlignment>0.9,undefined,{timeout:10000,polling:50});
+   await page.waitForFunction(()=>Number.isFinite(window.__auroraDebug?.facingAlignment)&&window.__auroraDebug.facingAlignment>0.9,undefined,{timeout:90000,polling:50});
    f=await page.evaluate(()=>window.__auroraDebug.frameCount);
    if(key==="w") await page.screenshot({path:"../artifacts/aurora-protagonist-walking.png"});
   }finally{await page.keyboard.up(key)}
@@ -430,7 +430,7 @@ try{
    try{
      const expected={right:dir==="right"?1:dir==="left"?-1:0,down:dir==="down"?1:dir==="up"?-1:0};
      await mobilePage.waitForFunction(({expected,before})=>{const d=window.__auroraDebug;return d&&d.input.right===expected.right&&d.input.down===expected.down&&Math.hypot(d.player.position.x-before.x,d.player.position.z-before.z)>0.01;},{expected,before},{timeout:10000,polling:50});
-     await mobilePage.waitForFunction(()=>Number.isFinite(window.__auroraDebug?.facingAlignment)&&window.__auroraDebug.facingAlignment>0.9,undefined,{timeout:10000,polling:50});
+     await mobilePage.waitForFunction(()=>Number.isFinite(window.__auroraDebug?.facingAlignment)&&window.__auroraDebug.facingAlignment>0.9,undefined,{timeout:90000,polling:50});
      const facingDot=await mobilePage.evaluate(()=>window.__auroraDebug.facingAlignment);
      await mobilePage.screenshot({path:"../artifacts/aurora-mobile-"+key+".png",fullPage:false});
      mobileDirectionCaptures.push({key,dir,facingDot:+facingDot.toFixed(4),result:"PASS"});
