@@ -316,8 +316,22 @@ jobs:
             await page.goto('http://127.0.0.1:4173',{waitUntil:'domcontentloaded'});
             await page.waitForFunction(()=>window.__auroraDebug && window.__auroraAssetStatus,undefined,{timeout:45000,polling:100});
             await page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&(a.fatal||(a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded))},undefined,{timeout:90000,polling:100});
-            const state=await page.evaluate(()=>({ua:navigator.userAgent,touch:navigator.maxTouchPoints,webgl:Boolean(document.querySelector('#renderCanvas')?.getContext('webgl2')||document.querySelector('#renderCanvas')?.getContext('webgl')),fatal:window.__auroraHasFatalError?.(),touchDisplay:getComputedStyle(document.querySelector('#touch')).display,safeArea:(document.querySelector('meta[name="viewport"]')?.content||'').includes('viewport-fit=cover')}));
-            if(state.fatal||!state.webgl||state.touch<1||state.touchDisplay==='none'||!state.safeArea)throw new Error('Android tablet startup/touch layout failed: '+JSON.stringify(state));
+            const state=await page.evaluate(()=>{
+              const hud=document.querySelector('#aurora-corner-hud'),dpad=document.querySelector('#touch');
+              const h=hud?.getBoundingClientRect(),d=dpad?.getBoundingClientRect();
+              const overlaps=Boolean(h&&d&&h.left<d.right&&h.right>d.left&&h.top<d.bottom&&h.bottom>d.top);
+              return {ua:navigator.userAgent,touch:navigator.maxTouchPoints,
+                webgl:Boolean(document.querySelector('#renderCanvas')?.getContext('webgl2')||document.querySelector('#renderCanvas')?.getContext('webgl')),
+                fatal:window.__auroraHasFatalError?.(),touchDisplay:getComputedStyle(dpad).display,
+                safeArea:(document.querySelector('meta[name="viewport"]')?.content||'').includes('viewport-fit=cover'),
+                touchProfile:window.__auroraDeviceProfile?.isTouchDevice,
+                quality:document.querySelector('#qualityStatus')?.textContent,
+                effectiveDpr:window.__auroraDebug.telemetry().effectiveDpr,
+                hudVisible:Boolean(hud&&getComputedStyle(hud).display!=='none'),hudOverlapsDpad:overlaps};
+            });
+            if(state.fatal||!state.webgl||state.touch<1||state.touchDisplay==='none'||!state.safeArea||
+              !state.touchProfile||state.quality!=='Baixa'||state.effectiveDpr>1.01||
+              !state.hudVisible||state.hudOverlapsDpad)throw new Error('Android tablet startup/touch/HUD quality profile failed: '+JSON.stringify(state));
             const before=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
             const up=page.locator('#touch [data-dir="up"]');
             const bounds=await up.boundingBox(); if(!bounds)throw new Error('Android D-pad up button is not visible');
