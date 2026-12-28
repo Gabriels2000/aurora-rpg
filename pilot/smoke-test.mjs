@@ -37,18 +37,19 @@ try{
  if(startup.statusClass.includes("is-error")||await page.evaluate(()=>window.__auroraHasFatalError?.()))throw Error("Unexpected fatal status on successful startup");
  if(startup.interactVisible||startup.fallbackVisible)throw Error("Interaction/fallback visibility invalid: "+JSON.stringify(startup));
  await page.setViewportSize({ width: 390, height: 844 });
- await page.addInitScript(() => {
-   Object.defineProperty(navigator, "platform", { configurable: true, get: () => "MacIntel" });
-   Object.defineProperty(navigator, "maxTouchPoints", { configurable: true, get: () => 5 });
- });
  await page.evaluate(() => localStorage.setItem("aurora-rpg-save-v1", JSON.stringify({
    version: 1, questStep: 5, spellUnlocked: true,
    litLanterns: ["lantern1", "lantern2", "lantern3"], selectedHouse: null
  })));
  await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
  await page.waitForFunction(() => { const a = window.__auroraAssetStatus?.(); return a && a.courtyardLoaded && a.protagonistLoaded; }, undefined, { timeout: 90000, polling: 100 });
- const ipadProfile = await page.evaluate(() => window.__auroraDeviceProfile);
- if (!ipadProfile?.isTouchDevice || !ipadProfile?.isMobile || ipadProfile.maxTouchPoints !== 5) throw Error("iPadOS desktop user-agent touch detection failed: " + JSON.stringify(ipadProfile));
+ const deviceProfiles = await page.evaluate(() => ({
+   ipad: window.__auroraDetectTouchDevice({ userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15)", platform: "MacIntel", maxTouchPoints: 5, coarsePointer: false }),
+   androidTablet: window.__auroraDetectTouchDevice({ userAgent: "Mozilla/5.0 (Linux; Android 14; SM-X620)", platform: "Linux armv8l", maxTouchPoints: 5, coarsePointer: true }),
+   windowsTouchLaptop: window.__auroraDetectTouchDevice({ userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", platform: "Win32", maxTouchPoints: 10, coarsePointer: false }),
+   desktop: window.__auroraDetectTouchDevice({ userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", platform: "Win32", maxTouchPoints: 0, coarsePointer: false })
+ }));
+ if (!deviceProfiles.ipad || !deviceProfiles.androidTablet || deviceProfiles.windowsTouchLaptop || deviceProfiles.desktop) throw Error("Device profile detection failed: " + JSON.stringify(deviceProfiles));
  if (await page.locator("#storyPanel").evaluate(el => el.classList.contains("is-collapsed"))) await page.locator("#storyToggle").click();
  await page.locator("#houseChoices").waitFor({ state: "visible", timeout: 10000 });
  await page.locator('#houseChoices [data-house="Aurora"]').click();
@@ -94,6 +95,12 @@ try{
  console.log("AFTER_COURTYARD_CUTSCENE_PASS", JSON.stringify({ studentCoins: economyResult.studentCoins, inventory: economyResult.inventory.map(item => item.id) }));
  console.log("CORNER_HUD_MODULE_PASS", JSON.stringify(hudResult));
  await page.setViewportSize({ width: 1280, height: 720 });
+ await page.evaluate(() => {
+   for (const key of ["aurora-rpg-save-v1", "aurora-rpg-vitals-v1", "aurora-rpg-economy-v1", "aurora-pilot-v1"]) localStorage.removeItem(key);
+ });
+ await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+ await page.waitForFunction(() => window.__auroraDebug && window.__auroraAssetStatus?.().courtyardLoaded && window.__auroraAssetStatus?.().protagonistLoaded, undefined, { timeout: 90000, polling: 100 });
+
  
  if(externalRequests.length)throw Error("External requests detected (CDN forbidden): "+externalRequests.join(", "));
  const meshoptFree=await page.evaluate(async()=>{for(const name of ["aurora_academy_courtyard.glb","aurora_protagonist_rig.glb"]){const r=await fetch("/assets/"+name);const b=await r.arrayBuffer();const v=new DataView(b);const n=v.getUint32(12,true);const j=JSON.parse(new TextDecoder().decode(b.slice(20,20+n)));if((j.extensionsUsed||[]).includes("EXT_meshopt_compression")||(j.extensionsRequired||[]).includes("EXT_meshopt_compression"))return false;}return true});if(!meshoptFree)throw Error("A published GLB still requires EXT_meshopt_compression");
