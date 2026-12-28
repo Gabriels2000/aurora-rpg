@@ -119,12 +119,13 @@ sun.position = new Vector3(-12, 9, -8);
 sun.diffuse = new Color3(1.0, 0.72, 0.48);
 sun.intensity = 0.92;
 const shadows = new ShadowGenerator(512, sun);
-if (engine.webGLVersion >= 2) {
-  shadows.usePercentageCloserFiltering = true;
-  shadows.filteringQuality = ShadowGenerator.QUALITY_LOW;
-} else {
-  shadows.usePoissonSampling = true;
-}
+// Babylon silently downgrades PCF to Poisson sampling when the engine reports no
+// shadow-sampler support (WebKit headless and some mobile drivers). Poisson binds
+// sixteen shadow samplers, which exceeds the per-stage sampler limit and breaks
+// every shadowed PBR shader. One blurred ESM sampler keeps soft contact shadows
+// on WebGL1 and WebGL2 without that fallback.
+shadows.useBlurExponentialShadowMap = true;
+shadows.blurScale = 2;
 scene.imageProcessingConfiguration.toneMappingEnabled = true;
 scene.imageProcessingConfiguration.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
 scene.imageProcessingConfiguration.exposure = 1.12;
