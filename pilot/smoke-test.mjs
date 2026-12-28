@@ -81,6 +81,9 @@ try{
  console.log("YEAR1_PLAYABLE_EVENTS_PASS", JSON.stringify({ completedEvents, restoredEvents, repeatedRewardBlocked, screenshot: "../artifacts/aurora-year1-events.png" }));
  // Restore a clean first-arrival save for the remaining camera, collision and cutscene smoke checks.
  await page.evaluate(() => {
+   const d = window.__auroraDebug;
+   d.player.position.set(0,0,10); d.collider.position.set(0,0.86,10); d.camera.target.set(0,1.05,10);
+   d.setStoryStateForTest({ questStep: 0, spellUnlocked: false, litLanterns: [], selectedHouse: null });
    for (const key of ["aurora-rpg-save-v1","aurora.schoolEvents.v1","aurora-pilot-v1","aurora-rpg-vitals-v1","aurora-rpg-economy-v1"]) localStorage.removeItem(key);
  });
  await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
