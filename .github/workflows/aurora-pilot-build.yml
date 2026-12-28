@@ -46,6 +46,8 @@ jobs:
               changed_files="$(git diff --name-only "$base" "$GITHUB_SHA")"
               grep -qx 'blender/build_courtyard.py' <<< "$changed_files" && courtyard=true || true
               grep -qx 'blender/build_protagonist_rig.py' <<< "$changed_files" && protagonist=true || true
+              # Workflow changes can alter rig validation/export; rebuild instead of reusing stale review PNGs.
+              grep -qx '.github/workflows/aurora-pilot-build.yml' <<< "$changed_files" && protagonist=true || true
             fi
           fi
           echo "COURTYARD_CHANGED=$courtyard PROTAGONIST_CHANGED=$protagonist BASE=$base HEAD=$GITHUB_SHA"
