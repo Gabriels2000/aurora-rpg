@@ -189,7 +189,14 @@ try{
  const journeySave=await page.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")||"null"));
  if(journeySave?.selectedHouse!=="Aurora"||journeySave.litLanterns?.length!==3||!journeySave.spellUnlocked)throw Error("First-year journey did not persist its complete state: "+JSON.stringify(journeySave));
  await page.locator("#dialogClose").click();
- console.log("FIRST_YEAR_JOURNEY_PASS",JSON.stringify({questStep:6,spell:"Lumen",litLanterns:journeySave.litLanterns,selectedHouse:journeySave.selectedHouse,persisted:true}));
+ await page.locator("#aurora-after-courtyard").waitFor({ state: "visible", timeout: 10000 });
+ await page.locator("#aurora-after-courtyard button").click();
+ for (let i = 0; i < 2; i++) await page.locator("#aurora-after-courtyard button").click();
+ await page.locator("#aurora-after-courtyard button").click();
+ await page.locator("#aurora-after-courtyard .ac-wallet").waitFor({ state: "visible" });
+ await page.locator("#aurora-after-courtyard button", { hasText: "Confirmar compra" }).click();
+ await page.locator("#aurora-after-courtyard button", { hasText: "Voltar ao pátio" }).click();
+ console.log("FIRST_YEAR_JOURNEY_PASS",JSON.stringify({questStep:6,spell:"Lumen",litLanterns:journeySave.litLanterns,selectedHouse:journeySave.selectedHouse,persisted:true,cutsceneCompleted:true}));
  await page.reload({waitUntil:"domcontentloaded"});
  await page.waitForFunction(()=>window.__auroraDebug&&window.__auroraAssetStatus?.().courtyardLoaded&&window.__auroraAssetStatus?.().protagonistLoaded&&window.__auroraAssetStatus?.().metadataLoaded&&!window.__auroraAssetStatus?.().fatal,undefined,{timeout:90000,polling:100});
  const restoredJourney=await page.evaluate(()=>({step:window.__auroraDebug.getQuestStep(),save:JSON.parse(localStorage.getItem("aurora-rpg-save-v1")||"null")}));
