@@ -29,7 +29,7 @@
     "areas": [
       "alvo rúnico de Magia e Duelo",
       "bancada de estudos de Poções e Alquimia",
-      "bancada de observação de espécimes estudados para o herbário",
+      "bancada de consulta e catalogação acadêmica de espécimes estudados para o herbário; sem plantio, cultivo, colheita ou jardinagem jogável",
       "registros das criaturas efetivamente estudadas; Coelho Temporus é o único pet",
       "altar dos oito selos, relíquias e páginas da fundação"
     ],
@@ -739,7 +739,17 @@
         "consequências"
       ],
       "status": "PARCIALMENTE IMPLEMENTADO — Cerimônia de ingresso e Primeira Luz jogáveis; demais eventos NÃO IMPLEMENTADOS",
-      "engine": "motor persistente, painel de objetivos, gatilhos das missões do pátio, títulos e save/restore implementados"
+      "engine": "motor persistente, painel de objetivos, gatilhos das missões do pátio, títulos e save/restore implementados",
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PARTIALLY_IMPLEMENTED",
+      "implementedCount": 2,
+      "canonicalEventCount": 10,
+      "implementedEventIds": [
+        "year1_arrival_ceremony",
+        "year1_first_light"
+      ],
+      "unimplementedCount": 8
     },
     "achievements": {
       "titleGrantedOnVerifiedMilestone": true,
@@ -880,4 +890,4 @@
     "modelPresent": false,
     "modelStatus": "NÃO IMPLEMENTADO"
   }
-}
+}\n
