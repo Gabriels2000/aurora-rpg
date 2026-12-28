@@ -1453,7 +1453,7 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
         const meshName = mesh.name.toLowerCase();
         if (/hair/.test(meshName)) cloned.albedoColor = new Color3(0.42, 0.25, 0.16);
         else if (/book|cover|page/.test(meshName)) cloned.albedoColor = new Color3(0.72, 0.52, 0.28);
-        else if (/skin|face|hand/.test(meshName)) cloned.albedoColor = new Color3(0.78, 0.58, 0.44);
+        else if (/face|hand|head/.test(meshName)) cloned.albedoColor = new Color3(0.78, 0.58, 0.44);
         else if (/collar|trim|gold|belt/.test(meshName)) cloned.albedoColor = new Color3(0.80, 0.58, 0.24);
         else {
           const c = cloned.albedoColor;
