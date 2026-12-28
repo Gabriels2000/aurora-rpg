@@ -257,15 +257,18 @@ draw_groups=sum(1 for ob in S.objects if ob.type=="MESH")
 if draw_groups>25:
     raise RuntimeError("Static material merge exceeds 25 mesh groups: %d"%draw_groups)
 print("COURTYARD_BUDGET",{"triangles":final_triangles,"drawGroups":draw_groups,"before":before_triangles})
-# Cycles AO bake to vertex colors on the final material-merged meshes.
+# Cycles AO bake directly into the final base-color textures.
+# Each material gets a temporary AO image; its grayscale result is multiplied
+# into a private copy of the albedo texture before the GLB export.
 previous_engine=S.render.engine
 S.render.engine="CYCLES"
 S.cycles.device="CPU"
 S.cycles.samples=12
-S.render.bake.target="VERTEX_COLORS"
+S.render.bake.target="IMAGE_TEXTURES"
 S.render.bake.margin=4
 S.render.bake.max_ray_distance=4.0
 baked_ao_count=0
+baked_material_count=0
 for ob in [o for o in S.objects if o.type=="MESH" and len(o.data.polygons)>0]:
     bpy.ops.object.select_all(action="DESELECT")
     ob.select_set(True)
@@ -277,19 +280,66 @@ for ob in [o for o in S.objects if o.type=="MESH" and len(o.data.polygons)>0]:
         bpy.ops.object.mode_set(mode="OBJECT")
     else:
         ob.data.uv_layers.active_index=0
-    old_color=ob.data.color_attributes.get("Color")
-    if old_color:
-        ob.data.color_attributes.remove(old_color)
-    ao=ob.data.color_attributes.new(name="Color",type="FLOAT_COLOR",domain="CORNER")
-    ob.data.color_attributes.active_color=ao
+    targets=[]
+    for mat in [m for m in ob.data.materials if m]:
+        if not mat.use_nodes:
+            mat.use_nodes=True
+        nt=mat.node_tree
+        bsdf=next((n for n in nt.nodes if n.type=="BSDF_PRINCIPLED"),None)
+        if bsdf is None:
+            continue
+        base_socket=bsdf.inputs["Base Color"]
+        base_link=next((l for l in nt.links if l.to_socket==base_socket),None)
+        base_node=base_link.from_node if base_link and base_link.from_node.type=="TEX_IMAGE" else None
+        if base_node and base_node.image:
+            base_copy=base_node.image.copy()
+        else:
+            color=tuple(base_socket.default_value)
+            base_copy=bpy.data.images.new(mat.name+"_AO_Baked_Base",width=256,height=256,alpha=True,float_buffer=False)
+            base_pixels=np.ones((256*256,4),dtype=np.float32)
+            base_pixels[:,:3]=color[:3]
+            base_copy.pixels.foreach_set(base_pixels.reshape(-1))
+            base_node=nt.nodes.new("ShaderNodeTexImage")
+            base_node.image=base_copy
+            if base_link:
+                nt.links.remove(base_link)
+            nt.links.new(base_node.outputs["Color"],base_socket)
+        width,height=base_copy.size
+        ao_img=bpy.data.images.new(mat.name+"_AO_Bake",width=width,height=height,alpha=True,float_buffer=False)
+        ao_img.colorspace_settings.name="Non-Color"
+        ao_node=nt.nodes.new("ShaderNodeTexImage")
+        ao_node.image=ao_img
+        for node in nt.nodes:
+            node.select=False
+        ao_node.select=True
+        nt.nodes.active=ao_node
+        targets.append((nt,ao_node,ao_img,base_node,base_copy))
+    if not targets:
+        continue
     bpy.ops.object.bake(type="AO")
+    for nt,ao_node,ao_img,base_node,base_copy in targets:
+        ao_data=np.empty(len(ao_img.pixels),dtype=np.float32)
+        base_data=np.empty(len(base_copy.pixels),dtype=np.float32)
+        ao_img.pixels.foreach_get(ao_data)
+        base_copy.pixels.foreach_get(base_data)
+        ao_pixels=ao_data.reshape((-1,4))
+        base_pixels=base_data.reshape((-1,4))
+        occlusion=np.clip(ao_pixels[:,0:1],.38,1.0)
+        base_pixels[:,:3]*=occlusion
+        base_copy.pixels.foreach_set(base_pixels.reshape(-1))
+        base_copy.pack()
+        base_node.image=base_copy
+        nt.nodes.remove(ao_node)
+        nt.nodes.active=base_node
+        bpy.data.images.remove(ao_img)
+        baked_material_count+=1
     baked_ao_count+=1
 bpy.ops.object.select_all(action="DESELECT")
 S.render.engine=previous_engine
-if baked_ao_count<1:
-    raise RuntimeError("No ambient-occlusion meshes were baked")
+if baked_ao_count<1 or baked_material_count<1:
+    raise RuntimeError("No ambient-occlusion base textures were baked")
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"aurora_academy_courtyard.blend"))
-print("AO_BAKE",{"objects":baked_ao_count,"target":"VERTEX_COLORS","samples":12})
+print("AO_BAKE",{"objects":baked_ao_count,"materials":baked_material_count,"target":"BASE_COLOR_TEXTURES","samples":12})
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.gltf(filepath=str(OUT/"aurora_academy_courtyard.glb"),export_format="GLB",export_apply=True,export_yup=True,export_attributes=True,export_materials="EXPORT")
 print("COURTYARD_EXPORT",OUT,"COLOR_0 enabled","META",OUT/"courtyard_meta.json")
