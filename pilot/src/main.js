@@ -113,6 +113,11 @@ scene.collisionsEnabled = false;
 const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2 - 0.16, 0.94, 22, new Vector3(0, 2.75, 4.5), scene);
 camera.mode = ArcRotateCamera.ORTHOGRAPHIC_CAMERA;
 camera.inputs.clear();
+// This scene uses four explicit 90-degree camera viewpoints. Keep azimuth
+// unrestricted; beta remains constrained separately to preserve the 3/4 view.
+camera.lowerAlphaLimit = null;
+camera.upperAlphaLimit = null;
+camera.inertialAlphaOffset = 0;
 camera.lowerBetaLimit = 0.82;
 camera.upperBetaLimit = 1.08;
 const setOrtho = () => {
@@ -637,6 +642,8 @@ let cameraQuarterTurn = 0;
 cameraRotateButton?.addEventListener("click", () => {
   cameraQuarterTurn = (cameraQuarterTurn + 1) % 4;
   runSceneTransition(() => {
+    // Clear any stale orbit inertia before applying the exact quarter-turn.
+    camera.inertialAlphaOffset = 0;
     camera.alpha = initialAzimuth + cameraQuarterTurn * Math.PI / 2;
     cameraRotateButton.setAttribute("aria-label", "Girar câmera; orientação " + (cameraQuarterTurn * 90) + " graus");
   }, 140);
