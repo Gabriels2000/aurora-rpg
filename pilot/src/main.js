@@ -666,6 +666,7 @@ function startAfterCourtyardCutscene() {
   } catch {}
   if (economy.cutsceneCompleted) {
     pauseMovement = false;
+    cornerHud.setVisible(true);
     setStatus("Sua preparação inicial já foi concluída.");
     advanceScheduleBlock();
     return;
