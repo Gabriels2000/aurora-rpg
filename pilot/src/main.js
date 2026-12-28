@@ -903,6 +903,15 @@ function saveProgress() {
 window.__auroraDeviceProfile = { isTouchDevice, isMobile, userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints || 0 };
 window.__auroraDetectTouchDevice = detectTouchDevice;
 window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, saveStory, cornerHud,
+  setStoryStateForTest(state = {}) {
+    questStep = Math.max(0, Math.min(6, Number.isInteger(state.questStep) ? state.questStep : questStep));
+    spellUnlocked = state.spellUnlocked ?? spellUnlocked;
+    litLanterns = Array.isArray(state.litLanterns) ? [...state.litLanterns] : litLanterns;
+    selectedHouse = state.selectedHouse ?? null;
+    updateStoryUI();
+    saveStory();
+    return { questStep, spellUnlocked, litLanterns: [...litLanterns], selectedHouse };
+  },
   cameraFollowStatus() {
     return {
       target: { x: camera.target.x, y: camera.target.y, z: camera.target.z },
