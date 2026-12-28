@@ -174,6 +174,11 @@ merged_meshes=[o for o in S.objects if o.type=="MESH"]
 if len(merged_meshes)>9:
     raise RuntimeError("Character batching failed: %d meshes remain for %d materials" % (len(merged_meshes),len(material_groups)))
 print("PROTAGONIST_BATCHING",{"sourceMeshes":len(source_meshes),"mergedMeshes":len(merged_meshes),"materials":len(material_groups),"armature":"preserved","vertexGroups":"preserved"},flush=True)
+# Joining mesh groups changes Blender's active object; restore the armature
+# as the active pose object before keyframing the existing animation clips.
+bpy.ops.object.select_all(action="DESELECT")
+arm.select_set(True)
+bpy.context.view_layer.objects.active=arm
 
 # actions are separate named animation clips, all in-place (root never translated)
 def action(name,keys):
