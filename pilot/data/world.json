@@ -32,7 +32,7 @@
       "name": "Biblioteca e pesquisa",
       "description": "biblioteca central, arquivos históricos, estudo silencioso, coleções raras, projetos e pesquisa em grupo",
       "restrictedSection": {
-        "id": "broken_seals_archive",
+        "id": "broken_seals_archive_section",
         "name": "Acervo dos Selos Partidos",
         "status": "proibido",
         "age": "seção muito antiga",
@@ -46,7 +46,8 @@
           "role": "Guardião da Biblioteca/Arquivo"
         },
         "contents": "tomos das cinco Magias Restritas e registros históricos protegidos",
-        "noFreeAccess": true
+        "noFreeAccess": true,
+        "archiveId": "broken_seals_archive"
       }
     },
     {

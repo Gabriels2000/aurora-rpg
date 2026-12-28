@@ -18,6 +18,24 @@ const exams = read("year1/exams.json");
 const npcSchema = read("npcs.schema.json");
 const runtimeSource = fs.readFileSync(path.join(root, "src", "main.js"), "utf8");
 
+const collectIds = (value) => {
+  const ids = [];
+  const walk = (node) => {
+    if (Array.isArray(node)) node.forEach(walk);
+    else if (node && typeof node === "object") {
+      if (typeof node.id === "string") ids.push(node.id);
+      Object.values(node).forEach(walk);
+    }
+  };
+  walk(value);
+  return ids;
+};
+for (const [label, data] of [["story", story], ["world", world], ["curriculum", curriculum]]) {
+  const ids = collectIds(data);
+  assert.equal(new Set(ids).size, ids.length, label + " IDs must be globally unique");
+}
+
+
 assert.equal(curriculum.schoolYears, 8, "curriculum must contain 8 school years");
 assert.equal(curriculum.coreSubjects.length, 5, "exactly five continuous core subjects");
 assert.ok(curriculum.coreSubjects.every(s => s.progression.length === 8), "each core subject must progress across 8 years");
@@ -64,7 +82,7 @@ assert.equal(story.annualArcs.map(a=>a.seal).join(","), "1,2,3,4,5,6,7,8", "eigh
 assert.equal(story.specializationTracks.length, 5, "five story specialization tracks");
 assert.equal(curriculum.specializationTracks.length, 5, "five curriculum specialization tracks");
 assert.equal(world.restrictedArchive.floor, 6, "restricted archive on library floor six");
-assert.equal(world.floors.find(f=>f.floor===6).restrictedSection.id, "broken_seals_archive");
+assert.equal(world.floors.find(f=>f.floor===6).restrictedSection.archiveId, "broken_seals_archive");
 assert.equal(story.restrictedMagic.spells.length, 5, "five restricted spells");
 assert.equal(curriculum.restrictedMagicModule.spells.length, 5, "five curriculum restricted spells");
 assert.equal(new Set(story.restrictedMagic.spells.map(s=>s.id)).size, 5, "unique restricted spell IDs");
