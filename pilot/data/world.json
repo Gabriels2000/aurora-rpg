@@ -2784,7 +2784,8 @@
         "evento narrativo Mistério da Primeira Luz",
         "primeiro evento competitivo da turma"
       ],
-      "status": "NÃO IMPLEMENTADO"
+      "status": "NÃO IMPLEMENTADO — gameplay completo",
+      "engine": "MOTOR PERSISTENTE IMPLEMENTADO; interface do jogador, gatilhos narrativos e integração com o Hoje ainda NÃO IMPLEMENTADOS"
     },
     "achievements": {
       "titles": true,
@@ -2898,7 +2899,7 @@
       "order": 1,
       "system": "Eventos jogáveis + objetivos/estado de evento",
       "scope": "Cerimônia e Mistério da Primeira Luz",
-      "status": "NÃO IMPLEMENTADO"
+      "status": "MOTOR IMPLEMENTADO; UI e gatilhos de gameplay NÃO IMPLEMENTADOS"
     },
     {
       "order": 2,
