@@ -108,7 +108,7 @@ scene.fogDensity = 0.0038;
 scene.fogColor = new Color3(0.22, 0.30, 0.36);
 scene.collisionsEnabled = false;
 
-const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2, 1.02, 20, new Vector3(0, 1.05, 10), scene);
+const camera = new ArcRotateCamera("isometric-camera", 0, 1.02, 20, new Vector3(0, 2.25, 4.5), scene);
 camera.mode = ArcRotateCamera.ORTHOGRAPHIC_CAMERA;
 camera.inputs.clear();
 camera.lowerBetaLimit = 0.8;
@@ -123,9 +123,9 @@ const setOrtho = () => {
 };
 setOrtho();
 
-scene.ambientColor = new Color3(0.13, 0.19, 0.20);
+scene.ambientColor = new Color3(0.20, 0.25, 0.22);
 const skyFill = new HemisphericLight("sky-fill", new Vector3(0.1, 1, -0.15), scene);
-skyFill.intensity = 1.02;
+skyFill.intensity = 1.12;
 skyFill.diffuse = new Color3(0.48, 0.59, 0.76);
 skyFill.groundColor = new Color3(0.10, 0.16, 0.13);
 const sun = new DirectionalLight("autumn-twilight", new Vector3(-0.48, -1, 0.32), scene);
@@ -1024,6 +1024,12 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
   get lastFrame() { return lastFrameDebug; },
   get dialogOpen() { return dialogOpen; },
   get facing() { return protagonistRoot ? { rootYaw: player.rotation.y, modelYaw: protagonistRoot.rotation.y, worldYaw: player.rotation.y + protagonistRoot.rotation.y } : null; },
+  get facingDot() {
+    const delta = lastMovementDebug?.displacement;
+    if (!protagonistRoot || !delta) return null;
+    const forward = protagonistRoot.getDirection(new Vector3(0, 0, -1)).normalize();
+    return forward.x * delta.x + forward.z * delta.z;
+  },
   get facingAlignment() {
     const delta = lastMovementDebug?.displacement;
     if (!protagonistRoot || !delta) return null;
@@ -1120,7 +1126,7 @@ function isMovementBlocked(px, pz) {
   return false;
 }
 
-const CAMERA_FOLLOW = Object.freeze({ smoothing: 12, minX: -18, maxX: 18, minZ: -15.5, maxZ: 15.5, targetY: 1.05 });
+const CAMERA_FOLLOW = Object.freeze({ smoothing: 12, minX: -18, maxX: 18, minZ: -15.5, maxZ: 15.5, targetY: 2.25 });
 function updateCameraFollow(dt) {
   const desiredX = Math.max(CAMERA_FOLLOW.minX, Math.min(CAMERA_FOLLOW.maxX, player.position.x));
   const desiredZ = Math.max(CAMERA_FOLLOW.minZ, Math.min(CAMERA_FOLLOW.maxZ, player.position.z));
@@ -1197,7 +1203,8 @@ scene.onBeforeRenderObservable.add(() => {
     player.position.z = tryZ;
     collider.position.x = player.position.x;
     collider.position.z = player.position.z;
-    const targetYaw = Math.atan2(x, z);
+    // Local model forward is -Z; invert displacement once, without a second PI offset.
+    const targetYaw = Math.atan2(-x, -z);
     const yawDelta = Math.atan2(Math.sin(targetYaw - facingYaw), Math.cos(targetYaw - facingYaw));
     facingYaw += yawDelta * Math.min(1, dt * 12);
     player.rotation.y = facingYaw;
@@ -1344,9 +1351,9 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
         material.roughness = 0.94;
       }
       if (/ground|grass|terrain|moss/i.test(name) && "albedoColor" in material) {
-        material.albedoColor = new Color3(0.17, 0.27, 0.19);
+        material.albedoColor = new Color3(0.27, 0.39, 0.25);
       } else if (/path|paving|walkway|slate/i.test(name) && "albedoColor" in material) {
-        material.albedoColor = new Color3(0.25, 0.30, 0.31);
+        material.albedoColor = new Color3(0.36, 0.41, 0.43);
       }
       if (/pine|evergreen|conifer/i.test(name) && "albedoColor" in material) {
         material.albedoColor = new Color3(0.08, 0.19, 0.14);
@@ -1391,10 +1398,9 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
     characterRoot.parent = player;
     characterRoot.position.set(0, 0, 0);
     characterRoot.rotationQuaternion = null;
-    // The Blender face is authored toward -Y. After glTF Y-up export and Babylon's
-    // left-handed conversion, the visible front is local -Z; compensate the 180-degree
-    // axis mismatch here, leaving movement yaw and camera projection unchanged.
-    characterRoot.rotation.y = Math.PI;
+    // Rig forward is local -Z after glTF import. Keep the rig unrotated here;
+    // movement yaw below is the single authoritative orientation transform.
+    characterRoot.rotation.y = 0;
     protagonistRoot = characterRoot;
     const characterMeshes = result.meshes.filter(mesh => mesh.getTotalVertices?.() > 0 && mesh.getBoundingInfo);
     characterRoot.computeWorldMatrix(true);

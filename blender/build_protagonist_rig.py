@@ -86,6 +86,9 @@ for o in [o for o in S.objects if o.type=="MESH" and o!=arm]:
             groups["foot."+side].add([v.index],1.0,"REPLACE")
         elif "hair" in low or "fringe" in low:
             groups["head"].add([v.index],1.0,"REPLACE")
+        elif "scarf" in low:
+            # Scarf collar and tail follow the torso, never the left arm.
+            groups["spine"].add([v.index],1.0,"REPLACE")
         elif o.name=="Student | continuous long academic coat" and p.z<1.04:
             if p.y < -.12: skirt="coat_skirt.front"
             elif p.y > .12: skirt="coat_skirt.back"
@@ -96,6 +99,9 @@ for o in [o for o in S.objects if o.type=="MESH" and o!=arm]:
             if blend<1: groups["pelvis"].add([v.index],1.0-blend,"REPLACE")
         else:
             allowed=set(segments)-SKIRT_BONES
+            if o.name=="Student | continuous long academic coat":
+                # Isolate the left shoulder seam from the left-arm deformation arc.
+                allowed -= {"upper_arm.L","forearm.L","hand.L"}
             near=nearest(p,allowed);d0,d1=near[0][0],near[1][0]
             w=.75 if d0+d1<1e-6 else max(.55,min(.92,d1/(d0+d1)))
             groups[near[0][1]].add([v.index],w,"REPLACE")

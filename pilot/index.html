@@ -139,7 +139,17 @@
     #sceneTransition{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at center,#263b4a 0%,#09131f 78%);opacity:0;pointer-events:none;transition:opacity .22s ease-out;will-change:opacity}
     #sceneTransition.is-active{opacity:.88;transition-duration:.22s}
     @media(prefers-reduced-motion:reduce){#sceneTransition{transition-duration:.01ms}}
-  </style>
+  
+    @media (max-width:430px) and (orientation:portrait) {
+      #hud { left:calc(8px + env(safe-area-inset-left)); right:calc(8px + env(safe-area-inset-right)); top:calc(8px + env(safe-area-inset-top)); flex-wrap:wrap; gap:4px; }
+      #hud>.chip:first-child { max-width:calc(100vw - 16px); }
+      #miniMapPanel { top:calc(104px + env(safe-area-inset-top)); right:calc(8px + env(safe-area-inset-right)); width:148px; padding:6px; }
+      #miniMapPanel header { font-size:8px; letter-spacing:.08em; }
+      #miniMapCoords,.mini-map-legend { display:none; }
+      #todayToggle { top:calc(226px + env(safe-area-inset-top)); right:calc(8px + env(safe-area-inset-right)); min-height:34px; padding:6px 10px; }
+      #todayPanel { top:calc(268px + env(safe-area-inset-top)); right:calc(8px + env(safe-area-inset-right)); }
+    }
+</style>
 </head>
 <body>
   <main id="game"><canvas id="renderCanvas" aria-label="Piloto 3D do pátio da Academia Aurora" tabindex="-1"></canvas></main>
