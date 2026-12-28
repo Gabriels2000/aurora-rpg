@@ -9,6 +9,21 @@ try{
  await page.waitForFunction(()=>window.__auroraDebug&&document.querySelector("#status"),undefined,{timeout:45000,polling:100});
  for (const name of ["aurora_academy_courtyard.glb","aurora_protagonist_rig.glb"]) { const r=await page.request.get("http://127.0.0.1:4173/assets/"+name); const b=await r.body(); if(r.status()!==200||b.length<20||b.subarray(0,4).toString()!=="glTF") throw Error(name+" HTTP/GLB check failed: "+r.status()); console.log("GLB_HTTP_200",name,b.length); }
  await page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded&&!a.fatal&&["academy","cart","noticeboard","lantern3","east-wall","west-wall"].every(id=>a.colliderIds.includes(id))},undefined,{timeout:90000,polling:100});await frames(3);
+ // Assert the imported rig's visible front tracks actual movement, not its backward axis.
+ const movementFacingChecks = [];
+ for (const [key, expected] of [["d", 1], ["a", -1], ["w", -1], ["s", 1]]) {
+   await page.keyboard.down(key);
+   await page.waitForFunction(({key, expected}) => {
+     const m = window.__auroraDebug?.lastMovement;
+     return m && m.keys.includes(key) && (key === "d" || key === "a" ? m.input.right === expected : m.input.down === expected) &&
+       Math.hypot(m.displacement?.x || 0, m.displacement?.z || 0) > 0.001;
+   }, {key, expected}, {timeout:10000,polling:50});
+   await page.keyboard.up(key);
+   const alignment = await page.evaluate(() => window.__auroraDebug.facingAlignment);
+   if (!Number.isFinite(alignment) || alignment <= 0.9) throw new Error("Protagonist visual front is not aligned with " + key + ": dot=" + alignment);
+   movementFacingChecks.push({key, dot:+alignment.toFixed(4), result:"PASS"});
+ }
+ console.log("PROTAGONIST_MOVEMENT_FACING_DOT_PASS", JSON.stringify(movementFacingChecks));
  await page.waitForFunction(()=>document.querySelector("#scheduleChip")?.textContent==="Dia 1 · 08:00 · Pátio",undefined,{timeout:15000,polling:100});
  await page.waitForFunction(()=>window.__auroraMiniMapStatus?.().renderCount>0,undefined,{timeout:15000,polling:100});
  const mapInitial=await page.evaluate(()=>window.__auroraMiniMapStatus?.());
@@ -145,6 +160,18 @@ try{
      !["field_notebook", "ink_and_quill", "beginner_rune_kit", "ingredient_pouch"].every(id => economyResult.inventory.some(item => item.id === id))) {
    throw Error("Cutscene purchase/economy persistence failed: " + JSON.stringify(economyResult));
  }
+ await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+ await page.waitForFunction(() => window.__auroraAssetStatus?.().courtyardLoaded && window.__auroraAssetStatus?.().protagonistLoaded, undefined, { timeout: 90000, polling: 100 });
+ await page.waitForTimeout(250);
+ const restoredCutscene = await page.evaluate(() => ({
+   save: JSON.parse(localStorage.getItem("aurora-rpg-economy-v1") || "null"),
+   overlay: Boolean(document.querySelector("#aurora-after-courtyard")),
+   hudVisible: Boolean(document.querySelector("#aurora-corner-hud") && !document.querySelector("#aurora-corner-hud").hidden)
+ }));
+ if (!restoredCutscene.save?.cutsceneCompleted || restoredCutscene.overlay || !restoredCutscene.hudVisible) {
+   throw new Error("After-courtyard completion did not restore safely: " + JSON.stringify(restoredCutscene));
+ }
+ console.log("AFTER_COURTYARD_SAVE_RESTORE_PASS", JSON.stringify({ cutsceneCompleted: restoredCutscene.save.cutsceneCompleted, overlay: restoredCutscene.overlay, hudVisible: restoredCutscene.hudVisible }));
  const hudResult = await page.evaluate(() => {
    const root = document.querySelector("#aurora-corner-hud"), hud = window.__auroraDebug?.cornerHud;
    if (!root || !hud) return { missing: true };

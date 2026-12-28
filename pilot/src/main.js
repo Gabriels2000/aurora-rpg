@@ -855,7 +855,7 @@ saveStory();
 if (questStep === 6 && selectedHouse) startAfterCourtyardCutscene();
 document.getElementById("resetProgress")?.addEventListener("click", () => {
   if (!window.confirm("Reiniciar a jornada da Academia Aurora? O progresso salvo será apagado.")) return;
-  localStorage.removeItem("aurora-pilot-v1"); localStorage.removeItem("aurora-rpg-save-v1"); window.location.reload();
+  localStorage.removeItem("aurora-pilot-v1"); localStorage.removeItem("aurora-rpg-save-v1"); localStorage.removeItem("aurora-rpg-economy-v1"); window.location.reload();
 });
 
 const keys = new Set();
@@ -998,6 +998,14 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
   get lastKeyEvent() { return lastKeyEvent; }, get lastPointerEvent() { return lastPointerEvent; }, get activePointers() { return [...activePointers.entries()]; },
   get lastMovement() { return lastMovementDebug; },
   get facing() { return protagonistRoot ? { rootYaw: player.rotation.y, modelYaw: protagonistRoot.rotation.y, worldYaw: player.rotation.y + protagonistRoot.rotation.y } : null; },
+  get facingAlignment() {
+    const delta = lastMovementDebug?.displacement;
+    if (!protagonistRoot || !delta) return null;
+    const distance = Math.hypot(delta.x, delta.z);
+    if (distance <= 1e-6) return null;
+    const front = protagonistRoot.getDirection(new Vector3(0, 0, -1)).normalize();
+    return front.x * (delta.x / distance) + front.z * (delta.z / distance);
+  },
   get spawnCollision() { return { blocked: isMovementBlocked(0, 10), xProbe: isMovementBlocked(0.1, 10), zProbe: isMovementBlocked(0, 10.1), clear: courtyardMeta !== null && !isMovementBlocked(0, 10) }; },
   getCollisionProbe(x, z) {
     const obstacle = courtyardMeta?.obstacles?.find(r => x >= r.minX - 0.34 && x <= r.maxX + 0.34 && z >= r.minZ - 0.34 && z <= r.maxZ + 0.34);
@@ -1142,7 +1150,8 @@ scene.onBeforeRenderObservable.add(() => {
       right: { x: right.x, z: right.z },
       desired: { x: nextX, z: nextZ }, blocked: { x: blockedX, z: blockedZ },
       position: { x: player.position.x, z: player.position.z },
-      resolved: { x: tryX, z: tryZ }
+      resolved: { x: tryX, z: tryZ },
+      displacement: { x: tryX - player.position.x, z: tryZ - player.position.z }
     };
     player.position.x = tryX;
     player.position.z = tryZ;
@@ -1342,9 +1351,10 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
     characterRoot.parent = player;
     characterRoot.position.set(0, 0, 0);
     characterRoot.rotationQuaternion = null;
-    // Blender's authored face points along its front axis; align it to Babylon's
-    // forward (+Z) and normalize the imported hierarchy to a clear ~2.15m silhouette.
-    characterRoot.rotation.y = 0;
+    // The Blender face is authored toward -Y. After glTF Y-up export and Babylon's
+    // left-handed conversion, the visible front is local -Z; compensate the 180-degree
+    // axis mismatch here, leaving movement yaw and camera projection unchanged.
+    characterRoot.rotation.y = Math.PI;
     protagonistRoot = characterRoot;
     const characterMeshes = result.meshes.filter(mesh => mesh.getTotalVertices?.() > 0 && mesh.getBoundingInfo);
     characterRoot.computeWorldMatrix(true);
