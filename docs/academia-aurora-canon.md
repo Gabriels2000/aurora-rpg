@@ -1,6 +1,6 @@
 # Cânone oficial — Academia Aurora
 
-**Versão:** 1.0.0  
+**Versão:** 1.1.0  
 **Status:** fonte única oficial. Este documento substitui rascunhos anteriores que propunham três ou seis matérias por ano.  
 **Regra de implementação:** o cânone define o mundo completo; a implementação 3D deve avançar por vertical slices, começando pelo 1º ano.
 
@@ -64,3 +64,53 @@ O pátio adota **Crepúsculo de Outono/Musgo**: grama musgo escura e terra batid
 
 ## 13. Restrições técnicas inegociáveis
 Orçamento R$ 0; zero áudio (sem Web Audio API, música, SFX ou controles); sem CDN externa; alvo Intel UHD 620/WebGL 2 e Safari iPhone com `env(safe-area-inset-*)`; sem EXT_meshopt_compression. Pátio GLB otimizado abaixo de 3 MB e protagonista abaixo de 1,5 MB. Auto-Deploy permanece desligado. Trabalhar apenas na branch `rebuild/blender-babylon-pilot`; nunca tocar em `main`, produção, secrets ou Deploy Hook.
+
+
+## 12. Câmara da Primeira Luz — cânone evolutivo
+A Câmara fica no subsolo do Pátio e permanece acessível do 1º ao 8º ano. É um hub pessoal de treino, pesquisa e descanso; cada ano letivo e o domínio demonstrado nas matérias liberam um novo selo e uma ala interna. A progressão é narrativa e pedagógica: nenhum selo é liberado apenas por calendário.
+
+- **Magia e Duelo:** alvo rúnico para combinações, precisão e treino não verbal a partir do 6º ano.
+- **Poções e Alquimia:** caldeirão pessoal para experimentar receitas fora do horário de aula, com registro de tentativas.
+- **Herbologia:** canteiros próprios de Lírio de Luz, Lavanda Lunar e Rosa de Gelo.
+- **Criaturas:** refúgio protegido para Lumifelis, Corujalume e Coelho-de-Cristal conquistados pelo jogador.
+- **Runologia e História:** altar dos oito selos, relíquias e páginas sobre a fundação.
+- **Transfiguração:** personalização visual entre Outono, Inverno e Observatório, além das paletas Aurora, Brumafria e Raizalta. A personalização não altera atributos competitivos.
+- Convites a colegas de confiança são opcionais, com permissões de visita e treino em grupo; não transformam a Câmara em área pública.
+
+A Câmara é planejada como um único conjunto modular leve. A existência canônica não autoriza criar vários GLBs ou aumentar o escopo do Vertical Slice do 1º Ano.
+
+## 13. Espaços, fantasmas e vida noturna
+A Cozinha Central conecta o Refeitório ao Subsolo e sustenta aulas opcionais de Culinária Mágica, boatos e missões furtivas. A Galeria da Taça das Casas preserva placares históricos, placas de vencedores e pistas deixadas por ex-alunos.
+
+Quatro fantasmas residentes compartilham um rig translúcido azul/prata, com identidade por vestes, postura, efeitos visuais e voz textual (sem áudio):
+1. Guardião da Casa Aurora — memórias, enigmas e atalhos da Ala Leste.
+2. Guardião da Casa Brumafria — relatos de duelos e honra da Ala Oeste.
+3. Guardião da Casa Raizalta — segredos botânicos, estufas e Ala Sul.
+4. Guardião da Biblioteca/Arquivo — pistas de História da Magia e passagens ao Subsolo.
+
+Retratos e estátuas podem reagir a interações, oferecer humor, pistas e dicas de passagens secretas. Entre 21h e 22h começa a ronda noturna: corredores ficam mais silenciosos, fantasmas circulam, passagens ocultas tornam-se perceptíveis e ser flagrado em área ou horário proibido pode gerar advertência ou perda de pontos, com resposta proporcional e possibilidade de contestação. Fragmentos e páginas da fundação podem ser encontrados nos oito andares; cada item possui registro de origem e vínculo com um dos oito selos.
+
+## 14. Arcos narrativos oficiais — oito anos
+1. **1º — O Mistério da Primeira Luz:** lanternas e medalhão revelam runas à noite. Lumen, Clarus, dez runas, Elowen e os fantasmas conduzem à entrada da Câmara e ao primeiro selo.
+2. **2º — O Sinal das Estufas:** plantas raras murcham e criaturas escapam do reservatório durante o Festival das Casas e o Campeonato de Voo. A investigação combina Herbologia, Poções e Criaturas e libera o segundo selo.
+3. **3º — O Duelo Sabotado:** a sabotagem no Grande Torneio de Duelos revela pacto antigo entre ex-alunos ligados a famílias da República Mágica. Magia, Runologia I e História sustentam a investigação e o terceiro selo.
+4. **4º — A Cidade Submersa da Expedição:** ruínas de uma academia anterior à Aurora, criaturas desconhecidas, mapas apagados e relógio rúnico expõem um desastre omitido pela fundação oficial; quarto selo.
+5. **5º — A Fórmula do Eclipse:** durante a Copa de Poções, um composto proibido desaparece e altera o clima do vale. Alianças e rivalidades entre as três casas ajudam a rastrear o financiamento externo; quinto selo.
+6. **6º — O Tratado Quebrado:** no Desafio Interescolar, delegação estrangeira acusa o governo de ocultar relíquias na Câmara. Aparatação restrita e Magia Não Verbal introduzem diplomacia, espionagem e confiança internacional; sexto selo.
+7. **7º — O Julgamento da Memória:** documentos do Subsolo e os quatro fantasmas contradizem a versão oficial do fundador. Eleição estudantil e audiência no Parlamento/Suprema Corte ameaçam a autonomia da Academia; provas coletadas alteram o testemunho final; sétimo selo.
+8. **8º — O Último Selo e o Legado de Aurora:** o Desafio de Maestria abre o oitavo selo e revela o propósito da Primeira Luz. Casa, amizades, notas, ética mágica, especialização e postura política definem o destino da Academia, do mundo mágico e da formatura.
+
+Cada arco anual deve conter investigação, aulas que ensinam as ferramentas necessárias, escolhas com consequências e resolução própria, mantendo mistérios maiores interligados. Os anos 4–8 aprofundam as consequências dos anteriores; não substituem a experiência completa do 1º Ano no primeiro lançamento.
+
+## 15. Trilhas de especialização — 4º ao 8º ano
+A partir do 4º ano, o estudante pode aprofundar uma trilha principal ou combinar duas em ritmo mais exigente. Trilhas são percursos de aprofundamento das matérias e eletivas existentes, não novas matérias obrigatórias nem aumento artificial de carga horária:
+- **Guardião de Duelo & Estratégia:** Combate, Defesa, Duelo e Estratégia.
+- **Alquimista & Botânico:** Poções, Alquimia, Herbologia e Cura.
+- **Arquivista & Runólogo:** História, Runologia, Línguas Antigas e Pesquisa.
+- **Naturalista & Explorador:** Criaturas, Voo, Cartografia e Sobrevivência.
+- **Diplomata & Legislador Arcano:** Ética, Política, Direito e Etiqueta.
+
+A trilha escolhida influencia projetos, mentores, desafios, oportunidades e finais, mas não bloqueia a conclusão das matérias centrais. A combinação de duas trilhas deve exigir planejamento e pode reduzir tempo disponível para atividades opcionais, sem punir escolhas narrativas.
+
+## 16. Regras de produção e implementação
+Este cânone pode ser representado em Markdown e JSON leve neste lote. Não criar modelos 3D, áudio, CDN, dependências pagas ou novos serviços. A Câmara, fantasmas, cozinha, galeria e demais espaços entram no planejamento e no inventário de mundo, mas a implementação 3D continua limitada ao Vertical Slice do 1º Ano até aprovação explícita de expansão. Zero áudio é regra global, inclusive em música, fantasmas, efeitos e interfaces.
