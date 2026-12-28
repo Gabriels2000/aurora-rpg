@@ -107,8 +107,10 @@ def action(name,keys):
     for p in arm.pose.bones:p.rotation_mode="XYZ"
     for frame,values in keys:
         S.frame_set(frame)
-        for n,r in values.items():
-            p=arm.pose.bones[n];p.rotation_euler=r;p.keyframe_insert(data_path="rotation_euler",frame=frame,group=n)
+        # Every clip owns every joint channel; no residual pose may leak from a previous action.
+        for p in arm.pose.bones:
+            p.rotation_euler=values.get(p.name,(0,0,0))
+            p.keyframe_insert(data_path="rotation_euler",frame=frame,group=p.name)
     bpy.ops.object.mode_set(mode="OBJECT");act=arm.animation_data.action;act.name=name
     for fc in act.fcurves:
         for kp in fc.keyframe_points:kp.interpolation="BEZIER"
@@ -177,14 +179,14 @@ contact_report["Idle"]=fit_floor_contact("Idle",[1,12,24,36,48])
 contact_report["Walk"]=fit_floor_contact("Walk",list(range(1,50)))
 contact_report["CastLume"]=fit_floor_contact("CastLume",[1,8,12,18,24,30,36])
 
-# Validate normalized, bounded skin influences and record the exact evaluated mesh budget.
+# Validate normalized, bounded vertex influences and record the exact evaluated mesh budget.
 weight_report={}
 for obj in [o for o in S.objects if o.type=="MESH" and o!=arm]:
     max_influences=0
     for vertex in obj.data.vertices:
         weights=[g.weight for g in vertex.groups if g.weight>1e-6]
         if not weights or abs(sum(weights)-1.0)>1e-3:
-            raise RuntimeError(f"{obj.name} vertex {vertex.index}: invalid skin weights {weights}")
+            raise RuntimeError(f"{obj.name} vertex {vertex.index}: invalid vertex weights {weights}")
         max_influences=max(max_influences,len(weights))
         if len(weights)>2:
             raise RuntimeError(f"{obj.name} vertex {vertex.index}: more than two bone influences")
