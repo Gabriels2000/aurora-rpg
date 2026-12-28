@@ -8,7 +8,7 @@ OUT=Path(args[0]).resolve() if args else Path.cwd()/"exports";OUT.mkdir(parents=
 # fail the process if the GLB export never completed or is incomplete.
 _EXPORT_DONE=[False]
 def _norm_name(name):
-    return "-".join(str(name).lower().replace("_", " ").split())
+    return "-".join(str(name).lower().replace("_", " ").replace("|", " ").split())
 def _validate_glb(path, label, min_bytes, node_fragments, material_fragments):
     """Fail loudly on a missing, truncated or structurally incomplete GLB.
 

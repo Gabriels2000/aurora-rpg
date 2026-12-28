@@ -12,7 +12,7 @@ OUT.mkdir(parents=True,exist_ok=True)
 # fail the process if the GLB export never completed (run #721 silent loss).
 _EXPORT_DONE=[False]
 def _norm_name(name):
-    return "-".join(str(name).lower().replace("_", " ").split())
+    return "-".join(str(name).lower().replace("_", " ").replace("|", " ").split())
 def _validate_glb(path, label, min_bytes, node_fragments, material_fragments):
     """Fail loudly on a missing, truncated or structurally incomplete GLB.
 
