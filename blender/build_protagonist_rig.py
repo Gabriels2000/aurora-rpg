@@ -37,7 +37,7 @@ parts=[body]
 for side in (-1,1):
     arm=loft("Student | shaped sleeve "+str(side),[(.88,.13,.13,side*.62,-.03),(1.08,.15,.15,side*.58,-.02),(1.3,.17,.16,side*.46,0),(1.48,.19,.18,side*.34,0)],COAT,16);parts.append(arm)
     ell("Student glove",(side*.62,-.05,.82),(.14,.13,.13),DARK)
-    x=side*.22
+    x=side*.26
     parts.append(loft("Student trouser leg "+str(side),[(.12,.17,.18,x,0),(.35,.16,.17,x,0),(.62,.17,.18,x,0),(.72,.18,.18,x,0)],DARK,16))
     parts.append(loft("Student structured boot "+str(side),[(0,.19,.27,x,-.08),(.13,.19,.26,x,-.07),(.25,.17,.2,x,0)],BOOT,16))
 parts.append(loft("Student neck",[(1.5,.12,.12,0,0),(1.73,.12,.12,0,0)],SKIN,16))
@@ -65,7 +65,7 @@ bone("coat_skirt.back",(0,.22,.98),(0,.22,.45),"pelvis")
 bone("coat_skirt.L",(-.22,0,.98),(-.42,0,.45),"pelvis")
 bone("coat_skirt.R",(.22,0,.98),(.42,0,.45),"pelvis")
 for s,l in [(-1,"L"),(1,"R")]:
-    bone("thigh."+l,(s*.22,0,.68),(s*.22,0,.38),"pelvis");bone("shin."+l,(s*.22,0,.38),(s*.22,-.02,.14),"thigh."+l);bone("foot."+l,(s*.22,-.02,.14),(s*.22,-.26,.1),"shin."+l)
+    bone("thigh."+l,(s*.26,0,.68),(s*.26,0,.38),"pelvis");bone("shin."+l,(s*.26,0,.38),(s*.26,-.02,.14),"thigh."+l);bone("foot."+l,(s*.26,-.02,.14),(s*.26,-.26,.1),"shin."+l)
     bone("upper_arm."+l,(s*.28,0,1.42),(s*.53,0,1.12),"spine");bone("forearm."+l,(s*.53,0,1.12),(s*.62,-.02,.9),"upper_arm."+l);bone("hand."+l,(s*.62,-.02,.9),(s*.62,-.05,.78),"forearm."+l)
 bpy.ops.object.mode_set(mode="OBJECT")
 segments={b.name:(Vector(b.head_local),Vector(b.tail_local)) for b in ad.bones}
