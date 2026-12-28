@@ -108,11 +108,11 @@ scene.fogDensity = 0.0038;
 scene.fogColor = new Color3(0.22, 0.30, 0.36);
 scene.collisionsEnabled = false;
 
-const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2, 0.88, 20, new Vector3(0, 2.75, 4.5), scene);
+const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2 - 0.16, 0.94, 22, new Vector3(0, 2.75, 4.5), scene);
 camera.mode = ArcRotateCamera.ORTHOGRAPHIC_CAMERA;
 camera.inputs.clear();
-camera.lowerBetaLimit = 0.76;
-camera.upperBetaLimit = 1.02;
+camera.lowerBetaLimit = 0.82;
+camera.upperBetaLimit = 1.08;
 const setOrtho = () => {
   const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
   const halfH = 9.2;
@@ -1024,6 +1024,11 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
   get lastFrame() { return lastFrameDebug; },
   get dialogOpen() { return dialogOpen; },
   get facing() { return protagonistRoot ? { rootYaw: player.rotation.y, modelYaw: protagonistRoot.rotation.y, worldYaw: player.rotation.y + protagonistRoot.rotation.y } : null; },
+  get visualFaceDirection() {
+    if (!protagonistRoot) return null;
+    const face = protagonistRoot.getDirection(new Vector3(0, 0, -1)).normalize();
+    return { x: face.x, z: face.z };
+  },
   get facingDot() {
     const delta = lastMovementDebug?.displacement;
     if (!protagonistRoot || !delta) return null;
@@ -1203,8 +1208,9 @@ scene.onBeforeRenderObservable.add(() => {
     player.position.z = tryZ;
     collider.position.x = player.position.x;
     collider.position.z = player.position.z;
-    // Local model forward is -Z; invert displacement once, without a second PI offset.
-    const targetYaw = Math.atan2(-x, -z);
+    // The Blender GLB's visible face is +Z. Its child rig is rotated PI below,
+    // so the resulting visual front is local -Z and follows this movement yaw.
+    const targetYaw = Math.atan2(x, z);
     const yawDelta = Math.atan2(Math.sin(targetYaw - facingYaw), Math.cos(targetYaw - facingYaw));
     facingYaw += yawDelta * Math.min(1, dt * 12);
     player.rotation.y = facingYaw;
@@ -1402,9 +1408,9 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
     characterRoot.parent = player;
     characterRoot.position.set(0, 0, 0);
     characterRoot.rotationQuaternion = null;
-    // Rig forward is local -Z after glTF import. Keep the rig unrotated here;
-    // movement yaw below is the single authoritative orientation transform.
-    characterRoot.rotation.y = 0;
+    // The GLB's facial details (eyes/nose/buttons) face +Z. Flip the imported
+    // child rig once so its visual front is local -Z; player yaw then owns movement.
+    characterRoot.rotation.y = Math.PI;
     protagonistRoot = characterRoot;
     const characterMeshes = result.meshes.filter(mesh => mesh.getTotalVertices?.() > 0 && mesh.getBoundingInfo);
     characterRoot.computeWorldMatrix(true);
