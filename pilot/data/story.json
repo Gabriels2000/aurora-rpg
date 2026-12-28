@@ -538,5 +538,194 @@
     "exclusiveTeacher": true,
     "onlyAtCriticalMoment": true,
     "onlyToPreventDeaths": true
+  },
+  "castleExpansion": {
+    "version": "1.0.0",
+    "canon": "O castelo cresce do 1º ao 8º ano por domínio demonstrado, selo, arco narrativo, descoberta, permissão ou escolha com consequência. O calendário sozinho nunca abre uma ala.",
+    "lockedAreaPresentation": {
+      "visible": true,
+      "doorOrGate": true,
+      "runeLock": true,
+      "clueToPrerequisite": true,
+      "invisibleWallForbidden": true
+    },
+    "gameplayRule": {
+      "everyOpenedWingHasPlayableFunction": true,
+      "allowedFunctions": [
+        "aula",
+        "treino",
+        "segredo",
+        "serviço",
+        "clube",
+        "evento",
+        "missão",
+        "criatura",
+        "planta",
+        "relíquia",
+        "descanso"
+      ],
+      "decorativeOnlyAreaForbidden": true
+    },
+    "discovery": {
+      "mapRevealOnlyAfterDiscovery": true,
+      "showFloor": true,
+      "showObjective": true,
+      "showDiscoveredPointsOfInterest": true,
+      "secretsAutoReveal": false,
+      "journalEntry": true,
+      "todayPanelEntry": true
+    },
+    "firstOpeningCeremony": {
+      "id": "castle-wing-unlock-v1",
+      "silent": true,
+      "durationTargetSeconds": 5,
+      "skippable": true,
+      "reducedMotion": true,
+      "phases": [
+        "tremor leve de câmera sem deslocar o alvo persistente",
+        "poeira visual discreta",
+        "runas emissivas acendem em sequência",
+        "cadeado/selo gira e abre",
+        "luz vaza pela fresta",
+        "portas abrem lentamente",
+        "névoa/luz revela a ala",
+        "nome da ala e andar aparecem",
+        "diário e aba Hoje registram descoberta",
+        "minimapa revela área e POIs descobertos"
+      ],
+      "revisit": "entrada normal; cerimônia completa não se repete",
+      "inputRestoration": "sempre liberar input, D-pad, teclado, câmera e colisões ao terminar ou pular",
+      "savePolicy": "persistir o unlock antes da cutscene e registrar cutsceneSeen depois; se interrompida, a ala permanece aberta e a cerimônia pode ser pulada",
+      "reducedMotionPolicy": "substituir tremor, poeira e abertura lenta por fade curto"
+    },
+    "annualProgression": [
+      {
+        "year": 1,
+        "arc": "O Mistério da Primeira Luz",
+        "seal": 1,
+        "openingRule": "Concluir fundamentos do primeiro ano, descoberta da Câmara e conquistar o primeiro selo.",
+        "newWingAccess": "apenas áreas previstas no plano de world.json; permissões e escolhas adicionais continuam obrigatórias",
+        "areas": [
+          "Pátio da Academia",
+          "Recepção principal",
+          "Sala de Magia I",
+          "Laboratório de Poções",
+          "Estufa de Botânica",
+          "Biblioteca Central",
+          "Câmara da Primeira Luz",
+          "Altar dos Oito Selos"
+        ]
+      },
+      {
+        "year": 2,
+        "arc": "O Sinal das Estufas",
+        "seal": 2,
+        "openingRule": "Concluir o arco narrativo do Ano 2, demonstrar domínio das matérias associadas e conquistar o selo 2.",
+        "newWingAccess": "apenas áreas previstas no plano de world.json; permissões e escolhas adicionais continuam obrigatórias",
+        "areas": [
+          "Sala de Magia II",
+          "Sala de Encantamentos",
+          "Observatório de Criaturas",
+          "Arena de Duelos",
+          "Circuito de Obstáculos",
+          "Galeria de Clubes",
+          "Galerias de Retratos e Estátuas Interativas"
+        ]
+      },
+      {
+        "year": 3,
+        "arc": "O Duelo Sabotado",
+        "seal": 3,
+        "openingRule": "Concluir o arco narrativo do Ano 3, demonstrar domínio das matérias associadas e conquistar o selo 3.",
+        "newWingAccess": "apenas áreas previstas no plano de world.json; permissões e escolhas adicionais continuam obrigatórias",
+        "areas": [
+          "Laboratório de Alquimia",
+          "Sala de Minerais e Cristais",
+          "Laboratório de Pesquisa em Grupo",
+          "Arquivo Histórico",
+          "Acervo dos Selos Partidos (somente acesso protegido)"
+        ]
+      },
+      {
+        "year": 4,
+        "arc": "A Cidade Submersa da Expedição",
+        "seal": 4,
+        "openingRule": "Concluir o arco narrativo do Ano 4, demonstrar domínio das matérias associadas e conquistar o selo 4.",
+        "newWingAccess": "apenas áreas previstas no plano de world.json; permissões e escolhas adicionais continuam obrigatórias",
+        "areas": [
+          "Setores de relíquias e expedição ainda A DEFINIR"
+        ]
+      },
+      {
+        "year": 5,
+        "arc": "A Fórmula do Eclipse",
+        "seal": 5,
+        "openingRule": "Concluir o arco narrativo do Ano 5, demonstrar domínio das matérias associadas e conquistar o selo 5.",
+        "newWingAccess": "apenas áreas previstas no plano de world.json; permissões e escolhas adicionais continuam obrigatórias",
+        "areas": [
+          "Espaços institucionais e políticos ainda A DEFINIR"
+        ]
+      },
+      {
+        "year": 6,
+        "arc": "O Tratado Quebrado",
+        "seal": 6,
+        "openingRule": "Concluir o arco narrativo do Ano 6, demonstrar domínio das matérias associadas e conquistar o selo 6.",
+        "newWingAccess": "apenas áreas previstas no plano de world.json; permissões e escolhas adicionais continuam obrigatórias",
+        "areas": [
+          "Setores avançados de transporte e Câmara mediante selo"
+        ]
+      },
+      {
+        "year": 7,
+        "arc": "O Julgamento da Memória",
+        "seal": 7,
+        "openingRule": "Concluir o arco narrativo do Ano 7, demonstrar domínio das matérias associadas e conquistar o selo 7.",
+        "newWingAccess": "apenas áreas previstas no plano de world.json; permissões e escolhas adicionais continuam obrigatórias",
+        "areas": [
+          "Setores de liderança, pesquisa e audiência ainda A DEFINIR"
+        ]
+      },
+      {
+        "year": 8,
+        "arc": "O Último Selo e o Legado de Aurora",
+        "seal": 8,
+        "openingRule": "Concluir o arco narrativo do Ano 8, demonstrar domínio das matérias associadas e conquistar o selo 8.",
+        "newWingAccess": "apenas áreas previstas no plano de world.json; permissões e escolhas adicionais continuam obrigatórias",
+        "areas": [
+          "Setores de especialização e resolução final ainda A DEFINIR"
+        ]
+      }
+    ],
+    "noPrematureReveal": {
+      "severinNamedInYear1": false,
+      "restrictedArchiveFreeAccess": false,
+      "calendarOnlyUnlock": false
+    },
+    "productionFence": {
+      "oneAreaPerVerticalSlice": true,
+      "firstYearBeforeYear2": true,
+      "all41AreasAtOnceForbidden": true,
+      "all229NpcsAtOnceForbidden": true,
+      "year8AtOnceForbidden": true
+    },
+    "performanceAndSafety": {
+      "zeroAudio": true,
+      "zeroExternalRuntimeCdn": true,
+      "meshoptCompressionForbidden": true,
+      "budgetBRL": 0,
+      "courtyardGlbMaxBytes": 3000000,
+      "protagonistGlbMaxBytes": 1500000,
+      "physicalDeviceMeasurementsRequired": true,
+      "swiftshaderIsNotHardwareBenchmark": true,
+      "previewRequiresGreenCiAndExplicitUserConfirmation": true,
+      "branch": "rebuild/blender-babylon-pilot",
+      "neverTouch": [
+        "main",
+        "production",
+        "secrets",
+        "Deploy Hook"
+      ]
+    }
   }
 }
