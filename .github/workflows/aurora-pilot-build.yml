@@ -16,7 +16,8 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
-      blender: ${{ steps.diff.outputs.blender }}
+      courtyard: ${{ steps.diff.outputs.courtyard }}
+      protagonist: ${{ steps.diff.outputs.protagonist }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,28 +25,32 @@ jobs:
       - id: diff
         shell: bash
         run: |
+          courtyard=false
+          protagonist=false
           if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
-            echo "blender=true" >> "$GITHUB_OUTPUT"
-          elif [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
-            base="${{ github.event.before }}"
-            changed=false
-            if [[ -z "$base" || "$base" =~ ^0+$ ]] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then changed=true
-            elif git diff --name-only "$base" "$GITHUB_SHA" | grep -q '^blender/'; then changed=true
-            elif git diff --name-only "$GITHUB_SHA^" "$GITHUB_SHA" | grep -q '^blender/'; then changed=true
-            fi
-            echo "BLENDER_CHANGED=$changed BASE=$base HEAD=$GITHUB_SHA"
-            echo "blender=$changed" >> "$GITHUB_OUTPUT"
-          elif [[ "$GITHUB_HEAD_REF" == "rebuild/blender-babylon-pilot" ]]; then
-            # The isolated pilot branch already carries reviewed, committed GLB assets.
-            # PR validation must test the front end without rebuilding Blender sources.
-            echo "blender=false" >> "$GITHUB_OUTPUT"
+            courtyard=true
+            protagonist=true
           else
-            git diff --name-only "${{ github.event.pull_request.base.sha }}" "$GITHUB_SHA" | grep -q '^blender/' && changed=true || changed=false
-            echo "blender=$changed" >> "$GITHUB_OUTPUT"
+            if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+              base="${{ github.event.before }}"
+            else
+              base="${{ github.event.pull_request.base.sha }}"
+            fi
+            if [[ -z "$base" || "$base" =~ ^0+$ ]] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+              courtyard=true
+              protagonist=true
+            else
+              changed_files="$(git diff --name-only "$base" "$GITHUB_SHA")"
+              grep -qx 'blender/build_courtyard.py' <<< "$changed_files" && courtyard=true || true
+              grep -qx 'blender/build_protagonist_rig.py' <<< "$changed_files" && protagonist=true || true
+            fi
           fi
+          echo "COURTYARD_CHANGED=$courtyard PROTAGONIST_CHANGED=$protagonist BASE=$base HEAD=$GITHUB_SHA"
+          echo "courtyard=$courtyard" >> "$GITHUB_OUTPUT"
+          echo "protagonist=$protagonist" >> "$GITHUB_OUTPUT"
   blender-scene:
     needs: [changes]
-    if: needs.changes.outputs.blender == 'true' && (github.event_name != 'pull_request' || github.head_ref != 'rebuild/blender-babylon-pilot')
+    if: needs.changes.outputs.courtyard == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -73,7 +78,7 @@ jobs:
           if-no-files-found: error
   protagonist-rig:
     needs: [changes]
-    if: needs.changes.outputs.blender == 'true' && (github.event_name != 'pull_request' || github.head_ref != 'rebuild/blender-babylon-pilot')
+    if: needs.changes.outputs.protagonist == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -101,7 +106,7 @@ jobs:
           if-no-files-found: error
   build:
     needs: [changes, blender-scene, protagonist-rig]
-    if: always() && needs.changes.result == 'success' && (needs.changes.outputs.blender != 'true' || (needs.blender-scene.result == 'success' && needs.protagonist-rig.result == 'success'))
+    if: always() && needs.changes.result == 'success' && (needs.changes.outputs.courtyard != 'true' || needs.blender-scene.result == 'success') && (needs.changes.outputs.protagonist != 'true' || needs.protagonist-rig.result == 'success')
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -109,19 +114,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Download Blender artifacts from this run
-        if: needs.changes.outputs.blender == 'true'
+        if: needs.changes.outputs.courtyard == 'true'
         uses: actions/download-artifact@v4
         with:
           name: aurora-blender-courtyard
           path: artifacts/blender
       - name: Download protagonist artifacts from this run
-        if: needs.changes.outputs.blender == 'true'
+        if: needs.changes.outputs.protagonist == 'true'
         uses: actions/download-artifact@v4
         with:
           name: aurora-protagonist-rig
           path: artifacts/protagonist
       - name: Reuse verified courtyard artifact for front-end-only changes
-        if: needs.changes.outputs.blender != 'true'
+        if: needs.changes.outputs.courtyard != 'true'
         uses: actions/download-artifact@v4
         with:
           name: aurora-blender-courtyard
@@ -130,7 +135,7 @@ jobs:
           run-id: 52196570512
           github-token: ${{ github.token }}
       - name: Reuse verified protagonist artifact for front-end-only changes
-        if: needs.changes.outputs.blender != 'true'
+        if: needs.changes.outputs.protagonist != 'true'
         uses: actions/download-artifact@v4
         with:
           name: aurora-protagonist-rig
@@ -150,7 +155,13 @@ jobs:
             "$root/artifacts/blender/courtyard_preview.png"
             "$root/artifacts/blender/courtyard_facade_medallion.png"
             "$root/artifacts/protagonist/aurora_protagonist_rig.glb"
+            "$root/artifacts/protagonist/RIG_QA.json"
+            "$root/artifacts/protagonist/idle_front.png"
+            "$root/artifacts/protagonist/idle_threequarter.png"
+            "$root/artifacts/protagonist/walk_front.png"
             "$root/artifacts/protagonist/protagonist_threequarter_walk.png"
+            "$root/artifacts/protagonist/castlume_front.png"
+            "$root/artifacts/protagonist/castlume_threequarter.png"
           )
           for file in "${required[@]}"; do
             if [[ ! -s "$file" ]]; then
@@ -297,6 +308,7 @@ jobs:
           cp ../artifacts/blender/courtyard_preview.png ../artifacts/review/courtyard_preview.png
           cp ../artifacts/blender/courtyard_facade_medallion.png ../artifacts/review/courtyard_facade_medallion.png
           cp ../artifacts/protagonist/protagonist_threequarter_walk.png ../artifacts/review/aurora_protagonist_preview.png
+          cp ../artifacts/protagonist/*.png ../artifacts/review/
           npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/aurora-vite-preview.log 2>&1 &
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           npm run test:browser
@@ -419,7 +431,7 @@ jobs:
           } finally { await browser.close(); }
           JS
       - name: Publish optimized Blender GLBs to isolated preview branch
-        if: github.event_name == 'push' && github.ref == 'refs/heads/rebuild/blender-babylon-pilot' && needs.changes.outputs.blender == 'true'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/rebuild/blender-babylon-pilot' && (needs.changes.outputs.courtyard == 'true' || needs.changes.outputs.protagonist == 'true')
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
