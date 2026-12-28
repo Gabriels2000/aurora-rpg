@@ -750,7 +750,8 @@
         "resultado",
         "consequências"
       ],
-      "status": "NÃO IMPLEMENTADO"
+      "status": "NÃO IMPLEMENTADO — gameplay completo",
+      "engine": "motor persistente disponível em pilot/src/school-events.js; interface e gatilhos narrativos ainda NÃO IMPLEMENTADOS"
     },
     "achievements": {
       "titleGrantedOnVerifiedMilestone": true,
