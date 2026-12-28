@@ -6,8 +6,8 @@ export const stops = [
   ["director","Aldren Valemont",7,-20],
   ["seal","Salão de cerimônias",0,-26],
   ["stairs","Escadaria",0,-29.8],
-  ["exit","Voltar ao pátio",0,-10.8]
-].map(([id,label,x,z])=>({id,label,x,z,radius:id==="exit"?2.3:2.15}));
+  ["exit","Voltar ao pátio",0,-10.8,3.4]
+].map(([id,label,x,z,radius])=>({id,label,x,z,radius:radius || 2.15}));
 
 export const errands = [
   ["veyr","Fale com Seraphina","Encontre a vice-diretora no tapete azul da recepção.",
