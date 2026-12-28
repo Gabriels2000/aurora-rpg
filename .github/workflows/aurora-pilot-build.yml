@@ -127,7 +127,7 @@ jobs:
           name: aurora-blender-courtyard
           path: artifacts/blender
           repository: ${{ github.repository }}
-          run-id: 52168787311
+          run-id: 52196570512
           github-token: ${{ github.token }}
       - name: Reuse verified protagonist artifact for front-end-only changes
         if: needs.changes.outputs.blender != 'true'
@@ -136,7 +136,7 @@ jobs:
           name: aurora-protagonist-rig
           path: artifacts/protagonist
           repository: ${{ github.repository }}
-          run-id: 52168787311
+          run-id: 52196570512
           github-token: ${{ github.token }}
       - name: Verify Blender artifacts
         run: |
@@ -159,8 +159,7 @@ jobs:
             fi
           done
           echo "BLENDER_ARTIFACTS_OK count=${#required[@]}"
-      - name: Install freshly built Blender GLBs
-        if: needs.changes.outputs.blender == 'true'
+      - name: Install #426 Blender GLBs for optimization
         run: |
           mkdir -p public/assets
           cp ../artifacts/blender/aurora_academy_courtyard.glb public/assets/
@@ -184,15 +183,10 @@ jobs:
           npx --yes @gltf-transform/cli@4.5.1 inspect ../artifacts/blender/aurora_academy_courtyard.glb | tee artifacts/courtyard-source-inspect.txt
           npx --yes @gltf-transform/cli@4.5.1 inspect ../artifacts/protagonist/aurora_protagonist_rig.glb | tee artifacts/rig-source-inspect.txt
 
-          # Rebuild optimized outputs only when Blender sources changed. Front-end-only
-          # builds reuse the committed, previously validated optimized GLBs in public/assets.
-          if [[ "${{ needs.changes.outputs.blender }}" == "true" ]]; then
-            npx --yes @gltf-transform/cli@4.5.1 optimize ../artifacts/blender/aurora_academy_courtyard.glb artifacts/optimized/aurora_academy_courtyard.glb --compress quantize --simplify false --texture-compress webp --texture-size 512
-            npx --yes @gltf-transform/cli@4.5.1 optimize ../artifacts/protagonist/aurora_protagonist_rig.glb artifacts/optimized/aurora_protagonist_rig.glb --compress quantize
-          else
-            cp public/assets/aurora_academy_courtyard.glb artifacts/optimized/
-            cp public/assets/aurora_protagonist_rig.glb artifacts/optimized/
-          fi
+          # Always optimize the verified Blender artifacts. This run reuses #426's raw assets
+          # and disables palette merging so baked baseColor textures remain attached to materials.
+          npx --yes @gltf-transform/cli@4.5.1 optimize ../artifacts/blender/aurora_academy_courtyard.glb artifacts/optimized/aurora_academy_courtyard.glb --compress quantize --simplify false --palette false --prune-solid-textures false --texture-compress webp --texture-size 512
+          npx --yes @gltf-transform/cli@4.5.1 optimize ../artifacts/protagonist/aurora_protagonist_rig.glb artifacts/optimized/aurora_protagonist_rig.glb --compress quantize
           test -s artifacts/optimized/aurora_academy_courtyard.glb
           test -s artifacts/optimized/aurora_protagonist_rig.glb
           npx --yes @gltf-transform/cli@4.5.1 inspect artifacts/optimized/aurora_academy_courtyard.glb | tee artifacts/courtyard-optimized-inspect.txt
@@ -218,6 +212,8 @@ jobs:
           assert raw_primitives and all("TEXCOORD_0" in p.get("attributes", {}) for p in raw_primitives), "raw courtyard UVs missing for AO textures"
           raw_materials = raw_courtyard.get("materials", [])
           assert raw_materials and all(m.get("pbrMetallicRoughness", {}).get("baseColorTexture") for m in raw_materials), "raw courtyard AO/base-color textures missing"
+          baked_images = [image for image in raw_courtyard.get("images", []) if "_AO_Baked_Base" in image.get("name", "")]
+          assert len(baked_images) >= 10, f"raw courtyard Cycles AO base textures missing: {len(baked_images)}"
           raw_animations = {a.get("name") for a in raw_rig.get("animations", [])}
           assert {"Idle", "Walk", "CastLume"} <= raw_animations, f"raw rig animations missing: {raw_animations}"
 
@@ -300,6 +296,40 @@ jobs:
           npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/aurora-vite-preview.log 2>&1 &
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           npm run test:browser
+      - name: Android tablet touch smoke (Samsung Internet compatibility profile)
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({headless:true,args:['--no-sandbox','--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
+          try {
+            const context = await browser.newContext({
+              viewport:{width:800,height:1280}, deviceScaleFactor:1.5, isMobile:false, hasTouch:true,
+              userAgent:'Mozilla/5.0 (Linux; Android 14; SM-X620) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 SamsungBrowser/27.0'
+            });
+            const page = await context.newPage(); const errors=[];
+            page.on('pageerror',e=>errors.push(e.message));
+            page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+            await page.goto('http://127.0.0.1:4173',{waitUntil:'domcontentloaded'});
+            await page.waitForFunction(()=>window.__auroraDebug && window.__auroraAssetStatus,undefined,{timeout:45000,polling:100});
+            await page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&(a.fatal||(a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded))},undefined,{timeout:90000,polling:100});
+            const state=await page.evaluate(()=>({ua:navigator.userAgent,touch:navigator.maxTouchPoints,webgl:Boolean(document.querySelector('#renderCanvas')?.getContext('webgl2')||document.querySelector('#renderCanvas')?.getContext('webgl')),fatal:window.__auroraHasFatalError?.(),touchDisplay:getComputedStyle(document.querySelector('#touch')).display,safeArea:(document.querySelector('meta[name="viewport"]')?.content||'').includes('viewport-fit=cover')}));
+            if(state.fatal||!state.webgl||state.touch<1||state.touchDisplay==='none'||!state.safeArea)throw new Error('Android tablet startup/touch layout failed: '+JSON.stringify(state));
+            const before=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
+            const up=page.locator('#touch [data-dir="up"]');
+            await up.evaluate(el=>el.dispatchEvent(new Event('touchstart',{bubbles:true,cancelable:true})));
+            await page.waitForTimeout(700);
+            const held=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
+            await up.evaluate(el=>el.dispatchEvent(new Event('touchend',{bubbles:true,cancelable:true})));
+            const moved=Math.hypot(held.x-before.x,held.z-before.z);
+            if(moved<0.08)throw new Error('Android tablet touch fallback did not move protagonist: '+JSON.stringify({before,held,moved}));
+            await page.waitForTimeout(120);
+            const released=await page.evaluate(()=>window.__auroraDebug.input);
+            if(Math.abs(released.down)>0.001||Math.abs(released.right)>0.001)throw new Error('Android tablet touch release left movement active: '+JSON.stringify(released));
+            if(errors.length)throw new Error(errors.join(' | '));
+            console.log('ANDROID_TABLET_TOUCH_PROFILE_PASS',JSON.stringify({state,moved:+moved.toFixed(3),released}));
+            await context.close();
+          } finally { await browser.close(); }
+          JS
       - name: Publish optimized Blender GLBs to isolated preview branch
         if: github.event_name == 'push' && github.ref == 'refs/heads/rebuild/blender-babylon-pilot'
         run: |
