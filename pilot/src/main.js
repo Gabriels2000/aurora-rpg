@@ -413,6 +413,64 @@ const storySteps = [
   { title: "Cerimônia de seleção", detail: "As lanternas se acenderam. Escolha a casa que representará sua jornada na Academia Aurora.", target: "house" },
   { title: "Primeiro dia concluído", detail: "Você chegou à Aurora, dominou Lumen e encontrou seu lugar na Academia. Sua jornada está salva.", target: null }
 ];
+let schoolEventEngine = null;
+let schoolEventData = null;
+const pendingSchoolEventActions = [];
+function renderSchoolEventPanel() {
+  const list = document.getElementById("schoolEventList");
+  if (!list) return;
+  if (!schoolEventEngine) { list.textContent = "Carregando eventos…"; return; }
+  const state = schoolEventEngine.getState();
+  list.replaceChildren();
+  for (const event of schoolEventEngine.getEventList()) {
+    const progress = state.events[event.id];
+    if (!progress && event.id !== "year1_arrival_ceremony") continue;
+    const card = document.createElement("article");
+    card.className = "school-event-card" + (progress?.status === "completed" ? " is-complete" : "");
+    const heading = document.createElement("div");
+    heading.className = "school-event-heading";
+    const name = document.createElement("strong"); name.textContent = event.title;
+    const status = document.createElement("span");
+    status.textContent = progress?.status === "completed" ? "CONCLUÍDO" : progress?.status === "active" ? "EM ANDAMENTO" : "DISPONÍVEL";
+    heading.append(name, status);
+    const description = document.createElement("p"); description.textContent = event.description || "";
+    const objectiveList = document.createElement("ul");
+    for (const objective of event.objectives) {
+      const item = document.createElement("li");
+      const complete = progress?.completedObjectives?.includes(objective.id) === true;
+      item.textContent = (complete ? "✓ " : "○ ") + objective.title;
+      if (complete) item.className = "is-objective-complete";
+      objectiveList.appendChild(item);
+    }
+    const reward = document.createElement("small");
+    reward.textContent = progress?.status === "completed" && event.completionTitle
+      ? "Título conquistado: " + event.completionTitle
+      : "Título: " + (event.completionTitle || "sem título");
+    card.append(heading, description, objectiveList, reward);
+    list.appendChild(card);
+  }
+}
+function startSchoolEvent(id) {
+  if (!schoolEventEngine) { pendingSchoolEventActions.push({ type: "start", id }); return null; }
+  const state = schoolEventEngine.getState();
+  if (state.events[id]?.status === "completed") return state;
+  const next = schoolEventEngine.start(id);
+  renderSchoolEventPanel();
+  return next;
+}
+function completeSchoolEventObjective(eventId, objectiveId) {
+  if (!schoolEventEngine) { pendingSchoolEventActions.push({ type: "complete", eventId, objectiveId }); return null; }
+  const state = schoolEventEngine.getState();
+  if (state.events[eventId]?.status !== "active") return state;
+  const next = schoolEventEngine.completeObjective(eventId, objectiveId);
+  const definition = schoolEventEngine.getEventList().find(event => event.id === eventId);
+  const progress = next.events[eventId];
+  if (definition && definition.objectives.every(objective => progress.completedObjectives.includes(objective.id))) {
+    schoolEventEngine.finish(eventId);
+  }
+  renderSchoolEventPanel();
+  return schoolEventEngine.getState();
+}
 const storyActors = [
   { id: "portal", label: "Portal da Academia", x: 0, z: -10.8, radius: 2.3,
     message: "As portas da Academia Aurora se erguem diante de você. A inscrição dourada diz: ‘Toda jornada começa com uma escolha’. O frio parece menos intenso aqui." },
@@ -527,7 +585,7 @@ cameraRotateButton?.addEventListener("click", () => {
 
 const storyPanel = document.createElement("section");
 storyPanel.id = "storyPanel";
-storyPanel.innerHTML = '<div class="story-mobile-bar"><strong id="storySummary">Chegue ao portal · 0/6</strong><span id="scheduleChip">Dia 1 · 08:00 · Pátio</span><button id="storyToggle" type="button" aria-expanded="false" aria-label="Expandir missão">＋</button></div><div class="story-kicker">CAPÍTULO 1 · A CHEGADA</div><strong id="questTitle"></strong><p id="questDetail"></p><div id="questProgress" aria-label="Progresso da missão"></div><button id="resetProgress" type="button">↺ Reiniciar jornada</button><div id="spellState"></div><div id="houseChoices"></div><div id="interactHint">Explore o pátio · WASD / setas · E para interagir</div>';
+storyPanel.innerHTML = '<div class="story-mobile-bar"><strong id="storySummary">Chegue ao portal · 0/6</strong><span id="scheduleChip">Dia 1 · 08:00 · Pátio</span><button id="storyToggle" type="button" aria-expanded="false" aria-label="Expandir missão">＋</button></div><div class="story-kicker">CAPÍTULO 1 · A CHEGADA</div><strong id="questTitle"></strong><p id="questDetail"></p><div id="questProgress" aria-label="Progresso da missão"></div><button id="resetProgress" type="button">↺ Reiniciar jornada</button><div id="spellState"></div><div id="houseChoices"></div><section id="schoolEventPanel" aria-live="polite" aria-label="Eventos escolares"><div class="event-panel-title">EVENTOS DO 1º ANO</div><div id="schoolEventList">Carregando eventos…</div></section><div id="interactHint">Explore o pátio · WASD / setas · E para interagir</div>';
 document.body.appendChild(storyPanel);
 const scheduleChip = document.getElementById("scheduleChip");
 let actionSchedule = null;
@@ -616,6 +674,7 @@ for (const house of houseOptions) {
   button.textContent = house.id + " — " + house.description;
   button.addEventListener("click", () => {
     selectedHouse = house.id;
+    completeSchoolEventObjective("year1_arrival_ceremony", "choose_house");
     updateCornerHud();
     questStep = 6;
     saveStory();
@@ -646,6 +705,7 @@ function updateStoryUI() {
     (questStep === 4 ? '<div class="lantern-pips">' + [0,1,2].map(i => '<i class="' + (i < litLanterns.length ? 'lit' : '') + '"></i>').join('') + '</div>' : '');
   houseChoices.style.display = questStep === 5 && !selectedHouse ? "grid" : "none";
   renderTodayPanel();
+  renderSchoolEventPanel();
 }
 let progressRestoreComplete = false;
 function saveStory() {
@@ -726,6 +786,7 @@ function castLume() {
     nearbyLantern.lit = true;
     nearbyLantern.glowLight.intensity = 0.85;
     if (!litLanterns.includes(nearbyLantern.id)) litLanterns.push(nearbyLantern.id);
+    completeSchoolEventObjective("year1_first_light", "light_" + nearbyLantern.id);
     if (litLanterns.length === 3) questStep = 5;
     saveStory();
     updateStoryUI();
@@ -745,6 +806,7 @@ function interact() {
     dialog.style.display = "block";
     return;
   }
+  const completedStoryStep = questStep;
   const expected = storySteps[questStep]?.target;
   if (!expected || nearbyActor.id !== expected) {
     document.getElementById("dialogText").textContent =
@@ -756,8 +818,15 @@ function interact() {
     document.getElementById("dialogText").textContent = questStep === 3
       ? "Mestra Elowen ergue a varinha. ‘Este é Lumen: concentre a intenção na ponta da varinha e deixe a luz responder. Agora tente acender as três lanternas do pátio com a tecla 1.’"
       : nearbyActor.message;
-    if (questStep === 3) spellUnlocked = true;
+    if (questStep === 3) {
+      spellUnlocked = true;
+      startSchoolEvent("year1_first_light");
+      completeSchoolEventObjective("year1_first_light", "learn_lumen");
+    }
     questStep = Math.min(5, questStep + 1);
+    if (completedStoryStep === 0) completeSchoolEventObjective("year1_arrival_ceremony", "arrive_at_portal");
+    if (completedStoryStep === 1) completeSchoolEventObjective("year1_arrival_ceremony", "meet_elowen");
+    if (completedStoryStep === 2) completeSchoolEventObjective("year1_arrival_ceremony", "read_noticeboard");
     saveStory();
     updateStoryUI();
   }
@@ -904,6 +973,7 @@ function saveProgress() {
 window.__auroraDeviceProfile = { isTouchDevice, isMobile, userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints || 0 };
 window.__auroraDetectTouchDevice = detectTouchDevice;
 window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, saveStory, cornerHud,
+  get schoolEvents() { return schoolEventEngine; },
   setStoryStateForTest(state = {}) {
     questStep = Math.max(0, Math.min(6, Number.isInteger(state.questStep) ? state.questStep : questStep));
     spellUnlocked = state.spellUnlocked ?? spellUnlocked;
@@ -941,7 +1011,14 @@ fetch("/data/school-events-year1.json").then(response => {
 }).then(data => {
   const eventEngine = createSchoolEventEngine({ events: data.events });
   window.__auroraSchoolEvents = eventEngine;
-  if (window.__auroraDebug) window.__auroraDebug.schoolEvents = eventEngine;
+  const savedState = eventEngine.getState();
+  if (!Object.keys(savedState.events).length) startSchoolEvent("year1_arrival_ceremony");
+  if (questStep >= 3 && savedState.events.year1_first_light?.status !== "completed") startSchoolEvent("year1_first_light");
+  for (const action of pendingSchoolEventActions.splice(0)) {
+    if (action.type === "start") startSchoolEvent(action.id);
+    else completeSchoolEventObjective(action.eventId, action.objectiveId);
+  }
+  renderSchoolEventPanel();
 }).catch(error => setFatalError(error, "Falha ao inicializar eventos escolares"));
 
 window.addEventListener("pagehide", () => { saveProgress(); saveStory(); });
