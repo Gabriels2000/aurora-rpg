@@ -1,5 +1,5 @@
 import { chromium, webkit } from "playwright";
-const browser=await chromium.launch({headless:true,args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader"]});
+const browser=await chromium.launch({headless:true,args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--disable-background-timer-throttling","--disable-renderer-backgrounding","--disable-backgrounding-occluded-windows"]});
 const page=await browser.newPage({viewport:{width:1280,height:720}}),errors=[],externalRequests=[];
 page.on("request",r=>{if(new URL(r.url()).origin!=="http://127.0.0.1:4173")externalRequests.push(r.url())});
 page.on("pageerror",e=>errors.push("pageerror "+e.message));page.on("console",m=>{if(m.type()==="error")errors.push("console "+m.text())});page.on("requestfailed",r=>errors.push("request "+r.url()));page.on("response",r=>{if(r.status()>=400)errors.push("HTTP "+r.status()+" "+r.url())});
@@ -330,21 +330,31 @@ try{
   const readyFrame=await page.evaluate(()=>window.__auroraDebug.frameCount);
   await frames(readyFrame+12);
   await page.waitForFunction(()=>Number((document.querySelector("#fps")?.textContent||"").replace(/[^0-9]/g,""))>0,undefined,{timeout:90000,polling:100});
-  const fpsWindowStart=await page.evaluate(()=>({frameCount:window.__auroraDebug.frameCount,at:performance.now()}));
+  const fpsWindowStart=await page.evaluate(()=>{
+    const probe={count:0,start:performance.now(),lastAt:0,deltas:[]};
+    window.__auroraRafProbe=probe;
+    const tick=now=>{probe.count++;if(probe.lastAt)probe.deltas.push(now-probe.lastAt);probe.lastAt=now;requestAnimationFrame(tick)};
+    requestAnimationFrame(tick);
+    return {frameCount:window.__auroraDebug.frameCount,frameTimeSampleCount:window.__auroraDebug.frameTimeSamples.length,at:performance.now()};
+  });
   await page.waitForTimeout(3000);
   const fpsWindowEnd=await page.evaluate(()=>({frameCount:window.__auroraDebug.frameCount,at:performance.now(),
-    lastFrameAt:window.__auroraDebug.lastFrameAt,visibilityState:document.visibilityState,
-    frameTimeSamples:window.__auroraDebug.frameTimeSamples}));
+    lastFrameAt:window.__auroraDebug.lastFrameAt,visibilityState:document.visibilityState,focused:document.hasFocus(),
+    frameTimeSamples:window.__auroraDebug.frameTimeSamples,rafProbe:{...window.__auroraRafProbe,deltas:[...window.__auroraRafProbe.deltas]}}));
   const telemetry=await page.evaluate(()=>window.__auroraDebug.telemetry());
   const fpsAverage=(fpsWindowEnd.frameCount-fpsWindowStart.frameCount)/Math.max(0.001,(fpsWindowEnd.at-fpsWindowStart.at)/1000);
-  const frameTimes=fpsWindowEnd.frameTimeSamples.filter(value=>Number.isFinite(value)&&value>0).slice(-60).sort((a,b)=>a-b);
+  const frameTimes=fpsWindowEnd.frameTimeSamples.slice(fpsWindowStart.frameTimeSampleCount).filter(value=>Number.isFinite(value)&&value>0).sort((a,b)=>a-b);
   const frameTimeMedianMs=frameTimes.length?(frameTimes.length%2?frameTimes[(frameTimes.length-1)/2]:(frameTimes[frameTimes.length/2-1]+frameTimes[frameTimes.length/2])/2):0;
+  const rafDeltas=fpsWindowEnd.rafProbe.deltas.filter(value=>Number.isFinite(value)&&value>0).sort((a,b)=>a-b);
+  const rafMedianMs=rafDeltas.length?(rafDeltas.length%2?rafDeltas[(rafDeltas.length-1)/2]:(rafDeltas[rafDeltas.length/2-1]+rafDeltas[rafDeltas.length/2])/2):0;
   if(!Number.isFinite(fpsAverage)||fpsAverage<3.5||!Number.isFinite(frameTimeMedianMs)||frameTimeMedianMs<=0||
-     !telemetry.activeTriangles||telemetry.drawCalls===null||fpsWindowEnd.visibilityState!=="visible")
-    throw Error("Runtime telemetry incomplete: "+JSON.stringify({fpsAverage,requiredFpsAverage:3.5,frameTimeMedianMs,frameTimeSamples:frameTimes.length,
-      fpsWindowStart,fpsWindowEnd:{...fpsWindowEnd,frameTimeSamples:frameTimes.slice(-12)},fpsLabel:await page.locator("#fps").textContent(),telemetry}));
+     fpsWindowEnd.rafProbe.count<12||!telemetry.activeTriangles||telemetry.drawCalls===null||fpsWindowEnd.visibilityState!=="visible")
+    throw Error("Runtime telemetry incomplete: "+JSON.stringify({fpsAverage,requiredFpsAverage:3.5,frameTimeMedianMs,frameTimes,
+      rafCount:fpsWindowEnd.rafProbe.count,rafMedianMs,rafDeltas:rafDeltas.slice(-12),
+      fpsWindowStart,fpsWindowEnd:{...fpsWindowEnd,frameTimeSamples:frameTimes},fpsLabel:await page.locator("#fps").textContent(),telemetry}));
   console.log("DESKTOP_TELEMETRY",JSON.stringify({fpsAverage:+fpsAverage.toFixed(2),frameTimeMedianMs:+frameTimeMedianMs.toFixed(2),
-    frameTimeSampleCount:frameTimes.length,frames:fpsWindowEnd.frameCount-fpsWindowStart.frameCount,...telemetry}));
+    frameTimeSampleCount:frameTimes.length,rafCount:fpsWindowEnd.rafProbe.count,rafMedianMs:+rafMedianMs.toFixed(2),
+    frames:fpsWindowEnd.frameCount-fpsWindowStart.frameCount,...telemetry}));
   await page.screenshot({path:"../artifacts/aurora-browser-smoke.png"});
  await page.close(); // Release desktop WebGL context before starting the mobile browser pass.
  const mobilePage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
