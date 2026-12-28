@@ -37,12 +37,18 @@ try{
  if(startup.statusClass.includes("is-error")||await page.evaluate(()=>window.__auroraHasFatalError?.()))throw Error("Unexpected fatal status on successful startup");
  if(startup.interactVisible||startup.fallbackVisible)throw Error("Interaction/fallback visibility invalid: "+JSON.stringify(startup));
  await page.setViewportSize({ width: 390, height: 844 });
- await page.evaluate(() => localStorage.setItem("aurora-rpg-save-v1", JSON.stringify({
-   version: 1, questStep: 5, spellUnlocked: true,
-   litLanterns: ["lantern1", "lantern2", "lantern3"], selectedHouse: null
- })));
+ await page.addInitScript(() => {
+   if (!sessionStorage.getItem("__aurora-smoke-seeded")) {
+     localStorage.setItem("aurora-rpg-save-v1", JSON.stringify({
+       version: 1, questStep: 5, spellUnlocked: true,
+       litLanterns: ["lantern1", "lantern2", "lantern3"], selectedHouse: null
+     }));
+     sessionStorage.setItem("__aurora-smoke-seeded", "1");
+   }
+ });
  await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
  await page.waitForFunction(() => { const a = window.__auroraAssetStatus?.(); return a && a.courtyardLoaded && a.protagonistLoaded; }, undefined, { timeout: 90000, polling: 100 });
+ if (await page.evaluate(() => window.__auroraDebug.getQuestStep()) !== 5) throw Error("Smoke seed was overwritten before cutscene: " + await page.evaluate(() => localStorage.getItem("aurora-rpg-save-v1")));
  const deviceProfiles = await page.evaluate(() => ({
    ipad: window.__auroraDetectTouchDevice({ userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15)", platform: "MacIntel", maxTouchPoints: 5, coarsePointer: false }),
    androidTablet: window.__auroraDetectTouchDevice({ userAgent: "Mozilla/5.0 (Linux; Android 14; SM-X620)", platform: "Linux armv8l", maxTouchPoints: 5, coarsePointer: true }),
@@ -98,8 +104,11 @@ try{
  console.log("AFTER_COURTYARD_CUTSCENE_PASS", JSON.stringify({ studentCoins: economyResult.studentCoins, inventory: economyResult.inventory.map(item => item.id) }));
  console.log("CORNER_HUD_MODULE_PASS", JSON.stringify(hudResult));
  await page.setViewportSize({ width: 1280, height: 720 });
- await page.evaluate(() => {
-   for (const key of ["aurora-rpg-save-v1", "aurora-rpg-vitals-v1", "aurora-rpg-economy-v1", "aurora-pilot-v1"]) localStorage.removeItem(key);
+ await page.addInitScript(() => {
+   if (!sessionStorage.getItem("__aurora-smoke-reset")) {
+     for (const key of ["aurora-rpg-save-v1", "aurora-rpg-vitals-v1", "aurora-rpg-economy-v1", "aurora-pilot-v1"]) localStorage.removeItem(key);
+     sessionStorage.setItem("__aurora-smoke-reset", "1");
+   }
  });
  await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
  await page.waitForFunction(() => window.__auroraDebug && window.__auroraAssetStatus?.().courtyardLoaded && window.__auroraAssetStatus?.().protagonistLoaded, undefined, { timeout: 90000, polling: 100 });
@@ -277,12 +286,18 @@ try {
      throw new Error("WebKit D-pad overlay is not receiving touch: " + JSON.stringify(mobileInputLayout));
    }
    // Run the same post-courtyard flow on WebKit at an iPhone-sized viewport.
-   await safariPage.evaluate(() => localStorage.setItem("aurora-rpg-save-v1", JSON.stringify({
-     version: 1, questStep: 5, spellUnlocked: true,
-     litLanterns: ["lantern1", "lantern2", "lantern3"], selectedHouse: null
-   })));
+   await safariPage.addInitScript(() => {
+     if (!sessionStorage.getItem("__aurora-webkit-smoke-seeded")) {
+       localStorage.setItem("aurora-rpg-save-v1", JSON.stringify({
+         version: 1, questStep: 5, spellUnlocked: true,
+         litLanterns: ["lantern1", "lantern2", "lantern3"], selectedHouse: null
+       }));
+       sessionStorage.setItem("__aurora-webkit-smoke-seeded", "1");
+     }
+   });
    await safariPage.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
    await safariPage.waitForFunction(() => { const a = window.__auroraAssetStatus?.(); return a && a.courtyardLoaded && a.protagonistLoaded; }, undefined, { timeout: 90000, polling: 100 });
+   if (await safariPage.evaluate(() => window.__auroraDebug.getQuestStep()) !== 5) throw Error("WebKit smoke seed was overwritten: " + await safariPage.evaluate(() => localStorage.getItem("aurora-rpg-save-v1")));
    if (await safariPage.locator("#storyPanel").evaluate(el => el.classList.contains("is-collapsed"))) await safariPage.locator("#storyToggle").click();
    await safariPage.locator("#houseChoices").waitFor({ state: "visible", timeout: 10000 });
    await safariPage.locator('#houseChoices [data-house="Aurora"]').click();
