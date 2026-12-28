@@ -33,14 +33,16 @@ const officeWalls = [-1,1].flatMap(side => [
 ]);
 
 export const plan={
-  bounds:rectangle(-11,11,-33,-8),
-  walkable:[rectangle(-10,10,-31,-12),rectangle(-2.9,2.9,-15,-8)],
+  bounds:rectangle(-16,16,-57,-8),
+  walkable:[rectangle(-10,10,-31,-12),rectangle(-2.9,2.9,-15,-8),rectangle(-13.5,13.5,-56,-31)],
   obstacles:[
     ...officeWalls.map(({x,z,w,d})=>rectangle(x-w/2,x+w/2,z-d/2,z+d/2)),
     rectangle(-.55,.55,-17.5,-16.5), rectangle(5.3,8.7,-20.9,-19.3),
     rectangle(-8.7,-5.3,-20.9,-19.3), rectangle(-2.7,2.7,-32,-29.9),
     ...[-1,1].flatMap(s=>[-15,-23].map(z=>rectangle(s*4.25-.48,s*4.25+.48,z-.48,z+.48))),
-    ...[-1,1].map(s=>rectangle(s*7-2.6,s*7+2.6,-24,-23.5))
+    ...[-1,1].map(s=>rectangle(s*7-2.6,s*7+2.6,-24,-23.5)),
+    rectangle(-14.55,-14.15,-44.5,-31.5), rectangle(14.15,14.55,-44.5,-31.5),
+    rectangle(-16,16,-57.35,-56.95)
   ],
   anchors:Object.fromEntries(stops.map(p=>[p.id,p]))
 };
@@ -161,6 +163,41 @@ export function makeHall(scene,woodTexture) {
     box(ivory,x,3.45,-31.32,.7,.7,.1).rotation.z=Math.PI/4;
     box(m,x,3.45,-31.24,.44,.44,.1).rotation.z=Math.PI/4;
   }
+  // G0 ground-floor enlargement: a long, readable gallery beyond reception.
+  // It is one streamed sector; no room beyond its sealed side portals is built.
+  box(stone,0,-.10,-44.2,27.2,.20,25.8);
+  box(blue,0,.012,-44.2,7.2,.035,25.8);
+  for(const side of [-1,1]){
+    box(shadow,side*14.35,3.05,-44.2,.42,6.1,25.8);
+    box(brass,side*14.10,3.05,-44.2,.10,6.1,25.8);
+    for(const z of [-34.5,-40.5,-46.5,-52.5]){
+      cone(stone,side*11.8,2.75,z,.92,1.18,5.5,8);
+      cone(brass,side*11.8,.28,z,1.5,1.5,.22,8);
+      cone(brass,side*11.8,5.52,z,1.42,1.42,.20,8);
+      box(shadow,side*11.8,5.72,z,1.72,.22,.48);
+    }
+    // These are visible, sealed thresholds; they have no access or gameplay yet.
+    for(const z of [-39.5,-50.5]){
+      box(walnut,side*14.02,2.05,z,.16,3.9,3.1);
+      box(blue,side*13.91,2.05,z,.08,3.35,2.55);
+      box(brass,side*13.84,2.05,z,.05,3.5,2.7);
+      orb(ember,side*13.78,2.05,z,.10,.38,.38);
+    }
+  }
+  for(const z of [-36,-44,-52]){
+    box(shadow,0,6.05,z,23.8,.34,.52);
+    box(brass,0,5.82,z,23.8,.10,.62);
+  }
+  // A closed monumental north arch visually terminates the G0 gallery.
+  box(shadow,0,3.0,-56.95,27.8,6.0,.45);
+  for(const x of [-10,-5,0,5,10]){
+    box(ice,x,3.05,-56.68,3.8,4.5,.08);
+    box(brass,x,5.38,-56.60,4.05,.12,.12);
+    box(brass,x, .78,-56.60,4.05,.12,.12);
+  }
+  box(wine,0,2.65,-56.48,2.5,2.5,.12);
+  box(brass,0,2.65,-56.38,1.8,1.8,.08).rotation.z=Math.PI/4;
+
   cone(brass,0,.06,-26,6,6,.12,48);
   cone(shadow,0,.13,-26,5.8,5.8,.04,48);
   for(let i=0;i<12;i++){

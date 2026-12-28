@@ -1134,6 +1134,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
     return front.x * (delta.x / distance) + front.z * (delta.z / distance);
   },
   get spawnCollision() { return { blocked: isMovementBlocked(0, 10), xProbe: isMovementBlocked(0.1, 10), zProbe: isMovementBlocked(0, 10.1), clear: courtyardMeta !== null && !isMovementBlocked(0, 10) }; },
+  getHallProbe(x,z) { return { blocked: inside ? blocked(x,z) : true, bounds: plan.bounds }; },
   getCollisionProbe(x, z) {
     const obstacle = courtyardMeta?.obstacles?.find(r => x >= r.minX - 0.34 && x <= r.maxX + 0.34 && z >= r.minZ - 0.34 && z <= r.maxZ + 0.34);
     return { blocked: isMovementBlocked(x, z), obstacleId: obstacle?.id ?? null };

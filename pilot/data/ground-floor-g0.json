@@ -1,0 +1,67 @@
+{
+  "sectorId": "ground-floor-main",
+  "label": "Térreo ampliado — Recepção e Galeria de Ligação",
+  "status": "G0_IN_PROGRESS",
+  "scope": [
+    "Recepção principal ampliada",
+    "Galeria longitudinal de circulação",
+    "Escadaria existente mantida selada",
+    "Portais laterais visíveis e selados, sem acesso"
+  ],
+  "bounds": {
+    "minX": -16,
+    "maxX": 16,
+    "minZ": -57,
+    "maxZ": -8
+  },
+  "walkable": [
+    {
+      "minX": -10,
+      "maxX": 10,
+      "minZ": -31,
+      "maxZ": -12
+    },
+    {
+      "minX": -2.9,
+      "maxX": 2.9,
+      "minZ": -15,
+      "maxZ": -8
+    },
+    {
+      "minX": -13.5,
+      "maxX": 13.5,
+      "minZ": -56,
+      "maxZ": -31
+    }
+  ],
+  "anchors": {
+    "courtyardExit": {
+      "x": 0,
+      "z": -10.8,
+      "anchorVerified": false,
+      "snapTargetY": null
+    },
+    "northTerminus": {
+      "x": 0,
+      "z": -56.5,
+      "anchorVerified": false,
+      "snapTargetY": null
+    }
+  },
+  "anchorVerified": false,
+  "assetPath": null,
+  "snapTargetY": null,
+  "loadPolicy": "single-sector-on-demand; unload before loading another sector",
+  "budgets": {
+    "drawCallsPerSector": 150,
+    "activeLightsTarget": 2,
+    "activeLightsMaximum": 3,
+    "vramMiBMaximum": 105
+  },
+  "constraints": {
+    "budgetBRL": 0,
+    "audio": false,
+    "productionDeploy": false,
+    "unlockOtherFloors": false
+  }
+}
