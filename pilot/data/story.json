@@ -28,24 +28,11 @@
     "modularGlbCount": 1,
     "areas": [
       "alvo rúnico de Magia e Duelo",
-      "caldeirão pessoal de Poções e Alquimia",
-      "canteiros de Lírio de Luz, Lavanda Lunar e Rosa de Gelo",
-      "refúgio seguro de Lumifelis, Corujalume e Coelho-de-Cristal",
+      "bancada de estudos de Poções e Alquimia",
+      "bancada de observação de espécimes estudados para o herbário",
+      "registros das criaturas efetivamente estudadas; Coelho Temporus é o único pet",
       "altar dos oito selos, relíquias e páginas da fundação"
     ],
-    "customization": {
-      "spell": "Transfiguração",
-      "seasons": [
-        "Outono",
-        "Inverno",
-        "Observatório"
-      ],
-      "housePalettes": [
-        "Aurora",
-        "Brumafria",
-        "Raizalta"
-      ]
-    },
     "social": {
       "optionalTrustedClassmateInvites": true,
       "activities": [
@@ -56,7 +43,8 @@
     "advancedTraining": {
       "nonVerbalMagicFromYear": 6,
       "comboAndPrecision": true
-    }
+    },
+    "visualStudy": "paletas de luz e transformações demonstradas em aula; sem personalização de personagem ou ambiente"
   },
   "ghosts": [
     {
