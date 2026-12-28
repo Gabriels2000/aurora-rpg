@@ -16,11 +16,11 @@ const walk = (absolute, relative, output) => {
   }
 };
 const files = [];
-for (const dir of ["pilot/src", "pilot/data", "pilot/public/assets", "pilot/scripts", "blender", "docs"]) {
+for (const dir of ["pilot/src", "pilot/data", "pilot/public/assets", "pilot/scripts", "blender", ".github", "docs"]) {
   const absolute = path.join(repoRoot, dir);
   if (fs.existsSync(absolute)) walk(absolute, dir, files);
 }
-for (const file of ["README.md", "pilot/README.md", "pilot/TEST_PLAN.md", "pilot/index.html", "pilot/package.json", "manifest.webmanifest"]) {
+for (const file of ["README.md", "pilot/README.md", "pilot/TEST_PLAN.md", "pilot/index.html", "pilot/package.json", "manifest.webmanifest", "sw.js"]) {
   const absolute = path.join(repoRoot, file);
   if (fs.existsSync(absolute)) files.push({ path: file, absolute });
 }
