@@ -460,6 +460,15 @@ function runSceneTransition(change, duration = 220) {
   }, duration);
 }
 window.__auroraTransition = runSceneTransition;
+const cameraRotateButton = document.getElementById("cameraRotate");
+let cameraQuarterTurn = 0;
+cameraRotateButton?.addEventListener("click", () => {
+  cameraQuarterTurn = (cameraQuarterTurn + 1) % 4;
+  runSceneTransition(() => {
+    camera.alpha = Math.PI / 2 + cameraQuarterTurn * Math.PI / 2;
+    cameraRotateButton.setAttribute("aria-label", "Girar câmera; orientação " + (cameraQuarterTurn * 90) + " graus");
+  }, 140);
+});
 
 const storyPanel = document.createElement("section");
 storyPanel.id = "storyPanel";
