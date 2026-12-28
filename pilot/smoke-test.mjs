@@ -55,6 +55,9 @@ try{
  await page.locator('#houseChoices [data-house="Aurora"]').click();
  await page.locator("#dialogClose").click();
  await page.locator("#aurora-after-courtyard").waitFor({ state: "visible", timeout: 10000 });
+ await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+ await page.waitForFunction(() => { const a = window.__auroraAssetStatus?.(); return a && a.courtyardLoaded && a.protagonistLoaded; }, undefined, { timeout: 90000, polling: 100 });
+ await page.locator("#aurora-after-courtyard").waitFor({ state: "visible", timeout: 10000 });
  if (await page.locator("#aurora-corner-hud").isVisible()) throw Error("HUD should be hidden during the cutscene");
  await page.locator("#aurora-after-courtyard button").click();
  if (!(await page.locator("#aurora-after-courtyard .ac-letter").isVisible())) throw Error("Cutscene letter was not displayed");
