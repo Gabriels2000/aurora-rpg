@@ -363,9 +363,9 @@ jobs:
                 d.activePointers.some(([,dir])=>dir==='up') &&
                 d.input.down===-1;
             },undefined,{timeout:5000,polling:25}).catch(async error=>{
-              const diagnostic=await page.evaluate(()=>({lastPointerEvent:window.__auroraDebug?.lastPointerEvent,
+              const diagnostic=await page.evaluate(({x,y})=>({lastPointerEvent:window.__auroraDebug?.lastPointerEvent,
                 activePointers:window.__auroraDebug?.activePointers,input:window.__auroraDebug?.input,
-                hit:document.elementFromPoint(bounds.x+bounds.width/2,bounds.y+bounds.height/2)?.outerHTML}));
+                hit:document.elementFromPoint(x,y)?.outerHTML}),{x:point.x,y:point.y});
               throw new Error('Android CDP touch did not reach D-pad pointer handler: '+JSON.stringify(diagnostic)+'; '+error.message);
             });
             await page.waitForTimeout(700);
