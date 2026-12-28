@@ -83,15 +83,15 @@ assert.ok(schedule.specialEvents.every(e=>e.canonical === true && e.planned === 
 assert.equal(schedule.eventImplementation.implementationStatus, "PARTIALLY_IMPLEMENTED");
 assert.equal(schedule.eventImplementation.canonicalSpecialEventCount, 10);
 assert.equal(schedule.eventImplementation.implementedYear1EventCount, 2);
-assert.equal(schedule.eventImplementation.plannedSpecialEventCount, 10);
+assert.equal(schedule.eventImplementation.plannedSpecialEventCount, 10);\nassert.deepEqual(schoolEvents.events.map(e=>e.id), ["year1_arrival_ceremony", "year1_first_light"]);\nassert.equal(new Set(schoolEvents.events.map(e=>e.id)).size, schoolEvents.events.length, "year-one narrative event IDs must be unique");\nassert.ok(schoolEvents.events.every(e => e.implementationStatus === "IMPLEMENTED"), "only the two defined year-one narrative events are implemented");\nassert.ok(schedule.year1RuntimeEvents.every(e => schoolEvents.events.some(s => s.id === e.id)), "every implemented year-one event must exist in school-events-year1.json");\nassert.ok(schedule.specialEvents.every(e => e.playable === false && e.implementationStatus === "PLANNED"), "none of the ten calendar events may be playable or implemented");
 assert.deepEqual(schedule.eventImplementation.implementedEventIds, schoolEvents.events.map(e=>e.id));
 assert.deepEqual(systems.events.list, schedule.specialEvents.map(e=>e.name), "systems and schedule must preserve the same ten canonical event names");
 assert.equal(world.schoolSystems.events.canonicalSpecialEventCount, 10);
 assert.equal(story.schoolSystemsCanon.events.canonicalSpecialEventCount, 10);
 assert.equal(systems.events.canonicalSpecialEventCount, 10);
-assert.equal(world.schoolSystems.events.unimplementedSpecialEventCount, 8);
-assert.equal(story.schoolSystemsCanon.events.unimplementedSpecialEventCount, 8);
-assert.equal(systems.events.unimplementedSpecialEventCount, 8);
+assert.equal(world.schoolSystems.events.unimplementedSpecialEventCount, 10);
+assert.equal(story.schoolSystemsCanon.events.unimplementedSpecialEventCount, 10);
+assert.equal(systems.events.unimplementedSpecialEventCount, 10);
 assert.equal(world.schoolSystems.events.implementationStatus, "PARTIALLY_IMPLEMENTED");
 assert.equal(story.schoolSystemsCanon.events.implementationStatus, "PARTIALLY_IMPLEMENTED");
 assert.equal(systems.events.implementationStatus, "PARTIALLY_IMPLEMENTED");
@@ -125,7 +125,7 @@ assert.throws(()=>validateSpecialSpaces(["Câmara com canteiros"]), /specialSpac
 assert.throws(()=>validateSpecialSpaces(["Câmara com cultivo e plantio"]), /specialSpaces/);
 assert.throws(()=>validateHerbariumMentions(["herbário"]), /strictly academic/);
 assert.throws(()=>validateHerbariumMentions(["herbário para estudo e consulta com cultivo e plantio"]), /explicitly forbid/);
-assert.doesNotThrow(()=>validateHerbariumMentions(["herbário: recurso acadêmico de consulta e catalogação; sem plantio, cultivo, colheita ou jardinagem jogável"]));
+assert.doesNotThrow(()=>validateHerbariumMentions(["herbário: recurso acadêmico de consulta e catalogação; sem atividades práticas de plantio, cultivo ou colheita"]));
 assert.deepEqual(world.canonicalScopeExclusions.prohibited, ["skins","pesca","culinária","xadrez","fotografia/modo foto","jardinagem","decoração","colecionáveis pesados","uniformes extras","outros pets","pets sem função"]);
 assert.equal(world.canonicalScopeExclusions.singlePet.id, "coelho_temporus");
 assert.equal(world.canonicalScopeExclusions.singlePet.functions.length, 6);
