@@ -41,6 +41,8 @@ const quality = document.getElementById("quality");
 const qualityStatus = document.getElementById("qualityStatus");
 let pendingQuality = quality?.value || "auto";
 let rendererReady = false;
+let softwareRendererDetected = false;
+let autoQualityDowngraded = false;
 function qualityLabel(mode) {
   const selected = mode === "auto" ? (isTouchDevice ? "low" : "balanced") : mode;
   return selected === "low" ? "Baixa" : (selected === "high" ? "Alta" : "Equilibrada");
@@ -949,6 +951,8 @@ let facingYaw = player.rotation.y;
 let protagonistRoot = null;
 let fpsFrames = 0;
 let fpsElapsed = 0;
+let lowFpsSamples = 0;
+let recoveryFpsSamples = 0;
 let frameCount = 0;
 let lastFrameAt = performance.now();
 scene.onBeforeRenderObservable.add(() => {
@@ -1054,7 +1058,26 @@ scene.onBeforeRenderObservable.add(() => {
   }
   if (frameCount === 1) document.getElementById("fps").textContent = "FPS 0";
   if (fpsElapsed >= 0.5) {
-    document.getElementById("fps").textContent = "FPS " + Math.round(fpsFrames / fpsElapsed);
+    const sampledFps = fpsFrames / Math.max(0.001, fpsElapsed);
+    document.getElementById("fps").textContent = "FPS " + Math.round(sampledFps);
+    // Auto mode protects weaker integrated GPUs with hysteresis: lower render
+    // scale/shadows only after sustained slow frames, restore only after a
+    // longer stable window. Explicit user quality choices are never overridden.
+    if (pendingQuality === "auto" && !isTouchDevice && !softwareRendererDetected) {
+      lowFpsSamples = sampledFps < 42 ? lowFpsSamples + 1 : 0;
+      recoveryFpsSamples = sampledFps > 56 ? recoveryFpsSamples + 1 : 0;
+      if (!autoQualityDowngraded && lowFpsSamples >= 3) {
+        autoQualityDowngraded = true;
+        lowFpsSamples = 0;
+        recoveryFpsSamples = 0;
+        setQuality("auto");
+      } else if (autoQualityDowngraded && recoveryFpsSamples >= 12) {
+        autoQualityDowngraded = false;
+        lowFpsSamples = 0;
+        recoveryFpsSamples = 0;
+        setQuality("auto");
+      }
+    }
     fpsFrames = 0;
     fpsElapsed = 0;
   }
