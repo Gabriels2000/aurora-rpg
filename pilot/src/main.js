@@ -94,11 +94,11 @@ scene.collisionsEnabled = false;
 
 const SPAWN_POSITION = Object.freeze({ x: 1.5, z: 8 });
 const CAMERA_LOOK_AHEAD_Z = 0.9;
-const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2, 0.58, 10.5, new Vector3(SPAWN_POSITION.x, 1.05, SPAWN_POSITION.z - CAMERA_LOOK_AHEAD_Z), scene);
+const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2, 0.40, 10.5, new Vector3(SPAWN_POSITION.x, 1.05, SPAWN_POSITION.z - CAMERA_LOOK_AHEAD_Z), scene);
 camera.mode = ArcRotateCamera.ORTHOGRAPHIC_CAMERA;
 camera.minZ = 0.5;
 camera.inputs.clear();
-camera.lowerBetaLimit = 0.65;
+camera.lowerBetaLimit = 0.32; // must stay below the authored beta or Babylon clamps the spawn framing back behind the foreground wall
 camera.upperBetaLimit = 1.15;
 const setOrtho = () => {
   const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
@@ -580,6 +580,14 @@ add(noticeBoard, mats.wood, true, false);
 const noticeBoardFace = MeshBuilder.CreateBox("arrival-notice-board-face", { width: 1.62, height: 1.27, depth: 0.05 }, scene);
 noticeBoardFace.position.set(8.6, 1.55, 1.7);
 add(noticeBoardFace, mats.wall, false, false);
+// Objective marker: the board sits far east of spawn and players missed it.
+mats.warmGlow.emissiveColor = new Color3(0.55, 0.28, 0.05);
+const noticeBoardMarker = MeshBuilder.CreatePolyhedron("notice-board-objective-marker", { type: 1, size: 0.30 }, scene);
+noticeBoardMarker.position.set(8.6, 2.95, 1.8);
+noticeBoardMarker.rotation.y = Math.PI / 4;
+add(noticeBoardMarker, mats.warmGlow, false, false);
+noticeBoardMarker.isPickable = false;
+runtimeOverlayMeshes.add(noticeBoardMarker); // survive the procedural-decor suppression below
 
 const lanternTargets = [
   { id: "lantern1", x: -6.8, z: -4.7 },
@@ -659,9 +667,16 @@ function runSceneTransition(change, duration = 220) {
   }, duration);
 }
 window.__auroraTransition = runSceneTransition;
+const keys = new Set();
+const directions = new Set();
+const activePointers = new Map();
+const mouseDirections = new Set();
+const touchContacts = new Map();
+const clearDirectionalInput = () => { keys.clear(); directions.clear(); activePointers.clear(); mouseDirections.clear(); touchContacts.clear(); };
 const cameraRotateButton = document.getElementById("cameraRotate");
 let cameraQuarterTurn = 0;
 cameraRotateButton?.addEventListener("click", () => {
+  clearDirectionalInput();
   cameraQuarterTurn = (cameraQuarterTurn + 1) % 4;
   runSceneTransition(() => {
     camera.alpha = Math.PI / 2 + cameraQuarterTurn * Math.PI / 2;
@@ -848,6 +863,7 @@ function startAfterCourtyardCutscene() {
   });
 }
 function closeDialog() {
+  clearDirectionalInput();
   dialogOpen = false;
   dialog.style.display = "none";
   if (questStep === 6 && selectedHouse && !afterCourtyardCutsceneStarted) {
@@ -946,11 +962,6 @@ document.getElementById("resetProgress")?.addEventListener("click", () => {
   localStorage.removeItem("aurora-pilot-v1"); localStorage.removeItem("aurora-rpg-save-v1"); localStorage.removeItem("aurora-rpg-economy-v1"); window.location.reload();
 });
 
-const keys = new Set();
-const directions = new Set();
-const activePointers = new Map();
-const mouseDirections = new Set();
-const touchContacts = new Map();
 const directionActive = dir => directions.has(dir) || mouseDirections.has(dir) ||
   [...activePointers.values()].includes(dir) || [...touchContacts.values()].includes(dir);
 const movementKeys = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"];
@@ -982,7 +993,6 @@ window.addEventListener("keyup", event => {
   lastKeyEvent = { type: "keyup", code: event.code, key: event.key, normalized: key, repeat: event.repeat, at: performance.now() };
   keys.delete(key);
 }, { capture: true });
-const clearDirectionalInput = () => { keys.clear(); directions.clear(); activePointers.clear(); mouseDirections.clear(); touchContacts.clear(); };
 window.addEventListener("blur", clearDirectionalInput);
 document.addEventListener("visibilitychange", () => { if (document.hidden) clearDirectionalInput(); });
 // Pointer state is keyed by pointerId and released at window level. Do not bind
@@ -1222,6 +1232,7 @@ scene.onBeforeRenderObservable.add(() => {
   const rawDt = (now - lastTime) / 1000;
   const dt = Number.isFinite(rawDt) ? Math.max(0, Math.min(rawDt, 0.05)) : 0;
   lastTime = now;
+  if (dialogOpen || pauseMovement) clearDirectionalInput();
   const inputRight = Number(keys.has("d") || keys.has("arrowright") || directionActive("right"))
 - Number(keys.has("a") || keys.has("arrowleft") || directionActive("left"));
   const inputDown = Number(keys.has("s") || keys.has("arrowdown") || directionActive("down"))
@@ -1423,6 +1434,13 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
         // Muted twilight water only: no artificial turquoise neon pool.
         material.albedoColor = new Color3(0.17, 0.29, 0.35);
         if ("emissiveColor" in material) material.emissiveColor = new Color3(0.008, 0.02, 0.028);
+      }
+      if (/teal|rune glass|dais|enamel/i.test(name) && !/elowen|coat|robe|mantle/i.test(name) && "albedoColor" in material) {
+        // Origin of the neon pool: the baked "Teal rune glass" material on the
+        // Elowen rune dais and medallion enamel; earlier name rules never matched it.
+        material.albedoColor = new Color3(0.34, 0.33, 0.27);
+        if ("emissiveColor" in material) material.emissiveColor = new Color3(0.02, 0.015, 0.008);
+        if ("metallic" in material) material.metallic = 0.05;
       }
       if (/medallion|emblem|crest/i.test(name) && "albedoColor" in material) {
         material.albedoColor = new Color3(0.46, 0.37, 0.21);
