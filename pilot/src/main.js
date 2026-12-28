@@ -95,9 +95,11 @@ try {
 }
 const DPR_CAPS = Object.freeze({ low: 1.0, balanced: 1.25, high: 1.5 });
 function applyRenderScale(mode) {
-  // Headless SwiftShader is a CPU rasterizer; keep its diagnostic fallback
-  // at quarter scale so smoke tests measure a live loop instead of pixel fill cost.
-  const maxDpr = softwareRendererDetected ? 0.25 : (DPR_CAPS[mode] ?? DPR_CAPS.balanced);
+  // Mobile GPU headroom is limited: step down render scale before frame pacing collapses.
+  const mobileCaps = { low: 0.78, balanced: 0.92, high: 1.05 };
+  const mobileCap = mobileCaps[mode] || mobileCaps.balanced;
+  const desktopCap = DPR_CAPS[mode] || DPR_CAPS.balanced;
+  const maxDpr = softwareRendererDetected ? 0.25 : (isMobile ? mobileCap : desktopCap);
   const effectiveDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
   engine.setHardwareScalingLevel(1 / effectiveDpr);
 }
