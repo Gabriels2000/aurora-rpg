@@ -1008,7 +1008,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
     if (!protagonistRoot || !delta) return null;
     const distance = Math.hypot(delta.x, delta.z);
     if (distance <= 1e-6) return null;
-    const front = protagonistRoot.getDirection(new Vector3(0, 0, -1)).normalize();
+    const front = protagonistRoot.getDirection(protagonistFrontLocal).normalize();
     return front.x * (delta.x / distance) + front.z * (delta.z / distance);
   },
   get spawnCollision() { return { blocked: isMovementBlocked(0, 10), xProbe: isMovementBlocked(0.1, 10), zProbe: isMovementBlocked(0, 10.1), clear: courtyardMeta !== null && !isMovementBlocked(0, 10) }; },
@@ -1111,6 +1111,8 @@ function updateCameraFollow(dt) {
 let lastTime = performance.now();
 let facingYaw = player.rotation.y;
 let protagonistRoot = null;
+let protagonistFrontLocal = new Vector3(0, 0, 1);
+let protagonistFrontAxisSource = "pending-landmark-calibration";
 let fpsFrames = 0;
 let fpsElapsed = 0;
 let lowFpsSamples = 0;
@@ -1356,10 +1358,11 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
     characterRoot.parent = player;
     characterRoot.position.set(0, 0, 0);
     characterRoot.rotationQuaternion = null;
-    // The Blender face is authored toward -Y. After glTF Y-up export and Babylon's
-    // left-handed conversion, the visible front is local -Z; compensate the 180-degree
-    // axis mismatch here, leaving movement yaw and camera projection unchanged.
-    characterRoot.rotation.y = Math.PI;
+    // The rig's authored face is on Blender -Y: nose and eyes sit at negative Y,
+    // while the hair crown is behind them at positive Y. glTF Y-up export maps that
+    // facial direction into the model's local +Z axis in Babylon. Keep the root at 0;
+    // calibrate the runtime facing vector from the imported facial landmarks below.
+    characterRoot.rotation.y = 0;
     protagonistRoot = characterRoot;
     const characterMeshes = result.meshes.filter(mesh => mesh.getTotalVertices?.() > 0 && mesh.getBoundingInfo);
     characterRoot.computeWorldMatrix(true);
@@ -1396,6 +1399,16 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
       new Vector3(worldMax.x, worldMin.y, worldMin.z), new Vector3(worldMax.x, worldMin.y, worldMax.z),
       new Vector3(worldMax.x, worldMax.y, worldMin.z), new Vector3(worldMax.x, worldMax.y, worldMax.z)
     ];
+    const noseLandmark = characterMeshes.find(mesh => /student nose/i.test(mesh.name));
+    const hairLandmark = characterMeshes.find(mesh => /student voluminous hair crown/i.test(mesh.name));
+    if (!noseLandmark || !hairLandmark) throw new Error("Protagonist facial landmarks missing; refusing assumed facing axis");
+    const noseCenter = noseLandmark.getBoundingInfo().boundingBox.centerWorld;
+    const hairCenter = hairLandmark.getBoundingInfo().boundingBox.centerWorld;
+    protagonistFrontLocal = noseCenter.subtract(hairCenter);
+    protagonistFrontLocal.y = 0;
+    if (protagonistFrontLocal.lengthSquared() < 1e-6) throw new Error("Protagonist facial landmarks do not define a horizontal facing axis");
+    protagonistFrontLocal.normalize();
+    protagonistFrontAxisSource = "imported-nose-minus-hair-crown";
     const screenCorners = worldCorners.map(point => Vector3.Project(point, Matrix.Identity(), scene.getTransformMatrix(), screenViewport));
     window.__auroraCharacterInfo = {
       sourceHeight, uniformScale,
@@ -1408,6 +1421,8 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
         maxY: Math.max(...screenCorners.map(point => point.y)) / viewHeight
       },
       facingYaw: characterRoot.rotation.y,
+      facingAxisSource: protagonistFrontAxisSource,
+      facingAxisLocal: { x: protagonistFrontLocal.x, z: protagonistFrontLocal.z },
       cameraTarget: { x: camera.target.x, y: camera.target.y, z: camera.target.z },
       cameraRadius: camera.radius
     };
