@@ -1,0 +1,347 @@
+{
+  "version": "1.0.0",
+  "canonical": true,
+  "school": "Academia Aurora",
+  "scope": "arco principal do 1º ao 8º ano",
+  "globalRules": {
+    "audio": false,
+    "zeroAudio": "sem Web Audio API, música audível, SFX ou controles de som",
+    "implementationPriority": "Vertical Slice completo do 1º Ano antes de expansão",
+    "chamberSealCount": 8,
+    "yearlySealUnlock": true
+  },
+  "firstLightChamber": {
+    "id": "first_light_chamber",
+    "name": "Câmara da Primeira Luz",
+    "location": "Subsolo do Pátio",
+    "accessYears": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "unlock": "um novo selo e ala interna por ano, condicionado ao domínio demonstrado nas matérias",
+    "modularGlbCount": 1,
+    "areas": [
+      "alvo rúnico de Magia e Duelo",
+      "caldeirão pessoal de Poções e Alquimia",
+      "canteiros de Lírio de Luz, Lavanda Lunar e Rosa de Gelo",
+      "refúgio seguro de Lumifelis, Corujalume e Coelho-de-Cristal",
+      "altar dos oito selos, relíquias e páginas da fundação"
+    ],
+    "customization": {
+      "spell": "Transfiguração",
+      "seasons": [
+        "Outono",
+        "Inverno",
+        "Observatório"
+      ],
+      "housePalettes": [
+        "Aurora",
+        "Brumafria",
+        "Raizalta"
+      ]
+    },
+    "social": {
+      "optionalTrustedClassmateInvites": true,
+      "activities": [
+        "treino de duelo",
+        "estudo em grupo"
+      ]
+    },
+    "advancedTraining": {
+      "nonVerbalMagicFromYear": 6,
+      "comboAndPrecision": true
+    }
+  },
+  "ghosts": [
+    {
+      "id": "ghost_aurora",
+      "name": "Guardião da Casa Aurora",
+      "domain": "memórias, enigmas e atalhos da Ala Leste",
+      "personality": "observador e curioso",
+      "sharedRig": "translúcido azul/prata"
+    },
+    {
+      "id": "ghost_brumafria",
+      "name": "Guardião da Casa Brumafria",
+      "domain": "histórias antigas de duelos e honra da Ala Oeste",
+      "personality": "disciplinado e austero",
+      "sharedRig": "translúcido azul/prata"
+    },
+    {
+      "id": "ghost_raizalta",
+      "name": "Guardião da Casa Raizalta",
+      "domain": "segredos botânicos, estufas e Ala Sul",
+      "personality": "paciente e protetor",
+      "sharedRig": "translúcido azul/prata"
+    },
+    {
+      "id": "ghost_archive",
+      "name": "Guardião da Biblioteca/Arquivo",
+      "domain": "pistas de História da Magia e passagens para o Subsolo",
+      "personality": "enigmático e meticuloso",
+      "sharedRig": "translúcido azul/prata"
+    }
+  ],
+  "spaces": {
+    "centralKitchen": "ligada ao refeitório e Subsolo; Culinária Mágica, boatos e missões furtivas",
+    "houseCupGallery": "histórico das competições, placas dos vencedores e segredos de ex-alunos",
+    "interactivePortraitsAndStatues": "interações de humor, dicas e pistas de passagens secretas"
+  },
+  "nightPatrol": {
+    "window": "21h–22h",
+    "effects": [
+      "corredores silenciosos",
+      "fantasmas ativos",
+      "passagens ocultas visualmente perceptíveis"
+    ],
+    "risk": [
+      "advertência",
+      "perda proporcional de pontos"
+    ],
+    "fairness": "aviso claro, regra conhecida e resposta proporcional"
+  },
+  "foundationPages": {
+    "distributedAcrossFloors": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "collectible": "páginas e fragmentos sobre a fundação",
+    "eachLinkedToSeal": true
+  },
+  "annualArcs": [
+    {
+      "year": 1,
+      "title": "O Mistério da Primeira Luz",
+      "seal": 1,
+      "beats": [
+        "lanternas e medalhão pulsam runas à noite",
+        "Lumen e Clarus permitem interpretar pistas iniciais",
+        "reunir dez runas com ajuda de Elowen e dos fantasmas",
+        "descobrir a entrada e abrir o primeiro selo"
+      ],
+      "subjects": [
+        "Magia",
+        "História da Magia",
+        "Herbologia",
+        "Caligrafia Rúnica"
+      ],
+      "verticalSlice": true
+    },
+    {
+      "year": 2,
+      "title": "O Sinal das Estufas",
+      "seal": 2,
+      "beats": [
+        "plantas raras murcham e criaturas fogem do reservatório",
+        "a crise ocorre na semana do Festival das Casas e Campeonato de Voo",
+        "investigar relações entre Herbologia, Poções e Criaturas",
+        "proteger as espécies e abrir o segundo selo"
+      ],
+      "subjects": [
+        "Herbologia",
+        "Poções",
+        "Introdução às Criaturas",
+        "Voo em Vassouras"
+      ]
+    },
+    {
+      "year": 3,
+      "title": "O Duelo Sabotado",
+      "seal": 3,
+      "beats": [
+        "sabotagem no Grande Torneio de Duelos",
+        "indícios revelam pacto antigo entre ex-alunos ligados a famílias da República Mágica",
+        "investigar com Duelo, Runologia I e História",
+        "expor responsáveis e abrir o terceiro selo"
+      ],
+      "subjects": [
+        "Duelo",
+        "Runologia",
+        "História da Magia",
+        "Magia"
+      ]
+    },
+    {
+      "year": 4,
+      "title": "A Cidade Submersa da Expedição",
+      "seal": 4,
+      "beats": [
+        "expedição escolar encontra ruínas de academia anterior à Aurora",
+        "criaturas desconhecidas e mapas apagados desafiam a equipe",
+        "relógio rúnico revela que a fundação oficial omitiu um desastre antigo",
+        "decifrar o registro e abrir o quarto selo"
+      ],
+      "subjects": [
+        "Alquimia",
+        "História das Relíquias",
+        "Cartografia",
+        "Criaturas"
+      ]
+    },
+    {
+      "year": 5,
+      "title": "A Fórmula do Eclipse",
+      "seal": 5,
+      "beats": [
+        "composto proibido desaparece durante a Copa de Poções",
+        "experimento altera o clima do vale inteiro",
+        "escolher aliados entre Aurora, Brumafria e Raizalta sem apagar rivalidades",
+        "rastrear financiamento externo e abrir o quinto selo"
+      ],
+      "subjects": [
+        "Poções",
+        "Alquimia",
+        "Herbologia",
+        "Ética Mágica"
+      ]
+    },
+    {
+      "year": 6,
+      "title": "O Tratado Quebrado",
+      "seal": 6,
+      "beats": [
+        "delegação estrangeira acusa o governo da República Mágica de esconder relíquias na Câmara",
+        "Desafio Interescolar coloca alunos de países diferentes em cooperação tensa",
+        "Aparatação começa com restrições e destinos seguros; Magia Não Verbal estreia",
+        "negociar confiança e abrir o sexto selo"
+      ],
+      "subjects": [
+        "Aparatação",
+        "Magia Não Verbal",
+        "Política e Governo Mágico",
+        "Etiqueta e Diplomacia"
+      ]
+    },
+    {
+      "year": 7,
+      "title": "O Julgamento da Memória",
+      "seal": 7,
+      "beats": [
+        "documentos restritos do Subsolo e os quatro fantasmas contradizem a versão oficial do fundador",
+        "eleição estudantil polariza a Academia",
+        "audiência no Parlamento e na Suprema Corte ameaça a autonomia acadêmica",
+        "provas e escolhas do jogador mudam o testemunho final e abrem o sétimo selo"
+      ],
+      "subjects": [
+        "História da Magia",
+        "Pesquisa Arcana",
+        "Direito e Legislação Mágica",
+        "Ética Mágica"
+      ]
+    },
+    {
+      "year": 8,
+      "title": "O Último Selo e o Legado de Aurora",
+      "seal": 8,
+      "beats": [
+        "Desafio de Maestria reúne competências acumuladas",
+        "oitavo selo revela o verdadeiro propósito da Primeira Luz",
+        "decisões acumuladas definem destino da Academia e do mundo mágico",
+        "formatura e epílogo refletem casa, amizades, notas, ética, especialização e postura política"
+      ],
+      "subjects": [
+        "Especialização Arcana",
+        "Magia Integrada",
+        "Ética Mágica",
+        "Projeto Independente"
+      ]
+    }
+  ],
+  "specializationTracks": [
+    {
+      "id": "duel_guardian_strategist",
+      "name": "Guardião de Duelo & Estratégia",
+      "fromYear": 4,
+      "toYear": 8,
+      "subjects": [
+        "Combate",
+        "Defesa",
+        "Duelo",
+        "Estratégia"
+      ],
+      "focus": "tática, proteção, precisão e liderança"
+    },
+    {
+      "id": "alchemist_botanist",
+      "name": "Alquimista & Botânico",
+      "fromYear": 4,
+      "toYear": 8,
+      "subjects": [
+        "Poções",
+        "Alquimia",
+        "Herbologia",
+        "Cura"
+      ],
+      "focus": "formulações, cultivo, ecossistemas e cuidado"
+    },
+    {
+      "id": "archivist_runologist",
+      "name": "Arquivista & Runólogo",
+      "fromYear": 4,
+      "toYear": 8,
+      "subjects": [
+        "História",
+        "Runologia",
+        "Línguas Antigas",
+        "Pesquisa"
+      ],
+      "focus": "fontes, tradução, inscrições e investigação"
+    },
+    {
+      "id": "naturalist_explorer",
+      "name": "Naturalista & Explorador",
+      "fromYear": 4,
+      "toYear": 8,
+      "subjects": [
+        "Criaturas",
+        "Voo",
+        "Cartografia",
+        "Sobrevivência"
+      ],
+      "focus": "observação, orientação, expedição e preservação"
+    },
+    {
+      "id": "diplomat_arcane_lawgiver",
+      "name": "Diplomata & Legislador Arcano",
+      "fromYear": 4,
+      "toYear": 8,
+      "subjects": [
+        "Ética",
+        "Política",
+        "Direito",
+        "Etiqueta"
+      ],
+      "focus": "negociação, instituições, responsabilidade e legislação"
+    }
+  ],
+  "endings": {
+    "variables": [
+      "casa",
+      "amizades",
+      "notas",
+      "ética mágica",
+      "especialização",
+      "postura política"
+    ],
+    "outcome": "destino da Academia, do mundo mágico e tom da formatura"
+  },
+  "productionFence": {
+    "docsAndJsonOnlyThisBatch": true,
+    "noNew3dAssets": true,
+    "noAudio": true,
+    "noExternalCdn": true,
+    "verticalSliceFirstYearOnly": true
+  }
+}
