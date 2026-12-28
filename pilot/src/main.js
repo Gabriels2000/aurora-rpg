@@ -8,7 +8,7 @@ import { createSchoolEventEngine } from "./school-events.js";
 import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader.js";
 import {
   ArcRotateCamera, Color3, Color4, DirectionalLight, Engine, HemisphericLight,
-  Matrix, MeshBuilder, PBRMaterial, PointLight, Scene, ShadowGenerator, TransformNode, Vector3,
+  Matrix, MeshBuilder, PBRMaterial, Scene, ShadowGenerator, StandardMaterial, TransformNode, Vector3,
   ImageProcessingConfiguration, ParticleSystem, DynamicTexture, Texture
 } from "@babylonjs/core";
 
@@ -108,15 +108,15 @@ const setOrtho = () => {
 };
 setOrtho();
 
-scene.ambientColor = new Color3(0.13, 0.19, 0.20);
+scene.ambientColor = new Color3(0.18, 0.22, 0.21);
 const skyFill = new HemisphericLight("sky-fill", new Vector3(0.1, 1, -0.15), scene);
-skyFill.intensity = 1.02;
-skyFill.diffuse = new Color3(0.48, 0.59, 0.76);
-skyFill.groundColor = new Color3(0.10, 0.16, 0.13);
+skyFill.intensity = 1.28;
+skyFill.diffuse = new Color3(0.58, 0.68, 0.82);
+skyFill.groundColor = new Color3(0.15, 0.22, 0.17);
 const sun = new DirectionalLight("autumn-twilight", new Vector3(-0.48, -1, 0.32), scene);
 sun.position = new Vector3(-12, 9, -8);
-sun.diffuse = new Color3(1.0, 0.66, 0.38);
-sun.intensity = 0.78;
+sun.diffuse = new Color3(1.0, 0.72, 0.48);
+sun.intensity = 0.92;
 const shadows = new ShadowGenerator(512, sun);
 if (engine.webGLVersion >= 2) {
   shadows.usePercentageCloserFiltering = true;
@@ -126,7 +126,7 @@ if (engine.webGLVersion >= 2) {
 }
 scene.imageProcessingConfiguration.toneMappingEnabled = true;
 scene.imageProcessingConfiguration.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
-scene.imageProcessingConfiguration.exposure = 1.0;
+scene.imageProcessingConfiguration.exposure = 1.12;
 scene.imageProcessingConfiguration.contrast = 1.12;
 
 function material(name, color, roughness = 0.9, metallic = 0) {
@@ -311,15 +311,38 @@ warmFireflies.direction2 = new Vector3(0.08, 0.18, 0.08);
 warmFireflies.minEmitPower = 0.02; warmFireflies.maxEmitPower = 0.08;
 warmFireflies.blendMode = ParticleSystem.BLENDMODE_ADD;
 warmFireflies.start();
-window.__auroraVisualStatus = () => ({ particleSystems: scene.particleSystems.map(system => system.name), palette: "autumn-twilight-moss", audio: false });
-const lanternLights = [[-6.8, 2.55, -4.7], [6.8, 2.55, -4.7], [3.8, 2.55, 7.4]].map((position, index) => {
-  const light = new PointLight("amber-lantern-pool-" + index, new Vector3(...position), scene);
-  light.diffuse = new Color3(1, 0.58, 0.25);
-  light.intensity = 0.78;
-  light.range = 10;
-  return light;
+window.__auroraVisualStatus = () => ({
+  particleSystems: scene.particleSystems.map(system => system.name),
+  palette: "autumn-twilight-moss",
+  activeLights: scene.lights.filter(light => light.isEnabled()).length,
+  lightTypes: scene.lights.filter(light => light.isEnabled()).map(light => light.getClassName()),
+  amberPools: lanternLights.length,
+  audio: false
 });
-const gameplayLights = new Set([skyFill, sun, ...lanternLights]);
+// Amber pools are emissive surfaces, not extra dynamic lights. Keep only the
+// hemispheric twilight fill and directional key to avoid 5-light PBR shaders.
+const lanternLights = [[-6.8, -4.7], [6.8, -4.7], [3.8, 7.4]].map(([x, z], index) => {
+  const poolMaterial = new StandardMaterial("amber-lantern-pool-material-" + index, scene);
+  poolMaterial.disableLighting = true;
+  poolMaterial.diffuseColor = new Color3(0.10, 0.045, 0.015);
+  poolMaterial.emissiveColor = new Color3(0.055, 0.020, 0.006);
+  poolMaterial.alpha = 0.15;
+  poolMaterial.backFaceCulling = false;
+  const pool = MeshBuilder.CreateDisc("amber-lantern-pool-" + index, { radius: 1.6, tessellation: 32 }, scene);
+  pool.rotation.x = -Math.PI / 2;
+  pool.position.set(x, 0.035, z);
+  pool.scaling.set(1.15, 1, 1.15);
+  pool.material = poolMaterial;
+  pool.isPickable = false;
+  return {
+    set intensity(value) {
+      const strength = Math.max(0, Math.min(1.15, Number(value) || 0));
+      poolMaterial.emissiveColor = new Color3(0.20 * strength, 0.075 * strength, 0.018 * strength);
+      poolMaterial.alpha = 0.10 + strength * 0.09;
+    }
+  };
+});
+const gameplayLights = new Set([skyFill, sun]);
 function enforceLightBudget() {
   // Imported GLBs may contain KHR_lights_punctual entries. Remove them before
   // any imported PBR material is allowed to compile its first shader.
@@ -1314,7 +1337,7 @@ async function preflightGlb(url) {
 preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.ImportMeshAsync(null, "/assets/", "aurora_academy_courtyard.glb", scene))
   .then(result => {
     const remainingLights = enforceLightBudget();
-    if (remainingLights > 5) throw new Error("Imported GLB exceeded the five-light runtime budget: " + remainingLights);
+    if (remainingLights > 2) throw new Error("Imported GLB exceeded the two-light runtime budget: " + remainingLights);
     // Limit every imported material explicitly as a second line of defense
     // against driver-specific light selection during shader compilation.
     scene.materials.forEach(material => {
