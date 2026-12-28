@@ -64,6 +64,7 @@ assert.equal(schedule.timeModel, "action_blocks_only");
 assert.equal(schedule.pausedTimeAdvances, false);
 
 assert.equal(world.floors.length, 8, "eight main floors");
+assert.equal(world.floors[0].name, "Térreo e recepção", "ground floor reception label retained");
 assert.equal(world.academicAreas.length, 41, "41 canonical academic areas");
 assert.equal(world.population.students, 192);
 assert.equal(world.population.staff, 37);

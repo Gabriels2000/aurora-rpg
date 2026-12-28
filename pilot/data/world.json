@@ -4,8 +4,8 @@
   "floors": [
     {
       "floor": 1,
-      "name": "Piso acadêmico e circulação",
-      "description": "corredores de ligação, escadarias, acesso controlado às alas residenciais e distribuição vertical entre os oito andares principais"
+      "name": "Térreo e recepção",
+      "description": "recepção principal, entrada da Academia, corredores de ligação, escadarias e distribuição vertical entre os oito andares principais"
     },
     {
       "floor": 2,
