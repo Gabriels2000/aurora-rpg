@@ -338,6 +338,13 @@ const importedLightGuard = scene.onNewLightAddedObservable.add(light => {
   }
 });
 
+// Apply the PBR light cap as soon as imported materials enter the scene.
+// Setting it only after ImportMeshAsync can be too late on WebKit: the GLTF
+// loader may request the first shader variant while import is still resolving.
+const importedMaterialGuard = scene.onNewMaterialAddedObservable.add(material => {
+  if ("maxSimultaneousLights" in material) material.maxSimultaneousLights = 3;
+});
+
 // Visible protagonist is exclusively the Blender-authored rig; no procedural visual fallback.
 const player = new TransformNode("player-root", scene);
 player.position.set(SPAWN_POSITION.x, 0, SPAWN_POSITION.z);
