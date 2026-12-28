@@ -1295,9 +1295,10 @@ scene.onBeforeRenderObservable.add(() => {
     // Resolve the intended position explicitly, then mirror it to the visual root.
     const nextX = Math.max(-19.2, Math.min(19.2, player.position.x + x * speed * dt));
     const nextZ = Math.max(-15.2, Math.min(15.2, player.position.z + z * speed * dt));
-    const blockedX = isMovementBlocked(nextX, player.position.z);
+    const currentlyBlocked = isMovementBlocked(player.position.x, player.position.z);
+    const blockedX = !currentlyBlocked && isMovementBlocked(nextX, player.position.z);
     const tryX = blockedX ? player.position.x : nextX;
-    const blockedZ = isMovementBlocked(tryX, nextZ);
+    const blockedZ = !currentlyBlocked && isMovementBlocked(tryX, nextZ);
     const tryZ = blockedZ ? player.position.z : nextZ;
     lastMovementDebug = {
       dt, paused: pauseMovement, keys: [...keys],

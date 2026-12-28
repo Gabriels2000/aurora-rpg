@@ -24,46 +24,200 @@
   ],
   "obstacles": [
     {
+      "id": "entrance-stairs",
+      "minX": -3.4,
+      "maxX": 3.4,
+      "minZ": -12.3,
+      "maxZ": -9.18
+    },
+    {
       "id": "academy",
-      "minX": -11,
-      "maxX": 11,
+      "minX": -10.4,
+      "maxX": 10.4,
       "minZ": -16,
-      "maxZ": -12
+      "maxZ": -11.85
     },
     {
       "id": "cart",
-      "minX": -11,
-      "maxX": -7,
-      "minZ": 1.4,
-      "maxZ": 3.6
+      "minX": -10.75,
+      "maxX": -7.25,
+      "minZ": 1.55,
+      "maxZ": 3.26
     },
     {
       "id": "noticeboard",
-      "minX": 7.2,
-      "maxX": 10,
-      "minZ": 0.4,
-      "maxZ": 1.6
+      "minX": 7.4,
+      "maxX": 9.8,
+      "minZ": 0.7,
+      "maxZ": 1.18
+    },
+    {
+      "id": "lantern1",
+      "minX": -6.94,
+      "maxX": -6.66,
+      "minZ": -4.84,
+      "maxZ": -4.56
+    },
+    {
+      "id": "lantern2",
+      "minX": 6.66,
+      "maxX": 6.94,
+      "minZ": -4.84,
+      "maxZ": -4.56
     },
     {
       "id": "lantern3",
-      "minX": 3.35,
-      "maxX": 4.25,
-      "minZ": 6.95,
-      "maxZ": 7.85
+      "minX": 3.66,
+      "maxX": 3.94,
+      "minZ": 7.26,
+      "maxZ": 7.54
+    },
+    {
+      "id": "bench-west",
+      "minX": -9.3,
+      "maxX": -6.7,
+      "minZ": 6.69,
+      "maxZ": 7.32
+    },
+    {
+      "id": "bench-east",
+      "minX": 6.7,
+      "maxX": 9.3,
+      "minZ": 6.69,
+      "maxZ": 7.32
+    },
+    {
+      "id": "elowen",
+      "minX": -0.55,
+      "maxX": 0.55,
+      "minZ": -2.05,
+      "maxZ": -0.95
+    },
+    {
+      "id": "pine-1",
+      "minX": -19.397,
+      "maxX": -16.603,
+      "minZ": -13.397,
+      "maxZ": -10.603
+    },
+    {
+      "id": "pine-2",
+      "minX": -16.27,
+      "maxX": -13.73,
+      "minZ": -6.27,
+      "maxZ": -3.73
+    },
+    {
+      "id": "pine-3",
+      "minX": -19.397,
+      "maxX": -16.603,
+      "minZ": 2.603,
+      "maxZ": 5.397
+    },
+    {
+      "id": "pine-4",
+      "minX": -15.143,
+      "maxX": -12.857,
+      "minZ": 10.857,
+      "maxZ": 13.143
+    },
+    {
+      "id": "pine-5",
+      "minX": 12.857,
+      "maxX": 15.143,
+      "minZ": 10.857,
+      "maxZ": 13.143
+    },
+    {
+      "id": "pine-6",
+      "minX": 16.603,
+      "maxX": 19.397,
+      "minZ": 2.603,
+      "maxZ": 5.397
+    },
+    {
+      "id": "pine-7",
+      "minX": 13.73,
+      "maxX": 16.27,
+      "minZ": -6.27,
+      "maxZ": -3.73
+    },
+    {
+      "id": "pine-8",
+      "minX": 16.603,
+      "maxX": 19.397,
+      "minZ": -13.397,
+      "maxZ": -10.603
+    },
+    {
+      "id": "pine-9",
+      "minX": -12.016,
+      "maxX": -9.984,
+      "minZ": 7.984,
+      "maxZ": 10.016
+    },
+    {
+      "id": "pine-10",
+      "minX": 9.984,
+      "maxX": 12.016,
+      "minZ": 7.984,
+      "maxZ": 10.016
+    },
+    {
+      "id": "deciduous-1",
+      "minX": -16.419999999999998,
+      "maxX": -15.979999999999999,
+      "minZ": 8.28,
+      "maxZ": 8.72
+    },
+    {
+      "id": "deciduous-2",
+      "minX": 15.88,
+      "maxX": 16.32,
+      "minZ": -1.42,
+      "maxZ": -0.98
+    },
+    {
+      "id": "deciduous-3",
+      "minX": -16.72,
+      "maxX": -16.28,
+      "minZ": -3.4200000000000004,
+      "maxZ": -2.98
+    },
+    {
+      "id": "deciduous-4",
+      "minX": 13.28,
+      "maxX": 13.72,
+      "minZ": 10.28,
+      "maxZ": 10.72
+    },
+    {
+      "id": "barrel",
+      "minX": -15.53,
+      "maxX": -14.47,
+      "minZ": -0.53,
+      "maxZ": 0.53
+    },
+    {
+      "id": "carriage",
+      "minX": -15.42,
+      "maxX": -11.58,
+      "minZ": 13.25,
+      "maxZ": 14.75
     },
     {
       "id": "east-wall",
-      "minX": 17.4,
-      "maxX": 18,
-      "minZ": -16,
-      "maxZ": 16
+      "minX": 17.25,
+      "maxX": 18.15,
+      "minZ": -15.5,
+      "maxZ": 15.5
     },
     {
       "id": "west-wall",
-      "minX": -18,
-      "maxX": -17.4,
-      "minZ": -16,
-      "maxZ": 16
+      "minX": -18.15,
+      "maxX": -17.25,
+      "minZ": -15.5,
+      "maxZ": 15.5
     }
   ],
   "anchors": {
