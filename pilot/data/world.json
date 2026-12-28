@@ -2858,9 +2858,9 @@
     "uniform": {
       "oneStandardSchoolUniform": true,
       "houseColorChangesWithSelection": true,
-      "extraUniformsForbidden": true,
       "status": "NÃO IMPLEMENTADO",
-      "appearanceCustomizationForbidden": true
+      "appearanceCustomizationForbidden": true,
+      "onlyStandardUniform": true
     },
     "potionNotebook": {
       "recipesOnlyForPotions": true,
