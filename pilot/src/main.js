@@ -48,7 +48,22 @@ const quality = document.getElementById("quality");
 const qualityStatus = document.getElementById("qualityStatus");
 let pendingQuality = quality?.value || "auto";
 let rendererReady = false;
-let softwareRendererDetected = false;
+function probeSoftwareRenderer() {
+  let gl = null;
+  try {
+    const probeCanvas = document.createElement("canvas");
+    gl = probeCanvas.getContext("webgl2") || probeCanvas.getContext("webgl");
+    const ext = gl?.getExtension("WEBGL_debug_renderer_info");
+    const renderer = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || "") : "";
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return /swiftshader|llvmpipe|software rasterizer/i.test(renderer);
+  } catch {
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return false;
+  }
+}
+const softwareRendererHint = probeSoftwareRenderer();
+let softwareRendererDetected = softwareRendererHint;
 let autoQualityDowngraded = false;
 function qualityLabel(mode) {
   const selected = mode === "auto" ? (isTouchDevice || softwareRendererDetected || autoQualityDowngraded ? "low" : "balanced") : mode;
@@ -63,8 +78,10 @@ const canvas = document.getElementById("renderCanvas");
 const isMobile = isTouchDevice;
 let engine;
 try {
-  engine = new Engine(canvas, !isMobile, {
-    antialias: !isMobile,
+  // SwiftShader's multisample path is disproportionately expensive. Detect it
+  // before creating the gameplay context so software fallback starts without MSAA.
+  engine = new Engine(canvas, !isMobile && !softwareRendererHint, {
+    antialias: !isMobile && !softwareRendererHint,
     preserveDrawingBuffer: false,
     stencil: false,
     adaptToDeviceRatio: false,
@@ -76,7 +93,7 @@ try {
 }
 const DPR_CAPS = Object.freeze({ low: 1.0, balanced: 1.25, high: 1.5 });
 function applyRenderScale(mode) {
-  const maxDpr = DPR_CAPS[mode] ?? DPR_CAPS.balanced;
+  const maxDpr = softwareRendererDetected ? 0.5 : (DPR_CAPS[mode] ?? DPR_CAPS.balanced);
   const effectiveDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
   engine.setHardwareScalingLevel(1 / effectiveDpr);
 }
@@ -994,7 +1011,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
       bounds: { minX: CAMERA_FOLLOW.minX, maxX: CAMERA_FOLLOW.maxX, minZ: CAMERA_FOLLOW.minZ, maxZ: CAMERA_FOLLOW.maxZ }
     };
   },
-  telemetry() { return { drawCalls: engine._drawCalls?.current ?? null, activeTriangles: Math.round(scene.getActiveIndices() / 3), activeMeshes: scene.getActiveMeshes().length, effectiveDpr: 1 / engine.getHardwareScalingLevel() }; },
+  telemetry() { return { drawCalls: engine._drawCalls?.current ?? null, activeTriangles: Math.round(scene.getActiveIndices() / 3), activeMeshes: scene.getActiveMeshes().length, effectiveDpr: 1 / engine.getHardwareScalingLevel(), softwareRendererDetected, shadowsEnabled: scene.shadowsEnabled, renderWidth: engine.getRenderWidth(), renderHeight: engine.getRenderHeight() }; },
   get frameCount() { return frameCount; }, get lastFrameAt() { return lastFrameAt; },
   get frameTimeSamples() { return [...frameTimeSamples]; },
   get frameTimeSampleTotal() { return frameTimeSampleTotal; },
@@ -1450,7 +1467,7 @@ function setQuality(mode) {
       return ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || "") : "";
     } catch { return ""; }
   })();
-  softwareRendererDetected = /swiftshader|llvmpipe|software rasterizer/i.test(rendererInfo);
+  softwareRendererDetected = softwareRendererHint || /swiftshader|llvmpipe|software rasterizer/i.test(rendererInfo);
   const selected = mode === "auto" ? (isTouchDevice || softwareRendererDetected || autoQualityDowngraded ? "low" : "balanced") : mode;
   const preset = DPR_CAPS[selected] ? selected : "balanced";
   applyRenderScale(preset);
@@ -1458,6 +1475,17 @@ function setQuality(mode) {
   const particleScale = preset === "low" ? 0.35 : (preset === "balanced" ? 0.65 : 1);
   autumnLeaves.emitRate = Math.round(8 * particleScale);
   warmFireflies.emitRate = Math.max(1, Math.round(2 * particleScale));
+  if (softwareRendererDetected && preset === "low") {
+    // Keep the software fallback interactive: avoid particle draw overhead and
+    // post-processing passes while preserving the same meshes, materials and rig.
+    autumnLeaves.stop();
+    warmFireflies.stop();
+    scene.imageProcessingConfiguration.isEnabled = false;
+  } else {
+    autumnLeaves.start();
+    warmFireflies.start();
+    scene.imageProcessingConfiguration.isEnabled = true;
+  }
   if (qualityStatus) qualityStatus.textContent =
     preset === "low" ? "Baixa" : (preset === "balanced" ? "Equilibrada" : "Alta");
 }
