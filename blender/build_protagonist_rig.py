@@ -78,7 +78,7 @@ bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete(use_global=Fals
 S=bpy.context.scene;S.render.engine="BLENDER_EEVEE_NEXT";S.render.resolution_x=640;S.render.resolution_y=640;S.view_settings.view_transform="AgX"
 def mat(n,c,metal=0,rough=.7):
     m=bpy.data.materials.new(n);m.diffuse_color=(*c,1);m.use_nodes=True;p=m.node_tree.nodes.get("Principled BSDF");p.inputs["Base Color"].default_value=(*c,1);p.inputs["Metallic"].default_value=metal;p.inputs["Roughness"].default_value=rough;return m
-COAT=mat("Coat | vivid Aurora teal",(.025,.34,.32));GOLD=mat("Trim | warm gold",(.72,.48,.16),.55,.38);SCARF=mat("HouseScarf | runtime recolor",(.95,.58,.12));CREST=mat("HouseEmblem | runtime recolor",(.95,.67,.18),.3);HAIR=mat("Hair | warm honey",(.83,.49,.2));FACE_TONE=mat("Face | warm porcelain",(.83,.58,.45));BOOT=mat("Boots | dark structured leather",(.055,.07,.085),.1,.45);DARK=mat("Gloves | deep teal",(.015,.12,.13));EYE=mat("Eyes | dark umber",(.05,.02,.01))
+COAT=mat("Coat | vivid Aurora teal",(.025,.34,.32));GOLD=mat("Trim | warm gold",(.72,.48,.16),.55,.38);SCARF=mat("HouseScarf | runtime recolor",(.95,.58,.12));CREST=mat("HouseEmblem | runtime recolor",(.95,.67,.18),.3);HAIR=mat("Hair | warm honey",(.91,.72,.43));FACE_TONE=mat("Face | warm porcelain",(.83,.58,.45));BOOT=mat("Boots | dark structured leather",(.055,.07,.085),.1,.45);DARK=mat("Gloves | deep teal",(.015,.12,.13));EYE=mat("Eyes | dark umber",(.05,.02,.01))
 def ell(n,p,s,m):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=20,ring_count=12,location=p);o=bpy.context.object;o.name=n;o.scale=s;o.data.materials.append(m)
     for f in o.data.polygons:f.use_smooth=True
@@ -115,9 +115,8 @@ for side in (-1,1):
     ell("Student ear",(side*.28,-.01,1.91),(.06,.07,.1),FACE_TONE);ell("Student eye",(side*.105,-.265,1.96),(.034,.022,.044),EYE)
 ell("Student nose",(0,-.28,1.88),(.04,.05,.06),FACE_TONE)
 ell("Student voluminous hair crown",(0,.02,2.12),(.34,.3,.22),HAIR)
-for side in (-1,0,1):ell("Student swept fringe",(side*.15,-.21,2.1),(.13,.1,.17),HAIR)
-for i in range(10):
-    a=math.tau*i/10;rod("Student individual hair lock",(math.cos(a)*.22,.02+math.sin(a)*.19,2.14),(math.cos(a)*.29,.02+math.sin(a)*.23,1.99),.035,HAIR)
+# One continuous swept fringe sits into the crown; avoid detached lock volumes.
+ell("Student swept fringe",(0,-.205,2.085),(.30,.105,.135),HAIR)
 ell("HouseScarf | wrapped collar",(0,-.01,1.62),(.39,.29,.12),SCARF)
 scarf=loft("HouseScarf | flowing tail",[(1.58,.13,.09,.18,-.2),(1.46,.14,.08,.24,-.24),(1.31,.12,.07,.32,-.29),(1.16,.09,.06,.42,-.34)],SCARF,12)
 scarf.modifiers.new("Scarf smoothness","SUBSURF").levels=2
@@ -138,11 +137,58 @@ def nearest(p):
     for n,(a,b) in segments.items():
         d=b-a;t=max(0,min(1,(p-a).dot(d)/(d.length_squared or 1)));out.append(((p-(a+d*t)).length,n))
     return sorted(out)[:2]
+def assign_pair(groups, vertex_index, point, bone_names):
+    ranked=[]
+    for bone_name in bone_names:
+        a,b=segments[bone_name];direction=b-a
+        t=max(0,min(1,(point-a).dot(direction)/(direction.length_squared or 1)))
+        ranked.append(((point-(a+direction*t)).length,bone_name))
+    ranked.sort()
+    if len(ranked)==1:
+        groups[ranked[0][1]].add([vertex_index],1.0,"REPLACE")
+        return
+    d0,n0=ranked[0];d1,n1=ranked[1]
+    w=.75 if d0+d1<1e-6 else max(.55,min(.92,d1/(d0+d1)))
+    groups[n0].add([vertex_index],w,"REPLACE")
+    groups[n1].add([vertex_index],1-w,"ADD")
+
 for o in [o for o in S.objects if o.type=="MESH" and o!=arm]:
     groups={n:o.vertex_groups.new(name=n) for n in segments}
+    mesh_name=o.name.lower()
     for v in o.data.vertices:
-        p=o.matrix_world@v.co;near=nearest(p);d0,d1=near[0][0],near[1][0];w=.75 if d0+d1<1e-6 else max(.55,min(.92,d1/(d0+d1)))
-        groups[near[0][1]].add([v.index],w,"REPLACE");groups[near[1][1]].add([v.index],1-w,"ADD")
+        point=o.matrix_world@v.co
+        if "continuous long academic coat" in mesh_name or "coat gold piping" in mesh_name or "coat brass button" in mesh_name:
+            # The coat body follows pelvis/spine only. Never bind its hem or
+            # side panels to thigh/arm bones: that caused stretched inner folds.
+            spine_weight=max(0.0,min(1.0,(point.z-.62)/.86))
+            spine_weight=spine_weight*spine_weight*(3-2*spine_weight)
+            groups["pelvis"].add([v.index],1.0-spine_weight,"REPLACE")
+            groups["spine"].add([v.index],spine_weight,"ADD")
+        elif "shaped sleeve" in mesh_name:
+            side="L" if mesh_name.endswith("-1") else "R"
+            assign_pair(groups,v.index,point,["upper_arm."+side,"forearm."+side])
+        elif "trouser leg" in mesh_name:
+            side="L" if mesh_name.endswith("-1") else "R"
+            assign_pair(groups,v.index,point,["thigh."+side,"shin."+side])
+        elif "structured boot" in mesh_name:
+            side="L" if mesh_name.endswith("-1") else "R"
+            assign_pair(groups,v.index,point,["shin."+side,"foot."+side])
+        elif "student glove" in mesh_name:
+            groups["hand.L" if point.x<0 else "hand.R"].add([v.index],1.0,"REPLACE")
+        elif "student neck" in mesh_name:
+            groups["neck" if point.z<1.66 else "head"].add([v.index],1.0,"REPLACE")
+        elif any(token in mesh_name for token in ("student clean stylized face","student ear","student eye","student nose","hair","swept fringe")):
+            groups["head"].add([v.index],1.0,"REPLACE")
+        elif "housesc arf" in mesh_name or "housesc arf" in mesh_name:
+            groups["spine"].add([v.index],1.0,"REPLACE")
+        elif "housesc arf" in mesh_name or "housesc arf" in mesh_name:
+            groups["spine"].add([v.index],1.0,"REPLACE")
+        elif "housesc" in mesh_name or "houseemblem" in mesh_name:
+            groups["spine"].add([v.index],1.0,"REPLACE")
+        else:
+            near=nearest(point);d0,d1=near[0][0],near[1][0];w=.75 if d0+d1<1e-6 else max(.55,min(.92,d1/(d0+d1)))
+            groups[near[0][1]].add([v.index],w,"REPLACE")
+            groups[near[1][1]].add([v.index],1-w,"ADD")
     mod=o.modifiers.new("Smooth deformation","ARMATURE");mod.object=arm;o.parent=arm;parts.append(o)
 # Merge skinned character parts by material after weight assignment. Every part
 # shares the same armature and vertex-group names, so weights and animation remain.
