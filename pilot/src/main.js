@@ -363,8 +363,10 @@ let playerVitals = { hp: 100, maxHp: 100 };
 try {
   const savedVitals = JSON.parse(localStorage.getItem("aurora-rpg-vitals-v1") || "null");
   if (savedVitals && savedVitals.version === 1) {
-    playerVitals.maxHp = Math.max(1, Math.min(1000, Math.floor(Number(savedVitals.maxHp) || 100)));
-    playerVitals.hp = Math.max(0, Math.min(playerVitals.maxHp, Math.floor(Number(savedVitals.hp) || playerVitals.maxHp)));
+    const savedMaxHp = Number(savedVitals.maxHp);
+    const savedHp = Number(savedVitals.hp);
+    playerVitals.maxHp = Number.isFinite(savedMaxHp) ? Math.max(1, Math.min(1000, Math.floor(savedMaxHp))) : 100;
+    playerVitals.hp = Number.isFinite(savedHp) ? Math.max(0, Math.min(playerVitals.maxHp, Math.floor(savedHp))) : playerVitals.maxHp;
   }
 } catch {}
 const cornerHud = mountCornerHud({
@@ -652,6 +654,7 @@ function startAfterCourtyardCutscene() {
   if (afterCourtyardCutsceneStarted) return;
   afterCourtyardCutsceneStarted = true;
   pauseMovement = true;
+  cornerHud.setVisible(false);
   let economy = { studentCoins: 12, inventory: [], cutsceneCompleted: false };
   try {
     const saved = JSON.parse(localStorage.getItem("aurora-rpg-economy-v1") || "null");
@@ -676,6 +679,7 @@ function startAfterCourtyardCutscene() {
       try { localStorage.setItem("aurora-rpg-economy-v1", JSON.stringify(next)); } catch {}
       window.__auroraEconomyStatus = () => ({ studentCoins: next.studentCoins, inventory: next.inventory.map(item => item.id), spent });
       pauseMovement = false;
+      cornerHud.setVisible(true);
       saveStory();
       setStatus(items.length
         ? "Materiais guardados. Volte a explorar a Academia Aurora."
@@ -684,6 +688,7 @@ function startAfterCourtyardCutscene() {
     },
     onCancel: () => {
       pauseMovement = false;
+      cornerHud.setVisible(true);
       afterCourtyardCutsceneStarted = false;
     }
   });
