@@ -1109,7 +1109,7 @@ scene.onBeforeRenderObservable.add(() => {
     // scale/shadows only after sustained slow frames, restore only after a
     // longer stable window. Explicit user quality choices are never overridden.
     if (pendingQuality === "auto" && !isTouchDevice && !softwareRendererDetected) {
-      lowFpsSamples = sampledFps < 42 ? lowFpsSamples + 1 : 0;
+      lowFpsSamples = sampledFps < 48 ? lowFpsSamples + 1 : 0;
       recoveryFpsSamples = sampledFps > 56 ? recoveryFpsSamples + 1 : 0;
       if (!autoQualityDowngraded && lowFpsSamples >= 3) {
         autoQualityDowngraded = true;
