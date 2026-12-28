@@ -10,7 +10,7 @@ permissions:
   contents: write
   actions: read
 concurrency:
-  group: aurora-pilot-build-${{ github.event_name }}
+  group: aurora-pilot-build-${{ github.event_name }}-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   changes:
