@@ -487,12 +487,12 @@
     "implementationStatus": "PARTIALLY_IMPLEMENTED",
     "canonicalSpecialEventCount": 10,
     "implementedYear1EventCount": 2,
-    "plannedSpecialEventCount": 8,
+    "plannedSpecialEventCount": 10,
     "implementedEventIds": [
       "year1_arrival_ceremony",
       "year1_first_light"
     ],
-    "note": "Os dez eventos especiais permanecem no calendário canônico; apenas os dois eventos do 1º ano listados em school-events-year1.json têm definição executável."
+    "note": "Os dez eventos especiais do calendário permanecem planejados e não jogáveis. Separadamente, Cerimônia de ingresso e Primeira Luz são os dois eventos narrativos do 1º ano com definição executável em school-events-year1.json."
   },
   "year1RuntimeEvents": [
     {
