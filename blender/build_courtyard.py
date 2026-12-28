@@ -1,6 +1,6 @@
 """Autumn-twilight moss courtyard for Aurora RPG, Blender 4.2.9."""
 # Final art pass: moss ground, organic slate path, layered firs, amber foliage and emissive gothic details.
-import bpy, math, sys, json, random, os, atexit
+import bpy, math, sys, json, random, os, atexit, struct, traceback
 from pathlib import Path
 from mathutils import Vector
 import numpy as np
@@ -11,10 +11,76 @@ OUT.mkdir(parents=True,exist_ok=True)
 # Blender exits 0 after a Python exception unless --python-exit-code is set;
 # fail the process if the GLB export never completed (run #721 silent loss).
 _EXPORT_DONE=[False]
+def _norm_name(name):
+    return "-".join(str(name).lower().replace("_", " ").split())
+def _validate_glb(path, label, min_bytes, node_fragments, material_fragments):
+    """Fail loudly on a missing, truncated or structurally incomplete GLB.
+
+    Mesh/node presence and material presence are checked separately: a merged
+    mesh keeps its node name while its material keeps the descriptive name
+    (e.g. node 'elowen-illuminated-book' vs material
+    'Elowen illuminated amber book'), so neither may stand in for the other.
+    """
+    data = path.read_bytes() if path.is_file() else b""
+    if len(data) < min_bytes:
+        raise RuntimeError("%s GLB missing or truncated: %s (%d bytes, minimum %d)" % (label, path, len(data), min_bytes))
+    magic, version, total = struct.unpack_from("<4sII", data, 0)
+    if magic != b"glTF" or version != 2 or total != len(data):
+        raise RuntimeError("%s GLB header invalid: magic=%r version=%r declared=%d actual=%d" % (label, magic, version, total, len(data)))
+    chunk_len, chunk_type = struct.unpack_from("<I4s", data, 12)
+    if chunk_type != b"JSON" or 20 + chunk_len > len(data):
+        raise RuntimeError("%s GLB JSON chunk missing or truncated" % label)
+    gltf = json.loads(data[20:20 + chunk_len].decode("utf-8").rstrip(" \t\r\n\0"))
+    nodes = [_norm_name(n.get("name", "")) for n in gltf.get("nodes", [])]
+    meshes = gltf.get("meshes", [])
+    materials = [_norm_name(m.get("name", "")) for m in gltf.get("materials", [])]
+    if not nodes or not meshes or not materials:
+        raise RuntimeError("%s GLB incomplete: nodes=%d meshes=%d materials=%d" % (label, len(nodes), len(meshes), len(materials)))
+    for node in gltf.get("nodes", []):
+        if "mesh" in node and not 0 <= node["mesh"] < len(meshes):
+            raise RuntimeError("%s GLB node references missing mesh %r" % (label, node.get("mesh")))
+    for mesh in meshes:
+        for prim in mesh.get("primitives", []):
+            if "POSITION" not in prim.get("attributes", {}):
+                raise RuntimeError("%s GLB mesh %r has a primitive without POSITION" % (label, mesh.get("name")))
+            if "material" in prim and not 0 <= prim["material"] < len(materials):
+                raise RuntimeError("%s GLB mesh %r references missing material %r" % (label, mesh.get("name"), prim.get("material")))
+    missing_nodes = [f for f in node_fragments if not any(f in n for n in nodes)]
+    missing_materials = [f for f in material_fragments if not any(f in m for m in materials)]
+    if missing_nodes or missing_materials:
+        raise RuntimeError("%s GLB essential content missing: nodes=%r materials=%r (node names=%r, material names=%r)" % (label, missing_nodes, missing_materials, nodes, materials))
+    return {"bytes": len(data), "nodes": nodes, "meshCount": len(meshes), "materialCount": len(materials),
+            "animations": [a.get("name") for a in gltf.get("animations", [])]}
+
+def _validate_courtyard_export():
+    # Essential nodes: Elowen's merged detail meshes (book mesh included).
+    # The noticeboard/mural is merged into the static material groups, so its
+    # GLB evidence is its parchment/cedar materials plus the meta obstacle.
+    info = _validate_glb(OUT / "aurora_academy_courtyard.glb", "courtyard", 32768,
+        ["elowen-illuminated-book", "elowen-layered-robe", "elowen-warm-complexion"],
+        ["elowen-illuminated-amber-book", "old-parchment", "aged-red-cedar"])
+    elowen_nodes = [n for n in info["nodes"] if n.startswith("elowen-")]
+    if len(elowen_nodes) < 9:
+        raise RuntimeError("courtyard GLB Elowen detail meshes missing: %r" % elowen_nodes)
+    for extra in ("courtyard_meta.json", "courtyard_preview.png", "courtyard_facade_medallion.png"):
+        artifact = OUT / extra
+        if not artifact.is_file() or artifact.stat().st_size == 0:
+            raise RuntimeError("courtyard artifact missing or empty: %s" % artifact)
+    meta = json.loads((OUT / "courtyard_meta.json").read_text(encoding="utf8"))
+    if "noticeboard" not in [o.get("id") for o in meta.get("obstacles", [])]:
+        raise RuntimeError("courtyard meta lost the noticeboard/mural obstacle")
+    print("COURTYARD_GLB_OK", {"bytes": info["bytes"], "meshes": info["meshCount"],
+          "materials": info["materialCount"], "elowenNodes": elowen_nodes}, flush=True)
+    return info
 def _require_export():
-    glb=OUT/"aurora_academy_courtyard.glb"
-    if not _EXPORT_DONE[0] or not glb.is_file() or glb.stat().st_size==0:
-        print("COURTYARD_EXPORT_MISSING",glb,flush=True);os._exit(1)
+    try:
+        if not _EXPORT_DONE[0]:
+            raise RuntimeError("courtyard GLB export never completed")
+        _validate_courtyard_export()
+    except Exception:
+        traceback.print_exc()
+        print("COURTYARD_EXPORT_MISSING_OR_INVALID", OUT / "aurora_academy_courtyard.glb", flush=True)
+        os._exit(1)
 atexit.register(_require_export)
 bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete(use_global=False)
 S=bpy.context.scene;S.render.engine="BLENDER_EEVEE_NEXT";S.render.resolution_x=1280;S.render.resolution_y=720;S.render.resolution_percentage=100;S.render.image_settings.file_format="PNG";S.view_settings.view_transform="AgX";S.world.color=(.08,.12,.19);S.world.use_nodes=True;world_bg=S.world.node_tree.nodes.get("Background");world_bg.inputs["Color"].default_value=(.025,.045,.085,1);world_bg.inputs["Strength"].default_value=.42
@@ -256,7 +322,8 @@ for ob in [o for o in S.objects if o.type=="MESH"]:
 for key, objects in groups.items():
     if len(objects)<2:
         if objects and key and key[0]=="__ELOWEN__":
-            objects[0].name="elowen-"+objects[0].name.lower().replace(" ","-")
+            raw_name=objects[0].name.lower().replace(" ","-")
+            objects[0].name=raw_name if raw_name.startswith("elowen-") else "elowen-"+raw_name
         continue
     bpy.ops.object.select_all(action="DESELECT")
     for ob in objects: ob.select_set(True)
@@ -264,7 +331,9 @@ for key, objects in groups.items():
     bpy.ops.object.join()
     joined=objects[0]
     if key and key[0]=="__ELOWEN__":
-        joined.name="elowen-"+(joined.data.materials[0].name.lower().replace(" ","-") if joined.data.materials else "teacher-detail")
+        material_name=joined.data.materials[0].name.lower().replace(" ","-") if joined.data.materials else "teacher-detail"
+        if material_name.startswith("elowen-"):material_name=material_name[len("elowen-"):]
+        joined.name="elowen-"+material_name
     else:
         joined.name="STATIC_MERGED__"+"__".join(key)
 # Enforce a 40k–60k triangle budget after static material merging.
@@ -376,8 +445,11 @@ print("AO_BAKE",{"objects":baked_ao_count,"materials":baked_material_count,"targ
 S.render.filepath=str(OUT/"courtyard_facade_medallion.png")
 bpy.ops.render.render(write_still=True)
 bpy.ops.object.select_all(action="SELECT")
-bpy.ops.export_scene.gltf(filepath=str(OUT/"aurora_academy_courtyard.glb"),export_format="GLB",export_apply=True,export_yup=True,export_attributes=True,export_materials="EXPORT")
-if not (OUT/"aurora_academy_courtyard.glb").is_file() or (OUT/"aurora_academy_courtyard.glb").stat().st_size==0:
-    raise RuntimeError("GLB export produced no file")
+try:
+    bpy.ops.export_scene.gltf(filepath=str(OUT/"aurora_academy_courtyard.glb"),export_format="GLB",export_apply=True,export_yup=True,export_attributes=True,export_materials="EXPORT")
+    _validate_courtyard_export()
+except Exception:
+    traceback.print_exc()
+    raise
 _EXPORT_DONE[0]=True
 print("COURTYARD_EXPORT",OUT,"AO base textures enabled","META",OUT/"courtyard_meta.json")

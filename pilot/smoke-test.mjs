@@ -12,7 +12,35 @@ try{
  const stillInMenu=await page.evaluate(()=>({visible:Boolean(document.querySelector("#aurora-start-menu")),x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
  if(!stillInMenu.visible||Math.hypot(stillInMenu.x-preMenu.x,stillInMenu.z-preMenu.z)>0.01)throw Error("Initial menu did not pause movement: "+JSON.stringify({preMenu,stillInMenu}));
  await page.locator("#aurora-start-button").click();
- for (const name of ["aurora_academy_courtyard.glb","aurora_protagonist_rig.glb"]) { const r=await page.request.get("http://127.0.0.1:4173/assets/"+name); const b=await r.body(); if(r.status()!==200||b.length<20||b.subarray(0,4).toString()!=="glTF") throw Error(name+" HTTP/GLB check failed: "+r.status()); console.log("GLB_HTTP_200",name,b.length); }
+ for (const name of ["aurora_academy_courtyard.glb","aurora_protagonist_rig.glb"]) {
+   const r=await page.request.get("http://127.0.0.1:4173/assets/"+name); const b=await r.body();
+   if(r.status()!==200||b.length<1024||b.subarray(0,4).toString()!=="glTF") throw Error(name+" HTTP/GLB check failed: "+r.status()+" bytes="+b.length);
+   // Structural check of the optimized GLB actually served: header length must
+   // match the payload (no truncation) and essential content must be present.
+   // Node/mesh names and material names are checked separately, never merged:
+   // Elowen's book node is 'elowen-illuminated-book' while its material is
+   // 'Elowen illuminated amber book'.
+   const declared=b.readUInt32LE(8), jsonLength=b.readUInt32LE(12);
+   if(b.readUInt32LE(4)!==2||declared!==b.length||b.subarray(16,20).toString()!=="JSON"||20+jsonLength>b.length)
+     throw Error(name+" GLB header/JSON chunk invalid: declared="+declared+" actual="+b.length);
+   const gltf=JSON.parse(b.subarray(20,20+jsonLength).toString("utf8").replace(/[\0\s]+$/,""));
+   const norm=value=>String(value||"").toLowerCase().replace(/[\s_]+/g,"-");
+   const nodeNames=(gltf.nodes||[]).map(node=>norm(node.name));
+   const materialNames=(gltf.materials||[]).map(material=>norm(material.name));
+   if(!nodeNames.length||!(gltf.meshes||[]).length||!materialNames.length)
+     throw Error(name+" GLB incomplete: nodes="+nodeNames.length+" meshes="+(gltf.meshes||[]).length+" materials="+materialNames.length);
+   if(name==="aurora_academy_courtyard.glb") {
+     const elowenNodes=nodeNames.filter(node=>node.startsWith("elowen-"));
+     if(elowenNodes.length<8||!nodeNames.some(node=>node.includes("elowen-illuminated-book"))||
+        !materialNames.some(material=>material.includes("illuminated-amber-book")))
+       throw Error(name+" Elowen book mesh/material missing: nodes="+JSON.stringify(elowenNodes)+" materials="+JSON.stringify(materialNames));
+   } else {
+     const clips=(gltf.animations||[]).map(animation=>animation.name);
+     if(!["Idle","Walk","CastLume"].every(clip=>clips.includes(clip)))
+       throw Error(name+" protagonist clips missing: "+JSON.stringify(clips));
+   }
+   console.log("GLB_HTTP_200",name,b.length); console.log("GLB_STRUCTURE_OK",name,JSON.stringify({nodes:nodeNames.length,meshes:gltf.meshes.length,materials:materialNames.length}));
+ }
  await page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded&&!a.fatal&&["academy","cart","noticeboard","lantern3","east-wall","west-wall"].every(id=>a.colliderIds.includes(id))},undefined,{timeout:90000,polling:100});await frames(3);
  const initialSpawn=await page.evaluate(()=>({position:{x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z},expected:window.__auroraDebug.spawnPosition,collision:window.__auroraDebug.spawnCollision,camera:{x:window.__auroraDebug.camera.position.x,y:window.__auroraDebug.camera.position.y,z:window.__auroraDebug.camera.position.z},cameraTarget:{x:window.__auroraDebug.camera.target.x,y:window.__auroraDebug.camera.target.y,z:window.__auroraDebug.camera.target.z},screenBounds:window.__auroraCharacterInfo?.screenBounds}));
  // Preserve the initial desktop spawn frame before later assertions can terminate the smoke test.
@@ -737,15 +765,25 @@ try {
      const stalePattern = /practice-lantern|academy banner|arrival-portal-plaque|arrival-notice-board|pine-crown|stone-path|player-torso|elowen-teacher-body/i;
      const visibleStale = meshes.filter(mesh => stalePattern.test(mesh.name) && mesh.isEnabled() && mesh.visibility > 0).map(mesh => mesh.name);
      const teacherMeshes = meshes.filter(mesh => mesh.name.startsWith("elowen-"));
-     const names = teacherMeshes.flatMap(mesh => [mesh.name, mesh.material?.name || ""]).map(name => name.toLowerCase().replace(/[\s_]+/g, "-"));
+     // Mesh presence and material presence are separate facts. Elowen detail
+     // parts are merged by material in Blender, so eyes/mouth/hands survive as
+     // material names on merged meshes, while the book keeps its own mesh node
+     // ('elowen-illuminated-book') AND its material ('Elowen illuminated amber
+     // book'); the book check requires both, with spaces normalized to dashes.
+     const norm = name => String(name || "").toLowerCase().replace(/[\s_]+/g, "-");
+     const teacherMeshNames = teacherMeshes.map(mesh => norm(mesh.name));
+     const teacherMaterialNames = teacherMeshes.map(mesh => norm(mesh.material?.name));
+     const hasBookMesh = teacherMeshNames.some(name => name.includes("elowen-illuminated-book"));
+     const hasBookMaterial = teacherMaterialNames.some(name => name.includes("illuminated-amber-book"));
      return { visibleStale, teacherMeshCount: teacherMeshes.length,
+       teacherMeshNames, teacherMaterialNames,
        teacherCapsule: teacherMeshes.some(mesh => mesh.name === "elowen-teacher-body"),
        teacherVisible: teacherMeshes.some(mesh => mesh.isEnabled() && mesh.visibility > 0),
-       hasEyes: names.some(name => name.includes("deep-eyes")),
-       hasIvoryEyes: names.some(name => name.includes("ivory-sclera")),
-       hasMouth: names.some(name => name.includes("soft-lips") || name.includes("mouth")),
-       hasHands: names.some(name => name.includes("elowen-hand") || name.includes("warm-complexion")),
-       hasBook: names.some(name => name.includes("illuminated-amber-book")) };
+       hasEyes: teacherMaterialNames.some(name => name.includes("deep-eyes")),
+       hasIvoryEyes: teacherMaterialNames.some(name => name.includes("ivory-sclera")),
+       hasMouth: teacherMaterialNames.some(name => name.includes("soft-lips")) || teacherMeshNames.some(name => name.includes("mouth")),
+       hasHands: teacherMaterialNames.some(name => name.includes("warm-complexion")),
+       hasBookMesh, hasBookMaterial, hasBook: hasBookMesh && hasBookMaterial };
    });
    if (visualAudit.visibleStale.length || visualAudit.teacherMeshCount < 4 ||
        visualAudit.teacherCapsule || !visualAudit.teacherVisible || !visualAudit.hasEyes ||
