@@ -35,8 +35,8 @@ function setFatalError(error, context = "Falha inesperada no Aurora RPG") {
 const isTouchDevice = (() => {
   const ua = navigator.userAgent || "";
   const iPadDesktopUA = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-  return /Mobi|iPhone|iPad|Android/i.test(ua) || iPadDesktopUA ||
-    navigator.maxTouchPoints > 0 || window.matchMedia?.("(pointer: coarse)").matches === true;
+  const coarseTouch = navigator.maxTouchPoints > 0 && window.matchMedia?.("(pointer: coarse)").matches === true;
+  return /Mobi|iPhone|iPad|Android/i.test(ua) || iPadDesktopUA || coarseTouch;
 })();
 const quality = document.getElementById("quality");
 const qualityStatus = document.getElementById("qualityStatus");
