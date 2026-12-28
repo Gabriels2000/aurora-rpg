@@ -1,0 +1,75 @@
+{
+  "version": "1.0.0",
+  "events": [
+    {
+      "id": "year1_arrival_ceremony",
+      "year": 1,
+      "title": "Cerimônia de ingresso",
+      "objectives": [
+        {
+          "id": "arrive_at_hall",
+          "title": "Chegar ao salão de cerimônias"
+        },
+        {
+          "id": "complete_house_selection",
+          "title": "Concluir a escolha da casa"
+        },
+        {
+          "id": "meet_elowen",
+          "title": "Conhecer Elowen"
+        }
+      ],
+      "completionTitle": "Primeiro Dia na Aurora"
+    },
+    {
+      "id": "year1_first_light",
+      "year": 1,
+      "title": "O Mistério da Primeira Luz",
+      "objectives": [
+        {
+          "id": "inspect_medallion",
+          "title": "Examinar o medalhão"
+        },
+        {
+          "id": "read_first_runes",
+          "title": "Interpretar as primeiras runas ensinadas"
+        },
+        {
+          "id": "help_elowen",
+          "title": "Ajudar Elowen com as pistas"
+        },
+        {
+          "id": "discover_chamber",
+          "title": "Descobrir a entrada da Câmara da Primeira Luz"
+        }
+      ],
+      "completionTitle": "Guardião da Primeira Luz"
+    },
+    {
+      "id": "year1_first_competition",
+      "year": 1,
+      "title": "Desafio de Boas-vindas",
+      "objectives": [
+        {
+          "id": "register_competition",
+          "title": "Inscrever-se no desafio"
+        },
+        {
+          "id": "complete_practice",
+          "title": "Concluir o treino supervisionado"
+        },
+        {
+          "id": "finish_competition",
+          "title": "Concluir a atividade competitiva"
+        }
+      ],
+      "completionTitle": "Estreia Acadêmica"
+    }
+  ],
+  "rules": {
+    "noAudio": true,
+    "objectiveCompletionMustBeExplicit": true,
+    "noCalendarOnlyUnlock": true,
+    "oneTimeRewards": true
+  }
+}
