@@ -92,7 +92,8 @@ scene.fogDensity = 0.0038;
 scene.fogColor = new Color3(0.22, 0.30, 0.36);
 scene.collisionsEnabled = false;
 
-const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2, 1.02, 20, new Vector3(0, 1.05, 10), scene);
+const SPAWN_POSITION = Object.freeze({ x: 1.5, z: 8 });
+const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2, 1.02, 20, new Vector3(SPAWN_POSITION.x, 1.05, SPAWN_POSITION.z), scene);
 camera.mode = ArcRotateCamera.ORTHOGRAPHIC_CAMERA;
 camera.inputs.clear();
 camera.lowerBetaLimit = 0.8;
@@ -339,7 +340,7 @@ const importedLightGuard = scene.onNewLightAddedObservable.add(light => {
 
 // Visible protagonist is exclusively the Blender-authored rig; no procedural visual fallback.
 const player = new TransformNode("player-root", scene);
-player.position.set(0, 0, 10);
+player.position.set(SPAWN_POSITION.x, 0, SPAWN_POSITION.z);
 
 // Dedicated invisible body handles collisions against buildings and tree trunks.
 const collider = MeshBuilder.CreateCapsule("player-collider", { height: 1.7, radius: 0.34 }, scene);
@@ -347,7 +348,7 @@ collider.isVisible = false;
 collider.isPickable = false;
 collider.checkCollisions = true;
 collider.ellipsoid = new Vector3(0.34, 0.82, 0.34);
-collider.position.set(0, 0.86, 10);
+collider.position.set(SPAWN_POSITION.x, 0.86, SPAWN_POSITION.z);
 
 
 // --- Playable first-arrival slice: interaction, objectives and persistent story state.
@@ -1011,7 +1012,8 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
     const front = protagonistRoot.getDirection(protagonistFrontLocal).normalize();
     return front.x * (delta.x / distance) + front.z * (delta.z / distance);
   },
-  get spawnCollision() { return { blocked: isMovementBlocked(0, 10), xProbe: isMovementBlocked(0.1, 10), zProbe: isMovementBlocked(0, 10.1), clear: courtyardMeta !== null && !isMovementBlocked(0, 10) }; },
+  get spawnPosition() { return { ...SPAWN_POSITION }; },
+  get spawnCollision() { const { x, z } = SPAWN_POSITION; return { blocked: isMovementBlocked(x, z), xProbe: isMovementBlocked(x + 0.1, z), zProbe: isMovementBlocked(x, z + 0.1), clear: courtyardMeta !== null && !isMovementBlocked(x, z), position: { x, z } }; },
   getCollisionProbe(x, z) {
     const obstacle = courtyardMeta?.obstacles?.find(r => x >= r.minX - 0.34 && x <= r.maxX + 0.34 && z >= r.minZ - 0.34 && z <= r.maxZ + 0.34);
     return { blocked: isMovementBlocked(x, z), obstacleId: obstacle?.id ?? null };
@@ -1049,6 +1051,7 @@ let courtyardMeta = null;
 const miniMapCanvas = document.getElementById("miniMapCanvas");
 const miniMapContext = miniMapCanvas?.getContext("2d") || null;
 let miniMapRenderCount = 0;
+let miniMapArrowDirection = { x: 0, y: -1 };
 function renderMiniMap() {
   if (!miniMapContext || !courtyardMeta?.bounds) return;
   const ctx = miniMapContext, width = miniMapCanvas.width, height = miniMapCanvas.height;
@@ -1075,14 +1078,23 @@ function renderMiniMap() {
     ctx.fill();
   }
   const playerPoint = point(player.position.x,player.position.z);
-  ctx.save(); ctx.translate(playerPoint.x,playerPoint.y); ctx.rotate(player.rotation.y);
+  const displacement = lastMovementDebug?.displacement;
+  const moving = displacement && Math.hypot(displacement.x, displacement.z) > 1e-6;
+  const heading = moving ? displacement : { x: Math.sin(player.rotation.y), z: Math.cos(player.rotation.y) };
+  const screenHeading = { x: heading.x * sx, y: -heading.z * sz };
+  const headingLength = Math.hypot(screenHeading.x, screenHeading.y);
+  miniMapArrowDirection = headingLength > 1e-6
+    ? { x: screenHeading.x / headingLength, y: screenHeading.y / headingLength }
+    : { x: 0, y: -1 };
+  ctx.save(); ctx.translate(playerPoint.x,playerPoint.y); ctx.rotate(Math.atan2(miniMapArrowDirection.x, -miniMapArrowDirection.y));
   ctx.beginPath(); ctx.moveTo(0,-6); ctx.lineTo(-4.5,4); ctx.lineTo(4.5,4); ctx.closePath();
   ctx.fillStyle = "#8fe0dc"; ctx.strokeStyle = "#102431"; ctx.lineWidth = 1.5; ctx.fill(); ctx.stroke(); ctx.restore();
   ctx.fillStyle = "#d8e5e8"; ctx.font = "bold 8px system-ui"; ctx.fillText("N",width-13,9);
   miniMapRenderCount++;
 }
 window.__auroraMiniMapStatus = () => ({ ready: Boolean(miniMapContext && courtyardMeta), renderCount: miniMapRenderCount,
-  anchorCount: Object.keys(courtyardMeta?.anchors || {}).length, player: { x: player.position.x, z: player.position.z } });
+  anchorCount: Object.keys(courtyardMeta?.anchors || {}).length, player: { x: player.position.x, z: player.position.z },
+  arrowDirection: { ...miniMapArrowDirection }, bounds: courtyardMeta?.bounds || null });
 fetch("/assets/courtyard_meta.json").then(response => {
   if (!response.ok) throw new Error("courtyard_meta.json HTTP " + response.status);
   return response.json();

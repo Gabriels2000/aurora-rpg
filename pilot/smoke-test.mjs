@@ -14,9 +14,13 @@ try{
  await page.locator("#aurora-start-button").click();
  for (const name of ["aurora_academy_courtyard.glb","aurora_protagonist_rig.glb"]) { const r=await page.request.get("http://127.0.0.1:4173/assets/"+name); const b=await r.body(); if(r.status()!==200||b.length<20||b.subarray(0,4).toString()!=="glTF") throw Error(name+" HTTP/GLB check failed: "+r.status()); console.log("GLB_HTTP_200",name,b.length); }
  await page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded&&!a.fatal&&["academy","cart","noticeboard","lantern3","east-wall","west-wall"].every(id=>a.colliderIds.includes(id))},undefined,{timeout:90000,polling:100});await frames(3);
- // Assert the imported rig's visible front tracks actual movement, not its backward axis.
+ const initialSpawn=await page.evaluate(()=>({position:{x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z},expected:window.__auroraDebug.spawnPosition,collision:window.__auroraDebug.spawnCollision}));
+ if(Math.abs(initialSpawn.position.x-initialSpawn.expected.x)>0.001||Math.abs(initialSpawn.position.z-initialSpawn.expected.z)>0.001||!initialSpawn.collision.clear)throw Error("Initial spawn is not at the clear authored spawn anchor: "+JSON.stringify(initialSpawn));
+ await page.screenshot({path:"../artifacts/aurora-spawn-desktop.png"});
+ // Validate the imported rig's front against actual displacement.
  const movementFacingChecks = [];
  for (const [key, expected] of [["d", 1], ["a", -1], ["w", -1], ["s", 1]]) {
+   const mapRenderBefore=await page.evaluate(()=>window.__auroraMiniMapStatus?.().renderCount||0);
    await page.keyboard.down(key);
    await page.waitForFunction(({key, expected}) => {
      const m = window.__auroraDebug?.lastMovement;
@@ -28,9 +32,12 @@ try{
      return Number.isFinite(alignment) && alignment > 0.9;
    }, undefined, {timeout:10000,polling:50});
    const alignment = await page.evaluate(() => window.__auroraDebug.facingAlignment);
+   await page.waitForFunction(before=>window.__auroraMiniMapStatus?.().renderCount>before,mapRenderBefore,{timeout:5000,polling:50});
+   const mapHeading=await page.evaluate(()=>{const status=window.__auroraMiniMapStatus(),move=window.__auroraDebug.lastMovement.displacement;const sx=172/(status.bounds.maxX-status.bounds.minX),sz=128/(status.bounds.maxZ-status.bounds.minZ);const ex=move.x*sx,ey=-move.z*sz,el=Math.hypot(ex,ey),a=status.arrowDirection;return {dot:(a.x*ex+a.y*ey)/el,arrow:a,expected:{x:ex/el,y:ey/el}};});
    await page.keyboard.up(key);
    if (!Number.isFinite(alignment) || alignment <= 0.9) throw new Error("Protagonist visual front is not aligned with " + key + ": dot=" + alignment);
-   movementFacingChecks.push({key, dot:+alignment.toFixed(4), result:"PASS"});
+   if (!Number.isFinite(mapHeading.dot) || mapHeading.dot < 0.995) throw new Error("Minimap arrow is not aligned with actual " + key + " movement: " + JSON.stringify(mapHeading));
+   movementFacingChecks.push({key, dot:+alignment.toFixed(4), minimapDot:+mapHeading.dot.toFixed(4), result:"PASS"});
  }
  console.log("PROTAGONIST_MOVEMENT_FACING_DOT_PASS", JSON.stringify(movementFacingChecks));
  await page.waitForFunction(()=>document.querySelector("#scheduleChip")?.textContent==="Dia 1 · 08:00 · Pátio",undefined,{timeout:15000,polling:100});
@@ -109,7 +116,7 @@ try{
  // Restore a clean first-arrival save for the remaining camera, collision and cutscene smoke checks.
  await page.evaluate(() => {
    const d = window.__auroraDebug;
-   d.player.position.set(0,0,10); d.collider.position.set(0,0.86,10); d.camera.target.set(0,1.05,10);
+   const spawn=d.spawnPosition; d.player.position.set(spawn.x,0,spawn.z); d.collider.position.set(spawn.x,0.86,spawn.z); d.camera.target.set(spawn.x,1.05,spawn.z);
    d.setStoryStateForTest({ questStep: 0, spellUnlocked: false, litLanterns: [], selectedHouse: null });
    for (const key of ["aurora-rpg-save-v1","aurora.schoolEvents.v1","aurora-pilot-v1","aurora-rpg-vitals-v1","aurora-rpg-economy-v1"]) localStorage.removeItem(key);
  });
@@ -264,7 +271,7 @@ try{
  const cameraBounds=await page.evaluate(()=>{
    const d=window.__auroraDebug,status=d.cameraFollowStatus();
    const ok=status.target.x<=status.bounds.maxX+0.001&&status.target.x>=status.bounds.minX-0.001&&status.target.z<=status.bounds.maxZ+0.001&&status.target.z>=status.bounds.minZ-0.001&&status.target.x>17.5&&status.target.z>14.5&&status.lag<1.5;
-   d.player.position.set(0,0,10);d.collider.position.set(0,0.86,10);d.camera.target.set(0,1.05,10);
+   const spawn=d.spawnPosition;d.player.position.set(spawn.x,0,spawn.z);d.collider.position.set(spawn.x,0.86,spawn.z);d.camera.target.set(spawn.x,1.05,spawn.z);
    return {ok,target:status.target,lag:status.lag,bounds:status.bounds};
  });
  if(!cameraBounds.ok)throw Error("Camera follow/map bounds failed: "+JSON.stringify(cameraBounds));
@@ -446,7 +453,7 @@ try {
    }
    console.log("WEBKIT_CUTSCENE_AND_HUD_PASS", JSON.stringify(webkitCutscene));
    const spawn = await safariPage.evaluate(() => window.__auroraDebug.spawnCollision);
-   if (!spawn.clear || spawn.blocked) throw new Error("Runtime spawn (0,10) is blocked: " + JSON.stringify(spawn));
+   if (!spawn.clear || spawn.blocked || spawn.position?.x !== 1.5 || spawn.position?.z !== 8) throw new Error("Runtime spawn anchor is blocked or misplaced: " + JSON.stringify(spawn));
    const characterInfo = await safariPage.evaluate(() => window.__auroraCharacterInfo || null);
    if (!characterInfo || Math.abs(characterInfo.worldMin.y) > 0.12 ||
        characterInfo.worldMax.y - characterInfo.worldMin.y < 1.7 ||

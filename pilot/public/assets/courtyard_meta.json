@@ -54,13 +54,13 @@
     {
       "id": "east-wall",
       "minX": 17.4,
-      "maxX": 18.0,
+      "maxX": 18,
       "minZ": -16,
       "maxZ": 16
     },
     {
       "id": "west-wall",
-      "minX": -18.0,
+      "minX": -18,
       "maxX": -17.4,
       "minZ": -16,
       "maxZ": 16
@@ -68,8 +68,8 @@
   ],
   "anchors": {
     "spawn": {
-      "x": 0,
-      "z": 10
+      "x": 1.5,
+      "z": 8
     },
     "elowen": {
       "x": 0,
