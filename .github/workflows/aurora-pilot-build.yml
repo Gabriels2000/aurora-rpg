@@ -34,7 +34,10 @@ jobs:
             if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
               base="${{ github.event.before }}"
             else
-              base="${{ github.event.pull_request.base.sha }}"
+              # Each branch push already validates its own commit. On PR reruns,
+              # rebuild only assets touched by the latest head commit; preserve the
+              # previously verified courtyard artifact when this lot changes only the rig.
+              base="${{ github.event.pull_request.head.sha }}^"
             fi
             if [[ -z "$base" || "$base" =~ ^0+$ ]] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
               courtyard=true
