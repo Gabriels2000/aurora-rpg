@@ -872,7 +872,6 @@
     "pets sem função"
   ],
   "petCanon": {
-    "id": "coelho_temporus",
     "name": "Coelho Temporus",
     "appearance": "coelho branco",
     "description": "salta no tempo/espaço em pequenas fendas visuais; não altera a linha temporal nem concede viagem temporal ao jogador",
@@ -886,6 +885,7 @@
       "buscar item perdido",
       "marcar trilha de retorno à Câmara da Primeira Luz"
     ],
-    "status": "NÃO IMPLEMENTADO"
+    "status": "NÃO IMPLEMENTADO",
+    "ref": "coelho_temporus"
   }
 }
