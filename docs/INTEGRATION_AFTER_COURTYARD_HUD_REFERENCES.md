@@ -70,17 +70,14 @@ hud.setVisible(false); // esconder durante diálogos/cutscenes, se necessário
 - Em telas pequenas, o HUD fica acima do direcional tátil; usa safe-area e não adiciona listener ao loop de render.
 - O módulo não é importado por `main.js` ainda, justamente para não inventar HP, retrato ou identidade de casa.
 
-## 3. Compatibilidade Higan — Nove Caudas
+## 3. Arquitetura independente do Aurora
 
-Premissas fornecidas: RPG browser/mobile, cinco abas, dez classes e cerca de 300 habilidades. São requisitos de compatibilidade arquitetural, não dependências do Aurora.
+Aurora mantém seus próprios sistemas, dados e interface. Nenhum jogo externo, classe, aba, habilidade, backend ou pacote de outro projeto é dependência desta base.
 
-- Manter as cinco abas no shell de navegação do jogo; o HUD é overlay de estado e não deve virar uma sexta aba.
-- Manter classes e habilidades como dados (IDs estáveis, metadados, custo, alvo, desbloqueio, categoria); não criar 300 componentes DOM nem 300 objetos 3D.
-- Carregar habilidades sob demanda por classe/aba e paginar listas longas.
-- Não misturar estado de combate/HP com estado de cutscene, agenda, inventário ou progressão escolar.
-- O HUD recebe um snapshot por callback e só redesenha quando os dados mudarem.
-- A cutscene usa DOM acessível, botões de pelo menos 44–46 px, safe-area e nenhuma dependência de teclado obrigatório.
-- Não adotar framework, backend, login, rede, API, áudio ou pacote externo do Higan.
+- O HUD é um overlay de estado do personagem, separado da navegação e do motor 3D.
+- HP, inventário, economia, missão, agenda e progressão permanecem em módulos/estruturas independentes.
+- Novas classes, habilidades ou abas só entram se forem aprovadas no próprio cânone e no escopo do Aurora.
+- Não importar código, assets, layout, mecânicas ou dependências de projetos externos.
 
 ## 4. Base HD-2D — o que observar, sem portar o renderer
 
