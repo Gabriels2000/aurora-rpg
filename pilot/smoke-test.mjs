@@ -102,7 +102,7 @@ try{
   await page.keyboard.press("1");
   await page.waitForFunction(()=>getComputedStyle(document.querySelector("#storyDialog")).display==="block",undefined,{timeout:5000});
   await page.locator("#dialogClose").click();
-  await page.waitForFunction(()=>{const s=JSON.parse(localStorage.getItem("aurora-rpg-save-v1")||"null");return s?.litLanterns?.includes(id)},undefined,{timeout:5000});
+  await page.waitForFunction(expected=>{const s=JSON.parse(localStorage.getItem("aurora-rpg-save-v1")||"null");return s?.litLanterns?.includes(expected)},id,{timeout:5000});
  }
  if(await page.evaluate(()=>window.__auroraDebug.getQuestStep())!==0)throw Error("Fresh browser context did not start at first-year quest step 0");
  await interactStoryActor(0,-10.8,"portal");
@@ -124,8 +124,6 @@ try{
  if(journeySave?.selectedHouse!=="Aurora"||journeySave.litLanterns?.length!==3||!journeySave.spellUnlocked)throw Error("First-year journey did not persist its complete state: "+JSON.stringify(journeySave));
  await page.locator("#dialogClose").click();
  console.log("FIRST_YEAR_JOURNEY_PASS",JSON.stringify({questStep:6,spell:"Lumen",litLanterns:journeySave.litLanterns,selectedHouse:journeySave.selectedHouse,persisted:true}));
-
- await page.locator("#dialogClose").click();
  await page.reload({waitUntil:"domcontentloaded"});
  await page.waitForFunction(()=>window.__auroraDebug&&window.__auroraAssetStatus?.().courtyardLoaded&&window.__auroraAssetStatus?.().protagonistLoaded&&window.__auroraAssetStatus?.().metadataLoaded&&!window.__auroraAssetStatus?.().fatal,undefined,{timeout:90000,polling:100});
  const restoredJourney=await page.evaluate(()=>({step:window.__auroraDebug.getQuestStep(),save:JSON.parse(localStorage.getItem("aurora-rpg-save-v1")||"null")}));
