@@ -68,7 +68,7 @@ const softwareRendererHint = probeSoftwareRenderer();
 let softwareRendererDetected = softwareRendererHint;
 let autoQualityDowngraded = false;
 function qualityLabel(mode) {
-  const selected = mode === "auto" ? (isTouchDevice || softwareRendererDetected || autoQualityDowngraded ? "low" : "balanced") : mode;
+  const selected = mode === "auto" ? (softwareRendererDetected || autoQualityDowngraded ? "low" : "balanced") : mode;
   return selected === "low" ? "Baixa" : (selected === "high" ? "Alta" : "Equilibrada");
 }
 quality?.addEventListener("change", () => {
@@ -1471,9 +1471,9 @@ scene.onBeforeRenderObservable.add(() => {
     // Auto mode protects weaker integrated GPUs with hysteresis: lower render
     // scale/shadows only after sustained slow frames, restore only after a
     // longer stable window. Explicit user quality choices are never overridden.
-    if (pendingQuality === "auto" && !isTouchDevice && !softwareRendererDetected) {
-      lowFpsSamples = sampledFps < 48 ? lowFpsSamples + 1 : 0;
-      recoveryFpsSamples = sampledFps > 56 ? recoveryFpsSamples + 1 : 0;
+    if (pendingQuality === "auto" && !softwareRendererDetected) {
+      lowFpsSamples = sampledFps < (isTouchDevice ? 26 : 48) ? lowFpsSamples + 1 : 0;
+      recoveryFpsSamples = sampledFps > (isTouchDevice ? 36 : 56) ? recoveryFpsSamples + 1 : 0;
       if (!autoQualityDowngraded && lowFpsSamples >= 3) {
         autoQualityDowngraded = true;
         lowFpsSamples = 0;
@@ -1764,7 +1764,7 @@ function setQuality(mode) {
     } catch { return ""; }
   })();
   softwareRendererDetected = softwareRendererHint || /swiftshader|llvmpipe|software rasterizer/i.test(rendererInfo);
-  const selected = mode === "auto" ? (isTouchDevice || softwareRendererDetected || autoQualityDowngraded ? "low" : "balanced") : mode;
+  const selected = mode === "auto" ? (softwareRendererDetected || autoQualityDowngraded ? "low" : "balanced") : mode;
   const preset = DPR_CAPS[selected] ? selected : "balanced";
   applyRenderScale(preset);
   scene.shadowsEnabled = useShadowMap && preset !== "low" && Boolean(shadows);
