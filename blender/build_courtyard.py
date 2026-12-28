@@ -107,7 +107,7 @@ def mat(n,c,kind=None,metal=0,emit=None):
     if kind:
         t=m.node_tree.nodes.new("ShaderNodeTexImage");t.image=image(n+" procedural",512 if kind=="ground" else 256,kind);m.node_tree.links.new(t.outputs["Color"],p.inputs["Base Color"])
     return m
-MOSS=mat("Deep moss ground",(.086,.135,.070),"ground");ST=mat("Academy stone",(.135,.170,.200),"stone");SL=mat("Slate roofing",(.10,.15,.21),"slate");WD=mat("Aged red cedar",(.270,.090,.020),"wood");BR=mat("Brushed brass",(.680,.330,.060),"brass",.65);IR=mat("Forged dark iron",(.065,.08,.095),"iron",.8);PN=mat("Deep evergreen",(.025,.14,.10));PN2=mat("Evergreen highlight",(.045,.21,.14));AM=mat("Autumn amber foliage",(.48,.22,.055));GL=mat("Amber window glass",(.95,.38,.08),None,0,(1,.25,.035));GL.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=1.4;TE=mat("Teal rune glass",(.02,.3,.32),None,.45,(.02,.25,.27));TE.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=1.1;PAPER=mat("Old parchment",(.82,.72,.53));RED=mat("Oxblood cloth",(.38,.035,.05));EL=mat("Elowen layered robe",(.055,.13,.22));EL2=mat("Elowen teal mantle",(.055,.26,.28));ELHAIR=mat("Elowen chestnut hair",(.25,.085,.045));ELFACE=mat("Elowen warm complexion",(.72,.43,.31));BOOK=mat("Elowen illuminated amber book",(.82,.48,.13),None,.2,(1,.48,.14));BOOK.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=2.2
+MOSS=mat("Deep moss ground",(.086,.135,.070),"ground");ST=mat("Academy stone",(.135,.170,.200),"stone");SL=mat("Slate roofing",(.10,.15,.21),"slate");WD=mat("Aged red cedar",(.270,.090,.020),"wood");BR=mat("Brushed brass",(.680,.330,.060),"brass",.65);IR=mat("Forged dark iron",(.065,.08,.095),"iron",.8);PN=mat("Deep evergreen",(.025,.14,.10));PN2=mat("Evergreen highlight",(.045,.21,.14));AM=mat("Autumn amber foliage",(.48,.22,.055));GL=mat("Amber window glass",(.95,.38,.08),None,0,(1,.25,.035));GL.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=1.4;TE=mat("Neutral rune stone",(.34,.33,.27),None,.05);PAPER=mat("Old parchment",(.82,.72,.53));RED=mat("Oxblood cloth",(.38,.035,.05));EL=mat("Elowen layered robe",(.055,.13,.22));EL2=mat("Elowen teal mantle",(.055,.26,.28));ELHAIR=mat("Elowen chestnut hair",(.25,.085,.045));ELFACE=mat("Elowen warm complexion",(.72,.43,.31));BOOK=mat("Elowen illuminated amber book",(.82,.48,.13),None,.2,(1,.48,.14));BOOK.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=2.2
 EYEIVORY=mat("Elowen ivory sclera",(.90,.84,.72))
 EYES=mat("Elowen deep eyes",(.055,.035,.026))
 LIPS=mat("Elowen soft lips",(.48,.22,.20))
@@ -167,9 +167,9 @@ for x in (-6.8,6.8):
 for x in (-10.2,10.2):
     cyl("Academy tower shaft",(x,-13.8,5),1.25,10,ST);cyl("Tower slate crown",(x,-13.8,10.2),1.5,.4,SL)
     bpy.ops.mesh.primitive_cone_add(vertices=12,radius1=1.05,radius2=.04,depth=2.6,location=(x,-13.8,12));finish(bpy.context.object,SL,0)
-# teal and gold medallion inlaid into paving
+# neutral stone and gold medallion inlaid into paving
 # Entrance medallion is embedded into the threshold approach, not under the teacher.
-cyl("Medallion outer brass",(0,-8.4,.12),1.5,.14,BR,48);cyl("Medallion teal enamel",(0,-8.4,.21),1.27,.07,TE,48);cyl("Medallion inner ring",(0,-8.4,.26),.9,.035,BR,48)
+cyl("Medallion outer brass",(0,-8.4,.12),1.5,.14,BR,48);cyl("Medallion neutral inlay",(0,-8.4,.21),1.27,.07,TE,48);cyl("Medallion inner ring",(0,-8.4,.26),.9,.035,BR,48)
 for i in range(8):
     a=i*math.tau/8;ball("Medallion star",(math.cos(a)*1.05,-8.4+math.sin(a)*1.05,.29),(.07,.07,.04),GL)
 def needle_mass(name,center,axis,length,width,material):
@@ -256,7 +256,7 @@ for z in (.12,.5,.92):cyl("Barrel iron hoop",(-15,0,z),.53,.06,IR,12)
 box("Distant carriage",(-13.5,14,.9),(3.5,1.5,1.35),WD,.08)
 for x in (-14.8,-12.2):cyl("Carriage wheel",(x,14,.55),.62,.13,IR,16)
 # Blender-authored Elowen: layered robe, gold collar, chestnut hair and illuminated field book.
-cyl("Elowen rune dais",(0,-1.5,.05),1.7,.08,TE,32)
+cyl("Rune dais",(0,-1.5,.05),1.7,.08,TE,32)
 cyl("elowen-layered-robe",(0,-1.5,1.02),.50,1.82,EL,24)
 cyl("elowen-outer-mantle",(0,-1.52,1.04),.43,1.56,EL2,24)
 cyl("elowen-gold-robe-hem",(0,-1.5,.20),.51,.09,BR,32)
@@ -289,7 +289,7 @@ rod("elowen-book-gold-spine",(.39,-2.0,.99),(.39,-2.0,1.37),.018,BR)
 ball("elowen-book-clasp",(.56,-2.005,1.18),(.045,.014,.055),BR)
 # Ambient occlusion is baked after static material merging, directly into the active
 # vertex-color layer exported as glTF COLOR_0. Warm/cool contrast is already in
-# the moss/slate ground texture and emissive amber/teal material textures.
+# the moss/slate ground texture and emissive amber material textures.
 # Exportable single source of truth for navigation/collision anchors.
 meta={"buildRevision":"aurora-final-performance-art-v1","visualStyle":"autumn-twilight-moss","geometryBudget":{"minTriangles":40000,"maxTriangles":60000,"maxDrawGroups":25},"bounds":{"minX":-18,"maxX":18,"minZ":-15.5,"maxZ":15.5},"walkable":[{"minX":-12,"maxX":12,"minZ":-12,"maxZ":13}],
 "obstacles":[{"id":"academy","minX":-11,"maxX":11,"minZ":-16,"maxZ":-12},{"id":"cart","minX":-11,"maxX":-7,"minZ":1.4,"maxZ":3.6},{"id":"noticeboard","minX":7.2,"maxX":10,"minZ":.4,"maxZ":1.6},{"id":"lantern3","minX":3.35,"maxX":4.25,"minZ":6.95,"maxZ":7.85},{"id":"east-wall","minX":17.4,"maxX":18.0,"minZ":-16,"maxZ":16},{"id":"west-wall","minX":-18.0,"maxX":-17.4,"minZ":-16,"maxZ":16}],

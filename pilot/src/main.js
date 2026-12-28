@@ -1478,13 +1478,6 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
         material.albedoColor = new Color3(0.17, 0.29, 0.35);
         if ("emissiveColor" in material) material.emissiveColor = new Color3(0.008, 0.02, 0.028);
       }
-      if (/teal|rune glass|dais|enamel/i.test(name) && !/elowen|coat|robe|mantle/i.test(name) && "albedoColor" in material) {
-        // Origin of the neon pool: the baked "Teal rune glass" material on the
-        // Elowen rune dais and medallion enamel; earlier name rules never matched it.
-        material.albedoColor = new Color3(0.34, 0.33, 0.27);
-        if ("emissiveColor" in material) material.emissiveColor = new Color3(0.02, 0.015, 0.008);
-        if ("metallic" in material) material.metallic = 0.05;
-      }
       if (/medallion|emblem|crest/i.test(name) && "albedoColor" in material) {
         material.albedoColor = new Color3(0.46, 0.37, 0.21);
         if ("emissiveColor" in material) material.emissiveColor = new Color3(0.16, 0.10, 0.03);
