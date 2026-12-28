@@ -33,6 +33,9 @@ try{
  for(const [value,label] of [["low","Baixa"],["balanced","Equilibrada"],["high","Alta"]]){
   await page.locator("#quality").selectOption(value);
   await page.waitForFunction(expected=>document.querySelector("#qualityStatus")?.textContent===expected,label,{timeout:5000});
+  const effectiveDpr=await page.evaluate(()=>window.__auroraDebug.telemetry().effectiveDpr);
+  const dprCap={low:1.0,balanced:1.25,high:1.5}[value];
+  if(!Number.isFinite(effectiveDpr)||effectiveDpr>dprCap+0.01)throw Error("DPR cap exceeded for "+value+": "+effectiveDpr+" > "+dprCap);
  }
  await page.locator("#quality").selectOption("auto");
  const env=await page.evaluate(()=>({renderer:document.querySelector("#renderCanvas")?.getContext("webgl2")?.getParameter(0x1F01)||"unknown",frame:window.__auroraDebug.frameCount}));console.log("ENV",JSON.stringify(env));
