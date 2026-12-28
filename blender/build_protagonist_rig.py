@@ -1,4 +1,5 @@
 """Aurora fixed student — tailored coat rig, separated boots, planted clips and two-view QA."""
+# Contact QA is sampled on every Walk frame; the exported root lift is clip-local.
 import bpy, math, sys
 from pathlib import Path
 from mathutils import Vector
