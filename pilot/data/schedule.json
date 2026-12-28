@@ -493,5 +493,21 @@
       "year1_first_light"
     ],
     "note": "Os dez eventos especiais permanecem no calendário canônico; apenas os dois eventos do 1º ano listados em school-events-year1.json têm definição executável."
-  }
+  },
+  "year1RuntimeEvents": [
+    {
+      "id": "year1_arrival_ceremony",
+      "title": "Cerimônia de ingresso",
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "IMPLEMENTED"
+    },
+    {
+      "id": "year1_first_light",
+      "title": "Primeira Luz",
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "IMPLEMENTED"
+    }
+  ]
 }
