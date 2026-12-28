@@ -1464,8 +1464,12 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
     // Elowen readability: her GLB meshes rendered near-black in the #717
     // captures (black cylinder + beige book). Recolor cloned materials only;
     // no GLB geometry or STATIC_MERGED__* mesh is altered.
+    const elowenMaterialCache = new Map();
     result.meshes.filter(mesh => mesh.name.startsWith("elowen-") && mesh.material?.clone).forEach(mesh => {
+      const cacheKey = mesh.material.name + "|" + mesh.name.toLowerCase();
+      if (elowenMaterialCache.has(cacheKey)) { mesh.material = elowenMaterialCache.get(cacheKey); return; }
       const cloned = mesh.material.clone(mesh.material.name + "-elowen-readable");
+      elowenMaterialCache.set(cacheKey, cloned);
       if ("maxSimultaneousLights" in cloned) cloned.maxSimultaneousLights = 3;
       if ("albedoColor" in cloned) {
         const meshName = mesh.name.toLowerCase();

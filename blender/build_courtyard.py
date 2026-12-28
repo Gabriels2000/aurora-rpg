@@ -1,6 +1,6 @@
 """Autumn-twilight moss courtyard for Aurora RPG, Blender 4.2.9."""
 # Final art pass: moss ground, organic slate path, layered firs, amber foliage and emissive gothic details.
-import bpy, math, sys, json, random
+import bpy, math, sys, json, random, os, atexit
 from pathlib import Path
 from mathutils import Vector
 import numpy as np
@@ -8,6 +8,14 @@ random.seed(41)
 args=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
 OUT=Path(args[0]).resolve() if args else Path.cwd()/"exports"
 OUT.mkdir(parents=True,exist_ok=True)
+# Blender exits 0 after a Python exception unless --python-exit-code is set;
+# fail the process if the GLB export never completed (run #721 silent loss).
+_EXPORT_DONE=[False]
+def _require_export():
+    glb=OUT/"aurora_academy_courtyard.glb"
+    if not _EXPORT_DONE[0] or not glb.is_file() or glb.stat().st_size==0:
+        print("COURTYARD_EXPORT_MISSING",glb,flush=True);os._exit(1)
+atexit.register(_require_export)
 bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete(use_global=False)
 S=bpy.context.scene;S.render.engine="BLENDER_EEVEE_NEXT";S.render.resolution_x=1280;S.render.resolution_y=720;S.render.resolution_percentage=100;S.render.image_settings.file_format="PNG";S.view_settings.view_transform="AgX";S.world.color=(.08,.12,.19);S.world.use_nodes=True;world_bg=S.world.node_tree.nodes.get("Background");world_bg.inputs["Color"].default_value=(.025,.045,.085,1);world_bg.inputs["Strength"].default_value=.42
 def image(name,size,kind):
@@ -33,14 +41,10 @@ def mat(n,c,kind=None,metal=0,emit=None):
     if kind:
         t=m.node_tree.nodes.new("ShaderNodeTexImage");t.image=image(n+" procedural",512 if kind=="ground" else 256,kind);m.node_tree.links.new(t.outputs["Color"],p.inputs["Base Color"])
     return m
-MOSS=mat("Deep moss ground",(.13,.20,.13),"ground");ST=mat("Academy stone",(.43,.47,.49),"stone");SL=mat("Slate roofing",(.10,.15,.21),"slate");WD=mat("Aged red cedar",(.29,.11,.065),"wood");BR=mat("Brushed brass",(.58,.39,.15),"brass",.65);IR=mat("Forged dark iron",(.065,.08,.095),"iron",.8);PN=mat("Deep evergreen",(.025,.14,.10));PN2=mat("Evergreen highlight",(.045,.21,.14));AM=mat("Autumn amber foliage",(.48,.22,.055));GL=mat("Amber window glass",(.95,.38,.08),None,0,(1,.25,.035));GL.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=1.4;TE=mat("Teal rune glass",(.02,.3,.32),None,.45,(.02,.25,.27));TE.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=1.1;PAPER=mat("Old parchment",(.82,.72,.53));RED=mat("Oxblood cloth",(.38,.035,.05));EL=mat("Elowen layered robe",(.055,.13,.22));EL2=mat("Elowen teal mantle",(.055,.26,.28));ELHAIR=mat("Elowen chestnut hair",(.25,.085,.045));ELSKIN=mat("Elowen warm skin",(.72,.43,.31));BOOK=mat("Elowen illuminated amber book",(.82,.48,.13),None,.2,(1,.48,.14));BOOK.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=2.2
+MOSS=mat("Deep moss ground",(.13,.20,.13),"ground");ST=mat("Academy stone",(.43,.47,.49),"stone");SL=mat("Slate roofing",(.10,.15,.21),"slate");WD=mat("Aged red cedar",(.29,.11,.065),"wood");BR=mat("Brushed brass",(.58,.39,.15),"brass",.65);IR=mat("Forged dark iron",(.065,.08,.095),"iron",.8);PN=mat("Deep evergreen",(.025,.14,.10));PN2=mat("Evergreen highlight",(.045,.21,.14));AM=mat("Autumn amber foliage",(.48,.22,.055));GL=mat("Amber window glass",(.95,.38,.08),None,0,(1,.25,.035));GL.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=1.4;TE=mat("Teal rune glass",(.02,.3,.32),None,.45,(.02,.25,.27));TE.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=1.1;PAPER=mat("Old parchment",(.82,.72,.53));RED=mat("Oxblood cloth",(.38,.035,.05));EL=mat("Elowen layered robe",(.055,.13,.22));EL2=mat("Elowen teal mantle",(.055,.26,.28));ELHAIR=mat("Elowen chestnut hair",(.25,.085,.045));ELFACE=mat("Elowen warm complexion",(.72,.43,.31));BOOK=mat("Elowen illuminated amber book",(.82,.48,.13),None,.2,(1,.48,.14));BOOK.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value=2.2
 EYEIVORY=mat("Elowen ivory sclera",(.90,.84,.72))
 EYES=mat("Elowen deep eyes",(.055,.035,.026))
-EYEGLINT=mat("Elowen eye glint",(.96,.90,.75))
 LIPS=mat("Elowen soft lips",(.48,.22,.20))
-CHEEK=mat("Elowen cheek blush",(.62,.32,.29))
-HAND=mat("Elowen hand skin",(.72,.43,.31))
-LEATHER=mat("Elowen dark leather",(.12,.085,.065))
 def finish(o,m,b=.035):
     o.data.materials.append(m)
     if b:
@@ -191,23 +195,23 @@ cyl("elowen-layered-robe",(0,-1.5,1.02),.50,1.82,EL,24)
 cyl("elowen-outer-mantle",(0,-1.52,1.04),.43,1.56,EL2,24)
 cyl("elowen-gold-robe-hem",(0,-1.5,.20),.51,.09,BR,32)
 bpy.ops.mesh.primitive_torus_add(major_radius=.28,minor_radius=.055,major_segments=24,minor_segments=8,location=(0,-1.5,1.68),rotation=(math.pi/2,0,0));finish(bpy.context.object,BR,.008);bpy.context.object.name="elowen-gold-collar"
-cyl("elowen-neck",(0,-1.52,1.68),.13,.27,ELSKIN,16)
-ball("elowen-face",(0,-1.52,1.95),(.27,.25,.32),ELSKIN)
+cyl("elowen-neck",(0,-1.52,1.68),.13,.27,ELFACE,16)
+ball("elowen-face",(0,-1.52,1.95),(.27,.25,.32),ELFACE)
 ball("elowen-swept-hair",(0,-1.49,2.16),(.32,.29,.23),ELHAIR)
 # Distinct facial landmarks make Elowen readable at the normal gameplay camera.
 for side in (-1,1):
-    ball("elowen-ear",(side*.255,-1.55,1.94),(.06,.075,.085),ELSKIN)
+    ball("elowen-ear",(side*.255,-1.55,1.94),(.06,.075,.085),ELFACE)
     ball("elowen-eye-ivory",(side*.095,-1.754,1.985),(.056,.035,.039),EYEIVORY)
     ball("elowen-eye-iris",(side*.095,-1.785,1.985),(.027,.018,.028),EYES)
-    ball("elowen-eye-highlight",(side*.085,-1.802,1.999),(.009,.006,.009),EYEGLINT)
+    ball("elowen-eye-highlight",(side*.085,-1.802,1.999),(.009,.006,.009),EYEIVORY)
     rod("elowen-eyebrow",(side*.05,-1.765,2.055),(side*.145,-1.75,2.072),.018,ELHAIR)
-    ball("elowen-cheek-blush",(side*.17,-1.766,1.89),(.045,.012,.026),CHEEK)
+    ball("elowen-cheek-blush",(side*.17,-1.766,1.89),(.045,.012,.026),LIPS)
     ball("elowen-long-hair-lock",(side*.24,-1.54,1.83),(.10,.13,.34),ELHAIR)
     ball("elowen-swept-bang",(side*.105,-1.72,2.12),(.14,.075,.095),ELHAIR)
     rod("elowen-robe-sleeve",(side*.31,-1.52,1.48),(side*.55,-1.83,1.08),.12,EL2)
-    ball("elowen-hand",(side*.56,-1.86,1.06),(.105,.085,.12),HAND)
-    ball("elowen-boot",(side*.19,-2.05,.12),(.16,.25,.11),LEATHER)
-ball("elowen-nose",(0,-1.79,1.93),(.035,.045,.058),ELSKIN)
+    ball("elowen-hand",(side*.56,-1.86,1.06),(.105,.085,.12),ELFACE)
+    ball("elowen-boot",(side*.19,-2.05,.12),(.16,.25,.11),IR)
+ball("elowen-nose",(0,-1.79,1.93),(.035,.045,.058),ELFACE)
 rod("elowen-mouth",(-.058,-1.782,1.842),(.058,-1.782,1.842),.012,LIPS)
 # Fine gold details define the uniform without competing with the face or book.
 bpy.ops.mesh.primitive_torus_add(major_radius=.49,minor_radius=.022,major_segments=32,minor_segments=6,location=(0,-1.5,.82));finish(bpy.context.object,BR,.004);bpy.context.object.name="elowen-gold-waist-sash"
@@ -373,4 +377,7 @@ S.render.filepath=str(OUT/"courtyard_facade_medallion.png")
 bpy.ops.render.render(write_still=True)
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.gltf(filepath=str(OUT/"aurora_academy_courtyard.glb"),export_format="GLB",export_apply=True,export_yup=True,export_attributes=True,export_materials="EXPORT")
+if not (OUT/"aurora_academy_courtyard.glb").is_file() or (OUT/"aurora_academy_courtyard.glb").stat().st_size==0:
+    raise RuntimeError("GLB export produced no file")
+_EXPORT_DONE[0]=True
 print("COURTYARD_EXPORT",OUT,"AO base textures enabled","META",OUT/"courtyard_meta.json")
