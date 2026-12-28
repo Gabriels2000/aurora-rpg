@@ -782,6 +782,7 @@ window.addEventListener("keydown", event => {
 });
 updateStoryUI();
 saveStory();
+if (questStep === 6 && selectedHouse) startAfterCourtyardCutscene();
 document.getElementById("resetProgress")?.addEventListener("click", () => {
   if (!window.confirm("Reiniciar a jornada da Academia Aurora? O progresso salvo será apagado.")) return;
   localStorage.removeItem("aurora-pilot-v1"); localStorage.removeItem("aurora-rpg-save-v1"); window.location.reload();
