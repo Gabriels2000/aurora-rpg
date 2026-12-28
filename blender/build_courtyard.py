@@ -293,7 +293,7 @@ ball("elowen-book-clasp",(.56,-2.005,1.18),(.045,.014,.055),BR)
 # Exportable single source of truth for navigation/collision anchors.
 meta={"buildRevision":"aurora-final-performance-art-v1","visualStyle":"autumn-twilight-moss","geometryBudget":{"minTriangles":40000,"maxTriangles":60000,"maxDrawGroups":25},"bounds":{"minX":-18,"maxX":18,"minZ":-15.5,"maxZ":15.5},"walkable":[{"minX":-12,"maxX":12,"minZ":-12,"maxZ":13}],
 "obstacles":[{"id":"academy","minX":-11,"maxX":11,"minZ":-16,"maxZ":-12},{"id":"cart","minX":-11,"maxX":-7,"minZ":1.4,"maxZ":3.6},{"id":"noticeboard","minX":7.2,"maxX":10,"minZ":.4,"maxZ":1.6},{"id":"lantern3","minX":3.35,"maxX":4.25,"minZ":6.95,"maxZ":7.85},{"id":"east-wall","minX":17.4,"maxX":18.0,"minZ":-16,"maxZ":16},{"id":"west-wall","minX":-18.0,"maxX":-17.4,"minZ":-16,"maxZ":16}],
-"anchors":{"spawn":{"x":0,"z":10},"elowen":{"x":0,"z":-1.5},"portal":{"x":0,"z":-10.8},"noticeboard":{"x":8.6,"z":1.8},"lantern1":{"x":-6.8,"z":-4.7},"lantern2":{"x":6.8,"z":-4.7},"lantern3":{"x":3.8,"z":7.4}}}
+"anchors":{"spawn":{"x":1.5,"z":8},"elowen":{"x":0,"z":-1.5},"portal":{"x":0,"z":-10.8},"noticeboard":{"x":8.6,"z":1.8},"lantern1":{"x":-6.8,"z":-4.7},"lantern2":{"x":6.8,"z":-4.7},"lantern3":{"x":3.8,"z":7.4}}}
 (OUT/"courtyard_meta.json").write_text(json.dumps(meta,indent=2),encoding="utf8")
 # geometric review renders: game iso + facade/medallion close
 def cam(name,loc,target,scale):
