@@ -24,10 +24,19 @@ export const errands = [
 ].map(([target,title,detail,line])=>({target,title,detail,line}));
 
 const rectangle=(minX,maxX,minZ,maxZ)=>({minX,maxX,minZ,maxZ});
+// Side offices have real partitions, with a 2.8m doorway facing the central aisle.
+const officeWalls = [-1,1].flatMap(side => [
+ {x:side*4.1,z:-16.85,w:.32,d:3.7},
+ {x:side*4.1,z:-23.15,w:.32,d:3.7},
+ {x:side*7.1,z:-15,w:6,d:.32},
+ {x:side*7.1,z:-25,w:6,d:.32}
+]);
+
 export const plan={
   bounds:rectangle(-11,11,-33,-8),
   walkable:[rectangle(-10,10,-31,-12),rectangle(-2.9,2.9,-15,-8)],
   obstacles:[
+    ...officeWalls.map(({x,z,w,d})=>rectangle(x-w/2,x+w/2,z-d/2,z+d/2)),
     rectangle(-.55,.55,-17.5,-16.5), rectangle(5.3,8.7,-20.9,-19.3),
     rectangle(-8.7,-5.3,-20.9,-19.3), rectangle(-2.7,2.7,-32,-29.9),
     ...[-1,1].flatMap(s=>[-15,-23].map(z=>rectangle(s*4.25-.48,s*4.25+.48,z-.48,z+.48))),
@@ -91,6 +100,20 @@ export function makeHall(scene,woodTexture) {
     for(const j of [-1,1])box(ivory,x+j*.28,1.2,-19.81,.54,.07,.68).rotation.z=j*.12;
     cone(brass,x+1.17,1.44,-20,.085,.14,.61);
     orb(ember,x+1.17,1.84,-20,.34,.5,.34);
+  }
+  // Low cutaway walls keep the isometric player and NPCs visible.
+  for(const {x,z,w,d} of officeWalls){
+    box(stone,x,.78,z,w,1.56,d);
+    box(walnut,x,.14,z,w+.06,.28,d+.06);
+    box(brass,x,1.59,z,w+.08,.10,d+.08);
+  }
+  for(const side of [-1,1]){
+    for(const z of [-18.65,-21.35]){
+      box(walnut,side*4.1,1.23,z,.48,2.46,.38);
+      box(brass,side*4.1,2.46,z,.56,.12,.48);
+    }
+    box(walnut,side*4.1,2.48,-20,.48,.24,3.08);
+    box(brass,side*4.1,2.63,-20,.52,.09,3.16);
   }
   box(shadow,0,3,-32,20,6,.4);
   for(let i=-4;i<=4;i++){
