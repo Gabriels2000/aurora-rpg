@@ -141,7 +141,7 @@ const mats = {
   grass: material("moss-grass", "#263f32"),
   wood: material("wood", "#624c3e"),
   robe: material("student-robe", "#237477"),
-  skin: material("skin", "#d4a587"),
+  warmTone: material("warm-tone", "#d4a587"),
   hair: material("hair", "#9a5737"),
   path: material("slate-path", "#4b5558", 0.82),
   darkMetal: material("dark-iron", "#293b49", 0.42, 0.68),
