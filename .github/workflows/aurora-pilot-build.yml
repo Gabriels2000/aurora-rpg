@@ -51,7 +51,7 @@ jobs:
               grep -qx 'blender/build_protagonist_rig.py' <<< "$changed_files" && protagonist=true && asset_sources=true || true
               # Rebuild the review/QA bundle when front-end direction or browser assertions change;
               # do not publish regenerated GLBs unless a Blender source script itself changed.
-              grep -Eq '^pilot/(src/main\.js|smoke-test\.mjs)
+              if grep -Eq '^pilot/(src/main[.]js|smoke-test[.]mjs)$' <<< "$changed_files"; then protagonist=true; fi
             fi
           fi
           echo "COURTYARD_CHANGED=$courtyard PROTAGONIST_CHANGED=$protagonist BASE=$base HEAD=$GITHUB_SHA"
