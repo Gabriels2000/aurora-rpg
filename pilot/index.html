@@ -1,192 +1,292 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#101b2c">
-  <title>Aurora RPG — A Chegada à Academia</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Aurora RPG — Piloto Técnico Babylon.js</title>
   <style>
-    :root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;background:#0b1724;color:#f3eee4}
-    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}button{font:inherit}button:focus-visible{outline:3px solid #f4d58c;outline-offset:3px}
-    #game{position:fixed;inset:0}#renderCanvas{width:100%;height:100%;display:block;touch-action:none;outline:none}
-    #hud{position:fixed;inset:12px 12px auto;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
-    .chip{background:#0b1724d9;border:1px solid #ffffff30;border-radius:10px;padding:8px 11px;font-size:12px;backdrop-filter:blur(8px)}
-    select{font:inherit}#cameraRotate{pointer-events:auto;border:1px solid #d8bd8050;color:#f2d89f;cursor:pointer;min-height:36px}#assetCredit{display:inline-block;margin-left:8px;font-size:9px;letter-spacing:0;color:#d6c5a2;opacity:.8}#status{position:fixed;left:12px;bottom:12px;max-width:min(420px,calc(100vw - 24px));background:#0b1724e8;border:1px solid #ffffff2b;border-radius:10px;padding:9px 12px;font-size:12px;color:#d4dce4}
-    #touch{position:fixed;right:clamp(14px,3vw,34px);bottom:clamp(18px,4vh,38px);display:none;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:7px;z-index:80;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;isolation:isolate}
-    #touch button{height:58px;width:58px;border:1px solid #e7c98788;border-radius:18px;background:linear-gradient(145deg,#243d55f2,#101d2df5);color:#fff7e8;font-size:23px;font-weight:800;box-shadow:0 7px 20px #0007,inset 0 1px #ffffff25;touch-action:none;pointer-events:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:pointer;transition:transform .08s,background .08s}
-    #touch button:active{transform:scale(.92);background:#b88a4a;color:#111d2a}
-    #touch button:nth-child(1){grid-column:2;grid-row:1}#touch button:nth-child(2){grid-column:1;grid-row:2}#touch button:nth-child(3){grid-column:2;grid-row:2}#touch button:nth-child(4){grid-column:3;grid-row:2}
-
-    #storyPanel{position:fixed;left:clamp(14px,2vw,28px);top:clamp(70px,9vh,100px);width:min(300px,calc(100vw - 28px));padding:12px 14px;background:linear-gradient(145deg,#14263aee,#0a1727ed);border:1px solid #d6b878aa;border-radius:18px;box-shadow:0 18px 48px #0007,inset 0 1px #ffffff18;backdrop-filter:blur(14px);pointer-events:auto}
-    .story-kicker{font-size:10px;letter-spacing:.16em;color:#d6b878;margin-bottom:7px;font-weight:800}
-    #questTitle{display:block;font-size:15px;color:#fff4db}#questDetail{margin:6px 0 0;color:#d4dce4;font-size:12px;line-height:1.45}
-    #interactHint{margin-top:10px;padding-top:9px;border-top:1px solid #ffffff24;color:#e7c987;font-size:11px}
-    #houseChoices{display:none;grid-template-columns:1fr;gap:6px;margin-top:10px}
-    #houseChoices button{border:1px solid #c6a66e88;border-radius:9px;background:#1a3045;color:#f5efe3;text-align:left;padding:9px 10px;font-size:11px;line-height:1.35;cursor:pointer}
-    #houseChoices button:focus-visible{outline:2px solid #e7c987;outline-offset:2px}
-    #storyDialog{display:none;position:fixed;left:50%;bottom:clamp(22px,5vh,48px);transform:translateX(-50%);width:min(620px,calc(100vw - 28px));padding:22px 24px;background:linear-gradient(145deg,#182e45f7,#0a1727f7);border:1px solid #e0bd78;border-radius:20px;box-shadow:0 22px 70px #000a;backdrop-filter:blur(18px);z-index:40}
-    #dialogText{font-size:14px;line-height:1.6;color:#f5efe3;margin:0 0 14px}
-    #dialogClose,#touchInteract{border:1px solid #d6b878;border-radius:10px;padding:10px 16px;background:#c6a66e;color:#152236;font-weight:800;cursor:pointer}
-    #touchInteract{display:none;position:fixed;right:clamp(18px,4vw,40px);bottom:clamp(170px,25vh,220px);z-index:35;min-width:132px;min-height:52px;box-shadow:0 8px 24px #0008}
-    @media(max-width:760px){#storyPanel{top:62px;width:min(310px,calc(100vw - 28px));padding:12px 14px}#questDetail{font-size:11px}#storyDialog{bottom:155px;padding:16px 17px}#touch{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px)}#touch button{width:54px;height:54px}#touchInteract{bottom:158px;right:18px}}
-    #hud{inset:14px 18px auto;align-items:flex-start}
-    .chip{border-color:#d8bd8050;background:linear-gradient(145deg,#14263beF,#0b1724eF);box-shadow:0 8px 26px #0004;letter-spacing:.035em}
-    #hud>.chip:first-child{font-weight:900;letter-spacing:.18em;color:#f2d89f;padding:11px 15px}
-    #fps{font-variant-numeric:tabular-nums;min-width:70px;text-align:center}
-    #status{display:none;border-color:#d8bd8055;background:#101f30eF;box-shadow:0 8px 28px #0005;line-height:1.45}
-    #storyPanel{overflow:hidden}
-    #storyPanel:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(#f1d99e,#9fc4d1,#f1d99e)}
-    .story-kicker{display:flex;align-items:center;gap:8px}
-    .story-kicker:before{content:"✦";font-size:15px}
-    #questTitle{font-family:Georgia,serif;font-size:17px;letter-spacing:.01em;line-height:1.2;margin-top:3px}
-    #questDetail{font-size:11px;line-height:1.45}
-    #resetProgress{margin-top:9px;border:1px solid #ffffff25;border-radius:9px;background:#ffffff08;color:#b9c6d1;padding:6px 9px;font-size:10px;cursor:pointer}
-    #resetProgress:hover{border-color:#d6b878;color:#f3dfb5}
-    #spellState{margin-top:10px;padding:8px 10px;border:1px solid #ffffff1e;border-radius:10px;background:#ffffff08;color:#e8d5ad;font-size:11px;line-height:1.5}
-    #questProgress{margin-top:13px}
-    .progress-track{height:5px;border-radius:99px;background:#ffffff1c;overflow:hidden}
-    .progress-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8dbac8,#eed39b);box-shadow:0 0 12px #d8bd8070;transition:width .25s}
-    .progress-caption{margin-top:6px;font-size:9px;letter-spacing:.14em;color:#aebdca;font-weight:800}
-    .lantern-pips{display:flex;gap:7px;margin-top:8px}
-    .lantern-pips i{display:block;width:22px;height:5px;border-radius:9px;background:#ffffff25}
-    .lantern-pips i.lit{background:#f4bc64;box-shadow:0 0 10px #f4bc6480}
-    #interactHint{font-size:11px;line-height:1.4}
-    #houseChoices button{min-height:52px;padding:11px 13px;border-radius:12px;font-size:12px;background:linear-gradient(120deg,#263e54,#172b40);transition:transform .12s,border-color .12s}
-    #houseChoices button:hover{transform:translateX(3px);border-color:#f0d493}
-    #dialogClose,#touchInteract{min-height:48px;padding:12px 20px;border-radius:13px;background:linear-gradient(135deg,#f0d49a,#bb9050);box-shadow:inset 0 1px #fff8,0 5px 18px #0004}
-    #dialogClose:hover,#touchInteract:hover{filter:brightness(1.08)}
-    #touch{filter:drop-shadow(0 8px 12px #0005)}
-    @media(max-width:760px){
-      #hud{inset:8px 8px auto;gap:5px}
-      #hud>.chip:first-child{padding:9px 10px;font-size:10px}
-      #hud .chip{padding:7px 8px;font-size:10px}#assetCredit{display:inline-block;font-size:8px}#cameraRotate{padding:6px 7px;font-size:9px}
-      #storyPanel{width:min(330px,calc(100vw - 22px));}
-      #questTitle{font-size:17px}
-      #questDetail{font-size:11px}
-      #status{left:8px;bottom:132px;max-width:calc(100vw - 16px)}
-      #touch{right:12px;bottom:calc(14px + env(safe-area-inset-bottom))}
-      #touchInteract{right:12px;bottom:145px;min-width:120px}
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --ink: #eef5f7;
+      --muted: #b7ccd4;
+      --panel: rgba(11, 20, 29, 0.84);
+      --panel-strong: rgba(8, 15, 22, 0.94);
+      --line: rgba(188, 214, 224, 0.24);
+      --accent: #e5b567;
+      --accent-soft: rgba(229, 181, 103, 0.18);
+      --teal: #58b3b0;
     }
-    @media(pointer:coarse),(max-width:760px){#touch{display:grid}#status{bottom:132px;max-width:calc(100vw - 24px);font-size:10px}}
-    #status.is-error{display:block!important;position:fixed;z-index:60;left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));max-width:none;max-height:42vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:#ffe9df;background:#351c25f5;border:1px solid #ff9d83;box-shadow:0 10px 32px #0009}
-    #buildCommit{font:9px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;opacity:.78;white-space:nowrap}
-    @media(max-width:760px){#status.is-error{left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));bottom:calc(132px + env(safe-area-inset-bottom));max-height:34vh;font-size:10px}}
-  
-    /* Safe-area protection for iPhone notch/home indicator across every overlay. */
-    #hud{left:calc(14px + env(safe-area-inset-left));right:calc(18px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top))}
-    #status{left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
-    #touch{right:calc(14px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom))}
-    #storyPanel{left:calc(clamp(14px,2vw,28px) + env(safe-area-inset-left));top:calc(clamp(70px,9vh,100px) + env(safe-area-inset-top))}
-    #storyDialog{bottom:calc(clamp(22px,5vh,48px) + env(safe-area-inset-bottom))}
-    #touchInteract{right:calc(clamp(18px,4vw,40px) + env(safe-area-inset-right));bottom:calc(clamp(170px,25vh,220px) + env(safe-area-inset-bottom))}
-    @media(max-width:760px){#hud{left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top))}#storyPanel{left:calc(11px + env(safe-area-inset-left));top:calc(62px + env(safe-area-inset-top))}#storyDialog{bottom:calc(155px + env(safe-area-inset-bottom))}#touch{right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom))}#touchInteract{right:calc(12px + env(safe-area-inset-right));bottom:calc(158px + env(safe-area-inset-bottom))}}
-    .story-mobile-bar{display:none}
-    @media(max-width:760px){
-.story-mobile-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}
-#storySummary{font:700 12px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:0;color:#fff0cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#scheduleChip{font:700 9px/1.2 system-ui,-apple-system,sans-serif;color:#e9c783;white-space:nowrap;opacity:.9;border-left:1px solid #d6b87866;padding-left:8px}
-#storyToggle{flex:0 0 30px;width:30px;height:30px;border:1px solid #d6b87899;border-radius:50%;background:#233a50;color:#f5dfa9;font-size:18px;line-height:1;cursor:pointer}
-#storyPanel.is-collapsed{display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 22px);min-height:42px;padding:5px 7px 5px 12px;border-radius:999px}
-#storyPanel.is-collapsed:before{width:3px}
-#storyPanel.is-collapsed .story-mobile-bar{flex:1;min-width:0}
-#storyPanel.is-collapsed .story-kicker,#storyPanel.is-collapsed #questTitle,#storyPanel.is-collapsed #questDetail,#storyPanel.is-collapsed #questProgress,#storyPanel.is-collapsed #resetProgress,#storyPanel.is-collapsed #spellState,#storyPanel.is-collapsed #houseChoices,#storyPanel.is-collapsed #schoolEventPanel,#storyPanel.is-collapsed #interactHint{display:none!important}
-#storyPanel:not(.is-collapsed) .story-mobile-bar{margin-bottom:9px;padding-bottom:7px;border-bottom:1px solid #ffffff22}
-#storyPanel:not(.is-collapsed) #storySummary{font-size:11px;color:#d6b878}
-#hud>div:nth-child(2){display:flex;align-items:center;gap:4px;flex:0 0 auto;white-space:nowrap}
-#hud>div:nth-child(2) label.chip{display:flex;align-items:center;gap:4px;white-space:nowrap;padding:6px 7px;font-size:9px}
-#hud>div:nth-child(2) select{max-width:58px;padding:2px 0;font-size:9px;white-space:nowrap}
-#qualityStatus{display:none!important}
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0c131a;
+      color: var(--ink);
+      font: 14px/1.45 system-ui, -apple-system, sans-serif;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
     }
-    #schoolEventPanel{pointer-events:auto;margin-top:10px;padding:9px 10px;border:1px solid #d6b87855;border-radius:12px;background:#0713218c}
-    .event-panel-title{font-size:9px;letter-spacing:.16em;font-weight:900;color:#d9bf86;margin-bottom:7px}
-    #schoolEventList{display:grid;gap:7px;max-height:230px;overflow:auto;overscroll-behavior:contain}
-    .school-event-card{padding:8px 9px;border:1px solid #ffffff20;border-radius:9px;background:#ffffff08}
-    .school-event-card.is-complete{border-color:#83c9ad77;background:#15352f66}
-    .school-event-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
-    .school-event-heading strong{font:700 12px/1.25 Georgia,serif;color:#f5e8ca}
-    .school-event-heading span{flex:0 0 auto;font-size:8px;letter-spacing:.08em;color:#e4c987;font-weight:900}
-    .school-event-card.is-complete .school-event-heading span{color:#9ce0c2}
-    .school-event-card p{margin:4px 0 5px;font-size:10px;line-height:1.35;color:#c4d0d8}
-    .school-event-card ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}
-    .school-event-card li{font-size:10px;line-height:1.3;color:#c6d0d8}
-    .school-event-card li.is-objective-complete{color:#9de0c4}
-    .school-event-card small{display:block;margin-top:6px;color:#e7d19d;font-size:9px;font-weight:700}
-    @media(max-width:760px){#storyPanel{max-height:calc(100dvh - 88px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}#schoolEventPanel{margin-top:8px;padding:8px}#schoolEventList{max-height:170px}.school-event-card{padding:7px}.school-event-card p{font-size:9px}.school-event-card li{font-size:9px}}
-    #miniMapPanel{position:fixed;top:calc(76px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));width:190px;padding:8px;background:linear-gradient(145deg,#14263bea,#091522ed);border:1px solid #d6b87888;border-radius:14px;box-shadow:0 12px 30px #0007;z-index:28;pointer-events:none;backdrop-filter:blur(10px)}
-    #miniMapPanel header{display:flex;justify-content:space-between;align-items:center;margin:0 2px 6px;color:#e9d4a8;font-size:9px;letter-spacing:.14em;font-weight:900}
-    #miniMapCoords{font-size:8px;letter-spacing:.04em;color:#b9c9d3;font-weight:600}
-    #miniMapCanvas{display:block;width:100%;height:auto;aspect-ratio:192/148;border-radius:8px;background:#102235}
-    .mini-map-legend{display:flex;justify-content:space-between;gap:4px;margin:6px 2px 0;color:#c7d1d9;font-size:8px}
-    .mini-map-legend span:before{content:"";display:inline-block;width:6px;height:6px;margin-right:3px;border-radius:50%;background:#8fd1d1}
-    .mini-map-legend span:nth-child(2):before{background:#e9bd72}.mini-map-legend span:nth-child(3):before{background:#91b9d2}
-    #todayToggle{position:fixed;top:calc(254px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));z-index:31;min-height:38px;padding:8px 14px;border:1px solid #d6b878;border-radius:11px;background:linear-gradient(135deg,#263e54f5,#101e2df5);color:#f2d89f;font-weight:800;box-shadow:0 8px 22px #0007;cursor:pointer}
-    #todayPanel{position:fixed;top:calc(300px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));width:min(252px,calc(100vw - 28px));max-height:44vh;overflow:auto;padding:13px 14px;background:linear-gradient(145deg,#14263bf5,#091522f5);border:1px solid #d6b878aa;border-radius:16px;box-shadow:0 18px 45px #0009;backdrop-filter:blur(14px);z-index:32;color:#e9eef1}
-    #todayPanel[hidden]{display:none!important}
-    #todayPanel header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-    #todayPanel h2{margin:0;color:#f0d49a;font:700 15px Georgia,serif}
-    #todayClose{border:0;background:transparent;color:#e9d4a8;font-size:20px;cursor:pointer;min-width:32px;min-height:32px}
-    #todayDay{margin:0 0 10px;color:#a9c5ce;font-size:10px;font-weight:700}
-    .today-section{margin-top:10px;padding-top:9px;border-top:1px solid #ffffff20}
-    .today-section h3{margin:0 0 6px;color:#d9c08e;font-size:9px;letter-spacing:.13em}
-    #todayMissionTitle{display:block;color:#fff2d8;font-size:12px}
-    #todayMissionDetail,#todaySideQuest{margin:4px 0 0;color:#c7d1d9;font-size:10px;line-height:1.45}
-    #todayClasses,#todayAgenda{margin:0;padding-left:17px;color:#d7e0e4;font-size:10px;line-height:1.6}
-    #todayAgenda{list-style:none;padding:0}
-    #todayAgenda li{display:flex;gap:8px;padding:2px 5px;border-radius:6px}
-    #todayAgenda li.is-current{background:#d6b87822;color:#f5d99e}
-    #todayAgenda time{min-width:78px;color:#9eb8c4;font-variant-numeric:tabular-nums}
-    @media(max-width:760px){#miniMapPanel{top:calc(68px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:146px;padding:6px;border-radius:11px}#miniMapPanel header{font-size:8px}#miniMapCoords{font-size:7px}.mini-map-legend{font-size:7px}#todayToggle{top:calc(218px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));min-height:34px;padding:6px 11px;font-size:10px}#todayPanel{top:calc(260px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:min(220px,calc(100vw - 20px));max-height:36vh;padding:10px 11px}}
-    #sceneTransition{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at center,#263b4a 0%,#09131f 78%);opacity:0;pointer-events:none;transition:opacity .22s ease-out;will-change:opacity}
-    #miniMapToggle{display:none}
-    @media(max-width:760px){
-      #hud>div:nth-child(2) label.chip{font-size:0;padding:5px 6px;gap:0}
-      #hud>div:nth-child(2) select{font-size:9px;max-width:42px;width:42px}
-      #miniMapPanel{display:none;top:calc(250px + env(safe-area-inset-top));width:132px}
-      #miniMapPanel.is-open{display:block}
-      #miniMapToggle{display:block;position:fixed;top:calc(218px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:31;min-height:34px;padding:6px 11px;border:1px solid #d6b878;border-radius:11px;background:linear-gradient(135deg,#263e54f5,#101e2df5);color:#f2d89f;font-size:10px;font-weight:800}
-      #todayToggle{top:calc(262px + env(safe-area-inset-top))}
+    #renderCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      position: relative;
+      z-index: 1;
     }
-    #sceneTransition.is-active{opacity:.88;transition-duration:.22s}
-    @media(prefers-reduced-motion:reduce){#sceneTransition{transition-duration:.01ms}}
+    #hud {
+      position: fixed;
+      top: calc(12px + var(--safe-top));
+      left: calc(12px + var(--safe-left));
+      right: calc(12px + var(--safe-right));
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 20;
+    }
+    .chip {
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 12px;
+      pointer-events: auto;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+    }
+    .chip small {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      max-width: 46vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .chip-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chip-credit {
+      display: block;
+      margin-top: 2px;
+      color: #9eb8c2;
+      font-size: 10px;
+      letter-spacing: 0.02em;
+    }
+    button, select {
+      font: inherit;
+      color: inherit;
+      background: #172736;
+      border: 1px solid rgba(190, 214, 224, 0.34);
+      border-radius: 8px;
+      padding: 5px 9px;
+      cursor: pointer;
+    }
+    button:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    #status.is-error {
+      position: fixed;
+      left: calc(12px + var(--safe-left));
+      right: calc(12px + var(--safe-right));
+      bottom: calc(12px + var(--safe-bottom));
+      z-index: 60;
+      display: block;
+      max-width: min(680px, calc(100vw - 24px));
+      background: rgba(68, 15, 22, 0.96);
+      border-color: #ff8c9a;
+      color: #ffe9ec;
+      white-space: pre-line;
+    }
+    #storyPanel {
+      position: fixed;
+      top: calc(70px + var(--safe-top));
+      right: calc(12px + var(--safe-right));
+      width: min(332px, calc(100vw - 24px));
+      max-height: calc(100dvh - 180px - var(--safe-top) - var(--safe-bottom));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--panel-strong);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 13px 15px;
+      z-index: 18;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+    }
+    .story-kicker {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .story-mobile-bar { display: none; align-items: center; gap: 8px; }
+    #scheduleChip {
+      margin-left: auto;
+      font-size: 11px;
+      color: #d8c398;
+      background: rgba(229, 181, 103, 0.14);
+      border: 1px solid rgba(229, 181, 103, 0.34);
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
+    }
+    #storyToggle { padding: 2px 8px; font-weight: 700; line-height: 1.2; }
+    #storyPanel strong { display: block; font-size: 15px; color: #fff6e5; }
+    #storyPanel p { margin: 5px 0 8px; color: #d3e2e8; font-size: 12.5px; }
+    #questProgress { margin: 8px 0 2px; }
+    .progress-track { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+    .progress-track > span { display: block; height: 100%; background: linear-gradient(90deg, var(--teal), var(--accent)); border-radius: 999px; transition: width 0.25s ease; }
+    .progress-caption { margin-top: 5px; font-size: 10.5px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .lantern-pips { display: flex; gap: 6px; margin-top: 6px; }
+    .lantern-pips i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.16); border: 1px solid rgba(229,181,103,0.45); display: block; }
+    .lantern-pips i.lit { background: var(--accent); box-shadow: 0 0 8px rgba(229,181,103,0.85); }
+    #resetProgress { margin-top: 8px; font-size: 11px; padding: 3px 8px; color: #d5e4ea; background: rgba(255,255,255,0.06); }
+    #spellState { font-size: 12px; color: #8ee0dc; margin-bottom: 6px; font-weight: 600; }
+    #houseChoices { display: none; grid-template-columns: 1fr; gap: 6px; margin-top: 8px; }
+    #houseChoices button { text-align: left; font-size: 12px; padding: 7px 9px; background: rgba(24, 42, 56, 0.92); }
+    #houseChoices button:hover { border-color: var(--accent); background: var(--accent-soft); }
+    #schoolEventPanel { margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(188, 214, 224, 0.2); }
+    .event-panel-title { font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 6px; }
+    #schoolEventList { display: grid; gap: 7px; max-height: 230px; overflow-y: auto; padding-right: 2px; }
+    .school-event-card { background: rgba(16, 30, 42, 0.9); border: 1px solid rgba(188, 214, 224, 0.2); border-radius: 10px; padding: 8px 9px; }
+    .school-event-card.is-complete { border-color: rgba(142, 224, 220, 0.55); background: rgba(17, 41, 47, 0.92); }
+    .school-event-heading { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .school-event-heading strong { font-size: 12.5px; color: #fff6e5; }
+    .school-event-heading span { font-size: 9.5px; letter-spacing: 0.08em; padding: 2px 6px; border-radius: 999px; background: rgba(229, 181, 103, 0.18); color: var(--accent); white-space: nowrap; }
+    .school-event-card.is-complete .school-event-heading span { background: rgba(142, 224, 220, 0.2); color: #98ece7; }
+    .school-event-card p { margin: 4px 0 6px; font-size: 11.5px; color: #c7d8df; }
+    .school-event-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 11px; color: #9eb6c0; }
+    .school-event-card li.is-objective-complete { color: #98ece7; }
+    .school-event-card small { display: block; margin-top: 6px; font-size: 10.5px; color: #e5b567; }
+    #interactHint { margin-top: 8px; font-size: 11px; color: var(--muted); border-top: 1px solid rgba(188, 214, 224, 0.16); padding-top: 6px; }
+    #miniMapToggle { position: fixed; top: calc(74px + var(--safe-top)); left: calc(12px + var(--safe-left)); z-index: 25; display: none; font-size: 12px; padding: 6px 10px; background: var(--panel-strong); border-color: var(--line); }
+    #miniMapPanel { position: fixed; top: calc(76px + var(--safe-top)); left: calc(12px + var(--safe-left)); width: 190px; background: var(--panel-strong); border: 1px solid var(--line); border-radius: 12px; padding: 8px; z-index: 22; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36); }
+    #miniMapPanel header { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #dce8ec; margin-bottom: 6px; }
+    #miniMapCanvas { display: block; width: 100%; height: auto; border-radius: 8px; background: #0b1926; border: 1px solid rgba(145, 170, 180, 0.25); }
+    .minimap-legend { display: flex; justify-content: space-between; gap: 6px; margin-top: 6px; font-size: 10px; color: var(--muted); }
+    .minimap-legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 3px; vertical-align: middle; }
+    #todayToggle { position: fixed; top: calc(272px + var(--safe-top)); left: calc(12px + var(--safe-left)); z-index: 25; font-size: 12px; padding: 6px 11px; background: var(--panel-strong); border-color: rgba(229, 181, 103, 0.45); color: #fff2d6; }
+    #todayPanel { position: fixed; top: calc(114px + var(--safe-top)); left: calc(12px + var(--safe-left)); width: min(350px, calc(100vw - 24px)); max-height: calc(100dvh - 140px - var(--safe-top) - var(--safe-bottom)); overflow-y: auto; background: var(--panel-strong); border: 1px solid rgba(229, 181, 103, 0.45); border-radius: 14px; padding: 14px; z-index: 40; box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52); }
+    .today-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .today-header strong { display: block; font-size: 15px; color: #fff6e5; }
+    .today-header small { color: var(--accent); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+    #todayPanel section { margin-top: 11px; padding-top: 9px; border-top: 1px solid rgba(188, 214, 224, 0.18); }
+    #todayPanel h3 { margin: 0 0 6px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    #todayClasses, #todayAgenda { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: 12px; }
+    #todayClasses li { padding: 5px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.05); }
+    #todayAgenda li { display: grid; grid-template-columns: 84px 1fr; gap: 8px; padding: 4px 7px; border-radius: 7px; color: #c7d8df; }
+    #todayAgenda li.is-current { background: rgba(229, 181, 103, 0.18); color: #fff6e5; font-weight: 600; }
+    #todaySideQuest { margin: 0; font-size: 12px; color: var(--muted); }
+    #sceneTransition { position: fixed; inset: 0; background: #070d14; opacity: 0; pointer-events: none; z-index: 45; transition: opacity 0.22s ease; }
+    #sceneTransition.is-active { opacity: 0.72; }
+    #storyDialog { position: fixed; left: 50%; bottom: calc(24px + var(--safe-bottom)); transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); background: var(--panel-strong); border: 1px solid var(--accent); border-radius: 14px; padding: 14px 16px; display: none; z-index: 30; box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52); }
+    #storyDialog p { margin: 0 0 10px; color: #f6efe2; }
+    #touch { position: fixed; right: calc(14px + var(--safe-right)); bottom: calc(14px + var(--safe-bottom)); display: none; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 56px); gap: 6px; z-index: 75; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+    #touch button { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; pointer-events: auto; font-size: 18px; font-weight: 700; background: var(--panel-strong); border-radius: 12px; }
+    #touch [data-dir="up"] { grid-column: 2; grid-row: 1; }
+    #touch [data-dir="left"] { grid-column: 1; grid-row: 2; }
+    #touch [data-dir="right"] { grid-column: 3; grid-row: 2; }
+    #touch [data-dir="down"] { grid-column: 2; grid-row: 3; }
+    #touchInteract { position: fixed; right: calc(14px + var(--safe-right)); bottom: calc(204px + var(--safe-bottom)); display: none; z-index: 35; background: linear-gradient(180deg, #f0c275, #cf9642); color: #16130d; border: 0; border-radius: 999px; padding: 10px 16px; font-weight: 700; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); }
+    @media (hover: none) and (pointer: coarse), (max-width: 900px) { #touch { display: grid; } }
+    @media (max-width: 760px) {
+      #hud { gap: 6px; }
+      .chip { padding: 6px 8px; border-radius: 9px; }
+      .chip-row { gap: 5px; flex-wrap: nowrap; }
+      .chip small, .chip-credit, #qualityStatus { display: none; }
+      #fps { min-width: 0; font-size: 11px; white-space: nowrap; }
+      #cameraRotate { padding: 4px 7px; font-size: 11px; white-space: nowrap; }
+      select { width: auto; max-width: 96px; padding: 4px 6px; font-size: 11px; }
+      #storyPanel { top: calc(62px + var(--safe-top)); left: calc(8px + var(--safe-left)); right: calc(8px + var(--safe-right)); width: auto; max-height: none; overflow-y: visible; padding: 8px 11px; border-left-width: 3px; }
+      .story-mobile-bar { display: flex; }
+      #storyPanel.is-collapsed .story-kicker, #storyPanel.is-collapsed #questTitle, #storyPanel.is-collapsed #questDetail, #storyPanel.is-collapsed #questProgress, #storyPanel.is-collapsed #resetProgress, #storyPanel.is-collapsed #spellState, #storyPanel.is-collapsed #houseChoices, #storyPanel.is-collapsed #schoolEventPanel, #storyPanel.is-collapsed #interactHint { display: none; }
+      #storyPanel:not(.is-collapsed) { max-height: 44dvh; overflow-y: auto; }
+      #storyPanel .story-mobile-bar strong { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #miniMapToggle { display: inline-flex; top: calc(114px + var(--safe-top)); left: calc(8px + var(--safe-left)); padding: 5px 9px; font-size: 11.5px; }
+      #miniMapPanel { display: none; top: calc(154px + var(--safe-top)); left: calc(8px + var(--safe-left)); width: 164px; }
+      #miniMapPanel.is-open { display: block; top: calc(304px + var(--safe-top)); }
+      #todayToggle { top: calc(262px + var(--safe-top)); left: calc(8px + var(--safe-left)); padding: 5px 9px; font-size: 11.5px; }
+      #todayPanel { top: calc(154px + var(--safe-top)); left: calc(8px + var(--safe-left)); width: calc(100vw - 16px - var(--safe-left) - var(--safe-right)); }
+      #touch { left: calc(8px + var(--safe-left)); right: auto; bottom: calc(8px + var(--safe-bottom)); grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 52px); gap: 5px; }
+      #touchInteract { right: calc(10px + var(--safe-right)); bottom: calc(222px + var(--safe-bottom)); min-width: 120px; padding: 11px 14px; font-size: 13px; }
+      #storyDialog { bottom: calc(176px + var(--safe-bottom)); }
+    }
   </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "@babylonjs/core": "/vendor/babylon/core/index.js",
+      "@babylonjs/core/": "/vendor/babylon/core/",
+      "@babylonjs/loaders/glTF": "/vendor/babylon/loaders/glTF/index.js",
+      "@babylonjs/loaders/glTF/": "/vendor/babylon/loaders/glTF/"
+    }
+  }
+  </script>
 </head>
 <body>
-  <main id="game"><canvas id="renderCanvas" aria-label="Piloto 3D do pátio da Academia Aurora" tabindex="-1"></canvas></main>
-  <div id="hud"><div class="chip">✦ AURORA · A CHEGADA <span id="buildCommit">BUILD · __AURORA_BUILD_SHA__</span><span id="assetCredit">Texturas: Poly Haven (CC0)</span></div><div style="display:flex;gap:6px;pointer-events:auto;align-items:center"><div class="chip" id="fps">FPS —</div><button class="chip" id="cameraRotate" type="button" aria-label="Girar câmera 90 graus">↻ Câmera</button><label class="chip">Gráficos <select id="quality" aria-label="Qualidade gráfica" style="background:#172a3d;color:#fff;border:0"><option value="auto">Auto</option><option value="low">Baixa</option><option value="balanced">Equilibrada</option><option value="high">Alta</option></select> <span id="qualityStatus">Auto</span></label></div></div>
-  <div id="status" role="status" aria-live="polite">Exploração da Academia Aurora · WASD / setas ou direcional na tela · E para interagir · 1 para lançar Lumen</div>
-  <aside id="miniMapPanel" aria-label="Minimapa do pátio">
-    <header><strong>MAPA DO PÁTIO</strong><span id="miniMapCoords">Pátio central</span></header>
-    <canvas id="miniMapCanvas" width="192" height="148" role="img" aria-label="Mapa superior do pátio com posição do estudante e pontos de interesse"></canvas>
-    <div class="mini-map-legend"><span>Você</span><span>Objetivo</span><span>Locais</span></div>
-  </aside>
-  <button id="miniMapToggle" type="button" aria-expanded="false" aria-controls="miniMapPanel">Mapa</button>
-  <button id="todayToggle" type="button" aria-expanded="false" aria-controls="todayPanel">☷ Hoje</button>
-  <section id="todayPanel" hidden aria-labelledby="todayTitle">
-    <header><h2 id="todayTitle">Hoje na Aurora</h2><button id="todayClose" type="button" aria-label="Fechar agenda">×</button></header>
-    <p id="todayDay">Segunda · Dia 1</p>
-    <section class="today-section"><h3>MISSÃO PRINCIPAL</h3><strong id="todayMissionTitle">Chegue ao portal</strong><p id="todayMissionDetail"></p></section>
-    <section class="today-section"><h3>AULAS DE HOJE</h3><ul id="todayClasses"></ul></section>
-    <section class="today-section"><h3>ROTINA DO DIA</h3><ol id="todayAgenda"></ol></section>
-    <p id="todaySideQuest">Missões secundárias ainda não desbloqueadas.</p>
-  </section>
-  <div id="touch" aria-label="Controles de movimento">
-    <button data-dir="up" aria-label="Mover para cima">▲</button>
-    <button data-dir="left" aria-label="Mover para esquerda">◀</button>
-    <button data-dir="down" aria-label="Mover para baixo">▼</button>
-    <button data-dir="right" aria-label="Mover para direita">▶</button>
+  <div id="hud">
+    <div class="chip">
+      <strong>✦ AURORA · A CHEGADA</strong>
+      <small id="status">Carregando piloto técnico…</small>
+      <span id="assetCredit" class="chip-credit">Texturas: Poly Haven (CC0)</span>
+    </div>
+    <div class="chip chip-row">
+      <span id="fps">FPS —</span>
+      <button id="cameraRotate" type="button" aria-label="Girar câmera; orientação 0 graus">↻ Câmera</button>
+      <label class="chip-row">Gráficos
+        <select id="quality" aria-label="Qualidade gráfica">
+          <option value="auto" selected>Auto</option>
+          <option value="low">Baixa</option>
+          <option value="balanced">Equilibrada</option>
+          <option value="high">Alta</option>
+        </select>
+      </label>
+      <small id="qualityStatus">Auto</small>
+      <small id="buildCommit">BUILD · __AURORA_BUILD_SHA__</small>
+    </div>
   </div>
+  <button id="miniMapToggle" type="button" aria-expanded="false" aria-controls="miniMapPanel">Mapa</button>
+  <aside id="miniMapPanel" aria-label="Minimapa do pátio">
+    <header><strong>Pátio</strong><span id="miniMapCoords">0, 0</span></header>
+    <canvas id="miniMapCanvas" width="172" height="128"></canvas>
+    <div class="minimap-legend">
+      <span><i style="background:#8fe0dc"></i>Você</span>
+      <span><i style="background:#efbd6c"></i>Objetivo</span>
+      <span><i style="background:#91b9d2"></i>Locais</span>
+    </div>
+  </aside>
+  <button id="todayToggle" type="button" aria-expanded="false" aria-controls="todayPanel">Hoje</button>
+  <aside id="todayPanel" aria-label="Agenda escolar de hoje" hidden>
+    <div class="today-header">
+      <div><small>Agenda da Academia</small><strong id="todayDay">Segunda · Dia 1</strong></div>
+      <button id="todayClose" type="button" aria-label="Fechar agenda de hoje">✕</button>
+    </div>
+    <section><h3>Missão atual</h3><strong id="todayMissionTitle"></strong><p id="todayMissionDetail"></p></section>
+    <section><h3>Aulas do dia</h3><ul id="todayClasses"></ul></section>
+    <section><h3>Blocos do dia</h3><ul id="todayAgenda"></ul></section>
+    <section><h3>Missões secundárias</h3><p id="todaySideQuest"></p></section>
+  </aside>
   <div id="sceneTransition" aria-hidden="true"></div>
-  <script>
-    (() => {
-      const toggle = document.getElementById("miniMapToggle");
-      const panel = document.getElementById("miniMapPanel");
-      if (!toggle || !panel) return;
-      toggle.addEventListener("click", () => {
-        const open = panel.classList.toggle("is-open");
-        toggle.setAttribute("aria-expanded", String(open));
-      });
-    })();
-  </script>
+  <div id="touch" aria-label="Controles direcionais">
+    <button type="button" data-dir="up" aria-label="Mover para cima">▲</button>
+    <button type="button" data-dir="left" aria-label="Mover para a esquerda">◀</button>
+    <button type="button" data-dir="right" aria-label="Mover para a direita">▶</button>
+    <button type="button" data-dir="down" aria-label="Mover para baixo">▼</button>
+  </div>
+  <canvas id="renderCanvas"></canvas>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
