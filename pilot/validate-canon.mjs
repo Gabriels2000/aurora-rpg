@@ -104,7 +104,9 @@ assert.equal(faculty.elowen.officialRole, "Monitora veterana da Casa Aurora e as
 
 
 assert.equal(story.annualArcs.length, 8, "eight annual story arcs");
-assert.equal(story.schoolSystemsCanon.pet.id, "coelho_temporus");
+assert.equal(story.petCanon.ref, "coelho_temporus");
+assert.equal(story.petCanon.modelPresent, false);
+assert.equal(story.petCanon.modelStatus, "NÃO IMPLEMENTADO");
 assert.equal(story.schoolSystemsCanon.newGamePlus.spellbookCumulative, true);
 assert.deepEqual(story.excludedFeatures, world.canonicalScopeExclusions.prohibited);
 assert.equal(story.schoolSystemsCanon.events.status, "NÃO IMPLEMENTADO — gameplay completo");
