@@ -50,7 +50,7 @@ try{
  await frames(boundsStart+90);
  const cameraBounds=await page.evaluate(()=>{
    const d=window.__auroraDebug,status=d.cameraFollowStatus();
-   const ok=status.target.x<=status.bounds.maxX+0.001&&status.target.x>=status.bounds.minX-0.001&&status.target.z<=status.bounds.maxZ+0.001&&status.target.z>=status.bounds.minZ-0.001&&status.target.x>18&&status.target.z>14&&status.lag<1.5;
+   const ok=status.target.x<=status.bounds.maxX+0.001&&status.target.x>=status.bounds.minX-0.001&&status.target.z<=status.bounds.maxZ+0.001&&status.target.z>=status.bounds.minZ-0.001&&status.target.x>17.5&&status.target.z>14.5&&status.lag<1.5;
    d.player.position.set(0,0,10);d.collider.position.set(0,0.86,10);d.camera.target.set(0,1.05,10);
    return {ok,target:status.target,lag:status.lag,bounds:status.bounds};
  });

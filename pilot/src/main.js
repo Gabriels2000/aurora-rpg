@@ -770,7 +770,7 @@ function isMovementBlocked(px, pz) {
   return false;
 }
 
-const CAMERA_FOLLOW = Object.freeze({ smoothing: 12, minX: -17.6, maxX: 17.6, minZ: -15.1, maxZ: 15.1, targetY: 1.05 });
+const CAMERA_FOLLOW = Object.freeze({ smoothing: 12, minX: -18, maxX: 18, minZ: -15.5, maxZ: 15.5, targetY: 1.05 });
 function updateCameraFollow(dt) {
   const desiredX = Math.max(CAMERA_FOLLOW.minX, Math.min(CAMERA_FOLLOW.maxX, player.position.x));
   const desiredZ = Math.max(CAMERA_FOLLOW.minZ, Math.min(CAMERA_FOLLOW.maxZ, player.position.z));
