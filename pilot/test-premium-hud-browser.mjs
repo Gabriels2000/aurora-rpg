@@ -10,7 +10,7 @@ async function open(viewport,touch){
  const context=await browser.newContext({viewport,deviceScaleFactor:process.env.AURORA_NATIVE_SHOTS==="1"&&touch?2:1,isMobile:touch,hasTouch:touch,acceptDownloads:true});
  const page=await context.newPage();page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error")errors.push(m.text())});page.on("request",r=>{if(!r.url().startsWith(url+"/")&&!r.url().startsWith("blob:"))external.push(r.url())});
  const story=fixture;
- await page.addInitScript(({story,economy})=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"court",x:0,z:10}));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify(story));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify(economy));},{story,economy});
+ await page.addInitScript(({story,economy})=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"court",x:0,z:.2}));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify(story));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify(economy));},{story,economy});
  await page.goto(url,{waitUntil:"domcontentloaded"});await page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.(),d=window.__auroraDebug;return a?.courtyardLoaded&&a?.protagonistLoaded&&a?.metadataLoaded&&!a.fatal&&d?.frameCount>5&&!d.paused;},undefined,{timeout:90000,polling:100});return {page,context};
 }
 async function action(page,sel,touch){const l=page.locator(sel).first();touch?await l.tap():await l.click();}
@@ -25,8 +25,10 @@ async function layout(page,w,h,touch){
  if(touch){const stick=await within(page,"#touch",w,h),actions=await within(page,"#actions",w,h);assert(!overlap(stick,actions));}
  for(const id of ["buildCommit","fps","cameraRotate","cameraZoom","quality","assetCredit"])assert.equal(await page.locator("#"+id).isVisible(),false,id);
  assert.equal(await page.locator("#storyProgressCount").innerText(),"5/5");
+ await page.locator("#touchInteract").waitFor({state:"visible"});assert.match(await page.locator("#touchInteract").innerText(),/Mestra Elowen/);
  await shot(page,"premium-hud-"+w+"x"+h);
  await action(page,"#technicalHudToggle",touch);
+ assert.equal(await page.locator("#touchInteract").isVisible(),false,"context action must not cover options");assert.equal(await page.locator("#actions").isVisible(),false,"quickbar must not cover options");
  for(const sel of ["#cameraRotate","#cameraZoom","#quality","#hudComfort"])await within(page,sel,w,h,44);
  for(const sel of ["#fps","#mobileBuildInfo","#assetCredit","#technicalEffective","#technicalResolution"])assert(await page.locator(sel).isVisible(),sel);
  assert.match(await page.locator("#technicalResolution").innerText(),/Render: \d+ × \d+/);
@@ -42,6 +44,7 @@ async function layout(page,w,h,touch){
  await shot(page,"premium-options-"+w+"x"+h);
  await page.keyboard.press("q");assert.equal(await page.locator("#quickSpellDialog").isVisible(),false);
  await action(page,"#technicalHudToggle",touch);
+ await page.locator("#touchInteract").waitFor({state:"visible"});
  await within(page,"#quickSpellToggle",w,h,44);await action(page,"#quickSpellToggle",touch);
  assert(await page.locator("#quickSpellDialog").isVisible());assert.equal(await page.locator("#quickSpellList [data-quick-spell]").count(),1);
  await action(page,"#quickSpellClose",touch);
@@ -50,8 +53,8 @@ async function layout(page,w,h,touch){
  assert.match(await page.locator("#diaryOptional").innerText(),/Jardins/);
  assert(await page.locator("#schoolEventPanel").isVisible());assert(await page.locator("#narrativePanel").isVisible());
  await shot(page,"premium-diary-"+w+"x"+h);await action(page,"#storyToggle",touch);
- await action(page,"#todayToggle",touch);assert.match(await page.locator("#todayDay").innerText(),/Dia 2 · 07:00/);assert(await page.locator("#todayAgenda .is-current").count());
- await action(page,"#todayClose",touch);
+ await action(page,"#todayToggle",touch);assert.equal(await page.locator("#touchInteract").isVisible(),false,"context action must not cover agenda");assert.equal(await page.locator("#actions").isVisible(),false,"quickbar must not cover agenda");assert.match(await page.locator("#todayDay").innerText(),/Dia 2 · 07:00/);assert(await page.locator("#todayAgenda .is-current").count());
+ await action(page,"#todayClose",touch);await page.locator("#touchInteract").waitFor({state:"visible"});
  await action(page,"#miniMapPanel",touch);assert(await page.locator("#castleMap").isVisible());await action(page,"#closeCastleMap",touch);
  await action(page,"#journeyButton",touch);assert.match(await page.locator("#saveValidity").innerText(),/Cópia local validada/);await action(page,"#journey form button",touch);
  console.log("PREMIUM_HUD_VIEWPORT_PASS",w,h,touch?"touch":"desktop");

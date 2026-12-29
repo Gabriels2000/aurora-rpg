@@ -105,3 +105,8 @@ body :is(#quickSpellDialog,#ambientSettings){border-color:var(--aurora-gold);bac
 body :is(#quickSpellTitle,#ambientSettingsTitle){font-family:Georgia,serif;color:var(--aurora-parchment)}
 body #quickSpellToggle{min-width:44px;min-height:44px}
 body.ceremony-feedback #quickSpellFeedback{visibility:hidden!important}
+
+/* Gameplay actions must never cover settings or the open schedule panel.
+   Visibility follows native disclosure/hidden state, so closing either
+   panel immediately restores the unchanged contextual and spell controls. */
+body:has(#technicalHud[open],#todayPanel:not([hidden])) :is(#touchInteract,#actions){visibility:hidden!important}
