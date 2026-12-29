@@ -101,7 +101,7 @@ function applyRenderScale(mode) {
   const mobileCaps = { low: 0.78, balanced: 0.92, high: 1.05 };
   const mobileCap = mobileCaps[mode] || mobileCaps.balanced;
   const desktopCap = DPR_CAPS[mode] || DPR_CAPS.balanced;
-  const maxDpr = softwareRendererDetected ? 0.25 : (emergencyRenderScale ? 0.4 : (isMobile ? mobileCap : desktopCap));
+  const maxDpr = softwareRendererDetected ? 0.25 : (emergencyRenderScale ? 0.3 : (isMobile ? mobileCap : desktopCap));
   const effectiveDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
   engine.setHardwareScalingLevel(1 / effectiveDpr);
 }
@@ -1462,7 +1462,9 @@ scene.onBeforeRenderObservable.add(() => {
       lowFpsSamples = sampledFps < (isTouchDevice ? 30 : 48) ? lowFpsSamples + 1 : 0;
       criticalFpsSamples = sampledFps < 15 ? criticalFpsSamples + 1 : 0;
       recoveryFpsSamples = sampledFps > (isTouchDevice ? 40 : 56) ? recoveryFpsSamples + 1 : 0;
-      if (!emergencyRenderScale && criticalFpsSamples >= 2) {
+      // A 0–8 FPS interval is already a severe stall. Switch immediately;
+      // waiting for a second sample leaves integrated GPUs unusable for seconds.
+      if (!emergencyRenderScale && (sampledFps < 8 || criticalFpsSamples >= 2)) {
         emergencyRenderScale = true;
         autoQualityDowngraded = true;
         lowFpsSamples = 0;
@@ -1499,7 +1501,9 @@ let courtyardLoaded = false;
 let protagonistLoaded = false;
 let courtyardTriangles = 0;
 let courtyardDrawCalls = 0;
-window.__auroraAssetStatus = () => ({ courtyardLoaded, protagonistLoaded, metadataLoaded: Boolean(courtyardMeta), fatal: hasFatalError, colliderIds: courtyardMeta?.obstacles?.map(item => item.id) || [], courtyardTriangles, courtyardDrawCalls });
+let courtyardStaticMeshesFrozen = 0;
+let courtyardStaticMaterialsFrozen = 0;
+window.__auroraAssetStatus = () => ({ courtyardLoaded, protagonistLoaded, metadataLoaded: Boolean(courtyardMeta), fatal: hasFatalError, colliderIds: courtyardMeta?.obstacles?.map(item => item.id) || [], courtyardTriangles, courtyardDrawCalls, courtyardStaticMeshesFrozen, courtyardStaticMaterialsFrozen });
 window.__auroraHasFatalError = () => hasFatalError;
 let protagonistWalkGroup = null;
 let protagonistIdleGroup = null;
@@ -1659,6 +1663,16 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
     if (inside) showRoom(true);
     contact.setEnabled(true);
     const staticMeshes = result.meshes.filter(mesh => mesh.getTotalVertices?.() > 0).concat(details);
+    // Courtyard geometry never moves after import. Freeze static transforms and
+    // PBR material state once, instead of recalculating them every render frame.
+    for (const mesh of staticMeshes) {
+      mesh.computeWorldMatrix(true);
+      mesh.freezeWorldMatrix();
+      courtyardStaticMeshesFrozen++;
+    }
+    const staticMaterials = new Set(staticMeshes.map(mesh => mesh.material).filter(Boolean));
+    for (const staticMaterial of staticMaterials) staticMaterial.freeze();
+    courtyardStaticMaterialsFrozen = staticMaterials.size;
     courtyardTriangles = staticMeshes.reduce((sum, mesh) => sum + Math.round((mesh.getTotalIndices?.() || mesh.getIndices?.()?.length || 0) / 3), 0);
     courtyardDrawCalls = staticMeshes.reduce((sum, mesh) => sum + Math.max(1, mesh.subMeshes?.length || 0), 0);
     courtyardLoaded = true;
@@ -1764,12 +1778,12 @@ function setQuality(mode) {
   const preset = DPR_CAPS[selected] ? selected : "balanced";
   applyRenderScale(preset);
   scene.shadowsEnabled = useShadowMap && preset !== "low" && Boolean(shadows);
-  const particleScale = preset === "low" ? 0.35 : (preset === "balanced" ? 0.65 : 1);
+  const particleScale = preset === "low" ? 0 : (preset === "balanced" ? 0.65 : 1);
   autumnLeaves.emitRate = Math.round(8 * particleScale);
-  warmFireflies.emitRate = Math.max(1, Math.round(2 * particleScale));
-  if (preset === "low" && (softwareRendererDetected || emergencyRenderScale)) {
-    // Keep the software fallback interactive: avoid particle draw overhead and
-    // post-processing passes while preserving the same meshes, materials and rig.
+  warmFireflies.emitRate = Math.round(2 * particleScale);
+  if (preset === "low") {
+    // Low is a real GPU-saving preset, not only a resolution change:
+    // disable particle passes and tone mapping while preserving gameplay.
     autumnLeaves.stop();
     warmFireflies.stop();
     scene.imageProcessingConfiguration.isEnabled = false;
