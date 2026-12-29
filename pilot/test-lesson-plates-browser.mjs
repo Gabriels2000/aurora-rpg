@@ -16,6 +16,15 @@ try{
  const p=await ctx.newPage();p.on("pageerror",e=>errors.push(e.message));
  await p.addInitScript(prior=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"hall",x:0,z:-15.7}));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({version:1,questStep:6,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],registration:5,actionDay:2,actionBlockIndex:0,arrivalDayClosed:true,lessonProgress:prior}));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]}));},prior);
  await p.goto(url,{waitUntil:"domcontentloaded"});await ready(p);
+ await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();
+ assert.equal(await p.locator("[data-lesson-id]").count(),40);
+ await p.locator("#lessonSubjectFilter").selectOption("astronomia");assert.equal(await p.locator("[data-lesson-id]").count(),3);
+ await p.locator("#lessonStateFilter").selectOption("available");assert.equal(await p.locator("[data-lesson-id]").count(),1);
+ await p.locator("#lessonSearch").fill("isOlde");assert.equal(await p.locator("[data-lesson-id]").count(),1);
+ await p.locator("#lessonSearch").fill("sem resultado");assert.equal(await p.locator("[data-lesson-id]").count(),0);
+ await p.locator("#lessonSearch").fill("");await p.locator("#lessonSubjectFilter").selectOption("all");await p.locator("#lessonStateFilter").selectOption("all");
+ await p.locator("#lessonDialog .lesson-close").first().tap();await p.locator("#todayClose").tap();
+ console.log("LESSON_SUBJECT_STATUS_AND_ACCENT_INSENSITIVE_SEARCH_PASS");
  let first=true;for(const l of Y1_PLATE_LESSONS){
   if(first){await open(p,l.id);first=false;}else{await tap(p,"back");await tap(p,l.id);}
   for(const [n,s] of l.stages.entries()){

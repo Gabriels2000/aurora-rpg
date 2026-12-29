@@ -12,6 +12,15 @@ export function mountResidenceSurfaces(scene,house){
     const row=Math.floor(v*4),xx=u*3+(row%2)*.5,tx=frac(xx),ty=frac(v*4);
     const e=Math.min(tx,1-tx,ty,1-ty);
     shade=e<.014?.60:e<.032?.77:e<.048?.98:.91+(hash(Math.floor(xx)%3,row)-.5)*.12+n*.045+Math.sin(u*6*Math.PI+Math.sin(v*4*Math.PI))*Math.cos(v*6*Math.PI)*.027;
+   }else if(kind==="stone-detail"){
+    // Neutral, non-directional stone speckle for already constructed stone
+    // blocks and floor tiles: no fake second set of mortar lines.
+    // Tileable value noise instead of directional sinusoidal stripes.
+    // Bilinear interpolation across a wrapped lattice removes the visible
+    // diagonal moiré of the former repeating (u+v) term.
+    const nx=u*7,ny=v*7,ix=Math.floor(nx),iy=Math.floor(ny),tx=frac(nx),ty=frac(ny),smooth=t=>t*t*(3-2*t),sx=smooth(tx),sy=smooth(ty);
+    const at=(a,b)=>hash((a+7)%7,(b+7)%7),a=at(ix,iy)*(1-sx)+at(ix+1,iy)*sx,b=at(ix,iy+1)*(1-sx)+at(ix+1,iy+1)*sx;
+    shade=.93+((a*(1-sy)+b*sy)-.5)*.09+n*.045;
    }else if(kind==="wood"){
     const board=Math.floor(v*4),ty=frac(v*4),edge=Math.min(ty,1-ty);
     shade=edge<.018?.64:edge<.032?.82:.92+(hash(board,4)-.5)*.12+Math.sin((v*35+Math.sin(u*Math.PI*4)*.15)*Math.PI*2)*.022+n*.04;

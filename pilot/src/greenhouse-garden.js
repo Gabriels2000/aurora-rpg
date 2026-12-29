@@ -1,3 +1,4 @@
+import {gardenExpansion,gardenAnnexes,gardenExpansionActors,expandedGardenLocation,renderGardenExpansion} from "./garden-expansion.js";
 // First accessible outdoor academic sector; all meshes are generated locally.
 // All walkable bridges and doors share the exact collision coordinates.
 import {Color3,Mesh,MeshBuilder,StandardMaterial,TransformNode} from "@babylonjs/core";
@@ -14,22 +15,23 @@ export const gardenSpawn=Object.freeze({x:0,z:5.25});
 export const gardenCourtSpawn=Object.freeze({x:9.5,z:10.1});
 export const gardenGateCollider=Object.freeze({id:"garden-gate",minX:8.2,maxX:10.8,minZ:12.0,maxZ:12.35});
 export const gardenActors=Object.freeze([gardenReturn,...greenhouses.map((g,i)=>Object.freeze({...g,z:-2.1,radius:2.1,
-  message:["Estufa de Botânica • Bancadas de observação e mudas de estudo. As atividades práticas serão orientadas pela professora Lysandra Florent.","Estufa de Ervas • Fileiras de vasos e plantas aromáticas. Aproxime-se para observar; os materiais ainda não podem ser coletados.","Estufa de Coleções • Plantas de diferentes habitats são preservadas aqui. O ingresso na estufa não libera os segredos dos anos futuros."][i]}))]);
+  message:["Estufa de Botânica • Bancadas de observação e mudas de estudo. As atividades práticas serão orientadas pela professora Lysandra Florent.","Estufa de Ervas • Fileiras de vasos e plantas aromáticas. Aproxime-se para observar; os materiais ainda não podem ser coletados.","Estufa de Coleções • Plantas de diferentes habitats são preservadas aqui. O ingresso na estufa não libera os segredos dos anos futuros."][i]})),...gardenExpansionActors]);
 export function gardenAuthorized(story,wallet){
   return story?.questStep===6 && story.registration===5 && story.spellUnlocked===true &&
     ["Aurora","Brumafria","Raizalta"].includes(story.selectedHouse) &&
     Array.isArray(story.litLanterns) && story.litLanterns.length===3 && ["lantern1","lantern2","lantern3"].every(id=>story.litLanterns.includes(id)) && wallet?.cutsceneCompleted===true;
 }
 export function gardenLocation(x,z){
+  const extension=expandedGardenLocation(x,z);if(extension)return extension;
   if(z>=2.8){const b=bridges.find(b=>Math.abs(b.x-x)<b.width/2);return b||{id:"garden-path",label:"Caminhos dos Jardins"};}
   return greenhouses.find(g=>Math.abs(g.x-x)<4.05&&z>-5.55&&z<2.4)||{id:"garden-path",label:"Caminhos dos Jardins"};
 }
 const planters=greenhouses.flatMap(({x})=>[-1,1].flatMap(side=>[-3.8,-.7].map(z=>({x:x+side*2.65,z,side}))));
 export const gardenPlan=Object.freeze({
-  bounds:rect(-21,21,-7.7,7.7),
-  walkable:[...greenhouses.map(({x})=>rect(x-5.3,x+5.3,-7.2,7.2)),...bridges.map(b=>rect(b.x-b.width/2,b.x+b.width/2,b.z-b.depth/2,b.z+b.depth/2))],
-  obstacles:[...greenhouseWalls,...planters.map(p=>rect(p.x-.62,p.x+.62,p.z-.87,p.z+.87))],
-  anchors:Object.fromEntries([...greenhouses,...bridges,gardenReturn].map(a=>[a.id,a]))
+  bounds:gardenExpansion.bounds,
+  walkable:[...greenhouses.map(({x})=>rect(x-5.3,x+5.3,-7.2,7.2)),...bridges.map(b=>rect(b.x-b.width/2,b.x+b.width/2,b.z-b.depth/2,b.z+b.depth/2)),...gardenExpansion.walkable],
+  obstacles:[...greenhouseWalls,...planters.map(p=>rect(p.x-.62,p.x+.62,p.z-.87,p.z+.87)),...gardenExpansion.obstacles],
+  anchors:Object.fromEntries([...greenhouses,...bridges,...gardenExpansionActors,...gardenExpansion.bridges,gardenReturn].map(a=>[a.id,a]))
 });
 export function gardenBlocked(x,z){
   const contains=(r,m)=>x>=r.minX-m&&x<=r.maxX+m&&z>=r.minZ-m&&z<=r.maxZ+m;
@@ -51,7 +53,7 @@ export function makeGreenhouseGarden(scene){
   const root=new TransformNode("Jardins • três estufas e pontes",scene),groups=new Map(),overhead=[];
   const finish=(name,hex)=>{const m=new StandardMaterial(name,scene);m.diffuseColor=Color3.FromHexString(hex);m.specularColor=new Color3(.08,.08,.08);groups.set(m,[]);return m;};
   const moss=finish("Musgo","#486a4f"),stone=finish("Cantaria","#84918b"),wood=finish("Cedro","#76533a"),iron=finish("Ferro","#31444a"),water=finish("Canal","#345c67"),glass=finish("Painel translúcido","#91b8af");
-  const soil=finish("Terra dos vasos","#403629"),fern=finish("Folhagem fresca","#5b8350"),bloom=finish("Flores dos jardins","#bd8950");
+  const soil=finish("Terra dos vasos","#403629"),fern=finish("Folhagem fresca","#5b8350"),bloom=finish("Flores dos jardins","#bd8950"),leafLight=finish("Folhas claras","#87a769"),petal=finish("Flores rubras","#a96068");
   glass.alpha=.17;glass.backFaceCulling=false;water.specularColor=new Color3(.18,.24,.25);
   glass.emissiveColor=new Color3(.035,.055,.045);
   function place(m,mesh,x,y,z,rx=0,ry=0,rz=0){mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);mesh.material=m;groups.get(m).push(mesh);return mesh;}
@@ -152,6 +154,7 @@ export function makeGreenhouseGarden(scene){
       box(wood,b.x,-.18,z,b.width,.26,.22);
     }
   }
+  renderGardenExpansion({materials:{moss,stone,wood,iron,water,glass,soil,fern,bloom,leafLight,petal},box,cylinder,leaf,roofBeam});
   for(const [m,parts] of groups){
     if(!parts.length)continue;
     const batch=Mesh.MergeMeshes(parts,true,true);batch.name="Jardins • "+m.name;batch.parent=root;batch.isPickable=false;batch.freezeWorldMatrix();
@@ -159,7 +162,7 @@ export function makeGreenhouseGarden(scene){
   const roof=Mesh.MergeMeshes(overhead,true,true);roof.name="Jardins • cobertura recortável";roof.parent=root;roof.isPickable=false;roof.freezeWorldMatrix();
   const updateRoof=()=>{
     const target=scene.activeCamera?.target;
-    const inside=target&&greenhouses.some(g=>Math.abs(target.x-g.x)<4.05&&target.z>-5.55&&target.z<2.4);
+    const inside=target&&greenhouses.some(g=>Math.abs(target.x-g.x)<4.05&&target.z>-5.55&&target.z<2.4)||target&&gardenAnnexes.some(a=>target.x>a.minX&&target.x<a.maxX&&target.z>a.minZ&&target.z<a.maxZ);
     roof.isVisible=!inside;
   };
   updateRoof();

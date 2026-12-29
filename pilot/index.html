@@ -266,7 +266,7 @@
 </head>
 <body>
   <main id="game"><canvas id="renderCanvas" aria-label="Piloto 3D do pátio da Academia Aurora" tabindex="-1"></canvas></main>
-  <div id="hud"><div class="chip">✦ AURORA · A CHEGADA <span id="buildCommit">BUILD · __AURORA_BUILD_SHA__</span><span id="assetCredit">Texturas: Poly Haven (CC0)</span></div><div style="display:flex;gap:6px;pointer-events:auto;align-items:center"><div class="chip" id="fps">FPS —</div><button class="chip" id="cameraRotate" type="button" aria-label="Girar câmera 90 graus">↻ Câmera</button><button class="chip" id="cameraZoom" type="button" aria-label="Zoom da câmera" title="Alternar zoom · roda do mouse / + e − / pinça com dois dedos">100%</button><label class="chip">Gráficos <select id="quality" aria-label="Qualidade gráfica" style="background:#172a3d;color:#fff;border:0"><option value="auto">Auto</option><option value="low">Baixa</option><option value="balanced">Equilibrada</option><option value="high">Alta</option></select> <span id="qualityStatus">Auto</span></label></div></div>
+  <div id="hud"><div class="chip">✦ AURORA · A CHEGADA <span id="buildCommit">BUILD · __AURORA_BUILD_SHA__</span><span id="assetCredit">Texturas: Poly Haven (CC0)</span></div><div style="display:flex;gap:6px;pointer-events:auto;align-items:center"><button class="chip" id="cameraRotate" type="button" aria-label="Girar câmera 90 graus">↻ Câmera</button><details id="technicalHud" open><summary class="chip" id="technicalHudToggle" aria-label="Opções de câmera e gráficos">⚙ Opções</summary><div id="technicalHudControls"><div class="chip" id="fps">FPS —</div><button class="chip" id="cameraZoom" type="button" aria-label="Zoom da câmera" title="Alternar zoom · roda do mouse / + e − / pinça com dois dedos">100%</button><label class="chip">Gráficos <select id="quality" aria-label="Qualidade gráfica" style="background:#172a3d;color:#fff;border:0"><option value="auto">Auto</option><option value="low">Baixa</option><option value="balanced">Equilibrada</option><option value="high">Alta</option></select> <span id="qualityStatus">Auto</span></label><output id="mobileBuildInfo" aria-label="Versão do jogo"></output></div></details></div></div>
   <div id="status" role="status" aria-live="polite">Exploração da Academia Aurora · WASD / setas ou analógico na tela · E para interagir · 1 para lançar Lumen</div>
   <aside id="miniMapPanel" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Abrir mapa da Academia">
     <header><strong>MAPA DO PÁTIO</strong><span id="miniMapCoords">Pátio central</span><span class="map-expand" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M5 3h8v8M13 3 3 13"/></svg></span></header>
@@ -286,6 +286,7 @@
     <div class="atlas-layout">
       <div class="atlas-map"><canvas id="atlasCanvas" role="img" aria-label="Planta do setor selecionado"></canvas>
         <div class="atlas-controls"><button type="button" id="atlasMinus" aria-label="Diminuir zoom">−</button><button type="button" id="atlasReset">Centralizar</button><button type="button" id="atlasPlus" aria-label="Aumentar zoom">+</button></div>
+        <button type="button" id="castleVistaButton" hidden>Vista do castelo · V</button>
       </div>
       <section class="atlas-floors" aria-label="Andares e alas"><h3>Castelo · oito andares</h3>
         <button type="button" data-map-sector="hall">1 · Térreo e recepção</button>
@@ -303,6 +304,8 @@
     </details>
     <p id="atlasLegend" class="atlas-legend"></p>
   </dialog>
+  <div id="castleVistaCaption" hidden>✦ Academia Aurora · Vista panorâmica</div>
+  <button type="button" id="castleVistaExit" hidden aria-label="Voltar à exploração">Voltar à exploração</button>
   <button id="todayToggle" type="button" aria-expanded="false" aria-controls="todayPanel">☷ Hoje</button>
   <section id="todayPanel" hidden aria-labelledby="todayTitle">
     <header><h2 id="todayTitle">Hoje na Aurora</h2><button id="todayClose" type="button" aria-label="Fechar agenda">×</button></header>

@@ -1,6 +1,7 @@
 // Three original Academy residences. Geometry and navigation share every
 // structural/furniture footprint; only the active house is instantiated.
 import {Color3, Mesh, MeshBuilder, StandardMaterial, TransformNode, VertexData} from "@babylonjs/core";
+import {commonAnnex,dormAnnex,splitResidenceWall,buildResidenceAnnex} from "./residence-annexes.js";
 import {mountResidenceSurfaces} from "./residence-surfaces.js";
 import {wingById,wingGateActors,wingGateBlockers,residenceSideWalls,privateResidenceWingPlan,
   privateWingAt,privateWingInteractions,buildPrivateResidenceWing} from "./residence-wings.js";
@@ -39,8 +40,9 @@ export function canEnterResidence(house,{selectedHouse,registration,permissions=
 
 const wallRuns=freeze([
   ...residenceSideWalls,
-  {x:0,z:-12.7,width:15.2,depth:.3,height:3.25},
-  {x:-4.27,z:8.7,width:6.65,depth:.3,height:1.05},{x:4.27,z:8.7,width:6.65,depth:.3,height:1.05},
+  ...splitResidenceWall({min:-7.6,max:7.6,door:dormAnnex.door}).map(a=>({x:a.center,z:-12.7,width:a.length,depth:.3,height:3.25})),
+  {x:-4.27,z:8.7,width:6.65,depth:.3,height:1.05},
+  ...splitResidenceWall({min:.945,max:7.595,door:commonAnnex.door}).map(a=>({x:a.center,z:8.7,width:a.length,depth:.3,height:1.05})),
   {x:-4.48,z:-2.0,width:6.24,depth:.34,height:1.08},{x:4.48,z:-2.0,width:6.24,depth:.34,height:1.08}
 ].map(freeze));
 const beds=freeze([-1,1].flatMap(side=>[-9.65,-5.85].map(z=>freeze({x:side*5.75,z,side}))));
@@ -63,18 +65,20 @@ const furniture=freeze([
   footprint(-4.7,7.65,1.9,.60), // hearth sits aside from the entrance aisle
   footprint(-6.62,7.67,.66,.66),footprint(6.62,7.67,.66,.66)
 ]);
-const walkable=freeze([rect(-7.45,7.45,-12.55,8.55)]);
-const obstacles=freeze([...wallRuns.map(w=>footprint(w.x,w.z,w.width,w.depth)),...furniture]);
-const roomBounds=freeze({common:rect(-7.45,7.45,-1.82,8.55),dorm:rect(-7.45,7.45,-12.55,-2.18)});
+const walkable=freeze([rect(-7.45,7.45,-12.55,8.55),...commonAnnex.walkable,...dormAnnex.walkable]);
+const obstacles=freeze([...wallRuns.map(w=>footprint(w.x,w.z,w.width,w.depth)),...furniture,...commonAnnex.obstacles,...dormAnnex.obstacles]);
+const roomBounds=freeze({common:rect(-7.45,7.45,-1.82,commonAnnex.far),dorm:rect(-7.45,7.45,-dormAnnex.far,-2.18)});
 const plans=new Map(houseResidences.flatMap(h=>[null,"feminina","masculina"].map(wing=>{
  const privatePlan=privateResidenceWingPlan(wing);
  const boxes=wingGateBlockers.filter(g=>g.wing!==wing).map(g=>g.box);
  return [h.id+":"+(wing??"legacy"),freeze({
-  bounds:rect(privatePlan?.wing.side===-1?-24.35:-7.75,privatePlan?.wing.side===1?24.35:7.75,-12.85,8.85),
+  bounds:rect(privatePlan?.bounds.minX<-7.75?privatePlan.bounds.minX:-7.75,privatePlan?.bounds.maxX>7.75?privatePlan.bounds.maxX:7.75,-dormAnnex.far-.3,commonAnnex.far+.3),
   walkable:freeze([...walkable,...(privatePlan?.walkable??[])]),
   obstacles:freeze([...obstacles,...boxes,...(privatePlan?.obstacles??[])]),
   anchors:freeze({
     ...Object.fromEntries(wingGateActors.map(a=>[a.id,a])),
+    commonAnnex:freeze({id:h.id+"-common-study",label:"Saleta de leitura · "+h.name,...commonAnnex.anchor}),
+    dormAnnex:freeze({id:h.id+"-dorm-storage",label:"Vestiário · "+h.name,...dormAnnex.anchor}),
     ...(privatePlan?.anchors??{}),
     exit:freeze({id:"residence-exit",label:"Voltar à Academia",x:0,z:7.5,radius:1.85}),
     entrance:freeze({id:"residence-entrance",label:h.common,x:0,z:6.0}),
@@ -111,8 +115,14 @@ export function residenceBlocked(house,x,z,wing=null){
 export function residenceLocation(house,x,z,wing=null){
   const h=residenceById(house);
   if(!h)return null;
-  const privateRoom=privateWingAt(wing,x,z);
-  if(privateRoom)return {id:h.id+"-"+privateRoom.id,label:privateRoom.label};
+  const inRoom=r=>x>=r.minX&&x<=r.maxX&&z>=r.minZ&&z<=r.maxZ;
+  const privateRoom=privateWingAt(wing,x,z),privatePlan=privateResidenceWingPlan(wing);
+  if(privateRoom){
+    if(privatePlan&&inRoom(privatePlan.annex.lounge))return {id:h.id+"-private-annex",label:privateRoom.label+" · Saleta de armários"};
+    return {id:h.id+"-"+privateRoom.id,label:privateRoom.label};
+  }
+  if(inRoom(commonAnnex.lounge))return {id:h.id+"-common-study",label:h.common+" · Saleta de leitura"};
+  if(inRoom(dormAnnex.lounge))return {id:h.id+"-dorm-storage",label:h.dorm+" · Vestiário"};
   if(z< -2.18)return {id:h.id+"-dorm",label:h.dorm};
   return {id:h.id+"-common",label:h.common};
 }
@@ -146,9 +156,34 @@ export function makeHouseResidence(scene,house,wing=null){
     surfaces.map(mesh,m,x,y,z);mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);mesh.material=m;groups.get(m).push(mesh);return mesh;
   }
   function box(m,x,y,z,width,height,depth,ry=0,rz=0){
+    // Decorative sheets (inlays, textiles, book pages and wall engravings) don't
+    // need twelve faces. Keep a properly lit panel in the identical footprint.
+    const lengths=[width,height,depth],axis=lengths.indexOf(Math.min(...lengths));
+    if(lengths[axis]<=.055&&lengths.filter((_,i)=>i!==axis).every(v=>v>.060)){
+      const [a,b]=[0,1,2].filter(i=>i!==axis),p=[],ix=[],normals=[],uvs=[];
+      // Horizontal surfaces show only the top; other panels keep both faces so
+      // turning the view never makes a curtain or wall detail disappear.
+      const faces=axis===1&&!rz?[1]:[1,-1];
+      for(const sign of faces){
+        const start=p.length/3;
+        for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+          const q=[0,0,0];q[axis]=sign*lengths[axis]*.5;q[a]=u*lengths[a]*.5;q[b]=v*lengths[b]*.5;p.push(...q);uvs.push((u+1)/2,(v+1)/2);
+        }
+        const aligned=(axis!==1)===(sign===1);
+        // Babylon uses clockwise faces. Determine face winding via the axis.
+        if(aligned)ix.push(start,start+2,start+1,start,start+3,start+2);else ix.push(start,start+1,start+2,start,start+2,start+3);
+      }
+      const mesh=new Mesh("residence-ornament-panel",scene),v=new VertexData();
+      VertexData.ComputeNormals(p,ix,normals);v.positions=p;v.indices=ix;v.normals=normals;v.uvs=uvs;v.applyToMesh(mesh);
+      return part(m,mesh,x,y,z,0,ry,rz);
+    }
     return part(m,MeshBuilder.CreateBox("residence-part",{width,height,depth},scene),x,y,z,0,ry,rz);
   }
   function cylinder(m,x,y,z,diameter,height,tessellation=8,rx=0,rz=0){
+    if(height<=.055&&diameter>.13){
+      const mesh=MeshBuilder.CreateDisc("residence-medallion",{radius:diameter*.5,tessellation,sideOrientation:rx?Mesh.DOUBLESIDE:Mesh.FRONTSIDE},scene);
+      return part(m,mesh,x,y,z,rx+Math.PI/2,0,rz);
+    }
     return part(m,MeshBuilder.CreateCylinder("residence-part",{diameter,height,tessellation},scene),x,y,z,rx,0,rz);
   }
   function cushion(m,x,y,z,w,h,d){
@@ -159,6 +194,34 @@ export function makeHouseResidence(scene,house,wing=null){
     for(let i=1;i<7;i++){indices.push(0,i+1,i,8,8+i,9+i);}
     VertexData.ComputeNormals(positions,indices,normals);const v=new VertexData();v.positions=positions;v.indices=indices;v.normals=normals;v.uvs=uvs;v.applyToMesh(mesh);
     return part(m,mesh,x,y,z);
+  }
+  // Open-top four-poster frame: curtains are drawn back inside the original
+  // bed footprint; player and passage never hide behind a full canopy plane.
+  function canopy(x,z,direction=1){
+    const head=z-direction*1.19,foot=z+direction*1.16;
+    for(const side of [-1,1]){
+      box(wood,x+side*.74,1.25,head,.12,2.5,.12);
+      box(wood,x+side*.74,1.25,foot,.11,2.5,.11);
+      box(fabric,x+side*.66,1.84,head+direction*.13,.18,1.21,.24,side*.14);
+      box(accent,x+side*.66,1.48,head+direction*.13,.19,.075,.25);
+      box(lightwood,x+side*.74,2.49,z,.11,.12,2.42);
+    }
+    box(wood,x,2.49,head,1.59,.13,.12);
+    box(wood,x,2.49,foot,1.59,.13,.12);
+    // Half-canopy over the head, drawn back at the center; foot aisle and
+    // protagonist remain visible instead of hiding beneath an opaque roof.
+    box(fabric,x,2.48,head+direction*.40,1.48,.025,.78);
+    box(fabric,x,2.30,head+direction*.04,1.50,.28,.13);
+    if(h.theme==="sol")box(accent,x,2.20,head+direction*.09,.78,.055,.045);
+    else if(h.theme==="cristal")box(linen,x,2.27,head+direction*.09,.23,.23,.045,0,Math.PI/4);
+    else box(accent,x,2.27,head+direction*.09,.40,.095,.045,0,-.48);
+  }
+  function lamp(x,y,z){
+    // Baked luminous colored shade; no physical dynamic light added.
+    box(wood,x,y+.035,z,.24,.07,.24);
+    box(dark,x,y+.19,z,.06,.26,.06);
+    box(linen,x,y+.36,z,h.theme==="cristal"?.22:.28,.18,.22,0,h.theme==="cristal"?Math.PI/4:0);
+    box(accent,x,y+.255,z,.25,.035,.23);
   }
   const floorInlay=(x,z,w,d)=>box(accent,x,.034,z,w,.009,d);
   // Ornament remains inside existing furniture/wall footprints or flush to floor.
@@ -193,16 +256,16 @@ export function makeHouseResidence(scene,house,wing=null){
   for(const w of wallRuns){
     box(stone,w.x,w.height/2,w.z,w.width,w.height,w.depth);
     box(trim,w.x,.11,w.z,w.width+.05,.22,w.depth+.05);
-    box(accent,w.x,w.height-.05,w.z,w.width+.06,.10,w.depth+.04);
+    box(accent,w.x,w.height+.003,w.z,w.width+.06,.025,w.depth+.04);
   }
   // The tall rear elevation is a ribbed academy wall, with base courses,
   // carved pilasters and a cornice. Side/front walls remain camera cutaways.
-  for(const x of [-7,-4.4,-1.5,1.5,4.4,7]){
+  for(const x of [-7,-4.4,-1.5,1.5,3.85,7]){
     box(trim,x,1.68,-12.49,.24,2.92,.08);
     box(stone,x,.24,-12.42,.40,.32,.10);
     box(accent,x,2.96,-12.43,.35,.10,.12);
   }
-  for(const y of [.45,1.04,2.86,3.12])box(trim,0,y,-12.53,14.92,.045,.03);
+  for(const y of [.45,1.04,2.86,3.12])for(const w of wallRuns.filter(w=>w.z===-12.7))box(trim,w.x,y,-12.53,w.width-.05,.045,.03);
   for(const side of [-1,1]){
     for(let z=-11.9;z<4;z+=2.25){
       box(trim,side*7.48,.63,z,.15,1.07,.17);
@@ -253,7 +316,7 @@ export function makeHouseResidence(scene,house,wing=null){
       box(accent,x-.14,1.94,z+.075,.34,.075,.025,0,.15);
     }
   }
-  for(const x of [-5.75,0,5.75])banner(x,-12.50);
+  for(const x of [-5.75,0,3.85])banner(x,-12.50);
   // Tall window frames and house-tinted panes are opaque: no depth-sort cost.
   for(const x of [-3.0,3.0]){
     box(trim,x,2.1,-12.51,1.3,1.73,.09);
@@ -282,15 +345,10 @@ export function makeHouseResidence(scene,house,wing=null){
     cushion(linen,x,.75,z-.91,1.30,.23,.48);
     box(wood,x,.82,z-1.22,1.79,1.14,.13);
     box(accent,x,1.37,z-1.22,1.79,.10,.13);
-    for(const sign of [-1,1]){
-      box(wood,x+sign*.76,1.18,z-1.22,.13,.69,.13);
-      cylinder(accent,x+sign*.76,1.57,z-1.22,.18,.12,6);
-      box(fabric,x+sign*.72,.60,z+.35,.12,.14,1.48);
-    }
+    canopy(x,z,1);
     box(accent,x,.768,z+.62,1.35,.012,.052);
     box(accent,x,.769,z+.39,.28,.012,.28,Math.PI/4);
     box(lightwood,x,1.02,z-1.14,1.35,.41,.055);
-    box(accent,x,1.03,z-1.10,.31,.31,.025,0,Math.PI/4);
 
   }
   for(const c of chests){
@@ -298,8 +356,9 @@ export function makeHouseResidence(scene,house,wing=null){
     box(wood,x,.28,z,1.08,.56,.53);box(lightwood,x,.62,z,1.12,.13,.56);
     for(const dx of [-.34,.34])box(accent,x+dx,.32,z,.11,.63,.57);
     box(dark,x,.35,z+.283,.18,.16,.045);
-    for(const sign of [-1,1])box(trim,x+sign*.46,.30,z+.265,.095,.42,.035);
-    box(accent,x,.16,z+.265,.83,.045,.035);
+    // Suitcase-style carry handles on the same chest collision footprint.
+    box(dark,x,.40,z+.277,.35,.075,.055);
+    for(const sign of [-1,1])box(accent,x+sign*.15,.40,z+.287,.055,.12,.05);
     box(accent,x,.35,z+.317,.065,.085,.02);
   }
   // Desks, chairs, books and ink pots.
@@ -310,7 +369,7 @@ export function makeHouseResidence(scene,house,wing=null){
     box(lightwood,x,.58,z+.31,1.56,.22,.10);box(accent,x,.59,z+.38,.13,.045,.03);
     box(paper,x-.20,.86,z,.58,.04,.35);
     box(fabric,x+.33,.87,z-.15,.29,.09,.36);
-    cylinder(dark,x+.60,.88,z+.13,.11,.13);
+    lamp(x+.63,.84,z-.20);
     box(wood,x,.45,z+.86,.62,.12,.6);
     for(const dx of [-.25,.25])for(const dz of [-.25,.25])box(wood,x+dx,.2,z+.86+dz,.07,.4,.07);
     box(lightwood,x,.72,z+1.12,.62,.52,.09);
@@ -340,15 +399,21 @@ export function makeHouseResidence(scene,house,wing=null){
     box(paper,x-.29,.86,z,.35,.04,.23);
     box(linen,x-.29,.89,z,.30,.018,.20);
     box(dark,x-.29,.904,z,.015,.011,.18);
-    cylinder(earth,x+.58,.94,z,.16,.20,8);
-    cylinder(accent,x+.58,1.055,z,.17,.035,8);
+    lamp(x+.52,.85,z);
     box(fabric,x+.25,.865,z,.29,.07,.23);
   }
   for(const b of bookcases){
     box(wood,b.x,1.13,b.z,.58,2.26,2.25);
-    for(const y of [.36,.91,1.46,2.01]){
+    const face=b.x<0?1:-1;
+    // Two lower closed cupboard doors; upper shelves remain readable books.
+    for(const side of [-1,1]){
+      box(lightwood,b.x+face*.294,.55,b.z+side*.55,.045,.88,1.02);
+      box(wood,b.x+face*.328,.56,b.z+side*.55,.026,.65,.82);
+      box(accent,b.x+face*.35,.58,b.z+side*.15,.07,.09,.08);
+    }
+    for(const y of [1.02,1.55,2.08]){
       box(lightwood,b.x,y,b.z,.63,.09,2.27);
-      for(let j=0;j<7;j++)box([fabric,accent,paper][j%3],b.x+(b.x<0?1:-1)*.31,y+.21,b.z-.91+j*.3,.13,.33,.18+(j%2)*.035);
+      for(let j=0;j<5;j++)box([fabric,accent,paper][j%3],b.x+face*.31,y+.15,b.z-.88+j*.42,.13,.25+(j%2)*.05,.23+(j%2)*.035);
     }
   }
   // Hearth at side wall and ornamental plants near entry.
@@ -384,7 +449,16 @@ export function makeHouseResidence(scene,house,wing=null){
     }
     cylinder(accent,x,.39,7.67,.57,.055,8);
   }
-  const privateStats=buildPrivateResidenceWing({box,cylinder,cushion,palette:{stone,trim,wood,lightwood,fabric,accent,rug,linen,paper,dark}, theme:h.theme},wing);
+  const annexPalette={stone,trim,wood,lightwood,fabric,accent,rug,linen,paper,dark};
+  buildResidenceAnnex(commonAnnex,{box,lamp,motif,palette:annexPalette});
+  buildResidenceAnnex(dormAnnex,{box,lamp,motif,palette:annexPalette});
+  // The arch lintel/columns mark the existing two new passage openings.
+  for(const a of [commonAnnex,dormAnnex]){
+    const z=a.old*a.sign;
+    for(const side of [-1,1])box(wood,a.door+side*(a.half+.04),1.22,z,.15,2.44,.30);
+    box(accent,a.door,2.49,z,a.half*2+.30,.13,.31);
+  }
+  const privateStats=buildPrivateResidenceWing({box,cylinder,cushion,canopy,lamp,motif,palette:{stone,trim,wood,lightwood,fabric,accent,rug,linen,paper,dark}, theme:h.theme},wing);
   for(const [m,parts] of groups){
     if(!parts.length)continue;
     const batch=Mesh.MergeMeshes(parts,true,true);

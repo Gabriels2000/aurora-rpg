@@ -7,13 +7,19 @@ for(const room of wingRooms){
   for(const offset of [-2.8,2.8])assert(blocked(room.side*23.85,room.z+offset),"missing wall "+room.id);
   assert.equal(hallLocation(room.side*26.2,room.z).label,room.label);
   assert.equal(hallLocation(room.centerX,room.centerZ).label,room.label);
-  assert(room.maxX-room.minX>=10&&room.maxX-room.minX<=14,"room width "+room.id);
+  assert(room.maxX-room.minX>=26&&room.maxX-room.minX<=28,"room width "+room.id);
   assert(room.maxZ-room.minZ>=11&&room.maxZ-room.minZ<=15,"room depth "+room.id);
   assert(!blocked(room.side*35.7,room.z),"expanded room path "+room.id);
   assert(blocked(room.side*(WING_LAYOUT.outerX+.1),room.z),"outer wall "+room.id);
 }
 for(const id of ["grand-stairs","portrait","trophy","monitor","student"])assert(stops.some(s=>s.id===id)&&hallDialogue[id]);
-assert(blocked(7.7,-52)&&blocked(-7.7,-52)&&!blocked(0,-53.2));
+// Previously decorative stairs are now real walkable flights; their rails
+// and the center menu approach remain solid/accessible as intended.
+for(const cx of [-7.7,7.7]){
+  assert(!blocked(cx,-52));
+  assert(blocked(cx-2.37,-52)&&blocked(cx+2.37,-52));
+}
+assert(!blocked(0,-53.2));
 assert(!blocked(0,-12.1));
 assert.equal(greenhouses.length,3);assert.equal(bridges.length,2);
 for(let x=-19;x<=19;x+=.1)assert(!gardenBlocked(x,4.5),"bridge route disconnected "+x);
@@ -33,7 +39,7 @@ for(let x=legacy.bounds.minX;x<=legacy.bounds.maxX;x+=.125)for(let z=legacy.boun
   if(!oldBlocked(x,z)){legacyPoints++;assert(!blocked(x,z),"legacy valid save became blocked: "+x+","+z);}
 }
 for(const prop of expandedWingFurniture)assert(blocked(prop.x,prop.z),"furniture needs collision "+prop.kind);
-assert.equal(plan.bounds.minX,-38);assert.equal(plan.bounds.maxX,38);
+assert.equal(plan.bounds.minX,-WING_LAYOUT.outerX-1.15);assert.equal(plan.bounds.maxX,WING_LAYOUT.outerX+1.15);
 assert.equal(plan.bounds.minZ,-61.5);
 for(const side of [-1,1]){
   assert(blocked(side*22.175,WING_LAYOUT.north));

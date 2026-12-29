@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {chromium} from 'playwright';
+import {grandStairHeight} from './src/grand-staircase.js';
+const browser=await chromium.launch({headless:true,executablePath:process.env.AURORA_CHROMIUM_PATH||'/tmp/chromium',args:['--no-sandbox','--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--disable-dev-shm-usage']});
+const url=process.env.AURORA_TEST_URL||'http://127.0.0.1:4313/',out=process.env.AURORA_STAIR_CAPTURES||'staircase-evidence';await mkdir(out,{recursive:true});
+const errors=[],samples=[];
+const base={version:1,questStep:6,registration:5,selectedHouse:'Aurora',spellUnlocked:true,litLanterns:['lantern1','lantern2','lantern3'],actionDay:1,actionBlockIndex:8,temporusBonded:true};
+async function open(story,position){const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.addInitScript(({story,position})=>{if(localStorage.getItem('aurora-pilot-v1'))return;localStorage.setItem('aurora-pilot-v1',JSON.stringify({version:1,room:'hall',...position}));localStorage.setItem('aurora-rpg-save-v1',JSON.stringify(story));localStorage.setItem('aurora-rpg-economy-v1',JSON.stringify({version:1,cutsceneCompleted:true,studentCoins:8,inventory:[]}));},{story,position});await page.goto(url,{waitUntil:'domcontentloaded'});await inputReady(page,'hall');return {context,page};}
+async function inputReady(page,room){await page.waitForFunction(room=>{const d=window.__auroraDebug,a=window.__auroraAssetStatus?.();return a?.courtyardLoaded&&a?.protagonistLoaded&&!a?.fatal&&d?.room===room&&d.frameCount>5&&!d.paused&&!d.dialogOpen&&!document.querySelector('#sceneTransition')?.classList.contains('is-active');},room,{timeout:90000,polling:100});}
+async function snapshot(page,label){const s=await page.evaluate(()=>{const d=window.__auroraDebug,p=d.player.position;return {room:d.room,x:p.x,y:p.y,z:p.z,colliderY:d.collider.position.y,camera:d.cameraFollowStatus(),actor:d.getNearbyActor(),pet:d.getTemporusStatus(),telemetry:d.telemetry()};});samples.push({label,...s});assert.equal(s.y,s.room==='hall'?grandStairHeight(s.x,s.z):0);assert(Math.abs(s.colliderY-s.y-.86)<.001);assert(s.telemetry.activeLights<=3&&s.telemetry.estimatedSceneResourceMiB<=105&&(s.telemetry.drawCalls==null||s.telemetry.drawCalls<=150));if(s.pet.follower?.visible&&s.room==='hall'){const p=s.pet.follower.position;assert(Math.abs(p.y-grandStairHeight(p.x,p.z))<.001);}
+return s;}
+async function stick(context,page,direction,condition){const cdp=await context.newCDPSession(page);const r=await page.locator('#touch').boundingBox(),sx=r.x+r.width/2,sy=r.y+r.height/2;const dispatch=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});await dispatch('touchStart',[{x:sx,y:sy,id:1}]);try{await dispatch('touchMove',[{x:sx,y:sy+direction*r.width*.37,id:1}]);await page.waitForFunction(direction=>Math.sign(window.__auroraDebug.input.down)===direction,direction,{timeout:15000});await page.waitForFunction(condition,undefined,{timeout:60000,polling:50});}finally{await dispatch('touchEnd',[]);await cdp.detach();}}
+async function capture(page,name){await page.screenshot({path:out+'/'+name+'.png'});}
+try{
+ const locked=await open({...base,registration:4,temporusBonded:false},{x:-7.7,z:-55.35});
+ await locked.page.waitForFunction(()=>window.__auroraDebug.getNearbyActor()==='grand-stair-west-landing');
+ await locked.page.locator('#touchInteract').tap();await locked.page.waitForFunction(()=>document.querySelector('#dialogText').textContent.includes('Porta selada'));assert.equal(await locked.page.evaluate(()=>window.__auroraDebug.room),'hall');await locked.context.close();
+ const {context,page}=await open(base,{x:-7.10,z:-48.2});const initial=await snapshot(page,'base');assert.equal(initial.y,0);await capture(page,'01-base-mobile');
+ await stick(context,page,-1,()=>window.__auroraDebug.player.position.z<-52.1);
+ const middle=await snapshot(page,'middle');assert(middle.y>1.3&&middle.y<2.5);assert(Math.abs(middle.camera.target.y-middle.y-1.84)<.02);await capture(page,'02-on-stairs-mobile');
+ await page.evaluate(()=>{const d=window.__auroraDebug;d.saveProgress();d.saveStory()});await page.reload({waitUntil:'domcontentloaded'});await inputReady(page,'hall');const restore=await snapshot(page,'restored');assert(Math.hypot(restore.x-middle.x,restore.z-middle.z)<.3&&Math.abs(restore.y-middle.y)<.2);
+ await stick(context,page,-1,()=>window.__auroraDebug.getNearbyActor()==='grand-stair-west-landing'&&window.__auroraDebug.player.position.y>=2.74);
+ const landing=await snapshot(page,'landing');assert(landing.y>=2.74);await capture(page,'03-landing-mobile');await page.locator('#touchInteract').tap();await inputReady(page,'academic-floor-2');const floor2=await snapshot(page,'floor2');assert.equal(floor2.y,0);await capture(page,'04-next-floor-mobile');
+ // Existing return door at the vestibule, not a level-selection menu.
+ await page.evaluate(()=>{const d=window.__auroraDebug;d.player.position.set(-2.25,0,5.6);d.collider.position.set(-2.25,.86,5.6);});await page.waitForFunction(()=>window.__auroraDebug.getNearbyActor()==='academic-return');
+ await page.locator('#touchInteract').tap();await inputReady(page,'hall');const returned=await snapshot(page,'return-landing');assert.equal(returned.x,-7.7);assert.equal(returned.y,2.86);
+ await stick(context,page,1,()=>window.__auroraDebug.player.position.z>-48.3);
+ const descended=await snapshot(page,'descended');assert.equal(descended.y,0);await capture(page,'05-return-mobile');
+ // Accessibility route remains the original center actor and menu.
+ await page.evaluate(()=>{const d=window.__auroraDebug;d.player.position.set(0,0,-53.2);d.collider.position.set(0,.86,-53.2);});await page.waitForFunction(()=>window.__auroraDebug.getNearbyActor()==='grand-stairs');await page.locator('#touchInteract').tap();assert(await page.locator('[data-academic-sector="academic-floor-2"]').isVisible());assert.equal(await page.locator('[data-academic-sector="academic-floor-3"]').getAttribute('data-locked'),'true');await page.locator('#dialogClose').tap();
+ await page.evaluate(()=>{const d=window.__auroraDebug,s=d.scene,e=s.getEngine(),c=d.camera;d.player.position.set(0,0,-47);d.collider.position.set(0,.86,-47);
+ const lock=()=>{const half=13,a=e.getRenderWidth()/e.getRenderHeight();c.alpha=Math.PI/2;c.beta=1.16;c.target.set(0,3.6,-51);c.orthoTop=half;c.orthoBottom=-half;c.orthoLeft=-half*a;c.orthoRight=half*a;e.setHardwareScalingLevel(1/.65);};lock();s.onBeforeRenderObservable.add(lock);});
+ await page.setViewportSize({width:844,height:390});await page.waitForTimeout(1500);await capture(page,'06-monumental-overview');await context.close();
+ assert.deepEqual(errors,[]);console.log('GRAND_STAIR_REAL_TOUCH_ASCENT_RETURN_SAVE_GATES_BUDGET_PASS',JSON.stringify(samples.map(s=>({label:s.label,y:s.y,draws:s.telemetry.drawCalls,lights:s.telemetry.activeLights,mib:s.telemetry.estimatedSceneResourceMiB}))));
+}finally{await writeFile(out+'/metrics.json',JSON.stringify({samples,errors},null,2));await browser.close();}

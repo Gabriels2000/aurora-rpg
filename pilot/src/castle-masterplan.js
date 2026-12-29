@@ -1,0 +1,100 @@
+import {gardenAnnexes,gardenTerraces} from "./garden-expansion.js";
+import {commonAnnex,dormAnnex} from "./residence-annexes.js";
+import {staircaseLandings,grandStairReturn} from "./grand-staircase.js";
+// Read-only inventory of the playable sector plans. No second geometry, saves,
+// movement or permissions. Coordinates belong to each sector, not a single world.
+import {academicSectors,academicPlan,academicLockReason} from "./academic-sectors.js";
+import {plan as hallPlan,wingRooms} from "./reception.js";
+import {gardenPlan,greenhouses,gardenGate,gardenReturn} from "./greenhouse-garden.js";
+import {houseResidences,residencePlan} from "./house-residence.js";
+import {residenceWings,privateResidenceWingPlan} from "./residence-wings.js";
+const box=r=>r?.bounds??(Number.isFinite(r?.minX)?{minX:r.minX,maxX:r.maxX,minZ:r.minZ,maxZ:r.maxZ}:null);
+const center=a=>a&&Number.isFinite(a.x)&&Number.isFinite(a.z)?{x:a.x,z:a.z}:null;
+function floorArea(rectangles){
+  // Exact rectangle union: overlap at doors and corridors must not double count.
+  const xs=[...new Set(rectangles.flatMap(r=>[r.minX,r.maxX]))].sort((a,b)=>a-b);
+  let total=0;
+  for(let i=1;i<xs.length;i++){
+    const a=xs[i-1],b=xs[i],zs=rectangles.filter(r=>r.minX<b&&r.maxX>a).map(r=>[r.minZ,r.maxZ]).sort((u,v)=>u[0]-v[0]);
+    let end=-Infinity,length=0;
+    for(const [lo,hi] of zs){if(hi>end){length+=hi-Math.max(lo,end);end=hi;}}
+    total+=(b-a)*length;
+  }
+  return total;
+}
+const room=(r,allowed,extra={})=>({id:r.id,label:r.label,bounds:box(r),anchor:center(r),status:allowed?"accessible":"locked",geometry:"defined",...extra});
+function sector(id,label,kind,plan,allowed,rooms,extra={}){
+  return {id,label,kind,status:allowed?"accessible":"locked",geometry:plan?.bounds?"defined":"pending",bounds:box(plan),footprint:floorArea(plan?.walkable??[]),rooms,...extra};
+}
+// The caller supplies the *same live* access predicates/wing used by main and
+// the same normalized academic state used by collision, not an atlas save.
+export function buildCastleMasterplan({courtyard,academicState,canEnterHall,canEnterGarden,canEnterResidence,privateWingFor,currentSector}){
+  const sectors=[],edges=[],index=new Map();
+  const add=s=>{sectors.push(s);index.set(s.id,s);return s;};
+  const accessible=id=>index.get(id)?.status==="accessible";
+  const route=(from,to,fromActor,toActor,mode,roomAllowed=true)=>{
+    if(!fromActor||!toActor||!index.has(from)||!index.has(to))return;
+    edges.push({from,to,mode,fromAnchor:center(fromActor),toAnchor:center(toActor),fromActor:fromActor.id??null,toActor:toActor.id??null,allowed:accessible(from)&&accessible(to)&&roomAllowed});
+  };
+  add(sector("court","Pátio da Academia","exterior",courtyard,true,[],{entry:center(courtyard?.anchors?.spawn)}));
+  const hallAllowed=canEnterHall===true;
+  add(sector("hall","1º nível · Térreo e recepção","floor",hallPlan,hallAllowed,[
+    ...wingRooms.map(r=>room(r,hallAllowed)),
+    // These existing spaces are represented by actual interaction anchors,
+    // not invented room rectangles (the source plan has no separate bounds).
+    ...["veyr","register","director","seal"].map(id=>hallPlan.anchors[id]).filter(Boolean).map(a=>room(a,hallAllowed,{bounds:null,kind:"anchor"}))
+  ],{level:1,entry:center(hallPlan.anchors.exit)}));
+  const gardenAllowed=canEnterGarden===true;
+  add(sector("garden","Jardins e estufas","exterior",gardenPlan,gardenAllowed,[...greenhouses.map(g=>room(g,gardenAllowed,{bounds:null,kind:"anchor"})),...gardenAnnexes.map(r=>room(r,gardenAllowed,{kind:"observatory"})),...gardenTerraces.map(r=>room(r,gardenAllowed,{kind:"terrace"}))],{entry:center(gardenReturn)}));
+  for(const h of houseResidences){
+    const allowed=canEnterResidence(h.id)===true,assigned=allowed?privateWingFor(h.id):null,p=residencePlan(h.id,assigned);
+    const neutral=residencePlan(h.id),rooms=neutral.rooms.map(r=>room(r,allowed));
+    for(const [annex,label,id] of [[commonAnnex,"Saleta de leitura",h.id+"-common-study"],[dormAnnex,"Vestiário",h.id+"-dorm-storage"]])rooms.push(room({id,label,bounds:annex.lounge,...annex.anchor},allowed,{kind:"subarea"}));
+    for(const w of residenceWings){
+      const privatePlan=privateResidenceWingPlan(w.id);
+      for(const r of privatePlan?.rooms??[])rooms.push(room(r,allowed&&assigned===w.id,{id:h.id+"-"+r.id,wing:w.id,inActivePlan:assigned===w.id}));
+      if(privatePlan?.annex)rooms.push(room({id:h.id+"-private-annex-"+w.id,label:"Saleta de armários",bounds:privatePlan.annex.lounge,...privatePlan.annex.anchor},allowed&&assigned===w.id,{wing:w.id,kind:"subarea",inActivePlan:assigned===w.id}));
+    }
+    add(sector(h.sector,h.name,"residence",p,allowed,rooms,{entry:center(p.anchors.entrance),assignedWing:assigned}));
+  }
+  const plans=new Map(academicSectors.map(def=>[def.id,academicPlan(def.id,academicState)]));
+  for(const def of academicSectors){
+    const p=plans.get(def.id);
+    add(sector(def.id,def.label,def.id.startsWith("academic-floor-")?"floor":"annex",p,p.accessible,p.rooms.map(r=>room(r,p.accessible&&!r.locked,{reason:academicLockReason(def.id,r.id,academicState),restricted:r.restricted===true})),{level:def.floor,parent:def.parent??null,entry:center(p.entry),academic:true}));
+  }
+  const portal=courtyard?.anchors?.portal&&{...courtyard.anchors.portal,id:"portal"};
+  route("court","hall",portal,hallPlan.anchors.exit,"portal");
+  route("hall","court",hallPlan.anchors.exit,portal,"portal");
+  route("court","garden",gardenGate,gardenReturn,"gate");
+  route("garden","court",gardenReturn,gardenGate,"gate");
+  for(const h of houseResidences){
+    const p=residencePlan(h.id);
+    route("hall",h.sector,hallPlan.anchors["grand-stairs"],p.anchors.entrance,"stairs-menu");
+    route(h.sector,"hall",p.anchors.exit,hallPlan.anchors["grand-stairs"],"return");
+  }
+  // The principal staircase menu exposes ONLY non-parent sectors. Linked
+  // annexes are entered through their own room, never a fictitious direct path.
+  // Both physical grand-stair flights now reach the same floor-2 sector.
+  // The optional menu is independently preserved.
+  for(const landing of staircaseLandings)route("hall","academic-floor-2",landing,plans.get("academic-floor-2").entry,"physical-stair");
+  const direct=academicSectors.filter(d=>!d.parent);
+  for(const d of direct)route("hall",d.id,hallPlan.anchors["grand-stairs"],plans.get(d.id).entry,"stairs-menu");
+  for(const d of academicSectors){
+    const p=plans.get(d.id),stairs=p.actors.find(a=>a.kind==="stairs"),ret=p.actors.find(a=>a.kind==="return");
+    route(d.id,"hall",stairs,hallPlan.anchors["grand-stairs"],"stairs-menu");
+    for(const target of direct)if(target.id!==d.id)route(d.id,target.id,stairs,plans.get(target.id).entry,"stairs-menu");
+    if(ret?.destination=== "hall")route(d.id,"hall",ret,d.id==="academic-floor-2"?{id:"grand-stair-west-landing",...grandStairReturn}:hallPlan.anchors["grand-stairs"],d.id==="academic-floor-2"?"physical-stair-return":"return");
+    else if(ret?.destination){
+      const parent=plans.get(ret.destination),link=parent?.actors.find(a=>a.kind==="link"&&a.destination===d.id);
+      route(d.id,ret.destination,ret,link??parent?.entry,"return");
+    }
+    for(const r of p.rooms.filter(r=>r.link)){
+      const link=p.actors.find(a=>a.kind==="link"&&a.destination===r.link);
+      // Locked parent rooms do not even instantiate the link interaction.
+      if(link)route(d.id,r.link,link,plans.get(r.link)?.entry,"room-link",!r.locked);
+    }
+  }
+  const academic=sectors.filter(s=>s.academic).flatMap(s=>s.rooms);
+  const accessibleAcademic=academic.filter(r=>r.status==="accessible").length;
+  return {sectors,edges,currentSector,counts:{levels:sectors.filter(s=>s.kind==="floor").length,academicRooms:academic.length,accessibleAcademic,lockedAcademic:academic.length-accessibleAcademic,accessibleSectors:sectors.filter(s=>s.status==="accessible").length,sectors:sectors.length}};
+}

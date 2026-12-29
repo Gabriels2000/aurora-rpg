@@ -1,3 +1,4 @@
+import {citizenScale} from "./src/school-population.js";
 import assert from 'node:assert/strict';
 import {NullEngine,Scene,TransformNode} from '@babylonjs/core';
 import {blocked} from './src/reception.js';
@@ -67,3 +68,10 @@ for(const house of ["aurora","brumafria","raizalta"])for(const wing of [null,"ma
 }sr.dispose();er.dispose();console.log("ALL_THREE_COMMON_ROOMS_RESIDENTS_NO_PRIVATE_WING_DISPOSAL_PASS");
 console.log('SCHOOL_DAILY_LIFE_READING_CONVERSATION_TRANSIT_BANQUET_TEACHER_POSES_PASS');
 console.log('SCHOOL_POPULATION_STABLE_ROSTER_SCHEDULE_ROUTES_BOUNDED_POOL_PASS');
+
+const heights=createStudentRoster().map(p=>({person:p,scale:citizenScale(p)}));
+assert(heights.every(({person,scale})=>scale===citizenScale(person)&&scale>=.91&&scale<=1.16));
+const mean=year=>{const a=heights.filter(x=>x.person.year===year);return a.reduce((n,x)=>n+x.scale,0)/a.length;};
+assert(mean(8)>mean(1)+.12);assert.equal(citizenScale(createStudentRoster().find(p=>p.id==="student-lyra")),1);
+assert(createFacultyRoster().every(p=>citizenScale(p)>=1.11&&citizenScale(p)<=1.16));
+console.log("CITIZEN_STABLE_AGE_PROPORTION_NO_NEW_BATCH_PASS");

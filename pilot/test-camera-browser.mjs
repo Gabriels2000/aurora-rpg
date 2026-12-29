@@ -15,11 +15,19 @@ function projection(s,interior){near(s.top,cameraHalfHeight(s.right/s.top,interi
 function unchanged(a,b){near(a.alpha,b.alpha,1e-8);near(a.beta,b.beta,1e-8);near(a.radius,b.radius,1e-8);near(a.position.x,b.position.x,.01);near(a.position.z,b.position.z,.01);assert.equal(a.quality,b.quality);}
 async function waitZoom(page,scale,tol=.02){await page.waitForFunction(({scale,tol})=>Math.abs(window.__auroraDebug.cameraFollowStatus().zoom-scale)<tol,{scale,tol},{timeout:15000,polling:100});}
 async function layout(page,width,height){
+ const options=page.locator("#technicalHudToggle");
+ const compact=await options.isVisible();
+ if(compact){
+  assert.equal(await page.locator("#cameraZoom").isVisible(),false);
+  const t=await options.boundingBox();assert(t&&t.width>=44&&t.height>=44&&t.x>=0&&t.y>=0&&t.x+t.width<=width);
+  await options.tap();
+ }
  const boxes=await page.evaluate(()=>Object.fromEntries(Object.entries({zoom:"#cameraZoom",rotate:"#cameraRotate",graphics:"#hud>div:nth-child(2) label.chip",fps:"#fps",story:"#storyPanel",map:"#miniMapPanel",joystick:"#touch"}).map(([k,sel])=>{const r=document.querySelector(sel).getBoundingClientRect(),c=getComputedStyle(document.querySelector(sel));return[k,{l:r.left,r:r.right,t:r.top,b:r.bottom,visible:c.display!=="none"&&c.visibility!=="hidden"&&r.width>0&&r.height>0}];})));
  const o=(a,b)=>a.visible&&b.visible&&a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t;
  for(const key of ["zoom","rotate","graphics","fps"]){const b=boxes[key];assert(b.visible&&b.l>=0&&b.r<=width&&b.t>=0&&b.b<=height,`HUD clipped ${key} ${JSON.stringify(boxes)}`);}
- for(const key of ["rotate","graphics","fps","story","map","joystick"])assert(!o(boxes.zoom,boxes[key]),`Zoom overlaps ${key}: ${JSON.stringify(boxes)}`);
+ for(const key of (compact?["rotate","graphics","fps","joystick"]:["rotate","graphics","fps","story","map","joystick"]))assert(!o(boxes.zoom,boxes[key]),`Zoom overlaps ${key}: ${JSON.stringify(boxes)}`);
  assert(boxes.zoom.r-boxes.zoom.l>=44&&boxes.zoom.b-boxes.zoom.t>=36,"Zoom touch target too small");
+ if(compact){assert(boxes.zoom.b-boxes.zoom.t>=44);await options.tap();}
  return boxes.zoom;
 }
 async function rotate(page){const a=await state(page);await page.locator("#cameraRotate").click();const b=await state(page);near(Math.atan2(Math.sin(b.alpha-a.alpha-Math.PI/2),Math.cos(b.alpha-a.alpha-Math.PI/2)),0,.01);near(b.zoom,a.zoom,1e-8);near(b.position.x,a.position.x,.01);near(b.position.z,a.position.z,.01);await page.waitForFunction(old=>window.__auroraDebug.frameCount>old+2,b.frame,{timeout:15000,polling:100});await waitMovementReady(page);return b;}
@@ -48,7 +56,7 @@ try {
  const spread=await state(mobile);unchanged(initialHall,spread);projection(spread,true);
  await dispatch("touchMove",[{x:145,y:400,id:1},{x:235,y:400,id:2}]);await waitZoom(mobile,CAMERA_ZOOM_MIN);
  }finally{await dispatch("touchEnd",[]);}
- await mobile.locator("#cameraZoom").tap();await waitZoom(mobile,1);await mobile.locator("#cameraZoom").tap();await waitZoom(mobile,1.25);
+ await mobile.locator("#technicalHudToggle").tap();await mobile.locator("#cameraZoom").tap();await waitZoom(mobile,1);await mobile.locator("#cameraZoom").tap();await waitZoom(mobile,1.25);await mobile.locator("#technicalHudToggle").tap();
  await rotate(mobile);const beforeStick=await state(mobile),dir=await basis(mobile);
  const r=await mobile.locator("#touch").boundingBox(),sx=r.x+r.width/2,sy=r.y+r.height/2;
  await waitMovementReady(mobile);await dispatch("touchStart",[{x:sx,y:sy,id:1}]);

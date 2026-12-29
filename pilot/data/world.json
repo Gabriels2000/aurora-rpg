@@ -2298,6 +2298,18 @@
           "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
           "risk": "alto"
         },
+        "implementedLayout": {
+          "sectorId": "garden",
+          "legacyAnchorsPreserved": true,
+          "existingGreenhouses": 3,
+          "walkableAnnexes": ["Galeria de Botânica", "Viveiro de Ervas", "Galeria de Coleções"],
+          "observationTerraces": ["Pátio Botânico · observação", "Pátio da Fonte", "Mirante dos Jardins"],
+          "existingBridges": 2,
+          "additionalBridges": 2,
+          "bounds": { "minX": -22, "maxX": 22, "minZ": -26.1, "maxZ": 7.7 },
+          "access": "mesma permissão do setor existente; não libera áreas ou aulas futuras",
+          "scope": "expansão física caminhável, bancadas, plantas de consulta e fonte estática; sem coleta, cultivo ou novo domínio"
+        },
         "status": "IMPLEMENTADO_SLICE_LIMITADO"
       },
       {

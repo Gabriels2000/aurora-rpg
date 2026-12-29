@@ -1,6 +1,7 @@
 // Private house wings are selected by the player, never inferred from appearance.
 // A story-assigned resident can load only their own first-year wing. The old
 // room remains a neutral arrival residence and preserves legacy saved positions.
+import {residenceAnnex,splitResidenceWall,buildResidenceAnnex} from "./residence-annexes.js";
 const freeze=Object.freeze;
 const rect=(minX,maxX,minZ,maxZ)=>freeze({minX,maxX,minZ,maxZ});
 const sideRect=(sign,minX,maxX,minZ,maxZ)=>sign===1?rect(minX,maxX,minZ,maxZ):rect(-maxX,-minX,minZ,maxZ);
@@ -32,11 +33,11 @@ export const residenceSideWalls=freeze(residenceWings.flatMap(w=>[
 
 const privatePlans=new Map();
 for(const w of residenceWings){
-  const sign=w.side,at=u=>u*sign;
+  const sign=w.side,at=u=>u*sign,annex=residenceAnnex("private",sign);
   const walls=[
     {u:15.925,z:-2.85,width:16.55,depth:.3,height:3.1},
     {u:15.925,z:8.7,width:16.55,depth:.3,height:1.15},
-    {u:24.2,z:2.92,width:.3,depth:11.55,height:1.3},
+    ...splitResidenceWall({min:-2.855,max:8.695,door:annex.door}).map(a=>({u:24.2,z:a.center,width:.3,depth:a.length,height:1.3})),
     {u:11.65,z:(-2.85+gateZ-gateHalf)/2,width:.30,depth:gateZ-gateHalf+2.85,height:1.1},
     {u:11.65,z:(gateZ+gateHalf+8.7)/2,width:.30,depth:8.7-gateZ-gateHalf,height:1.1},
     {u:7.6,z: -2.48,width:.3,depth:.74,height:1.28}
@@ -49,14 +50,15 @@ for(const w of residenceWings){
     footprint(at(b.u+1.35),b.z+b.direction*.94,.62,.60)
   ]);
   const corridor=sideRect(sign,7.08,11.52,-2.68,8.55);
-  const dorm=sideRect(sign,11.82,24.02,-2.68,8.55);
+  const dorm=sideRect(sign,11.82,24.02,-2.68,8.55),dormBounds=sideRect(sign,11.82,annex.far,-2.68,8.55);
   privatePlans.set(w.id,freeze({
-    wing:w,walkable:freeze([sideRect(sign,6.7,12.05,gateZ-gateHalf,gateZ+gateHalf),corridor,dorm,sideRect(sign,10.95,12.6,gateZ-gateHalf,gateZ+gateHalf)]),
-    obstacles:freeze([...walls.map(a=>footprint(at(a.u),a.z,a.width,a.depth)),...furniture]),
-    walls:freeze(walls),beds:freeze(beds),
-    bounds:sideRect(sign,7.3,24.35,-3.0,8.85),
-    rooms:freeze([freeze({id:w.id+"-corridor",label:w.label+" · Corredor",bounds:corridor}),freeze({id:w.id+"-year-1",label:w.dorm,bounds:dorm})]),
+    wing:w,walkable:freeze([sideRect(sign,6.7,12.05,gateZ-gateHalf,gateZ+gateHalf),corridor,dorm,sideRect(sign,10.95,12.6,gateZ-gateHalf,gateZ+gateHalf),...annex.walkable]),
+    obstacles:freeze([...walls.map(a=>footprint(at(a.u),a.z,a.width,a.depth)),...furniture,...annex.obstacles]),
+    walls:freeze(walls),beds:freeze(beds),annex,
+    bounds:sideRect(sign,7.3,annex.far+.3,-3.0,8.85),
+    rooms:freeze([freeze({id:w.id+"-corridor",label:w.label+" · Corredor",bounds:corridor}),freeze({id:w.id+"-year-1",label:w.dorm,bounds:dormBounds})]),
     anchors:freeze({
+      ["private-annex-"+w.id]:freeze({id:"private-annex-"+w.id,label:"Saleta de armários · 1º ano",...annex.anchor}),
       ["private-corridor-"+w.id]:freeze({id:"private-corridor-"+w.id,label:w.label+" · Corredor",x:at(9.55),z:4.2}),
       ["private-room-"+w.id]:freeze({id:"private-room-"+w.id,label:w.dorm,x:at(15.4),z:3.15}),
       ["private-rest-"+w.id]:freeze({id:"residence-private-rest",label:"Descansar em sua cama · 1º ano",x:at(14.3),z:2.02,radius:1.34}),
@@ -79,7 +81,7 @@ export function privateWingInteractions(wing){
 
 // Reuse the base residence's material batches and primitive helpers. This creates
 // no separate light, texture, physics engine or persistent NPC.
-export function buildPrivateResidenceWing({box,cylinder,cushion=box,palette,theme},wing){
+export function buildPrivateResidenceWing({box,cylinder,cushion=box,canopy,lamp,motif,palette,theme},wing){
   const p=privateResidenceWingPlan(wing);
   if(!p)return {beds:0,desks:0,chests:0};
   const {stone,trim,wood,lightwood,fabric,accent,rug,linen,paper,dark}=palette;
@@ -100,7 +102,7 @@ export function buildPrivateResidenceWing({box,cylinder,cushion=box,palette,them
   for(const a of p.walls){
     box(stone,at(a.u),a.height/2,a.z,a.width,a.height,a.depth);
     box(trim,at(a.u),.11,a.z,a.width+.045,.22,a.depth+.045);
-    box(accent,at(a.u),a.height-.045,a.z,a.width+.04,.09,a.depth+.04);
+    box(accent,at(a.u),a.height+.003,a.z,a.width+.04,.025,a.depth+.04);
   }
   // Back wall architectural rhythm and contrast; front remains a cutaway.
   for(const u of [12.2,15.8,20.0,23.65]){
@@ -141,32 +143,31 @@ export function buildPrivateResidenceWing({box,cylinder,cushion=box,palette,them
     cushion(linen,x,.75,z-.92*s,1.28,.23,.47);
     box(wood,x,.82,z-1.21*s,1.78,1.12,.13);
     box(accent,x,1.36,z-1.21*s,1.78,.09,.13);
-    for(const sign of [-1,1]){
-      box(wood,x+sign*.75,1.20,z-1.21*s,.12,.65,.12);
-      cylinder(accent,x+sign*.75,1.57,z-1.21*s,.18,.12,6);
-      box(fabric,x+sign*.73,.61,z+.35*s,.10,.12,1.44);
-    }
+    canopy(x,z,s);
     box(accent,x,.767,z+.62*s,1.41,.016,.05);
     box(accent,x,.77,z+.38*s,.24,.016,.24,Math.PI/4);
-    box(lightwood,x,1.02,z-1.13*s,1.35,.41,.055);
-    box(accent,x,1.03,z-1.09*s,.31,.31,.025,0,Math.PI/4);
     const cz=z+s*1.72;
     box(wood,x,.27,cz,1.05,.54,.54);box(lightwood,x,.61,cz,1.07,.13,.55);
     for(const dx of [-.34,.34])box(accent,x+dx,.33,cz,.09,.62,.55);
-    box(dark,x,.33,cz+s*.285,.17,.14,.03);
+    box(dark,x,.40,cz+s*.277,.35,.075,.045);
+    for(const sign of [-1,1])box(accent,x+sign*.15,.40,cz+s*.287,.055,.12,.035);
     box(accent,x,.33,cz+s*.304,.065,.085,.015);
-    for(const sign of [-1,1])box(trim,x+sign*.44,.30,cz+s*.27,.08,.38,.03);
     const dx=at(b.u+1.35),chairZ=z+s*.94;
     box(lightwood,dx,.77,z,.71,.13,1.12);
-    for(const i of [-.26,.26])for(const j of [-.47,.47])box(wood,dx+i,.35,z+j,.10,.70,.10);
-    box(paper,dx,.855,z-.13*s,.44,.035,.52);
-    box(fabric,dx,.86,z+.27*s,.33,.08,.29);
-    box(linen,dx,.88,z-.13*s,.40,.016,.45);
-    box(dark,dx,.894,z-.13*s,.015,.012,.42);
-    cylinder(dark,dx+.22,.9,z-.37*s,.09,.12,8);
+    for(const i of [-.26,.26])box(wood,dx+i,.35,z+.47*s,.10,.70,.10);
+    box(wood,dx,.36,z-.31*s,.64,.71,.48);
+    box(lightwood,dx,.35,z-.065*s,.54,.59,.05);
+    box(accent,dx,.38,z-.035*s,.16,.045,.028);
+    box(paper,dx,.855,z+.13*s,.44,.035,.45);
+    box(linen,dx,.88,z+.13*s,.40,.016,.40);
+    box(dark,dx,.894,z+.13*s,.015,.012,.38);
+    lamp(dx,.84,z-.34*s);
     box(wood,dx,.44,chairZ,.62,.13,.60);
     for(const i of [-.25,.25])for(const j of [-.23,.23])box(wood,dx+i,.22,chairZ+j,.08,.44,.08);
     box(lightwood,dx,.72,chairZ+s*.25,.62,.52,.09);
   }
+  buildResidenceAnnex(p.annex,{box,lamp,motif,palette});
+  for(const side of [-1,1])box(wood,at(p.annex.old),1.22,p.annex.door+side*(p.annex.half+.04),.30,2.44,.15);
+  box(accent,at(p.annex.old),2.49,p.annex.door,.31,.13,p.annex.half*2+.3);
   return {beds:p.beds.length,desks:p.beds.length,chests:p.beds.length};
 }

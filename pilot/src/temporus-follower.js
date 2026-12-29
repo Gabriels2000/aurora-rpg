@@ -99,13 +99,13 @@ export function createTemporusFollower(scene,{cameraCullDistance=DEFAULT_CAMERA_
     }
     return null;
   }
-  function reset({playerPosition,playerYaw=0,isBlocked}={}){
+  function reset({playerPosition,playerYaw=0,isBlocked,heightAt}={}){
     if(disposed)return false;
     positioned=false;culled=true;resetPose();
     if(validPoint(playerPosition)&&Number.isFinite(playerYaw)){
       const candidate=chooseFollowTarget(playerPosition,playerYaw,isBlocked);
       if(candidate){
-        root.position.set(candidate.x,playerPosition.y??0,candidate.z);
+        root.position.set(candidate.x,typeof heightAt==="function"?heightAt(candidate.x,candidate.z):playerPosition.y??0,candidate.z);
         root.rotation.y=playerYaw;positioned=true;culled=false;
       }
     }
@@ -125,12 +125,12 @@ export function createTemporusFollower(scene,{cameraCullDistance=DEFAULT_CAMERA_
     culled=cameraFar||dist(root.position,playerPosition)>10;applyVisibility();return visible();
   }
   function setEnabled(value){if(disposed)return;enabled=Boolean(value);applyVisibility();}
-  function update({dt,playerPosition,playerYaw=0,cameraPosition,isBlocked}={}){
+  function update({dt,playerPosition,playerYaw=0,cameraPosition,isBlocked,heightAt}={}){
     if(disposed||!enabled)return false;
     if(!validPoint(playerPosition)||!Number.isFinite(playerYaw)||typeof isBlocked!=="function"){
       culled=true;applyVisibility();return false;
     }
-    if(!positioned&&!reset({playerPosition,playerYaw,isBlocked}))return false;
+    if(!positioned&&!reset({playerPosition,playerYaw,isBlocked,heightAt}))return false;
     const elapsed=clamp(Number.isFinite(dt)?dt:0,0,.05);
     let moved=0;
     // Do not teleport across a room. Explicit reset() belongs to an authorized
@@ -152,7 +152,7 @@ export function createTemporusFollower(scene,{cameraCullDistance=DEFAULT_CAMERA_
       }
     }
     // A land-based hop: the body returns to the floor at the end of every stride.
-    root.position.y=playerPosition.y??0;
+    root.position.y=typeof heightAt==="function"?heightAt(root.position.x,root.position.z):playerPosition.y??0;
     if(moved>1e-5){
       hopClock+=elapsed*(3.0+Math.min(2,moved/Math.max(.001,elapsed)*.25));
       motionBlend+=(1-motionBlend)*(1-Math.exp(-elapsed*14));

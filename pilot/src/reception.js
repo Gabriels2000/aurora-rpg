@@ -1,4 +1,7 @@
-import {mountSchoolPopulation} from "./school-population.js";
+import {GRAND_STAIR,staircaseObstacles,staircaseLandings,stairFlightAt} from "./grand-staircase.js";
+import {mountResidenceSurfaces} from "./residence-surfaces.js";
+import {mountSchoolPopulation,GROUND_POPULATION_ROUTES} from "./school-population.js";
+import {LEGACY_GALLERY_EDGE,GALLERY_OUTER_EDGE,GALLERY_WALK_EDGE,GALLERY_EXTENSION_FURNITURE,GALLERY_EXTENSION_ROUTES,galleryExtensionDrawing} from "./gallery-expansion.js";
 import {mountAutomaticWingDoors} from "./automatic-doors.js";
 import {Color3, DynamicTexture, Mesh, MeshBuilder, StandardMaterial, TransformNode, VertexBuffer, VertexData} from "@babylonjs/core";
 
@@ -14,7 +17,7 @@ export const stops = [
   ["monitor","Monitora da Academia",26.1,-52.8,2.0],
   ["student","Estudante da Academia",26.1,-37.4,2.0],
   ["exit","Voltar ao pátio",0,-10.8,3.4]
-].map(([id,label,x,z,radius])=>({id,label,x,z,radius:radius || 2.15}));
+ ].map(([id,label,x,z,radius])=>({id,label,x,z,radius:radius || 2.15})).concat(staircaseLandings);
 
 export const errands = [
   ["veyr","Fale com Seraphina","Encontre a vice-diretora no tapete azul da recepção.",
@@ -33,7 +36,7 @@ export const errands = [
 const rectangle=(minX,maxX,minZ,maxZ)=>({minX,maxX,minZ,maxZ});
 // Expand away from existing circulation rather than scaling old coordinates.
 // Portal centers, old furnishings and save locations retain their exact units.
-export const WING_LAYOUT=Object.freeze({innerX:23.85,outerX:36.85,walkMaxX:36.6,north:-60.7,south:-30.1,walkNorth:-60.4,walkSouth:-30.4});
+export const WING_LAYOUT=Object.freeze({innerX:23.85,outerX:GALLERY_OUTER_EDGE,walkMaxX:GALLERY_WALK_EDGE,north:-60.7,south:-30.1,walkNorth:-60.4,walkSouth:-30.4});
 const wingRoom=(id,label,side,z,minZ,maxZ,theme)=>{
   const minX=side<0?-WING_LAYOUT.walkMaxX:WING_LAYOUT.innerX,maxX=side<0?-WING_LAYOUT.innerX:WING_LAYOUT.walkMaxX;
   return Object.freeze({id,label,side,z,minX,maxX,minZ,maxZ,centerX:(minX+maxX)/2,centerZ:(minZ+maxZ)/2,theme});
@@ -56,7 +59,7 @@ export function hallLocation(x,z){
   const room=wingRooms.find(r=>x>r.minX && x<r.maxX && z>r.minZ && z<r.maxZ);
   if(room)return room;
   if(Math.abs(x)>14.6 && z<WING_LAYOUT.south)return {id:x>0?"east":"west",label:x>0?"Ala Leste":"Ala Oeste"};
-  if(z<-50.9 && Math.abs(x)<3.4)return {id:"stairs",label:"Grande escadaria"};
+  if(stairFlightAt(x,z)!==null||z<-50.9 && Math.abs(x)<3.4)return {id:"stairs",label:"Grande escadaria"};
   if(z<-31.8)return {id:"gallery",label:"Galeria central"};
   if(z<-23.8 && Math.abs(x)<4)return {id:"ceremony",label:"Salão de cerimônias"};
   if(z>-25 && z<-15 && Math.abs(x)>4.3)return {id:x>0?"director":"registry",label:x>0?"Diretoria":"Secretaria acadêmica"};
@@ -69,7 +72,7 @@ const roomWalls=wingRooms.flatMap(r=>{
     {x:r.side*(WING_LAYOUT.innerX+WING_LAYOUT.outerX)/2,z:r.z<-45?r.maxZ:r.minZ,w:WING_LAYOUT.outerX-WING_LAYOUT.innerX,d:.34}
   ];
 });
-const stairObstacles=[-1,1].map(side=>rectangle(side*7.7-2.55,side*7.7+2.55,-55.85,-49.15));
+const stairObstacles=staircaseObstacles;
 const npcObstacles=[-52.8,-37.4].map(z=>rectangle(26.1-.42,26.1+.42,z-.42,z+.42));
 const smallProps=[
   ...[-1.5,0,1.5].map(dx=>rectangle(-26.8+dx-.46,-26.8+dx+.46,-54.84,-54.16)),
@@ -101,11 +104,12 @@ export const expandedWingFurniture=Object.freeze([
   ...[-31.4,-33.4,-35.4].map(x=>({kind:"trophy-case",x,z:-59.0,w:1.45,d:.85})),
   {kind:"gallery-bench",x:-33.5,z:-32.0,w:3.3,d:.85},
   {kind:"club-table",x:33.4,z:-55.8,w:3.7,d:2.3},
-  {kind:"lounge-table",x:33.4,z:-36.7,w:3.6,d:2.5}
+  {kind:"lounge-table",x:33.4,z:-36.7,w:3.6,d:2.5},
+  ...GALLERY_EXTENSION_FURNITURE
 ].map(Object.freeze));
 const expandedFurnitureObstacles=expandedWingFurniture.map(p=>rectangle(p.x-p.w/2,p.x+p.w/2,p.z-p.d/2,p.z+p.d/2));
 export const plan={
-  bounds:rectangle(-38,38,-61.5,-8),
+  bounds:rectangle(-GALLERY_OUTER_EDGE-1.15,GALLERY_OUTER_EDGE+1.15,-61.5,-8),
   walkable:[
     rectangle(-13.5,13.5,-56,-12),rectangle(-2.9,2.9,-15,-8),
     rectangle(-29.8,-12.7,-55.2,-34.8),rectangle(12.7,29.8,-55.2,-34.8),
@@ -153,15 +157,21 @@ export function makeHall(scene,textures={},populationOptions={}) {
   const oak=finish("Nogueira","#ad8663",.035),walnut=finish("Cedro","#553b33"),shadow=finish("Ardósia escura","#263849"),
     brass=finish("Latão","#977542",.018),blue=finish("Veludo","#254c61"),ivory=finish("Pergaminho","#d6bd91",.06),
     ember=finish("Vidro mel","#dfad68",.35),leaf=finish("Raizalta","#39765e"),wine=finish("Vinho","#733a47"),
-    ice=finish("Brumafria","#79a9ba",.07),stone=finish("Cantaria","#748490",.015),face=finish("Pele","#d49b78",.06),
-    mortar=finish("Argamassa","#394c58"),iron=finish("Ferro","#222c37"),plaster=finish("Pedra clara","#87918c",.008);
+    ice=finish("Brumafria","#79a9ba",.07),stone=finish("Cantaria","#747570",.022),face=finish("Pele","#d49b78",.06),
+    mortar=finish("Argamassa","#394c58"),iron=finish("Ferro","#222c37"),plaster=finish("Pedra clara","#92978d",.016);
   const ochreCloth=finish("Tecido ocre","#665234");
   ochreCloth.specularColor=Color3.Black();
-  const shared=[oak,stone,plaster,brass];
+  const commonCloth=finish("Tecido de convivência","#37546a"),wovenTrim=finish("Bordado envelhecido","#a98b5f");
+  commonCloth.specularColor=wovenTrim.specularColor=Color3.Black();
+  const shared=[oak,brass];
   oak.diffuseTexture=textures.wood||null;
-  stone.diffuseTexture=textures.slate||null;
-  plaster.diffuseTexture=textures.slate||null;
   brass.diffuseTexture=textures.brass||null;
+  // Honor the interior palette rather than tinting dark exterior slate a
+  // second time. Existing exterior CC0 materials and all geometry stay intact.
+  const surfaces=mountResidenceSurfaces(scene,"hall");
+  surfaces.assign("cantaria","stone-detail",[stone,plaster],.55);
+  surfaces.assign("tapestry","woven",[blue,wine,leaf,commonCloth,wovenTrim],1.4);
+  for(const m of [stone,plaster,blue,wine,leaf])m.specularColor=new Color3(.035,.032,.028);
   const portraitTexture=new DynamicTexture("Galeria • atlas de pinturas",{width:512,height:512},scene,false);
   const ctx=portraitTexture.getContext();
   // Four original painted panels, not photographic or external assets.
@@ -192,7 +202,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
   const painted=finish("Pinturas originais","#ffffff",.12);painted.diffuseTexture=portraitTexture;painted.specularColor=Color3.Black();
   let serial=0;
   function part(m,x,y,z,mesh){
-    mesh.name="hall-"+(++serial); mesh.material=m; mesh.position.set(x,y,z);
+    mesh.name="hall-"+(++serial); surfaces.map(mesh,m,x,y,z);mesh.material=m; mesh.position.set(x,y,z);
     groups.get(m).push(mesh); return mesh;
   }
   const box=(m,x,y,z,width,height,depth)=>part(m,x,y,z,MeshBuilder.CreateBox("panel",{width,height,depth},scene));
@@ -239,7 +249,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
   box(blue,0,.019,-18,4,.036,20);
   for(const z of [-13.5,-17.5,-21.5,-25.5]){box(brass,0,.045,z,.54,.015,.54).rotation.y=Math.PI/4;box(wine,0,.058,z,.34,.014,.34).rotation.y=Math.PI/4;}
   for(const s of [-1,1]){
-    for(const d of [1.72,1.9]) box(brass,s*d,.049,-18,.045,.02,20);
+    for(const d of [1.72,1.9]) box(wovenTrim,s*d,.049,-18,.045,.02,20);
     box(shadow,s*10.1,1.1,-22,.34,2.2,20);
     box(brass,s*9.91,2.1,-22,.05,.09,20);
     box(walnut,s*7,1.44,-23.75,5.2,2.88,.46);
@@ -334,11 +344,11 @@ export function makeHall(scene,textures={},populationOptions={}) {
   box(mortar,0,-.15,-44.2,27.2,.20,25.8);
   for(let ix=0;ix<13;ix++)for(let iz=0;iz<13;iz++){
     const x=-12.6+ix*2.1,z=-56.2+iz*2.0;
-    box((ix+iz)%5===0?plaster:stone,x,-.045,z,2.07,.09,1.97);
+    box((ix+iz)%5===0?plaster:stone,x,-.045,z,2.095,.09,1.995);
   }
   box(blue,0,.012,-44.2,4.2,.035,25.8);
   for(const side of [-1,1]){
-    box(brass,side*1.95,.039,-44.2,.055,.018,25.4);
+    box(wovenTrim,side*1.95,.039,-44.2,.055,.018,25.4);
     box(walnut,side*2.26,.025,-44.2,.12,.025,25.4);
     for(const z of [-35,-40,-45,-50,-55])box(wine,side*1.45,.042,z,.27,.014,.27).rotation.y=Math.PI/4;
   }
@@ -373,14 +383,19 @@ export function makeHall(scene,textures={},populationOptions={}) {
   // Two lateral wings extend from the gallery; each has two return passages.
   for(const side of [-1,1]){
     const cx=side*wingWallCenter, cz=(WING_LAYOUT.north+WING_LAYOUT.south)/2, depth=WING_LAYOUT.south-WING_LAYOUT.north;
-    const tileInner=13.6,tileWidth=WING_LAYOUT.outerX-tileInner;
-    box(mortar,side*(tileInner+WING_LAYOUT.outerX)/2,-.13,cz,tileWidth,.20,depth);
+    const tileInner=13.6,tileWidth=LEGACY_GALLERY_EDGE-tileInner;
+    box(mortar,side*(tileInner+WING_LAYOUT.outerX)/2,-.13,cz,WING_LAYOUT.outerX-tileInner,.20,depth);
     const nx=11,nz=15,tileW=tileWidth/nx,tileD=depth/nz;
     for(let ix=0;ix<nx;ix++)for(let iz=0;iz<nz;iz++){
-      box((ix+iz)%5===0?plaster:stone,side*(tileInner+(ix+.5)*tileW),-.035,WING_LAYOUT.north+(iz+.5)*tileD,tileW-.025,.07,tileD-.025);
+      box((ix+iz)%5===0?plaster:stone,side*(tileInner+(ix+.5)*tileW),-.035,WING_LAYOUT.north+(iz+.5)*tileD,tileW-.006,.07,tileD-.006);
+    }
+    const addedWidth=GALLERY_OUTER_EDGE-LEGACY_GALLERY_EDGE,addedTiles=7;
+    for(let ix=0;ix<addedTiles;ix++)for(let iz=0;iz<nz;iz++){
+      const tw=addedWidth/addedTiles;
+      box((ix+iz)%5===0?plaster:stone,side*(LEGACY_GALLERY_EDGE+(ix+.5)*tw),-.035,WING_LAYOUT.north+(iz+.5)*tileD,tw-.006,.07,tileD-.006);
     }
     box(side<0?wine:blue,side*19.4,.012,cz,3.5,.035,depth-1.0);
-    for(const dx of [-1.55,1.55])box(brass,side*19.4+dx,.039,cz,.055,.018,depth-1.3);
+    for(const dx of [-1.55,1.55])box(wovenTrim,side*19.4+dx,.039,cz,.055,.018,depth-1.3);
     box(stone,side*WING_LAYOUT.outerX,.53,cz,.44,1.06,depth);
     box(walnut,side*WING_LAYOUT.outerX,.4,cz,.51,.8,depth);
     box(brass,side*WING_LAYOUT.outerX,1.08,cz,.54,.06,depth);
@@ -414,18 +429,23 @@ export function makeHall(scene,textures={},populationOptions={}) {
     // Individual wall caps are omitted ONLY when the camera-to-player ray
     // passes through them, so the other walls retain full 3D height.
     const mesh=MeshBuilder.CreateBox("Cantaria alta",{width:w,height:top-bottom,depth:d},scene);
-    mesh.position.set(x,(top+bottom)/2,z);mesh.material=stone;
+    surfaces.map(mesh,stone,x,(top+bottom)/2,z);mesh.position.set(x,(top+bottom)/2,z);mesh.material=stone;
     mesh.parent=root;mesh.isPickable=false;mesh.freezeWorldMatrix();
     sightWalls.push({mesh,x,z,w,d});
   }
   // Four actual rooms separated by the same walls used for collision.
-  const themes={brass:ochreCloth,leaf,wine,ice};
+  const themes={brass:ochreCloth,leaf,wine,ice:commonCloth};
   for(const r of wingRooms){
-    const x=r.centerX,m=themes[r.theme],d=r.maxZ-r.minZ,w=r.maxX-r.minX;
+    const x=r.side*((23.85+36.6)/2),m=themes[r.theme],d=r.maxZ-r.minZ,w=36.6-23.85;
+    const extensionX=r.side*(LEGACY_GALLERY_EDGE+GALLERY_OUTER_EDGE)/2,extensionW=GALLERY_OUTER_EDGE-LEGACY_GALLERY_EDGE;
+    box(m,extensionX,.023,r.centerZ,extensionW-1.5,.034,d-1.9);
+    for(const dx of [-1,1])box(wovenTrim,extensionX+dx*(extensionW-1.9)/2,.047,r.centerZ,.055,.012,d-2.3);
+    for(const dz of [-1,1])box(wovenTrim,extensionX,.047,r.centerZ+dz*(d-2.3)/2,extensionW-1.9,.012,.055);
+    for(const dx of [-1,1])box(wovenTrim,extensionX+dx*2.2,.045,r.centerZ,.36,.014,.36).rotation.y=Math.PI/4;
     box(m,x,.023,r.centerZ,w-2.0,.034,d-2.0);
     for(const side of [-1,1]){
-      box(brass,x+side*(w-2.3)/2,.047,r.centerZ,.045,.012,d-2.25);
-      box(brass,x,.047,r.centerZ+side*(d-2.3)/2,w-2.25,.012,.045);
+      box(wovenTrim,x+side*(w-2.3)/2,.047,r.centerZ,.045,.012,d-2.25);
+      box(wovenTrim,x,.047,r.centerZ+side*(d-2.3)/2,w-2.25,.012,.045);
     }
     for(const dz of [-1.55,1.55]){
       box(stone,r.side*23.85,1.54,r.z+dz,.52,3.08,.38);
@@ -552,6 +572,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
       box(ivory,x,.532,z-.06,.36,.012,.25).rotation.y=.12;
     }
   }
+  galleryExtensionDrawing({box,cone,orb,picture,lantern,m:{walnut,oak,stone,plaster,shadow,brass,blue,wine,leaf,ice,ivory,iron,ember}});
   for(const {x,z,w,d} of roomWalls){
     box(stone,x,.55,z,w,1.1,d);
     box(walnut,x,.17,z,w+.06,.34,d+.06);
@@ -635,10 +656,30 @@ export function makeHall(scene,textures={},populationOptions={}) {
   const inner=lancet(0,.19,2.69,2.64);
   for(let i=0;i<inner.length;i++)wallBeam(brass,inner[i],inner[(i+1)%inner.length],.07,.11,-56.03);
 
+  // Monumental clerestory above the existing north terminus. The carved
+  // upper gallery is a scenic elevation, not an additional unlocked floor.
+  // Same existing finish batches; all geometry is behind the walkable stair.
+  box(shadow,0,6.67,-56.60,27.8,1.58,.38);
+  box(stone,0,7.46,-56.52,27.85,.18,.44);
+  box(plaster,0,7.58,-56.34,28.05,.11,.36);
+  for(const cx of [-7.7,0,7.7]){
+    const arch=lancet(cx,6.0,4.5,2.70);
+    wallShape(shadow,arch,-56.47,.15);
+    const pane=lancet(cx,6.15,3.95,2.30);
+    wallShape(ice,pane,-56.34,.10);
+    for(let i=0;i<arch.length;i++)wallBeam(stone,arch[i],arch[(i+1)%arch.length],.22,.22,-56.23);
+    wallBeam(brass,[cx,6.15],[cx,8.46],.08,.10,-56.15);
+    for(const dx of [-.95,.95]){
+      wallBeam(shadow,[cx+dx,6.16],[cx+dx,7.91],.09,.1,-56.15);
+      box(ember,cx+dx,6.98,-56.10,.39,.39,.04).rotation.z=Math.PI/4;
+    }
+    box(blue,cx,7.68,-56.07,.54,.54,.035).rotation.z=Math.PI/4;
+    box(plaster,cx,5.99,-56.22,4.72,.13,.35);
+  }
   // Twin grand stair flights with raised landings, cut-stone treads and iron
-  // balustrades. They are visually present but sealed, not walkable slopes.
-  for(const side of [-1,1]){
-    const cx=side*7.7, start=-49.45, rise=.22,run=.43,n=13;
+  // balustrades. Both share the actual deterministic walking heightfield.
+  for(const cx of GRAND_STAIR.centers){
+    const {start,rise,run,steps:n}=GRAND_STAIR;
     box(shadow,cx,.11,start,5.06,.22,.75);
     for(let i=0;i<n;i++){
       const z=start-i*run,h=(i+1)*rise;
@@ -737,7 +778,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
   // Extend actual office walls to full height too; low base is visible
   // only if the upper wall obscures the camera's sightline.
   for(const wall of officeWalls)upperWall(wall,1.56,3.65);
-  const castleLife=mountSchoolPopulation(scene,root,{...populationOptions,blocked});
+  const castleLife=mountSchoolPopulation(scene,root,{...populationOptions,routes:[...GROUND_POPULATION_ROUTES,...GALLERY_EXTENSION_ROUTES],blocked});
   const doors=mountAutomaticWingDoors(scene,root,wingRooms,{wood:walnut,trim:brass});
   let disposed=false,sealLit=false;
   return {
@@ -776,6 +817,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
       for(const mat of shared)mat.diffuseTexture=null;
       painted.diffuseTexture=null;
       portraitTexture.dispose();
+      surfaces.dispose();
       const rootChildrenBefore=root.getChildMeshes(false).length;
       root.dispose(false,false);
       const remainingChildren=root.getChildMeshes(false).length;

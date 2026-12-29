@@ -160,43 +160,8 @@ export function makeCourtyardFacade(scene) {
         box(.61,.15,.27,xx,y,-12.79,colors.stone);
     }
   }
-  // A distant, solid architectural silhouette represents the height of the
-  // academy beyond the courtyard. These are NON-ENTERABLE exterior volumes:
-  // academic access remains exclusively the existing authorized sector routes.
-  // A rear plinth connects to the old foundation rather than floating behind it.
-  const rearZ=-17.10,rearStone="#1d2d3a",rearTrim="#121e2d",rearSlate="#091523";
-  box(20.25,.34,5.05,0,-.17,rearZ,"#101b17");
-  box(13.1,13.4,4.4,0,6.7,rearZ,rearStone);
-  box(13.4,.27,4.54,0,12.80,rearZ,rearTrim);
-  for(const side of [-1,1]){
-    const rise=1.38,half=2.28,a=Math.atan2(rise,half);
-    box(13.55,.17,Math.hypot(rise,half)+.06,0,13.45+rise/2,rearZ+side*half/2,rearSlate).rotation.x=side*a;
-  }
-  box(13.62,.16,.23,0,14.86,rearZ,rearTrim);
-  // Visible upper storey is only a silhouette/window treatment; no interior
-  // model or entrance is implied. Upper slit windows sit in solid wall volume.
-  for(const x of [-5.7,-1.94,1.94,5.7]){
-    box(.24,3.25,.15,x,11.25,rearZ+2.245,rearTrim);
-    box(.37,.16,.18,x,12.86,rearZ+2.31,rearTrim);
-  }
-  for(const x of [-3.8,0,3.8])for(const y of [10.46,12.03]){
-    box(.80,1.28,.10,x,y,rearZ+2.245,rearTrim);
-    box(.42,.87,.065,x,y+.025,rearZ+2.32,colors.glass,luminous);
-  }
-  function rearCylinder(x,y,z,top,bottom,height,color){
-    const m=MeshBuilder.CreateCylinder("rear-volume",{diameterTop:top,diameterBottom:bottom,height,tessellation:8,subdivisions:1},scene);
-    m.position.set(x,y,z);return tint(m,color);
-  }
-  for(const x of [-8.40,8.40]){
-    const z=-17.05;
-    rearCylinder(x,6.70,z,2.62,2.88,13.4,rearStone);
-    rearCylinder(x,13.35,z,3.04,2.72,.27,rearTrim);
-    rearCylinder(x,14.65,z,.10,3.14,2.43,rearSlate);
-    for(const y of [11.55,12.73]){
-      box(.63,.83,.11,x,y,z+1.35,rearTrim);
-      box(.33,.57,.08,x,y,z+1.43,colors.glass,luminous);
-    }
-  }
+  // Larger distant architecture now uses its own two occlusion-aware
+  // batches in castle-exterior.js. The approved entrance is unchanged.
   // Original architectural pieces have an independent safety boundary. The
   // terrain finish merges into the same opaque batch without hiding its bounds.
   function bounds(mesh){
@@ -235,7 +200,10 @@ export function makeCourtyardFacade(scene) {
     mesh.setVerticesData(VertexBuffer.PositionKind,positions);
     mesh.setVerticesData(VertexBuffer.NormalKind,normals);
     mesh.setVerticesData(VertexBuffer.UVKind,uv);
-    mesh.setIndices(indices);
+    // The first triangle winding is outward/upward (the same orientation
+    // used for normal accumulation). Closed stone and flush moss need no
+    // duplicate reverse face. Only open leaves remain double-sided.
+    mesh.setIndices(name.includes("ground leaf")?indices:normalIndices);
     tint(mesh,color);
     if(vertexColors)mesh.setVerticesData(VertexBuffer.ColorKind,vertexColors);
     return terrain(mesh,kind);
