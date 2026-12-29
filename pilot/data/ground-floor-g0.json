@@ -45,7 +45,7 @@
   "anchorVerified": false,
   "assetPath": null,
   "snapTargetY": null,
-  "loadPolicy": "single-sector-on-demand; unload before loading another sector",
+  "loadPolicy": "lazy-create-on-first-entry; sector disposal manager not implemented; do not load additional sectors",
   "budgets": {
     "drawCallsPerSector": 150,
     "activeLightsTarget": 2,
