@@ -72,6 +72,8 @@ export function mountNarrativeUI({getView,canOpen,clearInput,doc=document}){
       for(const note of view.historyNotes){const p=node("p",note.title+" · "+note.place+" — "+note.detail);p.dataset.historyNote="recorded";content.append(p);}
     }
     if(view.runicReviewNote)content.append(node("p",view.runicReviewNote.title+" · "+view.runicReviewNote.place+" — "+view.runicReviewNote.detail));
+    if(view.translationCount)content.append(node("p","Conferência visual: "+view.translationCount+" / 10 significados rúnicos verificados."));
+    if(view.castleNotes?.length){content.append(node("h3","ROTA E LIMIAR DA PRIMEIRA LUZ"));for(const note of view.castleNotes){const p=node("p",note.title+" · "+note.place+" — "+note.detail);p.dataset.castleNote="recorded";content.append(p);}}
     for(const chapter of view.chapters){
       const details=node("details");details.dataset.chapterId=chapter.id;details.dataset.state=chapter.status;
       details.open=chapter.status==="active";

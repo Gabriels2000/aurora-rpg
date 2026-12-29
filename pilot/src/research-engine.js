@@ -64,7 +64,7 @@ export function researchAction(research,guardianReported,facts,action){
         if(!r.reviewed)return respond("Mestra Elowen • Você reuniu dez sinais. Qual é a próxima ação segura?",{prompt:true,choices:sealChoices});
         if(!r.night)return respond("Mestra Elowen • Os dez sinais foram validados. Posso supervisionar uma observação no pátio às 21h. Aguardar é opcional e não conclui outras aulas.",{prompt:true,choices:nightChoices});
         if(r.night==="authorized")return respond("Mestra Elowen • São 21h. Eu acompanho a observação deste ponto. Use Clarus no medalhão e observe o pulso dos sinais.");
-        return respond("Mestra Elowen • A observação noturna foi registrada. Procure o mecanismo no corredor do subsolo autorizado.");
+        return respond(r.seal?"Mestra Elowen • A abertura legítima do primeiro selo está registrada. Os outros sete continuam protegidos.":"Mestra Elowen • A observação noturna foi registrada. Procure o mecanismo no corredor do subsolo autorizado.");
       }
       return respond("Mestra Elowen • A pesquisa está autorizada. Examine o medalhão antes de usar Lumen; só aplique Clarus depois de dominá-lo em aula. Não force selos nem trate pistas como conclusões.");
     }

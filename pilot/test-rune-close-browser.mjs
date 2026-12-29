@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import {chromium,webkit} from "playwright";
 import {LESSONS} from "./src/lesson-engine.js";
-import {grantAcademicAccess,emptyAcademicAccess,ACADEMIC_ACCESS_EVENTS} from "./src/academic-access.js";
+import {grantAcademicAccess,emptyAcademicAccess,ACADEMIC_ACCESS_EVENTS,academicStateFromSave} from "./src/academic-access.js";
 import {RESEARCH_RUNES} from "./src/research-data.js";
+import {canRestoreAcademicPosition} from "./src/academic-sectors.js";
+import {TRANSLATION_SEQUENCE} from "./src/rune-translation.js";
 import {waitMovementReady} from "./movement-ready.mjs";
 const url="http://127.0.0.1:4173",executablePath=process.env.AURORA_CHROMIUM_PATH;
 const browser=process.env.AURORA_RESEARCH_ENGINE==="webkit"?await webkit.launch({headless:true}):await chromium.launch({headless:true,...(executablePath?{executablePath}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader"]});
@@ -163,7 +165,43 @@ try{
  assert.equal(await p.locator('[data-chapter-id="y1_ch08"]').getAttribute("data-state"),"active");
  await p.locator("#narrativeClose").tap();await p.locator("#todayClose").tap();
  console.log("VOR_REVIEW_CONTEXTUAL_LUMEN_REAL_TOUCH_RELOAD_CHAPTER7_PASS");
- await stairs("academic-basement",true);
+ await stairs("academic-floor-7",true);await arrive(p,"academic-info-atelie_de_runas_e_artes",-12.15,-8.6);await tap();
+ for(const [idx,id] of TRANSLATION_SEQUENCE.entries()){
+   const glyph=p.locator("[data-translation-glyph]");
+   assert.equal(await glyph.getAttribute("data-translation-glyph"),String(idx+1));assert.equal(await glyph.locator("line").count(),RESEARCH_RUNES.find(r=>r.id===id).strokes.length);
+   if(idx===0){await p.locator('[data-translation-answer]').filter({hasNotText:RESEARCH_RUNES.find(r=>r.id===id).meaning}).first().tap();await msg("Ainda não");assert(!(await snap(p)).narrativeProgress.translation);}
+   await p.locator('[data-translation-answer="'+id+'"]').tap();
+   assert.deepEqual((await snap(p)).narrativeProgress.translation.solved,TRANSLATION_SEQUENCE.slice(0,idx+1));
+   if(idx===4){
+     await close();await p.reload({waitUntil:"domcontentloaded"});await ready(p,"academic-floor-7");await waitActor("academic-info-atelie_de_runas_e_artes");await tap();
+   }
+ }
+ await msg("Leitura conferida");await close();
+ await p.locator("#todayToggle").tap();await p.locator("[data-open-narrative='narrativeAgenda']").tap();
+ assert.equal(await p.locator('[data-chapter-id="y1_ch08"]').getAttribute("data-state"),"complete");assert.equal(await p.locator('[data-chapter-id="y1_ch09"]').getAttribute("data-state"),"active");
+ await p.locator("#narrativeClose").tap();await p.locator("#todayClose").tap();
+ console.log("TEN_ACTUAL_GLYPHS_VISUAL_MATCHING_WRONG_ANSWER_RELOAD_CHAPTER8_PASS");
+ await stairs("academic-basement");await arrive(p,"academic-info-subsolo_autorizado",12.15,-8.6);await tap();
+ const castleAnswer=id=>p.locator('[data-castle-answer="'+id+'"]').tap();
+ await castleAnswer("contrafortes");await msg("Ainda não");await castleAnswer("corridor");await msg("Rota registrada");await close();
+ await arrive(p,"research-seal",0,-35);await tap();await castleAnswer("automatic");await msg("Ainda não");await castleAnswer("safe-entry");await msg("Entrada identificada");await close();
+ assert.deepEqual((await snap(p)).narrativeProgress.castleReview.evidence,["service-route","entrance-inspected"]);
+ await arrive(p,"academic-info-altar_dos_oito_selos",12.15,-35);await tap();await castleAnswer("all-open");await msg("Ainda não");await castleAnswer("one-open");await msg("O limite da Câmara");await close();
+ // Existing sealed advanced area and entire research record remain unchanged.
+ // The locked doorway must be solid. A coordinate deep inside a closed
+ // room can be geometrically walkable, but save restoration must reject it.
+ assert(await p.evaluate(()=>window.__auroraDebug.getAcademicProbe(3.9,-21.8).blocked));
+ const currentWallet=await p.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-economy-v1")));
+ assert(!canRestoreAcademicPosition("academic-basement",12.15,-21.8,academicStateFromSave(await snap(p),currentWallet)));
+ await arrive(p,"academic-return",-2.25,5.6);await tap();await ready(p,"hall");await arrive(p,"exit",0,-10.8);await tap();await ready(p,"court");
+ await arrive(p,"elowen",0,-1.5);await tap();await castleAnswer("all-mastery");await msg("Ainda não");await castleAnswer("confirmed-report");await msg("Relato confirmado");await close();
+ assert.deepEqual((await snap(p)).narrativeProgress.research,sealBefore);assert.deepEqual((await snap(p)).narrativeProgress.castleReview.evidence,["service-route","entrance-inspected","altar-inspected","report-confirmed"]);
+ await p.locator("#todayToggle").tap();await p.locator("[data-open-narrative='narrativeAgenda']").tap();
+ for(const id of ["y1_ch09","y1_ch10","y1_ch11"])assert.equal(await p.locator('[data-chapter-id="'+id+'"]').getAttribute("data-state"),"complete");
+ assert.equal(await p.locator('[data-chapter-id="y1_ch12"]').getAttribute("data-state"),"active");assert.equal(await p.locator("[data-castle-note=recorded]").count(),4);
+ await p.locator("#narrativeClose").tap();await p.locator("#todayClose").tap();
+ await arrive(p,"portal",0,-10.8);await tap();await ready(p,"hall");await stairs("academic-basement",true);
+ console.log("AUTHORIZED_ROUTE_ACTUAL_ALTAR_ELOWEN_REPORT_CHAPTERS9_10_11_PASS");
 
  await arrive(p,"research-seal",0,-35);await tap();await msg("Primeiro selo já aberto");await close();
  console.log("BOTANY_WORLD_ACTORS_ORDERED_EVIDENCE_WRONG_ANSWERS_REAL_BRIDGES_AND_LEGACY_SEAL_PASS",cdp?"Chromium touch":"WebKit actor fixtures");

@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import {validatePortableJourney} from "./src/journey.js";
 import {LESSONS,emptyLessonProgress,applyLessonAction} from "./src/lesson-engine.js";
 import {RESEARCH_RUNES,emptyResearch} from "./src/research-engine.js";
-import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeFacts,applyBotanyAction,applyHistoryInvestigationAction,applyRunicReviewAction,narrativeView} from "./src/narrative-engine.js";
+import {TRANSLATION_SEQUENCE} from "./src/rune-translation.js";
+import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeFacts,applyBotanyAction,applyHistoryInvestigationAction,applyRunicReviewAction,applyTranslationAction,applyCastleReviewAction,narrativeView} from "./src/narrative-engine.js";
 import {ACADEMIC_ACCESS_EVENTS,emptyAcademicAccess,grantAcademicAccess,academicStateFromSave} from "./src/academic-access.js";
 import {academicPlan,academicBlocked,canRestoreAcademicPosition} from "./src/academic-sectors.js";
 import {createSchoolEventEngine,isSchoolEventSaveValid} from "./src/school-events.js";
@@ -146,6 +147,39 @@ rejects("Vor review forged without lesson Vor",backup(pos("hall",25.8,-49.5),{..
 const forgedReview={...runic,runicReview:{version:1,observed:false,verified:true}};
 rejects("Vor review skips actual illumination",backup(pos("hall",25.8,-49.5),{...runicStory,narrativeProgress:forgedReview},twoPages));
 assert.deepEqual(normalizeNarrativeProgress(forgedReview,runicFacts),history);
+const atRunic=(type,extra={})=>({room:"academic-floor-7",actor:"academic-info-atelie_de_runas_e_artes",type,...extra});
+let translated=runic;
+assert(!applyTranslationAction(history,runicFacts,atRunic("interact")).handled);
+for(const [index,id] of TRANSLATION_SEQUENCE.entries()){
+ const prompt=applyTranslationAction(translated,runicFacts,atRunic("interact"));assert(prompt.handled&&prompt.choices.length===3&&prompt.glyph.length>1);
+ assert.equal(prompt.glyphIndex,index+1);assert.deepEqual(prompt.glyph,RESEARCH_RUNES.find(r=>r.id===id).strokes);
+ const wrong=prompt.choices.find(c=>c.id!==id);assert(!applyTranslationAction(translated,runicFacts,atRunic("answer",{choice:wrong.id})).changed);
+ const r=applyTranslationAction(translated,runicFacts,atRunic("answer",{choice:id}));assert(r.changed);translated=r.progress;
+ if([0,4,9].includes(index))accepts("rune visual translation step "+(index+1),backup(pos("academic-floor-7",0,5.9),{...runicStory,narrativeProgress:translated},twoPages));
+}
+assert.equal(narrativeView(translated,runicFacts).chapters[7].status,"complete");assert.equal(narrativeView(translated,runicFacts).current.id,"y1_ch09");
+const brokenTranslation={...translated,translation:{version:1,solved:["ignis"]}};
+rejects("rune sequence skipped",backup(pos("academic-floor-7",0,5.9),{...runicStory,narrativeProgress:brokenTranslation},twoPages));
+assert.deepEqual(normalizeNarrativeProgress(brokenTranslation,runicFacts),runic);
+const castlePath=[["academic-basement","academic-info-subsolo_autorizado","corridor"],["academic-basement","research-seal","safe-entry"],["academic-basement","academic-info-altar_dos_oito_selos","one-open"],["court","elowen","confirmed-report"]];
+let route=translated;
+assert(!applyCastleReviewAction(runic,runicFacts,{room:castlePath[0][0],actor:castlePath[0][1],type:"answer",choice:castlePath[0][2]}).handled);
+assert(!applyCastleReviewAction(route,runicFacts,{room:"court",actor:castlePath[0][1],type:"answer",choice:castlePath[0][2]}).handled);
+assert(!applyCastleReviewAction(route,runicFacts,{room:castlePath[2][0],actor:castlePath[2][1],type:"answer",choice:castlePath[2][2]}).handled);
+let beforeSeal={...translated,research:{...translated.research,seal:false}};
+for(const [index,[room,actor,choice]] of castlePath.entries()){
+ const r=applyCastleReviewAction(route,runicFacts,{room,actor,type:"answer",choice});assert(r.changed);route=r.progress;
+ if(index<2){const before=applyCastleReviewAction(beforeSeal,runicFacts,{room,actor,type:"answer",choice});assert(before.changed);beforeSeal=before.progress;}
+ if(index===2)assert(!applyCastleReviewAction(beforeSeal,runicFacts,{room,actor,type:"answer",choice}).handled,"A post-seal review cannot open the altar");
+ accepts("castle review evidence "+choice,backup(pos(room,0,room==="court"?10:5.9),{...runicStory,narrativeProgress:route},twoPages));
+ assert.deepEqual(route.research,sealed.narrativeProgress.research);
+}
+assert(narrativeView(route,runicFacts).chapters.slice(8,11).every(ch=>ch.complete));
+assert.equal(narrativeView(route,runicFacts).current.id,"y1_ch12");assert.equal(narrativeView(route,runicFacts).castleNotes.length,4);
+const badRoute={...route,castleReview:{version:1,evidence:["report-confirmed"]}};
+rejects("castle route skipped",backup(pos("court",0,10),{...runicStory,narrativeProgress:badRoute},twoPages));
+assert.deepEqual(normalizeNarrativeProgress(badRoute,runicFacts),translated);
+
 
 
 

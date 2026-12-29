@@ -93,3 +93,12 @@ Quatro aulas canônicas adicionais: Astronomia 01, Música Arcana 01 (visualment
 - Capítulo 7 agora possui os três objetivos principais reais: aula introdutória, domínio de Ael e Vor, releitura física de Vor na Galeria de Clubes com Lumen e resposta contextual. A magia não concede proteção extra, nova permissão ou recompensa duplicada.
 - Integração Chromium touch aprovada: erros/feedback, diagrams, conclusão e transferência das aulas; retorno ao ator de Runas, Lumen contextual real, retomada após recarga, capítulo 7 concluído e capítulo 8 ativo. A progressão das estufas, Biblioteca, dez runas e primeiro selo continua válida.
 - Build, integridade de salvamento e testes locais/portáteis aprovados (incluindo rejeição de releitura forjada e recuperação do registro anterior). CI desta fatia pendente; 26 missões reais de 60 planejadas, 24 aulas de 252 planejadas. Nenhum deploy adicional.
+
+### Continuação narrativa — Capítulos 8 a 11 (não publicada)
+
+Dez runas, uma leitura: dez glifos reais do jogo num exercício visual, ordem determinística, resposta a cada símbolo, feedback de erro e retomada exata; o registro de significados não libera poder ou acesso.
+As permissões e o caminho / O limiar da Câmara: verificação da rota de serviço no depósito, entrada física junto ao mecanismo, visita ao Altar dos Oito Selos após o primeiro selo legítimo e relato a Mestra Elowen. Os três objetivos de O primeiro selo reconhecem competências e evidência já efetivamente demonstradas, não inventam atividades nem repetem recompensa.
+- 33 missões principais reais nos capítulos 1–11, 2 opcionais do capítulo 1: total 35/60 planejadas. Capítulo 12 permanece pendente; não foi declarado encerramento do Ano 1.
+- Teste Chromium touch executou as dez runas, seis evidências dos capítulos 5–6, releitura de Vor, dez correspondências em SVG, encontro no depósito, corredor, Altar e Elowen. Capítulos 8–11 foram concluídos, 12 ativo, sem apagar selo antigo. Exportação/importação aprovadas.
+- Portátil: 29 casos aceitos e 33 rejeitados, inclusive sequência truncada, entrada fora das condições e preservação do registro anterior. Verificações distintas para porta física bloqueada e rejeição de posição adulterada no interior. Um teste inicialmente sondou o interior caminhável de uma sala fechada; foi corrigido para verificar a porta física **e** a proibição de restauração no interior. Não houve alteração de geometria/permissão nem redução de proteção.
+- Build/unitários e testes de navegador/recuperação aprovados localmente. CI da fatia pendente, sem publicação.

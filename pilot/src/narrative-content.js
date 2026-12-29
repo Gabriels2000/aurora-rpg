@@ -66,31 +66,31 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
     ]),
     ch("y1_ch08","Dez runas, uma leitura",[
       m("y1_ch08_remaining","As runas restantes","Reúna os dez sinais efetivamente colocados no castelo.",["tenRunes"]),
-      m("y1_ch08_translation","A sequência dos sinais","Verificar a leitura e a ordem das dez runas com as habilidades aprendidas."),
+      m("y1_ch08_translation","A sequência dos sinais","Depois da releitura de Vor, retorne ao Ateliê de Runas e associe cada um dos dez glifos observados ao seu significado no caderno.",["translationDone"],["runicReviewDone","tenRunes"]),
       m("y1_ch08_report","O relatório da Primeira Luz","Apresente e valide a leitura com Elowen.",["researchReviewed"])
     ],[
       m("y1_ch08_sources","A comparação das pistas","Confirmar uma interpretação com duas fontes pertinentes."),
       m("y1_ch08_training","Luz sob controle","Repetir Lumen e Clarus nos alvos autorizados do treinamento.")
     ]),
     ch("y1_ch09","As permissões e o caminho",[
-      m("y1_ch09_permission","A licença de acesso","Obter autorização mediante domínio demonstrado e investigação validada."),
-      m("y1_ch09_route","A planta do Subsolo","Interpretar os caminhos permitidos a partir dos registros e pistas."),
-      m("y1_ch09_entrance","A entrada esquecida","Descobrir no Subsolo do Pátio a entrada da Câmara da Primeira Luz.")
+      m("y1_ch09_permission","A licença de acesso","Confirme a autorização de serviço conquistada na Coordenação Acadêmica, com a investigação das dez runas e a conferência de leitura.",["serviceAuthorized","researchReviewed","translationDone"]),
+      m("y1_ch09_route","A planta do Subsolo","No depósito autorizado do subsolo, confira o caminho pelo corredor, sem usar as passagens seladas.",["routeVerified"],["serviceAuthorized","translationDone"]),
+      m("y1_ch09_entrance","A entrada esquecida","Identifique fisicamente o mecanismo no corredor e registre as condições que protegem a entrada.",["entranceVerified"],["routeVerified"])
     ],[
       m("y1_ch09_trail","A trilha de retorno","Documentar o caminho autorizado até a entrada."),
       m("y1_ch09_counsel","O conselho do guardião","Revisar a hipótese com auxílio de um guardião.")
     ]),
     ch("y1_ch10","O limiar da Câmara",[
-      m("y1_ch10_mechanism","O mecanismo selado","Examinar o mecanismo sem abrir a ala antes de cumprir seus requisitos."),
-      m("y1_ch10_threshold","O desafio do limiar","Aplicar as habilidades ensinadas para interpretar o acesso."),
-      m("y1_ch10_validation","O relato a Elowen","Confirmar o procedimento e as condições de segurança antes do desafio do selo.")
+      m("y1_ch10_mechanism","O mecanismo selado","O mecanismo físico responde a Clarus após os fundamentos, a autorização e a observação noturna. Selo já conquistado permanece válido.",["firstSeal","entranceVerified"],["entranceVerified"]),
+      m("y1_ch10_threshold","O desafio do limiar","Visite o Altar dos Oito Selos somente depois da abertura legítima e confira quais selos continuam protegidos.",["altarVerified"],["firstSeal","entranceVerified"]),
+      m("y1_ch10_validation","O relato a Elowen","Retorne a Elowen no pátio e registre o resultado da visita e os limites do primeiro selo.",["castleReport"],["altarVerified"])
     ],[
       m("y1_ch10_map","O ponto de referência","Registrar a localização efetivamente descoberta."),
       m("y1_ch10_review","Última revisão de símbolos","Verificar os sinais conhecidos antes de qualquer tentativa de ativação.")
     ]),
     ch("y1_ch11","O primeiro selo",[
-      m("y1_ch11_mastery","As competências reunidas","Demonstrar o domínio exigido em Magia, História, Herbologia e Caligrafia Rúnica."),
-      m("y1_ch11_runes","A validação das dez runas","Apresentar as dez runas efetivamente reunidas e interpretadas."),
+      m("y1_ch11_mastery","As competências reunidas","Confirme os fundamentos efetivamente dominados em Magia, História, Herbologia e Caligrafia Rúnica.",["clarusDone","historyDone","herbDone","runicDone"],["castleReport"]),
+      m("y1_ch11_runes","A validação das dez runas","Confirme as dez inscrições já reunidas e a leitura verificada no Ateliê.",["tenRunes","translationDone","researchReviewed"],["castleReport"]),
       m("y1_ch11_seal","O primeiro selo da Câmara","Abra o mecanismo físico do primeiro selo no subsolo após a observação noturna e os fundamentos.",["firstSeal"])
     ],[
       m("y1_ch11_foundation","Fragmentos da fundação","Catalogar as páginas ligadas ao primeiro selo que foram efetivamente descobertas."),

@@ -180,6 +180,8 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,doc=dia
     for(const entry of list(progress.botanyNotes))addEntry(host,{title:entry.title,description:entry.detail,meta:entry.place,icon:"quill",status:"registered",badge:"Caderno de campo"});
     for(const entry of list(progress.historyNotes))addEntry(host,{title:entry.title,description:entry.detail,meta:entry.place,icon:"quill",status:"registered",badge:"Registro histórico"});
     if(progress.runicReviewNote)addEntry(host,{title:progress.runicReviewNote.title,description:progress.runicReviewNote.detail,meta:progress.runicReviewNote.place,icon:"seal",status:"registered",badge:"Leitura verificada"});
+    if(progress.translationCount)addEntry(host,{title:"Conferência dos dez sinais",description:progress.translationCount+" / 10 significados verificados no Ateliê de Runas.",icon:"seal",status:progress.translationCount===10?"registered":"progress"});
+    for(const entry of list(progress.castleNotes))addEntry(host,{title:entry.title,description:entry.detail,meta:entry.place,icon:"seal",status:"registered",badge:"Relato da Câmara"});
     for(const name of list(state.academicAreas))addEntry(host,{title:name,icon:"book",status:"registered",badge:"Área autorizada"});
     if(showCurrent&&progress.current){
       const chapter=progress.current;
