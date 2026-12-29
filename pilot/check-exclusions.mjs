@@ -44,6 +44,13 @@ for (const file of files) {
   } else if (file.path === "docs/academia-aurora-canon.md") {
     content = content.split(/\r?\n/).filter(line => !/^\s*(?:São proibidos:|Lista de exclusões obrigatórias:)/i.test(line)).join("\n");
   }
+  // Only the reviewed central contextual ambient module may use the browser
+  // synthesis APIs. Every other executable module, HTML and asset stays silent.
+  if (/\.(?:js|mjs|html)$/i.test(file.path)&&file.path!=="pilot/src/ambient-engine.js") {
+    const audioApi=/\b(?:AudioContext|webkitAudioContext|AudioWorklet|AudioWorkletNode|OscillatorNode|createOscillator|createBufferSource)\b|new\s+Audio\s*\(|<audio\b/i;
+    const audioMatch=content.match(audioApi);
+    if(audioMatch)hits.push({file:file.path,line:content.slice(0,audioMatch.index).split(/\r?\n/).length,match:audioMatch[0]});
+  }
   const rawLines = content.split(/\r?\n/);
   for (const match of content.matchAll(forbidden)) {
     const line = content.slice(0, match.index).split(/\r?\n/).length;
@@ -58,7 +65,10 @@ for (const file of files) {
   }
 }
 assert.deepEqual(hits, [], "prohibited references must be absent outside explicit exclusion inventories");
-const requiredModules = ["pilot/src/school-events.js", "pilot/src/ui/corner-hud.js", "pilot/src/cutscenes/after-courtyard.js"];
+const forbiddenMedia=/\.(?:mp3|wav|ogg|oga|opus|aac|m4a|flac|aiff|mid|midi)$/i;
+function inspectMedia(dir){if(!fs.existsSync(dir))return;for(const e of fs.readdirSync(dir,{withFileTypes:true})){const full=path.join(dir,e.name);if(e.isDirectory())inspectMedia(full);else assert(!forbiddenMedia.test(e.name),"unapproved ambient/media asset "+path.relative(repoRoot,full));}}
+inspectMedia(path.join(pilotRoot,"public"));
+const requiredModules = ["pilot/src/ambient-engine.js", "pilot/src/school-events.js", "pilot/src/ui/corner-hud.js", "pilot/src/cutscenes/after-courtyard.js"];
 for (const required of requiredModules) assert.ok(files.some(file => file.path === required), "scanner must read " + required);
 console.log("PROHIBITED_REFERENCE_SCAN_PASS", JSON.stringify({
   scannedFileCount: files.length, scannedFiles: files.map(file => file.path),

@@ -1,3 +1,6 @@
+import {CEREMONY_ID,CEREMONY_LABEL} from "./ceremony-state.js";
+import {ceremonyPlan} from "./ceremony-room.js";
+import {CLOISTER_ID,cloisterPlan,cloisterGate,cloisterReturn} from "./cloister-court.js";
 import {gardenAnnexes,gardenTerraces} from "./garden-expansion.js";
 import {commonAnnex,dormAnnex} from "./residence-annexes.js";
 import {staircaseLandings,grandStairReturn} from "./grand-staircase.js";
@@ -28,7 +31,7 @@ function sector(id,label,kind,plan,allowed,rooms,extra={}){
 }
 // The caller supplies the *same live* access predicates/wing used by main and
 // the same normalized academic state used by collision, not an atlas save.
-export function buildCastleMasterplan({courtyard,academicState,canEnterHall,canEnterGarden,canEnterResidence,privateWingFor,currentSector}){
+export function buildCastleMasterplan({courtyard,academicState,canEnterHall,canEnterCeremony=false,canEnterGarden,canEnterCloister,canEnterResidence,privateWingFor,currentSector}){
   const sectors=[],edges=[],index=new Map();
   const add=s=>{sectors.push(s);index.set(s.id,s);return s;};
   const accessible=id=>index.get(id)?.status==="accessible";
@@ -37,6 +40,8 @@ export function buildCastleMasterplan({courtyard,academicState,canEnterHall,canE
     edges.push({from,to,mode,fromAnchor:center(fromActor),toAnchor:center(toActor),fromActor:fromActor.id??null,toActor:toActor.id??null,allowed:accessible(from)&&accessible(to)&&roomAllowed});
   };
   add(sector("court","Pátio da Academia","exterior",courtyard,true,[],{entry:center(courtyard?.anchors?.spawn)}));
+  const ceremonyAllowed=canEnterCeremony===true;
+  add(sector(CEREMONY_ID,CEREMONY_LABEL,"ceremony",ceremonyPlan,ceremonyAllowed,ceremonyPlan.actors.map(a=>room(a,ceremonyAllowed,{bounds:null,kind:"anchor"})),{entry:center(ceremonyPlan.entry)}));
   const hallAllowed=canEnterHall===true;
   add(sector("hall","1º nível · Térreo e recepção","floor",hallPlan,hallAllowed,[
     ...wingRooms.map(r=>room(r,hallAllowed)),
@@ -46,6 +51,7 @@ export function buildCastleMasterplan({courtyard,academicState,canEnterHall,canE
   ],{level:1,entry:center(hallPlan.anchors.exit)}));
   const gardenAllowed=canEnterGarden===true;
   add(sector("garden","Jardins e estufas","exterior",gardenPlan,gardenAllowed,[...greenhouses.map(g=>room(g,gardenAllowed,{bounds:null,kind:"anchor"})),...gardenAnnexes.map(r=>room(r,gardenAllowed,{kind:"observatory"})),...gardenTerraces.map(r=>room(r,gardenAllowed,{kind:"terrace"}))],{entry:center(gardenReturn)}));
+  add(sector(CLOISTER_ID,"Claustro dos Arcos","exterior",cloisterPlan,canEnterCloister===true,cloisterPlan.rooms.map(r=>room(r,canEnterCloister===true)),{entry:center(cloisterReturn)}));
   for(const h of houseResidences){
     const allowed=canEnterResidence(h.id)===true,assigned=allowed?privateWingFor(h.id):null,p=residencePlan(h.id,assigned);
     const neutral=residencePlan(h.id),rooms=neutral.rooms.map(r=>room(r,allowed));
@@ -63,10 +69,14 @@ export function buildCastleMasterplan({courtyard,academicState,canEnterHall,canE
     add(sector(def.id,def.label,def.id.startsWith("academic-floor-")?"floor":"annex",p,p.accessible,p.rooms.map(r=>room(r,p.accessible&&!r.locked,{reason:academicLockReason(def.id,r.id,academicState),restricted:r.restricted===true})),{level:def.floor,parent:def.parent??null,entry:center(p.entry),academic:true}));
   }
   const portal=courtyard?.anchors?.portal&&{...courtyard.anchors.portal,id:"portal"};
+  route("court",CEREMONY_ID,portal,ceremonyPlan.entry,"ceremony-portal");
+  route(CEREMONY_ID,"court",ceremonyPlan.anchors["ceremony-exit"],portal,"return");
   route("court","hall",portal,hallPlan.anchors.exit,"portal");
   route("hall","court",hallPlan.anchors.exit,portal,"portal");
   route("court","garden",gardenGate,gardenReturn,"gate");
   route("garden","court",gardenReturn,gardenGate,"gate");
+  route("court",CLOISTER_ID,cloisterGate,cloisterReturn,"gate");
+  route(CLOISTER_ID,"court",cloisterReturn,cloisterGate,"gate");
   for(const h of houseResidences){
     const p=residencePlan(h.id);
     route("hall",h.sector,hallPlan.anchors["grand-stairs"],p.anchors.entrance,"stairs-menu");

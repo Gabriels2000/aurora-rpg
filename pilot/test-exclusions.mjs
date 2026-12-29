@@ -19,4 +19,10 @@ try {
 } finally {
   fs.rmSync(probe, { force: true });
 }
+fs.writeFileSync(probe, 'const injected = new AudioContext();\n');
+try {
+  const injected = spawnSync(process.execPath, [scanner], { encoding: "utf8" });
+  assert.notEqual(injected.status, 0, "scanner must reject sound APIs outside the sole authorized ambient module");
+  assert.match(injected.stderr + injected.stdout, /__scanner_probe__\.js/);
+} finally { fs.rmSync(probe, { force: true }); }
 console.log("EXCLUSION_SCANNER_COVERAGE_PASS", JSON.stringify({ scannedFileCount: report.scannedFileCount, requiredModules: report.requiredModulesRead, nestedInjectionRejected: true }));

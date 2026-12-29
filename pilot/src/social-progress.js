@@ -13,7 +13,7 @@ export function knownContacts(record){
 export function meetContact(record,facts,action){
  const unchanged={changed:false,contacts:record};
  if(!facts.registered||!contactsCoherent(record,facts)||action?.type!=="meet"||!roster.has(action.personId)||
-    (action.room!=="hall"&&!action.room?.startsWith("academic-")&&!["residence-aurora","residence-brumafria","residence-raizalta"].includes(action.room)))return unchanged;
+    (action.room!=="hall"&&!action.room?.startsWith("academic-")&&!["residence-aurora","residence-brumafria","residence-raizalta","cloister"].includes(action.room)))return unchanged;
  if(record?.met.includes(action.personId))return unchanged;
  return {changed:true,contacts:{version:1,met:[...(record?.met||[]),action.personId]}};
 }

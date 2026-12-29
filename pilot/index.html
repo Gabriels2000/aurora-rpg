@@ -260,6 +260,11 @@
     @media(max-width:760px) and (orientation:portrait){
       #roomNotice{bottom:calc(232px + env(safe-area-inset-bottom));max-width:64vw}
     }
+#ceremonyQuestionChoices{display:grid;gap:8px;margin:12px 0}
+#ceremonyQuestionChoices button{min-height:48px;padding:10px 13px;color:#f5efe3;border:1px solid #c6a66e88;border-radius:10px;background:linear-gradient(120deg,#263e54,#172b40);text-align:left;font-size:13px;line-height:1.4}
+#ceremonyQuestionChoices button:focus-visible{outline:2px solid #e7c987;outline-offset:2px}
+#storyDialog.ceremony-dialog{max-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;bottom:calc(18px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+@media(max-height:600px){#storyDialog.ceremony-dialog{padding:12px 16px;width:min(620px,calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)));bottom:calc(12px + env(safe-area-inset-bottom))}#ceremonyQuestionChoices{gap:5px;margin:7px 0}}
 </style>
 <link rel="stylesheet" href="/src/ui/mobile-layout.css">
 <link rel="stylesheet" href="/src/ui/grimoire.css">
@@ -277,8 +282,10 @@
     <div class="map-dialog-header"><div><h2 id="castleMapTitle">Atlas da Academia Aurora</h2><p id="castleMapLocation"></p></div><button id="closeCastleMap" type="button" aria-label="Fechar mapa">×</button></div>
     <nav class="atlas-tabs" aria-label="Setores do mapa">
       <button type="button" data-map-sector="court">Pátio</button>
+      <button type="button" data-map-sector="ceremony-selection">Cerimônia</button>
       <button type="button" data-map-sector="hall">Térreo</button>
       <button type="button" data-map-sector="garden">Estufas</button>
+      <button type="button" data-map-sector="cloister">Claustro</button>
       <button type="button" data-map-sector="residence-aurora">Casa Aurora</button>
       <button type="button" data-map-sector="residence-brumafria">Casa Brumafria</button>
       <button type="button" data-map-sector="residence-raizalta">Casa Raizalta</button>

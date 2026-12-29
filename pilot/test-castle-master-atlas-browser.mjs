@@ -16,8 +16,8 @@ try{
  await page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.(),d=window.__auroraDebug;return a?.courtyardLoaded&&a?.protagonistLoaded&&a?.metadataLoaded&&!a?.fatal&&d?.room==="hall"&&d.frameCount>3&&!d.paused&&!document.querySelector("dialog[open]")&&document.getElementById("todayPanel")?.hidden;},undefined,{timeout:90000,polling:100});
  await page.locator("#miniMapPanel").tap();
  const map=page.locator("#castleMap"),overview=page.locator("#castleMasterOverview");
- await map.waitFor({state:"visible"});assert.equal(await map.locator("[data-map-sector]").count(),19);
- await overview.locator("summary").tap();assert.equal(await overview.locator("[data-master-sector]").count(),18);
+ await map.waitFor({state:"visible"});assert.equal(await map.locator("[data-map-sector]").count(),20);
+ await overview.locator("summary").tap();assert.equal(await overview.locator("[data-master-sector]").count(),19);
  assert.match(await overview.innerText(),/52 recintos acadêmicos/);
  assert.match(await overview.innerText(),/4 acessíveis agora · 48 selados/);
  assert.match(await overview.locator('[data-master-sector="hall"]').innerText(),/Você está aqui/);

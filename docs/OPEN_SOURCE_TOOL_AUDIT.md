@@ -59,3 +59,13 @@ O texto original omitiu partes de vários endereços. Não atribuir licença nem
 3. Revalidar Playwright para movimento, autosave e restauração.
 4. Avaliar Rapier somente se colisões/áreas exigirem física mais robusta.
 5. Testar PC real e Safari iOS antes de declarar compatibilidade.
+
+## Revisão de produção — 2026-12-29
+
+A triagem de 27/12 acima é um registro histórico, não o estado atual do CI. Consulte [auditoria oficial Lote 7](LOTE7_ASSET_AUDIT.md) e [manifesto de assets](assets-manifest.json) para a revisão das licenças vigentes, estados de uso e URLs primárias.
+
+- **Usados:** Blender 4.2.9 (autoria/GLB), glTF-Transform 4.5.1 (metadado dos GLBs atuais), Babylon.js core/loaders 8.56.2, Vite 6.4.6 e Playwright 1.66.1 no ambiente inspecionado, quatro texturas Poly Haven locais.
+- **Declarado, não comprovado como ativo na compressão:** meshoptimizer 1.3.0; binários não contêm EXT_meshopt_compression. Preservar rig e restrições atuais; nenhum upgrade automático.
+- **Somente avaliados:** ambientCG, Kenney, Quaternius (nova QAL com restrições), Poly Pizza (licença individual), ShareTextures (termos próprios), OpenGameArt (fonte oficial inacessível nesta consulta), Blendkit/BlenderKit (gratuito parcial + CC0/royalty-free), Blender Extensions, Material Maker, GIMP, Krita, Inkscape, Khronos glTF Validator e Rapier.
+- Não houve nova instalação, download pago, pacote indiscriminado, áudio, CDN, alteração de engine ou arquivo GLB. A nova auditoria mantém a rota local CC0/procedural.
+- O pacote real instalado deve fornecer LICENSE/NOTICE correspondente; o gerador de avisos offline opcional está em pilot/scripts/write-third-party-notices.mjs. Não presumir que a licença de autoria Blender ou de uma ferramenta se aplica automaticamente à arte produzida.

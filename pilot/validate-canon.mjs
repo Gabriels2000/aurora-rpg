@@ -57,7 +57,7 @@ for (const [label, data] of [["story", story], ["world", world], ["curriculum", 
 }
 
 
-assert.doesNotMatch(runtimeSource + htmlSource, /\b(?:AudioContext|webkitAudioContext)\b|new\s+Audio\s*\(|<audio\b/i, "the runtime must remain completely silent");
+assert.doesNotMatch(runtimeSource + htmlSource, /\b(?:AudioContext|webkitAudioContext)\b|new\s+Audio\s*\(|<audio\b/i, "all direct runtime/HTML audio APIs remain forbidden; contextual ambience has one isolated module");
 assert.doesNotMatch(htmlSource, /<(?:script|link)\b[^>]*(?:src|href)\s*=\s*["']https?:\/\//i, "runtime scripts and styles must be local; no external CDN");
 assert.equal(curriculum.schoolYears, 8, "curriculum must contain 8 school years");
 assert.equal(curriculum.coreSubjects.length, 5, "exactly five continuous core subjects");
@@ -289,7 +289,7 @@ assert.equal(glossary.creatures.length, 5);
 assert.equal(glossary.runes.length, 10);
 assert.equal(npcSchema.requiredFieldGroups, 12);
 assert.equal(glossary.spells.find(spell => spell.name === "Lumen")?.internalClip, "CastLume", "canonical Lumen must map to the internal CastLume clip");
-assert.ok(!runtimeSource.includes("AudioContext") && !runtimeSource.includes("webkitAudioContext") && !runtimeSource.includes("new Audio("), "audio APIs are forbidden");
+assert.ok(!runtimeSource.includes("AudioContext") && !runtimeSource.includes("webkitAudioContext") && !runtimeSource.includes("new Audio("), "audio APIs outside the reviewed ambient module are forbidden");
 assert.ok(runtimeSource.includes('fetch("/data/schedule.json")'), "runtime schedule must load from canonical JSON");
 assert.ok(runtimeSource.includes("new ParticleSystem") && runtimeSource.includes("autumn-golden-leaves") && runtimeSource.includes("warm-fireflies"), "autumn particles must use local ParticleSystem instances");
 assert.ok(runtimeSource.includes("if (!pauseMovement) advanceScheduleBlock()"), "action-block time must remain frozen while paused");

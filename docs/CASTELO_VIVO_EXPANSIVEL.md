@@ -206,7 +206,7 @@ Se um critério falhar, a ala não está pronta. Reverter o commit específico d
 ## 9. Travas globais
 
 - Orçamento R$0 absoluto; nenhum serviço pago, API paga, crédito ou plano de assinatura.
-- Zero áudio, inclusive música visual/arcana: sem Web Audio, música audível, SFX, `<audio>` ou botões de som.
+- Zero música (inclusive Música Arcana), vozes, dublagem, narração e SFX individuais. Única exceção global autorizada por Gabriel em 29/12/2026 às 05:20: ambiente contextual original opcional; ativação explícita, volume inicial de 30%, mudo, um contexto local e até seis fontes durante transições. API sonora exclusiva do motor ambiente, sem mídia externa, sem custo e sem vínculo ao progresso; ver [LOTE7_AMBIENT.md](LOTE7_AMBIENT.md).
 - Sem CDN externa em runtime.
 - Sem `EXT_meshopt_compression`.
 - Pátio GLB <3 MB; protagonista GLB <1,5 MB.
@@ -345,7 +345,7 @@ Relíquias não são coletáveis por quantidade. Cada uma tem contexto, origem, 
 - Instanciar objetos repetidos; atlas local 512px; geometria estática congelada quando possível.
 - Limites de luzes e draw calls seguem o orçamento do piloto; sem partículas globais, sombras dinâmicas amplas ou pós-processamento pesado.
 - Nenhum objeto novo pode elevar o GLB do Pátio acima de 3 MB ou o protagonista acima de 1,5 MB.
-- Não introduzir CDN, áudio, API, serviço pago ou dependência externa em runtime.
+- Não introduzir CDN, música, voz, SFX individuais, API externa, serviço pago ou dependência externa em runtime. Ambiência local opcional segue a exceção restrita da seção 9.
 - A expansão documental não autoriza modelagem em massa: um setor jogável por vertical slice, começando pela estabilização do Pátio/G0.
 
 ## 22. Estado da expansão e critérios de honestidade

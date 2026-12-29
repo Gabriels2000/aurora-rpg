@@ -26,4 +26,14 @@ Poly Haven declara seus assets como CC0. A API pública é gratuita; o script de
 
 ## Exclusões
 
-ZzFX e Web Audio API são proibidos pelo requisito de zero áudio. Effekseer, Phaser, Spritefusion, 8bitcn, Colyseus e Poki não são incorporados. Partículas continuam no ParticleSystem nativo do Babylon.js.
+ZzFX e qualquer áudio de ações, personagem, diálogo ou música permanecem proibidos. Exceção expressa do Lote 7: ambiente contextual original, opcional, exclusivamente em pilot/src/ambient-engine.js; sem faixas, mídia externa ou compras. Effekseer, Phaser, Spritefusion, 8bitcn, Colyseus e Poki não são incorporados. Partículas continuam no ParticleSystem nativo do Babylon.js.
+
+## Revisão Lote 7 — 2026-12-29
+
+Consulte [auditoria completa](LOTE7_ASSET_AUDIT.md) e [manifesto de origens e hashes](assets-manifest.json). A fonte individual de cada imagem foi verificada na página oficial do Poly Haven; o manifesto registra os autores (Rob Tuytel; Dario Barresi e Dimitrios Savva; Rico Cilliers), arquivo, modificações, licença CC0-1.0 e setores de uso. As datas históricas exatas de obtenção não foram registradas, portanto não foram inventadas.
+
+A API Poly Haven tornou-se gratuita também para uso comercial em 18/07/2026, com regras de User-Agent/crédito no serviço ao vivo; o jogo continua sem requisições ao provedor. O script de obtenção existente só é usado na autoria. O manifesto não concede licença nova aos assets autorais Aurora.
+
+Nenhum arquivo novo de Kenney, Quaternius, ambientCG, ShareTextures, OpenGameArt, Blendkit/BlenderKit ou Poly Pizza foi incorporado por esta auditoria. Atenção especial: QAL Quaternius atual e os termos "Custom CC0" de ShareTextures não devem ser tratados como CC0 irrestrita, e cada licença de Poly Pizza/Blendkit/OGA deve ser verificada individualmente. A rota R$0 continua com assets locais/procedurais.
+
+Para a distribuição da engine, executar o gerador local de avisos em pilot/scripts/write-third-party-notices.mjs antes de Vite se integrado ao pipeline. Ele usa textos LICENSE/NOTICE da versão realmente instalada, sem rede. Não substitui a auditoria das licenças de assets.

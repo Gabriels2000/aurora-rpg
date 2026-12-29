@@ -1,3 +1,8 @@
+import {CEREMONY_ID,CEREMONY_LABEL,isCeremonyProgressValid} from "./ceremony-state.js";
+import {ceremonyPlan,canRestoreCeremonyPosition} from "./ceremony-room.js";
+import {passageThreshold} from "./portrait-passage-state.js";
+import {CLOISTER_ID,cloisterPlan,cloisterBlocked,cloisterAuthorized} from "./cloister-court.js";
+import {ARRIVAL_EXTENSION_BOUNDS,canRestoreAddedArrivalPosition} from "./arrival-court-plan.js";
 import {validBlockMinute} from "./school-day.js";
 import {isSchoolEventSaveValid} from "./school-events.js";
 import {isValidTemporusBond} from "./temporus-quest.js";
@@ -6,7 +11,7 @@ import {validHousingWing} from "./residence-wings.js";
 import {isValidLessonProgress} from "./lesson-engine.js";
 import {academicById,academicPlan,canRestoreAcademicPosition} from "./academic-sectors.js";
 import {academicStateFromSave,isAcademicAccessValid} from "./academic-access.js";
-import {plan as hallPlan} from "./reception.js";
+import {plan as hallPlan,blocked as hallBlocked} from "./reception.js";
 import {gardenPlan,gardenBlocked,gardenAuthorized} from "./greenhouse-garden.js";
 import {residenceById,residencePlan,residenceBlocked,canEnterResidence} from "./house-residence.js";
 // A portable save contains only this game's records. Keep a separate recovery copy.
@@ -24,14 +29,19 @@ function check(data) {
   requireValid(data.records.every(r=>r===null||r?.version===1));
   const residence=typeof pos?.room==="string"&&pos.room.startsWith("residence-")?residenceById(pos.room):null;
   const academic=academicById(pos?.room),academicState=academicStateFromSave(story,wallet);
-  const bounds=academic?academicPlan(academic.id,academicState).bounds:residence?residencePlan(residence.id,story?.housingWing).bounds:pos?.room==="garden"?gardenPlan.bounds:pos?.room==="hall"?hallPlan.bounds:pos?.room==="court"?legacyCourtSaveBounds:null;
+  const bounds=pos?.room===CEREMONY_ID?ceremonyPlan.bounds:academic?academicPlan(academic.id,academicState).bounds:residence?residencePlan(residence.id,story?.housingWing).bounds:pos?.room==="garden"?gardenPlan.bounds:pos?.room===CLOISTER_ID?cloisterPlan.bounds:pos?.room==="hall"?hallPlan.bounds:pos?.room==="court"?{...legacyCourtSaveBounds,maxZ:ARRIVAL_EXTENSION_BOUNDS.maxZ}:null;
   requireValid(bounds&&Number.isFinite(pos?.x)&&Number.isFinite(pos.z)&&pos.x>=bounds.minX&&pos.x<=bounds.maxX&&pos.z>=bounds.minZ&&pos.z<=bounds.maxZ);
+  if(pos.room==="court"&&pos.z>legacyCourtSaveBounds.maxZ)requireValid(canRestoreAddedArrivalPosition(pos.x,pos.z));
   requireValid(Number.isInteger(story?.questStep)&&story.questStep>=0&&story.questStep<=6&&typeof story.spellUnlocked==="boolean");
   requireValid([null,"Aurora","Raizalta","Brumafria"].includes(story.selectedHouse));
   requireValid(Array.isArray(story.litLanterns)&&story.litLanterns.every(x=>["lantern1","lantern2","lantern3"].includes(x))&&new Set(story.litLanterns).size===story.litLanterns.length);
   requireValid(Number.isInteger(story.registration)&&story.registration>=0&&story.registration<=5);
   if(story.questStep===6)requireValid(story.selectedHouse&&story.spellUnlocked&&story.litLanterns.length===3);
   if(pos.room==="hall"||story.registration)requireValid(story.questStep===6&&wallet?.cutsceneCompleted===true);
+  requireValid(isCeremonyProgressValid(story.ceremonyProgress,story));
+  if(pos.room===CEREMONY_ID)requireValid(canRestoreCeremonyPosition(story,pos.x,pos.z));
+  if(pos.room==="hall"&&passageThreshold(pos.x,pos.z))requireValid(story.narrativeProgress?.portraitPassage?.open===true&&!hallBlocked(pos.x,pos.z,true));
+  if(pos.room===CLOISTER_ID)requireValid(cloisterAuthorized(story,wallet)&&!cloisterBlocked(pos.x,pos.z));
   if(pos.room==="garden")requireValid(gardenAuthorized(story,wallet)&&!gardenBlocked(pos.x,pos.z));
   requireValid(validHousingWing(story.housingWing));
   // A legacy save has no assignment; private positions must be reached using
@@ -68,7 +78,7 @@ function write(data) {
 }
 function summary(data) {
   const [p,s]=data.records;
-  return (s.selectedHouse||"Sem casa")+" · "+(academicById(p.room)?.label??residenceById(p.room)?.name??(p.room==="garden"?"Jardins":p.room==="hall"?"Térreo":"Pátio"))+" · Jornada "+s.questStep+"/6 · Matrícula "+s.registration+"/5";
+  return (s.selectedHouse||"Sem casa")+" · "+(p.room===CEREMONY_ID?CEREMONY_LABEL:academicById(p.room)?.label??residenceById(p.room)?.name??(p.room===CLOISTER_ID?"Claustro dos Arcos":p.room==="garden"?"Jardins":p.room==="hall"?"Térreo":"Pátio"))+" · Jornada "+s.questStep+"/6 · Matrícula "+s.registration+"/5";
 }
 export function mountJourney({flush,freeze}) {
   const el=id=>document.getElementById(id);

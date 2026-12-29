@@ -1,9 +1,23 @@
+import {ARRIVAL_EXTENSION_BOUNDS} from "./src/arrival-court-plan.js";
 import { chromium, webkit } from "playwright";
 import {waitMovementReady} from "./movement-ready.mjs";
 const browser=await chromium.launch({headless:true,...(process.env.AURORA_CHROMIUM_PATH?{executablePath:process.env.AURORA_CHROMIUM_PATH}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--disable-background-timer-throttling","--disable-renderer-backgrounding","--disable-backgrounding-occluded-windows"]});
 const page=await browser.newPage({viewport:{width:1280,height:720}}),errors=[],externalRequests=[];
 page.on("request",r=>{if(new URL(r.url()).origin!=="http://127.0.0.1:4173")externalRequests.push(r.url())});
 page.on("pageerror",e=>errors.push("pageerror "+e.message));page.on("console",m=>{if(m.type()==="error")errors.push("console "+m.text())});page.on("requestfailed",r=>errors.push("request "+r.url()));page.on("response",r=>{if(r.status()>=400)errors.push("HTTP "+r.status()+" "+r.url())});
+async function completeCeremonyThroughPortal(page){
+ const approach=async (id,x,z)=>{
+   await page.evaluate(({x,z})=>{const d=window.__auroraDebug;d.player.position.set(x,0,z);d.collider.position.set(x,.86,z);d.camera.target.set(x,1.05,z)}, {x,z});
+   await page.waitForFunction(id=>window.__auroraDebug?.getNearbyActor()===id,id,{timeout:20000});
+   await page.keyboard.press("e");
+ };
+ await waitMovementReady(page);await approach("portal",0,-10.8);
+ await page.waitForFunction(()=>window.__auroraDebug?.getCeremonyStatus().active&&!document.querySelector("#sceneTransition")?.classList.contains("is-active"),undefined,{timeout:30000});
+ await waitMovementReady(page);await approach("ceremony-basin",0,-.25);
+ for(let i=0;i<3;i++)await page.locator("[data-ceremony-answer]").first().click({timeout:20000});
+ await page.locator('#houseChoices [data-house="Aurora"]').click();
+ await page.waitForFunction(()=>window.__auroraDebug.getQuestStep()===6&&!window.__auroraDebug.getCeremonyStatus().active&&getComputedStyle(document.querySelector("#storyDialog")).display==="block",undefined,{timeout:30000});
+}
 async function frames(n){await page.waitForFunction(v=>window.__auroraDebug&&window.__auroraDebug.frameCount>=v,n,{timeout:90000,polling:100})}
 try{
  await page.goto("http://127.0.0.1:4173",{waitUntil:"domcontentloaded"});
@@ -41,7 +55,7 @@ try{
  await page.waitForFunction(()=>document.querySelector("#scheduleChip")?.textContent==="Dia 1 · 08:00 · Pátio",undefined,{timeout:15000,polling:100});
  await page.waitForFunction(()=>window.__auroraMiniMapStatus?.().renderCount>0,undefined,{timeout:15000,polling:100});
  const mapInitial=await page.evaluate(()=>window.__auroraMiniMapStatus?.());
- if(!mapInitial?.ready||mapInitial.anchorCount!==8)throw Error("Courtyard mini-map did not initialize with eight anchors: "+JSON.stringify(mapInitial));
+ if(!mapInitial?.ready||mapInitial.anchorCount!==9)throw Error("Courtyard mini-map did not initialize with nine anchors: "+JSON.stringify(mapInitial));
  await page.locator("#miniMapPanel").click();
  await page.waitForFunction(()=>document.getElementById("castleMap").open&&document.querySelector('#castleMap [data-map-sector="court"]').getAttribute("aria-pressed")==="true");
  await page.locator('#castleMap [data-map-sector="garden"]').click();
@@ -89,8 +103,7 @@ try{
    await page.keyboard.press("1");
    await page.locator("#dialogClose").click();
  }
- await page.locator("#houseChoices").waitFor({ state: "visible", timeout: 10000 });
- await page.locator('#houseChoices [data-house="Aurora"]').click();
+ await completeCeremonyThroughPortal(page);
  const completedEvents = await page.evaluate(() => ({
    state: window.__auroraSchoolEvents.getState(),
    panel: document.querySelector("#schoolEventPanel")?.innerText
@@ -139,7 +152,7 @@ try{
  const collisionChecks=await page.evaluate(()=>{const probes={benchWest:[-8,7],benchEast:[8,7],pineWest:[-11,9],pineEast:[11,9],lantern1:[-6.8,-4.7],lantern2:[6.8,-4.7],elowen:[0,-1.5],academy:[0,-14],cart:[-9,2.5],noticeboard:[8.6,1],lantern3:[3.8,7.4],"east-wall":[17.7,0],"west-wall":[-17.7,0]};return Object.fromEntries(Object.entries(probes).map(([id,[x,z]])=>{const p=window.__auroraDebug.getCollisionProbe(x,z);return [id,p.blocked&&p.obstacleId===id]}));});
  if(Object.values(collisionChecks).some(pass=>!pass))throw Error("Collision metadata/probe mismatch: "+JSON.stringify(collisionChecks));
  await page.waitForFunction(()=>Number((document.querySelector("#fps")?.textContent||"").replace(/[^0-9]/g,""))>0,undefined,{timeout:15000,polling:100});
- const startup=await page.evaluate(()=>({cameraButton:Boolean(document.querySelector("#cameraRotate")),assetCredit:document.querySelector("#assetCredit")?.textContent,fps:document.querySelector("#fps")?.textContent,build:document.querySelector("#buildCommit")?.textContent,statusClass:document.querySelector("#status")?.className,audio:document.querySelectorAll("audio,button[aria-label*=som i],button[aria-label*=audio i]").length,interactVisible:getComputedStyle(document.querySelector("#touchInteract")).display!=="none",fallbackVisible:window.__auroraDebug.player.getChildMeshes().some(m=>m.name.startsWith("player-")&&m.visibility>0),activeLights:window.__auroraDebug.scene.lights.filter(light=>light.isEnabled()).length,telemetry:window.__auroraDebug.telemetry()}));
+ const startup=await page.evaluate(()=>({cameraButton:Boolean(document.querySelector("#cameraRotate")),assetCredit:document.querySelector("#assetCredit")?.textContent,fps:document.querySelector("#fps")?.textContent,build:document.querySelector("#buildCommit")?.textContent,statusClass:document.querySelector("#status")?.className,audio:document.querySelectorAll("audio,button[aria-label*=som i]:not(#ambientSettingsOpen),button[aria-label*=audio i]:not(#ambientSettingsOpen)").length,ambient:window.__auroraDebug.getAmbientStatus(),ambientControl:document.querySelectorAll("#ambientSettingsOpen").length,interactVisible:getComputedStyle(document.querySelector("#touchInteract")).display!=="none",fallbackVisible:window.__auroraDebug.player.getChildMeshes().some(m=>m.name.startsWith("player-")&&m.visibility>0),activeLights:window.__auroraDebug.scene.lights.filter(light=>light.isEnabled()).length,telemetry:window.__auroraDebug.telemetry()}));
  const gpuProfiles=await page.evaluate(()=>({
    intelUhd620:window.__auroraDetectIntegratedGpu?.("ANGLE (Intel(R) UHD Graphics 620 Direct3D11)"),
    intelHd620:window.__auroraDetectIntegratedGpu?.("Intel(R) HD Graphics 620"),
@@ -172,8 +185,7 @@ try{
  }));
  if (!deviceProfiles.ipad || !deviceProfiles.androidTablet || deviceProfiles.windowsTouchLaptop || deviceProfiles.desktop) throw Error("Device profile detection failed: " + JSON.stringify(deviceProfiles));
  if (await page.locator("#storyPanel").evaluate(el => el.classList.contains("is-collapsed"))) await page.locator("#storyToggle").click();
- await page.locator("#houseChoices").waitFor({ state: "visible", timeout: 10000 });
- await page.locator('#houseChoices [data-house="Aurora"]').click();
+ await completeCeremonyThroughPortal(page);
  await page.locator("#dialogClose").click();
  await page.locator("#aurora-after-courtyard").waitFor({ state: "visible", timeout: 10000 });
  await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
@@ -244,7 +256,7 @@ try{
  if(externalRequests.length)throw Error("External requests detected (CDN forbidden): "+externalRequests.join(", "));
  const meshoptFree=await page.evaluate(async()=>{for(const name of ["aurora_academy_courtyard.glb","aurora_protagonist_rig.glb"]){const r=await fetch("/assets/"+name);const b=await r.arrayBuffer();const v=new DataView(b);const n=v.getUint32(12,true);const j=JSON.parse(new TextDecoder().decode(b.slice(20,20+n)));if((j.extensionsUsed||[]).includes("EXT_meshopt_compression")||(j.extensionsRequired||[]).includes("EXT_meshopt_compression"))return false;}return true});if(!meshoptFree)throw Error("A published GLB still requires EXT_meshopt_compression");
  const anim=await page.evaluate(()=>Object.fromEntries(Object.entries(window.__auroraAnimations||{}).map(([k,v])=>[k,Boolean(v)])));if(!anim.Idle||!anim.Walk||!anim.CastLume)throw Error("Idle/Walk/CastLume animation group missing: "+JSON.stringify(anim));
- if(startup.audio)throw Error("Audio UI detected; project must remain silent");
+ if(startup.audio||startup.ambientControl!==1||startup.ambient?.enabled!==false||startup.ambient?.contextCount!==0||startup.ambient?.activeSources!==0)throw Error("Only default-silent contextual ambience is allowed: "+JSON.stringify(startup));
  for(const [value,label] of [["low","Baixa"],["balanced","Equilibrada"],["high","Alta"]]){
   await page.locator("#quality").selectOption(value);
   const qualityState = await page.evaluate(() => ({ value: document.querySelector("#quality")?.value, status: document.querySelector("#qualityStatus")?.textContent, renderer: window.__auroraDebug.telemetry().effectiveDpr }));
@@ -289,7 +301,10 @@ try{
  });
  if(!cameraBounds.ok)throw Error("Camera follow/map bounds failed: "+JSON.stringify(cameraBounds));
  const metaBounds=await page.evaluate(async()=>{const r=await fetch("/assets/courtyard_meta.json");return (await r.json()).bounds;});
- if(Object.keys(metaBounds).some(key=>Math.abs(cameraBounds.bounds[key]-metaBounds[key])>0.001))throw Error("Camera bounds differ from courtyard_meta.json: "+JSON.stringify({camera:cameraBounds.bounds,meta:metaBounds}));
+ // Original baked courtyard still owns its 3 unchanged sides. The independently
+ // collidable southern landscape expands only maxZ; assert the exact effective bounds.
+ const expectedCourtBounds={...metaBounds,maxZ:ARRIVAL_EXTENSION_BOUNDS.maxZ};
+ if(Object.keys(expectedCourtBounds).some(key=>Math.abs(cameraBounds.bounds[key]-expectedCourtBounds[key])>0.001))throw Error("Camera bounds differ from original courtyard plus physical south extension: "+JSON.stringify({camera:cameraBounds.bounds,meta:metaBounds,expected:expectedCourtBounds}));
  const pos=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
  await page.evaluate(()=>{window.__auroraDebug.saveProgress();window.__auroraDebug.saveStory()});
  await page.waitForFunction(({x,z})=>{let s=JSON.parse(localStorage.getItem("aurora-pilot-v1")||"null");return s&&Math.abs(s.x-x)<.02&&Math.abs(s.z-z)<.02},pos,{timeout:15000,polling:100});
@@ -338,7 +353,7 @@ try{
  await castAtLantern(6.8,-4.7,"lantern2");
  await castAtLantern(3.8,7.4,"lantern3");
  if(await page.evaluate(()=>window.__auroraDebug.getQuestStep())!==5)throw Error("Lighting all three lanterns did not unlock house selection");
- await page.locator('#houseChoices [data-house="Aurora"]').click();
+ await completeCeremonyThroughPortal(page);
  await page.waitForFunction(()=>window.__auroraDebug.getQuestStep()===6,undefined,{timeout:5000});
  const journeySave=await page.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")||"null"));
  if(journeySave?.selectedHouse!=="Aurora"||journeySave.litLanterns?.length!==3||!journeySave.spellUnlocked)throw Error("First-year journey did not persist its complete state: "+JSON.stringify(journeySave));

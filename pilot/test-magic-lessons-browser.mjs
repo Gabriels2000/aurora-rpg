@@ -19,7 +19,13 @@ localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCo
 const story=p=>p.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")));
 const action=(p,id)=>p.locator("#lessonDialog [data-lesson-action='"+id+"']").tap();
 const lessonButton=(p,id)=>p.locator("#lessonDialog [data-lesson-id='"+id+"']");
-async function open(p){await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();}
+async function open(p){
+ // room/loaded alone does not mean the transition mask has released input.
+ // Wait for the same gameplay gate that guards lessonUI.open; preserve every
+ // disabled-lesson and mastery assertion after opening.
+ await waitMovementReady(p);await p.locator("#todayToggle").tap();
+ await p.locator("#lessonOpen").tap();await p.locator("#lessonDialog[open]").waitFor({state:"visible",timeout:15000});
+}
 async function atStage(p,n){await p.waitForFunction(n=>document.querySelector("#lessonBody [data-stage]")?.dataset.stage===String(n),n,{timeout:15000,polling:100});}
 async function near(p,id,x,z){await waitMovementReady(p);await p.evaluate(({x,z})=>{const d=window.__auroraDebug;d.player.position.set(x,0,z);d.collider.position.set(x,.86,z);d.camera.target.set(x,2.25,z)},{x,z});await p.waitForFunction(id=>window.__auroraDebug.getNearbyActor()===id,id,{timeout:30000});}
 const touch=p=>p.locator("#touchInteract").tap();

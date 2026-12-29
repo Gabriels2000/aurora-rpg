@@ -1,0 +1,614 @@
+{
+  "schemaVersion": 1,
+  "auditDate": "2026-12-29",
+  "scope": "snapshot local aurora-npc-next e candidato procedural Lote 7 separado; não representa publicação",
+  "currency": "BRL",
+  "newSpend": 0,
+  "newExternalAssetDownloads": 0,
+  "assets": [
+    {
+      "id": "polyhaven:roof_slates_03",
+      "author": "Rob Tuytel",
+      "sourceUrl": "https://polyhaven.com/a/roof_slates_03",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquisition": {
+        "method": "arquivo preexistente; pilot/scripts/fetch-polyhaven-textures.py usa API oficial e User-Agent do projeto",
+        "obtainedDate": null,
+        "auditDate": "2026-12-29",
+        "evidence": "script/documentação do repositório e hash do arquivo atual; não há registro independente da data de obtenção"
+      },
+      "file": "pilot/public/assets/materials/slate-stone.webp",
+      "modifications": [
+        "difuso 1K do asset; WebP q60 m6, resize 1024×1024 conforme script de obtenção existente"
+      ],
+      "attribution": "Crédito voluntário dos arquivos; HUD indica Texturas: Poly Haven (CC0). API ao vivo teria crédito exigido; nenhum uso em runtime.",
+      "sectors": [
+        "Pátio · kit de ardósia; acabamento modular"
+      ],
+      "status": "local",
+      "bytes": 58262,
+      "sha256": "c1b86f0a224dd6070a0c81fc092db2532e44ddc1f0d08685b9b17e41ee6aa5a5",
+      "width": 1024,
+      "height": 1024,
+      "format": "WebP/RGB",
+      "estimatedRGBAWithMipmapsMiB": 5.36
+    },
+    {
+      "id": "polyhaven:forrest_ground_01",
+      "author": "Rob Tuytel",
+      "sourceUrl": "https://polyhaven.com/a/forrest_ground_01",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquisition": {
+        "method": "arquivo preexistente; pilot/scripts/fetch-polyhaven-textures.py usa API oficial e User-Agent do projeto",
+        "obtainedDate": null,
+        "auditDate": "2026-12-29",
+        "evidence": "script/documentação do repositório e hash do arquivo atual; não há registro independente da data de obtenção"
+      },
+      "file": "pilot/public/assets/materials/moss-ground.webp",
+      "modifications": [
+        "difuso 1K do asset; WebP q60 m6, resize 1024×1024 conforme script de obtenção existente"
+      ],
+      "attribution": "Crédito voluntário dos arquivos; HUD indica Texturas: Poly Haven (CC0). API ao vivo teria crédito exigido; nenhum uso em runtime.",
+      "sectors": [
+        "Pátio · kit de musgo/solo"
+      ],
+      "status": "local",
+      "bytes": 180402,
+      "sha256": "070614b2e6f1dd64ddb47a3767f487d46c96c477bd33c82d58e2c28c7d3862b9",
+      "width": 1024,
+      "height": 1024,
+      "format": "WebP/RGB",
+      "estimatedRGBAWithMipmapsMiB": 5.36
+    },
+    {
+      "id": "polyhaven:weathered_planks",
+      "author": "Dario Barresi (processamento); Dimitrios Savva (imagem original)",
+      "sourceUrl": "https://polyhaven.com/a/weathered_planks",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquisition": {
+        "method": "arquivo preexistente; pilot/scripts/fetch-polyhaven-textures.py usa API oficial e User-Agent do projeto",
+        "obtainedDate": null,
+        "auditDate": "2026-12-29",
+        "evidence": "script/documentação do repositório e hash do arquivo atual; não há registro independente da data de obtenção"
+      },
+      "file": "pilot/public/assets/materials/weathered-wood.webp",
+      "modifications": [
+        "difuso 1K do asset; WebP q60 m6, resize 1024×1024 conforme script de obtenção existente"
+      ],
+      "attribution": "Crédito voluntário dos arquivos; HUD indica Texturas: Poly Haven (CC0). API ao vivo teria crédito exigido; nenhum uso em runtime.",
+      "sectors": [
+        "Pátio · kit de madeira",
+        "Térreo · material compartilhado de carvalho"
+      ],
+      "status": "local",
+      "bytes": 30098,
+      "sha256": "d1aa7db03ef0adc9c4ec55fa88fc69d8290089ab06a935edacc3e72cf4d2e833",
+      "width": 1024,
+      "height": 1024,
+      "format": "WebP/RGB",
+      "estimatedRGBAWithMipmapsMiB": 5.36
+    },
+    {
+      "id": "polyhaven:brass_pan_01",
+      "author": "Rico Cilliers",
+      "sourceUrl": "https://polyhaven.com/a/brass_pan_01",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquisition": {
+        "method": "arquivo preexistente; pilot/scripts/fetch-polyhaven-textures.py usa API oficial e User-Agent do projeto",
+        "obtainedDate": null,
+        "auditDate": "2026-12-29",
+        "evidence": "script/documentação do repositório e hash do arquivo atual; não há registro independente da data de obtenção"
+      },
+      "file": "pilot/public/assets/materials/aged-brass.webp",
+      "modifications": [
+        "difuso 1K do asset; WebP q60 m6, resize 1024×1024 conforme script de obtenção existente"
+      ],
+      "attribution": "Crédito voluntário dos arquivos; HUD indica Texturas: Poly Haven (CC0). API ao vivo teria crédito exigido; nenhum uso em runtime.",
+      "sectors": [
+        "Pátio · acabamento em latão",
+        "Térreo · material compartilhado de latão"
+      ],
+      "status": "local",
+      "bytes": 41308,
+      "sha256": "5e35b776f64925f6b8a6e24b04095984ee7fc9d0d09e14b182cb5367014510c3",
+      "width": 1024,
+      "height": 1024,
+      "format": "WebP/RGB",
+      "estimatedRGBAWithMipmapsMiB": 5.36
+    },
+    {
+      "id": "aurora:aurora_academy_courtyard.glb",
+      "author": "Projeto Aurora RPG (autoria interna dos geradores; autores individuais não declarados no arquivo)",
+      "sourceUrl": "https://github.com/Gabriels2000/aurora-rpg/blob/rebuild/blender-babylon-pilot/blender/build_courtyard.py",
+      "license": "Material original do projeto; licença pública específica da arte não declarada nesta cópia",
+      "licenseUrl": null,
+      "acquisition": {
+        "method": "geração interna Blender + processamento GLB; fonte lida na referência local do projeto",
+        "obtainedDate": null,
+        "auditDate": "2026-12-29",
+        "evidence": "arquivo binário e gerador declarados; scripts Blender fora desta cópia parcial"
+      },
+      "file": "pilot/public/assets/aurora_academy_courtyard.glb",
+      "modifications": [
+        "arte procedural original no Blender 4.2.9 conforme pipeline; export GLB; metadado do arquivo declara glTF-Transform v4.5.1; KHR_mesh_quantization; sem EXT_meshopt_compression",
+        "Pátio: AO baked/18 imagens WebP incorporadas; protagonista: paleta PNG/rig/animações"
+      ],
+      "attribution": "Autoria do projeto; não atribuir a pacote terceiro. Art output distinto da licença GPL da ferramenta/script.",
+      "sectors": [
+        "Pátio",
+        "Elowen no pátio"
+      ],
+      "status": "local",
+      "bytes": 2474568,
+      "sha256": "fe33c6b5c988acf4e39cc0c5c1a887bf795a26aa2213371fd1e2f97a329cfb45",
+      "triangles": 42244,
+      "primitives": 18,
+      "materials": 18,
+      "textures": 18,
+      "extensions": [
+        "EXT_texture_webp",
+        "KHR_materials_emissive_strength",
+        "KHR_mesh_quantization"
+      ],
+      "animations": [],
+      "embeddedImages": [
+        {
+          "name": "Academy stone procedural",
+          "mimeType": "image/webp"
+        },
+        {
+          "name": "Evergreen highlight_AO_Baked_Base",
+          "mimeType": "image/webp"
+        },
+        {
+          "name": "Deep evergreen_AO_Baked_Base",
+          "mimeType": "image/webp"
+        },
+        {
+          "name": "Deep moss ground procedural",
+          "mimeType": "image/webp"
+        },
+        {
+          "name": "Slate roofing procedural",
+          "mimeType": "image/webp"
+        },
+        {
+          "name": "Brushed brass procedural",
+          "mimeType": "image/webp"
+        },
+        {
+          "name": "Aged red cedar procedural",
+          "mimeType": "image/webp"
+        },
+        {
+          "name": "Amber window glass_AO_Baked_Base",
+          "mimeType": "image/webp"
+        },
+        {
+          "name": "Teal rune glass_AO_Baked_Base",
+          "mimeType": "image/webp"
+        },
+        {
+          "name": "Autumn amber foliage_AO_Baked_Base",
+          "mimeType": "image/webp"
+        },
+        {
+          "name": "Forged dark iron procedural",
+          "mimeType": "image/webp"
+        },
+        {
+          "name": "Old parchment_AO_Baked_Base",
+          "mimeType": "image/webp"
+        },
+        {
+          "name": "Oxblood cloth_AO_Baked_Base",
+          "mimeType": "image/webp"
+        },
+        {
+          "name": "Elowen layered robe_AO_Baked_Base",
+          "mimeType": "image/webp"
+        },
+        {
+          "name": "Elowen teal mantle_AO_Baked_Base",
+          "mimeType": "image/webp"
+        },
+        {
+          "name": "Elowen warm skin_AO_Baked_Base",
+          "mimeType": "image/webp"
+        },
+        {
+          "name": "Elowen chestnut hair_AO_Baked_Base",
+          "mimeType": "image/webp"
+        },
+        {
+          "name": "Elowen illuminated amber book_AO_Baked_Base",
+          "mimeType": "image/webp"
+        }
+      ],
+      "generator": "glTF-Transform v4.5.1"
+    },
+    {
+      "id": "aurora:aurora_protagonist_rig.glb",
+      "author": "Projeto Aurora RPG (autoria interna dos geradores; autores individuais não declarados no arquivo)",
+      "sourceUrl": "https://github.com/Gabriels2000/aurora-rpg/blob/rebuild/blender-babylon-pilot/blender/build_protagonist_rig.py",
+      "license": "Material original do projeto; licença pública específica da arte não declarada nesta cópia",
+      "licenseUrl": null,
+      "acquisition": {
+        "method": "geração interna Blender + processamento GLB; fonte lida na referência local do projeto",
+        "obtainedDate": null,
+        "auditDate": "2026-12-29",
+        "evidence": "arquivo binário e gerador declarados; scripts Blender fora desta cópia parcial"
+      },
+      "file": "pilot/public/assets/aurora_protagonist_rig.glb",
+      "modifications": [
+        "arte procedural original no Blender 4.2.9 conforme pipeline; export GLB; metadado do arquivo declara glTF-Transform v4.5.1; KHR_mesh_quantization; sem EXT_meshopt_compression",
+        "Paleta PNG e animações Idle/Walk/CastLume"
+      ],
+      "attribution": "Autoria do projeto; não atribuir a pacote terceiro. Art output distinto da licença GPL da ferramenta/script.",
+      "sectors": [
+        "Protagonista em todos os setores"
+      ],
+      "status": "local",
+      "bytes": 421416,
+      "sha256": "ba33ae088ec97325c138fb5edf46950e49cd1d1af0e5bcc4c06535247f6e7963",
+      "triangles": 16940,
+      "primitives": 38,
+      "materials": 5,
+      "textures": 1,
+      "extensions": [
+        "KHR_mesh_quantization"
+      ],
+      "animations": [
+        "CastLume",
+        "Idle",
+        "Walk"
+      ],
+      "embeddedImages": [
+        {
+          "name": "PaletteBaseColor",
+          "mimeType": "image/png"
+        }
+      ],
+      "generator": "glTF-Transform v4.5.1"
+    },
+    {
+      "id": "aurora:courtyard-meta",
+      "author": "Projeto Aurora RPG (autoria interna dos geradores; autores individuais não declarados no arquivo)",
+      "sourceUrl": "https://github.com/Gabriels2000/aurora-rpg/blob/rebuild/blender-babylon-pilot/blender/build_courtyard.py",
+      "license": "Material original do projeto; licença pública específica da arte não declarada nesta cópia",
+      "licenseUrl": null,
+      "acquisition": {
+        "method": "geração/edição interna; arquivo preexistente",
+        "obtainedDate": null,
+        "auditDate": "2026-12-29"
+      },
+      "file": "pilot/public/assets/courtyard_meta.json",
+      "modifications": [
+        "Metadados/colliders/âncoras dos limites jogáveis do pátio"
+      ],
+      "attribution": "Projeto Aurora",
+      "sectors": [
+        "Pátio",
+        "atlas",
+        "salvamento"
+      ],
+      "status": "local",
+      "bytes": 1706,
+      "sha256": "0932b92abb2a4a80f876d1a81d2e098acb824e32fbcb7ebd7f547118a80304b7"
+    },
+    {
+      "id": "aurora:academic-architecture",
+      "author": "Projeto Aurora RPG (autoria interna dos geradores; autores individuais não declarados no arquivo)",
+      "sourceUrl": "https://github.com/Gabriels2000/aurora-rpg",
+      "license": "Material original do projeto; licença pública específica da arte não declarada nesta cópia",
+      "licenseUrl": null,
+      "acquisition": {
+        "method": "fontes procedurais locais do projeto",
+        "obtainedDate": null,
+        "auditDate": "2026-12-29"
+      },
+      "file": null,
+      "modifications": [
+        "geometria modular, objetos, paredes, percurso e portas por código; alguns materiais partilham mapas locais já registrados"
+      ],
+      "attribution": "Autoria interna; nenhuma atribuição de terceiro específica declarada.",
+      "sectors": [
+        "Térreo",
+        "oito níveis",
+        "biblioteca",
+        "torres",
+        "subsolo"
+      ],
+      "status": "local-procedural",
+      "sourceFiles": [
+        "pilot/src/reception.js",
+        "pilot/src/academic-sectors.js",
+        "pilot/src/academic-access.js",
+        "pilot/src/automatic-doors.js",
+        "pilot/src/castle-layout.js"
+      ],
+      "missingInSnapshot": []
+    },
+    {
+      "id": "aurora:gardens-legacy",
+      "author": "Projeto Aurora RPG (autoria interna dos geradores; autores individuais não declarados no arquivo)",
+      "sourceUrl": "https://github.com/Gabriels2000/aurora-rpg",
+      "license": "Material original do projeto; licença pública específica da arte não declarada nesta cópia",
+      "licenseUrl": null,
+      "acquisition": {
+        "method": "fontes procedurais locais do projeto",
+        "obtainedDate": null,
+        "auditDate": "2026-12-29"
+      },
+      "file": null,
+      "modifications": [
+        "procedural de materiais/malhas por lote; arquitetura e espécimes originais"
+      ],
+      "attribution": "Autoria interna; nenhuma atribuição de terceiro específica declarada.",
+      "sectors": [
+        "Jardins",
+        "três estufas",
+        "pontes"
+      ],
+      "status": "local-procedural",
+      "sourceFiles": [
+        "pilot/src/greenhouse-garden.js"
+      ],
+      "missingInSnapshot": []
+    },
+    {
+      "id": "aurora:residences",
+      "author": "Projeto Aurora RPG (autoria interna dos geradores; autores individuais não declarados no arquivo)",
+      "sourceUrl": "https://github.com/Gabriels2000/aurora-rpg",
+      "license": "Material original do projeto; licença pública específica da arte não declarada nesta cópia",
+      "licenseUrl": null,
+      "acquisition": {
+        "method": "fontes procedurais locais do projeto",
+        "obtainedDate": null,
+        "auditDate": "2026-12-29"
+      },
+      "file": null,
+      "modifications": [
+        "geometria, móveis e revestimentos procedurais, sem pack externo declarado"
+      ],
+      "attribution": "Autoria interna; nenhuma atribuição de terceiro específica declarada.",
+      "sectors": [
+        "Casas",
+        "alas residenciais",
+        "dormitórios"
+      ],
+      "status": "local-procedural",
+      "sourceFiles": [
+        "pilot/src/house-residence.js",
+        "pilot/src/residence-wings.js",
+        "pilot/src/residence-surfaces.js"
+      ],
+      "missingInSnapshot": []
+    },
+    {
+      "id": "aurora:school-life",
+      "author": "Projeto Aurora RPG (autoria interna dos geradores; autores individuais não declarados no arquivo)",
+      "sourceUrl": "https://github.com/Gabriels2000/aurora-rpg",
+      "license": "Material original do projeto; licença pública específica da arte não declarada nesta cópia",
+      "licenseUrl": null,
+      "acquisition": {
+        "method": "fontes procedurais locais do projeto",
+        "obtainedDate": null,
+        "auditDate": "2026-12-29"
+      },
+      "file": null,
+      "modifications": [
+        "NPCs, guardiões, formas e animações procedurais originais"
+      ],
+      "attribution": "Autoria interna; nenhuma atribuição de terceiro específica declarada.",
+      "sectors": [
+        "Térreo",
+        "setores acadêmicos",
+        "residências"
+      ],
+      "status": "local-procedural",
+      "sourceFiles": [
+        "pilot/src/school-population.js",
+        "pilot/src/castle-life.js"
+      ],
+      "missingInSnapshot": []
+    },
+    {
+      "id": "aurora:temporus",
+      "author": "Projeto Aurora RPG (autoria interna dos geradores; autores individuais não declarados no arquivo)",
+      "sourceUrl": "https://github.com/Gabriels2000/aurora-rpg",
+      "license": "Material original do projeto; licença pública específica da arte não declarada nesta cópia",
+      "licenseUrl": null,
+      "acquisition": {
+        "method": "fontes procedurais locais do projeto",
+        "obtainedDate": null,
+        "auditDate": "2026-12-29"
+      },
+      "file": null,
+      "modifications": [
+        "Coelho Temporus original, malhas e animações procedurais"
+      ],
+      "attribution": "Autoria interna; nenhuma atribuição de terceiro específica declarada.",
+      "sectors": [
+        "Jardins",
+        "companheiro móvel"
+      ],
+      "status": "local-procedural",
+      "sourceFiles": [
+        "pilot/src/temporus-follower.js",
+        "pilot/src/temporus-quest.js"
+      ],
+      "missingInSnapshot": []
+    },
+    {
+      "id": "aurora:magic-research",
+      "author": "Projeto Aurora RPG (autoria interna dos geradores; autores individuais não declarados no arquivo)",
+      "sourceUrl": "https://github.com/Gabriels2000/aurora-rpg",
+      "license": "Material original do projeto; licença pública específica da arte não declarada nesta cópia",
+      "licenseUrl": null,
+      "acquisition": {
+        "method": "fontes procedurais locais do projeto",
+        "obtainedDate": null,
+        "auditDate": "2026-12-29"
+      },
+      "file": null,
+      "modifications": [
+        "efeitos silenciosos e inscrições rúnicas originais, geometria emitente sem asset externo"
+      ],
+      "attribution": "Autoria interna; nenhuma atribuição de terceiro específica declarada.",
+      "sectors": [
+        "Pátio",
+        "galerias",
+        "salas acadêmicas",
+        "jardins",
+        "subsolo"
+      ],
+      "status": "local-procedural",
+      "sourceFiles": [
+        "pilot/src/cast-presentation.js",
+        "pilot/src/research-world.js",
+        "pilot/src/research-data.js"
+      ],
+      "missingInSnapshot": []
+    },
+    {
+      "id": "aurora:atlas-hud",
+      "author": "Projeto Aurora RPG (autoria interna dos geradores; autores individuais não declarados no arquivo)",
+      "sourceUrl": "https://github.com/Gabriels2000/aurora-rpg",
+      "license": "Material original do projeto; licença pública específica da arte não declarada nesta cópia",
+      "licenseUrl": null,
+      "acquisition": {
+        "method": "fontes procedurais locais do projeto",
+        "obtainedDate": null,
+        "auditDate": "2026-12-29"
+      },
+      "file": null,
+      "modifications": [
+        "Canvas/HTML/CSS/SVG inline gerados em código; sem tile pack, fonte ou ícone baixado declarado"
+      ],
+      "attribution": "Autoria interna; nenhuma atribuição de terceiro específica declarada.",
+      "sectors": [
+        "Todos os setores",
+        "atlas",
+        "Grimório",
+        "aulas"
+      ],
+      "status": "local-procedural",
+      "sourceFiles": [
+        "pilot/src/main.js",
+        "pilot/src/ui/corner-hud.js",
+        "pilot/src/ui/grimoire.js",
+        "pilot/src/ui/grimoire.css",
+        "pilot/src/ui/magic-practice-diagram.js"
+      ],
+      "missingInSnapshot": []
+    },
+    {
+      "id": "aurora:lote7-garden-expansion",
+      "author": "Projeto Aurora RPG (autoria interna dos geradores; autores individuais não declarados no arquivo)",
+      "sourceUrl": "https://github.com/Gabriels2000/aurora-rpg",
+      "license": "Material original do projeto; licença pública específica da arte não declarada nesta cópia",
+      "licenseUrl": null,
+      "acquisition": {
+        "method": "geração procedural em candidato Lote 7 separado",
+        "obtainedDate": "2026-12-29",
+        "auditDate": "2026-12-29"
+      },
+      "file": null,
+      "modifications": [
+        "Três anexos/terraços; Pátio Botânico provisório; duas pontes adicionais; fonte estática; materiais e malhas originais"
+      ],
+      "attribution": "Projeto Aurora",
+      "sectors": [
+        "Jardins e estufas Lote 7"
+      ],
+      "status": "candidate-local-tested-not-published",
+      "sourceFiles": [
+        "pilot/src/garden-expansion.js",
+        "pilot/src/greenhouse-garden.js"
+      ],
+      "measuredWalkableSquareM": 771.33,
+      "legacyWalkableSquareM": 286.86,
+      "ownTriangles": 30564,
+      "ownBatches": 12,
+      "additionalLights": 0
+    },
+    {
+      "id": "candidate:ambientcg-PavingStones036",
+      "author": "ambientCG (publicador; autor individual não identificado na página consultada)",
+      "sourceUrl": "https://ambientcg.com/a/PavingStones036",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://docs.ambientcg.com/license/",
+      "acquisition": {
+        "method": "somente avaliação de página oficial; não baixado",
+        "obtainedDate": null,
+        "auditDate": "2026-12-29"
+      },
+      "file": null,
+      "modifications": [
+        "proposta: extrair único albedo e converter WebP 512 somente após aprovação e A/B"
+      ],
+      "attribution": "Opcional; registrar ambientCG e URL se obtido.",
+      "sectors": [
+        "Pátio Botânico · pavimento candidato"
+      ],
+      "status": "evaluated-not-acquired",
+      "listedSourceArchiveBytesApprox": 9000000,
+      "targetLocalBytesMax": 102400,
+      "targetTextureMiBEstimated": 1.34
+    },
+    {
+      "id": "aurora:ambient-noise-lote7",
+      "author": "Aurora RPG / equipe do projeto",
+      "sourceUrl": "Autoria interna; sem URL externa",
+      "license": "Autoral do projeto; nenhuma licença de terceiro",
+      "acquisition": {
+        "method": "Síntese do ruído original em runtime, exclusivamente após ativação explícita",
+        "obtainedDate": "2026-12-29",
+        "auditDate": "2026-12-29",
+        "evidence": "Código gerador determinístico local"
+      },
+      "file": null,
+      "sourceFiles": [
+        "pilot/src/ambient-engine.js",
+        "pilot/src/ui/ambient-settings.js",
+        "pilot/src/ui/ambient-settings.css"
+      ],
+      "modifications": [
+        "Seis texturas contínuas de ruído filtrado mono, sem notas ou eventos discretos; taper circular e ganhos contextuais"
+      ],
+      "attribution": "Nenhum recurso de terceiros ou licença externa.",
+      "sectors": [
+        "Pátio",
+        "Jardins",
+        "Térreo",
+        "Níveis acadêmicos",
+        "Biblioteca e mezanino",
+        "Residências",
+        "Torres",
+        "Subsolo",
+        "Claustro dos Arcos",
+        "Câmara da Cerimônia de Seleção"
+      ],
+      "status": "local-procedural",
+      "externalBytes": 0,
+      "maxCachedPcmBytes": 2304000,
+      "maxSimultaneousSources": 6
+    }
+  ],
+  "recommendedSpecificResources": [
+    "polyhaven:forrest_ground_01",
+    "polyhaven:weathered_planks",
+    "candidate:ambientcg-PavingStones036"
+  ],
+  "notes": [
+    "Campos obtainedDate nulos significam data histórica desconhecida, não data inventada.",
+    "Licença do código do editor não equivale à dos assets/obra produzida.",
+    "Estimativas RGBA 4 bytes/pixel ×1,34 não medem VRAM física; triângulos dos accessors não são draw calls reais.",
+    "Candidatos não baixados ou não publicados não são alegados como incorporados."
+  ]
+}

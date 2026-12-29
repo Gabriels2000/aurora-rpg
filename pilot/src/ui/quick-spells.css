@@ -1,0 +1,31 @@
+/* One extra 44px control; modal does not add a renderer pass or gameplay
+   permission. The actual cast button remains #magic for old controls/tests. */
+#actions #magic{color:var(--quick-spell-color,#ffcf76);border-color:var(--quick-spell-color,#ffcf76)}
+#actions #quickSpellToggle{color:#e5d0a0;min-width:44px;min-height:44px}
+#actions #quickSpellToggle[aria-expanded="true"]{background:#334f59}
+#actions #magic .quick-active-label{display:block;top:-25px;color:var(--quick-spell-color,#ffcf76)}
+#quickSpellDialog{box-sizing:border-box;position:fixed;inset:auto 50% calc(86px + env(safe-area-inset-bottom)) auto;transform:translateX(50%);margin:0;width:min(360px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));max-height:min(480px,calc(100dvh - 110px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));overflow:auto;overscroll-behavior:contain;padding:13px;border:1px solid #d6b878;border-radius:15px;background:linear-gradient(145deg,#1b3549,#102131);color:#ffebcf;box-shadow:0 12px 36px #0008;font:12px/1.4 system-ui,sans-serif}
+#quickSpellDialog::backdrop{background:#08131a74}
+#quickSpellDialog header{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:5px}
+#quickSpellDialog h2{font:700 18px Georgia,serif;color:#f7d79e;margin:0}
+#quickSpellClose{min-width:44px;min-height:44px;padding:0;border:1px solid #b19d77;border-radius:10px;background:#1a3245;color:#f9e4bd;font-size:26px;cursor:pointer;touch-action:manipulation}
+#quickSpellStatus{margin:4px 0 9px;color:#d8e6e7}
+#quickSpellList{display:grid;gap:5px}
+#quickSpellList button{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:7px;min-height:48px;padding:7px;text-align:left;border:1px solid #587484;border-radius:10px;background:#172e40;color:#fff2d7;cursor:pointer;touch-action:manipulation}
+#quickSpellList button[aria-pressed="true"]{border-color:var(--quick-spell-color);background:#264352}
+#quickSpellList button:focus-visible,#quickSpellClose:focus-visible{outline:2px solid #b1e7eb;outline-offset:2px}
+#quickSpellList kbd{display:grid;place-items:center;width:26px;height:28px;border-radius:7px;border:1px solid var(--quick-spell-color);color:var(--quick-spell-color);font-weight:800}
+#quickSpellList strong{display:block;color:var(--quick-spell-color);font-size:13px}
+#quickSpellList .quick-scope{display:block;font-size:10px;color:#d2e0e4;line-height:1.25}
+#quickSpellList .quick-selected{color:#dcf1dd;font-size:10px;font-weight:800}
+.quick-spell-note{font-size:10px;color:#bcd1d3;margin:9px 0 0}
+#quickSpellFeedback{pointer-events:none;position:fixed;z-index:44;top:clamp(108px,26dvh,180px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(300px,70vw);padding:8px 10px;border:1px solid #c6b477;border-radius:9px;background:#152a3be8;color:#fff0cf;font:700 11px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 4px 16px #0006}
+#quickSpellFeedback[data-tone="blocked"]{border-color:#d6a27b;color:#ffdbb7}
+#quickSpellFeedback[hidden]{display:none}
+@media(max-width:760px),(orientation:landscape) and (max-height:600px){
+ #actions #magic{display:grid;grid-template-rows:23px 11px;place-content:center;gap:0}
+ #actions #magic svg{width:20px;height:20px}
+ #actions #magic .quick-active-label{display:block!important;position:static;background:none;padding:0;border-radius:0;color:var(--quick-spell-color);font:800 8px/1 system-ui,sans-serif;max-width:42px}
+ #quickSpellDialog{inset:auto calc(8px + env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) auto;transform:none;max-height:calc(100dvh - 84px - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
+}
+@media(max-width:350px) and (orientation:portrait){#actions:not([hidden]){gap:3px;padding:2px}#actions button,#actions #magic,#actions #quickSpellToggle{width:44px;height:44px;min-width:44px;min-height:44px}}

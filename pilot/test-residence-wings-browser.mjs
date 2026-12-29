@@ -51,6 +51,7 @@ try{
     assert((await page.locator("#dialogText").innerText()).includes("Fechados"));await page.locator("#dialogClose").tap();
     await teleport(page,sign*14.3,2.02,"residence-private-rest");
     await page.locator("#touchInteract").tap();
+    await page.locator("#residencePoseEndDay").tap();
     await page.waitForFunction(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")).arrivalDayClosed===true);
     await page.locator("#dialogClose").tap();await page.waitForTimeout(600);
     // The assignment, day closure and private position must travel together.

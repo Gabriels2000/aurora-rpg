@@ -3,6 +3,8 @@ import {mountResidenceSurfaces} from "./residence-surfaces.js";
 import {mountSchoolPopulation,GROUND_POPULATION_ROUTES} from "./school-population.js";
 import {LEGACY_GALLERY_EDGE,GALLERY_OUTER_EDGE,GALLERY_WALK_EDGE,GALLERY_EXTENSION_FURNITURE,GALLERY_EXTENSION_ROUTES,galleryExtensionDrawing} from "./gallery-expansion.js";
 import {mountAutomaticWingDoors} from "./automatic-doors.js";
+import {PORTRAIT_PASSAGE,passageDoorRects,passageCorridor} from "./portrait-passage-state.js";
+import {mountPortraitPassage} from "./portrait-passage.js";
 import {Color3, DynamicTexture, Mesh, MeshBuilder, StandardMaterial, TransformNode, VertexBuffer, VertexData} from "@babylonjs/core";
 
 export const stops = [
@@ -55,7 +57,8 @@ export const hallDialogue = Object.freeze({
   monitor:"Monitora da Academia • Bem-vindo! A Galeria de Clubes fica nesta ala. As residências só recebem alunos autorizados.",
   student:"Estudante da Academia • A recepção fica ao sul. Se quiser voltar, atravesse qualquer uma das duas passagens desta ala."
 });
-export function hallLocation(x,z){
+export function hallLocation(x,z,discovered=false){
+  if(discovered&&passageCorridor(x,z))return {id:PORTRAIT_PASSAGE.id,label:PORTRAIT_PASSAGE.label};
   const room=wingRooms.find(r=>x>r.minX && x<r.maxX && z>r.minZ && z<r.maxZ);
   if(room)return room;
   if(Math.abs(x)>14.6 && z<WING_LAYOUT.south)return {id:x>0?"east":"west",label:x>0?"Ala Leste":"Ala Oeste"};
@@ -67,10 +70,10 @@ export function hallLocation(x,z){
 }
 const roomWalls=wingRooms.flatMap(r=>{
   const pieces=[[r.minZ,r.z-1.55],[r.z+1.55,r.maxZ]];
-  return [
-    ...pieces.map(([a,b])=>({x:r.side*WING_LAYOUT.innerX,z:(a+b)/2,w:.34,d:b-a})),
-    {x:r.side*(WING_LAYOUT.innerX+WING_LAYOUT.outerX)/2,z:r.z<-45?r.maxZ:r.minZ,w:WING_LAYOUT.outerX-WING_LAYOUT.innerX,d:.34}
-  ];
+  const endZ=r.z<-45?r.maxZ:r.minZ,plain={x:r.side*(WING_LAYOUT.innerX+WING_LAYOUT.outerX)/2,z:endZ,w:WING_LAYOUT.outerX-WING_LAYOUT.innerX,d:.34};
+  const split=r.side<0&&(r.id==="portraits"||r.id==="trophy")?
+    [[-WING_LAYOUT.outerX,PORTRAIT_PASSAGE.x-PORTRAIT_PASSAGE.half],[PORTRAIT_PASSAGE.x+PORTRAIT_PASSAGE.half,-WING_LAYOUT.innerX]].map(([a,b])=>({x:(a+b)/2,z:endZ,w:b-a,d:.34})):[plain];
+  return [...pieces.map(([a,b])=>({x:r.side*WING_LAYOUT.innerX,z:(a+b)/2,w:.34,d:b-a})),...split];
 });
 const stairObstacles=staircaseObstacles;
 const npcObstacles=[-52.8,-37.4].map(z=>rectangle(26.1-.42,26.1+.42,z-.42,z+.42));
@@ -122,7 +125,7 @@ export const plan={
     ...[-1,1].flatMap(s=>[-15,-23].map(z=>rectangle(s*4.25-.48,s*4.25+.48,z-.48,z+.48))),
     ...[-1,1].map(s=>rectangle(s*7-2.6,s*7+2.6,-24,-23.5)),
     ...sideWallObstacles,...portalJambObstacles,...wingBoundaryObstacles,...wingPillarObstacles,
-    ...roomWalls.map(({x,z,w,d})=>rectangle(x-w/2,x+w/2,z-d/2,z+d/2)),...stairObstacles,...npcObstacles,...smallProps,...expandedFurnitureObstacles,
+    ...roomWalls.map(({x,z,w,d})=>rectangle(x-w/2,x+w/2,z-d/2,z+d/2)),...passageDoorRects,...stairObstacles,...npcObstacles,...smallProps,...expandedFurnitureObstacles,
     rectangle(-16,-8,-32.2,-31.8),rectangle(8,16,-32.2,-31.8),rectangle(-16,16,-57.35,-56.95)
   ],
   anchors:{
@@ -135,9 +138,17 @@ export const plan={
     eastSouthPassage:{id:"eastSouthPassage",label:"Passagem Leste Sul",x:14.8,z:-39.5,radius:1.4}
   }
 };
-export function blocked(x,z) {
+const openPassageObstacles=plan.obstacles.filter(r=>!passageDoorRects.includes(r));
+const passageAnchor=Object.freeze({id:PORTRAIT_PASSAGE.id,label:PORTRAIT_PASSAGE.label,x:PORTRAIT_PASSAGE.x,z:(PORTRAIT_PASSAGE.portraitZ+PORTRAIT_PASSAGE.trophyZ)/2,radius:1.1});
+const discoveredAnchors=Object.freeze({...plan.anchors,[passageAnchor.id]:passageAnchor});
+const discoveredClosedPlan=Object.freeze({...plan,anchors:discoveredAnchors});
+const discoveredOpenPlan=Object.freeze({...plan,obstacles:openPassageObstacles,anchors:discoveredAnchors});
+export function hallPlanWithPassage(discovered=false,open=false){
+  return discovered?(open?discoveredOpenPlan:discoveredClosedPlan):plan;
+}
+export function blocked(x,z,open=false) {
   const contains = (r,m)=>x>=r.minX-m && x<=r.maxX+m && z>=r.minZ-m && z<=r.maxZ+m;
-  return !plan.walkable.some(r=>contains(r,-.34)) || plan.obstacles.some(r=>contains(r,.34));
+  return !plan.walkable.some(r=>contains(r,-.34)) || (open?openPassageObstacles:plan.obstacles).some(r=>contains(r,.34));
 }
 
 // Construct on first entrance. One static batch for each finish.
@@ -505,9 +516,9 @@ export function makeHall(scene,textures={},populationOptions={}) {
     galleryPennant(x,northBack,m,mark);
   // Two additional originals from the existing portrait atlas, on the
   // existing north wall; no new NPC or collectible claim.
-  picture(-33.56,2.06,-42.76,2,1.34,1.82);
-  picture(-35.26,2.06,-42.76,3,1.34,1.82);
-  for(const x of [-33.56,-35.26])box(brass,x,1.03,-42.54,.63,.085,.07);
+  // The first existing painted atlas panel now has a real hinge.
+  picture(-35.78,2.06,-42.76,3,1.34,1.82);
+  box(brass,-35.78,1.03,-42.54,.63,.085,.07);
   // Clubs: cork-like displays with untitled parchment sheets; the actual
   // club interactions/permissions are not changed by these visual boards.
   for(const [x,mat] of [[32.72,leaf],[35.02,blue]]){
@@ -578,6 +589,11 @@ export function makeHall(scene,textures={},populationOptions={}) {
     box(walnut,x,.17,z,w+.06,.34,d+.06);
     box(brass,x,1.10,z,w+.08,.075,d+.08);
     upperWall({x,z,w,d});
+  }
+  // Door lintels are structural, above the 2.15m protagonist.
+  for(const z of [PORTRAIT_PASSAGE.portraitZ,PORTRAIT_PASSAGE.trophyZ]){
+    box(stone,PORTRAIT_PASSAGE.x,3.14,z,PORTRAIT_PASSAGE.half*2,.99,.34);
+    box(brass,PORTRAIT_PASSAGE.x,2.65,z,PORTRAIT_PASSAGE.half*2,.08,.39);
   }
   // Monumental original Aurora north terminus: masonry reveals, pointed
   // lancets, a central star rosette and a continuous cornice. All relief is
@@ -780,9 +796,11 @@ export function makeHall(scene,textures={},populationOptions={}) {
   for(const wall of officeWalls)upperWall(wall,1.56,3.65);
   const castleLife=mountSchoolPopulation(scene,root,{...populationOptions,routes:[...GROUND_POPULATION_ROUTES,...GALLERY_EXTENSION_ROUTES],blocked});
   const doors=mountAutomaticWingDoors(scene,root,wingRooms,{wood:walnut,trim:brass});
+  const portraitPassage=mountPortraitPassage(scene,root,{wood:walnut,trim:brass,painting:painted,initialOpen:populationOptions.portraitPassageOpen===true,
+    reducedMotion:globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true});
   let disposed=false,sealLit=false;
   return {
-    root,doors,
+    root,doors,portraitPassage,
     lifeStatus:()=>castleLife.snapshot(),
     socialActors:()=>castleLife.socialActors(),engageCitizen:(id,player)=>castleLife.engageCitizen(id,player),releaseCitizen:()=>castleLife.releaseCitizen(),
     updateView(position,camera){
@@ -790,6 +808,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
       const dx=camera.x-position.x,dz=camera.z-position.z;
       const now=performance.now()*.001;
       doors.update(position,now);
+      portraitPassage.update(now);
       castleLife.update(position,now);
       if(sealLit){gem.position.y=1.30+Math.sin(now*2.2)*.13;gem.rotation.y=now*.8;}
       for(const npc of livingNpcs){
@@ -813,6 +832,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
       if(disposed)return;
       disposed=true;
       doors.dispose();
+      portraitPassage.dispose();
       castleLife.dispose();
       for(const mat of shared)mat.diffuseTexture=null;
       painted.diffuseTexture=null;

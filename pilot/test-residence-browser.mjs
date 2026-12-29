@@ -48,11 +48,13 @@ try{
     if(house==="Aurora"){
       await teleport(page,-4.12,-5.85,"residence-rest");
       await page.locator("#touchInteract").tap();
-      await page.waitForFunction(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")).arrivalDayClosed===true);
+      await page.locator("#residencePoseEndDay").tap();
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")).arrivalDayClosed===true);
       assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")).actionDay),2);
       await page.locator("#dialogClose").tap();
       await page.waitForTimeout(600);
       await page.locator("#touchInteract").tap();
+      await page.locator("#residencePoseEndDay").tap();
       await page.waitForFunction(()=>document.getElementById("storyDialog").style.display==="block");
       assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")).actionDay),2);
       await page.locator("#dialogClose").tap();

@@ -45,7 +45,7 @@ export function updateMasterAtlas(dialog,options){
   hint.style.cssText="font-size:11px;color:#d4c4a2";section.append(hint,elevation(master));
   const grid=elem("div");grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:6px";
   const floors=master.sectors.filter(s=>s.kind==="floor").sort((a,b)=>b.level-a.level);
-  const groups=[["Níveis principais",floors],["Torres, mezanino e subsolo",master.sectors.filter(s=>s.kind==="annex")],["Residências e exterior",master.sectors.filter(s=>s.kind==="residence"||s.kind==="exterior")]];
+  const groups=[["Níveis principais",floors],["Torres, mezanino e subsolo",master.sectors.filter(s=>s.kind==="annex")],["Residências e exterior",master.sectors.filter(s=>s.kind==="residence"||s.kind==="exterior"||s.kind==="ceremony")]];
   for(const [name,sectors] of groups){
     const heading=elem("h3",name);heading.style.cssText="grid-column:1/-1;color:#e2c28d;font:600 12px Georgia;margin:8px 0 0";grid.append(heading);
     for(const s of sectors){

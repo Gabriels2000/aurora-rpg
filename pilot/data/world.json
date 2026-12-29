@@ -2695,7 +2695,7 @@
         "preservar D-pad, WASD/setas, câmera e colisões",
         "salvar unlock antes e depois da cutscene",
         "se reduzir movimento, usar fade curto",
-        "não usar áudio de qualquer tipo"
+        "não usar música, vozes, dublagem, narração ou SFX individuais na cutscene; ambiente contextual opcional não é iniciado por eventos"
       ]
     },
     "rules": {

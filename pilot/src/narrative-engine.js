@@ -1,3 +1,4 @@
+import {validPortraitPassage,coherentPortraitPassage} from "./portrait-passage-state.js";
 import {validFieldNotes,fieldNotesCoherent,salvageFieldNotes,fieldNotesAction,fieldNotesView} from "./field-notes.js";
 import {validContacts,contactsCoherent,knownContacts,meetContact} from "./social-progress.js";
 import {PRACTICE_STATIONS,validPractice,practiceCoherent,practiceAction} from "./practice-progress.js";
@@ -19,7 +20,7 @@ export function emptyNarrativeProgress(){return {version:1,guardian:{accepted:fa
 export function isValidNarrativeProgress(p){
   return !!p&&p.version===1&&typeof p.guardian?.accepted==="boolean"&&
     typeof p.guardian.reported==="boolean"&&(!p.guardian.reported||p.guardian.accepted)&&
-    (p.research===undefined||validResearch(p.research))&&validBotany(p.botany)&&validHistoryInvestigation(p.historyInvestigation)&&validRunicReview(p.runicReview)&&validTranslation(p.translation)&&validCastleReview(p.castleReview)&&validFoundationAssessment(p.foundationAssessment)&&validPractice(p.spellPractice)&&validContacts(p.contacts)&&validFieldNotes(p.fieldNotes);
+    (p.research===undefined||validResearch(p.research))&&validBotany(p.botany)&&validHistoryInvestigation(p.historyInvestigation)&&validRunicReview(p.runicReview)&&validTranslation(p.translation)&&validCastleReview(p.castleReview)&&validFoundationAssessment(p.foundationAssessment)&&validPractice(p.spellPractice)&&validContacts(p.contacts)&&validFieldNotes(p.fieldNotes)&&validPortraitPassage(p.portraitPassage);
 }
 export function narrativeFacts(story,wallet){
   const items=Array.isArray(wallet?.inventory)?wallet.inventory:[];
@@ -48,7 +49,7 @@ export function narrativeProgressCoherent(progress,facts){
     translationCoherent(progress.translation,progress.runicReview,progress.research??emptyResearch(),facts)&&
     castleReviewCoherent(progress.castleReview,progress.translation,progress.research??emptyResearch(),facts)&&
     foundationAssessmentCoherent(progress.foundationAssessment,progress.castleReview,progress.research??emptyResearch(),facts)&&
-    practiceCoherent(progress.spellPractice,facts)&&contactsCoherent(progress.contacts,facts)&&fieldNotesCoherent(progress.fieldNotes,progress.guardian,progress.research??emptyResearch(),facts);
+    practiceCoherent(progress.spellPractice,facts)&&contactsCoherent(progress.contacts,facts)&&fieldNotesCoherent(progress.fieldNotes,progress.guardian,progress.research??emptyResearch(),facts)&&coherentPortraitPassage(progress.portraitPassage,progress,facts);
 }
 export function normalizeNarrativeProgress(p,facts){
   // Portable imports are strictly checked before writing. Local recovery may
@@ -62,12 +63,13 @@ export function normalizeNarrativeProgress(p,facts){
     if(!practiceCoherent(p.spellPractice,facts))delete p.spellPractice;
     if(!contactsCoherent(p.contacts,facts))delete p.contacts;
     p.fieldNotes=salvageFieldNotes(p.fieldNotes,p.guardian,p.research,facts);
+    if(!coherentPortraitPassage(p.portraitPassage,p,facts))delete p.portraitPassage;
     for(const field of ["foundationAssessment","castleReview","translation","runicReview","historyInvestigation","botany"]){
       if(narrativeProgressCoherent(p,facts))break;delete p[field];
     }
     if(!narrativeProgressCoherent(p,facts))return {...emptyNarrativeProgress(),...(practiceCoherent(p.spellPractice,facts)&&p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{}),...(contactsCoherent(p.contacts,facts)&&p.contacts?{contacts:{version:1,met:[...p.contacts.met]}}:{})};
   }
-  return {version:1,guardian:{accepted:p.guardian.accepted,reported:p.guardian.reported},research:normalizeResearch(p.research),...(p.botany?{botany:{version:1,evidence:[...p.botany.evidence]}}:{}),...(p.historyInvestigation?{historyInvestigation:{version:1,evidence:[...p.historyInvestigation.evidence]}}:{}),...(p.runicReview?{runicReview:{...p.runicReview}}:{}),...(p.translation?{translation:{version:1,solved:[...p.translation.solved]}}:{}),...(p.castleReview?{castleReview:{version:1,evidence:[...p.castleReview.evidence]}}:{}),...(p.foundationAssessment?{foundationAssessment:{...p.foundationAssessment,answers:[...p.foundationAssessment.answers]}}:{}),...(p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{}),...(p.contacts?{contacts:{version:1,met:[...p.contacts.met]}}:{}),...(p.fieldNotes?{fieldNotes:{version:1,catalog:p.fieldNotes.catalog,greenhouses:[...p.fieldNotes.greenhouses]}}:{})};
+  return {version:1,guardian:{accepted:p.guardian.accepted,reported:p.guardian.reported},research:normalizeResearch(p.research),...(p.botany?{botany:{version:1,evidence:[...p.botany.evidence]}}:{}),...(p.historyInvestigation?{historyInvestigation:{version:1,evidence:[...p.historyInvestigation.evidence]}}:{}),...(p.runicReview?{runicReview:{...p.runicReview}}:{}),...(p.translation?{translation:{version:1,solved:[...p.translation.solved]}}:{}),...(p.castleReview?{castleReview:{version:1,evidence:[...p.castleReview.evidence]}}:{}),...(p.foundationAssessment?{foundationAssessment:{...p.foundationAssessment,answers:[...p.foundationAssessment.answers]}}:{}),...(p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{}),...(p.contacts?{contacts:{version:1,met:[...p.contacts.met]}}:{}),...(p.fieldNotes?{fieldNotes:{version:1,catalog:p.fieldNotes.catalog,greenhouses:[...p.fieldNotes.greenhouses]}}:{}),...(p.portraitPassage?{portraitPassage:{...p.portraitPassage}}:{})};
 }
 export function narrativeView(progress,facts){
   const p=normalizeNarrativeProgress(progress,facts);

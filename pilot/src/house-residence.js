@@ -87,7 +87,9 @@ const plans=new Map(houseResidences.flatMap(h=>[null,"feminina","masculina"].map
     doorway:freeze({id:h.id+"-doorway",label:"Porta do dormitório",x:0,z:-2.0}),
     rest:freeze({id:"residence-rest",label:"Descansar na cama",x:-4.12,z:-5.85,radius:1.75}),
     chest:freeze({id:"residence-chest",label:"Baú pessoal",x:4.12,z:-3.93,radius:1.62}),
-    books:freeze({id:"residence-books",label:"Estante de estudos",x:5.85,z:-.45,radius:1.45})
+    books:freeze({id:"residence-books",label:"Estante de estudos",x:5.85,z:-.45,radius:1.45}),
+    chair:freeze({id:"residence-chair",label:"Cadeira de estudos",x:3.5,z:1.72,radius:1.45}),
+    bench:freeze({id:"residence-bench",label:"Banco da saleta de leitura",x:-2.8,z:15.30,radius:1.45})
   }),
   rooms:freeze([
     freeze({id:h.id+"-common",label:h.common,bounds:roomBounds.common}),
@@ -104,7 +106,7 @@ export function canUseResidenceBed(house,selectedHouse){
 export function residenceInteractions(house,wing=null){
   const p=residencePlan(house,wing);
   if(!p)return [];
-  return [p.anchors.exit,p.anchors.rest,p.anchors.chest,p.anchors.books,...wingGateActors,...privateWingInteractions(wing)];
+  return [p.anchors.exit,p.anchors.rest,p.anchors.chest,p.anchors.books,p.anchors.chair,p.anchors.bench,...wingGateActors,...privateWingInteractions(wing)];
 }
 export function residenceBlocked(house,x,z,wing=null){
   const plan=residencePlan(house,wing);

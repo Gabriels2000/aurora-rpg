@@ -9,7 +9,7 @@ for(const house of houseResidences){
   assert.equal(residenceById(name),house);
   assert.equal(residenceById(sector),house);
   assert.equal(plan.rooms.length,2);
-  assert.equal(residenceInteractions(id).length,6);
+  assert.equal(residenceInteractions(id).length,8);
   assert(canUseResidenceBed(id,id));
   assert(!canUseResidenceBed(id,null));
   assert.equal(residenceLocation(id,0,2).label,house.common);
