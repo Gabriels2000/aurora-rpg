@@ -2174,6 +2174,9 @@ try { saved = JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null"); } c
 if (saved && saved.version === 1 && Number.isFinite(saved.x) && Number.isFinite(saved.z)) {
   const oldPosition={x:saved.x,z:saved.z};
   const place=position=>player.position.set(position.x,0,position.z);
+  // A denied or unknown saved sector recovers at the original safe courtyard
+  // anchor, never the fresh-game arrival-only spawn near the portal.
+  place({x:0,z:10});
   if(saved.room===CORUJAL_ID){
     if(canVisitCorujal()){corujalActive=true;place(canRestoreCorujalPosition(getAcademicState(),saved.x,saved.z)?oldPosition:corujalPlan.entry);}
     else if(canVisitAcademic(CORUJAL_PARENT)){academicId=CORUJAL_PARENT;place(CORUJAL_LINK);}

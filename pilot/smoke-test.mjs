@@ -261,6 +261,9 @@ try{
  await page.addInitScript(() => {
    if (!sessionStorage.getItem("__aurora-smoke-reset")) {
      for (const key of ["aurora-rpg-save-v1", "aurora-rpg-vitals-v1", "aurora-rpg-economy-v1", "aurora-pilot-v1"]) localStorage.removeItem(key);
+     // Direction/legacy-save regression uses the original open courtyard. The
+     // fresh spawn/auto-arrival objective has its own actual-walk browser gate.
+     localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"court",x:0,z:10}));
      sessionStorage.setItem("__aurora-smoke-reset", "1");
    }
  });
