@@ -41,6 +41,8 @@ const wingBoundaryObstacles=[-1,1].flatMap(side=>[
   rectangle(side*22.175-8.25,side*22.175+8.25,-35.22,-34.78),
   rectangle(side*27.6-1.4,side*27.6+1.4,-45.82,-44.68)
 ]);
+const wingPillarObstacles=[-1,1].flatMap(side=>[side*16.2,side*28.15].flatMap(x=>
+  [-52,-45.25,-38.5].map(z=>rectangle(x-.21,x+.21,z-.21,z+.21))));
 export const plan={
   bounds:rectangle(-31,31,-57.5,-8),
   walkable:[
@@ -52,7 +54,7 @@ export const plan={
     rectangle(-.55,.55,-17.5,-16.5),rectangle(5.3,8.7,-20.9,-19.3),rectangle(-8.7,-5.3,-20.9,-19.3),
     ...[-1,1].flatMap(s=>[-15,-23].map(z=>rectangle(s*4.25-.48,s*4.25+.48,z-.48,z+.48))),
     ...[-1,1].map(s=>rectangle(s*7-2.6,s*7+2.6,-24,-23.5)),
-    ...sideWallObstacles,...portalJambObstacles,...wingBoundaryObstacles,
+    ...sideWallObstacles,...portalJambObstacles,...wingBoundaryObstacles,...wingPillarObstacles,
     rectangle(-16,-8,-32.2,-31.8),rectangle(8,16,-32.2,-31.8),rectangle(-16,16,-57.35,-56.95)
   ],
   anchors:{
