@@ -30,10 +30,22 @@ export function createLote8MagicReview(scene,{anchor={x:0,y:0,z:0},reducedMotion
 
  cyl("Revisão-plinto",root,stone,.34,.39,0,.94,.56,12);
  ring("Revisão-borda",root,trim,.34,.69,0,.83,.048);
- box("Revisão-varinha demonstrativa",root,trim,-.83,.80,0,.035,.035,.64).rotation.y=Math.PI/2;
+ const wand=new TransformNode("Revisão · gesto da varinha",scene);wand.parent=root;wand.position.set(-.86,.83,0);
+ const wandShaft=box("Varinha de demonstração",wand,trim,.24,0,0,.48,.045,.045);
+ const wandTip=box("Ponta da varinha",wand,trim,.51,0,0,.07,.027,.027);
  function target(id){const n=new TransformNode("Revisão · "+id,scene);n.parent=root;n.position.set(.34,.69,0);n.setEnabled(false);targets[id]=n;return n;}
  const lumen=target("lumen");cyl("Suporte da lanterna",lumen,trim,0,.09,0,.32,.18);
- const crystal=bind(MeshBuilder.CreatePolyhedron("Cristal de luz didático",{type:1,size:.23},scene),lumen,warm,0,.31,0);
+ // Lantern built as an original solid brass cage, not a floating test crystal.
+ const cageParts=[];
+ const cageCyl=(y,d,h)=>{const m=MeshBuilder.CreateCylinder("lantern-part",{diameter:d,height:h,tessellation:10},scene);m.position.y=y;cageParts.push(m);};
+ cageCyl(.18,.44,.065);cageCyl(.69,.43,.06);cageCyl(.76,.25,.085);
+ for(let i=0;i<6;i++){const a=i*Math.PI/3,m=MeshBuilder.CreateBox("lantern-upright",{width:.032,height:.48,depth:.032},scene);m.position.set(Math.cos(a)*.205,.435,Math.sin(a)*.205);cageParts.push(m);}
+ const cage=Mesh.MergeMeshes(cageParts,true,true);if(cage)bind(cage,lumen,trim,0,0,0);
+ const crystal=bind(MeshBuilder.CreatePolyhedron("Cristal de luz didático",{type:1,size:.23},scene),lumen,warm,0,.42,0);
+ const litMaterial=mat("luz irradiada","#ffcf76",1);litMaterial.disableLighting=true;litMaterial.alpha=0;
+ const lightRing=ring("Círculo de luz projetada",lumen,litMaterial,0,.02,0,.76,.026);
+ const lightRays=[];for(let i=0;i<8;i++){const a=i*Math.PI/4,m=MeshBuilder.CreateBox("raio-part",{width:.035,height:.01,depth:.15},scene);m.position.set(Math.sin(a)*.55,.025,Math.cos(a)*.55);m.rotation.y=a;lightRays.push(m);}
+ const rayMesh=Mesh.MergeMeshes(lightRays,true,true);if(rayMesh)bind(rayMesh,lumen,litMaterial,0,0,0);
  const clarus=target("clarus");box("Placa de nitidez abstrata",clarus,stone,0,.075,0,.48,.15,.42);
  const clarity=box("Marca didática abstrata, não runa",clarus,cold,0,.16,0,.32,.025,.045);box("Segundo traço abstrato",clarus,cold,0,.162,0,.045,.026,.25);
  const ventus=target("ventus");cyl("Eixo didático",ventus,trim,0,.19,0,.045,.38,8);
@@ -48,11 +60,11 @@ export function createLote8MagicReview(scene,{anchor={x:0,y:0,z:0},reducedMotion
  // Stand-alone review defaults to emissive only; sharing game presentation
  // is optional and must happen only when no live cast is running.
  const fx=presentation??createLote8CastPresentation(scene,{reducedMotion,useLightPool:false});
- const hand=new Vector3(anchor.x-.83,anchor.y+.85,anchor.z),focus=new Vector3(anchor.x+.34,anchor.y+1.02,anchor.z);
- let active=null,startTime=0,ended=false,disposed=false;
+ const hand=new Vector3(anchor.x-.32,anchor.y+.83,anchor.z),focus=new Vector3(anchor.x+.34,anchor.y+1.11,anchor.z);
+ let active=null,startTime=0,ended=false,disposed=false,lumenLight=0,wandGesture=0;
  root.setEnabled(false);
  function reset(){
-  spinner.rotation.y=0;slider.position.x=-.25;fill.scaling.y=.03;fill.position.y=.08;crystal.scaling.setAll(1);crystal.rotation.y=0;clarity.visibility=.30;
+  spinner.rotation.y=0;slider.position.x=-.25;fill.scaling.y=.03;fill.position.y=.08;crystal.scaling.setAll(1);crystal.rotation.y=0;clarity.visibility=.30;warm.emissiveColor.set(.04,.025,.012);litMaterial.alpha=0;wand.rotation.z=0;wand.position.y=.83;lumenLight=0;wandGesture=0;
  }
  function end(reason){
   const was=active;if(!was)return false;
@@ -68,7 +80,22 @@ export function createLote8MagicReview(scene,{anchor={x:0,y:0,z:0},reducedMotion
  }
  function update(now){
   if(!active||disposed)return false;const t=Math.max(0,(now-startTime)/1000),amount=smooth((t-.65)/.7);
-  if(active==="lumen"){crystal.scaling.setAll(1+(reducedMotion?.12:.34)*amount);crystal.rotation.y=reducedMotion?0:amount*.55;}
+  if(active==="lumen"){
+   // Anticipation -> directed gesture -> lantern visibly ignites -> result held
+   // -> gentle fade. The high-contrast emissive phosphor needs no dynamic light.
+   const charge=smooth(t/.55),release=smooth((t-.55)/.40),fade=1-smooth((t-4.55)/.65);
+   lumenLight=smooth((t-.90)/.58)*fade;
+   wandGesture=reducedMotion?0:(.37*charge-.55*release)*(1-smooth((t-1.5)/.48));
+   wand.rotation.z=wandGesture;wand.position.y=.83+(reducedMotion?0:.13*charge*(1-release));
+   hand.set(anchor.x+wand.position.x+.55*Math.cos(wandGesture),anchor.y+wand.position.y+.55*Math.sin(wandGesture),anchor.z);
+   crystal.scaling.setAll(.85+.28*lumenLight);crystal.rotation.y=reducedMotion?0:Math.min(t,4.55)*.52;
+   warm.emissiveColor.set(.04+.96*lumenLight,.025+.72*lumenLight,.012+.30*lumenLight);
+   litMaterial.alpha=.78*lumenLight;
+   lightRing.scaling.setAll(1+.12*lumenLight);
+   if(rayMesh)rayMesh.scaling.setAll(1+.20*lumenLight);
+   if(t<2.5)fx.update(now,hand);else if(fx.status().active)fx.stop();
+   if(t>=5.2){end("complete");return false;}return true;
+  }
   else if(active==="clarus")clarity.visibility=.3+.7*amount;
   else if(active==="ventus")spinner.rotation.y=(reducedMotion?Math.PI/2:t*6)*amount;
   else if(active==="motus")slider.position.x=-.25+.5*amount;
@@ -76,7 +103,7 @@ export function createLote8MagicReview(scene,{anchor={x:0,y:0,z:0},reducedMotion
   if(!fx.update(now,hand)){end("complete");return false;}
   return true;
  }
- const status=()=>({active,ended,presentation:fx.status(),stageEnabled:root.isEnabled(),response:{spinner:spinner.rotation.y,slider:slider.position.x,water:fill.scaling.y}});
+ const status=()=>({active,ended,presentation:fx.status(),stageEnabled:root.isEnabled(),response:{spinner:spinner.rotation.y,slider:slider.position.x,water:fill.scaling.y,lumenLight,wandGesture}});
  function dispose(){if(disposed)return;end("dispose");disposed=true;if(!presentation)fx.dispose();root.dispose(false,false);for(const m of materials)m.dispose(false,false);}
  return {root,start,update,skip:()=>end("skipped"),stop:()=>end("closed"),status,dispose,anchor:Object.freeze({...anchor})};
 }

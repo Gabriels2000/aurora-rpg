@@ -1479,7 +1479,7 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
   scene.fogMode = hasLocalSector() || activeQualityPreset==="low" ? Scene.FOGMODE_NONE : Scene.FOGMODE_EXP2;
   scene.clearColor = isInteriorSector() ? new Color4(.042,.066,.102,1) : (gardenActive||cloisterActive||districtId)?new Color4(.13,.24,.25,1):new Color4(.18,.25,.34,1);
   applyResearchNight();
-  document.querySelector("#miniMapPanel strong").textContent = corujalActive?"CORUJAL":ceremonyActive?"CERIMÔNIA":academicId?(academicId.startsWith("academic-floor-")?"NÍVEL "+academicById(academicId).floor:academicId==="academic-basement"?"SUBSOLO":academicId.includes("tower")?"TORRE":"MEZANINO"):residenceHouse?"RESIDÊNCIA":districtId?"PÁTIO":cloisterActive?"CLAUSTRO":gardenActive?"JARDINS":inside?"TÉRREO · NÍVEL 1":"MAPA DO PÁTIO";
+  document.querySelector("#miniMapPanel strong").textContent = corujalActive?"CORUJAL":ceremonyActive?"CERIMÔNIA":academicId?(academicId.startsWith("academic-floor-")?"NÍVEL "+academicById(academicId).floor:academicId==="academic-basement"?"SUBSOLO":academicId.includes("tower")?"TORRE":"MEZANINO"):residenceHouse?"RESIDÊNCIA":districtId?"PÁTIO":cloisterActive?"CLAUSTRO":gardenActive?"JARDINS":inside?"TÉRREO":"PÁTIO";
   document.getElementById("miniMapCoords").textContent = activeRoom()==="court"?"Pátio central":areaLabel();
   document.getElementById("miniMapPanel").setAttribute("aria-label","Abrir mapa · "+areaLabel());
   document.getElementById("miniMapCanvas").setAttribute("aria-label",areaLabel()+" e objetivo atual");
@@ -2707,7 +2707,7 @@ function selectAtlasSector(id){
   atlasSector=id;atlasZoom=1;atlasPan={x:0,y:0};atlasCartography.setActive(id);syncLote8VerticalAtlas(mapDialog,id);
   for(const btn of mapDialog.querySelectorAll("[data-map-sector]"))btn.setAttribute("aria-pressed",String(btn.dataset.mapSector===id));
   for(const node of mapDialog.querySelectorAll("[data-academic-state]"))node.textContent=canVisitAcademic(node.dataset.academicState)?"Aberto":"Selado";
-  document.getElementById("atlasLegend").textContent=id===CORUJAL_ID&&!canVisitCorujal()?"Torre dos Mensageiros selada: conclua a Orientação Acadêmica.":id===CEREMONY_ID&&!canVisitCeremony()?(questStep===6?"Cerimônia concluída: não precisa repetir.":"Câmara selada: domine Lumen e acenda as três lanternas."):academicById(id)&&!canVisitAcademic(id)?"Setor ainda selado: siga a orientação acadêmica e a narrativa.":residenceById(id)&&!canVisitResidence(id)?"Residência bloqueada: é necessário autorização da casa.":districtById(id)&&!canVisitDistrict(id)?"Pátio selado: "+districtLockReason(id):id===CLOISTER_ID&&!canVisitCloister()?"Claustro selado: conclua a matrícula, Lumen e a Orientação Acadêmica do segundo nível.":id==="garden"&&!canVisitGarden()?"Jardins fechados: conclua a matrícula e Lumen. Acesso ainda bloqueado pelo portão no pátio.":"● Marcador verde: você • círculo dourado: objetivo • pedra escura: paredes e obstáculos. Arraste ou use pinça; toque num local para consultar seu nome.";
+  document.getElementById("atlasLegend").textContent=id===CORUJAL_ID&&!canVisitCorujal()?"Torre dos Mensageiros selada: conclua a Orientação Acadêmica.":id===CEREMONY_ID&&!canVisitCeremony()?(questStep===6?"Cerimônia concluída: não precisa repetir.":"Câmara selada: domine Lumen e acenda as três lanternas."):academicById(id)&&!canVisitAcademic(id)?"Setor ainda selado: siga a orientação acadêmica e a narrativa.":residenceById(id)&&!canVisitResidence(id)?"Residência bloqueada: é necessário autorização da casa.":districtById(id)&&!canVisitDistrict(id)?"Pátio selado: "+districtLockReason(id):id===CLOISTER_ID&&!canVisitCloister()?"Claustro selado: conclua a matrícula, Lumen e a Orientação Acadêmica do segundo nível.":id==="garden"&&!canVisitGarden()?"Jardins fechados: conclua a matrícula e Lumen. Acesso ainda bloqueado pelo portão no pátio.":"Seta verde: você • círculo dourado: objetivo • traços escuros: paredes e obstáculos. Use a pinça para aproximar ou consulte Todos os locais.";
   drawAtlas();
 }
 function getPanoramaProfile(){
@@ -2780,9 +2780,9 @@ function renderMiniMap() {
   const ctx = miniMapContext, width = miniMapCanvas.width, height = miniMapCanvas.height;
   const map = localPlan()??courtyardMeta;
   const bounds = map.bounds, pad = 10;
-  const sx = (width - pad * 2) / (bounds.maxX - bounds.minX);
-  const sz = (height - pad * 2) / (bounds.maxZ - bounds.minZ);
-  const point = (x,z) => ({ x: pad + (bounds.maxX - x) * sx, y: pad + (z - bounds.minZ) * sz });
+  const sx = Math.min((width-pad*2)/(bounds.maxX-bounds.minX),(height-pad*2)/(bounds.maxZ-bounds.minZ)),sz=sx;
+  const offsetX=(width-(bounds.maxX-bounds.minX)*sx)/2,offsetY=(height-(bounds.maxZ-bounds.minZ)*sz)/2;
+  const point = (x,z) => ({ x: offsetX + (bounds.maxX - x) * sx, y: offsetY + (z - bounds.minZ) * sz });
   const rect = area => {
     const topLeft = point(area.minX, area.maxZ), bottomRight = point(area.maxX, area.minZ);
     ctx.fillRect(topLeft.x, topLeft.y, bottomRight.x - topLeft.x, bottomRight.y - topLeft.y);
@@ -2791,16 +2791,17 @@ function renderMiniMap() {
   ctx.fillStyle = "#0b1926"; ctx.fillRect(0,0,width,height);
   ctx.strokeStyle = "#91aab455"; ctx.lineWidth = 1; ctx.strokeRect(pad,pad,width-pad*2,height-pad*2);
   ctx.fillStyle = "#527b6b66"; (map.walkable || []).forEach(rect);
-  ctx.fillStyle = "#6c7880"; (map.obstacles || []).forEach(rect);
+  ctx.fillStyle = "#53636c"; (map.obstacles || []).forEach(rect);
   if(map.waterAreas){ctx.fillStyle="#477f8e";map.waterAreas.forEach(rect);}
   if(academicId)paintLockedAtlasVeil(ctx,map.rooms,r=>{const p=point(r.maxX,r.minZ);return [p.x,p.y,(r.maxX-r.minX)*sx,(r.maxZ-r.minZ)*sz];},{mini:true});
   const activeTarget = objective().target;
   const activeAnchors = hasLocalSector() ? [activeTarget] : activeTarget === "portal" ? ["portal"] : activeTarget === "elowen" ? ["elowen"] :
     activeTarget === "mural" ? ["noticeboard"] : activeTarget === "lanterns" ? lanternTargets.filter(l => !l.lit).map(l => l.id) : [];
   for (const [id,anchor] of Object.entries(map.anchors || {})) {
+    if(!activeAnchors.includes(id))continue;
     const p = point(anchor.x,anchor.z);
-    ctx.beginPath(); ctx.arc(p.x,p.y,activeAnchors.includes(id) ? 4.5 : 3,0,Math.PI*2);
-    ctx.fillStyle = activeAnchors.includes(id) ? "#efbd6c" : (id.startsWith("lantern") ? "#bd9b62" : "#91b9d2");
+    ctx.beginPath(); ctx.arc(p.x,p.y,4.5,0,Math.PI*2);
+    ctx.fillStyle = "#efbd6c";
     ctx.fill();
   }
   const playerPoint = point(player.position.x,player.position.z);

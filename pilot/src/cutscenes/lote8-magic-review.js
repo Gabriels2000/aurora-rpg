@@ -4,9 +4,9 @@
 import {createLote8MagicReview} from "../lote8-magic-review.js";
 const clamp=v=>Math.max(0,Math.min(1,v));
 const ease=v=>{v=clamp(v);return v*v*(3-2*v);};
-export function lote8ReviewFrame(elapsed,reducedMotion=false){
+export function lote8ReviewFrame(elapsed,reducedMotion=false,duration=2.5){
  if(!Number.isFinite(elapsed)||elapsed<0)return {phase:"idle",blend:0};
- const p=elapsed/2.5;
+ const p=elapsed/duration;
  if(p>=1)return {phase:"finished",blend:0};
  if(reducedMotion)return {phase:"static",blend:0};
  if(p<.22)return {phase:"approach",blend:ease(p/.22)};
@@ -14,7 +14,7 @@ export function lote8ReviewFrame(elapsed,reducedMotion=false){
  return {phase:"return",blend:1-ease((p-.82)/.18)};
 }
 export function createLote8MagicReviewCutscene(scene,{anchor,reducedMotion=false,cameraAdapter=null,inputAdapter=null,presentation=null,onState=()=>{}}={}){
- let cameraState=null,inputState=null,active=false,startedAt=0,disposed=false;
+ let cameraState=null,inputState=null,active=false,startedAt=0,disposed=false,spellId=null;
  const stage=createLote8MagicReview(scene,{anchor,reducedMotion,presentation});
  function restore(reason){
   if(!active)return;active=false;
@@ -29,7 +29,7 @@ export function createLote8MagicReviewCutscene(scene,{anchor,reducedMotion=false
   const result=stage.start(spell,state,now);if(!result?.ok)return result;
   try{
    cameraState=cameraAdapter?.capture?.()??null;inputState=inputAdapter?.capture?.()??null;
-   active=true;startedAt=now;inputAdapter?.freeze?.();
+   active=true;startedAt=now;spellId=spell;inputAdapter?.freeze?.();
    onState({active:true,spell});return result;
   }catch(error){if(active)restore("unavailable");else stage.stop();throw error;}
  }
@@ -37,7 +37,7 @@ export function createLote8MagicReviewCutscene(scene,{anchor,reducedMotion=false
   if(!active)return false;
   try{
    if(!stage.update(now)){restore("complete");return false;}
-   const frame=lote8ReviewFrame(Math.max(0,(now-startedAt)/1000),reducedMotion);
+   const frame=lote8ReviewFrame(Math.max(0,(now-startedAt)/1000),reducedMotion,spellId==="lumen"?5.2:2.5);
    cameraAdapter?.frame?.({...frame,anchor:stage.anchor,original:cameraState});
    return true;
   }catch(error){restore("error");throw error;}

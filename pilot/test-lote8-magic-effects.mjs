@@ -39,7 +39,7 @@ const demoTriangles=[],demoMeshes=[];
 for(const spell of LOTE8_MAGIC_IDS){assert(demo.start(spell,state,0).ok);assert(demo.update(1350));const s=demo.status();assert(s.stageEnabled&&s.active===spell);assert.equal(s.presentation.variant,spell);assert.equal(s.presentation.pooledLightsEnabled,0);
  const visible=scene.meshes.filter(m=>m.isEnabled());demoTriangles.push(visible.reduce((n,m)=>n+m.getTotalIndices()/3,0));demoMeshes.push(visible.length);
  if(spell==="ventus")assert(s.response.spinner>0);if(spell==="motus")assert(s.response.slider>0);if(spell==="aqua")assert(s.response.water>.5);
- assert(demo.skip());assert(!demo.status().stageEnabled);assert.equal(count(),2);
+ if(spell==="lumen"){assert(s.response.lumenLight>0);assert(demo.update(3100));assert(demo.status().response.lumenLight>.95);assert(!demo.update(5300));assert(!demo.status().stageEnabled);}else assert(demo.skip());assert(!demo.status().stageEnabled);assert.equal(count(),2);
 }
 assert(Math.max(...demoTriangles)<7500);assert(Math.max(...demoMeshes)<20);assert.equal(JSON.stringify(state),before);demo.dispose();assert.equal(scene.meshes.length,0);
 let captured=0,restored=0,frozen=0,inputRestored=0,frames=0,failFrame=false;
