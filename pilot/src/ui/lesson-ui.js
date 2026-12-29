@@ -1,3 +1,4 @@
+import {lessonPlate,lessonOptionArt} from "./lesson-plates.js";
 import {magicPracticeDiagram} from "./magic-practice-diagram.js";
 import { LESSONS, applyLessonAction, lessonRecord, completedLessons } from "../lesson-engine.js";
 export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearInput,doc=document}) {
@@ -51,6 +52,13 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
     #lessonDialog .lesson-workbench .lab-copy p{margin:4px 0;font-size:12px;line-height:1.4}
     #lessonDialog .lesson-workbench .lab-count{font-weight:700;color:#b3dbe2;font-size:11px}
     @media(max-height:460px){#lessonDialog .lesson-workbench{grid-template-columns:48px minmax(0,1fr);gap:8px;padding:7px;min-height:52px}#lessonDialog .lesson-workbench .lab-art{height:43px;font-size:27px}}
+    #lessonDialog .lesson-plate{padding:8px;border:1px solid #a7c6ce66;border-radius:12px;background:#152e3a;margin:8px 0;text-align:center}
+    #lessonDialog .lesson-plate strong{font:700 14px Georgia,serif;color:#f3dba3}
+    #lessonDialog .lesson-plate-svg{display:block;width:100%;height:120px;max-height:24vh}
+    #lessonDialog .lesson-actions[data-plate="true"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #lessonDialog .lesson-choice[data-visual="true"]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;text-align:center;padding:7px 5px;font-size:12px;line-height:1.3}
+    #lessonDialog .lesson-option-art{height:34px;width:34px;flex:none}
+    @media(max-height:460px){#lessonDialog .lesson-plate-svg{height:76px}#lessonDialog .lesson-choice[data-visual="true"]{min-height:48px;flex-direction:row;text-align:left}#lessonDialog .lesson-option-art{width:26px;height:26px}}
     #lessonDialog .lesson-close{background:#1b3447;color:#ffebc2;min-width:46px}
     #lessonSummary{margin:4px 0;color:#d0dbe3;font-size:10px;line-height:1.45}
   `;
@@ -136,6 +144,12 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
       sim.append(magicPracticeDiagram(doc,record.stage===7?"rune-evidence":"rune",record.step+(lesson.id==="y1_caligrafia_runica_02"&&record.stage===4?1:0),stage.order.length));
       sim.append(element("p",record.step+" / "+stage.order.length+" ações corretas","lesson-practice-count"));body.append(sim);
     }
+    if(stage.plate){
+      const field=element("section",undefined,"lesson-plate");field.dataset.plateKind=stage.plate.kind;field.dataset.step=String(record.step);field.setAttribute("aria-label",stage.plate.caption);
+      field.append(element("strong",stage.plate.caption),lessonPlate(doc,stage.plate,record.step));
+      if(stage.type==="sequence")field.append(element("p",record.step+" / "+stage.order.length+" ações corretas","lesson-practice-count"));
+      body.append(field);
+    }
     if(stage.board){
       const board=stage.board,state=board.states[record.step]??board.states[0];
       const field=element("div",undefined,"lesson-workbench");field.dataset.kind=board.kind;field.dataset.step=String(record.step);
@@ -146,7 +160,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
       copy.append(element("strong",board.label),element("p",state));
       if(stage.type==="sequence")copy.append(element("span",record.step+" / "+stage.order.length+" ações corretas","lab-count"));
       field.append(artwork,copy);field.setAttribute("aria-label",board.label+" — "+state);body.append(field);
-    }else if(stage.type==="sequence"&&!stage.simulation&&!runic){
+    }else if(stage.type==="sequence"&&!stage.simulation&&!runic&&!stage.plate){
       const field=element("div",undefined,"lesson-field");
       field.append(element("span",record.step+" / "+stage.order.length));field.setAttribute("aria-label","Etapas práticas concluídas");
       body.append(field);
@@ -155,7 +169,11 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
     const message=element("p",feedback,"lesson-feedback");message.id="lessonFeedback";if(feedbackTone)message.dataset.tone=feedbackTone;message.setAttribute("role","status");message.setAttribute("aria-live","polite");body.append(message);
     const actions=element("div",undefined,"lesson-actions");
     if(stage.type==="dialogue")actions.append(control("Continuar",()=>perform({type:"continue"}),undefined,"continue"));
-    else for(const option of stage.options){const choice=control(option.label,()=>perform({type:"select",id:option.id}),"lesson-choice",option.id);if(stage.guided&&stage.order?.[record.step]===option.id)choice.dataset.guided="true";actions.append(choice);}
+    else for(const option of stage.options){
+      const choice=control(option.label,()=>perform({type:"select",id:option.id}),"lesson-choice",option.id);
+      if(stage.plate&&option.icon){actions.dataset.plate="true";choice.dataset.visual="true";choice.prepend(lessonOptionArt(doc,option.icon));}
+      if(stage.guided&&stage.order?.[record.step]===option.id)choice.dataset.guided="true";actions.append(choice);
+    }
     body.append(actions);
   }
   function open(id=null){

@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 import {LESSONS,emptyLessonProgress,isValidLessonProgress,normalizeLessonProgress,lessonRecord,completedLessons,applyLessonAction} from "./src/lesson-engine.js";
 const canon=JSON.parse(readFileSync(new URL("./data/year1/lessons.json",import.meta.url),"utf8"));
 assert.equal(canon.lessons.length,252);
-assert.equal(LESSONS.length,32);
+assert.equal(LESSONS.length,40);
 for(const id of ["y1_pocoes_02","y1_transfiguracao_02","y1_historia_02","y1_herbologia_02","y1_caligrafia_runica_02","y1_astronomia_01","y1_musica_arcana_01","y1_criaturas_intro_01","y1_caligrafia_runica_03","y1_pocoes_03","y1_transfiguracao_03","y1_historia_03","y1_herbologia_03","y1_astronomia_02","y1_musica_arcana_02","y1_criaturas_intro_02","y1_caligrafia_runica_04"])assert(LESSONS.some(l=>l.id===id));
 for(const lesson of LESSONS){
   const definition=canon.lessons.find(x=>x.id===lesson.id);
@@ -21,6 +21,7 @@ for(const lesson of LESSONS){
       assert.equal(s.board.states.length,s.type==="sequence"?s.order.length+1:1);
       assert(s.board.states.every(state=>typeof state==="string"&&state.length>0));
     }
+    if(s.plate){assert(["lavender","symbols","community","lily","sky","lights","creature","rune"].includes(s.plate.kind));assert(s.options.every(o=>typeof o.icon==="string"&&o.icon.length));}
     if(s.type==="choice")assert(s.options.some(o=>o.id===s.correct));
     else for(const id of s.order)assert(s.options.some(o=>o.id===id));
   }

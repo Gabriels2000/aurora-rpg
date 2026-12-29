@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";import {chromium,webkit} from "playwright";
+import {LESSONS,emptyLessonProgress,applyLessonAction} from "./src/lesson-engine.js";
+import {Y1_PLATE_LESSONS} from "./src/lessons-year1-plates.js";
+const url=process.env.AURORA_LESSON_URL||"http://127.0.0.1:4173";
+const useWebKit=process.env.AURORA_LESSON_ENGINE==="webkit",executablePath=process.env.AURORA_CHROMIUM_PATH;
+const browser=useWebKit?await webkit.launch({headless:true}):await chromium.launch({headless:true,...(executablePath?{executablePath}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader"]});
+const newIds=new Set(Y1_PLATE_LESSONS.map(l=>l.id));
+let prior=emptyLessonProgress();for(const l of LESSONS.filter(l=>!newIds.has(l.id)))for(const s of l.stages)for(const id of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order){const r=applyLessonAction(prior,l.id,{type:s.type==="dialogue"?"continue":"select",id});assert(r.ok);prior=r.progress;}
+const errors=[];
+const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,acceptDownloads:true});
+const ready=async p=>p.waitForFunction(()=>window.__auroraDebug?.room==="hall"&&window.__auroraAssetStatus?.().metadataLoaded&&!window.__auroraDebug.paused,{},{timeout:90000});
+const snapshot=p=>p.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")));
+const tap=(p,id)=>p.locator("#lessonDialog [data-lesson-action='"+id+"']").tap();
+const open=async(p,id)=>{await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();await tap(p,id);};
+try{
+ const p=await ctx.newPage();p.on("pageerror",e=>errors.push(e.message));
+ await p.addInitScript(prior=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"hall",x:0,z:-15.7}));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({version:1,questStep:6,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],registration:5,actionDay:2,actionBlockIndex:0,arrivalDayClosed:true,lessonProgress:prior}));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]}));},prior);
+ await p.goto(url,{waitUntil:"domcontentloaded"});await ready(p);
+ let first=true;for(const l of Y1_PLATE_LESSONS){
+  if(first){await open(p,l.id);first=false;}else{await tap(p,"back");await tap(p,l.id);}
+  for(const [n,s] of l.stages.entries()){
+   await p.waitForFunction(n=>document.querySelector("#lessonBody [data-stage]")?.dataset.stage===String(n),n);
+   if(s.type==="dialogue"){await tap(p,"continue");continue;}
+   const plate=p.locator('.lesson-plate[data-plate-kind="'+s.plate.kind+'"]');
+   assert(await plate.locator("svg.lesson-plate-svg").isVisible());assert.equal(await p.locator(".lesson-choice[data-visual=true] .lesson-option-art").count(),s.options.length);
+   const ids=s.type==="choice"?[s.correct]:s.order,wrong=s.options.find(o=>o.id!==ids[0]);
+   await tap(p,wrong.id);assert.equal(await plate.getAttribute("data-step"),"0");assert.equal(await p.locator("#lessonFeedback").getAttribute("data-tone"),"blocked");
+   for(const [i,id] of ids.entries()){
+    await tap(p,id);
+    if(l.id==="y1_musica_arcana_03"&&n===4&&i===0){
+     assert.equal((await snapshot(p)).lessonProgress.records[l.id].step,1);
+     await p.reload({waitUntil:"domcontentloaded"});await ready(p);await open(p,l.id);assert.equal(await p.locator(".lesson-plate").getAttribute("data-step"),"1");
+     await p.setViewportSize({width:320,height:568});assert(await p.locator(".lesson-plate-svg").isVisible());
+     assert(await p.evaluate(()=>document.querySelector("#lessonDialog").scrollWidth<=document.querySelector("#lessonDialog").clientWidth+2));
+     await p.setViewportSize({width:844,height:390});assert(await p.locator(".lesson-plate-svg").isVisible());await p.setViewportSize({width:390,height:844});
+    }
+   }
+  }
+  assert.equal((await snapshot(p)).lessonProgress.records[l.id].stage,8);assert((await p.locator("#lessonBody").innerText()).includes("8/8 · Domínio"));console.log("YEAR1_REAL_VISUAL_LESSON_MASTERY_PASS",l.id);
+ }
+ assert.equal(Object.keys((await snapshot(p)).lessonProgress.records).length,40);
+ await p.locator("#lessonDialog .lesson-close").first().tap();await p.locator("#compass").tap();
+ await p.locator('[data-grim-tab="lessons"]').tap();assert((await p.locator("#bookPages").innerText()).includes("Thal: terra"));await p.locator("#bookClose").tap();
+ assert.deepEqual(errors,[]);console.log("YEAR1_40_LESSONS_REAL_PLATES_WRONG_ANSWER_RESUME_MOBILE_PASS",useWebKit?"WebKit":"Chromium");
+}finally{await browser.close();}
