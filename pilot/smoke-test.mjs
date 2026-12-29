@@ -130,7 +130,7 @@ try{
  const startup=await page.evaluate(()=>({cameraButton:Boolean(document.querySelector("#cameraRotate")),assetCredit:document.querySelector("#assetCredit")?.textContent,fps:document.querySelector("#fps")?.textContent,build:document.querySelector("#buildCommit")?.textContent,statusClass:document.querySelector("#status")?.className,audio:document.querySelectorAll("audio,button[aria-label*=som i],button[aria-label*=audio i]").length,interactVisible:getComputedStyle(document.querySelector("#touchInteract")).display!=="none",fallbackVisible:window.__auroraDebug.player.getChildMeshes().some(m=>m.name.startsWith("player-")&&m.visibility>0),activeLights:window.__auroraDebug.scene.lights.filter(light=>light.isEnabled()).length,telemetry:window.__auroraDebug.telemetry()}));
  if(!startup.fps||startup.fps.includes("—"))throw Error("FPS did not leave placeholder after first rendered frame");
  if(!startup.cameraButton||startup.assetCredit!=="Texturas: Poly Haven (CC0)")throw Error("Camera control or Poly Haven credit missing");
-  if(startup.activeLights!==5)throw Error("Runtime must use exactly five essential lights: "+startup.activeLights);
+  if(startup.activeLights!==3)throw Error("Runtime must use at most three active lights (sky, sun, one lantern): "+startup.activeLights);
  const assetBudget=await page.evaluate(()=>window.__auroraAssetStatus?.());
  if(!assetBudget||assetBudget.courtyardTriangles<40000||assetBudget.courtyardTriangles>60000||assetBudget.courtyardDrawCalls>25||assetBudget.courtyardStaticMeshesFrozen<=0||assetBudget.courtyardStaticMaterialsFrozen<=0)throw Error("Courtyard geometry/draw-call/static-freeze budget failed: "+JSON.stringify(assetBudget));
  const visualMeta=await page.evaluate(async()=>{const r=await fetch("/assets/courtyard_meta.json");return r.json();});
@@ -359,6 +359,7 @@ try{
  if(g0.join.blocked||g0.gallery.blocked||g0.exit.blocked||!g0.northWall.blocked||g0.gallery.bounds.minZ!==-57||g0.position[2]>-48)throw Error("Expanded G0 was not traversed continuously: "+JSON.stringify(g0));
  const hallMetrics=await page.evaluate(()=>window.__auroraDebug.telemetry());
  if(!Number.isFinite(hallMetrics.fps)||!Number.isFinite(hallMetrics.drawCalls)||hallMetrics.estimatedSceneResourceMiB<=0)throw Error("G0 performance telemetry incomplete: "+JSON.stringify(hallMetrics));
+  if(hallMetrics.drawCalls>150||hallMetrics.activeLights>3||hallMetrics.estimatedSceneResourceMiB>105)throw Error("G0 runtime budget exceeded (150 draw calls / 3 lights / 105 MiB estimate): "+JSON.stringify(hallMetrics));
  console.log("GROUND_FLOOR_G0_TRAVERSAL_AND_METRICS_PASS",JSON.stringify({position:g0.position,metrics:hallMetrics}));
  await page.evaluate(()=>{const d=window.__auroraDebug;d.player.position.set(0,0,-10.8);d.collider.position.set(0,.86,-10.8);d.camera.target.set(0,1.05,-10.8);});
  await page.screenshot({path:"../artifacts/review/recepcao.png"});

@@ -342,6 +342,7 @@ const lanternLights = [[-6.8, 2.55, -4.7], [6.8, 2.55, -4.7], [3.8, 2.55, 7.4]].
   light.diffuse = new Color3(1, 0.58, 0.25);
   light.intensity = 0.78;
   light.range = 10;
+  light.setEnabled(false);
   return light;
 });
 const gameplayLights = new Set([skyFill, sun, ...lanternLights]);
@@ -916,6 +917,8 @@ function castLume() {
     if (protagonistCastGroup) { protagonistCastGroup.stop(); protagonistCastGroup.start(false); protagonistCastGroup.onAnimationGroupEndObservable.addOnce(() => protagonistIdleGroup?.start(true)); }
     nearbyLantern.lit = true;
     nearbyLantern.glowLight.intensity = 0.85;
+    // G0 permits at most three active lights: sky, sun and the focused lantern.
+    lanternLights.forEach(light => light.setEnabled(light === nearbyLantern.glowLight));
     if (!litLanterns.includes(nearbyLantern.id)) litLanterns.push(nearbyLantern.id);
     completeSchoolEventObjective("year1_first_light", "light_" + nearbyLantern.id);
     if (litLanterns.length === 3) questStep = 5;
@@ -1604,11 +1607,11 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
     courtyardRoot.scaling.z = -1;
     courtyardRoot.computeWorldMatrix(true);
     const remainingLights = enforceLightBudget();
-    if (remainingLights > 5) throw new Error("Imported GLB exceeded the five-light runtime budget: " + remainingLights);
+    if (remainingLights > 3) throw new Error("Imported GLB exceeded the three-light runtime budget: " + remainingLights);
     // Limit every imported material explicitly as a second line of defense
     // against driver-specific light selection during shader compilation.
     scene.materials.forEach(material => {
-      if ("maxSimultaneousLights" in material) material.maxSimultaneousLights = 5;
+      if ("maxSimultaneousLights" in material) material.maxSimultaneousLights = 3;
     });
     blockoutMeshes.forEach(mesh => { mesh.visibility = 0; mesh.isPickable = false; });
     result.meshes.forEach(mesh => {
