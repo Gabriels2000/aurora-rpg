@@ -3,8 +3,8 @@ import {readFileSync} from "node:fs";
 import {LESSONS,emptyLessonProgress,isValidLessonProgress,normalizeLessonProgress,lessonRecord,completedLessons,applyLessonAction} from "./src/lesson-engine.js";
 const canon=JSON.parse(readFileSync(new URL("./data/year1/lessons.json",import.meta.url),"utf8"));
 assert.equal(canon.lessons.length,252);
-assert.equal(LESSONS.length,24);
-for(const id of ["y1_pocoes_02","y1_transfiguracao_02","y1_historia_02","y1_herbologia_02","y1_caligrafia_runica_02","y1_astronomia_01","y1_musica_arcana_01","y1_criaturas_intro_01","y1_caligrafia_runica_03"])assert(LESSONS.some(l=>l.id===id));
+assert.equal(LESSONS.length,32);
+for(const id of ["y1_pocoes_02","y1_transfiguracao_02","y1_historia_02","y1_herbologia_02","y1_caligrafia_runica_02","y1_astronomia_01","y1_musica_arcana_01","y1_criaturas_intro_01","y1_caligrafia_runica_03","y1_pocoes_03","y1_transfiguracao_03","y1_historia_03","y1_herbologia_03","y1_astronomia_02","y1_musica_arcana_02","y1_criaturas_intro_02","y1_caligrafia_runica_04"])assert(LESSONS.some(l=>l.id===id));
 for(const lesson of LESSONS){
   const definition=canon.lessons.find(x=>x.id===lesson.id);
   assert(definition,"Unknown canonical lesson");

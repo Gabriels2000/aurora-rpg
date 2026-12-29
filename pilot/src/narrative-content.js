@@ -97,9 +97,9 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch11_guide","O guia de competências","Revisar aplicações e registros, sem conceder domínio não demonstrado.")
     ]),
     ch("y1_ch12","O legado do primeiro ano",[
-      m("y1_ch12_assessment","A avaliação do ano","Concluir avaliações de aulas efetivamente ensinadas."),
-      m("y1_ch12_report","A investigação encerrada","Registrar o resultado da investigação autônoma e a abertura validada do primeiro selo."),
-      m("y1_ch12_departure","O encerramento do primeiro ano","Concluir o primeiro ano após os requisitos escolares e narrativos, sem abrir automaticamente o segundo.")
+      m("y1_ch12_assessment","Avaliação parcial de fundamentos","Na Coordenação Acadêmica, demonstre nove fundamentos realmente ensinados em exercícios e questões. Não é a avaliação final de todo o Ano 1.",["foundationAssessmentDone"],["castleReport","foundationAssessmentReady"]),
+      m("y1_ch12_report","A investigação encerrada","Após a avaliação parcial, registre o relatório da investigação e as competências verificadas com a Coordenação, sem declarar o ano completo.",["foundationReportDone"],["foundationAssessmentDone"]),
+      m("y1_ch12_departure","O encerramento do primeiro ano","Encerramento final planejado: exige as demais aulas e avaliações canônicas, além dos requisitos narrativos. Não abre automaticamente o Ano 2.")
     ],[
       m("y1_ch12_reflection","O caderno da jornada","Refletir sobre as competências e pistas verificadas no ano."),
       m("y1_ch12_classmates","Os encontros do ano","Despedir-se dos colegas e professores com os vínculos efetivamente construídos.")

@@ -16,7 +16,7 @@ import {residenceWings,wingById,wingAssignmentAllowed,canEnterPrivateWing} from 
 import { arrivalComplete, endDayStatus, nextScheduleBlock, nextArrivalDay, normalizeBlockMinute, addBlockMinutes, formatGameTime, advanceExplorationClock } from "./school-day.js";
 import {LESSONS,emptyLessonProgress,normalizeLessonProgress,completedLessons,isValidLessonProgress,lessonRecord} from "./lesson-engine.js";
 import {mountLessonUI} from "./ui/lesson-ui.js";
-import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeProgressCoherent,narrativeFacts,narrativeView,guardianChoices,guardianAction,applyResearchAction,applyBotanyAction,applyHistoryInvestigationAction,applyRunicReviewAction,applyTranslationAction,applyCastleReviewAction} from "./narrative-engine.js";
+import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeProgressCoherent,narrativeFacts,narrativeView,guardianChoices,guardianAction,applyResearchAction,applyBotanyAction,applyHistoryInvestigationAction,applyRunicReviewAction,applyTranslationAction,applyCastleReviewAction,applyFoundationAssessmentAction} from "./narrative-engine.js";
 import {researchAuthorizationChoices,runeActorAvailable,researchSpellForActor} from "./research-engine.js";
 import {mountResearchGlyphs} from "./research-world.js";
 import {mountNarrativeUI} from "./ui/narrative-ui.js";
@@ -557,7 +557,7 @@ try {
     if(closedReady)lessonProgress=normalizeLessonProgress(storySave.lessonProgress);
     const verifiedStory=()=>({...storySave,...base,actionDay,actionBlockIndex,arrivalDayClosed:closedReady,lessonProgress,academicAccess});
     const validNight=closedReady&&actionBlockIndex===12&&!!storySave.narrativeProgress?.research?.night&&
-      narrativeProgressCoherent({...storySave.narrativeProgress,botany:undefined,historyInvestigation:undefined,runicReview:undefined,translation:undefined,castleReview:undefined},narrativeFacts(verifiedStory(),wallet));
+      narrativeProgressCoherent({...storySave.narrativeProgress,botany:undefined,historyInvestigation:undefined,runicReview:undefined,translation:undefined,castleReview:undefined,foundationAssessment:undefined},narrativeFacts(verifiedStory(),wallet));
     if(closedReady&&actionBlockIndex!==0&&!validNight)actionBlockIndex=0;
     actionMinute=actionBlockIndex===storySave.actionBlockIndex?normalizeBlockMinute(actionBlockIndex,storySave.actionMinute):0;
     arrivalDayClosed=closedReady&&(actionBlockIndex===0||validNight);
@@ -1413,28 +1413,28 @@ function researchDialogue(action){
   return true;
 }
 function fieldInvestigationDialogue(kind,action){
-  const room=activeRoom(),history=kind==="history",runic=kind==="runic",translation=kind==="translation",castle=kind==="castle",apply=history?applyHistoryInvestigationAction:runic?applyRunicReviewAction:translation?applyTranslationAction:castle?applyCastleReviewAction:applyBotanyAction;
+  const room=activeRoom(),history=kind==="history",runic=kind==="runic",translation=kind==="translation",castle=kind==="castle",assessment=kind==="assessment",apply=history?applyHistoryInvestigationAction:runic?applyRunicReviewAction:translation?applyTranslationAction:castle?applyCastleReviewAction:assessment?applyFoundationAssessmentAction:applyBotanyAction;
   const result=apply(narrativeProgress,getNarrativeFacts(),{...action,room});
   if(!result.handled)return false;
   if(result.changed&&!saveNarrativeProgress(result.progress)){
     speak("Não foi possível guardar a observação. Verifique o armazenamento e tente novamente.");return true;
   }
   if(result.cast)playLumen(false,result.cast,researchCastTarget(action,result));
-  speak(result.message,result.completed?"success":result.cast??null,result.completed?(history?"Registros da fundação · concluído":runic?"O traçado das runas · concluído":translation?"Dez runas · leitura conferida":castle?"Relato da Primeira Luz · confirmado":"Ecos nas Estufas · concluído"):result.cast?"Lumen · observação":null);
+  speak(result.message,result.completed?"success":result.cast??null,result.completed?(history?"Registros da fundação · concluído":runic?"O traçado das runas · concluído":translation?"Dez runas · leitura conferida":castle?"Relato da Primeira Luz · confirmado":assessment?"Relatório de fundamentos · registrado":"Ecos nas Estufas · concluído"):result.cast?"Lumen · observação":null);
   if(result.choices){
     const choices=document.createElement("div");choices.id="narrativeChoices";
     choices.style.cssText="display:grid;gap:7px;margin:0 0 10px;max-height:42vh;overflow:auto";
     if(result.glyph){
       const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
-      svg.setAttribute("viewBox","-.36 -.36 .72 .72");svg.setAttribute("role","img");svg.setAttribute("aria-label","Sinal rúnico "+result.glyphIndex+" de dez");
-      svg.dataset.translationGlyph=String(result.glyphIndex);svg.style.cssText="width:96px;height:96px;margin:0 auto;border:1px solid #b9a575;border-radius:12px;background:#102535";
+      svg.setAttribute("viewBox","-.36 -.36 .72 .72");svg.setAttribute("role","img");svg.setAttribute("aria-label",result.glyphLabel??"Sinal rúnico "+result.glyphIndex+" de dez");
+      svg.dataset[assessment?"assessmentGlyph":"translationGlyph"]=String(result.glyphIndex);svg.style.cssText="width:96px;height:96px;margin:0 auto;border:1px solid #b9a575;border-radius:12px;background:#102535";
       for(const [x1,y1,x2,y2] of result.glyph){
         const stroke=document.createElementNS(ns,"line");for(const [k,v] of Object.entries({x1,y1,x2,y2,stroke:"#f2d99a","stroke-width":.042,"stroke-linecap":"round"}))stroke.setAttribute(k,String(v));svg.append(stroke);
       }
       choices.append(svg);
     }
     for(const option of result.choices){
-      const button=document.createElement("button");button.type="button";button.dataset[history?"historyAnswer":runic?"runicAnswer":translation?"translationAnswer":castle?"castleAnswer":"botanyAnswer"]=option.id;
+      const button=document.createElement("button");button.type="button";button.dataset[history?"historyAnswer":runic?"runicAnswer":translation?"translationAnswer":castle?"castleAnswer":assessment?"assessmentAnswer":"botanyAnswer"]=option.id;
       button.textContent=option.label;
       button.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf;text-align:left";
       button.addEventListener("click",()=>{
@@ -1535,6 +1535,7 @@ function interact() {
     if(fieldInvestigationDialogue("history",{type:"interact",actor:actor?.id}))return;
     if(fieldInvestigationDialogue("translation",{type:"interact",actor:actor?.id}))return;
     if(fieldInvestigationDialogue("castle",{type:"interact",actor:actor?.id}))return;
+    if(fieldInvestigationDialogue("assessment",{type:"interact",actor:actor?.id}))return;
     if(openAcademicLesson(actor))return;
     return speak(actor?.message||"Explore as salas abertas. A escadaria principal leva aos demais níveis autorizados.");
   }

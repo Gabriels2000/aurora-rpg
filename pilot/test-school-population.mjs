@@ -7,6 +7,9 @@ const base=createStudentRoster(),expanded=createStudentRoster(48),faculty=create
 assert.equal(base.length,192);assert.equal(expanded.length,384);assert.equal(faculty.length,36);assert.equal(new Set(faculty.map(p=>p.id)).size,faculty.length);
 assert.equal(new Set(base.map(p=>p.id)).size,192);assert.equal(new Set(expanded.map(p=>p.id)).size,384);
 const expandedIds=new Set(expanded.map(p=>p.id));assert(base.every(p=>expandedIds.has(p.id)));
+assert.equal(new Set(base.map(p=>p.name)).size,192);assert.equal(new Set(expanded.map(p=>p.name)).size,384);
+const namesById=new Map(expanded.map(p=>[p.id,p.name]));assert(base.every(p=>namesById.get(p.id)===p.name));
+assert(base.every(p=>p.fixed||p.name.includes(" ")&&!p.name.includes("º ano")));
 for(let y=1;y<=8;y++)for(const h of SCHOOL_HOUSES){assert.equal(base.filter(p=>p.year===y&&p.house===h).length,8);assert.equal(expanded.filter(p=>p.year===y&&p.house===h).length,16);}
 assert(base.some(p=>p.id==='student-lyra'));assert(base.some(p=>p.id==='student-cassian'));assert.throws(()=>createStudentRoster(49));
 const classClock=schoolClock({actionDay:8,actionBlockIndex:2}),sleepClock=schoolClock({actionDay:8,actionBlockIndex:12});

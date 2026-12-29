@@ -1,3 +1,4 @@
+import {FOUNDATION_LESSONS,FOUNDATION_QUESTIONS,validFoundationAssessment,foundationAssessmentCoherent,foundationAssessmentAction} from "./foundation-assessment.js";
 import {CASTLE_REVIEW_STEPS,validCastleReview,castleReviewCoherent,castleReviewCount,castleReviewAction} from "./castle-review.js";
 import {validTranslation,translationCoherent,translationCount,translationAction} from "./rune-translation.js";
 import {validRunicReview,runicReviewCoherent,runicReviewAction} from "./runic-review.js";
@@ -15,19 +16,20 @@ export function emptyNarrativeProgress(){return {version:1,guardian:{accepted:fa
 export function isValidNarrativeProgress(p){
   return !!p&&p.version===1&&typeof p.guardian?.accepted==="boolean"&&
     typeof p.guardian.reported==="boolean"&&(!p.guardian.reported||p.guardian.accepted)&&
-    (p.research===undefined||validResearch(p.research))&&validBotany(p.botany)&&validHistoryInvestigation(p.historyInvestigation)&&validRunicReview(p.runicReview)&&validTranslation(p.translation)&&validCastleReview(p.castleReview);
+    (p.research===undefined||validResearch(p.research))&&validBotany(p.botany)&&validHistoryInvestigation(p.historyInvestigation)&&validRunicReview(p.runicReview)&&validTranslation(p.translation)&&validCastleReview(p.castleReview)&&validFoundationAssessment(p.foundationAssessment);
 }
 export function narrativeFacts(story,wallet){
   const items=Array.isArray(wallet?.inventory)?wallet.inventory:[];
   const pages=id=>items.some(i=>i?.id===id&&Number.isInteger(i.quantity)&&i.quantity>0);
   const ids=new Set(completedLessons(normalizeLessonProgress(story?.lessonProgress)).map(l=>l.id));
   const prepared=wallet?.cutsceneCompleted===true;
+  const foundationMissing=FOUNDATION_LESSONS.filter(([id])=>!ids.has(id)).map(([,title])=>title);
   const intro=Number.isInteger(story?.questStep)&&story.questStep>=3;
   const light=story?.questStep===6&&story.spellUnlocked===true&&
     ["Aurora","Brumafria","Raizalta"].includes(story.selectedHouse)&&
     Array.isArray(story.litLanterns)&&story.litLanterns.length===3&&validLanterns.every(id=>story.litLanterns.includes(id));
   return {intro,light,
-    registered:story?.arrivalDayClosed===true&&arrivalComplete({...story,prepared}),
+    registered:story?.arrivalDayClosed===true&&arrivalComplete({...story,prepared}),foundationMissing,foundationAssessmentReady:foundationMissing.length===0,
     architectPage:pages(pageArchitect),guardianPage:pages(pageGuardian),
     magicDone:ids.has("y1_magia_01"),historyDone:ids.has("y1_historia_01"),historySourceDone:ids.has("y1_historia_02"),
     clarusAvailable:LESSONS.some(l=>l.id==="y1_magia_10"),clarusDone:ids.has("y1_magia_10"),herbDone:ids.has("y1_herbologia_01"),herbObservationDone:ids.has("y1_herbologia_02"),runicDone:ids.has("y1_caligrafia_runica_01"),runicMeaningDone:ids.has("y1_caligrafia_runica_02"),runicProtectionDone:ids.has("y1_caligrafia_runica_03"),accessEvents:Array.isArray(story?.academicAccess?.events)?story.academicAccess.events:[],actionBlockIndex:story?.actionBlockIndex};
@@ -41,7 +43,8 @@ export function narrativeProgressCoherent(progress,facts){
     historyInvestigationCoherent(progress.historyInvestigation,progress.botany,progress.research??emptyResearch(),facts)&&
     runicReviewCoherent(progress.runicReview,progress.historyInvestigation,progress.research??emptyResearch(),facts)&&
     translationCoherent(progress.translation,progress.runicReview,progress.research??emptyResearch(),facts)&&
-    castleReviewCoherent(progress.castleReview,progress.translation,progress.research??emptyResearch(),facts);
+    castleReviewCoherent(progress.castleReview,progress.translation,progress.research??emptyResearch(),facts)&&
+    foundationAssessmentCoherent(progress.foundationAssessment,progress.castleReview,progress.research??emptyResearch(),facts);
 }
 export function normalizeNarrativeProgress(p,facts){
   // Portable imports are strictly checked before writing. Local recovery may
@@ -52,19 +55,19 @@ export function normalizeNarrativeProgress(p,facts){
     // First discard the latest dependent optional record alone. If its
     // prerequisite field was damaged, discard both while retaining research.
     p={...p};
-    for(const field of ["castleReview","translation","runicReview","historyInvestigation","botany"]){
+    for(const field of ["foundationAssessment","castleReview","translation","runicReview","historyInvestigation","botany"]){
       delete p[field];if(narrativeProgressCoherent(p,facts))break;
     }
     if(!narrativeProgressCoherent(p,facts))return emptyNarrativeProgress();
   }
-  return {version:1,guardian:{accepted:p.guardian.accepted,reported:p.guardian.reported},research:normalizeResearch(p.research),...(p.botany?{botany:{version:1,evidence:[...p.botany.evidence]}}:{}),...(p.historyInvestigation?{historyInvestigation:{version:1,evidence:[...p.historyInvestigation.evidence]}}:{}),...(p.runicReview?{runicReview:{...p.runicReview}}:{}),...(p.translation?{translation:{version:1,solved:[...p.translation.solved]}}:{}),...(p.castleReview?{castleReview:{version:1,evidence:[...p.castleReview.evidence]}}:{})};
+  return {version:1,guardian:{accepted:p.guardian.accepted,reported:p.guardian.reported},research:normalizeResearch(p.research),...(p.botany?{botany:{version:1,evidence:[...p.botany.evidence]}}:{}),...(p.historyInvestigation?{historyInvestigation:{version:1,evidence:[...p.historyInvestigation.evidence]}}:{}),...(p.runicReview?{runicReview:{...p.runicReview}}:{}),...(p.translation?{translation:{version:1,solved:[...p.translation.solved]}}:{}),...(p.castleReview?{castleReview:{version:1,evidence:[...p.castleReview.evidence]}}:{}),...(p.foundationAssessment?{foundationAssessment:{...p.foundationAssessment,answers:[...p.foundationAssessment.answers]}}:{})};
 }
 export function narrativeView(progress,facts){
   const p=normalizeNarrativeProgress(progress,facts);
   const r=p.research,botany=botanyCount(p.botany),history=historyCount(p.historyInvestigation),translation=translationCount(p.translation),castleReview=castleReviewCount(p.castleReview);
   const effective={...facts,guardianReport:p.guardian.reported&&all(facts,missionRequirements),
     elowenConsulted:r.consulted,researchAuthorized:r.authorized,aelFound:r.runes.includes("ael"),
-    lunFound:r.runes.includes("lun"),ghostConsulted:r.ghostConsulted,hallRunes:r.runes.includes("mor")&&r.runes.includes("vor"),nightObserved:r.night==="observed",tenRunes:r.runes.length===10,runicDone:facts.runicDone,researchReviewed:r.reviewed,firstSeal:r.seal,sylFound:r.runes.includes("syl"),botanyObserved:botany>=1,botanyCompared:botany>=2,botanyVerified:botany>=3,historyConsulted:history>=1,historyCompared:history>=2,historyVerified:history>=3,libraryAuthorized:facts.accessEvents?.includes("orientation-first-year")===true,mezzanineAuthorized:facts.accessEvents?.includes("library-guidance")===true,runicReviewDone:p.runicReview?.verified===true,translationDone:translation===10,serviceAuthorized:facts.accessEvents?.includes("coordination-service-routes")===true,routeVerified:castleReview>=1,entranceVerified:castleReview>=2,altarVerified:castleReview>=3,castleReport:castleReview>=4};
+    lunFound:r.runes.includes("lun"),ghostConsulted:r.ghostConsulted,hallRunes:r.runes.includes("mor")&&r.runes.includes("vor"),nightObserved:r.night==="observed",tenRunes:r.runes.length===10,runicDone:facts.runicDone,researchReviewed:r.reviewed,firstSeal:r.seal,sylFound:r.runes.includes("syl"),botanyObserved:botany>=1,botanyCompared:botany>=2,botanyVerified:botany>=3,historyConsulted:history>=1,historyCompared:history>=2,historyVerified:history>=3,libraryAuthorized:facts.accessEvents?.includes("orientation-first-year")===true,mezzanineAuthorized:facts.accessEvents?.includes("library-guidance")===true,runicReviewDone:p.runicReview?.verified===true,translationDone:translation===10,serviceAuthorized:facts.accessEvents?.includes("coordination-service-routes")===true,routeVerified:castleReview>=1,entranceVerified:castleReview>=2,altarVerified:castleReview>=3,castleReport:castleReview>=4,foundationAssessmentDone:p.foundationAssessment?.answers.length===FOUNDATION_QUESTIONS.length,foundationReportDone:p.foundationAssessment?.reported===true};
   let predecessorComplete=true;
   const chapters=YEAR1_NARRATIVE_DRAFT.chapters.map(chapter=>{
     const accessible=predecessorComplete;
@@ -82,7 +85,7 @@ export function narrativeView(progress,facts){
   const current=chapters.find(chapter=>chapter.status==="active")||null;
   const runes=RESEARCH_RUNES.filter(rune=>r.runes.includes(rune.id));
   return {chapters,current,completedChapters:chapters.filter(ch=>ch.complete).length,runes,runeTarget:10,
-    placedRuneCount:RESEARCH_RUNES.length,botanyNotes:BOTANY_STEPS.slice(0,botany).map(s=>s.note),historyNotes:HISTORY_STEPS.slice(0,history).map(s=>s.note),translationCount:translation,castleNotes:CASTLE_REVIEW_STEPS.slice(0,castleReview).map(s=>s.note),runicReviewNote:p.runicReview?.verified?{title:"Leitura contextual de Vor",place:"Galeria de Clubes",detail:"Vor significa proteção. O contorno iluminado foi comparado com o guia; a inscrição não comprova uma proteção ativa."}:null,nightObserved:r.night==="observed",firstSeal:r.seal===true};
+    placedRuneCount:RESEARCH_RUNES.length,botanyNotes:BOTANY_STEPS.slice(0,botany).map(s=>s.note),historyNotes:HISTORY_STEPS.slice(0,history).map(s=>s.note),translationCount:translation,castleNotes:CASTLE_REVIEW_STEPS.slice(0,castleReview).map(s=>s.note),foundationAssessment:{answered:p.foundationAssessment?.answers.length??0,total:FOUNDATION_QUESTIONS.length,reported:p.foundationAssessment?.reported===true,ready:facts.foundationAssessmentReady===true},runicReviewNote:p.runicReview?.verified?{title:"Leitura contextual de Vor",place:"Galeria de Clubes",detail:"Vor significa proteção. O contorno iluminado foi comparado com o guia; a inscrição não comprova uma proteção ativa."}:null,nightObserved:r.night==="observed",firstSeal:r.seal===true};
 }
 const missingLabels=Object.freeze({
   magicDone:"Conclua a prática-piloto de Magia no Caderno de aulas.",
@@ -150,4 +153,10 @@ export function applyCastleReviewAction(progress,facts,action){
   const p=normalizeNarrativeProgress(progress,facts);
   const result=castleReviewAction(p.castleReview,p.translation,p.research,facts,action);
   return {...result,progress:result.changed?{...p,castleReview:result.castleReview}:p};
+}
+
+export function applyFoundationAssessmentAction(progress,facts,action){
+  const p=normalizeNarrativeProgress(progress,facts);
+  const result=foundationAssessmentAction(p.foundationAssessment,p.castleReview,p.research,facts,action);
+  return {...result,progress:result.changed?{...p,foundationAssessment:result.assessment}:p};
 }

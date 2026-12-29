@@ -3,7 +3,8 @@ import {validatePortableJourney} from "./src/journey.js";
 import {LESSONS,emptyLessonProgress,applyLessonAction} from "./src/lesson-engine.js";
 import {RESEARCH_RUNES,emptyResearch} from "./src/research-engine.js";
 import {TRANSLATION_SEQUENCE} from "./src/rune-translation.js";
-import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeFacts,applyBotanyAction,applyHistoryInvestigationAction,applyRunicReviewAction,applyTranslationAction,applyCastleReviewAction,narrativeView} from "./src/narrative-engine.js";
+import {FOUNDATION_LESSONS,FOUNDATION_QUESTIONS} from "./src/foundation-assessment.js";
+import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeFacts,applyBotanyAction,applyHistoryInvestigationAction,applyRunicReviewAction,applyTranslationAction,applyCastleReviewAction,applyFoundationAssessmentAction,narrativeView} from "./src/narrative-engine.js";
 import {ACADEMIC_ACCESS_EVENTS,emptyAcademicAccess,grantAcademicAccess,academicStateFromSave} from "./src/academic-access.js";
 import {academicPlan,academicBlocked,canRestoreAcademicPosition} from "./src/academic-sectors.js";
 import {createSchoolEventEngine,isSchoolEventSaveValid} from "./src/school-events.js";
@@ -179,6 +180,38 @@ assert.equal(narrativeView(route,runicFacts).current.id,"y1_ch12");assert.equal(
 const badRoute={...route,castleReview:{version:1,evidence:["report-confirmed"]}};
 rejects("castle route skipped",backup(pos("court",0,10),{...runicStory,narrativeProgress:badRoute},twoPages));
 assert.deepEqual(normalizeNarrativeProgress(badRoute,runicFacts),translated);
+const examAction=(type,extra={})=>({room:"academic-floor-2",actor:"academic-info-coordenacao_academica",type,...extra});
+assert(!applyFoundationAssessmentAction(route,runicFacts,examAction("interact")).changed);
+assert(applyFoundationAssessmentAction(route,runicFacts,examAction("interact")).message.includes("Poções"));
+let assessmentLessons=runicLessons;
+for(const [id] of FOUNDATION_LESSONS){
+ if(assessmentLessons.records[id]?.stage===8)continue;
+ const lesson=LESSONS.find(l=>l.id===id);
+ for(const stage of lesson.stages)for(const action of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){
+  const outcome=applyLessonAction(assessmentLessons,lesson.id,{type:stage.type==="dialogue"?"continue":"select",id:action});assert(outcome.ok);assessmentLessons=outcome.progress;
+ }
+}
+const assessedStory={...runicStory,lessonProgress:assessmentLessons,narrativeProgress:route},examFacts=narrativeFacts(assessedStory,twoPages);
+assert(examFacts.foundationAssessmentReady);
+let exam=route;
+for(const [index,q] of FOUNDATION_QUESTIONS.entries()){
+ let prompt=applyFoundationAssessmentAction(exam,examFacts,examAction("interact"));assert(prompt.choices?.length>=3);
+ const wrong=q.choices.find(c=>c.id!==q.order[0]);const failure=applyFoundationAssessmentAction(exam,examFacts,examAction("answer",{choice:wrong.id}));
+ assert(failure.changed);exam=failure.progress;assert.equal(exam.foundationAssessment.answers.length,index);assert.equal(exam.foundationAssessment.step,0);
+ for(const answer of q.order){const attempt=applyFoundationAssessmentAction(exam,examFacts,examAction("answer",{choice:answer}));assert(attempt.changed);exam=attempt.progress;}
+ if([0,3,8].includes(index))accepts("partial exam stage "+(index+1),backup(pos("academic-floor-2",0,5.9),{...assessedStory,narrativeProgress:exam},twoPages));
+}
+assert.equal(exam.foundationAssessment.answers.length,9);assert.equal(exam.foundationAssessment.reported,false);
+assert(!applyFoundationAssessmentAction(exam,examFacts,examAction("answer",{choice:"full-year"})).changed);
+const report=applyFoundationAssessmentAction(exam,examFacts,examAction("answer",{choice:"foundation-report"}));assert(report.changed&&report.completed);exam=report.progress;
+accepts("partial foundations report without year advancement",backup(pos("academic-floor-2",0,5.9),{...assessedStory,narrativeProgress:exam},twoPages));
+const year1=narrativeView(exam,examFacts);assert.equal(year1.current.id,"y1_ch12");assert.equal(year1.chapters[11].main[0].status,"complete");assert.equal(year1.chapters[11].main[1].status,"complete");assert.equal(year1.chapters[11].main[2].status,"planned");
+assert.equal(year1.completedChapters,11);assert.deepEqual(exam.research,sealed.narrativeProgress.research);
+rejects("partial exam forged before actual academic requirements",backup(pos("academic-floor-2",0,5.9),{...runicStory,narrativeProgress:exam},twoPages));
+const badAssessment={...exam,foundationAssessment:{...exam.foundationAssessment,answers:["runic"]}};
+rejects("partial exam skipped ordered prerequisites",backup(pos("academic-floor-2",0,5.9),{...assessedStory,narrativeProgress:badAssessment},twoPages));
+assert.deepEqual(normalizeNarrativeProgress(badAssessment,examFacts),route);
+
 
 
 

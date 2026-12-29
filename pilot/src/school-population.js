@@ -1,3 +1,4 @@
+import {generatedStudentName} from "./student-names.js";
 import {Color3,Matrix,Mesh,MeshBuilder,Quaternion,StandardMaterial,TransformNode,Vector3,VertexBuffer} from "@babylonjs/core";
 import facultyData from "../data/faculty.json" with {type:"json"};
 import scheduleData from "../data/schedule.json" with {type:"json"};
@@ -16,7 +17,7 @@ export function createStudentRoster(studentsPerYear=DEFAULT_STUDENTS_PER_YEAR){
   const roster=[];
   for(let year=1;year<=8;year++)for(const house of SCHOOL_HOUSES)for(let ordinal=1;ordinal<=studentsPerYear/3;ordinal++){
     const known=namedStudents[`${year}:${house}:${ordinal}`];
-    roster.push(Object.freeze({id:known?.id||`student-y${year}-${slug(house)}-${String(ordinal).padStart(2,"0")}`,name:known?.name||`Estudante ${house} · ${year}º ano · ${ordinal}`,house,year,ordinal,kind:"student",fixed:fixedIds.has(known?.id)}));
+    roster.push(Object.freeze({id:known?.id||`student-y${year}-${slug(house)}-${String(ordinal).padStart(2,"0")}`,name:known?.name||generatedStudentName(year,SCHOOL_HOUSES.indexOf(house),ordinal),house,year,ordinal,kind:"student",fixed:fixedIds.has(known?.id)}));
   }
   return Object.freeze(roster);
 }

@@ -5,6 +5,7 @@ import {grantAcademicAccess,emptyAcademicAccess,ACADEMIC_ACCESS_EVENTS,academicS
 import {RESEARCH_RUNES} from "./src/research-data.js";
 import {canRestoreAcademicPosition} from "./src/academic-sectors.js";
 import {TRANSLATION_SEQUENCE} from "./src/rune-translation.js";
+import {FOUNDATION_LESSONS,FOUNDATION_QUESTIONS} from "./src/foundation-assessment.js";
 import {waitMovementReady} from "./movement-ready.mjs";
 const url="http://127.0.0.1:4173",executablePath=process.env.AURORA_CHROMIUM_PATH;
 const browser=process.env.AURORA_RESEARCH_ENGINE==="webkit"?await webkit.launch({headless:true}):await chromium.launch({headless:true,...(executablePath?{executablePath}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader"]});
@@ -202,6 +203,39 @@ try{
  await p.locator("#narrativeClose").tap();await p.locator("#todayClose").tap();
  await arrive(p,"portal",0,-10.8);await tap();await ready(p,"hall");await stairs("academic-basement",true);
  console.log("AUTHORIZED_ROUTE_ACTUAL_ALTAR_ELOWEN_REPORT_CHAPTERS9_10_11_PASS");
+ await stairs("academic-floor-2");
+ await arrive(p,"academic-info-coordenacao_academica",12.15,-21.8);await tap();await msg("Avaliação parcial de fundamentos");assert(!(await snap(p)).narrativeProgress.foundationAssessment);await close();
+ await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();
+ const savedLessons=(await snap(p)).lessonProgress.records;
+ const needed=FOUNDATION_LESSONS.map(([id])=>id).filter(id=>savedLessons[id]?.stage!==8);
+ for(const [j,id] of needed.entries()){
+   if(j>0)await p.locator('[data-lesson-action="back"]').tap();
+   await p.locator('[data-lesson-id="'+id+'"]').tap();
+   const l=LESSONS.find(x=>x.id===id);
+   for(const stage of l.stages)for(const option of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order)await p.locator('[data-lesson-action="'+option+'"]').tap();
+   assert(await p.locator(".lesson-mastery").isVisible());
+ }
+ await p.locator("#lessonDialog .lesson-close").first().tap();await p.locator("#todayClose").tap();
+ await waitActor("academic-info-coordenacao_academica");await tap();
+ const examAnswer=id=>p.locator('[data-assessment-answer="'+id+'"]').tap();
+ for(const [idx,question] of FOUNDATION_QUESTIONS.entries()){
+   const wrong=question.choices.find(x=>x.id!==question.order[0]);await examAnswer(wrong.id);await msg("Ainda não");
+   assert.equal((await snap(p)).narrativeProgress.foundationAssessment.answers.length,idx);
+   if(question.glyph)assert.equal(await p.locator("[data-assessment-glyph] line").count(),question.glyph.length);
+   for(const [i,id] of question.order.entries()){
+     await examAnswer(id);
+     if(idx===0&&i===0){await close();await p.reload({waitUntil:"domcontentloaded"});await ready(p,"academic-floor-2");await waitActor("academic-info-coordenacao_academica");await tap();assert.equal((await snap(p)).narrativeProgress.foundationAssessment.step,1);}
+   }
+ }
+ await msg("Avaliação parcial concluída");await close();await tap();await examAnswer("full-year");await msg("Ainda não");await examAnswer("foundation-report");await msg("Relatório de fundamentos registrado");await close();
+ assert.equal((await snap(p)).narrativeProgress.foundationAssessment.reported,true);assert.equal((await snap(p)).actionDay,2);assert.deepEqual((await snap(p)).narrativeProgress.research,sealBefore);
+ await p.locator("#todayToggle").tap();await p.locator("[data-open-narrative='narrativeAgenda']").tap();
+ assert.equal(await p.locator('[data-mission-id="y1_ch12_assessment"]').getAttribute("data-state"),"complete");
+ assert.equal(await p.locator('[data-mission-id="y1_ch12_report"]').getAttribute("data-state"),"complete");
+ assert.equal(await p.locator('[data-mission-id="y1_ch12_departure"]').getAttribute("data-state"),"planned");
+ assert.equal(await p.locator('[data-chapter-id="y1_ch12"]').getAttribute("data-state"),"active");
+ await p.locator("#narrativeClose").tap();await p.locator("#todayClose").tap();await stairs("academic-basement");
+ console.log("NINE_TAUGHT_FOUNDATIONS_PARTIAL_ASSESSMENT_TOUCH_RESUME_REPORT_NO_YEAR_ADVANCE_PASS");
 
  await arrive(p,"research-seal",0,-35);await tap();await msg("Primeiro selo já aberto");await close();
  console.log("BOTANY_WORLD_ACTORS_ORDERED_EVIDENCE_WRONG_ANSWERS_REAL_BRIDGES_AND_LEGACY_SEAL_PASS",cdp?"Chromium touch":"WebKit actor fixtures");

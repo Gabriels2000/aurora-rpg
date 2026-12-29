@@ -127,7 +127,7 @@ try{
   // Canonical continuation: complete the exact required prerequisite and
   // progress each follow-on through the real touch interface, including a
   // wrong answer, a persistent mid-exercise reload and a portable transfer.
-  const newIds=["y1_pocoes_02","y1_transfiguracao_02","y1_historia_02","y1_herbologia_02","y1_caligrafia_runica_01","y1_caligrafia_runica_02","y1_caligrafia_runica_03","y1_astronomia_01","y1_musica_arcana_01","y1_criaturas_intro_01"];
+  const newIds=["y1_pocoes_02","y1_transfiguracao_02","y1_historia_02","y1_herbologia_02","y1_caligrafia_runica_01","y1_caligrafia_runica_02","y1_caligrafia_runica_03","y1_astronomia_01","y1_musica_arcana_01","y1_criaturas_intro_01","y1_pocoes_03","y1_transfiguracao_03","y1_historia_03","y1_herbologia_03","y1_astronomia_02","y1_musica_arcana_02","y1_criaturas_intro_02","y1_caligrafia_runica_04"];
   for(const id of newIds){
     const lesson=LESSONS.find(l=>l.id===id);
     await tap(page,"back");
@@ -181,7 +181,7 @@ try{
     await ready(target,"hall");
     assert.deepEqual((await snapshot(target)).lessonProgress,after.lessonProgress);
     await target.locator("#todayToggle").click();
-    assert((await target.locator("#lessonSummary").innerText()).includes("15 / "+LESSONS.length));
+    assert((await target.locator("#lessonSummary").innerText()).includes("23 / "+LESSONS.length));
     await target.locator("#lessonOpen").click();
     const list=await target.locator("#lessonBody").innerText();
     assert(list.includes("Concluída")&&list.includes("Magia")&&list.includes("História")&&list.includes("Poções")&&list.includes("Transfiguração")&&list.includes("Herbologia"));
