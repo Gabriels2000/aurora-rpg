@@ -11,7 +11,14 @@ async function completeCeremonyThroughPortal(page){
    await page.waitForFunction(id=>window.__auroraDebug?.getNearbyActor()===id,id,{timeout:20000});
    await page.keyboard.press("e");
  };
- await waitMovementReady(page);await approach("portal",0,-10.8);
+ // The premium mission journal is modal for world input; explicitly return
+ // to exploration before the real portal interaction. Do not skip ceremony.
+ if(await page.locator("body").evaluate(el=>el.classList.contains("story-journal-open")))
+   await page.locator("#storyToggle").click();
+ await waitMovementReady(page);
+ const permitted=await page.evaluate(()=>window.__auroraDebug.getCeremonyStatus().allowed);
+ if(!permitted)throw Error("Ceremony prerequisite failed before portal interaction");
+ await approach("portal",0,-10.8);
  await page.waitForFunction(()=>window.__auroraDebug?.getCeremonyStatus().active&&!document.querySelector("#sceneTransition")?.classList.contains("is-active"),undefined,{timeout:30000});
  await waitMovementReady(page);await approach("ceremony-basin",0,-.25);
  for(let i=0;i<3;i++)await page.locator("[data-ceremony-answer]").first().click({timeout:20000});
@@ -21,6 +28,7 @@ async function completeCeremonyThroughPortal(page){
 async function frames(n){await page.waitForFunction(v=>window.__auroraDebug&&window.__auroraDebug.frameCount>=v,n,{timeout:90000,polling:100})}
 try{
  await page.goto("http://127.0.0.1:4173",{waitUntil:"domcontentloaded"});
+ const localIcon=await page.request.get("http://127.0.0.1:4173/favicon.ico");const iconBytes=await localIcon.body();if(localIcon.status()!==200||iconBytes.length<22||iconBytes.readUInt16LE(2)!==1)throw Error("Local icon HTTP/ICO gate failed: "+localIcon.status());console.log("LOCAL_FAVICON_HTTP_200",iconBytes.length);
  await page.waitForFunction(()=>window.__auroraDebug&&document.querySelector("#status"),undefined,{timeout:45000,polling:100});
  for (const name of ["aurora_academy_courtyard.glb","aurora_protagonist_rig.glb"]) { const r=await page.request.get("http://127.0.0.1:4173/assets/"+name); const b=await r.body(); if(r.status()!==200||b.length<20||b.subarray(0,4).toString()!=="glTF") throw Error(name+" HTTP/GLB check failed: "+r.status()); console.log("GLB_HTTP_200",name,b.length); }
  await page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a&&a.courtyardLoaded&&a.protagonistLoaded&&a.metadataLoaded&&!a.fatal&&["academy","cart","noticeboard","lantern3","east-wall","west-wall"].every(id=>a.colliderIds.includes(id))},undefined,{timeout:90000,polling:100});await frames(3);
@@ -184,7 +192,12 @@ try{
    desktop: window.__auroraDetectTouchDevice({ userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", platform: "Win32", maxTouchPoints: 0, coarsePointer: false })
  }));
  if (!deviceProfiles.ipad || !deviceProfiles.androidTablet || deviceProfiles.windowsTouchLaptop || deviceProfiles.desktop) throw Error("Device profile detection failed: " + JSON.stringify(deviceProfiles));
+ // Verify the journal can be expanded, then verify it is closed before
+ // sending a world action, as the current HUD intentionally captures input.
  if (await page.locator("#storyPanel").evaluate(el => el.classList.contains("is-collapsed"))) await page.locator("#storyToggle").click();
+ if(!await page.locator("body").evaluate(el=>el.classList.contains("story-journal-open")))throw Error("Mission journal did not expand");
+ await page.locator("#storyToggle").click();
+ if(await page.locator("body").evaluate(el=>el.classList.contains("story-journal-open")))throw Error("Mission journal did not close");
  await completeCeremonyThroughPortal(page);
  await page.locator("#dialogClose").click();
  await page.locator("#aurora-after-courtyard").waitFor({ state: "visible", timeout: 10000 });
@@ -415,14 +428,18 @@ try{
      eastBenchBlocked:probe(27.6,-45.25),westBenchBlocked:probe(-27.6,-45.25),
      eastNorthBoundaryBlocked:probe(22.175,-60.7),westNorthBoundaryBlocked:probe(-22.175,-60.7),
      eastSouthBoundaryBlocked:probe(22.175,-30.1),westSouthBoundaryBlocked:probe(-22.175,-30.1),
-     eastOuterBlocked:probe(37.3,-45.25),westOuterBlocked:probe(-37.3,-45.25),
+     // Lote 7 enlarged the two lateral galleries. The former outer boundary
+     // is now a legitimate interior path; the actual new exterior must block.
+     eastFormerEdgeClear:!probe(37.3,-45.25),westFormerEdgeClear:!probe(-37.3,-45.25),
+     eastNewAisle:path(37.3,50,-45.25),westNewAisle:path(-37.3,-50,-45.25),
+     eastOuterBlocked:probe(51.2,-45.25),westOuterBlocked:probe(-51.2,-45.25),
      bounds:window.__auroraDebug.getHallProbe(22.175,-45.25).bounds
    };
  });
  if(!wings.eastNorth||!wings.eastSouth||!wings.westNorth||!wings.westSouth||
     !wings.eastCenter||!wings.westCenter||!wings.eastDividerBlocked||!wings.westDividerBlocked||
-    !wings.eastBenchBlocked||!wings.westBenchBlocked||!wings.eastOuterBlocked||!wings.westOuterBlocked||
-    !wings.eastNorthBoundaryBlocked||!wings.westNorthBoundaryBlocked||!wings.eastSouthBoundaryBlocked||!wings.westSouthBoundaryBlocked||wings.bounds.minX!==-38||wings.bounds.maxX!==38)
+    !wings.eastBenchBlocked||!wings.westBenchBlocked||!wings.eastFormerEdgeClear||!wings.westFormerEdgeClear||!wings.eastNewAisle||!wings.westNewAisle||!wings.eastOuterBlocked||!wings.westOuterBlocked||
+    !wings.eastNorthBoundaryBlocked||!wings.westNorthBoundaryBlocked||!wings.eastSouthBoundaryBlocked||!wings.westSouthBoundaryBlocked||wings.bounds.minX!==-52.3||wings.bounds.maxX!==52.3)
    throw Error("G0 four-passage/wings collision traversal failed: "+JSON.stringify(wings));
  async function walkHallAxis(key,axis,target,greater){
     await waitMovementReady(page);
@@ -443,6 +460,13 @@ try{
   await walkHallAxis("a","x",-12.5,true);
   const keyboardWings=await page.evaluate(()=>({position:window.__auroraDebug.player.position.asArray(),room:window.__auroraDebug.room}));
   if(keyboardWings.room!=="hall"||Math.abs(keyboardWings.position[0])>13)throw Error("WASD did not traverse all four G0 passages: "+JSON.stringify(keyboardWings));
+ // Exercise the newly walkable portion with actual WASD, preserving all
+ // previous four-passage traversal assertions and checking both extensions.
+ for(const sign of [1,-1]){
+   await page.evaluate(sign=>{const d=window.__auroraDebug;d.player.position.set(sign*35.7,0,-45.25);d.collider.position.set(sign*35.7,.86,-45.25);d.camera.target.set(sign*35.7,1.05,-45.25);},sign);
+   await walkHallAxis(sign===1?"a":"d","x",sign*42,sign===1);
+   await walkHallAxis(sign===1?"d":"a","x",sign*36,sign===-1);
+ }
  // Public hinged room doors open on approach from either side and close behind.
  await page.evaluate(()=>{const d=window.__auroraDebug;d.player.position.set(20.3,0,-50.5);d.collider.position.set(20.3,.86,-50.5);d.camera.target.set(20.3,1.05,-50.5);});
  await walkHallAxis("a","x",25,true);

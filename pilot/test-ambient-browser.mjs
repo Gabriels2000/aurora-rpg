@@ -8,7 +8,7 @@ const exe=process.env.AURORA_CHROMIUM_PATH,isWebKit=process.env.AURORA_LESSON_EN
 const browser=isWebKit?await webkit.launch({headless:true}):await chromium.launch({headless:true,...(exe?{executablePath:exe}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader"]});
 const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,acceptDownloads:true,userAgent:"Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1"});
 const p=await context.newPage(),errors=[];
-p.on("pageerror",e=>errors.push(e.message));p.on("console",m=>{if(m.type()==="error")errors.push(m.text());});p.on("request",r=>{if(!r.url().startsWith(url+"/")&&!r.url().startsWith("blob:"))errors.push("External request "+r.url());});
+p.on("pageerror",e=>errors.push(e.message));p.on("console",m=>{if(m.type()==="error")errors.push(m.text()+" @ "+m.location().url);});p.on("response",r=>{if(r.status()>=400)errors.push("HTTP "+r.status()+" "+r.url());});p.on("request",r=>{if(!r.url().startsWith(url+"/")&&!r.url().startsWith("blob:"))errors.push("External request "+r.url());});
 const state=()=>p.evaluate(()=>window.__auroraDebug.getAmbientStatus());
 const ready=room=>p.waitForFunction(r=>{const a=window.__auroraAssetStatus?.(),d=window.__auroraDebug;return a?.protagonistLoaded&&a?.courtyardLoaded&&!a.fatal&&d?.room===r&&!d.paused&&(r==="court"||d.getSectorStatus().loaded);},room,{timeout:90000});
 const within=(key,value)=>p.waitForFunction(([k,v])=>window.__auroraDebug.getAmbientStatus()?.[k]===v,[key,value],{timeout:15000});

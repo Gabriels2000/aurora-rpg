@@ -662,6 +662,30 @@
       "sectors": [
         "Pátio da Academia"
       ]
+    },
+    {
+      "id": "aurora:local-browser-icon",
+      "author": "Aurora RPG / equipe do projeto",
+      "sourceUrl": "Autoria interna; sem URL externa",
+      "license": "Autoral do projeto; nenhuma licença de terceiro",
+      "acquisition": {
+        "method": "Geometria 2D original em Pillow, exportada para ICO local",
+        "auditDate": "2026-12-29",
+        "obtainedDate": "2026-12-29",
+        "evidence": "Cabeçalho ICO e SHA-256; sem download"
+      },
+      "modifications": [
+        "Paleta institucional e estrela original; versões 16, 32 e 64 px."
+      ],
+      "attribution": "Nenhum recurso de terceiros adicional.",
+      "sectors": [
+        "Interface do navegador"
+      ],
+      "status": "local",
+      "file": "pilot/public/favicon.ico",
+      "bytes": 5930,
+      "sha256": "ff4066d87146a75fc53b1b9e64ee2159ad135d759ec7811a182eebc19d5bb8c0",
+      "externalBytes": 0
     }
   ],
   "recommendedSpecificResources": [

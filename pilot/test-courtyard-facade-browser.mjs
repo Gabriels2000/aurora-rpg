@@ -28,8 +28,12 @@ try{
    }}
  assert(s.meshes.reduce((n,m)=>n+m.terrain.length,0)>50,"terrain bounds must be populated");
  assert(s.route.every(([,probe])=>!probe.blocked),"existing spawn-portal path must remain clear");
- const edgeProbes=await desktop.evaluate(()=>{const d=window.__auroraDebug;return [[12.01,0],[-12.01,0],[0,13.05],[9.5,12.17]].map(([x,z])=>d.getCollisionProbe(x,z).blocked)});
- assert(edgeProbes.every(Boolean),"existing perimeter/gardens-gate collision must remain blocked");
+ // The original southern edge is now a physical connection with the
+ // extended courtyard. Keep side walls, closed garden gate, legacy carriage
+ // and true southern perimeter solid; require a real walkable new approach.
+ const edgeProbes=await desktop.evaluate(()=>{const d=window.__auroraDebug;return [[12.01,0],[-12.01,0],[0,15],[9.5,12.17],[0,58.7],[7.55,15.5]].map(([x,z])=>({x,z,...d.getCollisionProbe(x,z)}))});
+ assert(edgeProbes.slice(0,5).every(p=>p.blocked)&&!edgeProbes[5].blocked,"side walls, closed garden gate, legacy carriage, new perimeter and alameda approach must be coherent: "+JSON.stringify(edgeProbes));
+ assert.equal(edgeProbes[3].obstacleId,"garden-gate","gate collider must block the real closed portal");
  const gateApproach=await desktop.evaluate(()=>window.__auroraDebug.getCollisionProbe(9.5,10.1));
  assert(!gateApproach.blocked,"existing Gardens arrival anchor must remain clear");
  const start=await desktop.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
