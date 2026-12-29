@@ -1,3 +1,4 @@
+import {YEAR1_CONTINUATION_LESSONS} from "./lessons-year1-continuation.js";
 import {MAGIC_LESSONS_Y1} from "./magic-lessons-y1.js";
 // Playable lessons use existing canonical IDs, topics and teachers.
 // Other year-one lessons remain planning data until authored and tested.
@@ -192,5 +193,6 @@ export const LESSONS=freeze([
       ],["observe","compare","record"])
     ]
   },
-  ...MAGIC_LESSONS_Y1
+  ...MAGIC_LESSONS_Y1,
+  ...YEAR1_CONTINUATION_LESSONS
 ]);

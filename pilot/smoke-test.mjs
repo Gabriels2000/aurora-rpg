@@ -26,7 +26,7 @@ try{
    }, undefined, {timeout:10000,polling:50});
    const facing = await page.evaluate(() => ({dot:window.__auroraDebug.facingDot, alignment:window.__auroraDebug.facingAlignment,
      displacement:window.__auroraDebug.lastMovement.displacement}));
-   await page.keyboard.up(key);
+   // Sample the Walk clip while the same real movement key remains held.
    if (!Number.isFinite(facing.dot) || facing.dot <= 0 || !Number.isFinite(facing.alignment) || facing.alignment <= 0.9)
      throw new Error("PROTAGONIST_FORWARD_DOT_ASSERT_FAILED " + key + ": " + JSON.stringify(facing));
    const walkPlaying = await page.evaluate(() => window.__auroraAnimations?.Walk?.isPlaying === true);

@@ -498,7 +498,12 @@ const academicLessonByActor=Object.freeze({
   "academic-info-atelie_de_runas_e_artes":"y1_caligrafia_runica_01",
   "greenhouse-1":"y1_herbologia_01"
 });
-function openAcademicLesson(actor){const id=academicLessonByActor[actor?.id];return !!(id&&LESSONS.some(l=>l.id===id)&&lessonUI?.open(id));}
+function openAcademicLesson(actor){
+  const id=academicLessonByActor[actor?.id],intro=LESSONS.find(l=>l.id===id);
+  if(!intro)return false;
+  const next=LESSONS.find(l=>l.subjectId===intro.subjectId&&!lessonRecord(lessonProgress,l.id).completed&&l.prerequisites.every(p=>lessonRecord(lessonProgress,p)?.completed));
+  return !!lessonUI?.open(next?.id||intro.id);
+}
 function grantAcademicActor(actor){
   if(!actor||restoring)return null;
   const result=grantAcademicAccess(academicAccess,academicBaseState(),{sectorId:activeRoom(),actorId:actor.id});

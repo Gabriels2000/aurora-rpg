@@ -37,7 +37,11 @@ try{
     localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]}));
   });
   await page.goto(url,{waitUntil:"domcontentloaded"});await ready(page,"hall");
-  await open(page,"y1_magia_01");await stage(page,0);
+  await page.locator("#todayToggle").tap();await page.locator("#lessonOpen").tap();
+  for(const l of LESSONS.filter(l=>l.id.endsWith("_02")&&l.subjectId!=="magia")){
+    assert(await page.locator("#lessonDialog [data-lesson-id='"+l.id+"']").isDisabled(),"Follow-on lesson must be locked");
+  }
+  await page.locator("#lessonDialog [data-lesson-id='y1_magia_01']").tap();await stage(page,0);
   assert((await page.locator("#lessonBody").innerText()).includes("Celestine Arvand"));
   await tap(page,"continue");await stage(page,1);
   await tap(page,"continue");await stage(page,2);
@@ -120,6 +124,37 @@ try{
   assert((await page.locator("#lessonBody").innerText()).includes("8/8 · Domínio"));
   console.log("HERBOLOGY_IDENTIFICATION_CARE_AND_LABEL_SAFETY_PASS");
 
+  // Canonical continuation: complete the exact required prerequisite and
+  // progress each follow-on through the real touch interface, including a
+  // wrong answer, a persistent mid-exercise reload and a portable transfer.
+  const newIds=["y1_pocoes_02","y1_transfiguracao_02","y1_historia_02","y1_herbologia_02","y1_caligrafia_runica_01","y1_caligrafia_runica_02"];
+  for(const id of newIds){
+    const lesson=LESSONS.find(l=>l.id===id);
+    await tap(page,"back");
+    const button=page.locator("#lessonDialog [data-lesson-id='"+id+"']");
+    assert(await button.isEnabled(),id+" did not unlock after legitimate prerequisite");
+    await button.tap();
+    for(const [n,s] of lesson.stages.entries()){
+      await stage(page,n);
+      if(s.type==="dialogue"){await tap(page,"continue");continue;}
+      const correct=s.type==="choice"?[s.correct]:s.order;
+      const wrong=s.options.find(o=>o.id!==correct[0]);
+      await tap(page,wrong.id);await stage(page,n);
+      assert.equal(await page.locator("#lessonFeedback").getAttribute("data-tone"),"blocked");
+      for(const [i,action] of correct.entries()){
+        await tap(page,action);
+        if(id==="y1_pocoes_02"&&n===3&&i===0){
+          assert.equal((await snapshot(page)).lessonProgress.records[id].step,1);
+          await page.reload({waitUntil:"domcontentloaded"});await ready(page,"hall");await open(page,id);await stage(page,n);
+          assert.equal(await page.locator(".lesson-workbench").getAttribute("data-step"),"1");
+        }
+      }
+    }
+    assert((await page.locator("#lessonBody").innerText()).includes("8/8 · Domínio"));
+    assert.equal((await snapshot(page)).lessonProgress.records[id].stage,8);
+    console.log("Y1_CONTINUATION_TOUCH_COMPLETE",id);
+  }
+
   // Closing dialogue never changes the date or grants unstated rewards.
   const after=await snapshot(page);
   assert.equal(after.actionDay,2);assert.equal(after.actionBlockIndex,0);
@@ -145,7 +180,7 @@ try{
     await ready(target,"hall");
     assert.deepEqual((await snapshot(target)).lessonProgress,after.lessonProgress);
     await target.locator("#todayToggle").click();
-    assert((await target.locator("#lessonSummary").innerText()).includes("5 / "+LESSONS.length));
+    assert((await target.locator("#lessonSummary").innerText()).includes("11 / "+LESSONS.length));
     await target.locator("#lessonOpen").click();
     const list=await target.locator("#lessonBody").innerText();
     assert(list.includes("Concluída")&&list.includes("Magia")&&list.includes("História")&&list.includes("Poções")&&list.includes("Transfiguração")&&list.includes("Herbologia"));

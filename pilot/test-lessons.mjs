@@ -3,7 +3,8 @@ import {readFileSync} from "node:fs";
 import {LESSONS,emptyLessonProgress,isValidLessonProgress,normalizeLessonProgress,lessonRecord,completedLessons,applyLessonAction} from "./src/lesson-engine.js";
 const canon=JSON.parse(readFileSync(new URL("./data/year1/lessons.json",import.meta.url),"utf8"));
 assert.equal(canon.lessons.length,252);
-assert.equal(LESSONS.length,15);
+assert.equal(LESSONS.length,20);
+for(const id of ["y1_pocoes_02","y1_transfiguracao_02","y1_historia_02","y1_herbologia_02","y1_caligrafia_runica_02"])assert(LESSONS.some(l=>l.id===id));
 for(const lesson of LESSONS){
   const definition=canon.lessons.find(x=>x.id===lesson.id);
   assert(definition,"Unknown canonical lesson");
@@ -29,6 +30,10 @@ assert(isValidLessonProgress(oldProgress));assert.deepEqual(normalizeLessonProgr
 assert.equal(completedLessons(oldProgress).length,1);
 assert.equal(lessonRecord(oldProgress,"y1_pocoes_01").stage,0);
 let progress=emptyLessonProgress();
+for(const lesson of LESSONS.filter(l=>l.id.endsWith("_02")&&l.subjectId!=="magia")){
+  assert(!applyLessonAction(progress,lesson.id,{type:"continue"}).changed);
+  assert(!isValidLessonProgress({version:1,records:{[lesson.id]:{stage:8,step:0,mistakes:0}}}));
+}
 assert(isValidLessonProgress(progress));
 assert(!applyLessonAction(progress,"unknown",{type:"continue"}).changed);
 assert(!applyLessonAction(progress,"y1_magia_01",{type:"select",id:"cast"}).changed);

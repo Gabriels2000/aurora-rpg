@@ -42,6 +42,10 @@ try{
   }
  assert((await snap(p)).lessonProgress.records[runeLesson.id].stage===runeLesson.stages.length);assert(await p.locator(".lesson-mastery").isVisible());
  await p.locator("#lessonDialog .lesson-close").first().tap();
+ await tap();await p.locator("#lessonDialog").waitFor({state:"visible"});
+ assert((await p.locator("#lessonBody h3").innerText()).includes("Ael: luz"),"Runic instructor must offer next canonical lesson");
+ await p.locator("#lessonDialog .lesson-close").first().tap();
+ assert(!(await snap(p)).lessonProgress.records.y1_caligrafia_runica_02,"Opening the next lesson cannot grant mastery");
  await stairs("academic-floor-8");await collect(aer);
  await arrive(p,"academic-return",-2.25,5.6);await tap();await ready(p,"hall");
  await arrive(p,"exit",0,-10.8);await tap();await ready(p,"court");

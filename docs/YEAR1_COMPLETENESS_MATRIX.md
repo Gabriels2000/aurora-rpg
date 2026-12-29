@@ -58,3 +58,17 @@ A inspeção a DPR .90 capturou os 52 recintos no motor real, 22 autorizados no 
 Pátio: base irregular, pedra e musgo discretos em áreas seguras, sem adicionar obstáculos à rota legítima; 175 elementos verificados e o subconjunto da fachada mantém seu limite de profundidade anterior. Máximo estático após refinamento: 59.678 triângulos/25 grupos, dentro do limite. Galerias com referências originais de casas, retratos e objetos de estudo; não criar prêmios fictícios. As rotas reais, portas e importação portátil foram aprovadas em Chromium isolado.
 
 CI #975 identificado por conjunto completo de gates: transições de cenário e rotação bloqueiam input até o fim do efeito; os testes antigos esperavam apenas mudança de setor e disparavam movimento cedo demais. Os testes passam a aguardar o estado real de prontidão, guardas preservados. A expectativa de Elowen 'planejada' após relatório foi corrigida para o estado legitimamente disponível; autorização, runas, noite e selo continuam bloqueados até os requisitos. Nenhuma redução de limites ou distâncias. Nova execução conjunta obrigatória antes do Preview.
+
+### Marco publicado — 29/12/2026, 03:10 BRT
+
+**PUB**: seis lotes integrados no SHA `35af6a6ff279dd861f713336d7745ef4c35d3b30`, CI #977 (run 52458416292, Chromium/WebKit/Android; 27 gates), Render Preview deploy `dep-dcpktgavcj2c73bv0jo0`, Live, selo público BUILD 35af6a6ff279 verificado. Branch estável `stable/preview-six-lots-35af6a6`. Último commit anterior preservado para rollback: `33a2f90b02d5fadc535b64d646727b7ea66ab821`.
+- Auditoria da mesma versão: 80 capturas reais (17 principais, 2 complementares, 9 residências e 52 recintos); sem regressão visual impeditiva observada. Nem todos os 52 recintos são acessíveis de início.
+- Sessão prolongada: 1203,26 s, 53 ciclos, 1590 transições entre 16 setores, zero crescimento de meshes/materiais/texturas/geometrias por setor, zero erros e zero requisições externas.
+- Máximos da auditoria visual: 65 draw calls médios, 3 luzes, estimativa 34,57 MiB. Isso não equivale a uma medição física de GPU ou FPS em iPhone.
+- Publicação incluiu 15 aulas reais e a jornada até a abertura física do primeiro selo. As demais 237 aulas e o restante das missões do Ano 1 permanecem por desenvolver.
+- Validação física de iPhone: **pendente**, exclusiva de Gabriel. Main, produção e infraestrutura intocadas. Custo adicional zero.
+- A tabela acima conserva a cronologia anterior à publicação; esta atualização supera os estados de CI/visual/publicação pendentes para os sistemas validados do SHA indicado. Não converte itens planejados em implementados.
+
+### Continuação isolada do Ano 1 — não publicada
+
+Branch `work/aurora-year1-continuation`, iniciada a partir do SHA Live. Aulas canônicas 02 de Poções, Transfiguração, História, Herbologia e Caligrafia Rúnica: 8 etapas práticas, feedback, pré-requisito e persistência pelo motor existente; 20 aulas no candidato após essa fatia. Acesso pelos atores acadêmicos continua pela primeira aula disponível da disciplina. Build, testes de unidade e testes Chromium touch/retomada/exportação/importação aprovados; a jornada do primeiro selo continua íntegra, e o professor de Runas oferece Ael após a aula anterior. CI desta branch ainda pendente. Nenhum novo poder, permissão, calendário, sistema ou deploy autorizado por esta implementação.

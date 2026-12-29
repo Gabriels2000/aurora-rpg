@@ -93,7 +93,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
   function render(){
     body.replaceChildren();
     if(!active){
-      body.append(element("p",LESSONS.length+" módulos interativos de introdução. As demais aulas permanecem planejadas; não substituem o calendário letivo completo."));
+      body.append(element("p",LESSONS.length+" módulos interativos de estudo e prática. As demais aulas permanecem planejadas; não substituem o calendário letivo completo."));
       const list=element("div",undefined,"lesson-list");
       for(const lesson of LESSONS){
         const record=lessonRecord(getProgress(),lesson.id),locked=!prerequisitesMet(lesson);
@@ -129,11 +129,11 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
       sim.append(element("p",stage.simulation.states[record.step]||"Aguardando ação"));
       body.append(sim);
     }
-    const runic=lesson.id==="y1_caligrafia_runica_01"&&stage.type==="sequence";
+    const runic=(lesson.id==="y1_caligrafia_runica_01"||lesson.id==="y1_caligrafia_runica_02")&&stage.type==="sequence";
     if(runic){
       const sim=element("section",undefined,"lesson-simulation");sim.setAttribute("aria-label","Traçado rúnico de Ael");sim.dataset.simulationStep=String(record.step);
       sim.append(element("strong",record.stage===7?"Fragmento observado · não altere a inscrição":"Quadro rúnico · Ael"));
-      sim.append(magicPracticeDiagram(doc,record.stage===7?"rune-evidence":"rune",record.step,stage.order.length));
+      sim.append(magicPracticeDiagram(doc,record.stage===7?"rune-evidence":"rune",record.step+(lesson.id==="y1_caligrafia_runica_02"&&record.stage===4?1:0),stage.order.length));
       sim.append(element("p",record.step+" / "+stage.order.length+" ações corretas","lesson-practice-count"));body.append(sim);
     }
     if(stage.board){
