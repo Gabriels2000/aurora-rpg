@@ -399,31 +399,31 @@ jobs:
               spawnCollision:window.__auroraDebug.spawnCollision,upProbe:window.__auroraDebug.getCollisionProbe(0,10.5)}));
             if(before.visibilityState!=='visible'||before.paused||before.dialogOpen||before.spawnCollision.blocked||before.upProbe.blocked)
               throw new Error('Android pre-touch movement state invalid: '+JSON.stringify(before));
-            const up=page.locator('#touch [data-dir="up"]');
-            const bounds=await up.boundingBox(); if(!bounds)throw new Error('Android D-pad up button is not visible');
-            const point={id:1,x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2,radiusX:3,radiusY:3,force:1};
+            const stick=page.locator('#touch');
+            const bounds=await stick.boundingBox(); if(!bounds)throw new Error('Android virtual joystick is not visible');
+            const center={id:1,x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2,radiusX:3,radiusY:3,force:1};
+            const point={...center,y:center.y-bounds.height*.40};
             const touch=await context.newCDPSession(page);
             // Send a complete held contact (start + move) and prove that Chromium
-            // delivered it to the actual D-pad Pointer Events handler before timing movement.
-            await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+            // delivered it to the actual joystick Pointer Events handler before timing movement.
+            await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[center]});
             await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point]});
             await page.waitForFunction(()=> {
               const d=window.__auroraDebug;
               return d?.lastPointerEvent?.type==='pointerdown' &&
                 d.lastPointerEvent.pointerType==='touch' &&
-                d.lastPointerEvent.dir==='up' &&
-                d.activePointers.some(([,dir])=>dir==='up') &&
-                d.input.down===-1;
+                d.activePointers.length===1 &&
+                d.input.down<-.85;
             },undefined,{timeout:5000,polling:25}).catch(async error=>{
               const diagnostic=await page.evaluate(({x,y})=>({lastPointerEvent:window.__auroraDebug?.lastPointerEvent,
                 activePointers:window.__auroraDebug?.activePointers,input:window.__auroraDebug?.input,
                 hit:document.elementFromPoint(x,y)?.outerHTML}),{x:point.x,y:point.y});
-              throw new Error('Android CDP touch did not reach D-pad pointer handler: '+JSON.stringify(diagnostic)+'; '+error.message);
+              throw new Error('Android CDP touch did not reach joystick pointer handler: '+JSON.stringify(diagnostic)+'; '+error.message);
             });
             const contactFrame=await page.evaluate(()=>window.__auroraDebug.frameCount);
             await page.waitForFunction(start=>{
               const d=window.__auroraDebug;
-              return d&&d.frameCount>start&&d.lastFrame?.input?.down===-1&&
+              return d&&d.frameCount>start&&d.lastFrame?.input?.down<-.85&&
                 d.lastFrame.visibilityState==='visible'&&!d.lastFrame.paused&&!d.lastFrame.dialogOpen;
             },contactFrame,{timeout:5000,polling:25}).catch(async error=>{
               const diagnostic=await page.evaluate(()=>({frameCount:window.__auroraDebug?.frameCount,
@@ -454,7 +454,7 @@ jobs:
               throw new Error('ANDROID_PROTAGONIST_FORWARD_DOT_ASSERT_FAILED: '+JSON.stringify(facing));
             await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
             await touch.detach();
-            if(moved<0.08)throw new Error('Android D-pad pointer contact did not move protagonist by 0.08: '+JSON.stringify({before,held,moved}));
+            if(moved<0.08)throw new Error('Android joystick pointer contact did not move protagonist by 0.08: '+JSON.stringify({before,held,moved}));
             await page.waitForFunction(()=> {
               const d=window.__auroraDebug;
               return d && d.activePointers.length===0 && Math.abs(d.input.down)<=0.001 && Math.abs(d.input.right)<=0.001;

@@ -7,7 +7,7 @@
     "Galeria longitudinal de circulação",
     "Duas alas laterais no mesmo setor (Oeste e Leste)",
     "Quatro passagens abertas entre a galeria e as alas, em Z=-50.5 e Z=-39.5",
-    "Escadaria existente e arco norte mantidos selados",
+    "Grande escadaria dupla no norte, com acesso superior selado",
     "Sem liberação de outros andares ou setores"
   ],
   "bounds": {
@@ -127,5 +127,16 @@
     "unlockOtherFloors": false
   },
   "unloadPolicy": "SectorManager.unload: call sector.dispose(); dispose all child meshes and owned materials; preserve shared courtyard texture; assert zero remaining child meshes",
-  "multiSectorManager": "implemented; G0 is the only registered/authorized sector"
+  "multiSectorManager": "implemented; G0 is the only registered/authorized sector",
+  "roomStructure": {
+    "rooms": [
+      "Galeria da Taça das Casas",
+      "Galeria de Retratos e Estátuas",
+      "Galeria de Clubes",
+      "Salão de Convivência"
+    ],
+    "navigation": "entradas abertas com colisão por segmento; identificação de local automática",
+    "stairAccess": "estrutura física no térreo; pisos superiores não liberados",
+    "gardenBridge": "módulo 3D separado, três estufas em ilhas e duas pontes caminháveis; sem ligação jogável com G0 nesta etapa"
+  }
 }

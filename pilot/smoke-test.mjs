@@ -319,6 +319,9 @@ try{
  await interactStoryActor(0,-1.5,"elowen");
  const spellState=await page.evaluate(()=>({step:window.__auroraDebug.getQuestStep(),save:JSON.parse(localStorage.getItem("aurora-rpg-save-v1")||"null")}));
  if(spellState.step!==4||!spellState.save?.spellUnlocked)throw Error("Elowen did not unlock Lumen: "+JSON.stringify(spellState));
+ const lumenVisual=await page.evaluate(()=>window.__auroraDebug.getLumenVisual());
+ if(!lumenVisual.learning||lumenVisual.plays!==1)throw Error("Learning Lumen did not trigger its animation: "+JSON.stringify(lumenVisual));
+ console.log("LUMEN_LEARNING_ANIMATION_PASS",JSON.stringify(lumenVisual));
  await castAtLantern(-6.8,-4.7,"lantern1");
  await castAtLantern(6.8,-4.7,"lantern2");
  await castAtLantern(3.8,7.4,"lantern3");
@@ -341,7 +344,7 @@ try{
  const restoredJourney=await page.evaluate(()=>({step:window.__auroraDebug.getQuestStep(),save:JSON.parse(localStorage.getItem("aurora-rpg-save-v1")||"null")}));
  if(restoredJourney.step!==6||restoredJourney.save?.selectedHouse!=="Aurora"||restoredJourney.save?.litLanterns?.length!==3||!restoredJourney.save?.spellUnlocked)throw Error("First-year story progress did not restore after reload: "+JSON.stringify(restoredJourney));
  console.log("FIRST_YEAR_JOURNEY_RESTORE_PASS",JSON.stringify(restoredJourney));
- // Place test fixtures at interaction radii. Production transitions preserve coordinates.
+ // Place test fixtures at interaction radii. Production transitions use safe entrance spawns.
  async function arrive(x,z,id) {
    await page.evaluate(([x,z])=>{const d=window.__auroraDebug;
      d.player.position.set(x,0,z);d.collider.position.set(x,.86,z);d.camera.target.set(x,2.25,z);
@@ -415,6 +418,21 @@ try{
  if(!Number.isFinite(hallMetrics.fps)||!Number.isFinite(hallMetrics.drawCalls)||hallMetrics.estimatedSceneResourceMiB<=0)throw Error("G0 performance telemetry incomplete: "+JSON.stringify(hallMetrics));
  if(hallMetrics.drawCalls>150||hallMetrics.activeLights>3||hallMetrics.estimatedSceneResourceMiB>105)throw Error("G0 runtime budget exceeded (150 draw calls / 3 lights / 105 MiB estimate): "+JSON.stringify(hallMetrics));
  console.log("GROUND_FLOOR_G0_FOUR_PASSAGES_WASD_WINGS_SAVE_RELOAD_AND_METRICS_PASS",JSON.stringify({central:g0,wings,metrics:hallMetrics}));
+ // Every newly separated room has a working label and at least one new interaction.
+ for(const [x,z,id,label,line] of [
+   [-25.7,-50.5,"trophy","Galeria da Taça das Casas","placas de honra"],
+   [-26.6,-37.6,"portrait","Galeria de Retratos e Estátuas","guardiã"],
+   [26.1,-51.4,"monitor","Galeria de Clubes","Monitora"],
+   [26.1,-39.0,"student","Salão de Convivência","Estudante"],
+   [0,-53.2,"grand-stairs","Grande escadaria","sete andares"]
+ ]){
+   await arrive(x,z,id);
+   await page.waitForFunction(label=>document.querySelector("#roomNotice").textContent===label,label,{timeout:12000});
+   await page.keyboard.press("e");
+   await page.waitForFunction(line=>document.querySelector("#dialogText").textContent.includes(line),line,{timeout:12000});
+   await page.locator("#dialogClose").click();
+ }
+ console.log("G0_ROOM_NAMES_PORTRAITS_NPCS_AND_STAIR_LOCK_PASS");
  await page.evaluate(()=>{const d=window.__auroraDebug;d.player.position.set(0,0,-10.8);d.collider.position.set(0,.86,-10.8);d.camera.target.set(0,1.05,-10.8);});
  await page.screenshot({path:"../artifacts/review/recepcao.png"});
  await visitStop(0,-15.7,"veyr",1);
@@ -583,7 +601,15 @@ try {
    if(!rect)throw new Error("WebKit virtual joystick has no hit target");
    const center={x:rect.x+rect.width/2,y:rect.y+rect.height/2};
    const before=await safariPage.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z,paused:window.__auroraDebug.paused,dialogOpen:window.__auroraDebug.dialogOpen}));
-   await safariPage.mouse.move(center.x,center.y);await safariPage.mouse.down();await safariPage.mouse.move(center.x,center.y-42,{steps:5});await safariPage.waitForTimeout(900);
+   await safariPage.bringToFront();
+   const inputFrame=await safariPage.evaluate(()=>window.__auroraDebug.frameCount);
+   await safariPage.mouse.move(center.x,center.y);await safariPage.mouse.down();await safariPage.mouse.move(center.x,center.y-42,{steps:5});
+   // WebKit software rendering can stall. Wait for actual consumed input and
+   // real movement instead of assuming a fixed wall-clock hold produced a frame.
+   await safariPage.waitForFunction(({inputFrame,before})=>{
+     const d=window.__auroraDebug;
+     return d.frameCount>inputFrame&&d.lastFrame?.input?.down<-.65&&Math.hypot(d.player.position.x-before.x,d.player.position.z-before.z)>=.12;
+   },{inputFrame,before},{timeout:18000,polling:100});
    const held=await safariPage.evaluate(()=>({input:window.__auroraDebug.input,x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z,last:window.__auroraDebug.lastPointerEvent,paused:window.__auroraDebug.paused,dialogOpen:window.__auroraDebug.dialogOpen,lastMovement:window.__auroraDebug.lastMovement}));
    await safariPage.mouse.up();
    const moved=Math.hypot(held.x-before.x,held.z-before.z);

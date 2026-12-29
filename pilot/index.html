@@ -136,6 +136,12 @@
     #todayAgenda li.is-current{background:#d6b87822;color:#f5d99e}
     #todayAgenda time{min-width:78px;color:#9eb8c4;font-variant-numeric:tabular-nums}
     @media(max-width:760px){#miniMapPanel{top:calc(68px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:146px;padding:6px;border-radius:11px}#miniMapPanel header{font-size:8px}#miniMapCoords{font-size:7px}.mini-map-legend{font-size:7px}#todayToggle{top:calc(218px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));min-height:34px;padding:6px 11px;font-size:10px}#todayPanel{top:calc(260px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:min(220px,calc(100vw - 20px));max-height:36vh;padding:10px 11px}}
+    #roomNotice{position:fixed;pointer-events:none;z-index:30;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(68vw,340px);padding:8px 17px;color:#ebd7a7;background:#142335ee;border:1px solid #b49259;border-radius:6px;box-shadow:0 4px 16px #08111c99;font-size:13px;font-weight:800;letter-spacing:.04em;text-align:center}
+    #roomNotice[hidden]{display:none!important}
+    #spellLearnedNotice{position:fixed;z-index:42;pointer-events:none;top:calc(30% + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(250px,70vw);padding:13px;color:#ffdea0;background:#132537ef;border:1px solid #be9a5e;border-radius:9px;text-align:center;font:700 14px Georgia,serif;box-shadow:0 8px 26px #0005}
+    #spellLearnedNotice strong{display:block;font-size:20px;margin-top:5px;letter-spacing:.10em}
+    #spellLearnedNotice[hidden]{display:none!important}
+    @media(max-width:760px){#roomNotice{bottom:calc(128px + env(safe-area-inset-bottom));max-width:52vw;font-size:11px;padding:7px 11px}}
     #sceneTransition{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at center,#263b4a 0%,#09131f 78%);opacity:0;pointer-events:none;transition:opacity .22s ease-out;will-change:opacity}
     #sceneTransition.is-active{opacity:.88;transition-duration:.22s}
     @media(prefers-reduced-motion:reduce){#sceneTransition{transition-duration:.01ms}}
@@ -220,12 +226,19 @@
     #touch.is-active #joystickKnob{background:linear-gradient(145deg,#f0d49ad9,#7eaaadf0);border-color:#fff0c9}
     @media(pointer:coarse),(max-width:760px){#touch{display:grid}}
     @media(max-width:760px){#touch{left:calc(12px + env(safe-area-inset-left));right:auto;bottom:calc(14px + env(safe-area-inset-bottom));width:clamp(108px,30vw,132px);height:clamp(108px,30vw,132px)}}
+    @media(max-width:1000px) and (pointer:coarse){
+      #actions:not([hidden]){left:auto;right:calc(10px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));transform:none;gap:5px}
+      #touchInteract{left:auto;right:calc(10px + env(safe-area-inset-right));bottom:calc(81px + env(safe-area-inset-bottom));max-width:44vw;min-width:95px}
+    }
+    @media(max-width:760px) and (orientation:portrait){
+      #roomNotice{bottom:calc(232px + env(safe-area-inset-bottom));max-width:64vw}
+    }
 </style>
 </head>
 <body>
   <main id="game"><canvas id="renderCanvas" aria-label="Piloto 3D do pátio da Academia Aurora" tabindex="-1"></canvas></main>
   <div id="hud"><div class="chip">✦ AURORA · A CHEGADA <span id="buildCommit">BUILD · __AURORA_BUILD_SHA__</span><span id="assetCredit">Texturas: Poly Haven (CC0)</span></div><div style="display:flex;gap:6px;pointer-events:auto;align-items:center"><div class="chip" id="fps">FPS —</div><button class="chip" id="cameraRotate" type="button" aria-label="Girar câmera 90 graus">↻ Câmera</button><label class="chip">Gráficos <select id="quality" aria-label="Qualidade gráfica" style="background:#172a3d;color:#fff;border:0"><option value="auto">Auto</option><option value="low">Baixa</option><option value="balanced">Equilibrada</option><option value="high">Alta</option></select> <span id="qualityStatus">Auto</span></label></div></div>
-  <div id="status" role="status" aria-live="polite">Exploração da Academia Aurora · WASD / setas ou direcional na tela · E para interagir · 1 para lançar Lumen</div>
+  <div id="status" role="status" aria-live="polite">Exploração da Academia Aurora · WASD / setas ou analógico na tela · E para interagir · 1 para lançar Lumen</div>
   <aside id="miniMapPanel" aria-label="Minimapa do pátio">
     <header><strong>MAPA DO PÁTIO</strong><span id="miniMapCoords">Pátio central</span></header>
     <canvas id="miniMapCanvas" width="192" height="148" role="img" aria-label="Mapa superior do pátio com posição do estudante e pontos de interesse"></canvas>
@@ -261,6 +274,8 @@
     <button id="magic" disabled aria-label="Lumen, tecla 1" title="Lumen · 1"><svg viewBox="0 0 24 24"><path d="M12 1 14.5 9 22 12 14.5 15 12 23 9.5 15 2 12 9.5 9Z M4 4l2 2m12 12 2 2M20 4l-2 2M6 18l-2 2"/></svg><span>Lumen · 1</span></button>
     <button id="compass" aria-label="Grimório de conquistas" title="Grimório · G"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9l4 1m-4 2 4 1m6-3 4-1m-4 4 4-1"/></svg><small>Grimório</small></button>
   </nav>
+  <div id="roomNotice" role="status" aria-live="polite" hidden></div>
+  <div id="spellLearnedNotice" role="status" aria-live="polite" hidden>Feitiço aprendido<strong>LUMEN</strong></div>
   <div id="sceneTransition" aria-hidden="true"></div>
   <script type="module" src="/src/main.js"></script>
 </body>

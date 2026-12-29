@@ -6,7 +6,7 @@
 - Recepção principal ampliada e galeria longitudinal no mesmo setor.
 - Duas alas laterais no térreo: Oeste e Leste, aproximadamente X [-30, -13.6] e [13.6, 30], Z [-54, -36].
 - Quatro passagens reais entre a galeria e as alas: duas por lado, nos eixos Z=-50.5 e Z=-39.5.
-- Escadaria existente e arco norte continuam selados. Nenhum outro andar ou setor é carregado.
+- Grande escadaria dupla no término norte; os acessos aos outros sete andares permanecem selados. Nenhum outro andar ou setor é carregado.
 - Saída sul para o pátio preservada no anchor (0, -10.8).
 
 ## Planta e circulação
@@ -31,3 +31,6 @@
 - CI com SwiftShader é uma validação automatizada, não comprova FPS em uma GPU física Intel UHD 620 nem em iPhone Safari. A aprovação final do G0 depende dessa validação física.
 
 Orçamento R$0; sem áudio, serviços, APIs pagas ou deploy.
+
+## Lote de arquitetura e interação
+Quatro salas laterais com paredes de cantaria, aberturas, pórticos e detecção de lugar: Galeria da Taça das Casas, Galeria de Retratos e Estátuas, Galeria de Clubes e Salão de Convivência. Paredes altas são recortadas apenas quando encobrem a linha câmera-personagem. Retratos originais, diálogos e dois NPCs que se orientam em direção ao jogador. A grande escadaria possui dois lances com pedras, corrimãos e patamares; o bloqueio acadêmico é preservado. O módulo separado das três estufas contém duas pontes, portas e malha de circulação validável, mas não possui ligação jogável com o G0 nesta etapa. O analógico usa intensidade proporcional, não apenas direção. Primeiro aprendizado de Lumen aciona a animação e um efeito visual silencioso. Validação visual em dispositivo físico ainda pendente.

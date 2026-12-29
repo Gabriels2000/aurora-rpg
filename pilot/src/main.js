@@ -1,6 +1,6 @@
 import { mountJourney } from "./journey.js";
 import { SectorManager } from "./sector-manager.js";
-import { stops, errands, plan, blocked, makeHall } from "./reception.js";
+import { stops, errands, plan, blocked, makeHall, hallDialogue, hallLocation } from "./reception.js";
 import "@babylonjs/loaders/glTF";
 import { mountAfterCourtyardCutscene } from "./cutscenes/after-courtyard.js";
 import { mountCornerHud } from "./ui/corner-hud.js";
@@ -130,9 +130,10 @@ camera.upperAlphaLimit = null;
 camera.inertialAlphaOffset = 0;
 camera.lowerBetaLimit = 0.82;
 camera.upperBetaLimit = 1.08;
+let interiorCamera=false;
 const setOrtho = () => {
   const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
-  const halfH = aspect < 0.75 ? 10.4 : 9.2;
+  const halfH = interiorCamera ? (aspect < .75 ? 10.0 : 8.7) : (aspect < 0.75 ? 10.4 : 9.2);
   camera.orthoTop = halfH;
   camera.orthoBottom = -halfH;
   camera.orthoLeft = -halfH * aspect;
@@ -849,14 +850,102 @@ function closeDialog() {
   if (!pauseMovement) advanceScheduleBlock();
 }
 let nearbyLantern = null;
+let lumenFx=null,lumenHand=null,lumenFxStarted=-Infinity,lumenLearning=false,lumenPlayCount=0;
+function playLumen(learning=false){
+  protagonistWalkGroup?.stop();
+  protagonistIdleGroup?.stop();
+  if(protagonistCastGroup){
+    protagonistCastGroup.stop();
+    protagonistCastGroup.start(false);
+    protagonistCastGroup.onAnimationGroupEndObservable.addOnce(()=>{
+      if(!protagonistCastGroup.isPlaying)protagonistIdleGroup?.start(true);
+    });
+  }
+  if(!lumenFx){
+    const root=new TransformNode("lumen-visual",scene), gold=material("lumen-amber","#f0b658");
+    gold.unlit=true;gold.emissiveColor=new Color3(.72,.40,.12);gold.albedoColor=new Color3(.9,.67,.30);
+    const core=MeshBuilder.CreateSphere("lumen-core",{diameter:.26,segments:8},scene);
+    core.parent=root;core.material=gold;core.isPickable=false;
+    const runes=Array.from({length:6},(_,i)=>{
+      const shard=MeshBuilder.CreateSphere("lumen-spark-"+i,{diameter:.075,segments:4},scene);
+      shard.parent=root;shard.material=gold;shard.isPickable=false;return shard;
+    });
+    lumenFx={root,core,runes};
+  }
+  lumenLearning=learning;lumenFxStarted=performance.now();lumenPlayCount++;
+  lumenFx.root.setEnabled(true);
+  if(learning){
+    const notice=document.getElementById("spellLearnedNotice");
+    notice.hidden=false;
+  }
+}
+function updateLumen(now){
+  if(!lumenFx||!lumenFx.root.isEnabled())return;
+  const elapsed=Math.max(0,(now-lumenFxStarted)/1000), duration=lumenLearning?2.5:1.15;
+  if(elapsed>=duration){lumenFx.root.setEnabled(false);document.getElementById("spellLearnedNotice").hidden=true;return;}
+  const hand=lumenHand?.getAbsolutePosition?.();
+  if(hand)lumenFx.root.position.copyFrom(hand);
+  else lumenFx.root.position.set(player.position.x+Math.cos(player.rotation.y)*.43,1.4,player.position.z+.27);
+  lumenFx.root.position.y+=.12+Math.sin(elapsed*3)*.04;
+  const envelope=Math.max(.04,Math.min(1,elapsed*5,(duration-elapsed)*4));
+  lumenFx.core.scaling.setAll(envelope*(1+.15*Math.sin(elapsed*9)));
+  lumenFx.runes.forEach((spark,i)=>{
+    const a=i*Math.PI/3+elapsed*3,r=.26+Math.sin(Math.PI*elapsed/duration)*.20;
+    spark.position.set(Math.cos(a)*r,Math.sin(a*1.5)*.09,Math.sin(a)*r);
+    spark.scaling.setAll(envelope);
+  });
+}
 let lastHallDisposal=null;
+let exteriorLights=null, currentHallLocation=null, roomNoticeUntil=0;
+const roomNotice=document.getElementById("roomNotice");
+function updateHallLocation(now,force=false){
+  if(!inside){currentHallLocation=null;roomNotice.hidden=true;return;}
+  const location=hallLocation(player.position.x,player.position.z);
+  if(force || currentHallLocation!==location.id){
+    currentHallLocation=location.id;
+    document.getElementById("miniMapCoords").textContent=location.label;
+    roomNotice.textContent=location.label;
+    roomNoticeUntil=now+2400;
+  }
+  roomNotice.hidden=dialogOpen||pauseMovement||now>=roomNoticeUntil;
+}
+function applyInteriorLights(enabled){
+  const focal=lanternLights[0];
+  if(enabled&&!exteriorLights){
+    exteriorLights={ambient:scene.ambientColor.clone(),skyDiffuse:skyFill.diffuse.clone(),skyGround:skyFill.groundColor.clone(),skyIntensity:skyFill.intensity,
+      sunDiffuse:sun.diffuse.clone(),sunIntensity:sun.intensity,lights:lanternLights.map(l=>({enabled:l.isEnabled(),position:l.position.clone(),diffuse:l.diffuse.clone(),intensity:l.intensity,range:l.range}))};
+    scene.ambientColor=new Color3(.28,.29,.32);skyFill.diffuse=new Color3(.72,.78,.86);
+    skyFill.groundColor=new Color3(.20,.23,.27);skyFill.intensity=.93;
+    sun.diffuse=new Color3(1,.80,.59);sun.intensity=.53;
+    lanternLights.forEach(l=>l.setEnabled(l===focal));
+    focal.diffuse=new Color3(1,.72,.37);focal.intensity=.82;focal.range=13;
+  }else if(!enabled&&exteriorLights){
+    scene.ambientColor=exteriorLights.ambient;
+    skyFill.diffuse=exteriorLights.skyDiffuse;skyFill.groundColor=exteriorLights.skyGround;skyFill.intensity=exteriorLights.skyIntensity;
+    sun.diffuse=exteriorLights.sunDiffuse;sun.intensity=exteriorLights.sunIntensity;
+    lanternLights.forEach((l,i)=>{const saved=exteriorLights.lights[i];l.position.copyFrom(saved.position);l.diffuse=saved.diffuse;l.intensity=saved.intensity;l.range=saved.range;l.setEnabled(saved.enabled);});
+    exteriorLights=null;
+  }
+}
+function placeAtEntrance(enabled){
+  const z=enabled?-12.1:-9.35;
+  player.position.set(0,0,z);collider.position.set(0,.86,z);
+  camera.target.set(0,2.25,z);
+}
+
 function showRoom(enabled) {
-  if (enabled && !hall) hall = sectorManager.load("ground-floor-main",()=>makeHall(scene,mats.wood.albedoTexture));
+  if (enabled && !hall) hall = sectorManager.load("ground-floor-main",()=>makeHall(scene,{wood:mats.wood.albedoTexture,slate:mats.roof.albedoTexture,brass:mats.trim.albedoTexture}));
   if (!enabled && hall) {
     lastHallDisposal=sectorManager.unload();
     hall = null;
   }
   inside = enabled;
+  interiorCamera=inside;
+  camera.upperBetaLimit=inside?1.23:1.08;
+  camera.beta=inside?1.16:.94;
+  setOrtho();
+  applyInteriorLights(inside);
+  if(inside)lanternLights[0].position.set(player.position.x,4.1,player.position.z-1.8);
   hall?.root.setEnabled(inside);
   hall?.light(registration >= 4);
   outdoorRoot?.setEnabled(!inside);
@@ -865,6 +954,7 @@ function showRoom(enabled) {
     if (inside || activeQualityPreset === "low") { system.stop(); system.reset(); }
     else system.start();
   }
+  scene.fogMode = inside || activeQualityPreset==="low" ? Scene.FOGMODE_NONE : Scene.FOGMODE_EXP2;
   scene.clearColor = inside ? new Color4(.042,.066,.102,1) : new Color4(.18,.25,.34,1);
   document.querySelector("#miniMapPanel strong").textContent = inside ? "TÉRREO" : "MAPA DO PÁTIO";
   document.getElementById("miniMapCoords").textContent = inside ? "Térreo" : "Pátio central";
@@ -874,12 +964,14 @@ function showRoom(enabled) {
   nearbyActor = null;
   nearbyLantern = null;
   updateStoryUI(); renderScheduleBlock(); renderMiniMap();
+  updateHallLocation(performance.now(),true);
 }
 function changeRoom(enabled) {
   if (pauseMovement) return;
   pauseMovement = true;
   clearDirectionalInput();
   runSceneTransition(()=>{
+    placeAtEntrance(enabled);
     showRoom(enabled);
     pauseMovement = false;
     saveProgress();
@@ -894,14 +986,12 @@ function visit(useLight = false) {
   const id = nearbyActor?.id;
   if (id === "exit" && !useLight) return changeRoom(false);
   const goal = errands[registration];
-  if (id === "stairs") return speak("A escadaria está selada. O acesso ao segundo andar exige autorização acadêmica.");
+  if (!useLight && hallDialogue[id]) return speak(hallDialogue[id]);
   if (!id || id !== goal.target || (useLight && id !== "seal"))
     return speak((nearbyActor ? nearbyActor.label + " • " : "") + goal.detail);
   if (id === "seal" && !useLight) return speak("O disco tem um encaixe vazio. Use Lumen aqui para recuperar sua matrícula.");
   if (useLight) {
-    protagonistIdleGroup?.stop();
-    protagonistCastGroup?.start(false);
-    protagonistCastGroup?.onAnimationGroupEndObservable.addOnce(()=>protagonistIdleGroup?.start(true));
+    playLumen();
   }
   registration++;
   hall.light(registration>=4);
@@ -919,9 +1009,7 @@ function castLume() {
     return;
   }
   if (!nearbyLantern.lit) {
-    if (protagonistWalkGroup?.isPlaying) protagonistWalkGroup.stop();
-    protagonistIdleGroup?.stop();
-    if (protagonistCastGroup) { protagonistCastGroup.stop(); protagonistCastGroup.start(false); protagonistCastGroup.onAnimationGroupEndObservable.addOnce(() => protagonistIdleGroup?.start(true)); }
+    playLumen();
     nearbyLantern.lit = true;
     nearbyLantern.glowLight.intensity = 0.85;
     // G0 permits at most three active lights: sky, sun and the focused lantern.
@@ -963,6 +1051,7 @@ function interact() {
       : nearbyActor.message;
     if (questStep === 3) {
       spellUnlocked = true;
+      playLumen(true);
       startSchoolEvent("year1_first_light");
       completeSchoolEventObjective("year1_first_light", "learn_lumen");
     }
@@ -1165,6 +1254,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
   get lastKeyEvent() { return lastKeyEvent; }, get lastPointerEvent() { return lastPointerEvent; }, get activePointers() { return joystickPointerId===null?[]:[[joystickPointerId,{...joystickVector}]]; },
   get room() { return inside ? "hall":"court"; },
   get registration() { return registration; },
+  getLumenVisual(){return {plays:lumenPlayCount,learning:lumenLearning,visible:!!lumenFx?.root.isEnabled()};},
   get lastMovement() { return lastMovementDebug; },
   get lastFrame() { return lastFrameDebug; },
   get dialogOpen() { return dialogOpen; },
@@ -1306,7 +1396,7 @@ function updateCameraFollow(dt) {
   const blend = 1 - Math.exp(-CAMERA_FOLLOW.smoothing * Math.max(0, Math.min(dt, 0.05)));
   camera.target.x += (desiredX - camera.target.x) * blend;
   camera.target.z += (desiredZ - camera.target.z) * blend;
-  camera.target.y = CAMERA_FOLLOW.targetY;
+  camera.target.y = inside ? 1.84 : CAMERA_FOLLOW.targetY;
 }
 let lastTime = performance.now();
 let facingYaw = player.rotation.y;
@@ -1370,8 +1460,8 @@ scene.onBeforeRenderObservable.add(() => {
   const length = Math.hypot(x, z);
   if (!pauseMovement && !dialogOpen && !(book.open || document.getElementById("journey").open) && length > 0) {
 
-    x /= length;
-    z /= length;
+    // Analog deflection controls speed; digital diagonal input stays normalized.
+    if(length>1){x/=length;z/=length;}
     const speed = 5.6;
     // Deterministic low-cost movement: the previous collision coordinator could
     // swallow input on devices where no active collision meshes were registered.
@@ -1405,6 +1495,7 @@ scene.onBeforeRenderObservable.add(() => {
     const travel = lastMovementDebug.displacement;
     const moving = Math.hypot(travel.x, travel.z) > 1e-6;
     if (moving && protagonistWalkGroup && !protagonistWalkGroup.isPlaying) {
+      protagonistCastGroup?.stop();
       protagonistIdleGroup?.stop();
       protagonistWalkGroup.start(true);
     } else if (!moving && protagonistWalkGroup?.isPlaying) {
@@ -1423,6 +1514,7 @@ scene.onBeforeRenderObservable.add(() => {
   // Smoothly keep the protagonist in frame without changing camera rotation,
   // input basis, collision resolution, action-block time, or render quality.
   updateCameraFollow(dt);
+  updateLumen(now);
   if (frameCount % 6 === 0) renderMiniMap();
   nearbyActor = null;
   let nearestDistance = Infinity;
@@ -1441,6 +1533,11 @@ scene.onBeforeRenderObservable.add(() => {
       nearbyLantern = lantern;
       lanternDistance = distance;
     }
+  }
+  if(inside){
+    hall?.updateView(player.position,camera.position);
+    lanternLights[0].position.set(player.position.x,4.1,player.position.z-1.8);
+    updateHallLocation(now);
   }
   const hint = document.getElementById("interactHint");
   if (questStep === 4 && nearbyLantern && !dialogOpen) {
@@ -1715,6 +1812,8 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
     // Reparenting removes the glTF import conversion. The nose is already on +Z.
     characterRoot.rotation.y = 0;
     protagonistRoot = characterRoot;
+    lumenHand=result.transformNodes?.find(node=>node.name==="hand.R") ||
+      result.skeletons?.[0]?.bones?.find(bone=>bone.name==="hand.R")?.getTransformNode?.() || null;
     const characterMeshes = result.meshes.filter(mesh => mesh.getTotalVertices?.() > 0 && mesh.getBoundingInfo);
     characterRoot.computeWorldMatrix(true);
     characterMeshes.forEach(mesh => mesh.computeWorldMatrix(true));
@@ -1800,7 +1899,7 @@ function setQuality(mode) {
   activeQualityPreset = preset;
   applyRenderScale(preset);
   scene.shadowsEnabled = useShadowMap && preset !== "low" && Boolean(shadows);
-  scene.fogMode = preset === "low" ? Scene.FOGMODE_NONE : Scene.FOGMODE_EXP2;
+  scene.fogMode = preset === "low" || inside ? Scene.FOGMODE_NONE : Scene.FOGMODE_EXP2;
   const particleScale = preset === "low" ? 0 : (preset === "balanced" ? 0.65 : 1);
   autumnLeaves.emitRate = Math.round(8 * particleScale);
   warmFireflies.emitRate = Math.round(2 * particleScale);
@@ -1811,8 +1910,7 @@ function setQuality(mode) {
     warmFireflies.stop();
     scene.imageProcessingConfiguration.isEnabled = false;
   } else {
-    autumnLeaves.start();
-    warmFireflies.start();
+    if(!inside){autumnLeaves.start();warmFireflies.start();}
     scene.imageProcessingConfiguration.isEnabled = true;
   }
   if (qualityStatus) qualityStatus.textContent =
