@@ -1,7 +1,11 @@
+import {plan as hallPlan} from "./reception.js";
+import {gardenPlan,gardenBlocked,gardenAuthorized} from "./greenhouse-garden.js";
+import {residenceById,residencePlan,residenceBlocked,canEnterResidence} from "./house-residence.js";
 // A portable save contains only this game's records. Keep a separate recovery copy.
 const keys=["aurora-pilot-v1","aurora-rpg-save-v1","aurora-rpg-economy-v1","aurora-rpg-vitals-v1","aurora.schoolEvents.v1"];
 const recovery="aurora.beforeImport.v1";
 const format="Aurora.1";
+const legacyCourtSaveBounds=Object.freeze({minX:-18,maxX:18,minZ:-33,maxZ:15.5});
 function requireValid(ok) {
   if(!ok) throw Error("Cópia incompleta, danificada ou incompatível.");
 }
@@ -9,13 +13,21 @@ function check(data) {
   requireValid(data?.format===format && Array.isArray(data.records) && data.records.length===keys.length);
   const [pos,story,wallet,hp,school]=data.records;
   requireValid(data.records.every(r=>r===null||r?.version===1));
-  requireValid(Number.isFinite(pos?.x)&&Number.isFinite(pos.z)&&Math.abs(pos.x)<=18&&pos.z>=-33&&pos.z<=15.5&&["court","hall"].includes(pos.room));
+  const residence=typeof pos?.room==="string"&&pos.room.startsWith("residence-")?residenceById(pos.room):null;
+  const bounds=residence?residencePlan(residence.id).bounds:pos?.room==="garden"?gardenPlan.bounds:pos?.room==="hall"?hallPlan.bounds:pos?.room==="court"?legacyCourtSaveBounds:null;
+  requireValid(bounds&&Number.isFinite(pos?.x)&&Number.isFinite(pos.z)&&pos.x>=bounds.minX&&pos.x<=bounds.maxX&&pos.z>=bounds.minZ&&pos.z<=bounds.maxZ);
   requireValid(Number.isInteger(story?.questStep)&&story.questStep>=0&&story.questStep<=6&&typeof story.spellUnlocked==="boolean");
   requireValid([null,"Aurora","Raizalta","Brumafria"].includes(story.selectedHouse));
   requireValid(Array.isArray(story.litLanterns)&&story.litLanterns.every(x=>["lantern1","lantern2","lantern3"].includes(x))&&new Set(story.litLanterns).size===story.litLanterns.length);
   requireValid(Number.isInteger(story.registration)&&story.registration>=0&&story.registration<=5);
   if(story.questStep===6)requireValid(story.selectedHouse&&story.spellUnlocked&&story.litLanterns.length===3);
   if(pos.room==="hall"||story.registration)requireValid(story.questStep===6&&wallet?.cutsceneCompleted);
+  if(pos.room==="garden")requireValid(gardenAuthorized(story,wallet)&&!gardenBlocked(pos.x,pos.z));
+  if(residence)requireValid(pos.room===residence.sector&&gardenAuthorized(story,wallet)&&canEnterResidence(residence.id,{selectedHouse:story.selectedHouse,registration:story.registration})&&!residenceBlocked(residence.id,pos.x,pos.z));
+  // Arrival-day closure is optional for old Aurora.1 backups, but may not
+  // claim completion before the actually implemented story and matrícula.
+  if(story.arrivalDayClosed!==undefined)requireValid(typeof story.arrivalDayClosed==="boolean");
+  if(story.arrivalDayClosed)requireValid(Number.isSafeInteger(story.actionDay)&&story.actionDay>=2&&story.actionBlockIndex===0&&story.questStep===6&&story.registration===5&&wallet?.cutsceneCompleted===true);
   if(wallet)requireValid(Number.isFinite(wallet.studentCoins)&&Array.isArray(wallet.inventory)&&wallet.inventory.every(item=>typeof item?.id==="string"&&Number.isInteger(item.quantity)&&item.quantity>0));
   if(hp)requireValid(Number.isFinite(hp.hp)&&Number.isFinite(hp.maxHp)&&hp.maxHp>0&&hp.hp>=0&&hp.hp<=hp.maxHp);
   if(school)requireValid(school.events&&typeof school.events==="object"&&Array.isArray(school.earnedTitles)&&school.completedAt&&Object.values(school.events).every(e=>["active","completed"].includes(e?.status)&&Array.isArray(e.completedObjectives)));
@@ -29,7 +41,7 @@ function write(data) {
 }
 function summary(data) {
   const [p,s]=data.records;
-  return (s.selectedHouse||"Sem casa")+" · "+(p.room==="hall"?"Térreo":"Pátio")+" · Jornada "+s.questStep+"/6 · Matrícula "+s.registration+"/5";
+  return (s.selectedHouse||"Sem casa")+" · "+(residenceById(p.room)?.name??(p.room==="garden"?"Jardins":p.room==="hall"?"Térreo":"Pátio"))+" · Jornada "+s.questStep+"/6 · Matrícula "+s.registration+"/5";
 }
 export function mountJourney({flush,freeze}) {
   const el=id=>document.getElementById(id);

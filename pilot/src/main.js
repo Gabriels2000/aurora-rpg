@@ -1,7 +1,11 @@
 import { mountJourney } from "./journey.js";
+import {houseResidences,residenceById,residencePlan,residenceBlocked,residenceLocation,makeHouseResidence,
+  canEnterResidence,canUseResidenceBed,residenceInteractions} from "./house-residence.js";
+import { arrivalComplete, endDayStatus, nextScheduleBlock, nextArrivalDay } from "./school-day.js";
+import { mountHallExploration, readDiscoveryItems } from "./exploration.js";
 import { SectorManager } from "./sector-manager.js";
 import { stops, errands, plan, blocked, makeHall, hallDialogue, hallLocation, wingRooms } from "./reception.js";
-import { gardenPlan, greenhouses, bridges } from "./greenhouse-garden.js";
+import { gardenPlan, greenhouses, bridges, gardenBlocked, gardenLocation, gardenGate, gardenReturn, gardenActors, gardenSpawn, gardenCourtSpawn, gardenGateCollider, makeGardenGateway, makeGreenhouseGarden } from "./greenhouse-garden.js";
 import "@babylonjs/loaders/glTF";
 import { mountAfterCourtyardCutscene } from "./cutscenes/after-courtyard.js";
 import { mountCornerHud } from "./ui/corner-hud.js";
@@ -410,17 +414,30 @@ collider.position.set(0, 0.86, 10);
 // --- Playable first-arrival slice: interaction, objectives and persistent story state.
 let pauseMovement = false, restoring = false;
 let questStep = 0;
-let actionDay = 1, actionBlockIndex = 2;
+let actionDay = 1, actionBlockIndex = 2, arrivalDayClosed = false;
 let spellUnlocked = false;
 let litLanterns = [];
 let selectedHouse = null;
 const sectorManager = new SectorManager();
-let hall = null, inside = false, registration = 0, prepared = false;
+let hall = null, inside = false, garden = null, gardenActive = false, residence = null, residenceHouse = null, registration = 0, prepared = false;
 let outdoorRoot = null, outdoorDetails = [];
 function canEnter() {
   return questStep === 6 && selectedHouse && prepared && spellUnlocked && litLanterns.length === 3;
 }
+function canVisitGarden(){return canEnter()&&registration===5;}
+function canVisitResidence(house){return canEnter()&&canEnterResidence(house,{selectedHouse,registration});}
+function hasLocalSector(){return !!(inside||gardenActive||residenceHouse);}
+function isInteriorSector(){return !!(inside||residenceHouse);}
+function activeRoom(){return residenceById(residenceHouse)?.sector??(gardenActive?"garden":inside?"hall":"court");}
+function localPlan(){return residenceHouse?residencePlan(residenceHouse):gardenActive?gardenPlan:inside?plan:null;}
+function areaLabel(){return residenceById(residenceHouse)?.name??(gardenActive?"Jardins":inside?"Térreo":"Pátio");}
+function currentAreaLocation(){return residenceHouse?residenceLocation(residenceHouse,player.position.x,player.position.z):
+  gardenActive?gardenLocation(player.position.x,player.position.z):inside?hallLocation(player.position.x,player.position.z):{id:"court",label:"Pátio central"};}
+const residenceObjective=Object.freeze({target:"exit",title:"Explore a residência",detail:"Atravesse a porta para seu dormitório. Examine o baú e os livros; use a entrada sul para retornar ao térreo."});
+const gardenObjective=Object.freeze({target:"garden-return",title:"Explore os Jardins",detail:"Visite as três estufas pelas pontes. Ao terminar, volte ao pátio pelo portão central."});
 function objective() {
+  if (residenceHouse) return residenceObjective;
+  if (gardenActive) return gardenObjective;
   if (inside) return errands[registration];
   if (canEnter() && registration === 5) return errands[5];
   if (canEnter()) return {target:"portal", title:"Entre na Academia", detail:"Volte ao portal ao norte e interaja para entrar no térreo."};
@@ -439,6 +456,8 @@ try {
     if (questStep === 6 && Number.isInteger(storySave.registration))
       registration = Math.max(0, Math.min(errands.length - 1, storySave.registration));
     selectedHouse = typeof storySave.selectedHouse === "string" ? storySave.selectedHouse : null;
+    arrivalDayClosed=storySave.arrivalDayClosed===true && actionDay>=2 && actionBlockIndex===0 &&
+      arrivalComplete({questStep,registration,selectedHouse,spellUnlocked,litLanterns,prepared:true});
   }
 } catch {}
 
@@ -554,7 +573,8 @@ const storyActors = [
   { id: "elowen", label: "Mestra Elowen", x: 0, z: -1.5, radius: 2.2,
     message: "Mestra Elowen sorri ao reconhecer o novo estudante. ‘Bem-vindo à Aurora. Observe, pergunte e nunca tenha medo de aprender. A magia começa com atenção.’" },
   { id: "mural", label: "Mural de avisos", x: 8.6, z: 1.8, radius: 2.2,
-    message: "No mural há um aviso: ‘Novos estudantes: apresentação no Salão Central. Fundamentos Arcanos com Mestra Elowen. Tragam curiosidade — e um caderno.’" }
+    message: "No mural há um aviso: ‘Novos estudantes: apresentação no Salão Central. Fundamentos Arcanos com Mestra Elowen. Tragam curiosidade — e um caderno.’" },
+  gardenGate
 ];
 // Visible landmarks for the three first-arrival interactions. These are authored
 // after the technical blockout list so the imported Blender scene does not hide them.
@@ -673,13 +693,24 @@ let actionSchedule = null;
 function renderScheduleBlock() {
   const blocks = actionSchedule?.schoolWeek?.dailyBlocks || [];
   const block = blocks[actionBlockIndex] || blocks[2];
-  if (scheduleChip && block) scheduleChip.textContent = "Dia " + actionDay + " · " + block.start + (inside ? " · Térreo" : " · Pátio");
+  if (scheduleChip && block) scheduleChip.textContent = "Dia " + actionDay + " · " + block.start + (" · "+areaLabel());
   renderTodayPanel();
 }
 const todayPanel = document.getElementById("todayPanel");
 const todayToggle = document.getElementById("todayToggle");
 const todayClasses = document.getElementById("todayClasses");
 const todayAgenda = document.getElementById("todayAgenda");
+const endDayButton=document.getElementById("endDayButton");
+const endDayMessage=document.getElementById("endDayStatus");
+function getDayState(){
+  return {scheduleReady:!!actionSchedule,actionDay,actionBlockIndex,arrivalDayClosed,
+    questStep,registration,prepared,selectedHouse,spellUnlocked,litLanterns};
+}
+function renderEndDayStatus(){
+  const state=endDayStatus(getDayState());
+  endDayButton.disabled=!state.enabled;
+  endDayMessage.textContent=state.message;
+}
 function renderTodayPanel() {
   if (!actionSchedule || !todayPanel) return;
   const days = actionSchedule.schoolWeek.days || [];
@@ -701,28 +732,63 @@ function renderTodayPanel() {
     const activity = document.createElement("span"); activity.textContent = block.activity;
     item.append(time, activity); return item;
   }));
-  document.getElementById("todaySideQuest").textContent = "Missões secundárias: ainda não há tarefas extras desbloqueadas nesta etapa.";
+  document.getElementById("todaySideQuest").textContent = canVisitGarden()?"Exploração opcional: Jardins e três estufas, acesso pelo pátio.":"Missões secundárias: ainda não há tarefas extras desbloqueadas nesta etapa.";
+  renderEndDayStatus();
 }
 todayToggle?.addEventListener("click", () => {
   todayPanel.hidden = !todayPanel.hidden;
+  if(!todayPanel.hidden)renderTodayPanel();
   todayToggle.setAttribute("aria-expanded", String(!todayPanel.hidden));
 });
 document.getElementById("todayClose")?.addEventListener("click", () => {
   todayPanel.hidden = true; todayToggle?.setAttribute("aria-expanded", "false");
 });
 function advanceScheduleBlock() {
-  if (!actionSchedule) return;
-  const blocks = actionSchedule.schoolWeek.dailyBlocks || [];
-  actionBlockIndex += 1;
-  if (actionBlockIndex >= blocks.length) { actionBlockIndex = 0; actionDay += 1; }
-  runSceneTransition(renderScheduleBlock);
+  if (!actionSchedule || pauseMovement || restoring) return;
+  actionBlockIndex=nextScheduleBlock(actionBlockIndex,actionSchedule.schoolWeek.dailyBlocks.length,arrivalDayClosed);
+  renderScheduleBlock();
 }
+// Reused by the agenda and, when a physical bed is implemented, its interaction.
+// Store the authoritative story record before announcing the new day.
+function requestEndDay(){
+  const result=nextArrivalDay(getDayState());
+  if(!result.ok)return result;
+  if(pauseMovement || dialogOpen || restoring || transitionBusy || document.querySelector("dialog[open]"))
+    return {ok:false,message:"Conclua a interação atual antes de descansar."};
+  clearDirectionalInput();
+  try{
+    if(!saveProgress())throw Error("position");
+    localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({
+      ...storySnapshot(),actionDay:result.actionDay,actionBlockIndex:result.actionBlockIndex,arrivalDayClosed:true
+    }));
+  }catch{
+    return {ok:false,message:"Não foi possível salvar a jornada. Confira o armazenamento e tente novamente."};
+  }
+  actionDay=result.actionDay;actionBlockIndex=result.actionBlockIndex;arrivalDayClosed=true;
+  renderScheduleBlock();
+  setStatus(result.message);
+  runSceneTransition(null,260);
+  return result;
+}
+endDayButton.addEventListener("click",()=>{
+  const result=requestEndDay();
+  if(!result.ok)endDayMessage.textContent=result.message;
+});
 fetch("/data/schedule.json").then(response => {
   if (!response.ok) throw new Error("schedule.json HTTP " + response.status);
   return response.json();
 }).then(data => { actionSchedule = data; renderScheduleBlock(); }).catch(error => console.warn("[Aurora schedule]", error));
 const storyToggle = document.getElementById("storyToggle");
-if (window.matchMedia("(max-width: 760px)").matches) storyPanel.classList.add("is-collapsed");
+const compactStoryLayout=window.matchMedia("(max-width: 760px), (orientation: landscape) and (max-height: 600px)");
+function collapseStoryForCompactLayout() {
+  if (!compactStoryLayout.matches) return;
+  storyPanel.classList.add("is-collapsed");
+  storyToggle.textContent="＋";
+  storyToggle.setAttribute("aria-expanded","false");
+  storyToggle.setAttribute("aria-label","Expandir missão");
+}
+collapseStoryForCompactLayout();
+compactStoryLayout.addEventListener?.("change",collapseStoryForCompactLayout);
 storyToggle.addEventListener("click", () => {
   const collapsed = storyPanel.classList.toggle("is-collapsed");
   storyToggle.textContent = collapsed ? "＋" : "−";
@@ -756,6 +822,7 @@ for (const house of houseOptions) {
     completeSchoolEventObjective("year1_arrival_ceremony", "choose_house");
     updateCornerHud();
     questStep = 6;
+    if (!pauseMovement) advanceScheduleBlock();
     saveStory();
     updateStoryUI();
     document.getElementById("dialogText").textContent =
@@ -777,8 +844,8 @@ function updateStoryUI() {
     (spellUnlocked ? "✦ Feitiço aprendido: LUMEN · tecla 1" : "Feitiços: ainda não aprendidos") +
     (selectedHouse ? " · Casa: " + selectedHouse : "");
   const progress = document.getElementById("questProgress");
-  const total = inside ? errands.length - 1 : 6;
-  const completed = inside ? registration : Math.min(questStep, total);
+  const total = hasLocalSector() ? errands.length - 1 : 6;
+  const completed = hasLocalSector() ? registration : Math.min(questStep, total);
   document.getElementById("storySummary").textContent = step.title + " · " + completed + "/" + total;
   progress.innerHTML = '<div class="progress-track"><span style="width:' + (completed / total * 100) + '%"></span></div><div class="progress-caption">JORNADA · ' + completed + ' / ' + total + ' ETAPAS</div>' +
     (questStep === 4 ? '<div class="lantern-pips">' + [0,1,2].map(i => '<i class="' + (i < litLanterns.length ? 'lit' : '') + '"></i>').join('') + '</div>' : '');
@@ -787,12 +854,13 @@ function updateStoryUI() {
   renderSchoolEventPanel();
 }
 let progressRestoreComplete = false;
+function storySnapshot(){
+  return {version:1,questStep,spellUnlocked,litLanterns,selectedHouse,registration,actionDay,actionBlockIndex,arrivalDayClosed,updatedAt:Date.now()};
+}
 function saveStory() {
   if (restoring) return;
   try {
-    localStorage.setItem("aurora-rpg-save-v1", JSON.stringify({
-      version: 1, questStep, spellUnlocked, litLanterns, selectedHouse, registration, actionDay, actionBlockIndex, updatedAt: Date.now()
-    }));
+    localStorage.setItem("aurora-rpg-save-v1",JSON.stringify(storySnapshot()));
     return saveProgress();
   } catch { return false; }
 }
@@ -828,11 +896,11 @@ function startAfterCourtyardCutscene() {
       window.__auroraEconomyStatus = () => ({ studentCoins: next.studentCoins, inventory: next.inventory.map(item => item.id), spent });
       pauseMovement = false;
       cornerHud.setVisible(true);
+      if (!pauseMovement) advanceScheduleBlock();
       saveStory();
       setStatus(items.length
         ? "Materiais guardados. Volte a explorar a Academia Aurora."
         : "Você concluiu a preparação sem comprar materiais.");
-      advanceScheduleBlock();
     },
     onCancel: () => {
       pauseMovement = false;
@@ -842,13 +910,14 @@ function startAfterCourtyardCutscene() {
   });
 }
 function closeDialog() {
+  document.getElementById("residenceChoices")?.remove();
+  if(!dialogOpen)return;
   dialogOpen = false;
   dialog.style.display = "none";
   if (questStep === 6 && selectedHouse && !afterCourtyardCutsceneStarted) {
     startAfterCourtyardCutscene();
     return;
   }
-  if (!pauseMovement) advanceScheduleBlock();
 }
 let nearbyLantern = null;
 let lumenFx=null,lumenHand=null,lumenFxStarted=-Infinity,lumenLearning=false,lumenPlayCount=0;
@@ -896,12 +965,12 @@ function updateLumen(now){
     spark.scaling.setAll(envelope);
   });
 }
-let lastHallDisposal=null;
+let lastHallDisposal=null, lastGardenDisposal=null, lastResidenceDisposal=null;
 let exteriorLights=null, currentHallLocation=null, roomNoticeUntil=0;
 const roomNotice=document.getElementById("roomNotice");
 function updateHallLocation(now,force=false){
-  if(!inside){currentHallLocation=null;roomNotice.hidden=true;return;}
-  const location=hallLocation(player.position.x,player.position.z);
+  if(!hasLocalSector()){currentHallLocation=null;roomNotice.hidden=true;return;}
+  const location=currentAreaLocation();
   if(force || currentHallLocation!==location.id){
     currentHallLocation=location.id;
     document.getElementById("miniMapCoords").textContent=location.label;
@@ -928,64 +997,112 @@ function applyInteriorLights(enabled){
     exteriorLights=null;
   }
 }
-function placeAtEntrance(enabled){
-  const z=enabled?-12.1:-9.35;
-  player.position.set(0,0,z);collider.position.set(0,.86,z);
-  camera.target.set(0,2.25,z);
+function placeAtEntrance(enabled,gardenEnabled=false,residenceEnabled=null){
+  const p=residenceEnabled?residencePlan(residenceEnabled).anchors.entrance:residenceHouse&&enabled?{x:0,z:-53.2}:gardenEnabled?gardenSpawn:gardenActive?gardenCourtSpawn:{x:0,z:enabled?-12.1:-9.35};
+  player.position.set(p.x,0,p.z);collider.position.set(p.x,.86,p.z);
+  camera.target.set(p.x,2.25,p.z);
 }
 
-function showRoom(enabled) {
-  if (enabled && !hall) hall = sectorManager.load("ground-floor-main",()=>makeHall(scene,{wood:mats.wood.albedoTexture,slate:mats.roof.albedoTexture,brass:mats.trim.albedoTexture}));
-  if (!enabled && hall) {
-    lastHallDisposal=sectorManager.unload();
-    hall = null;
-  }
+function showRoom(enabled,gardenEnabled=false,residenceEnabled=null) {
+  const destination=residenceById(residenceEnabled);
+  if(residence&&residence.stats.house!==destination?.id){lastResidenceDisposal=sectorManager.unload();residence=null;}
+  if(garden&&!gardenEnabled){lastGardenDisposal=sectorManager.unload();garden=null;}
+  if(hall&&!enabled){lastHallDisposal=sectorManager.unload();hall=null;}
+  if(gardenEnabled&&!garden)garden=sectorManager.load("garden-greenhouses",()=>makeGreenhouseGarden(scene));
+  if(destination&&!residence)residence=sectorManager.load(destination.sector,()=>makeHouseResidence(scene,destination.id));
+  if (enabled && !hall) hall = sectorManager.load("ground-floor-main",()=>{
+    const sector=makeHall(scene,{wood:mats.wood.albedoTexture,slate:mats.roof.albedoTexture,brass:mats.trim.albedoTexture});
+    sector.exploration=mountHallExploration(scene,sector.root,localStorage);
+    sector.interactionActors=[...stops,...sector.exploration.actors];
+    const dispose=sector.dispose.bind(sector);
+    sector.dispose=()=>{sector.exploration.dispose();return dispose();};
+    return sector;
+  });
   inside = enabled;
-  interiorCamera=inside;
-  camera.upperBetaLimit=inside?1.23:1.08;
-  camera.beta=inside?1.16:.94;
+  gardenActive = gardenEnabled;
+  residenceHouse = destination?.id??null;
+  interiorCamera=isInteriorSector();
+  camera.upperBetaLimit=interiorCamera?1.23:1.08;
+  camera.beta=interiorCamera?1.16:.94;
   setOrtho();
-  applyInteriorLights(inside);
-  if(inside)lanternLights[0].position.set(player.position.x,4.1,player.position.z-1.8);
+  applyInteriorLights(interiorCamera);
+  if(interiorCamera)lanternLights[0].position.set(player.position.x,4.1,player.position.z-1.8);
   hall?.root.setEnabled(inside);
   hall?.light(registration >= 4);
-  outdoorRoot?.setEnabled(!inside);
-  for (const mesh of outdoorDetails) mesh.setEnabled(!inside);
+  garden?.root.setEnabled(gardenActive);
+  residence?.root.setEnabled(!!residenceHouse);
+  outdoorRoot?.setEnabled(!hasLocalSector());
+  for (const mesh of outdoorDetails) mesh.setEnabled(!hasLocalSector());
   for (const system of [autumnLeaves, warmFireflies]) {
-    if (inside || activeQualityPreset === "low") { system.stop(); system.reset(); }
+    if (hasLocalSector() || activeQualityPreset === "low") { system.stop(); system.reset(); }
     else system.start();
   }
-  scene.fogMode = inside || activeQualityPreset==="low" ? Scene.FOGMODE_NONE : Scene.FOGMODE_EXP2;
-  scene.clearColor = inside ? new Color4(.042,.066,.102,1) : new Color4(.18,.25,.34,1);
-  document.querySelector("#miniMapPanel strong").textContent = inside ? "TÉRREO" : "MAPA DO PÁTIO";
-  document.getElementById("miniMapCoords").textContent = inside ? "Térreo" : "Pátio central";
-  document.getElementById("miniMapPanel").setAttribute("aria-label",inside ? "Abrir mapa do térreo":"Abrir mapa do pátio");
-  document.getElementById("miniMapCanvas").setAttribute("aria-label",inside ? "Térreo e objetivo atual":"Pátio e objetivo atual");
-  document.querySelector(".story-kicker").textContent = inside ? "TÉRREO · O SELO DE MATRÍCULA" : "CAPÍTULO 1 · A CHEGADA";
+  scene.fogMode = hasLocalSector() || activeQualityPreset==="low" ? Scene.FOGMODE_NONE : Scene.FOGMODE_EXP2;
+  scene.clearColor = isInteriorSector() ? new Color4(.042,.066,.102,1) : gardenActive?new Color4(.13,.24,.25,1):new Color4(.18,.25,.34,1);
+  document.querySelector("#miniMapPanel strong").textContent = residenceHouse?"RESIDÊNCIA":gardenActive?"JARDINS":inside?"TÉRREO":"MAPA DO PÁTIO";
+  document.getElementById("miniMapCoords").textContent = activeRoom()==="court"?"Pátio central":areaLabel();
+  document.getElementById("miniMapPanel").setAttribute("aria-label","Abrir mapa · "+areaLabel());
+  document.getElementById("miniMapCanvas").setAttribute("aria-label",areaLabel()+" e objetivo atual");
+  document.querySelector(".story-kicker").textContent = residenceHouse?"RESIDÊNCIA · "+areaLabel().toUpperCase():gardenActive?"JARDINS · EXPLORAÇÃO":inside?"TÉRREO · O SELO DE MATRÍCULA":"CAPÍTULO 1 · A CHEGADA";
   nearbyActor = null;
   nearbyLantern = null;
   updateStoryUI(); renderScheduleBlock(); renderMiniMap();
   updateHallLocation(performance.now(),true);
 }
-function changeRoom(enabled) {
-  if (pauseMovement) return;
+function changeRoom(enabled,gardenEnabled=false,residenceEnabled=null) {
+  if (pauseMovement || (residenceEnabled&&!canVisitResidence(residenceEnabled))) return;
   pauseMovement = true;
   clearDirectionalInput();
   runSceneTransition(()=>{
-    placeAtEntrance(enabled);
-    showRoom(enabled);
+    placeAtEntrance(enabled,gardenEnabled,residenceEnabled);
+    showRoom(enabled,gardenEnabled,residenceEnabled);
     pauseMovement = false;
     saveProgress();
   });
 }
 function speak(text) {
+  document.getElementById("residenceChoices")?.remove();
   dialogOpen = true;
   document.getElementById("dialogText").textContent = text;
   dialog.style.display = "block";
 }
+function residenceEntranceChoice(){
+  speak("Grande escadaria • Sua matrícula abre a passagem para a residência de sua casa. As outras casas exigem convite, senha válida ou acompanhamento de professor.");
+  const choices=document.createElement("div");choices.id="residenceChoices";
+  choices.style.cssText="display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px";
+  for(const house of houseResidences){
+    const allowed=canVisitResidence(house.id);
+    const button=document.createElement("button");
+    button.type="button";button.dataset.residence=house.id;
+    button.textContent=house.name+(allowed?" · Entrar":" · Bloqueada");
+    button.style.cssText="min-height:44px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf;padding:8px 10px";
+    button.addEventListener("click",()=>{
+      if(!canVisitResidence(house.id)){
+        document.getElementById("dialogText").textContent=house.name+" • Acesso bloqueado. É necessário um convite, senha válida ou acompanhamento de professor.";
+        return;
+      }
+      closeDialog();changeRoom(false,false,house.id);
+    });
+    choices.append(button);
+  }
+  dialog.insertBefore(choices,document.getElementById("dialogClose"));
+}
 function visit(useLight = false) {
   const id = nearbyActor?.id;
+  if(id==="grand-stairs"&&!useLight&&canVisitResidence(selectedHouse))return residenceEntranceChoice();
   if (id === "exit" && !useLight) return changeRoom(false);
+  const discovery=hall?.exploration?.actors.find(actor=>actor.id===id);
+  if(discovery){
+    const result=hall.exploration.interact(id,useLight);
+    if(result.status==="collected"){
+      if(useLight)playLumen();
+      return speak("Descoberta registrada no grimório! "+discovery.item.name+" • "+discovery.item.detail);
+    }
+    if(result.status==="claimed")return speak("Você já registrou esta descoberta no grimório.");
+    if(result.status==="light-needed")return speak("O relevo esconde uma anotação. Use Lumen para revelar o que está gravado.");
+    if(result.status==="interact-needed")return speak("Aproxime-se e interaja para abrir o baú.");
+    return speak("Não foi possível guardar a descoberta agora. Confira o armazenamento e tente novamente.");
+  }
   const goal = errands[registration];
   if (!useLight && hallDialogue[id]) return speak(hallDialogue[id]);
   if (!id || id !== goal.target || (useLight && id !== "seal"))
@@ -995,12 +1112,15 @@ function visit(useLight = false) {
     playLumen();
   }
   registration++;
+  if (!pauseMovement) advanceScheduleBlock();
   hall.light(registration>=4);
   updateStoryUI(); saveStory(); renderMiniMap();
   speak(goal.line);
 }
 function castLume() {
   if (dialogOpen || pauseMovement || !spellUnlocked) return;
+  if (residenceHouse) {playLumen();return speak("Lumen • A luz ilumina a residência.");}
+  if (gardenActive) { playLumen(); return speak("Lumen • Luz para observar as plantas. Os experimentos serão ensinados nas aulas."); }
   if (inside) return visit(true);
   if (questStep !== 4) return speak("Lumen • As três lanternas já estão acesas. Procure o selo no térreo.");
   if (!nearbyLantern) {
@@ -1018,6 +1138,7 @@ function castLume() {
     if (!litLanterns.includes(nearbyLantern.id)) litLanterns.push(nearbyLantern.id);
     completeSchoolEventObjective("year1_first_light", "light_" + nearbyLantern.id);
     if (litLanterns.length === 3) questStep = 5;
+    if (!pauseMovement) advanceScheduleBlock();
     saveStory();
     updateStoryUI();
     document.getElementById("dialogText").textContent =
@@ -1029,7 +1150,27 @@ function castLume() {
 }
 function interact() {
   if (dialogOpen || pauseMovement) return;
+  if(residenceHouse){
+    const id=nearbyActor?.id;
+    if(id==="residence-exit")return changeRoom(true);
+    if(id==="residence-rest"){
+      if(!canUseResidenceBed(residenceHouse,selectedHouse))return speak("Somente os moradores podem descansar neste dormitório.");
+      if(typeof requestEndDay==="function"){const result=requestEndDay();return speak(result?.message||"Seu descanso foi registrado.");}
+      return speak("Sua cama está pronta. O encerramento do dia será liberado quando o calendário escolar estiver disponível.");
+    }
+    if(id==="residence-chest")return speak("Baú pessoal • Seus materiais e registros ficam guardados no inventário do grimório.");
+    if(id==="residence-books")return speak("Estante de estudos • Os livros e atividades de sua casa serão usados nas lições.");
+    return speak("Residência • Explore o salão comunal e o dormitório pela porta central.");
+  }
+  if(gardenActive){
+    if(nearbyActor?.id===gardenReturn.id)return changeRoom(false);
+    return speak(nearbyActor?.message||"Jardins da Academia • atravesse as pontes e entre nas estufas. O portão central leva de volta ao pátio.");
+  }
   if (inside) return visit();
+  if(nearbyActor?.id===gardenGate.id){
+    if(canVisitGarden())return changeRoom(false,true);
+    return speak("Portão rúnico dos Jardins • Conclua a matrícula com Seraphina Veyr e a lição de Lumen para receber acesso às três estufas.");
+  }
   if (nearbyActor?.id === "portal" && canEnter()) return changeRoom(true);
   if (!nearbyActor) {
     document.getElementById("dialogText").textContent =
@@ -1057,6 +1198,7 @@ function interact() {
       completeSchoolEventObjective("year1_first_light", "learn_lumen");
     }
     questStep = Math.min(5, questStep + 1);
+    if (!pauseMovement) advanceScheduleBlock();
     if (completedStoryStep === 0) completeSchoolEventObjective("year1_arrival_ceremony", "arrive_at_portal");
     if (completedStoryStep === 1) completeSchoolEventObjective("year1_arrival_ceremony", "meet_elowen");
     if (completedStoryStep === 2) completeSchoolEventObjective("year1_arrival_ceremony", "read_noticeboard");
@@ -1095,6 +1237,11 @@ function openBook() {
   try { items=JSON.parse(localStorage.getItem("aurora-rpg-economy-v1")||"{}").inventory||[]; } catch {}
   if (!items.length) addLine("p","Nenhum material adquirido.");
   for (const item of items) addLine("p",item.name+" × "+item.quantity);
+  addLine("h3","Descobertas da Academia");
+  const found=readDiscoveryItems(localStorage);
+  addLine("p",found.length+" / 2 páginas encontradas no térreo.");
+  for(const d of found){addLine("p","✦ "+d.item.name+" · "+d.room);addLine("p",d.item.detail);}
+  if(!found.length)addLine("p","Observe os objetos das galerias e use Lumen em inscrições ocultas.");
   addLine("h3","Próximo passo");
   addLine("p",objective().detail);
   book.showModal();
@@ -1106,7 +1253,8 @@ window.addEventListener("keydown",event=>{
   if (!event.repeat && event.key.toLowerCase()==="g" && !event.ctrlKey && !event.metaKey) openBook();
 });
 touchInteract.addEventListener("click", () => {
-  if (questStep === 4 && nearbyLantern) castLume();
+  if ((questStep === 4 && nearbyLantern) ||
+      (inside && nearbyActor?.requiresLight && !hall?.exploration?.isClaimed(nearbyActor.id))) castLume();
   else interact();
 });
 window.addEventListener("keydown", event => {
@@ -1173,7 +1321,13 @@ joystickElement?.addEventListener("contextmenu",event=>event.preventDefault());
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null"); } catch {}
 if (saved && saved.version === 1 && Number.isFinite(saved.x) && Number.isFinite(saved.z)) {
-  if (saved.room === "hall" && canEnter() && !blocked(saved.x,saved.z)) {
+  if(typeof saved.room==="string"&&saved.room.startsWith("residence-")&&canVisitResidence(saved.room)&&!residenceBlocked(saved.room,saved.x,saved.z)){
+    residenceHouse=residenceById(saved.room).id;
+    player.position.set(saved.x,0,saved.z);
+  } else if(saved.room==="garden"&&canVisitGarden()&&!gardenBlocked(saved.x,saved.z)){
+    gardenActive=true;
+    player.position.set(saved.x,0,saved.z);
+  } else if (saved.room === "hall" && canEnter() && !blocked(saved.x,saved.z)) {
     inside = true;
     player.position.set(saved.x, 0, saved.z);
   } else if (!saved.room || saved.room === "court") {
@@ -1192,7 +1346,7 @@ function saveProgress() {
   if (!progressRestoreComplete || restoring) return;
   try {
     localStorage.setItem("aurora-pilot-v1", JSON.stringify({
-      version: 1, room: inside ? "hall":"court", x: player.position.x, z: player.position.z, savedAt: Date.now()
+      version: 1, room: activeRoom(), x: player.position.x, z: player.position.z, savedAt: Date.now()
     }));
     return true;
   } catch { return false; }
@@ -1205,7 +1359,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
     questStep = Math.max(0, Math.min(6, Number.isInteger(state.questStep) ? state.questStep : questStep));
     spellUnlocked = state.spellUnlocked ?? spellUnlocked;
     litLanterns = Array.isArray(state.litLanterns) ? [...state.litLanterns] : litLanterns;
-    if (questStep === 0) { actionDay = 1; actionBlockIndex = 2; registration = 0; }
+    if (questStep === 0) { actionDay = 1; actionBlockIndex = 2; arrivalDayClosed=false; registration = 0; }
     selectedHouse = state.selectedHouse ?? null;
     updateStoryUI();
     saveStory();
@@ -1216,7 +1370,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
       target: { x: camera.target.x, y: camera.target.y, z: camera.target.z },
       player: { x: player.position.x, z: player.position.z },
       lag: Math.hypot(camera.target.x - player.position.x, camera.target.z - player.position.z),
-      bounds: inside ? {...plan.bounds} : { minX: CAMERA_FOLLOW.minX, maxX: CAMERA_FOLLOW.maxX, minZ: CAMERA_FOLLOW.minZ, maxZ: CAMERA_FOLLOW.maxZ }
+      bounds: localPlan()?{...localPlan().bounds}:{ minX: CAMERA_FOLLOW.minX, maxX: CAMERA_FOLLOW.maxX, minZ: CAMERA_FOLLOW.minZ, maxZ: CAMERA_FOLLOW.maxZ }
     };
   },
   telemetry() {
@@ -1253,7 +1407,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
   get paused() { return pauseMovement; },
   get input() { const x=Number(keys.has("d")||keys.has("arrowright"))-Number(keys.has("a")||keys.has("arrowleft"))+joystickVector.x; const y=Number(keys.has("s")||keys.has("arrowdown"))-Number(keys.has("w")||keys.has("arrowup"))+joystickVector.y; const n=Math.hypot(x,y); return {right:n>1?x/n:x,down:n>1?y/n:y}; },
   get lastKeyEvent() { return lastKeyEvent; }, get lastPointerEvent() { return lastPointerEvent; }, get activePointers() { return joystickPointerId===null?[]:[[joystickPointerId,{...joystickVector}]]; },
-  get room() { return inside ? "hall":"court"; },
+  get room() { return activeRoom(); },
   get registration() { return registration; },
   getLumenVisual(){return {plays:lumenPlayCount,learning:lumenLearning,visible:!!lumenFx?.root.isEnabled()};},
   get lastMovement() { return lastMovementDebug; },
@@ -1281,7 +1435,9 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
   },
   get spawnCollision() { return { blocked: isMovementBlocked(0, 10), xProbe: isMovementBlocked(0.1, 10), zProbe: isMovementBlocked(0, 10.1), clear: courtyardMeta !== null && !isMovementBlocked(0, 10) }; },
   getHallProbe(x,z) { return { blocked: inside ? blocked(x,z) : true, bounds: plan.bounds }; },
-  getSectorStatus() { return {...sectorManager.getStatus(),loaded:!!hall,childMeshes:hall?.root.getChildMeshes(false).length??0,lastDisposal:lastHallDisposal}; },
+  getGardenProbe(x,z){return {blocked:!gardenActive||gardenBlocked(x,z),bounds:gardenPlan.bounds};},
+  getResidenceProbe(x,z){return {blocked:!residenceHouse||residenceBlocked(residenceHouse,x,z),bounds:residencePlan(residenceHouse)?.bounds??null};},
+  getSectorStatus() { return {...sectorManager.getStatus(),loaded:!!(hall||garden||residence),childMeshes:(hall||garden||residence)?.root.getChildMeshes(false).length??0,lastDisposal:residenceHouse?lastResidenceDisposal:gardenActive?lastGardenDisposal:lastHallDisposal,lastGardenDisposal,lastResidenceDisposal}; },
   getCollisionProbe(x, z) {
     const obstacle = courtyardMeta?.obstacles?.find(r => x >= r.minX - 0.34 && x <= r.maxX + 0.34 && z >= r.minZ - 0.34 && z <= r.maxZ + 0.34);
     return { blocked: isMovementBlocked(x, z), obstacleId: obstacle?.id ?? null };
@@ -1322,20 +1478,23 @@ let miniMapRenderCount = 0;
 const mapDialog=document.getElementById("castleMap"),atlasCanvas=document.getElementById("atlasCanvas");
 let atlasSector="court",atlasZoom=1,atlasPan={x:0,y:0},atlasDrag=null;
 const atlasLabels={
-  court:[["Portal da Academia",0,-10.8],["Mestra Elowen",0,-1.5],["Mural",8.6,1.8],["Pátio central",0,9]],
+  court:[["Portal da Academia",0,-10.8],["Mestra Elowen",0,-1.5],["Mural",8.6,1.8],["Pátio central",0,9],[gardenGate.label,gardenGate.x,gardenGate.z]],
   hall:[["Recepção",0,-12.3],["Secretaria",-7,-18],["Diretoria",7,-18],["Salão de cerimônias",0,-25],
     ["Galeria central",0,-41],["Grande escadaria",0,-54],["Ala Oeste",-18.9,-45],["Ala Leste",18.9,-45],
     ...wingRooms.map(r=>[r.label,r.side*26.7,r.z])],
-  garden:[...greenhouses.map(r=>[r.label,r.x,-1]),...bridges.map(r=>["Ponte",r.x,r.z])]
+  garden:[...greenhouses.map(r=>[r.label,r.x,-1]),...bridges.map(r=>["Ponte",r.x,r.z]),[gardenReturn.label,gardenReturn.x,gardenReturn.z]]
 };
 function drawAtlas(){
   if(!mapDialog.open)return;
-  const map=atlasSector==="court"?courtyardMeta:atlasSector==="hall"?plan:gardenPlan;
+  const map=atlasSector==="court"?courtyardMeta:atlasSector==="hall"?plan:atlasSector==="garden"?gardenPlan:residencePlan(atlasSector);
   if(!map?.bounds)return;
   const ctx=atlasCanvas.getContext("2d"),rect=atlasCanvas.getBoundingClientRect();
   const ratio=Math.min(2,window.devicePixelRatio||1),w=Math.max(260,rect.width),h=Math.max(220,rect.height);
   atlasCanvas.width=Math.round(w*ratio);atlasCanvas.height=Math.round(h*ratio);ctx.scale(ratio,ratio);
   ctx.fillStyle="#d9caab";ctx.fillRect(0,0,w,h);
+  if(residenceById(atlasSector)&&!canVisitResidence(atlasSector)){
+    ctx.fillStyle="#324954";ctx.textAlign="center";ctx.font="bold 15px Georgia";ctx.fillText("Residência bloqueada",w/2,h/2);return;
+  }
   const b=map.bounds,pad=24,sc=Math.min((w-2*pad)/(b.maxX-b.minX),(h-2*pad)/(b.maxZ-b.minZ))*atlasZoom;
   const project=(x,z)=>({x:w/2+((b.minX+b.maxX)/2-x)*sc+atlasPan.x,y:h/2+(z-(b.minZ+b.maxZ)/2)*sc+atlasPan.y});
   const area=r=>{const p=project(r.maxX,r.minZ);return [p.x,p.y,(r.maxX-r.minX)*sc,(r.maxZ-r.minZ)*sc];};
@@ -1353,8 +1512,9 @@ function drawAtlas(){
     const lines=str.length>19&&w<600?str.split(/ (?=[^ ]+$)/):[str];
     lines.forEach((line,i)=>{ctx.strokeStyle="#efe5ca";ctx.lineWidth=3;ctx.strokeText(line,a.x,a.y+(i-(lines.length-1)/2)*12);ctx.fillStyle="#263b42";ctx.fillText(line,a.x,a.y+(i-(lines.length-1)/2)*12);});
   };
-  for(const [title,x,z] of atlasLabels[atlasSector])label(title,x,z);
-  if((inside&&atlasSector==="hall")||(!inside&&atlasSector==="court")){
+  const labels=atlasLabels[atlasSector]??Object.values(map.anchors).map(a=>[a.label,a.x,a.z]);
+  for(const [title,x,z] of labels)label(title,x,z);
+  if(activeRoom()===atlasSector){
     const p=project(player.position.x,player.position.z);ctx.beginPath();ctx.arc(p.x,p.y,5.5,0,Math.PI*2);ctx.fillStyle="#167c7a";ctx.fill();ctx.strokeStyle="#fff5d6";ctx.lineWidth=2;ctx.stroke();
     const anchor=(map.anchors||{})[objective().target];if(anchor){const a=project(anchor.x,anchor.z);ctx.beginPath();ctx.arc(a.x,a.y,5.5,0,Math.PI*2);ctx.strokeStyle="#b87525";ctx.lineWidth=2.5;ctx.stroke();}
   }
@@ -1363,14 +1523,14 @@ function drawAtlas(){
 function selectAtlasSector(id){
   atlasSector=id;atlasZoom=1;atlasPan={x:0,y:0};
   for(const btn of mapDialog.querySelectorAll("[data-map-sector]"))btn.setAttribute("aria-pressed",String(btn.dataset.mapSector===id));
-  document.getElementById("atlasLegend").textContent=id==="garden"?"Planta preparatória: pontes e estufas construídas no módulo, ainda sem acesso jogável.":"● Marcador verde: você • círculo dourado: objetivo • pedra escura: paredes e obstáculos. Arraste para explorar.";
+  document.getElementById("atlasLegend").textContent=residenceById(id)&&!canVisitResidence(id)?"Residência bloqueada: é necessário autorização da casa.":id==="garden"&&!canVisitGarden()?"Jardins fechados: conclua a matrícula e Lumen. Acesso ainda bloqueado pelo portão no pátio.":"● Marcador verde: você • círculo dourado: objetivo • pedra escura: paredes e obstáculos. Arraste para explorar.";
   drawAtlas();
 }
 function openAtlas(){
   if(pauseMovement||dialogOpen||book.open||document.getElementById("journey").open||mapDialog.open)return;
   clearDirectionalInput();
-  document.getElementById("castleMapLocation").textContent="Você está em: "+(inside?hallLocation(player.position.x,player.position.z).label:"Pátio central");
-  mapDialog.showModal();selectAtlasSector(inside?"hall":"court");requestAnimationFrame(drawAtlas);
+  document.getElementById("castleMapLocation").textContent="Você está em: "+currentAreaLocation().label;
+  mapDialog.showModal();selectAtlasSector(activeRoom());requestAnimationFrame(drawAtlas);
 }
 const miniMapTrigger=document.getElementById("miniMapPanel");
 miniMapTrigger.addEventListener("click",openAtlas);
@@ -1388,7 +1548,7 @@ window.addEventListener("resize",drawAtlas);
 function renderMiniMap() {
   if (!miniMapContext || !courtyardMeta?.bounds) return;
   const ctx = miniMapContext, width = miniMapCanvas.width, height = miniMapCanvas.height;
-  const map = inside ? plan : courtyardMeta;
+  const map = localPlan()??courtyardMeta;
   const bounds = map.bounds, pad = 10;
   const sx = (width - pad * 2) / (bounds.maxX - bounds.minX);
   const sz = (height - pad * 2) / (bounds.maxZ - bounds.minZ);
@@ -1403,7 +1563,7 @@ function renderMiniMap() {
   ctx.fillStyle = "#527b6b66"; (map.walkable || []).forEach(rect);
   ctx.fillStyle = "#6c7880"; (map.obstacles || []).forEach(rect);
   const activeTarget = objective().target;
-  const activeAnchors = inside ? [activeTarget] : activeTarget === "portal" ? ["portal"] : activeTarget === "elowen" ? ["elowen"] :
+  const activeAnchors = hasLocalSector() ? [activeTarget] : activeTarget === "portal" ? ["portal"] : activeTarget === "elowen" ? ["elowen"] :
     activeTarget === "mural" ? ["noticeboard"] : activeTarget === "lanterns" ? lanternTargets.filter(l => !l.lit).map(l => l.id) : [];
   for (const [id,anchor] of Object.entries(map.anchors || {})) {
     const p = point(anchor.x,anchor.z);
@@ -1431,12 +1591,14 @@ fetch("/assets/courtyard_meta.json").then(response => {
     ["lantern1",-6.8,-4.7,.14,.14],["lantern2",6.8,-4.7,.14,.14],
     ["elowen",0,-1.5,.57,.57]
   ]) meta.obstacles.push({id,minX:x-rx,maxX:x+rx,minZ:z-rz,maxZ:z+rz});
+  meta.obstacles.push(gardenGateCollider);
+  meta.anchors[gardenGate.id]=gardenGate;
   courtyardMeta = meta;
   renderMiniMap();
 }).catch(error => setFatalError(error, "Falha ao carregar colisões do pátio"));
 function blocksStep(x,z,nx,nz) {
   if (!isMovementBlocked(nx,nz)) return false;
-  if (inside || !courtyardMeta || !isMovementBlocked(x,z)) return true;
+  if (hasLocalSector() || !courtyardMeta || !isMovementBlocked(x,z)) return true;
   const depth=(r,a,b)=>Math.min(a-r.minX+.34,r.maxX+.34-a,b-r.minZ+.34,r.maxZ+.34-b);
   const prior=courtyardMeta.obstacles.find(r=>depth(r,x,z)>=0);
   if (!prior || depth(prior,nx,nz)<0) return true;
@@ -1444,6 +1606,8 @@ function blocksStep(x,z,nx,nz) {
   return distance(nx,nz)<=distance(x,z);
 }
 function isMovementBlocked(px, pz) {
+  if(residenceHouse)return !residence||residenceBlocked(residenceHouse,px,pz);
+  if(gardenActive)return !garden||gardenBlocked(px,pz);
   if (inside) return blocked(px,pz);
   if (!courtyardMeta) return true;
   if (courtyardMeta) {
@@ -1458,12 +1622,12 @@ function isMovementBlocked(px, pz) {
 
 const CAMERA_FOLLOW = Object.freeze({ smoothing: 12, minX: -18, maxX: 18, minZ: -15.5, maxZ: 15.5, targetY: 2.25 });
 function updateCameraFollow(dt) {
-  const desiredX = inside ? player.position.x : Math.max(CAMERA_FOLLOW.minX, Math.min(CAMERA_FOLLOW.maxX, player.position.x));
-  const desiredZ = inside ? player.position.z : Math.max(CAMERA_FOLLOW.minZ, Math.min(CAMERA_FOLLOW.maxZ, player.position.z));
+  const desiredX = hasLocalSector() ? player.position.x : Math.max(CAMERA_FOLLOW.minX, Math.min(CAMERA_FOLLOW.maxX, player.position.x));
+  const desiredZ = hasLocalSector() ? player.position.z : Math.max(CAMERA_FOLLOW.minZ, Math.min(CAMERA_FOLLOW.maxZ, player.position.z));
   const blend = 1 - Math.exp(-CAMERA_FOLLOW.smoothing * Math.max(0, Math.min(dt, 0.05)));
   camera.target.x += (desiredX - camera.target.x) * blend;
   camera.target.z += (desiredZ - camera.target.z) * blend;
-  camera.target.y = inside ? 1.84 : CAMERA_FOLLOW.targetY;
+  camera.target.y = isInteriorSector() ? 1.84 : CAMERA_FOLLOW.targetY;
 }
 let lastTime = performance.now();
 let facingYaw = player.rotation.y;
@@ -1533,11 +1697,12 @@ scene.onBeforeRenderObservable.add(() => {
     // Deterministic low-cost movement: the previous collision coordinator could
     // swallow input on devices where no active collision meshes were registered.
     // Resolve the intended position explicitly, then mirror it to the visual root.
-    const nextX = inside
-      ? Math.max(plan.bounds.minX + 0.7, Math.min(plan.bounds.maxX - 0.7, player.position.x + x * speed * dt))
+    const movementPlan=localPlan();
+    const nextX = movementPlan
+      ? Math.max(movementPlan.bounds.minX + 0.7, Math.min(movementPlan.bounds.maxX - 0.7, player.position.x + x * speed * dt))
       : Math.max(-19.2, Math.min(19.2, player.position.x + x * speed * dt));
-    const nextZ = inside
-      ? Math.max(plan.bounds.minZ + 0.7, Math.min(plan.bounds.maxZ - 0.7, player.position.z + z * speed * dt))
+    const nextZ = movementPlan
+      ? Math.max(movementPlan.bounds.minZ + 0.7, Math.min(movementPlan.bounds.maxZ - 0.7, player.position.z + z * speed * dt))
       : Math.max(-15.2, Math.min(15.2, player.position.z + z * speed * dt));
     // A legacy save may be inside a newly solid prop. Allow only motion out
     // of its footprint until clear, without snapping or moving the spawn.
@@ -1585,7 +1750,7 @@ scene.onBeforeRenderObservable.add(() => {
   if (frameCount % 6 === 0) renderMiniMap();
   nearbyActor = null;
   let nearestDistance = Infinity;
-  for (const actor of inside ? stops : storyActors) {
+  for (const actor of residenceHouse?residenceInteractions(residenceHouse):gardenActive?gardenActors:inside?(hall?.interactionActors||stops):storyActors) {
     const distance = Math.hypot(player.position.x - actor.x, player.position.z - actor.z);
     if (distance <= actor.radius && distance < nearestDistance) {
       nearbyActor = actor;
@@ -1594,7 +1759,7 @@ scene.onBeforeRenderObservable.add(() => {
   }
   nearbyLantern = null;
   let lanternDistance = Infinity;
-  for (const lantern of inside ? [] : lanternTargets) {
+  for (const lantern of hasLocalSector() ? [] : lanternTargets) {
     const distance = Math.hypot(player.position.x - lantern.x, player.position.z - lantern.z);
     if (!lantern.lit && distance <= lantern.radius && distance < lanternDistance) {
       nearbyLantern = lantern;
@@ -1605,19 +1770,21 @@ scene.onBeforeRenderObservable.add(() => {
     hall?.updateView(player.position,camera.position);
     lanternLights[0].position.set(player.position.x,4.1,player.position.z-1.8);
     updateHallLocation(now);
-  }
+  } else if(residenceHouse){lanternLights[0].position.set(player.position.x,4.1,player.position.z-1.8);updateHallLocation(now);}
+  else if(gardenActive)updateHallLocation(now);
   const hint = document.getElementById("interactHint");
   if (questStep === 4 && nearbyLantern && !dialogOpen) {
     hint.textContent = "1 / LUMEN · " + nearbyLantern.id.toUpperCase();
     touchInteract.textContent = "LUMEN ✦";
     touchInteract.style.display = "block";
   } else if (nearbyActor && !dialogOpen) {
-    hint.textContent = "E / INTERAGIR · " + nearbyActor.label;
-    touchInteract.textContent = nearbyActor.id === "exit" ? "PÁTIO" :
+    const needsLight=inside && nearbyActor.requiresLight && !hall?.exploration?.isClaimed(nearbyActor.id);
+    hint.textContent = (needsLight ? "1 / LUMEN · " : "E / INTERAGIR · ") + nearbyActor.label;
+    touchInteract.textContent = needsLight ? "LUMEN ✦" : nearbyActor.id==="residence-exit"?"TÉRREO":nearbyActor.id==="residence-rest"?"DESCANSAR":(nearbyActor.id === "exit"||nearbyActor.id===gardenReturn.id) ? "PÁTIO" :
       nearbyActor.id === "portal" && canEnter() ? "ENTRAR" : "INTERAGIR";
     touchInteract.style.display = "block";
   } else {
-    hint.textContent = (inside ? "Térreo" : "Pátio") + " · WASD / setas · E para interagir";
+    hint.textContent = areaLabel() + " · WASD / setas · E para interagir";
     touchInteract.style.display = "none";
   }
   document.getElementById("actions").hidden = pauseMovement || dialogOpen;
@@ -1837,9 +2004,10 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
     // Details on the approach side of the baked teacher. Keep her original
     // silhouette and interaction anchor. Merge matching pieces into static batches.
     const details = addMentorDetails();
+    details.push(makeGardenGateway(scene).batch);
     outdoorRoot = courtyardRoot;
     outdoorDetails = details;
-    if (inside) showRoom(true);
+    if (hasLocalSector()) showRoom(inside,gardenActive,residenceHouse);
     contact.setEnabled(true);
     const staticMeshes = result.meshes.filter(mesh => mesh.getTotalVertices?.() > 0).concat(details);
     // Courtyard geometry never moves after import. Freeze static transforms and
@@ -1966,7 +2134,7 @@ function setQuality(mode) {
   activeQualityPreset = preset;
   applyRenderScale(preset);
   scene.shadowsEnabled = useShadowMap && preset !== "low" && Boolean(shadows);
-  scene.fogMode = preset === "low" || inside ? Scene.FOGMODE_NONE : Scene.FOGMODE_EXP2;
+  scene.fogMode = preset === "low" || hasLocalSector() ? Scene.FOGMODE_NONE : Scene.FOGMODE_EXP2;
   const particleScale = preset === "low" ? 0 : (preset === "balanced" ? 0.65 : 1);
   autumnLeaves.emitRate = Math.round(8 * particleScale);
   warmFireflies.emitRate = Math.round(2 * particleScale);
@@ -1977,7 +2145,7 @@ function setQuality(mode) {
     warmFireflies.stop();
     scene.imageProcessingConfiguration.isEnabled = false;
   } else {
-    if(!inside){autumnLeaves.start();warmFireflies.start();}
+    if(!hasLocalSector()){autumnLeaves.start();warmFireflies.start();}
     scene.imageProcessingConfiguration.isEnabled = true;
   }
   if (qualityStatus) qualityStatus.textContent =

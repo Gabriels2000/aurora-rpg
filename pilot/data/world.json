@@ -1281,7 +1281,7 @@
           "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
           "risk": "alto"
         },
-        "status": "NÃO IMPLEMENTADO"
+        "status": "IMPLEMENTADO_SLICE_LIMITADO"
       },
       {
         "id": "sala_de_minerais_e_cristais",
@@ -2298,7 +2298,7 @@
           "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
           "risk": "alto"
         },
-        "status": "NÃO IMPLEMENTADO"
+        "status": "IMPLEMENTADO_SLICE_LIMITADO"
       },
       {
         "id": "escadarias_e_galerias",

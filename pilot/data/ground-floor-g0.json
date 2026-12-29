@@ -127,7 +127,7 @@
     "unlockOtherFloors": false
   },
   "unloadPolicy": "SectorManager.unload: call sector.dispose(); dispose all child meshes and owned materials; preserve shared courtyard texture; assert zero remaining child meshes",
-  "multiSectorManager": "implemented; G0 is the only registered/authorized sector",
+  "multiSectorManager": "implemented; G0 and gated garden-greenhouses registered, upper floors remain academically locked",
   "roomStructure": {
     "rooms": [
       "Galeria da Taça das Casas",
@@ -137,6 +137,6 @@
     ],
     "navigation": "entradas abertas com colisão por segmento; identificação de local automática",
     "stairAccess": "estrutura física no térreo; pisos superiores não liberados",
-    "gardenBridge": "módulo 3D separado, três estufas em ilhas e duas pontes caminháveis; sem ligação jogável com G0 nesta etapa"
+    "gardenBridge": "setor 3D separado, três estufas com bancadas e duas pontes caminháveis; acesso jogável pelo portão dos Jardins no pátio, após matrícula"
   }
 }

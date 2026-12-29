@@ -1,0 +1,270 @@
+// Three original Academy residences. Geometry and navigation share every
+// structural/furniture footprint; only the active house is instantiated.
+import {Color3, Mesh, MeshBuilder, StandardMaterial, TransformNode} from "@babylonjs/core";
+
+const rect=(minX,maxX,minZ,maxZ)=>Object.freeze({minX,maxX,minZ,maxZ});
+const footprint=(x,z,width,depth)=>rect(x-width/2,x+width/2,z-depth/2,z+depth/2);
+const freeze=(o)=>Object.freeze(o);
+export const houseResidences=freeze([
+  freeze({id:"aurora",name:"Casa Aurora",sector:"residence-aurora",wing:"Ala Leste",
+    primary:"#238e91",accent:"#d7b25d",rug:"#234e55",wood:"#6b4531",stone:"#9ca8a4",theme:"sol",
+    common:"Comunal Aurora",dorm:"Dormitório Aurora"}),
+  freeze({id:"brumafria",name:"Casa Brumafria",sector:"residence-brumafria",wing:"Ala Oeste",
+    primary:"#2d496b",accent:"#b9ced6",rug:"#30445d",wood:"#584b43",stone:"#91a2ab",theme:"cristal",
+    common:"Comunal Brumafria",dorm:"Dormitório Brumafria"}),
+  freeze({id:"raizalta",name:"Casa Raizalta",sector:"residence-raizalta",wing:"Ala Sul",
+    primary:"#4b7251",accent:"#d8a45a",rug:"#435847",wood:"#75533a",stone:"#9b9e89",theme:"folha",
+    common:"Comunal Raizalta",dorm:"Dormitório Raizalta"})
+]);
+
+export function residenceById(house){
+  if(typeof house!=="string")return null;
+  const value=house.trim().toLowerCase();
+  return houseResidences.find(h=>value===h.id||value===h.sector||value===h.name.toLowerCase())??null;
+}
+
+const allowedGuestGrant=freeze(["invitation","password","professor"]);
+// Only callers that have checked a real story permission may supply a verified
+// guest grant. In absence of such a system, the game must pass no grants.
+export function canEnterResidence(house,{selectedHouse,registration,permissions=[]}={}){
+  const destination=residenceById(house),own=residenceById(selectedHouse);
+  if(!destination||!own||registration!==5)return false;
+  if(destination.id===own.id)return true;
+  return Array.isArray(permissions)&&permissions.some(g=>g&&g.verified===true&&
+    residenceById(g.house)?.id===destination.id&&allowedGuestGrant.includes(g.type)&&g.revoked!==true);
+}
+
+const wallRuns=freeze([
+  {x:-7.6,z:-2,width:.3,depth:21.6,height:1.28},{x:7.6,z:-2,width:.3,depth:21.6,height:1.28},
+  {x:0,z:-12.7,width:15.2,depth:.3,height:3.25},
+  {x:-4.27,z:8.7,width:6.65,depth:.3,height:1.05},{x:4.27,z:8.7,width:6.65,depth:.3,height:1.05},
+  {x:-4.48,z:-2.0,width:6.24,depth:.34,height:1.08},{x:4.48,z:-2.0,width:6.24,depth:.34,height:1.08}
+].map(freeze));
+const beds=freeze([-1,1].flatMap(side=>[-9.65,-5.85].map(z=>freeze({x:side*5.75,z,side}))));
+const chests=freeze(beds.map(b=>freeze({x:b.x,z:b.z+1.92})));
+const desks=freeze([-1,1].map(side=>freeze({side,x:side*2.7,z:-11.67})));
+const sofas=freeze([-1,1].map(side=>freeze({side,x:-5.13,z:2.5+side*1.75})));
+const chairs=freeze([-1,1].map(side=>freeze({x:5.0,z:3.2+side*1.48})));
+const bookcases=freeze([-6.72,6.72].map(x=>freeze({x,z:-.45})));
+
+const furniture=freeze([
+  ...beds.map(b=>footprint(b.x,b.z,1.82,2.66)),
+  ...chests.map(c=>footprint(c.x,c.z,1.08,.53)),
+  ...desks.map(d=>footprint(d.x,d.z,1.8,.78)),
+  ...desks.map(d=>footprint(d.x,d.z+.86,.62,.60)),
+  ...sofas.map(s=>footprint(s.x,s.z,2.66,.93)),
+  ...chairs.map(c=>footprint(c.x,c.z,.78,.76)),
+  ...bookcases.map(b=>footprint(b.x,b.z,.58,2.25)),
+  footprint(-5.12,2.5,1.48,.74),
+  footprint(5.0,3.2,2.28,1.18),
+  footprint(-4.7,7.65,1.9,.60), // hearth sits aside from the entrance aisle
+  footprint(-6.62,7.67,.66,.66),footprint(6.62,7.67,.66,.66)
+]);
+const walkable=freeze([rect(-7.45,7.45,-12.55,8.55)]);
+const obstacles=freeze([...wallRuns.map(w=>footprint(w.x,w.z,w.width,w.depth)),...furniture]);
+const roomBounds=freeze({common:rect(-7.45,7.45,-1.82,8.55),dorm:rect(-7.45,7.45,-12.55,-2.18)});
+const plans=new Map(houseResidences.map(h=>[h.id,freeze({
+  bounds:rect(-7.75,7.75,-12.85,8.85),
+  walkable,obstacles,
+  anchors:freeze({
+    exit:freeze({id:"residence-exit",label:"Voltar à Academia",x:0,z:7.5,radius:1.85}),
+    entrance:freeze({id:"residence-entrance",label:h.common,x:0,z:6.0}),
+    communal:freeze({id:h.id+"-common",label:h.common,x:0,z:3.1}),
+    dormitory:freeze({id:h.id+"-dorm",label:h.dorm,x:0,z:-6.75}),
+    doorway:freeze({id:h.id+"-doorway",label:"Porta do dormitório",x:0,z:-2.0}),
+    rest:freeze({id:"residence-rest",label:"Descansar na cama",x:-4.12,z:-5.85,radius:1.75}),
+    chest:freeze({id:"residence-chest",label:"Baú pessoal",x:4.12,z:-3.93,radius:1.62}),
+    books:freeze({id:"residence-books",label:"Estante de estudos",x:5.85,z:-.45,radius:1.45})
+  }),
+  rooms:freeze([
+    freeze({id:h.id+"-common",label:h.common,bounds:roomBounds.common}),
+    freeze({id:h.id+"-dorm",label:h.dorm,bounds:roomBounds.dorm})
+  ])
+})]));
+export function residencePlan(house){const h=residenceById(house);return h?plans.get(h.id):null;}
+export function canUseResidenceBed(house,selectedHouse){
+  const destination=residenceById(house),own=residenceById(selectedHouse);
+  return Boolean(destination&&own&&destination.id===own.id);
+}
+export function residenceInteractions(house){
+  const p=residencePlan(house);
+  if(!p)return [];
+  return [p.anchors.exit,p.anchors.rest,p.anchors.chest,p.anchors.books];
+}
+export function residenceBlocked(house,x,z){
+  const plan=residencePlan(house);
+  if(!plan||!Number.isFinite(x)||!Number.isFinite(z))return true;
+  const contains=(r,m)=>x>=r.minX-m&&x<=r.maxX+m&&z>=r.minZ-m&&z<=r.maxZ+m;
+  return !plan.walkable.some(r=>contains(r,-.34))||plan.obstacles.some(r=>contains(r,.34));
+}
+export function residenceLocation(house,x,z){
+  const h=residenceById(house);
+  if(!h)return null;
+  if(z< -2.18)return {id:h.id+"-dorm",label:h.dorm};
+  return {id:h.id+"-common",label:h.common};
+}
+
+export function makeHouseResidence(scene,house){
+  const h=residenceById(house);
+  if(!h)throw new RangeError("Residência desconhecida");
+  const root=new TransformNode(h.sector,scene),groups=new Map();
+  const material=(name,hex,metal=false)=>{
+    const m=new StandardMaterial(h.id+"-"+name,scene);
+    m.diffuseColor=Color3.FromHexString(hex);
+    m.specularColor=new Color3(metal ? .14 : .025,metal ? .14 : .025,metal ? .14 : .025);
+    groups.set(m,[]);return m;
+  };
+  const stone=material("cantaria",h.stone), trim=material("cantaria-Escura","#51606a"),
+    wood=material("madeira",h.wood),lightwood=material("madeira-clara","#977251"), fabric=material("tecido",h.primary),
+    accent=material("detalhes",h.accent,true),rug=material("tapete",h.rug),
+    linen=material("linho","#dad1b8"),paper=material("papel","#c8ad7e"),
+    dark=material("ferragens","#354044"),plant=material("folhagem","#527e55"),earth=material("ceramica","#885534");
+  function part(m,mesh,x,y,z,rx=0,ry=0,rz=0){
+    mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);mesh.material=m;groups.get(m).push(mesh);return mesh;
+  }
+  function box(m,x,y,z,width,height,depth,ry=0,rz=0){
+    return part(m,MeshBuilder.CreateBox("residence-part",{width,height,depth},scene),x,y,z,0,ry,rz);
+  }
+  function cylinder(m,x,y,z,diameter,height,tessellation=8,rx=0,rz=0){
+    return part(m,MeshBuilder.CreateCylinder("residence-part",{diameter,height,tessellation},scene),x,y,z,rx,0,rz);
+  }
+  const beam=(x,z,width,depth,height=.18)=>box(lightwood,x,height/2,z,width,height,depth);
+  // Layered stone floor, warm plank surface and inlaid central runners.
+  box(stone,0,-.22,-2,15.5,.42,21.7);
+  box(wood,0,-.014,-2,14.88,.028,21.08);
+  for(let z=-12.4;z<8.45;z+=.55)box(lightwood,0,.002,z,14.82,.013,.027);
+  for(const [z,d] of [[3.15,8.25],[-7.04,9.36]]){
+    box(rug,0,.016,z,3.4,.022,d);box(accent,-1.54,.032,z,.075,.012,d-.12);box(accent,1.54,.032,z,.075,.012,d-.12);
+  }
+  for(const w of wallRuns){
+    box(stone,w.x,w.height/2,w.z,w.width,w.height,w.depth);
+    box(trim,w.x,.11,w.z,w.width+.05,.22,w.depth+.05);
+    box(accent,w.x,w.height-.05,w.z,w.width+.06,.10,w.depth+.04);
+  }
+  // Open doors in the central room divider: leaves stay flush with the wall
+  // so their collision is already captured by the architectural footprint.
+  for(const side of [-1,1]){
+    box(wood,side*1.38,1.34,-2.0,.22,2.68,.42);
+    box(accent,side*1.38,2.55,-2.0,.34,.14,.46);
+    box(wood,side*1.88,.89,-1.78,.81,1.78,.13);
+    box(accent,side*1.57,1.02,-1.69,.085,.1,.05);
+    box(stone,side*.98,1.06,8.69,.25,2.12,.38);
+    box(accent,side*.98,2.06,8.69,.38,.18,.43);
+  }
+  box(stone,0,2.74,-2,3.03,.24,.42);
+  box(accent,0,2.89,-2,2.9,.08,.38);
+  box(stone,0,2.18,8.69,2.3,.24,.42);
+
+  function banner(x,z){
+    box(dark,x,2.71,z,1.35,.09,.1);
+    box(fabric,x,1.94,z,.99,1.4,.045);
+    box(accent,x,1.25,z,1,.09,.045);
+    if(h.theme==="sol"){
+      cylinder(accent,x,1.96,z+.035,.42,.045,12,Math.PI/2);
+      for(const r of [0,Math.PI/4,Math.PI/2,-Math.PI/4])box(accent,x,1.96,z+.04,.66,.045,.05,0,r);
+    }else if(h.theme==="cristal"){
+      box(accent,x,1.96,z+.035,.42,.42,.05,0,Math.PI/4);
+      box(linen,x,1.96,z+.067,.15,.62,.025);
+    }else{
+      box(accent,x,1.96,z+.035,.26,.62,.05,0,-.55);
+      box(plant,x,1.96,z+.068,.08,.6,.025,0,-.55);
+      box(accent,x-.14,1.94,z+.075,.34,.075,.025,0,.15);
+    }
+  }
+  for(const x of [-5.75,0,5.75])banner(x,-12.50);
+  // Tall window frames and house-tinted panes are opaque: no depth-sort cost.
+  for(const x of [-3.0,3.0]){
+    box(trim,x,2.1,-12.51,1.3,1.73,.09);
+    box(fabric,x,2.1,-12.44,1.12,1.54,.045);
+    box(accent,x,2.1,-12.407,.075,1.54,.025);
+    box(accent,x,2.11,-12.407,1.12,.075,.025);
+  }
+  // Four furnished beds with headboards, pillows, blankets and feet.
+  for(const b of beds){
+    const {x,z}=b;
+    box(wood,x,.28,z,1.75,.32,2.58);
+    for(const dx of [-.73,.73])for(const dz of [-1.13,1.13])box(dark,x+dx,.12,z+dz,.14,.24,.14);
+    box(linen,x,.54,z,1.65,.23,2.44);
+    box(fabric,x,.69,z+.35,1.61,.13,1.62);
+    box(accent,x,.765,z+1.04,1.60,.024,.12);
+    box(linen,x,.74,z-.91,1.30,.16,.46);
+    box(wood,x,.82,z-1.22,1.79,1.14,.13);
+    box(accent,x,1.37,z-1.22,1.79,.10,.13);
+  }
+  for(const c of chests){
+    const{x,z}=c;
+    box(wood,x,.28,z,1.08,.56,.53);box(lightwood,x,.62,z,1.12,.13,.56);
+    for(const dx of [-.34,.34])box(accent,x+dx,.32,z,.11,.63,.57);
+    box(dark,x,.35,z+.283,.18,.16,.045);
+    box(accent,x,.35,z+.317,.065,.085,.02);
+  }
+  // Desks, chairs, books and ink pots.
+  for(const d of desks){
+    const{x,z}=d;
+    box(wood,x,.76,z,1.8,.14,.78);
+    for(const dx of [-.78,.78])for(const dz of [-.29,.29])box(wood,x+dx,.36,z+dz,.12,.72,.12);
+    box(lightwood,x,.58,z+.31,1.56,.22,.10);box(accent,x,.59,z+.38,.13,.045,.03);
+    box(paper,x-.20,.86,z,.58,.04,.35);
+    box(fabric,x+.33,.87,z-.15,.29,.09,.36);
+    cylinder(dark,x+.60,.88,z+.13,.11,.13);
+    box(wood,x,.45,z+.86,.62,.12,.6);
+    for(const dx of [-.25,.25])for(const dz of [-.25,.25])box(wood,x+dx,.2,z+.86+dz,.07,.4,.07);
+    box(lightwood,x,.72,z+1.12,.62,.52,.09);
+  }
+  // Communal seating and study table, four visually distinct objects per side.
+  for(const s of sofas){
+    const{x,z}=s;
+    box(wood,x,.28,z,2.66,.38,.93);
+    box(fabric,x,.53,z,2.4,.26,.77);
+    box(fabric,x,.84,z+s.side*.38,2.66,.64,.17);
+    for(const side of [-1,1]){
+      box(wood,x+side*1.23,.75,z,.20,.40,.85);
+      box(accent,x+side*1.23,.98,z,.19,.06,.72);
+    }
+    for(const dx of [-.60,.60])box(linen,x+dx,.72,z+s.side*.25,.44,.35,.25);
+  }
+  for(const c of chairs){
+    box(wood,c.x,.37,c.z,.78,.17,.76);
+    box(fabric,c.x,.48,c.z,.70,.12,.68);
+    box(wood,c.x,.82,c.z+(c.z<3.2?-1:1)*.35,.75,.58,.095);
+    for(const dx of [-.30,.30])for(const dz of [-.30,.30])box(wood,c.x+dx,.15,c.z+dz,.08,.30,.08);
+  }
+  for(const[x,z,w,d]of [[-5.12,2.5,1.48,.74],[5.0,3.2,2.28,1.18]]){
+    box(lightwood,x,.78,z,w,.13,d);
+    for(const dx of [-w/2+.13,w/2-.13])for(const dz of [-d/2+.13,d/2-.13])box(wood,x+dx,.35,z+dz,.11,.69,.11);
+    box(paper,x-.29,.86,z,.35,.04,.23);
+    box(fabric,x+.25,.865,z,.29,.07,.23);
+  }
+  for(const b of bookcases){
+    box(wood,b.x,1.13,b.z,.58,2.26,2.25);
+    for(const y of [.36,.91,1.46,2.01]){
+      box(lightwood,b.x,y,b.z,.63,.09,2.27);
+      for(let j=0;j<7;j++)box([fabric,accent,paper][j%3],b.x+(b.x<0?1:-1)*.31,y+.21,b.z-.91+j*.3,.13,.33,.18+(j%2)*.035);
+    }
+  }
+  // Hearth at side wall and ornamental plants near entry.
+  box(trim,-4.7,.52,7.65,1.9,1.04,.6);
+  box(dark,-4.7,.35,7.31,1.25,.65,.09);
+  box(lightwood,-4.7,1.12,7.65,2.04,.16,.71);
+  box(accent,-4.7,.27,7.26,.70,.08,.08);
+  for(const x of [-6.62,6.62]){
+    cylinder(earth,x,.22,7.67,.54,.44);
+    cylinder(plant,x,.55,7.67,.2,.46);
+    for(const side of [-1,1])box(plant,x+side*.18,.65,7.67,.36,.06,.18,0,side*.44);
+  }
+  for(const [m,parts] of groups){
+    if(!parts.length)continue;
+    const batch=Mesh.MergeMeshes(parts,true,true);
+    if(!batch)throw new Error("Falha ao agrupar residência");
+    batch.name=h.sector+" • "+m.name;batch.parent=root;batch.isPickable=false;batch.freezeWorldMatrix();
+  }
+  const stats={house:h.id,rooms:2,beds:beds.length,chests:chests.length,desks:desks.length,
+    banners:3,batches:root.getChildMeshes().length};
+  let disposed=false;
+  return {root,plan:residencePlan(house),stats,dispose(){
+    if(disposed)return{disposed:true,remainingChildren:0};
+    disposed=true;const before=root.getChildMeshes().length;root.dispose(false,false);
+    for(const m of groups.keys())m.dispose(false,false);groups.clear();
+    return{disposed:true,rootChildrenBefore:before,remainingChildren:0};
+  }};
+}

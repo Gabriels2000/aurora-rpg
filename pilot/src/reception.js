@@ -1,3 +1,4 @@
+import {mountCastleLife} from "./castle-life.js";
 import {Color3, DynamicTexture, Mesh, MeshBuilder, StandardMaterial, TransformNode, VertexBuffer} from "@babylonjs/core";
 
 export const stops = [
@@ -124,20 +125,23 @@ export function makeHall(scene,textures={}) {
   function finish(name,hex,glow=0){
     const m=new StandardMaterial(name,scene);
     m.diffuseColor=Color3.FromHexString(hex);
-    m.specularColor=new Color3(.12,.11,.095);
-    m.specularPower=42;
+    m.specularColor=new Color3(.085,.075,.065);
+    m.specularPower=30;
     m.emissiveColor=m.diffuseColor.scale(glow);
     groups.set(m,[]);
     return m;
   }
   const oak=finish("Nogueira","#ad8663",.035),walnut=finish("Cedro","#553b33"),shadow=finish("Ardósia escura","#263849"),
-    brass=finish("Latão","#9d7844",.03),blue=finish("Veludo","#254c61"),ivory=finish("Pergaminho","#d6bd91",.06),
-    ember=finish("Vidro mel","#f5bd68",.64),leaf=finish("Raizalta","#39765e"),wine=finish("Vinho","#733a47"),
-    ice=finish("Brumafria","#79a9ba",.07),stone=finish("Cantaria","#81909a",.025),face=finish("Pele","#d49b78",.06),
-    mortar=finish("Argamassa","#394c58"),iron=finish("Ferro","#222c37"),plaster=finish("Pedra clara","#8e9692",.015);
-  const shared=[oak,stone,brass];
+    brass=finish("Latão","#977542",.018),blue=finish("Veludo","#254c61"),ivory=finish("Pergaminho","#d6bd91",.06),
+    ember=finish("Vidro mel","#dfad68",.35),leaf=finish("Raizalta","#39765e"),wine=finish("Vinho","#733a47"),
+    ice=finish("Brumafria","#79a9ba",.07),stone=finish("Cantaria","#748490",.015),face=finish("Pele","#d49b78",.06),
+    mortar=finish("Argamassa","#394c58"),iron=finish("Ferro","#222c37"),plaster=finish("Pedra clara","#87918c",.008);
+  const ochreCloth=finish("Tecido ocre","#665234");
+  ochreCloth.specularColor=Color3.Black();
+  const shared=[oak,stone,plaster,brass];
   oak.diffuseTexture=textures.wood||null;
   stone.diffuseTexture=textures.slate||null;
+  plaster.diffuseTexture=textures.slate||null;
   brass.diffuseTexture=textures.brass||null;
   const portraitTexture=new DynamicTexture("Galeria • atlas de pinturas",{width:512,height:512},scene,false);
   const ctx=portraitTexture.getContext();
@@ -211,7 +215,7 @@ export function makeHall(scene,textures={}) {
   for(let i=0;i<24;i++){
     const w=i<20?27.2:5.8;
     box(oak,0,-.085,-31.5+i,w,.17,.985);
-    for(let x=-w/2+.25;x<w/2;x+=2) box(walnut,x+(i%2)*.65,-.005,-31.5+i,.012,.012,1);
+    for(let x=-w/2+.25;x<w/2;x+=2) box(walnut,x+(i%2)*.65,.008,-31.5+i,.014,.004,.98);
   }
   box(blue,0,.019,-18,4,.036,20);
   for(const z of [-13.5,-17.5,-21.5,-25.5]){box(brass,0,.045,z,.54,.015,.54).rotation.y=Math.PI/4;box(wine,0,.058,z,.34,.014,.34).rotation.y=Math.PI/4;}
@@ -393,7 +397,7 @@ export function makeHall(scene,textures={}) {
     sightWalls.push({mesh,x,z,w,d});
   }
   // Four actual rooms separated by the same walls used for collision.
-  const themes={brass,leaf,wine,ice};
+  const themes={brass:ochreCloth,leaf,wine,ice};
   for(const r of wingRooms){
     const x=r.side*26.8,m=themes[r.theme],d=r.maxZ-r.minZ;
     box(m,x,.023,(r.minZ+r.maxZ)/2,4.6,.034,d-.75);
@@ -411,6 +415,18 @@ export function makeHall(scene,textures={}) {
     else if(r.side<0){picture(x-1.3,2.05,r.minZ+.24,0);picture(x+1.0,2.05,r.minZ+.24,1);}
     else picture(x,2.0,r.minZ+.24,3);
     lantern(r.side*29.25,2.1,r.z);
+    // Wall-mounted joinery gives every wing room a distinct silhouette while
+    // leaving the pre-existing walkable space and collision map unchanged.
+    const wallX=r.side*29.83;
+    for(const dz of [-1.95,1.95]){
+      box(walnut,wallX,1.48,r.z+dz,.26,1.96,1.52);
+      box(oak,wallX-r.side*.15,1.48,r.z+dz,.06,1.72,1.30);
+      for(const y of [.74,1.42,2.18])box(brass,wallX-r.side*.19,y,r.z+dz,.05,.045,1.43);
+      for(const j of [-1,0,1]){
+        box([wine,blue,leaf][j+1],wallX-r.side*.18,1.11,r.z+dz+j*.30,.11,.56+(j%2)*.08,.24);
+        box(brass,wallX-r.side*.25,1.15,r.z+dz+j*.30,.025,.06,.18);
+      }
+    }
     // Small furnishings stay clear of the door and corridor.
     if(r.id==="trophy"){
       for(const dx of [-1.5,0,1.5]){
@@ -439,6 +455,18 @@ export function makeHall(scene,textures={}) {
     box(ice,x,3.05,-56.68,3.8,4.5,.08);
     box(brass,x,5.38,-56.60,4.05,.12,.12);
     box(brass,x, .78,-56.60,4.05,.12,.12);
+    // Original stained-glass traceries and recessed stone surrounds in the same
+    // static material batches. Keep all details against the solid end wall.
+    for(const edge of [-1,1]){
+      box(shadow,x+edge*1.87,3.05,-56.58,.18,4.48,.13);
+      box(stone,x+edge*2.02,3.05,-56.57,.19,4.62,.19);
+      box(brass,x+edge*.62,3.05,-56.56,.055,4.42,.12);
+    }
+    for(const y of [1.9,3.05,4.2])box(brass,x,y,-56.55,3.72,.045,.12);
+    for(const dx of [-.9,0,.9]){
+      box(blue,x+dx,3.05,-56.53,.55,.55,.035).rotation.z=Math.PI/4;
+      box(ice,x+dx,3.05,-56.505,.39,.39,.025).rotation.z=Math.PI/4;
+    }
   }
   flag(0,-56.49,wine);
   // Twin grand stair flights with raised landings, cut-stone treads and iron
@@ -531,13 +559,16 @@ export function makeHall(scene,textures={}) {
   // Extend actual office walls to full height too; low base is visible
   // only if the upper wall obscures the camera's sightline.
   for(const wall of officeWalls)upperWall(wall,1.56,3.65);
+  const castleLife=mountCastleLife(scene,root,{blocked});
   let disposed=false,sealLit=false;
   return {
     root,
+    lifeStatus:()=>castleLife.snapshot(),
     updateView(position,camera){
       if(disposed)return;
       const dx=camera.x-position.x,dz=camera.z-position.z;
       const now=performance.now()*.001;
+      castleLife.update(position,now);
       if(sealLit){gem.position.y=1.30+Math.sin(now*2.2)*.13;gem.rotation.y=now*.8;}
       for(const npc of livingNpcs){
         const x=position.x-npc.position.x,z=position.z-npc.position.z;
@@ -559,6 +590,7 @@ export function makeHall(scene,textures={}) {
     dispose(){
       if(disposed)return;
       disposed=true;
+      castleLife.dispose();
       for(const mat of shared)mat.diffuseTexture=null;
       painted.diffuseTexture=null;
       portraitTexture.dispose();

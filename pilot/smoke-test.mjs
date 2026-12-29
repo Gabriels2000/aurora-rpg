@@ -40,11 +40,11 @@ try{
  await page.waitForFunction(()=>document.querySelector("#scheduleChip")?.textContent==="Dia 1 · 08:00 · Pátio",undefined,{timeout:15000,polling:100});
  await page.waitForFunction(()=>window.__auroraMiniMapStatus?.().renderCount>0,undefined,{timeout:15000,polling:100});
  const mapInitial=await page.evaluate(()=>window.__auroraMiniMapStatus?.());
- if(!mapInitial?.ready||mapInitial.anchorCount!==7)throw Error("Courtyard mini-map did not initialize with six anchors: "+JSON.stringify(mapInitial));
+ if(!mapInitial?.ready||mapInitial.anchorCount!==8)throw Error("Courtyard mini-map did not initialize with eight anchors: "+JSON.stringify(mapInitial));
  await page.locator("#miniMapPanel").click();
  await page.waitForFunction(()=>document.getElementById("castleMap").open&&document.querySelector('#castleMap [data-map-sector="court"]').getAttribute("aria-pressed")==="true");
  await page.locator('#castleMap [data-map-sector="garden"]').click();
- await page.waitForFunction(()=>document.getElementById("atlasLegend").textContent.includes("ainda sem acesso jogável"));
+ await page.waitForFunction(()=>document.getElementById("atlasLegend").textContent.includes("Acesso ainda bloqueado"));
  await page.locator("#atlasPlus").click();await page.locator("#atlasReset").click();
  await page.locator('#castleMap .atlas-tabs [data-map-sector="hall"]').click();
  const atlas=await page.evaluate(()=>({open:document.getElementById("castleMap").open,floors:document.querySelectorAll(".atlas-floors>div,.atlas-floors>button").length,canvas:document.getElementById("atlasCanvas").width}));
@@ -54,6 +54,7 @@ try{
  await page.locator("#todayToggle").click();
  const todayInitial=await page.evaluate(()=>({visible:!document.querySelector("#todayPanel").hidden,expanded:document.querySelector("#todayToggle").getAttribute("aria-expanded"),day:document.querySelector("#todayDay").textContent,classes:[...document.querySelectorAll("#todayClasses li")].map(x=>x.textContent),agenda:document.querySelectorAll("#todayAgenda li").length,mission:document.querySelector("#todayMissionTitle").textContent,secondary:document.querySelector("#todaySideQuest").textContent}));
  if(!todayInitial.visible||todayInitial.expanded!=="true"||!todayInitial.day.startsWith("Segunda")||todayInitial.classes.length!==3||todayInitial.agenda!==13||todayInitial.mission!=="Chegue ao portal"||!todayInitial.secondary.includes("Missões secundárias"))throw Error("Today tab/agenda content failed: "+JSON.stringify(todayInitial));
+ if(!await page.locator("#endDayButton").isDisabled())throw Error("Arrival can be ended before required objectives");
  await page.locator("#todayClose").click();
  if(await page.locator("#todayPanel").isVisible())throw Error("Today panel close button failed");
  console.log("MINIMAP_AND_TODAY_PANEL_PASS",JSON.stringify({map:mapInitial,today:todayInitial}));
@@ -368,6 +369,11 @@ try{
    await page.locator("#dialogClose").click();
    if(await page.evaluate(()=>window.__auroraDebug.registration)!==count)throw Error("Registration failed at "+id);
  }
+ await arrive(9.5,10.85,"garden-gate");
+ await page.keyboard.press("e");
+ await page.waitForFunction(()=>document.querySelector("#dialogText").textContent.includes("Conclua a matrícula"));
+ if(await page.evaluate(()=>window.__auroraDebug.room)!=="court")throw Error("Garden gate bypassed matriculation");
+ await page.locator("#dialogClose").click();
  await arrive(0,-10.8,"portal");
  await page.keyboard.press("e");
  await page.waitForFunction(()=>window.__auroraDebug.room==="hall");
@@ -454,6 +460,40 @@ try{
  await page.screenshot({path:"../artifacts/review/salao.png"});
  await visitStop(0,-15.7,"veyr",5);
  await visitStop(0,-15.7,"veyr",5);
+ // Optional discoveries use actual interaction/magic controls, never direct reward injection.
+ await arrive(27.6,-46.6,"discovery-archivists-chest");
+ await page.keyboard.press("e");
+ await page.waitForFunction(()=>document.querySelector("#dialogText").textContent.includes("Folha dos primeiros arquitetos"));
+ await page.locator("#dialogClose").click();
+ await page.keyboard.press("e");
+ await page.waitForFunction(()=>document.querySelector("#dialogText").textContent.includes("já registrou"));
+ await page.locator("#dialogClose").click();
+ await arrive(-27.6,-36.2,"discovery-guardian-seal");
+ await page.keyboard.press("e");
+ await page.waitForFunction(()=>document.querySelector("#dialogText").textContent.includes("Use Lumen"));
+ await page.locator("#dialogClose").click();
+ await page.locator("#magic").click();
+ await page.waitForFunction(()=>document.querySelector("#dialogText").textContent.includes("Anotação da guardiã"));
+ await page.locator("#dialogClose").click();
+ const discoveries=await page.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-economy-v1")).inventory.filter(i=>["aurora_page_first_architects","aurora_page_guardian_secret"].includes(i.id)));
+ if(discoveries.length!==2||discoveries.some(i=>i.quantity!==1)||new Set(discoveries.map(i=>i.id)).size!==2)throw Error("Exploration one-time inventory reward failed: "+JSON.stringify(discoveries));
+ console.log("EXPLORATION_CHEST_AND_LUMEN_SECRET_PASS");
+ // End the introduction only once, then verify persistence through the same device transfer below.
+ await page.locator("#todayToggle").click();
+ if(!await page.locator("#endDayButton").isEnabled())throw Error("Completed arrival cannot be ended");
+ await page.locator("#endDayButton").click();
+ await page.waitForFunction(()=>document.querySelector("#scheduleChip")?.textContent.includes("Dia 2 · 07:00"));
+ if(!await page.locator("#endDayButton").isDisabled())throw Error("Unimplemented future day can be skipped");
+ const ended=await page.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")));
+ if(ended.actionDay!==2||ended.actionBlockIndex!==0||ended.arrivalDayClosed!==true||ended.registration!==5)throw Error("Day closure failed to save: "+JSON.stringify(ended));
+ await page.waitForFunction(()=>!document.querySelector("#sceneTransition").classList.contains("is-active"));
+ await page.locator("#todayClose").click();
+ console.log("SCHOOL_DAY_END_ONCE_PASS");
+ // Export from a separated room beyond the legacy x/z bounds.
+ await arrive(26.1,-51.4,"monitor");
+ await page.locator("#journeyButton").click();
+ const [wingDownload]=await Promise.all([page.waitForEvent("download",{timeout:10000}),page.locator("#exportSave").click()]);
+ await page.locator("#journey form button").click();
  await arrive(0,-10.8,"exit");
  await page.keyboard.press("e");
  await page.waitForFunction(()=>window.__auroraDebug.room==="court");
@@ -478,7 +518,9 @@ try{
    await second.waitForFunction(()=>window.__auroraAssetStatus?.().courtyardLoaded&&window.__auroraDebug.registration===5&&window.__auroraDebug.getQuestStep()===6);
    await second.locator("#compass").click();
    const journal=await second.locator("#bookPages").innerText();
-   for(const name of ["Selo de matrícula","Lumen","Casa Aurora","3 de 3"]) if(!journal.includes(name))throw Error("Grimório missing "+name);
+   const restoredDay=await second.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")));
+   if(restoredDay.actionDay!==2||restoredDay.actionBlockIndex!==0||!restoredDay.arrivalDayClosed)throw Error("Day closure not restored from portable save");
+   for(const name of ["Selo de matrícula","Lumen","Casa Aurora","3 de 3","Folha dos primeiros arquitetos","Anotação da guardiã","2 / 2 páginas"]) if(!journal.includes(name))throw Error("Grimório missing "+name);
    await second.screenshot({path:"../artifacts/review/grimorio.png"});
    await second.locator("#book button").click();
    console.log("GRIMOIRE_RESTORED_PASS");
@@ -486,8 +528,52 @@ try{
    await Promise.all([second.waitForEvent("domcontentloaded"),second.locator("#undoSave").click()]);
    await second.waitForFunction(()=>window.__auroraDebug?.getQuestStep()===0);
    console.log("CROSS_DEVICE_BACKUP_RESTORE_UNDO_PASS");
+   await second.waitForFunction(()=>window.__auroraAssetStatus?.().courtyardLoaded&&window.__auroraAssetStatus?.().protagonistLoaded,undefined,{timeout:90000,polling:100});
+   await second.locator("#journeyButton").click();
+   await Promise.all([second.waitForEvent("domcontentloaded"),second.locator("#saveFile").setInputFiles(await wingDownload.path())]);
+   await second.waitForFunction(()=>{const d=window.__auroraDebug,a=window.__auroraAssetStatus?.();return a?.courtyardLoaded&&a?.protagonistLoaded&&d?.room==="hall"&&d.registration===5&&d.getQuestStep()===6&&Math.abs(d.player.position.x-26.1)<.1&&Math.abs(d.player.position.z+51.4)<.1&&d.getSectorStatus().loaded},undefined,{timeout:90000,polling:100});
+   await second.locator("#journeyButton").click();
+   await Promise.all([second.waitForEvent("domcontentloaded"),second.locator("#undoSave").click()]);
+   await second.waitForFunction(()=>window.__auroraDebug?.getQuestStep()===0&&window.__auroraDebug?.room==="court");
+   console.log("CROSS_DEVICE_G0_WING_LOCATION_AND_UNDO_PASS");
  }finally {await second.close();await page.bringToFront();}
-
+ // Actual garden gate interaction, navigation, collision, portable save and disposal.
+ await arrive(9.5,10.85,"garden-gate");
+ await page.keyboard.press("e");
+ await page.waitForFunction(()=>window.__auroraDebug.room==="garden"&&window.__auroraDebug.getSectorStatus().activeSectorId==="garden-greenhouses");
+ const gardenProbe=await page.evaluate(()=>{const d=window.__auroraDebug,p=(x,z)=>d.getGardenProbe(x,z).blocked;for(let x=-19;x<=19;x+=.2)if(p(x,4.5))return false;return p(7.5,0)&&p(-7.5,6.2)&&p(17.65,-3.8)&&!p(15,-2.1);});
+ if(!gardenProbe)throw Error("Garden geometry/collision route failed");
+ // Walk the two bridge spans with actual input, not coordinate injection across them.
+ await page.evaluate(()=>{const d=window.__auroraDebug;d.player.position.set(4.8,0,4.5);d.collider.position.set(4.8,.86,4.5);d.camera.target.set(4.8,2.25,4.5);});
+ await walkHallAxis("a","x",10.5,true);
+ await page.evaluate(()=>{const d=window.__auroraDebug;d.player.position.set(-4.8,0,4.5);d.collider.position.set(-4.8,.86,4.5);d.camera.target.set(-4.8,2.25,4.5);});
+ await walkHallAxis("d","x",-10.5,false);
+ await page.evaluate(()=>{const d=window.__auroraDebug;d.player.position.set(15,0,3.4);d.collider.position.set(15,.86,3.4);d.camera.target.set(15,2.25,3.4);});
+ await walkHallAxis("w","z",-1.1,false);
+ await page.waitForFunction(()=>window.__auroraDebug.getNearbyActor()==="greenhouse-3");
+ await page.keyboard.press("e");
+ await page.waitForFunction(()=>document.querySelector("#dialogText").textContent.includes("Coleções"));
+ await page.locator("#dialogClose").click();
+ await page.screenshot({path:"../artifacts/review/estufas.png"});
+ const gardenPos=await page.evaluate(()=>{const d=window.__auroraDebug;d.saveStory();return {x:d.player.position.x,z:d.player.position.z};});
+ await page.locator("#journeyButton").click();
+ const [gardenDownload]=await Promise.all([page.waitForEvent("download",{timeout:10000}),page.locator("#exportSave").click()]);
+ await page.locator("#journey form button").click();
+ await page.reload({waitUntil:"domcontentloaded"});
+ await page.waitForFunction(({x,z})=>window.__auroraAssetStatus?.().courtyardLoaded&&window.__auroraAssetStatus?.().protagonistLoaded&&window.__auroraDebug.room==="garden"&&window.__auroraDebug.getSectorStatus().activeSectorId==="garden-greenhouses"&&Math.abs(window.__auroraDebug.player.position.x-x)<.1&&Math.abs(window.__auroraDebug.player.position.z-z)<.1,gardenPos,{timeout:90000,polling:100});
+ const gardenDevice=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try{
+   await gardenDevice.goto("http://127.0.0.1:4173",{waitUntil:"domcontentloaded"});
+   await gardenDevice.waitForFunction(()=>window.__auroraAssetStatus?.().protagonistLoaded);
+   gardenDevice.on("dialog",d=>d.accept());
+   await gardenDevice.locator("#journeyButton").click();
+   await Promise.all([gardenDevice.waitForEvent("domcontentloaded"),gardenDevice.locator("#saveFile").setInputFiles(await gardenDownload.path())]);
+   await gardenDevice.waitForFunction(({x,z})=>window.__auroraAssetStatus?.().courtyardLoaded&&window.__auroraDebug.room==="garden"&&window.__auroraDebug.getSectorStatus().activeSectorId==="garden-greenhouses"&&Math.abs(window.__auroraDebug.player.position.x-x)<.1&&Math.abs(window.__auroraDebug.player.position.z-z)<.1,gardenPos,{timeout:90000,polling:100});
+ }finally{await gardenDevice.close();await page.bringToFront();}
+ await arrive(0,6.2,"garden-return");
+ await page.keyboard.press("e");
+ await page.waitForFunction(()=>window.__auroraDebug.room==="court"&&window.__auroraDebug.getSectorStatus().lastGardenDisposal?.remainingChildren===0);
+ console.log("GARDEN_GATE_BRIDGES_ESTUFAS_PORTABLE_RESTORE_AND_DISPOSAL_PASS");
 
  // Reload completion is not render-loop readiness: wait for 12 actual scene frames
   // before measuring a sustained FPS window, avoiding startup/first-frame noise.
@@ -587,6 +673,15 @@ if(!storyMobile.collapsed||!storyMobile.summary?.startsWith("Chegue ao portal")|
  if(!mobileStatus.build||mobileStatus.build.includes("__AURORA_BUILD_SHA__"))throw Error("Mobile build SHA stamp was not replaced");
  if(await mobilePage.evaluate(()=>window.__auroraHasFatalError?.()))throw Error("Mobile fatal error after GLB load");
  await mobilePage.screenshot({path:"../artifacts/aurora-browser-smoke-mobile.png"});
+ await mobilePage.setViewportSize({width:844,height:390});
+ await mobilePage.waitForFunction(()=>innerWidth===844&&innerHeight===390&&document.querySelector('#renderCanvas').clientWidth===844);
+ const land=await mobilePage.evaluate(()=>{const box=s=>{const e=document.querySelector(s),r=e.getBoundingClientRect(),c=getComputedStyle(e);return {l:r.left,r:r.right,t:r.top,b:r.bottom,visible:c.display!=='none'&&c.visibility!=='hidden'&&r.width>0&&r.height>0}};return Object.fromEntries(Object.entries({hud:'#hud',mission:'#storyPanel',map:'#miniMapPanel',today:'#todayToggle',save:'#journeyButton',actions:'#actions',interact:'#touchInteract',crest:'#aurora-corner-hud',joystick:'#touch'}).map(([k,v])=>[k,box(v)]));});
+ const overlapsLand=(a,b)=>a.visible&&b.visible&&a.r>b.l&&a.l<b.r&&a.b>b.t&&a.t<b.b;
+ for(const [k,b] of Object.entries(land))if(b.visible&&(b.l<0||b.t<0||b.r>844||b.b>390))throw Error('LANDSCAPE_HUD_CLIPPED '+k+' '+JSON.stringify(land));
+ for(const [a,b] of [['map','mission'],['map','save'],['map','today'],['save','today'],['joystick','actions'],['crest','joystick'],['crest','interact'],['actions','interact']])if(overlapsLand(land[a],land[b]))throw Error('LANDSCAPE_HUD_OVERLAP '+a+' '+b+' '+JSON.stringify(land));
+ if(!land.map.visible||!land.joystick.visible||!land.mission.visible)throw Error('LANDSCAPE_HUD_MISSING');
+ await mobilePage.locator('#storyToggle').click(); if(await mobilePage.locator('#storyPanel').evaluate(e=>e.classList.contains('is-collapsed')))throw Error('LANDSCAPE_STORY_TOGGLE'); await mobilePage.locator('#storyToggle').click();
+ await mobilePage.screenshot({path:'../artifacts/aurora-browser-smoke-landscape.png'}); console.log('MOBILE_LANDSCAPE_LAYOUT_PASS',JSON.stringify(land));
  await mobilePage.close();
  if(externalRequests.length)throw Error("External requests detected (CDN forbidden): "+externalRequests.join(", "));
  if(errors.length)throw Error(errors.join(" | "));

@@ -1,0 +1,87 @@
+/* Aurora: HUD reflow for touch screens. Preserve the existing controls and
+   safe-area handling; keep the central play field free. */
+@media (max-width: 760px), (orientation: landscape) and (max-height: 600px) {
+  .story-mobile-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:34px }
+  #storySummary { min-width:0; flex:1; font:700 11px/1.25 system-ui,sans-serif; color:#fff0cf; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  #scheduleChip { font:700 9px/1.2 system-ui,sans-serif; color:#e9c783; white-space:nowrap; padding-left:6px; border-left:1px solid #d6b87866 }
+  #storyToggle { flex:0 0 38px; width:38px; height:38px; border:1px solid #d6b87899; border-radius:50%; background:#233a50; color:#f5dfa9; font-size:18px; cursor:pointer }
+  #storyPanel.is-collapsed { display:flex; align-items:center; padding:4px 6px 4px 10px; min-height:46px; border-radius:24px }
+  #storyPanel.is-collapsed > *:not(.story-mobile-bar) { display:none!important }
+  #storyPanel.is-collapsed > .story-mobile-bar { display:flex; flex:1; min-width:0 }
+  #storyPanel:not(.is-collapsed) { z-index:82; overflow:auto; overscroll-behavior:contain }
+  #hud #assetCredit { display:none }
+  #hud #qualityStatus { display:none!important }
+  #hud #cameraRotate, #hud label.chip { min-height:40px }
+  #miniMapPanel { padding:5px; border-radius:10px; backdrop-filter:none }
+  #miniMapPanel header { margin-bottom:3px; font-size:8px; letter-spacing:.08em }
+  #miniMapCoords,.mini-map-legend { display:none }
+  #todayToggle,#journeyButton { min-width:66px; width:68px; min-height:40px; padding:5px 8px; font-size:11px; border-radius:9px; white-space:nowrap }
+  #todayPanel { overflow:auto; overscroll-behavior:contain }
+  #touch { backdrop-filter:none }
+  #actions:not([hidden]) { z-index:33; background:#081321c9; gap:5px; padding:3px; border-radius:25px }
+  #actions button,#actions #magic { width:44px; height:44px }
+  #actions svg { width:21px; height:21px }
+  #actions #magic span, #compass small { display:none }
+  #touchInteract { min-height:46px; min-width:98px; width:auto; font-size:11px; padding:9px 12px }
+  #storyDialog { z-index:85; max-height:calc(100dvh - 140px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow:auto }
+  body:has(#storyPanel:not(.is-collapsed)) :is(#miniMapPanel,#todayToggle,#todayPanel,#journeyButton) { visibility:hidden }
+  body:has(#storyDialog[style*="block"]) #storyPanel:not(.is-collapsed) { visibility:hidden }
+  #roomNotice { pointer-events:none; font-size:11px }
+  #book,#journey,#castleMap { max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overscroll-behavior:contain }
+  body #aurora-corner-hud { min-height:50px; padding:5px 7px; gap:6px; border-radius:12px; backdrop-filter:none; box-shadow:0 5px 16px #0006 }
+  body #aurora-corner-hud .ch-portrait { width:36px; height:36px; flex-basis:36px; border-radius:8px }
+  body #aurora-corner-hud .ch-crest { width:27px; height:32px; flex-basis:27px; font-size:14px }
+  body #aurora-corner-hud .ch-name-row { flex-wrap:nowrap; gap:5px }
+  body #aurora-corner-hud :is(.ch-name,.ch-house) { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  body #aurora-corner-hud .ch-name { font-size:11px }
+  body #aurora-corner-hud .ch-house { font-size:9px }
+  body #aurora-corner-hud .ch-hp-row { gap:4px; margin-top:5px }
+  body #aurora-corner-hud .ch-track { min-width:20px; height:6px }
+  body #aurora-corner-hud .ch-hp-value { min-width:38px; font-size:9px }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  #hud { display:grid; grid-template-columns:minmax(0,1fr); gap:3px; top:calc(6px + env(safe-area-inset-top)); left:calc(8px + env(safe-area-inset-left)); right:calc(8px + env(safe-area-inset-right)) }
+  #hud>.chip:first-child { display:flex; justify-content:space-between; align-items:center; padding:5px 9px; font-size:9px; letter-spacing:.08em; min-height:23px }
+  #hud>div:nth-child(2) { width:100%; justify-content:space-between; gap:4px }
+  #hud>div:nth-child(2) #fps { min-width:45px; padding:5px; font-size:10px }
+  #hud>div:nth-child(2) #cameraRotate { font-size:10px;padding:5px 8px }
+  #hud>div:nth-child(2) label.chip { max-width:none; gap:3px; font-size:10px; padding:5px 7px }
+  #hud>div:nth-child(2) select { width:65px; max-width:65px; font-size:10px }
+  #storyPanel { top:calc(77px + env(safe-area-inset-top)); left:calc(8px + env(safe-area-inset-left)); width:auto; max-width:calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)); max-height:calc(100dvh - 145px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) }
+  #storyPanel.is-collapsed { width:fit-content }
+  #miniMapPanel { top:calc(136px + env(safe-area-inset-top)); right:calc(8px + env(safe-area-inset-right)); width:clamp(96px,28vw,120px) }
+  /* Map height is bounded by its width, so the second row never intersects it. */
+  #todayToggle { top:calc(258px + env(safe-area-inset-top)); right:calc(8px + env(safe-area-inset-right)) }
+  #journeyButton { top:calc(258px + env(safe-area-inset-top)); right:calc(80px + env(safe-area-inset-right)) }
+  #todayPanel { top:calc(304px + env(safe-area-inset-top)); right:calc(8px + env(safe-area-inset-right)); max-height:calc(100dvh - 420px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) }
+  #touch { left:calc(12px + env(safe-area-inset-left)); right:auto; bottom:calc(12px + env(safe-area-inset-bottom)); width:clamp(105px,28vw,125px); height:clamp(105px,28vw,125px) }
+  #actions:not([hidden]) { left:auto; right:calc(8px + env(safe-area-inset-right)); bottom:calc(12px + env(safe-area-inset-bottom)); transform:none }
+  #touchInteract { left:auto; right:calc(8px + env(safe-area-inset-right)); bottom:calc(70px + env(safe-area-inset-bottom)); max-width:44vw }
+  body #aurora-corner-hud { left:calc(8px + env(safe-area-inset-left)); bottom:calc(clamp(128px,32vw,147px) + env(safe-area-inset-bottom)); width:min(214px,60vw) }
+  #roomNotice { bottom:calc(196px + env(safe-area-inset-bottom)); max-width:62vw }
+  #storyDialog { bottom:calc(145px + env(safe-area-inset-bottom)); width:min(450px,calc(100vw - 26px)); }
+}
+@media (orientation:landscape) and (max-height:600px) {
+  #hud { display:flex; flex-wrap:nowrap; justify-content:space-between; top:calc(6px + env(safe-area-inset-top)); left:calc(8px + env(safe-area-inset-left)); right:calc(8px + env(safe-area-inset-right)); gap:6px; align-items:center }
+  #hud>.chip:first-child { flex:0 1 auto; min-width:0; font-size:9px; letter-spacing:.07em; padding:6px 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  #hud>div:nth-child(2) { width:auto; flex:0 0 auto; gap:4px }
+  #hud>div:nth-child(2) #fps { min-width:40px; padding:5px; font-size:9px }
+  #hud>div:nth-child(2) #cameraRotate { font-size:10px; min-height:36px; padding:4px 8px }
+  #hud>div:nth-child(2) label.chip { min-height:36px; font-size:10px; padding:4px 7px }
+  #hud>div:nth-child(2) select { max-width:62px; font-size:10px }
+  #storyPanel { top:calc(51px + env(safe-area-inset-top)); left:calc(8px + env(safe-area-inset-left)); width:min(290px,45vw); max-height:calc(100dvh - 124px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding:8px 10px }
+  #storyPanel.is-collapsed { width:min(288px,44vw); min-height:45px }
+  #storyPanel.is-collapsed #scheduleChip { display:block }
+  #miniMapPanel { top:calc(51px + env(safe-area-inset-top)); right:calc(8px + env(safe-area-inset-right)); width:112px }
+  #todayToggle { top:calc(167px + env(safe-area-inset-top)); right:calc(8px + env(safe-area-inset-right)) }
+  #journeyButton { top:calc(167px + env(safe-area-inset-top)); right:calc(80px + env(safe-area-inset-right)) }
+  #todayPanel { top:calc(51px + env(safe-area-inset-top)); right:calc(8px + env(safe-area-inset-right)); max-height:calc(100dvh - 126px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); width:min(245px,42vw) }
+  #touch { left:calc(12px + env(safe-area-inset-left)); right:auto; bottom:calc(12px + env(safe-area-inset-bottom)); width:clamp(94px,26vh,120px); height:clamp(94px,26vh,120px) }
+  #actions:not([hidden]) { left:auto; right:calc(8px + env(safe-area-inset-right)); bottom:calc(10px + env(safe-area-inset-bottom)); transform:none }
+  #touchInteract { left:auto; right:calc(8px + env(safe-area-inset-right)); bottom:calc(66px + env(safe-area-inset-bottom)); max-width:44vw }
+  body #aurora-corner-hud { left:calc(clamp(121px,29vh,148px) + env(safe-area-inset-left)); bottom:calc(12px + env(safe-area-inset-bottom)); width:min(205px,29vw) }
+  #roomNotice { bottom:calc(76px + env(safe-area-inset-bottom)); max-width:42vw }
+  #storyDialog { width:min(500px,65vw); padding:12px 15px; bottom:calc(72px + env(safe-area-inset-bottom)); max-height:calc(100dvh - 88px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow:auto }
+  #atlasCanvas { height:clamp(180px,48dvh,340px) }
+  #castleMap .atlas-layout { grid-template-columns:minmax(0,1fr) minmax(150px,200px) }
+}

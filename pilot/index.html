@@ -135,6 +135,9 @@
     #todayAgenda li{display:flex;gap:8px;padding:2px 5px;border-radius:6px}
     #todayAgenda li.is-current{background:#d6b87822;color:#f5d99e}
     #todayAgenda time{min-width:78px;color:#9eb8c4;font-variant-numeric:tabular-nums}
+    #endDayButton{display:block;width:100%;min-height:46px;margin:6px 0 4px;padding:9px;border:1px solid #d6b878;border-radius:9px;background:#bfa16a;color:#18283a;font-weight:800;cursor:pointer}
+    #endDayButton:disabled{opacity:.52;cursor:not-allowed}
+    #endDayStatus{margin:5px 0;color:#d7e0e4;font-size:10px;line-height:1.5}
     @media(max-width:760px){#miniMapPanel{top:calc(68px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:146px;padding:6px;border-radius:11px}#miniMapPanel header{font-size:8px}#miniMapCoords{font-size:7px}.mini-map-legend{font-size:7px}#todayToggle{top:calc(218px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));min-height:34px;padding:6px 11px;font-size:10px}#todayPanel{top:calc(260px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:min(220px,calc(100vw - 20px));max-height:36vh;padding:10px 11px}}
     #roomNotice{position:fixed;pointer-events:none;z-index:30;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(68vw,340px);padding:8px 17px;color:#ebd7a7;background:#142335ee;border:1px solid #b49259;border-radius:6px;box-shadow:0 4px 16px #08111c99;font-size:13px;font-weight:800;letter-spacing:.04em;text-align:center}
     #miniMapPanel{pointer-events:auto;cursor:zoom-in}
@@ -258,6 +261,7 @@
       #roomNotice{bottom:calc(232px + env(safe-area-inset-bottom));max-width:64vw}
     }
 </style>
+<link rel="stylesheet" href="/src/ui/mobile-layout.css">
 </head>
 <body>
   <main id="game"><canvas id="renderCanvas" aria-label="Piloto 3D do pátio da Academia Aurora" tabindex="-1"></canvas></main>
@@ -274,6 +278,9 @@
       <button type="button" data-map-sector="court">Pátio</button>
       <button type="button" data-map-sector="hall">Térreo</button>
       <button type="button" data-map-sector="garden">Estufas</button>
+      <button type="button" data-map-sector="residence-aurora">Casa Aurora</button>
+      <button type="button" data-map-sector="residence-brumafria">Casa Brumafria</button>
+      <button type="button" data-map-sector="residence-raizalta">Casa Raizalta</button>
     </nav>
     <div class="atlas-layout">
       <div class="atlas-map"><canvas id="atlasCanvas" role="img" aria-label="Planta do setor selecionado"></canvas>
@@ -297,7 +304,8 @@
     <header><h2 id="todayTitle">Hoje na Aurora</h2><button id="todayClose" type="button" aria-label="Fechar agenda">×</button></header>
     <p id="todayDay">Segunda · Dia 1</p>
     <section class="today-section"><h3>MISSÃO PRINCIPAL</h3><strong id="todayMissionTitle">Chegue ao portal</strong><p id="todayMissionDetail"></p></section>
-    <section class="today-section"><h3>AULAS DE HOJE</h3><ul id="todayClasses"></ul></section>
+    <section class="today-section"><h3>AULAS PREVISTAS</h3><ul id="todayClasses"></ul></section>
+    <section class="today-section" aria-labelledby="endDayHeading"><h3 id="endDayHeading">DESCANSO</h3><button id="endDayButton" type="button" aria-describedby="endDayStatus" disabled>Encerrar o dia</button><p id="endDayStatus" role="status" aria-live="polite">Carregando a agenda da Academia.</p></section>
     <section class="today-section"><h3>ROTINA DO DIA</h3><ol id="todayAgenda"></ol></section>
     <p id="todaySideQuest">Missões secundárias ainda não desbloqueadas.</p>
   </section>
