@@ -71,6 +71,7 @@ export function mountNarrativeUI({getView,canOpen,clearInput,doc=document}){
       content.append(node("h3","REGISTROS DA FUNDAÇÃO"));
       for(const note of view.historyNotes){const p=node("p",note.title+" · "+note.place+" — "+note.detail);p.dataset.historyNote="recorded";content.append(p);}
     }
+    if(view.runicReviewNote)content.append(node("p",view.runicReviewNote.title+" · "+view.runicReviewNote.place+" — "+view.runicReviewNote.detail));
     for(const chapter of view.chapters){
       const details=node("details");details.dataset.chapterId=chapter.id;details.dataset.state=chapter.status;
       details.open=chapter.status==="active";

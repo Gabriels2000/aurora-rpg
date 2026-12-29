@@ -1,7 +1,7 @@
 // Low-cost inline SVG for the current accepted step of a classroom simulation.
 // No renderer scene, audio, external asset, or world spell state is involved.
 const svgNS="http://www.w3.org/2000/svg";
-const kinds=new Set(["focus","stance","lumen","trace","beam","ventus","motus","aqua","clarus","rune","rune-evidence"]);
+const kinds=new Set(["focus","stance","lumen","trace","beam","ventus","motus","aqua","clarus","rune","rune-evidence","sky-navigation","visual-rhythm-a","visual-rhythm-b","creature-observation","vor"]);
 export function magicPracticeDiagram(doc,kind,step,total){
   if(!kinds.has(kind))return null;
   const svg=doc.createElementNS(svgNS,"svg");
@@ -63,6 +63,33 @@ export function magicPracticeDiagram(doc,kind,step,total){
       if(active>=.5&&(x===82||active>=.75))shape(x+7,48,33,20,"#4d9dc5","#81d9e4",2);
     }
     if(step===1)path("M60 12Q84 16 102 31","#91dce2",2);
+  }else if(kind==="sky-navigation"){
+    shape(35,8,210,70,"#1a3444","#9db6be",6);
+    // Printed practice chart, not live sky data or a real-world clock.
+    for(const [x,y] of [[71,22],[98,34],[155,18],[192,31]])circle(x,y,2.5,step>=3?"#f7de97":"#7793a7");
+    path("M52 65H74M56 60H78M60 55H82","#adbdc7",2);
+    circle(213,58,11,step>=1?"#c7a76b":"#546d7c");
+    if(step>=2)path("M70 56L103 50L164 50L213 58","#a3d4bd",3,"none",{"stroke-dasharray":"5 4"});
+    if(step>=4)path("M207 65L158 69L108 66L65 66M75 60L65 66L75 71","#f0d39b",2);
+  }else if(kind==="visual-rhythm-a"||kind==="visual-rhythm-b"){
+    const marks=kind==="visual-rhythm-a"?["circle","circle","pause","diamond"]:["diamond","pause","circle","diamond"];
+    for(const [i,mark] of marks.entries()){
+      const x=62+i*52,done=i<step,ink=done?"#eed08a":"#8ca7b7";
+      shape(x-23,18,46,50,done?"#284f43":"#203846",i===step?"#ffdf99":"#678293",6);
+      if(mark==="circle")circle(x,43,9,done?"#c6a763":"none",ink);
+      else if(mark==="pause")path("M"+(x-12)+" 43H"+(x+12),ink,3);
+      else path("M"+x+" 30L"+(x+11)+" 43L"+x+" 56L"+(x-11)+" 43Z",ink,3,done?"#9a7740":"none");
+    }
+  }else if(kind==="creature-observation"){
+    path("M34 60H104","#9bb6c4",2);circle(38,55,6,step?"#b6dcac":"#778f9a");
+    path("M111 16V68","#e0b879",2,"none",{"stroke-dasharray":"4 5"});
+    const shift=step>=2?20:0;
+    circle(170+shift,54,13,"#a2a68e","#dcc6a5");circle(190+shift,44,11,"#a2a68e","#dcc6a5");
+    path("M"+(186+shift)+" 35L"+(183+shift)+" 19M"+(193+shift)+" 35L"+(198+shift)+" 18","#dcc6a5",5);
+    if(step>=2)path("M148 67H201M194 61L201 67L194 73","#a3d7bd",2);
+  }else if(kind==="vor"){
+    shape(75,8,130,70,"#263a46","#b7a573",8);
+    ["M102 60L140 21","M140 21L178 60","M102 60H178"].forEach((d,i)=>path(d,step>i?"#f9db93":"#627f8d",step>i?4:2,"none",step>i?{}:{"stroke-dasharray":"4 6"}));
   }else if(kind==="rune"||kind==="rune-evidence"){
     shape(75,8,130,70,"#263a46","#b7a573",8);
     const stroke="#f9db93",guide="#627f8d",evidence=kind==="rune-evidence";

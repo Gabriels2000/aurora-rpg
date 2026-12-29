@@ -1,3 +1,4 @@
+import {Y1_ELECTIVES_INTRO} from "./lessons-year1-electives.js";
 import {YEAR1_CONTINUATION_LESSONS} from "./lessons-year1-continuation.js";
 import {MAGIC_LESSONS_Y1} from "./magic-lessons-y1.js";
 // Playable lessons use existing canonical IDs, topics and teachers.
@@ -194,5 +195,6 @@ export const LESSONS=freeze([
     ]
   },
   ...MAGIC_LESSONS_Y1,
-  ...YEAR1_CONTINUATION_LESSONS
+  ...YEAR1_CONTINUATION_LESSONS,
+  ...Y1_ELECTIVES_INTRO
 ]);

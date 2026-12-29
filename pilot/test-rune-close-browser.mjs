@@ -138,8 +138,32 @@ try{
  assert.equal(await p.locator('[data-chapter-id="y1_ch07"]').getAttribute("data-state"),"active");
  assert.equal(await p.locator("[data-history-note=recorded]").count(),3);
  await p.locator("#narrativeClose").tap();await p.locator("#todayClose").tap();
- await arrive(p,"academic-return",-2.25,5.6);await tap();await ready(p,"hall");await stairs("academic-basement",true);
  console.log("HISTORY_WORLD_ACTORS_REAL_PAGE_COLLECTION_SOURCE_COMPARISON_CHAPTER6_PASS");
+ await stairs("academic-floor-7");await arrive(p,"academic-info-atelie_de_runas_e_artes",-12.15,-8.6);
+ for(const id of ["y1_caligrafia_runica_02","y1_caligrafia_runica_03"]){
+   await tap();await p.locator("#lessonDialog").waitFor({state:"visible"});
+   const lesson=LESSONS.find(l=>l.id===id);
+   assert((await p.locator("#lessonBody h3").innerText()).includes(lesson.title));
+   for(const stage of lesson.stages){
+     if(stage.simulation)assert(await p.locator(".magic-practice-svg").isVisible());
+     for(const option of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order)await p.locator('[data-lesson-action="'+option+'"]').tap();
+   }
+   assert(await p.locator(".lesson-mastery").isVisible());await p.locator("#lessonDialog .lesson-close").first().tap();
+ }
+ await arrive(p,"academic-return",-2.25,5.6);await tap();await ready(p,"hall");
+ const vor=RESEARCH_RUNES.find(r=>r.id==="vor");await arrive(p,vor.actor,vor.x,vor.z);
+ await p.waitForFunction(()=>document.getElementById("touchInteract").textContent.includes("LUMEN"));
+ await tap();await msg("Lumen revela as duas hastes");await close();assert.deepEqual((await snap(p)).narrativeProgress.runicReview,{version:1,observed:true,verified:false});
+ await p.reload({waitUntil:"domcontentloaded"});await ready(p,"hall");await waitActor(vor.actor);
+ await tap();await p.locator('[data-runic-answer="active-protection"]').tap();await msg("Ainda não");
+ await p.locator('[data-runic-answer="vor-context"]').tap();await msg("Inscrição legível");await close();
+ assert.deepEqual((await snap(p)).narrativeProgress.runicReview,{version:1,observed:true,verified:true});assert.deepEqual((await snap(p)).narrativeProgress.research,sealBefore);
+ await p.locator("#todayToggle").tap();await p.locator("[data-open-narrative='narrativeAgenda']").tap();
+ assert.equal(await p.locator('[data-chapter-id="y1_ch07"]').getAttribute("data-state"),"complete");
+ assert.equal(await p.locator('[data-chapter-id="y1_ch08"]').getAttribute("data-state"),"active");
+ await p.locator("#narrativeClose").tap();await p.locator("#todayClose").tap();
+ console.log("VOR_REVIEW_CONTEXTUAL_LUMEN_REAL_TOUCH_RELOAD_CHAPTER7_PASS");
+ await stairs("academic-basement",true);
 
  await arrive(p,"research-seal",0,-35);await tap();await msg("Primeiro selo já aberto");await close();
  console.log("BOTANY_WORLD_ACTORS_ORDERED_EVIDENCE_WRONG_ANSWERS_REAL_BRIDGES_AND_LEGACY_SEAL_PASS",cdp?"Chromium touch":"WebKit actor fixtures");

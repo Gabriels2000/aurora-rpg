@@ -3,8 +3,8 @@ import {readFileSync} from "node:fs";
 import {LESSONS,emptyLessonProgress,isValidLessonProgress,normalizeLessonProgress,lessonRecord,completedLessons,applyLessonAction} from "./src/lesson-engine.js";
 const canon=JSON.parse(readFileSync(new URL("./data/year1/lessons.json",import.meta.url),"utf8"));
 assert.equal(canon.lessons.length,252);
-assert.equal(LESSONS.length,20);
-for(const id of ["y1_pocoes_02","y1_transfiguracao_02","y1_historia_02","y1_herbologia_02","y1_caligrafia_runica_02"])assert(LESSONS.some(l=>l.id===id));
+assert.equal(LESSONS.length,24);
+for(const id of ["y1_pocoes_02","y1_transfiguracao_02","y1_historia_02","y1_herbologia_02","y1_caligrafia_runica_02","y1_astronomia_01","y1_musica_arcana_01","y1_criaturas_intro_01","y1_caligrafia_runica_03"])assert(LESSONS.some(l=>l.id===id));
 for(const lesson of LESSONS){
   const definition=canon.lessons.find(x=>x.id===lesson.id);
   assert(definition,"Unknown canonical lesson");
@@ -15,6 +15,7 @@ for(const lesson of LESSONS){
   assert.deepEqual(lesson.stages.map(s=>s.phase),definition.activity.steps);
   for(const s of lesson.stages.filter(s=>s.type!=="dialogue")){
     assert.equal(new Set(s.options.map(o=>o.id)).size,s.options.length);
+    if(s.simulation){assert.equal(s.type,"sequence");assert.equal(s.simulation.states.length,s.order.length+1);}
     if(s.board){
       assert(["potion","transform","plant"].includes(s.board.kind));
       assert.equal(s.board.states.length,s.type==="sequence"?s.order.length+1:1);
@@ -24,7 +25,7 @@ for(const lesson of LESSONS){
     else for(const id of s.order)assert(s.options.some(o=>o.id===id));
   }
 }
-assert.deepEqual(new Set(LESSONS.map(l=>l.subjectId)),new Set(["magia","pocoes","transfiguracao","historia","herbologia","caligrafia_runica"]));
+assert.deepEqual(new Set(LESSONS.map(l=>l.subjectId)),new Set(["magia","pocoes","transfiguracao","historia","herbologia","caligrafia_runica","astronomia","musica_arcana","criaturas_intro"]));
 const oldProgress={version:1,records:{y1_magia_01:{stage:8,step:0,mistakes:1},y1_historia_01:{stage:3,step:0,mistakes:2}}};
 assert(isValidLessonProgress(oldProgress));assert.deepEqual(normalizeLessonProgress(oldProgress),oldProgress);
 assert.equal(completedLessons(oldProgress).length,1);

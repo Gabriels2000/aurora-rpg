@@ -16,7 +16,7 @@ import {residenceWings,wingById,wingAssignmentAllowed,canEnterPrivateWing} from 
 import { arrivalComplete, endDayStatus, nextScheduleBlock, nextArrivalDay, normalizeBlockMinute, addBlockMinutes, formatGameTime, advanceExplorationClock } from "./school-day.js";
 import {LESSONS,emptyLessonProgress,normalizeLessonProgress,completedLessons,isValidLessonProgress,lessonRecord} from "./lesson-engine.js";
 import {mountLessonUI} from "./ui/lesson-ui.js";
-import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeProgressCoherent,narrativeFacts,narrativeView,guardianChoices,guardianAction,applyResearchAction,applyBotanyAction,applyHistoryInvestigationAction} from "./narrative-engine.js";
+import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeProgressCoherent,narrativeFacts,narrativeView,guardianChoices,guardianAction,applyResearchAction,applyBotanyAction,applyHistoryInvestigationAction,applyRunicReviewAction} from "./narrative-engine.js";
 import {researchAuthorizationChoices,runeActorAvailable,researchSpellForActor} from "./research-engine.js";
 import {mountResearchGlyphs} from "./research-world.js";
 import {mountNarrativeUI} from "./ui/narrative-ui.js";
@@ -496,6 +496,7 @@ const academicLessonByActor=Object.freeze({
   "academic-info-laboratorio_de_pocoes":"y1_pocoes_01",
   "academic-info-sala_de_demonstracoes":"y1_transfiguracao_01",
   "academic-info-atelie_de_runas_e_artes":"y1_caligrafia_runica_01",
+  "academic-info-observatorio_da_torre_norte":"y1_astronomia_01",
   "greenhouse-1":"y1_herbologia_01"
 });
 function openAcademicLesson(actor){
@@ -556,7 +557,7 @@ try {
     if(closedReady)lessonProgress=normalizeLessonProgress(storySave.lessonProgress);
     const verifiedStory=()=>({...storySave,...base,actionDay,actionBlockIndex,arrivalDayClosed:closedReady,lessonProgress,academicAccess});
     const validNight=closedReady&&actionBlockIndex===12&&!!storySave.narrativeProgress?.research?.night&&
-      narrativeProgressCoherent({...storySave.narrativeProgress,botany:undefined,historyInvestigation:undefined},narrativeFacts(verifiedStory(),wallet));
+      narrativeProgressCoherent({...storySave.narrativeProgress,botany:undefined,historyInvestigation:undefined,runicReview:undefined},narrativeFacts(verifiedStory(),wallet));
     if(closedReady&&actionBlockIndex!==0&&!validNight)actionBlockIndex=0;
     actionMinute=actionBlockIndex===storySave.actionBlockIndex?normalizeBlockMinute(actionBlockIndex,storySave.actionMinute):0;
     arrivalDayClosed=closedReady&&(actionBlockIndex===0||validNight);
@@ -1381,6 +1382,7 @@ function portraitNarrative(action){
   return true;
 }
 function researchDialogue(action){
+  if(action.actor==="research-vor"&&fieldInvestigationDialogue("runic",action))return true;
   const result=applyResearchAction(narrativeProgress,getNarrativeFacts(),action);
   if(!result.handled)return false;
   if(result.changed&&!saveNarrativeProgress(result.progress,result.nightStart?12:actionBlockIndex)){
@@ -1410,18 +1412,19 @@ function researchDialogue(action){
   return true;
 }
 function fieldInvestigationDialogue(kind,action){
-  const room=activeRoom(),history=kind==="history",apply=history?applyHistoryInvestigationAction:applyBotanyAction;
+  const room=activeRoom(),history=kind==="history",runic=kind==="runic",apply=history?applyHistoryInvestigationAction:runic?applyRunicReviewAction:applyBotanyAction;
   const result=apply(narrativeProgress,getNarrativeFacts(),{...action,room});
   if(!result.handled)return false;
   if(result.changed&&!saveNarrativeProgress(result.progress)){
     speak("Não foi possível guardar a observação. Verifique o armazenamento e tente novamente.");return true;
   }
-  speak(result.message,result.completed?"success":null,result.completed?(history?"Registros da fundação · concluído":"Ecos nas Estufas · concluído"):null);
+  if(result.cast)playLumen(false,result.cast,researchCastTarget(action,result));
+  speak(result.message,result.completed?"success":result.cast??null,result.completed?(history?"Registros da fundação · concluído":runic?"O traçado das runas · concluído":"Ecos nas Estufas · concluído"):result.cast?"Lumen · observação":null);
   if(result.choices){
     const choices=document.createElement("div");choices.id="narrativeChoices";
     choices.style.cssText="display:grid;gap:7px;margin:0 0 10px;max-height:42vh;overflow:auto";
     for(const option of result.choices){
-      const button=document.createElement("button");button.type="button";button.dataset[history?"historyAnswer":"botanyAnswer"]=option.id;
+      const button=document.createElement("button");button.type="button";button.dataset[history?"historyAnswer":runic?"runicAnswer":"botanyAnswer"]=option.id;
       button.textContent=option.label;
       button.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf;text-align:left";
       button.addEventListener("click",()=>{
@@ -1630,8 +1633,12 @@ function clearBookInput(){ clearDirectionalInput(); }
 window.addEventListener("keydown",event=>{
   if (!event.repeat && event.key.toLowerCase()==="g" && !event.ctrlKey && !event.metaKey) openBook();
 });
+function contextualResearchSpell(actorId){
+  if(actorId==="research-vor"&&inside&&!academicId&&!narrativeProgress.runicReview&&narrativeProgress.historyInvestigation?.evidence.length===3&&narrativeProgress.research?.runes.includes("vor")&&lessonRecord(lessonProgress,"y1_caligrafia_runica_02")?.completed&&lessonRecord(lessonProgress,"y1_caligrafia_runica_03")?.completed)return "lumen";
+  return researchSpellForActor(actorId,narrativeProgress.research,clarusMastered());
+}
 touchInteract.addEventListener("click", () => {
-  const researchSpell=researchSpellForActor(nearbyActor?.id,narrativeProgress.research,clarusMastered());
+  const researchSpell=contextualResearchSpell(nearbyActor?.id);
   if(researchSpell==="clarus")return castClarus();
   if(researchSpell==="lumen")return castLume();
   if ((questStep === 4 && nearbyLantern) ||
@@ -2225,7 +2232,7 @@ scene.onBeforeRenderObservable.add(() => {
     touchInteract.textContent = "LUMEN ✦";
     touchInteract.style.display = "block";
   } else if (nearbyActor && !dialogOpen) {
-    const researchSpell=researchSpellForActor(nearbyActor.id,narrativeProgress.research,clarusMastered());
+    const researchSpell=contextualResearchSpell(nearbyActor.id);
     const needsLight=researchSpell==="lumen"||(inside && nearbyActor.requiresLight && !hall?.exploration?.isClaimed(nearbyActor.id));
     hint.textContent = (researchSpell==="clarus"?"2 / CLARUS · ":needsLight ? "1 / LUMEN · " : "E / INTERAGIR · ") + nearbyActor.label;
     touchInteract.textContent = researchSpell==="clarus"?"CLARUS ✦":needsLight ? "LUMEN ✦" : nearbyActor.id==="academic-return"?(nearbyActor.destination==="hall"?"TÉRREO":"VOLTAR"):nearbyActor.kind==="stairs"?"ESCADARIA":nearbyActor.id==="residence-exit"?"TÉRREO":(nearbyActor.id==="residence-rest"||nearbyActor.id==="residence-private-rest")?"DESCANSAR":(nearbyActor.id === "exit"||nearbyActor.id===gardenReturn.id) ? "PÁTIO" :

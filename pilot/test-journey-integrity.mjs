@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {validatePortableJourney} from "./src/journey.js";
 import {LESSONS,emptyLessonProgress,applyLessonAction} from "./src/lesson-engine.js";
 import {RESEARCH_RUNES,emptyResearch} from "./src/research-engine.js";
-import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeFacts,applyBotanyAction,applyHistoryInvestigationAction,narrativeView} from "./src/narrative-engine.js";
+import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeFacts,applyBotanyAction,applyHistoryInvestigationAction,applyRunicReviewAction,narrativeView} from "./src/narrative-engine.js";
 import {ACADEMIC_ACCESS_EVENTS,emptyAcademicAccess,grantAcademicAccess,academicStateFromSave} from "./src/academic-access.js";
 import {academicPlan,academicBlocked,canRestoreAcademicPosition} from "./src/academic-sectors.js";
 import {createSchoolEventEngine,isSchoolEventSaveValid} from "./src/school-events.js";
@@ -121,6 +121,32 @@ rejects("historical investigation forged without architects page",backup(pos("ac
 rejects("historical investigation forged with only last evidence",backup(pos("academic-floor-6",0,5.9),{...historian,narrativeProgress:{...history,historyInvestigation:{version:1,evidence:["verify-note"]}}},twoPages));
 const brokenHistory={...history,historyInvestigation:{version:1,evidence:["verify-note"]}};
 assert.deepEqual(normalizeNarrativeProgress(brokenHistory,historyFacts),botany,"Recovery must retain valid botanical and first-seal records");
+let runicLessons=historianLessons;
+for(const id of ["y1_caligrafia_runica_02","y1_caligrafia_runica_03"]){
+ const l=LESSONS.find(l=>l.id===id);
+ for(const stage of l.stages)for(const action of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){
+  const outcome=applyLessonAction(runicLessons,l.id,{type:stage.type==="dialogue"?"continue":"select",id:action});assert(outcome.ok);runicLessons=outcome.progress;
+ }
+}
+const runicStory={...historian,lessonProgress:runicLessons,narrativeProgress:history},runicFacts=narrativeFacts(runicStory,twoPages);
+let runic=history;
+const vor=(type,extra={})=>({room:"hall",actor:"research-vor",type,...extra});
+assert(!applyRunicReviewAction(runic,historyFacts,vor("cast",{spell:"lumen"})).handled);
+assert(!applyRunicReviewAction(runic,runicFacts,vor("answer",{choice:"vor-context"})).changed);
+assert(!applyRunicReviewAction(runic,runicFacts,vor("cast",{spell:"clarus"})).changed);
+const lit=applyRunicReviewAction(runic,runicFacts,vor("cast",{spell:"lumen"}));assert(lit.changed);runic=lit.progress;
+accepts("Vor review illuminated, no new unlock",backup(pos("hall",25.8,-49.5),{...runicStory,narrativeProgress:runic},twoPages));
+assert(!applyRunicReviewAction(runic,runicFacts,vor("answer",{choice:"active-protection"})).changed);
+const reviewed=applyRunicReviewAction(runic,runicFacts,vor("answer",{choice:"vor-context"}));assert(reviewed.changed&&reviewed.completed);runic=reviewed.progress;
+accepts("Vor review verified",backup(pos("hall",25.8,-49.5),{...runicStory,narrativeProgress:runic},twoPages));
+assert.deepEqual(runic.research,sealed.narrativeProgress.research);
+assert.equal(narrativeView(runic,runicFacts).chapters[6].status,"complete");assert.equal(narrativeView(runic,runicFacts).current.id,"y1_ch08");
+assert(narrativeView(runic,runicFacts).runicReviewNote);
+rejects("Vor review forged without lesson Vor",backup(pos("hall",25.8,-49.5),{...historian,narrativeProgress:runic},twoPages));
+const forgedReview={...runic,runicReview:{version:1,observed:false,verified:true}};
+rejects("Vor review skips actual illumination",backup(pos("hall",25.8,-49.5),{...runicStory,narrativeProgress:forgedReview},twoPages));
+assert.deepEqual(normalizeNarrativeProgress(forgedReview,runicFacts),history);
+
 
 
 rejects("same room before seal",backup(pos("academic-basement",...point),night));

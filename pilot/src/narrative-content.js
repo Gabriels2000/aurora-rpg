@@ -58,8 +58,8 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
     ]),
     ch("y1_ch07","O traçado das runas",[
       m("y1_ch07_lesson","A aula de Caligrafia Rúnica","Complete Postura e Traço com Elias Runehart.",["runicDone"]),
-      m("y1_ch07_practice","O exercício acompanhado","Reproduzir sinais conhecidos sob orientação do professor."),
-      m("y1_ch07_apply","A inscrição legível","Aplicar os traçados ensinados a uma pista autorizada da investigação.")
+      m("y1_ch07_practice","O exercício acompanhado","Domine Ael: luz e Vor: proteção nas aulas 02 e 03 de Caligrafia Rúnica.",["runicMeaningDone","runicProtectionDone"],["runicDone","historyVerified"]),
+      m("y1_ch07_apply","A inscrição legível","Retorne à inscrição de Vor na Galeria de Clubes. Ilumine-a com Lumen e confirme a leitura com o guia, sem forçar uma proteção.",["runicReviewDone"],["historyVerified","runicMeaningDone","runicProtectionDone"])
     ],[
       m("y1_ch07_correct","O traçado corrigido","Refazer um exercício depois do feedback do professor."),
       m("y1_ch07_notebook","O guia rúnico","Registrar a interpretação demonstrada no caderno.")
