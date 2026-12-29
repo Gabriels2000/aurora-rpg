@@ -396,6 +396,10 @@ jobs:
           run_gate test-undo-recovery-browser node test-undo-recovery-browser.mjs
           run_gate test-offline-context-browser node test-offline-context-browser.mjs
           run_gate test-internal-clock-browser node test-internal-clock-browser.mjs
+          run_gate hotfix-agenda-chromium node test-nonmodal-agenda.mjs
+          run_gate hotfix-agenda-webkit env AURORA_ENGINE=webkit node test-nonmodal-agenda.mjs
+          run_gate hotfix-portal-chromium node test-intuitive-arrival.mjs
+          run_gate hotfix-portal-webkit env AURORA_ENGINE=webkit node test-intuitive-arrival.mjs
           run_gate test-sector-soak env AURORA_SOAK_SECONDS=60 node test-sector-soak.mjs
           run_gate test-temporus-browser node test-temporus-browser.mjs
           run_gate test-mentor-browser node test-mentor-browser.mjs

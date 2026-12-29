@@ -149,6 +149,8 @@ try{
    d.player.position.set(0,0,10); d.collider.position.set(0,0.86,10); d.camera.target.set(0,1.05,10);
    d.setStoryStateForTest({ questStep: 0, spellUnlocked: false, litLanterns: [], selectedHouse: null });
    for (const key of ["aurora-rpg-save-v1","aurora.schoolEvents.v1","aurora-pilot-v1","aurora-rpg-vitals-v1","aurora-rpg-economy-v1"]) localStorage.removeItem(key);
+   // Legacy open courtyard test fixture: fresh portal spawn is tested by the separate real-walk gate.
+   localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"court",x:0,z:10}));
  });
  await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
  await page.waitForFunction(() => window.__auroraDebug && window.__auroraAssetStatus?.().courtyardLoaded && window.__auroraAssetStatus?.().protagonistLoaded, undefined, { timeout: 90000, polling: 100 });

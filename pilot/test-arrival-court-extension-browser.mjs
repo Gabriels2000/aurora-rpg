@@ -20,7 +20,7 @@ async function touchDrive(ctx,p,x,z,{blocked=false}={}){
  }finally{await dispatch("touchEnd",[]);await cdp.detach();}
 }
 try{
- const first=await open(),{ctx,p}=first;
+ const first=await open({"aurora-pilot-v1":{version:1,room:"court",x:0,z:10}}),{ctx,p}=first;
  const base=await sample(p,"old-spawn");assert(Math.abs(base.x)<.1&&Math.abs(base.z-10)<.1);assert.equal(base.ext.active,0);await shot(p,"01-old-spawn");
  await touchDrive(ctx,p,7.55,11);await sample(p,"east-entrance");
  await touchDrive(ctx,p,7.55,17.3);const approach=await sample(p,"past-old-carriage");assert(approach.z>16.8);await shot(p,"02-physical-connection");

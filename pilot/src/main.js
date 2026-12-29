@@ -441,7 +441,9 @@ const importedLightGuard = scene.onNewLightAddedObservable.add(light => {
 
 // Visible protagonist is exclusively the Blender-authored rig; no procedural visual fallback.
 const player = new TransformNode("player-root", scene);
-player.position.set(0, 0, 10);
+const NEW_ARRIVAL_SPAWN=Object.freeze({x:0,z:-7.55});
+player.position.set(NEW_ARRIVAL_SPAWN.x, 0, NEW_ARRIVAL_SPAWN.z);
+player.rotation.y=Math.PI;
 // Soft contact on the cobbles even on mobile presets without real-time shadows.
 const contact = MeshBuilder.CreateGround("shoe contact", {width:1.55, height:1.15}, scene);
 contact.parent = player;
@@ -468,7 +470,7 @@ collider.isVisible = false;
 collider.isPickable = false;
 collider.checkCollisions = true;
 collider.ellipsoid = new Vector3(0.34, 0.82, 0.34);
-collider.position.set(0, 0.86, 10);
+collider.position.set(NEW_ARRIVAL_SPAWN.x, 0.86, NEW_ARRIVAL_SPAWN.z);
 
 
 // --- Playable first-arrival slice: interaction, objectives and persistent story state.
@@ -662,10 +664,10 @@ window.__auroraPlayerVitals = {
 savePlayerVitals();
 
 const storySteps = [
-  { title: "Chegue ao portal", detail: "Atravesse o pátio e examine o portal da Academia Aurora.", target: "portal" },
-  { title: "Conheça a Mestra Elowen", detail: "Procure a professora junto ao caminho de entrada.", target: "elowen" },
-  { title: "Consulte o mural", detail: "Leia os avisos para descobrir o começo da vida escolar.", target: "mural" },
-  { title: "Aprenda Lumen", detail: "Converse novamente com Mestra Elowen para aprender seu primeiro feitiço.", target: "elowen" },
+  { title: "Chegue ao portal", detail: "Caminhe até as portas da Academia à sua frente. Ao chegar, a missão avançará; E/toque permite examinar o portal.", target: "portal" },
+  { title: "Conheça a Mestra Elowen", detail: "Siga o caminho de volta até Mestra Elowen. Aproxime-se e pressione E ou toque em Conversar.", target: "elowen" },
+  { title: "Consulte o mural", detail: "Aproxime-se do mural de avisos e pressione E ou toque em Ler.", target: "mural" },
+  { title: "Aprenda Lumen", detail: "Volte à Mestra Elowen. Pressione E ou toque em Conversar para aprender seu primeiro feitiço.", target: "elowen" },
   { title: "Ilumine o pátio", detail: "Use Lumen (tecla 1) perto das três lanternas apagadas.", target: "lanterns" },
   { title: "Cerimônia de seleção", detail: "As lanternas se acenderam. Volte ao portal para entrar na Câmara Cerimonial.", target: "portal" },
   { title: "Primeiro dia concluído", detail: "Você chegou à Aurora, dominou Lumen e encontrou seu lugar na Academia. Sua jornada está salva.", target: null }
@@ -857,6 +859,12 @@ function renderClockChip() {
   const blocks = actionSchedule?.schoolWeek?.dailyBlocks || [];
   const block = blocks[actionBlockIndex] || blocks[2];
   if (scheduleChip && block) scheduleChip.textContent = "Dia " + actionDay + " · " + formatGameTime(actionBlockIndex,actionMinute) + (" · "+areaLabel());
+  const todayDay=document.getElementById("todayDay");
+  if(todayDay&&!document.getElementById("todayPanel")?.hidden&&actionSchedule){
+    const dayName=actionSchedule.schoolWeek.days?.[(actionDay-1)%7]||("Dia "+actionDay);
+    todayDay.textContent=dayName+" · Dia "+actionDay+" · "+formatGameTime(actionBlockIndex,actionMinute);
+  }
+
 }
 function renderScheduleBlock(){
   renderClockChip();
@@ -1717,6 +1725,10 @@ function contextualPractice(actorId){
   return station&&lessonRecord(lessonProgress,station.lesson)?.completed?station:null;
 }
 function premiumPanelOpen(){return document.body.classList.contains("story-journal-open")||document.getElementById("technicalHud")?.open===true;}
+// The agenda is a read-only companion panel rather than a modal. It may
+// remain open during walking, but never authorizes spells or interactions.
+function movementBlockedByUI(){return pauseMovement||dialogOpen||restoring||transitionBusy||premiumPanelOpen()||Boolean(document.querySelector("dialog[open]"));}
+
 function canCastSpell(){return !dialogOpen&&!pauseMovement&&!transitionBusy&&!restoring&&todayPanel.hidden&&!premiumPanelOpen()&&!document.querySelector("dialog[open]");}
 function freeWandCast(spell,message){
   if(lumenFx?.status().active){quickSpellUI?.feedback("Aguarde o gesto anterior terminar.","blocked");return false;}
@@ -1887,6 +1899,17 @@ function residenceRestDialogue(actor){
   }
   dialog.insertBefore(choices,document.getElementById("dialogClose"));return true;
 }
+function completePortalArrival(){
+  if(questStep!==0||hasLocalSector()||!courtyardMeta||!progressRestoreComplete||
+    isMovementBlocked(player.position.x,player.position.z))return false;
+  const portal=storyActors.find(a=>a.id==="portal");
+  if(!portal||Math.hypot(player.position.x-portal.x,player.position.z-portal.z)>portal.radius)return false;
+  questStep=1;
+  advanceScheduleBlock();
+  completeSchoolEventObjective("year1_arrival_ceremony","arrive_at_portal");
+  saveStory();saveProgress();updateStoryUI();
+  return true;
+}
 function interact() {
   if (dialogOpen || pauseMovement || !todayPanel.hidden || premiumPanelOpen() || document.querySelector("dialog[open]")) return;
   if(corujalActive){
@@ -1980,6 +2003,11 @@ function interact() {
   }
   if(nearbyActor?.id==="portal"&&canVisitCeremony())return changeRoom(false,false,null,null,null,false,true);
   if (nearbyActor?.id === "portal" && canEnter()) return changeRoom(true);
+  if(nearbyActor?.id==="portal"&&questStep<=1){
+    if(questStep===0&&!completePortalArrival())return speak("Aproxime-se das portas pelo caminho de pedra.");
+    return speak(nearbyActor.message+" Agora procure Mestra Elowen no pátio.");
+  }
+
   if (!nearbyActor) {
     document.getElementById("dialogText").textContent =
       "Você está no pátio da Academia Aurora. Caminhe até o portal, a Mestra Elowen ou o mural; quando estiver perto, pressione E ou toque em INTERAGIR.";
@@ -2007,7 +2035,6 @@ function interact() {
     }
     questStep = Math.min(5, questStep + 1);
     if (!pauseMovement) advanceScheduleBlock();
-    if (completedStoryStep === 0) completeSchoolEventObjective("year1_arrival_ceremony", "arrive_at_portal");
     if (completedStoryStep === 1) completeSchoolEventObjective("year1_arrival_ceremony", "meet_elowen");
     if (completedStoryStep === 2) completeSchoolEventObjective("year1_arrival_ceremony", "read_noticeboard");
     saveStory();
@@ -2130,12 +2157,12 @@ function resetJoystick(){
 }
 let lastMovementDebug = {dt:0,paused:pauseMovement,keys:[],input:{right:0,down:0},forward:{x:-Math.SQRT1_2,z:Math.SQRT1_2},right:{x:Math.SQRT1_2,z:Math.SQRT1_2},desired:null,blocked:null,position:{x:player.position.x,z:player.position.z}};
 let lastFrameDebug = {frameCount:0,dt:0,rawDt:0,paused:pauseMovement,dialogOpen:false,visibilityState:document.visibilityState,focused:document.hasFocus(),input:{right:0,down:0},position:{x:player.position.x,z:player.position.z}};
-window.addEventListener("keydown",event=>{const target=event.target;const editing=target instanceof HTMLElement&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));if(editing)return;const key=normalizeMovementKey(event);lastKeyEvent={type:"keydown",code:event.code,key:event.key,normalized:key,repeat:event.repeat,at:performance.now()};if(movementKeys.includes(key)||key===" ")event.preventDefault();if(movementKeys.includes(key)&&(pauseMovement||dialogOpen||!todayPanel.hidden||transitionBusy||premiumPanelOpen()||document.querySelector("dialog[open]")))return;keys.add(key);},{capture:true});
+window.addEventListener("keydown",event=>{const target=event.target;const editing=target instanceof HTMLElement&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));if(editing)return;const key=normalizeMovementKey(event);lastKeyEvent={type:"keydown",code:event.code,key:event.key,normalized:key,repeat:event.repeat,at:performance.now()};if(movementKeys.includes(key)||key===" ")event.preventDefault();if(movementKeys.includes(key)&&movementBlockedByUI())return;keys.add(key);},{capture:true});
 window.addEventListener("keyup",event=>{const key=normalizeMovementKey(event);lastKeyEvent={type:"keyup",code:event.code,key:event.key,normalized:key,repeat:event.repeat,at:performance.now()};keys.delete(key);},{capture:true});
 const clearDirectionalInput=()=>{keys.clear();resetJoystick();};
 window.addEventListener("blur",clearDirectionalInput);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)clearDirectionalInput();});
-joystickElement?.addEventListener("pointerdown",event=>{if(event.pointerType==="mouse"&&event.button!==0)return;event.preventDefault();if(joystickPointerId!==null||pauseMovement||dialogOpen||!todayPanel.hidden||transitionBusy||premiumPanelOpen()||document.querySelector("dialog[open]"))return;const rect=joystickElement.getBoundingClientRect();joystickCenter={x:rect.left+rect.width/2,y:rect.top+rect.height/2};joystickRadius=Math.max(1,Math.min(rect.width,rect.height)*.38);joystickPointerId=event.pointerId;joystickElement.classList.add("is-active");try{joystickElement.setPointerCapture(event.pointerId);}catch{}updateJoystick(event.clientX,event.clientY);lastPointerEvent={type:"pointerdown",pointerId:event.pointerId,pointerType:event.pointerType,at:performance.now()};},{passive:false});
+joystickElement?.addEventListener("pointerdown",event=>{if(event.pointerType==="mouse"&&event.button!==0)return;event.preventDefault();if(joystickPointerId!==null||movementBlockedByUI())return;const rect=joystickElement.getBoundingClientRect();joystickCenter={x:rect.left+rect.width/2,y:rect.top+rect.height/2};joystickRadius=Math.max(1,Math.min(rect.width,rect.height)*.38);joystickPointerId=event.pointerId;joystickElement.classList.add("is-active");try{joystickElement.setPointerCapture(event.pointerId);}catch{}updateJoystick(event.clientX,event.clientY);lastPointerEvent={type:"pointerdown",pointerId:event.pointerId,pointerType:event.pointerType,at:performance.now()};},{passive:false});
 joystickElement?.addEventListener("pointermove",event=>{if(event.pointerId!==joystickPointerId)return;event.preventDefault();updateJoystick(event.clientX,event.clientY);},{passive:false});
 function releaseJoystickPointer(event){if(event.pointerId!==joystickPointerId)return;lastPointerEvent={type:event.type,pointerId:event.pointerId,pointerType:event.pointerType,at:performance.now()};resetJoystick();}
 joystickElement?.addEventListener("pointerup",releaseJoystickPointer);
@@ -2300,7 +2327,7 @@ window.__auroraDebug = {
     const front = visualFront();
     return front.x * (delta.x / distance) + front.z * (delta.z / distance);
   },
-  get spawnCollision() { return { blocked: isMovementBlocked(0, 10), xProbe: isMovementBlocked(0.1, 10), zProbe: isMovementBlocked(0, 10.1), clear: courtyardMeta !== null && !isMovementBlocked(0, 10) }; },
+  get spawnCollision() { const {x,z}=NEW_ARRIVAL_SPAWN;return { blocked: isMovementBlocked(x,z), xProbe: isMovementBlocked(x+.1,z), zProbe: isMovementBlocked(x,z+.1), clear: courtyardMeta !== null && !isMovementBlocked(x,z) }; },
   getHallProbe(x,z) { return { blocked: inside ? (blocked(x,z,hall?.portraitPassage?.passable===true)||hall?.portraitPassage?.blocksSwing(x,z)===true) : true, bounds: plan.bounds }; },
   getPortraitPassageStatus(){return {record:narrativeProgress.portraitPassage??null,geometry:hall?.portraitPassage?.snapshot()??null,atlasVisible:!!currentHallPlan().anchors[PORTRAIT_PASSAGE.id]};},
   getWingDoorStatus(){return hall?.doors?.snapshot()??[];},
@@ -2652,7 +2679,7 @@ scene.onBeforeRenderObservable.add(() => {
     if (frameTimeSamples.length > 600) frameTimeSamples.shift();
   }
   lastTime = now;
-  if((pauseMovement||dialogOpen||!todayPanel.hidden||transitionBusy||premiumPanelOpen()||document.querySelector("dialog[open]"))&&(keys.size||joystickPointerId!==null))clearDirectionalInput();
+  if(movementBlockedByUI()&&(keys.size||joystickPointerId!==null))clearDirectionalInput();
   const keyboardRight=Number(keys.has("d")||keys.has("arrowright"))-Number(keys.has("a")||keys.has("arrowleft"));
   const keyboardDown=Number(keys.has("s")||keys.has("arrowdown"))-Number(keys.has("w")||keys.has("arrowup"));
   const combinedX=keyboardRight+joystickVector.x, combinedY=keyboardDown+joystickVector.y, combinedLength=Math.hypot(combinedX,combinedY);
@@ -2671,7 +2698,7 @@ scene.onBeforeRenderObservable.add(() => {
   const movement = right.scale(inputRight).add(forward.scale(-inputDown));
   let x = movement.x, z = movement.z;
   const length = Math.hypot(x, z);
-  if (!pauseMovement && !dialogOpen && todayPanel.hidden && !transitionBusy && !premiumPanelOpen() && !(book.open || document.getElementById("journey").open || document.getElementById("castleMap").open || lessonUI?.dialog.open || narrativeUI?.dialog.open) && length > 0) {
+  if (!movementBlockedByUI() && length > 0) {
 
     // Analog deflection controls speed; digital diagonal input stays normalized.
     if(length>1){x/=length;z/=length;}
@@ -2708,7 +2735,8 @@ scene.onBeforeRenderObservable.add(() => {
     collider.position.z = player.position.z;
     const travel = lastMovementDebug.displacement;
     const moving = Math.hypot(travel.x, travel.z) > 1e-6;
-    if(moving&&actionSchedule&&progressRestoreComplete&&!restoring&&!transitionBusy&&!document.hidden&&todayPanel.hidden&&!document.querySelector("dialog[open]")){
+    if(moving&&questStep===0)completePortalArrival();
+    if(moving&&actionSchedule&&progressRestoreComplete&&!restoring&&!transitionBusy&&!document.hidden&&!document.querySelector("dialog[open]")){
       const clock=advanceExplorationClock({block:actionBlockIndex,minute:actionMinute,carry:actionMinuteCarry},dt,true);
       actionMinuteCarry=clock.carry;
       if(clock.minute!==actionMinute){actionMinute=clock.minute;renderClockChip();}
@@ -2790,7 +2818,7 @@ scene.onBeforeRenderObservable.add(() => {
     const needsLight=researchSpell==="lumen"||(inside && nearbyActor.requiresLight && !hall?.exploration?.isClaimed(nearbyActor.id));
     hint.textContent = (station?station.name.toUpperCase()+" · ":researchSpell==="clarus"?"2 / CLARUS · ":needsLight ? "1 / LUMEN · " : "E / INTERAGIR · ") + nearbyActor.label;
     touchInteract.textContent = station?station.name.toUpperCase()+" ✦":researchSpell==="clarus"?"CLARUS ✦":needsLight ? "LUMEN ✦" : nearbyActor.id==="academic-return"?(nearbyActor.destination==="hall"?"TÉRREO":"VOLTAR"):nearbyActor.kind==="grand-stair-landing"?"SUBIR":nearbyActor.kind==="stairs"?"ESCADARIA":nearbyActor.id==="residence-exit"?"TÉRREO":(nearbyActor.id==="residence-rest"||nearbyActor.id==="residence-private-rest")?"CAMA":(nearbyActor.id==="residence-chair"||nearbyActor.id==="residence-bench"||publicSeatTarget(activeRoom(),nearbyActor.id))?"SENTAR":(nearbyActor.id === "exit"||nearbyActor.id===gardenReturn.id||nearbyActor.id===cloisterReturn.id) ? "PÁTIO" :
-      districtId&&nearbyActor.id===districtById(districtId).ret.id?"CLAUSTRO":nearbyActor.id==="corujal-exit"?"VOLTAR":nearbyActor.id===CORUJAL_LINK.id?"CORUJAL":nearbyActor.id==="ceremony-exit"?"PÁTIO":nearbyActor.id==="ceremony-basin"?"BACIA":nearbyActor.id === "portal" && (canEnter()||canVisitCeremony()) ? "ENTRAR" : nearbyActor.label || "INTERAGIR";
+      districtId&&nearbyActor.id===districtById(districtId).ret.id?"CLAUSTRO":nearbyActor.id==="corujal-exit"?"VOLTAR":nearbyActor.id===CORUJAL_LINK.id?"CORUJAL":nearbyActor.id==="ceremony-exit"?"PÁTIO":nearbyActor.id==="ceremony-basin"?"BACIA":nearbyActor.id === "portal" ? ((canEnter()||canVisitCeremony())?"ENTRAR":"EXAMINAR PORTAL") : nearbyActor.id==="elowen"?"Conversar · Mestra Elowen":nearbyActor.id==="mural"?"Ler mural":nearbyActor.label || "INTERAGIR";
     touchInteract.setAttribute("aria-label","Interagir: "+nearbyActor.label);
     touchInteract.style.display = "block";
   } else {
