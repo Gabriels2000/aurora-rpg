@@ -269,18 +269,24 @@
 #ceremonyQuestionChoices button:focus-visible{outline:2px solid #e7c987;outline-offset:2px}
 #storyDialog.ceremony-dialog{max-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;bottom:calc(18px + env(safe-area-inset-bottom));overscroll-behavior:contain}
 @media(max-height:600px){#storyDialog.ceremony-dialog{padding:12px 16px;width:min(620px,calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)));bottom:calc(12px + env(safe-area-inset-bottom))}#ceremonyQuestionChoices{gap:5px;margin:7px 0}}
+
+#objectiveDirection{color:#f4d392;font:600 10px/1.3 system-ui;padding:4px 2px;letter-spacing:0}
+#objectiveDirection[hidden]{display:none}
+#worldGuide{position:absolute;pointer-events:none;transform:translate(-50%,-50%);color:#ffe7a4;font-size:18px;text-shadow:0 0 5px #d69b44,0 2px 4px #172129;line-height:1}
+#worldGuide[hidden],body.lote8-magic-review-active #worldGuide,body.castle-panorama #worldGuide{display:none}
+#castleMap .atlas-controls{flex-wrap:wrap}
 </style>
 <link rel="stylesheet" href="/src/ui/mobile-layout.css">
 <link rel="stylesheet" href="/src/ui/grimoire.css">
 </head>
 <body>
-  <main id="game"><canvas id="renderCanvas" aria-label="Piloto 3D do pátio da Academia Aurora" tabindex="-1"></canvas></main>
+  <main id="game"><canvas id="renderCanvas" aria-label="Piloto 3D do pátio da Academia Aurora" tabindex="-1"></canvas><div id="worldGuide" hidden aria-hidden="true">◆</div></main>
   <div id="hud"><div class="chip">✦ AURORA · A CHEGADA <span id="buildCommit">BUILD · __AURORA_BUILD_SHA__</span><span id="assetCredit">Texturas: Poly Haven (CC0)</span></div><div style="display:flex;gap:6px;pointer-events:auto;align-items:center"><button class="chip" id="cameraRotate" type="button" aria-label="Girar câmera 90 graus">↻ Câmera</button><details id="technicalHud" open><summary class="chip" id="technicalHudToggle" aria-label="Opções de câmera e gráficos">⚙ Opções</summary><div id="technicalHudControls"><div class="chip" id="fps">FPS —</div><button class="chip" id="cameraZoom" type="button" aria-label="Zoom da câmera" title="Alternar zoom · roda do mouse / + e − / pinça com dois dedos">100%</button><label class="chip">Gráficos <select id="quality" aria-label="Qualidade gráfica" style="background:#172a3d;color:#fff;border:0"><option value="auto">Auto</option><option value="low">Baixa</option><option value="balanced">Equilibrada</option><option value="high">Alta</option></select> <span id="qualityStatus">Auto</span></label><p id="screenOrientationHelp" role="note"><strong>Orientação da tela</strong><span>Retrato ou paisagem: desative o bloqueio de rotação do aparelho e gire-o. A câmera gira o cenário, não a tela.</span></p><output id="mobileBuildInfo" aria-label="Versão do jogo"></output></div></details></div></div>
   <div id="status" role="status" aria-live="polite">Exploração da Academia Aurora · WASD / setas ou analógico na tela · E para interagir · 1 para lançar Lumen</div>
   <aside id="miniMapPanel" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Abrir mapa da Academia">
     <header><strong>MAPA DO PÁTIO</strong><span id="miniMapCoords">Pátio central</span><span class="map-expand" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M5 3h8v8M13 3 3 13"/></svg></span></header>
     <canvas id="miniMapCanvas" width="192" height="148" role="img" aria-label="Mapa superior do pátio com posição do estudante e pontos de interesse"></canvas>
-    <div class="mini-map-legend"><span>Você</span><span>Objetivo</span></div>
+    <div id="objectiveDirection" hidden aria-live="polite"></div><div class="mini-map-legend"><span>Você</span><span>Objetivo</span></div>
   </aside>
   <dialog id="castleMap" aria-labelledby="castleMapTitle">
     <div class="map-dialog-header"><div><h2 id="castleMapTitle">Atlas da Academia Aurora</h2><p id="castleMapLocation"></p></div><button id="closeCastleMap" type="button" aria-label="Fechar mapa">×</button></div>
@@ -298,7 +304,7 @@
     </nav>
     <div class="atlas-layout">
       <div class="atlas-map"><canvas id="atlasCanvas" role="img" aria-label="Planta do setor selecionado"></canvas>
-        <div class="atlas-controls"><button type="button" id="atlasMinus" aria-label="Diminuir zoom">−</button><button type="button" id="atlasReset">Centralizar</button><button type="button" id="atlasPlus" aria-label="Aumentar zoom">+</button></div>
+        <div class="atlas-controls"><button type="button" id="atlasGuideSector">Traçar rota até o setor</button><button type="button" id="atlasClearGuide" hidden>Limpar rota</button></div><div class="atlas-controls"><button type="button" id="atlasMinus" aria-label="Diminuir zoom">−</button><button type="button" id="atlasReset">Centralizar</button><button type="button" id="atlasPlus" aria-label="Aumentar zoom">+</button></div>
         <button type="button" id="castleVistaButton" hidden>Vista do castelo · V</button>
       </div>
       <section class="atlas-floors" aria-label="Andares e alas"><h3>Castelo · oito andares</h3>
