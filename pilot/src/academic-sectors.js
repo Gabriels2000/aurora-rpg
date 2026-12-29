@@ -1,3 +1,4 @@
+import {observationDeskParts} from "./academic-observation-detail.js";
 import {createAmbientGovernor,createAmbientObjects} from "./enchanted-ambient.js";
 // Original modular castle architecture. Only an authorized sector is constructed.
 // The existing ground floor remains the first of eight main levels. All positions
@@ -765,6 +766,14 @@ export function makeAcademicSector(scene,id,state={}){
     }
   }
 
+  function observationComposition(kind,f,r){
+    detail(r,kind,()=>{for(const a of observationDeskParts(kind,f)){
+      const m=disciplinePalette[a.mat];
+      if(a.shape==="foil")foil(m,a.x,a.y,a.z,a.w,a.d,Math.PI/2,a.ry??0);
+      else if(a.shape==="cylinder")cyl(m,a.x,a.y,a.z,a.w,a.h,a.tess);
+      else box(m,a.x,a.y,a.z,a.w,a.h,a.d,0,a.ry??0);
+    }});
+  }
   function disciplineComposition(kind,f,r){const parts=disciplineParts(kind,f);renderDisciplineParts(parts,{box,cyl,taper,palette:disciplinePalette});mark(r,kind);}
   function book(x,y,z,w=.62,d=.45){
     box(wood,x,y,z,w,.11,d);box(ivory,x,y+.08,z,w*.94,.065,d*.93);
@@ -932,10 +941,10 @@ export function makeAcademicSector(scene,id,state={}){
           const archive=kind==="archive",cartography=rid.includes("cartografia"),creatures=rid.includes("criaturas");
           if(creatures){
             taper(leaf,x,h+.28,z,.16,.60,.50,7);taper(wine,x+w*.26,h+.20,z+.20,.13,.35,.36,7);
-            box(dark,x,h+.09,z,w*.82,.15,d*.80);mark(r,"natural-history-specimens");
+            box(dark,x,h+.09,z,w*.82,.15,d*.80);if(i<2)observationComposition("field-specimen-record",f,r);mark(r,"natural-history-specimens");
           }else if(cartography){
             box(ivory,x,h+.065,z,w*.86,.10,d*.78);box(slate,x,h+.13,z,w*.55,.05,d*.47,0,Math.PI/4);
-            cyl(brass,x,h+.16,z,.35,.08,8);mark(r,"cartography-table");
+            cyl(brass,x,h+.16,z,.35,.08,8);if(i<2)observationComposition("cartography-measuring-kit",f,r);mark(r,"cartography-table");
           }else if(archive){
             if(rid.includes("broken_seals")){
               box(dark,x,h+.24,z,w*.87,.45,d*.79);
@@ -966,6 +975,8 @@ export function makeAcademicSector(scene,id,state={}){
                 box(wood,x-w*.31,h+.32,z,.12,.61,d*.71);box(ivory,x+w*.28,h+.13,z,.51,.13,.41);
                 mark(r,"mezzanine-reading-nook");
               }
+            }else if(kind==="observatory"){
+              observationComposition(rid==="camara_instrumentos"?"optical-instrument-tray":"observatory-recording-desk",f,r);
             }else if(rid.includes("grupo")){
               box(ivory,x-w*.29,h+.07,z,.52,.08,.38);box(ivory,x+w*.29,h+.07,z,.52,.08,.38);
               box(slate,x,h+.16,z+.28,w*.75,.13,d*.29);mark(r,"group-research-workboard");

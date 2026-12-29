@@ -67,7 +67,7 @@ export const outdoorDistricts=Object.freeze([
   foundersProps,[
    actor("founders-memory","Marcos das três casas",0,-9.6,"Três marcos representam Aurora, Brumafria e Raizalta, as casas atuais da Academia. O monumento celebra a convivência; nenhuma história fundadora inédita é revelada aqui."),
    actor("founders-plaque","Placa de convivência",0,3.0,"Respeite as três casas e os caminhos autorizados. A leitura dos marcos não altera sua casa, seu progresso ou permissões."),
-   actor("founders-rest","Banco do bosque",14.2,1.2,"Sob as árvores, este banco oferece um lugar tranquilo de leitura e encontro. O descanso de fim de dia continua reservado à residência."),
+   actor("founders-rest","Banco do bosque",14.2,-1.25,"Sob as árvores, este banco oferece um lugar tranquilo de leitura e encontro. O descanso de fim de dia continua reservado à residência."),
    actor("founders-direction","Marco de retorno",-3,12.5,"Pátio dos Fundadores • o arco sul retorna ao Claustro dos Arcos.")
   ],[
    lane("founders-circulation",[[-3.2,4.2],[-3.2,7.2],[-1.8,7.2],[-1.8,4.2]],0),

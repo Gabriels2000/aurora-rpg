@@ -4,7 +4,7 @@ import {disciplineParts,renderDisciplineParts} from "./discipline-furnishings.js
 import {gardenExpansion,gardenAnnexes,gardenExpansionActors,expandedGardenLocation,renderGardenExpansion} from "./garden-expansion.js";
 // First accessible outdoor academic sector; all meshes are generated locally.
 // All walkable bridges and doors share the exact collision coordinates.
-import {Color3,Mesh,MeshBuilder,StandardMaterial,TransformNode} from "@babylonjs/core";
+import {Color3,Mesh,MeshBuilder,StandardMaterial,TransformNode,VertexBuffer,VertexData} from "@babylonjs/core";
 const rect=(minX,maxX,minZ,maxZ)=>({minX,maxX,minZ,maxZ});
 export const greenhouses=Object.freeze([-15,0,15].map((x,i)=>Object.freeze({id:"greenhouse-"+(i+1),label:["Estufa 1 · Botânica","Estufa 2 · Ervas","Estufa 3 · Coleções"][i],x,z:-1})));
 export const bridges=Object.freeze([-7.5,7.5].map((x,i)=>Object.freeze({id:"greenhouse-bridge-"+(i+1),label:"Ponte das estufas",x,z:4.5,width:6.8,depth:3.2})));
@@ -17,6 +17,30 @@ export const gardenReturn=Object.freeze({id:"garden-return",label:"Voltar ao pá
 export const gardenSpawn=Object.freeze({x:0,z:5.25});
 export const gardenCourtSpawn=Object.freeze({x:9.5,z:10.1});
 export const gardenGateCollider=Object.freeze({id:"garden-gate",minX:8.2,maxX:10.8,minZ:12.0,maxZ:12.35});
+// Footprints are shared by runtime collision and both maps. The west
+// return runs south INSIDE the old gate's left edge, preserving the
+// established x=7.55 approach/alameda route. The east wall joins the
+// non-walkable landscaping toward the existing east muralha.
+const gateFootprint=(id,minX,maxX,minZ,maxZ)=>Object.freeze({id,minX,maxX,minZ,maxZ});
+export const gardenGatewayColliders=Object.freeze([
+ gardenGateCollider,
+ gateFootprint("garden-gate-west-jamb",8.2,8.78,11.91,12.39),
+ gateFootprint("garden-gate-east-jamb",10.22,10.8,11.91,12.39),
+ gateFootprint("garden-gate-west-wall",8.2,8.78,12.36,13.94),
+ gateFootprint("garden-gate-east-wall",10.76,13.45,11.94,12.39),
+ gateFootprint("garden-gate-east-edging",13.45,17.48,12.00,12.36)
+]);
+export function recoverGardenGatewayPosition(x,z,blocked){
+ if(!Number.isFinite(x)||!Number.isFinite(z)||typeof blocked!=="function"||!blocked(x,z))return null;
+ const nearNew=gardenGatewayColliders.slice(1).some(r=>x>=r.minX-.34&&x<=r.maxX+.34&&z>=r.minZ-.34&&z<=r.maxZ+.34);
+ if(!nearNew)return null;
+ // Existing save records are unchanged; only an old coordinate now inside
+ // a newly solid footprint is nudged to its nearest valid local position.
+ for(let radius=.15;radius<=2.4;radius+=.15)for(let i=0;i<24;i++){const a=i*Math.PI/12,nx=x+radius*Math.cos(a),nz=z+radius*Math.sin(a);if(!blocked(nx,nz))return {x:nx,z:nz};}
+ return null;
+}
+export const GARDEN_GATE_OPEN_MS=560;
+
 export const gardenActors=Object.freeze([gardenReturn,...greenhouses.map((g,i)=>Object.freeze({...g,z:-2.1,radius:2.1,
   message:["Estufa de Botânica • Bancadas de observação e mudas de estudo. As atividades práticas serão orientadas pela professora Lysandra Florent.","Estufa de Ervas • Fileiras de vasos e plantas aromáticas. Aproxime-se para observar; os materiais ainda não podem ser coletados.","Estufa de Coleções • Plantas de diferentes habitats são preservadas aqui. O ingresso na estufa não libera os segredos dos anos futuros."][i]})),...gardenExpansionActors,...RESERVE_ACTORS]);
 export function gardenAuthorized(story,wallet){
@@ -43,16 +67,98 @@ export function gardenBlocked(x,z){
   return !gardenPlan.walkable.some(r=>contains(r,-.34))||gardenPlan.obstacles.some(r=>contains(r,.34));
 }
 export function makeGardenGateway(scene){
-  const root=new TransformNode("Portão dos Jardins • acesso acadêmico",scene);
-  const mat=new StandardMaterial("Jardins • portão de bronze",scene);mat.diffuseColor=Color3.FromHexString("#9b8258");mat.specularColor=new Color3(.12,.11,.09);
-  const parts=[];
-  function part(x,y,z,w,h,d){const m=MeshBuilder.CreateBox("cantaria do portão",{width:w,height:h,depth:d},scene);m.position.set(x,y,z);m.material=mat;parts.push(m);}
-  const {x}=gardenGate,z=12.15;
-  for(const side of [-1,1]){part(x+side*1.03,.22,z,.58,.44,.48);part(x+side*1.03,1.75,z,.36,2.7,.35);part(x+side*1.03,3.18,z,.58,.18,.46);}
-  part(x,3.38,z,2.58,.26,.44);part(x,3.65,z,1.35,.29,.36);part(x,.2,z,1.84,.14,.16);part(x,1.35,z,1.84,.11,.16);
-  for(let i=-3;i<=3;i++)part(x+i*.22,1.35,z,.055,2.12,.12);
-  const batch=Mesh.MergeMeshes(parts,true,true);batch.name="Jardins • portão visível";batch.parent=root;batch.isPickable=false;batch.freezeWorldMatrix();
-  return {root,batch};
+ const root=new TransformNode("Portão dos Jardins • acesso acadêmico",scene);
+ // Vertex colors permit all original masonry, iron and bronze to share
+ // ONE static batch, and each truly hinged leaf one dynamic batch.
+ const mat=new StandardMaterial("Jardins • cantaria e ferro antigo",scene);mat.diffuseColor=Color3.White();mat.specularColor=new Color3(.07,.07,.06);
+ const C={stone:"#858A7D",stoneDark:"#616B62",course:"#92928A",trim:"#A5A08D",moss:"#657655",iron:"#303D3E",bronze:"#746950",shadow:"#42534B"};
+ const stoneTones=[C.stone,"#777F73","#929184","#7E857A","#99988B",C.stoneDark];
+ const masonry=[];
+ function tint(m,color){const c=Color3.FromHexString(color),v=new Float32Array(m.getTotalVertices()*4);for(let i=0;i<v.length;i+=4){v[i]=c.r;v[i+1]=c.g;v[i+2]=c.b;v[i+3]=1;}m.setVerticesData(VertexBuffer.ColorKind,v);m.material=mat;return m;}
+ function part(target,color,x,y,z,w,h,d,rz=0){const m=MeshBuilder.CreateBox("garden-gateway-piece",{width:w,height:h,depth:d},scene);m.position.set(x,y,z);m.rotation.z=rz;target.push(tint(m,color));return m;}
+ // Eight-vertex masonry pieces with true flat normals and UVs; the
+ // stone faces and beveled caps retain the same exact footprint.
+ function solid(target,color,vertices,flip=false){
+   const m=new Mesh("garden-dressed-stone",scene),pos=vertices.flat(),idx=[0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7],normals=[],uv=[];
+   if(flip)for(let i=0;i<idx.length;i+=3)[idx[i+1],idx[i+2]]=[idx[i+2],idx[i+1]];
+   VertexData.ComputeNormals(pos,idx,normals);for(const [x,y,z] of vertices)uv.push(x*.25+z*.25,y*.25);
+   const vd=new VertexData();vd.positions=pos;vd.indices=idx;vd.normals=normals;vd.uvs=uv;vd.applyToMesh(m);m.convertToFlatShadedMesh();target.push(tint(m,color));return m;
+ }
+ function beveledCap(target,color,x,y,z,w,h,d){
+   const bottom=y-h/2,top=y+h/2,shrink=Math.min(.10,w*.19,d*.19),a=w/2,b=d/2,c=a-shrink,e=b-shrink;
+   // Order faces clockwise as viewed from outside in Babylon LH convention.
+   return solid(target,color,[[x-a,bottom,z-b],[x+a,bottom,z-b],[x+a,bottom,z+b],[x-a,bottom,z+b],[x-c,top,z-e],[x+c,top,z-e],[x+c,top,z+e],[x-c,top,z+e]]);
+ }
+ function archStone(color,x,z,a,b){
+   const r0=.86,r1=1.17,cy=2.44,depth=.40,pt=(r,t,zz)=>[x+Math.cos(t)*r,cy+Math.sin(t)*r,zz];
+   return solid(masonry,color,[pt(r0,a,z-depth/2),pt(r1,a,z-depth/2),pt(r1,b,z-depth/2),pt(r0,b,z-depth/2),pt(r0,a,z+depth/2),pt(r1,a,z+depth/2),pt(r1,b,z+depth/2),pt(r0,b,z+depth/2)],true);
+ }
+ function batch(parts,name,parent,freeze=false){const m=Mesh.MergeMeshes(parts,true,true);m.name=name;m.parent=parent;m.material=mat;m.useVertexColors=true;m.isPickable=false;m.checkCollisions=false;if(freeze)m.freezeWorldMatrix();return m;}
+ const {x}=gardenGate,z=12.15;
+ // Stone jambs, individually articulated courses, rounded voussoirs and
+ // keystone. All footing widths lie inside validated physical footprints.
+ for(const side of [-1,1]){
+   const px=x+side*1.01;part(masonry,C.stoneDark,px,.11,z,.58,.22,.48);
+   for(let i=0;i<6;i++)part(masonry,stoneTones[(i+(side>0?2:0))%stoneTones.length],px,.23+i*.36+.175,z,i%2?.49:.53,.35,i%2?.37:.39);
+   part(masonry,C.stoneDark,px,2.33,z,.54,.09,.42);
+   beveledCap(masonry,C.trim,px,2.43,z,.57,.17,.46);
+ }
+ for(let i=0;i<11;i++){const a=Math.PI*i/11+.008,b=Math.PI*(i+1)/11-.008;archStone(i===5?C.trim:stoneTones[(i*3+1)%stoneTones.length],x,z,a,b);}
+ beveledCap(masonry,C.trim,x,3.60,z,.36,.23,.44);
+ // Original small leaf relief on both faces, a restrained academic motif.
+ for(const face of [-1,1]){const zz=z+face*.224;part(masonry,C.bronze,x,3.57,zz,.035,.12,.018);part(masonry,C.bronze,x-.052,3.61,zz,.032,.09,.018,-.65);part(masonry,C.bronze,x+.052,3.61,zz,.032,.09,.018,.65);}
+ // Low west return reaches toward the garden edging while preserving the
+ // old east-side approach. East wall continues visibly to the muralha.
+ function lowWall(r,height,alongZ=false){
+   const w=r.maxX-r.minX,d=r.maxZ-r.minZ,cx=(r.minX+r.maxX)/2,cz=(r.minZ+r.maxZ)/2,length=alongZ?d:w;
+   const rows=height<.6?2:3,n=Math.max(1,Math.ceil(length/.63)),unit=length/n,course=(height-.24)/rows;
+   for(let row=0;row<rows;row++){
+     // Half stones at alternating ends give believable staggered joints.
+     const cuts=[-length/2];for(let i=0;i<=n;i++){const t=-length/2+(i+(row%2?.5:0))*unit;if(t>-length/2+.02&&t<length/2-.02)cuts.push(t);}cuts.push(length/2);
+     for(let i=1;i<cuts.length;i++){const len=cuts[i]-cuts[i-1]-.014,offset=(cuts[i]+cuts[i-1])/2,col=stoneTones[(i*3+row*2+(alongZ?1:0))%stoneTones.length];
+       part(masonry,col,cx+(alongZ?0:offset),.13+(row+.5)*course,cz+(alongZ?offset:0),alongZ?w-.06:len,course-.012,alongZ?len:d-.05);}
+   }
+   part(masonry,C.stoneDark,cx,.07,cz,w-.02,.14,d-.02);
+   part(masonry,C.stoneDark,cx,height-.13,cz,w-.045,.045,d-.045);
+   beveledCap(masonry,C.trim,cx,height-.054,cz,w,.115,d);
+   for(let i=0;i<Math.ceil(length/.9);i++){const t=length/(Math.ceil(length/.9))*(i+.5)-length/2;part(masonry,C.moss,cx+(alongZ?0:t),height+.005,cz+(alongZ?t:0),alongZ?.19:.34,.015,alongZ?.34:.19);}
+ }
+ lowWall(gardenGatewayColliders[3],1.02,true);lowWall(gardenGatewayColliders[4],1.02);lowWall(gardenGatewayColliders[5],.48);
+ for(const [px,pz,w,d] of [[8.49,13.69,.56,.50],[13.21,z,.48,.44]]){
+   part(masonry,C.stoneDark,px,.12,pz,w,.24,d);part(masonry,C.course,px,.73,pz,w-.025,.84,d-.025);
+   part(masonry,C.stone,px,1.17,pz,w-.045,.16,d-.03);beveledCap(masonry,C.trim,px,1.30,pz,w,.15,d);
+ }
+ const staticBatch=batch(masonry,"Jardins • portal de cantaria e muralha",root,true);
+ const hinges=[-1,1].map(side=>{
+   const pivot=new TransformNode("garden-gate-hinge-"+side,scene);pivot.parent=root;pivot.position.set(x+side*.92,0,z);
+   const parts=[],dir=-side,width=.92;
+   for(const y of [.28,1.35,2.23])part(parts,C.iron,dir*width/2,y,0,width,.10,.10);
+   part(parts,C.iron,dir*width/2,.42,0,width,.055,.08);
+   part(parts,C.bronze,dir*.055,1.28,0,.10,2.28,.12);part(parts,C.iron,dir*(width-.045),1.28,0,.09,2.30,.10);
+   for(let i=0;i<4;i++){const px=dir*(.18+i*.19),h=2.09+i*.075;part(parts,C.iron,px,h/2+.16,0,.055,h,.08);part(parts,C.bronze,px,h+.20,0,.09,.12,.09,Math.PI/4);}
+   // Cast-iron geometric tracery on both faces. One central diamond
+   // and lower cross-braces read at normal camera scale.
+   for(const zz of [-.031,.031]){
+     const center=dir*.46;
+     for(const [dx,dy,rz] of [[-.10,-.10,-Math.PI/4],[.10,-.10,Math.PI/4],[-.10,.10,Math.PI/4],[.10,.10,-Math.PI/4]])
+       part(parts,C.iron,center+dx,1.82+dy,zz,.045,.29,.035,rz);
+     part(parts,C.bronze,center,1.82,zz,.105,.105,.035,Math.PI/4);
+     part(parts,C.iron,center,.87,zz,.045,.78,.035,Math.PI/4);
+     part(parts,C.iron,center,.87,zz,.045,.78,.035,-Math.PI/4);
+   }
+   // Subdued bronze handle/hinge fittings, not luminous yellow.
+   part(parts,C.bronze,dir*(width-.18),1.18,.07,.17,.11,.12);
+   for(const y of [.42,1.80])part(parts,C.bronze,dir*.035,y,.045,.14,.20,.14);
+   return {side,pivot,mesh:batch(parts,"Jardins • folha de ferro "+side,pivot)};
+ });
+ let state="closed",start=0,progress=0,opened=null,openFrame=false;
+ const setAngle=v=>{progress=v;for(const h of hinges)h.pivot.rotation.y=h.side*(Math.PI*.53)*v;};
+ function close(){state="closed";opened=null;openFrame=false;setAngle(0);}
+ function open(now,callback){if(state!=="closed")return false;state="opening";start=now;opened=typeof callback==="function"?callback:null;openFrame=false;return true;}
+ function update(now){if(state==="opening"){const t=Math.max(0,Math.min(1,(now-start)/GARDEN_GATE_OPEN_MS));setAngle(t*t*(3-2*t));if(t>=1){state="open";openFrame=false;}}
+   else if(state==="open"&&!openFrame){openFrame=true;const cb=opened;opened=null;cb?.();}}
+ const status=()=>({state,progress,hinges:hinges.map(h=>h.pivot.rotation.y),triangles:[staticBatch,...hinges.map(h=>h.mesh)].reduce((n,m)=>n+m.getTotalIndices()/3,0),drawGroups:3});
+ return {root,batch:staticBatch,leaves:hinges.map(h=>h.mesh),open,close,update,status,dispose(){root.dispose(false,false);mat.dispose(false,false);}};
 }
 export function makeGreenhouseGarden(scene){
   const root=new TransformNode("Jardins • três estufas e pontes",scene),groups=new Map(),overhead=[];

@@ -362,6 +362,8 @@ jobs:
           export AURORA_CHROMIUM="$AURORA_CHROMIUM_PATH"
           mkdir -p ../artifacts/review/{arrival,cloister,districts,ceremony,passage,corujal,reserve,pose,enchanted,staircase,exterior,premium}
           run_gate lote7-arrival env AURORA_TEST_URL=http://127.0.0.1:4173/ ARRIVAL_CAPTURES=../artifacts/review/arrival node test-arrival-court-extension-browser.mjs
+          run_gate lote7-garden-gateway env AURORA_PREVIEW_URL=http://127.0.0.1:4173 AURORA_GATE_ARTIFACTS=../artifacts/review/arrival/gateway node test-garden-gateway-browser.mjs
+          run_gate lote7-public-seats env AURORA_PREVIEW_URL=http://127.0.0.1:4173 node test-public-seats-browser.mjs
           run_gate lote7-cloister env AURORA_TEST_URL=http://127.0.0.1:4173/ AURORA_CAPTURE_DIR=../artifacts/review/cloister node test-cloister-court-browser.mjs
           run_gate lote7-districts env AURORA_TEST_URL=http://127.0.0.1:4173/ AURORA_CAPTURE_DIR=../artifacts/review/districts node test-outdoor-districts-browser.mjs
           run_gate lote7-ceremony env AURORA_PREVIEW_URL=http://127.0.0.1:4173 AURORA_CEREMONY_ARTIFACTS=../artifacts/review/ceremony AURORA_CEREMONY_ART_DPR=1 node test-ceremony-browser.mjs
