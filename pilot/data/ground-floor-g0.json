@@ -45,7 +45,7 @@
   "anchorVerified": false,
   "assetPath": null,
   "snapTargetY": null,
-  "loadPolicy": "lazy-create-on-first-entry; dispose all sector meshes and owned materials on exit; preserve shared courtyard texture",
+  "loadPolicy": "SectorManager.load: unload current sector before creating a different sector; lazy-create ground-floor-main on first entry",
   "budgets": {
     "drawCallsPerSector": 150,
     "activeLightsTarget": 2,
@@ -58,6 +58,6 @@
     "productionDeploy": false,
     "unlockOtherFloors": false
   },
-  "unloadPolicy": "on-exit: TransformNode.dispose(false,false) plus owned material disposal; assert zero child meshes remain",
-  "multiSectorManager": "not required for single authorized G0 sector; implement before introducing additional sectors"
+  "unloadPolicy": "SectorManager.unload: call sector.dispose(); dispose all child meshes and owned materials; preserve shared courtyard texture; assert zero remaining child meshes",
+  "multiSectorManager": "implemented; G0 is the only registered/authorized sector"
 }

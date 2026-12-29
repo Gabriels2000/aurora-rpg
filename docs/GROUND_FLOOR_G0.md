@@ -15,10 +15,11 @@
 - Colunas, vigas, frisos e vitrais compartilham os materiais/batches já existentes; nenhuma luz dinâmica ou dependência nova.
 
 ## Estado real de carregamento
+- `SectorManager` controla o setor ativo: `load()` descarrega o setor anterior antes de criar outro; `unload()` chama o `dispose()` real do setor.
 - O salão é criado sob demanda na primeira entrada e destruído ao sair: `TransformNode.dispose(false,false)` remove os meshes filhos; os materiais pertencentes ao setor também são descartados.
 - A textura de madeira compartilhada com o pátio é destacada antes de descartar os materiais, evitando destruir um recurso compartilhado.
 - O smoke test registra quantidade de filhos antes/depois do descarte e exige zero mesh remanescente.
-- Ainda não existe `SectorManager` genérico para múltiplos setores. Como G0 é o único setor autorizado, o ciclo isolado de criação/descarte do térreo está implementado; a abstração multi-setor fica fora deste gate.
+- O `SectorManager` já aplica a regra de exclusão mútua, mas G0 continua sendo o único setor registrado/autorizado. Não cadastrar ou abrir outros setores antes da aprovação.
 
 ## Gate G0 — ainda pendente
 - `anchorVerified: false`

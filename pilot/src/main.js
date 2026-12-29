@@ -1,4 +1,5 @@
 import { mountJourney } from "./journey.js";
+import { SectorManager } from "./sector-manager.js";
 import { stops, errands, plan, blocked, makeHall } from "./reception.js";
 import "@babylonjs/loaders/glTF";
 import { mountAfterCourtyardCutscene } from "./cutscenes/after-courtyard.js";
@@ -403,6 +404,7 @@ let actionDay = 1, actionBlockIndex = 2;
 let spellUnlocked = false;
 let litLanterns = [];
 let selectedHouse = null;
+const sectorManager = new SectorManager();
 let hall = null, inside = false, registration = 0, prepared = false;
 let outdoorRoot = null, outdoorDetails = [];
 function canEnter() {
@@ -839,13 +841,12 @@ function closeDialog() {
   if (!pauseMovement) advanceScheduleBlock();
 }
 let nearbyLantern = null;
-let hallDisposals=0,lastHallDisposal=null;
+let lastHallDisposal=null;
 function showRoom(enabled) {
-  if (enabled && !hall) hall = makeHall(scene, mats.wood.albedoTexture);
+  if (enabled && !hall) hall = sectorManager.load("ground-floor-main",()=>makeHall(scene,mats.wood.albedoTexture));
   if (!enabled && hall) {
-    lastHallDisposal=hall.dispose();
+    lastHallDisposal=sectorManager.unload();
     hall = null;
-    hallDisposals++;
   }
   inside = enabled;
   hall?.root.setEnabled(inside);
@@ -1167,7 +1168,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
   },
   get spawnCollision() { return { blocked: isMovementBlocked(0, 10), xProbe: isMovementBlocked(0.1, 10), zProbe: isMovementBlocked(0, 10.1), clear: courtyardMeta !== null && !isMovementBlocked(0, 10) }; },
   getHallProbe(x,z) { return { blocked: inside ? blocked(x,z) : true, bounds: plan.bounds }; },
-  getSectorStatus() { return {loaded:!!hall,disposedCount:hallDisposals,childMeshes:hall?.root.getChildMeshes(false).length??0,lastDisposal:lastHallDisposal}; },
+  getSectorStatus() { return {...sectorManager.getStatus(),loaded:!!hall,childMeshes:hall?.root.getChildMeshes(false).length??0,lastDisposal:lastHallDisposal}; },
   getCollisionProbe(x, z) {
     const obstacle = courtyardMeta?.obstacles?.find(r => x >= r.minX - 0.34 && x <= r.maxX + 0.34 && z >= r.minZ - 0.34 && z <= r.maxZ + 0.34);
     return { blocked: isMovementBlocked(x, z), obstacleId: obstacle?.id ?? null };
