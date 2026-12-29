@@ -20,6 +20,7 @@ const npcSchema = read("npcs.schema.json");
 const runtimeSource = fs.readFileSync(path.join(root, "src", "main.js"), "utf8");
 const htmlSource = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const canonMarkdown = fs.readFileSync(path.join(root, "../docs/academia-aurora-canon.md"), "utf8");
+const castleCanonMarkdown = fs.readFileSync(path.join(root, "../docs/CASTELO_VIVO_EXPANSIVEL.md"), "utf8");
 
 const validateSpecialSpaces = (spaces) => {
   for (const item of spaces) {
@@ -286,6 +287,24 @@ assert.ok(runtimeSource.includes('fetch("/data/schedule.json")'), "runtime sched
 assert.ok(runtimeSource.includes("new ParticleSystem") && runtimeSource.includes("autumn-golden-leaves") && runtimeSource.includes("warm-fireflies"), "autumn particles must use local ParticleSystem instances");
 assert.ok(runtimeSource.includes("if (!pauseMovement) advanceScheduleBlock()"), "action-block time must remain frozen while paused");
 assert.ok(!/Aprenda Lume(?!n)|Use Lume(?!n)|Feitiço aprendido: LUME(?!N)/.test(runtimeSource), "player-facing spell name must be Lumen");
+
+assert.match(castleCanonMarkdown, /Versão:\*\* 1\\.2\\.0/);
+assert.equal(castleCanonMarkdown.split(/\\r?\\n/).filter(line => /^## \\d+\\./.test(line)).length, 22, "castle expansion document must contain 22 numbered sections");
+assert.equal(world.castleExpansion.supplementalModules.length, 26, "26 complementary castle modules");
+assert.equal(world.castleExpansion.functionalItemCatalog.length, 26, "26 functional castle items");
+assert.equal(new Set(world.castleExpansion.supplementalModules.map(x=>x.id)).size, 26, "supplemental module IDs must be unique");
+assert.equal(new Set(world.castleExpansion.functionalItemCatalog.map(x=>x.id)).size, 26, "functional item IDs must be unique");
+const castleItemIds = new Set(world.castleExpansion.functionalItemCatalog.map(x=>x.id));
+assert.ok(world.castleExpansion.supplementalModules.every(x=>x.status==="PLANNED" && x.itemRefs.every(id=>castleItemIds.has(id))), "every planned module must reference existing canonical items");
+assert.equal(world.castleExpansion.residentialWingPlans.length, 3, "three residential wing plans");
+assert.ok(world.castleExpansion.residentialWingPlans.every(x=>x.levels===3 && x.status==="PLANNED"), "each house residence has three planned levels");
+assert.equal(world.castleExpansion.towerExpansion.length, 3, "North, South and Clock towers");
+assert.ok(world.specialSpaces.some(x=>x.startsWith("Torre do Relógio")), "clock tower must exist in special-space canon");
+assert.deepEqual(story.castleExpansion.supplementalModules, world.castleExpansion.supplementalModules, "story and world supplemental modules must match");
+assert.deepEqual(story.castleExpansion.functionalItemCatalog, world.castleExpansion.functionalItemCatalog, "story and world functional item catalogs must match");
+assert.deepEqual(story.castleExpansion.residentialWingPlans, world.castleExpansion.residentialWingPlans, "story and world residential plans must match");
+assert.deepEqual(story.castleExpansion.towerExpansion, world.castleExpansion.towerExpansion, "story and world tower plans must match");
+
 
 console.log("AURORA_CANON_VALIDATION_PASS", JSON.stringify({
   files: 11, coreSubjects: curriculum.coreSubjects.length,
