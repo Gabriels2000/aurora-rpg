@@ -2254,7 +2254,7 @@ scene.onBeforeRenderObservable.add(() => {
 
 // Suppress procedural substitutes: a GLB failure must be explicit, never look like a successful fallback.
 blockoutMeshes.forEach(mesh => { mesh.setEnabled(false); mesh.isPickable = false; });
-// No runtime teacher or character substitutes remain; only Blender GLBs are visible.
+// Disable initial blockout while retaining imported courtyard/character and batched mentor refinement.
 // Keep the invisible collision capsule, disable every other procedural visual mesh.
 const proceduralDecorMeshes = [...scene.meshes].filter(mesh => mesh !== collider);
 proceduralDecorMeshes.forEach(mesh => { mesh.setEnabled(false); mesh.isPickable = false; });
@@ -2298,60 +2298,88 @@ async function preflightGlb(url) {
   if (response.status !== 200) throw new Error(url + " HTTP " + response.status + " | content-type: " + mime);
   if (/text\/html/i.test(mime) || (size > 0 && size < 20)) throw new Error(url + " resposta GLB inválida | HTTP " + response.status + " | content-type: " + mime + " | bytes: " + size);
 }
-function addMentorDetails() {
-  const mentor = storyActors.find(actor => actor.id === "elowen");
-  const gold = material("Elowen | filigree", "#efbb50", 0.45, 0.32);
-  gold.emissiveColor = new Color3(0.34, 0.16, 0.025);
-  const dark = material("Elowen | eyes and braid", "#452332");
-  const jade = material("Elowen | embroidered stole", "#218583");
-  jade.emissiveColor = new Color3(0.012, 0.084, 0.074);
-  const porcelain = material("Elowen | warm features", "#f0b58a");
-  const groups = new Map();
-  const batches = [];
-  function bead(mat, x, y, z, width, height, depth, tilt = 0) {
-    const bead = MeshBuilder.CreateSphere("detail", {
-      segments: 6, diameterX: width, diameterY: height, diameterZ: depth
-    }, scene);
-    bead.position.set(mentor.x + x, y, mentor.z + z);
-    bead.rotation.z = tilt;
-    bead.material = mat;
-    if (!groups.has(mat)) groups.set(mat, []);
-    groups.get(mat).push(bead);
+function addMentorDetails(importedMeshes) {
+  const mentor=storyActors.find(actor=>actor.id==="elowen");
+  // These two dedicated original cylindrical meshes overlap the head/collar and
+  // each other. Do not touch any other baked courtyard geometry or the GLB.
+  for(const m of importedMeshes){
+    const name=m.material?.name||"";
+    if(name==="Elowen layered robe"||name==="Elowen teal mantle"){m.visibility=0;m.isPickable=false;shadows?.removeShadowCaster(m);}
+    // Keep Elowen's original baked face, swept hair, book and shared rune dais.
+    if(name.startsWith("Elowen warm ")){
+      m.position.y+=.08;m.position.z-=.115;
+      m.useVertexColors=false;
+    }
+    if(name==="Elowen chestnut hair"){
+      m.position.y+=.08;m.position.z-=.085;
+      m.material.albedoColor=Color3.FromHexString("#623d2b");
+      m.material.emissiveColor=new Color3(.025,.012,.007);
+    }
+    if(name==="Elowen illuminated amber book"){
+      m.material.emissiveIntensity=.30;
+      m.material.emissiveColor=new Color3(.34,.13,.025);
+    }
   }
-  for (const side of [-1, 1]) {
-    bead(dark, side * 0.106, 2.074, 0.355, 0.053, 0.089, 0.052);
-    bead(dark, side * 0.155, 2.244, 0.238, 0.37, 0.17, 0.25, -side * 0.31);
-    bead(gold, side * 0.275, 1.96, 0.224, 0.078, 0.125, 0.075);
-    bead(dark, side * 0.248, 1.99, 0.105, 0.126, 0.46, 0.154, side * 0.19);
-    bead(jade, side * 0.27, 1.58, 0.355, 0.23, 0.83, 0.245, -side * 0.54);
-    bead(gold, side * 0.147, 1.79, 0.478, 0.038, 0.405, 0.046, -side * 0.83);
+  const gold=material("Elowen | filigree","#b99045",.5,.15);
+  gold.emissiveColor=new Color3(.13,.065,.012);
+  const dark=material("Elowen | eyes and braid","#27201e",.94);
+  const jade=material("Elowen | embroidered stole","#286566",.94);
+  jade.emissiveColor=new Color3(.023,.044,.041);
+  const porcelain=material("Elowen | warm features","#ae7857",.9);
+  porcelain.emissiveColor=new Color3(.045,.025,.018);
+  // Reuse the original baked face geometry, but match the complexion to one color
+  // without its old dark baked ambient occlusion multiplying twice.
+  for(const m of importedMeshes)if((m.material?.name||"").startsWith("Elowen warm "))m.material=porcelain;
+  const groups=new Map();
+  function add(mesh,mat,x,y,z,tilt=0){
+    mesh.position.set(mentor.x+x,y,mentor.z+z);mesh.rotation.z=tilt;mesh.material=mat;
+    if(!groups.has(mat))groups.set(mat,[]);groups.get(mat).push(mesh);
   }
-  bead(porcelain, 0, 2.03, 0.149, 0.53, 0.568, 0.46);
-  bead(porcelain, 0, 2.017, 0.379, 0.062, 0.085, 0.071);
-  bead(dark, 0, 2.34, -0.083, 0.40, 0.38, 0.39);
-  const skirt = MeshBuilder.CreateCylinder("robe", {height: 1.27, diameterTop: 0.88, diameterBottom: 1.47, tessellation: 16}, scene);
-  skirt.position.set(mentor.x, 0.83, mentor.z);
-  skirt.material = jade;
-  groups.get(jade).push(skirt);
-  for (const [height, diameter, thickness, mat] of [[0.21,1.44,0.055,gold],[0.145,3.36,0.062,gold],[0.139,3.25,0.12,jade]]) {
-    const ring = MeshBuilder.CreateTorus("inlay", {diameter,thickness,tessellation:36},scene);
-    ring.position.set(mentor.x, height, mentor.z);
-    ring.material = mat;
-    groups.get(mat).push(ring);
+  const bead=(mat,x,y,z,w,h,d,tilt=0)=>add(MeshBuilder.CreateSphere("mentor detail",{segments:6,diameterX:w,diameterY:h,diameterZ:d},scene),mat,x,y,z,tilt);
+  const cylinder=(mat,x,y,z,h,top,bottom,tilt=0)=>add(MeshBuilder.CreateCylinder("mentor fabric",{height:h,diameterTop:top,diameterBottom:bottom,tessellation:16},scene),mat,x,y,z,tilt);
+  const box=(mat,x,y,z,w,h,d,tilt=0)=>add(MeshBuilder.CreateBox("mentor fabric detail",{width:w,height:h,depth:d},scene),mat,x,y,z,tilt);
+  // A single coherent tapered body with rounded shoulder yoke and waist.
+  const profile=[[.53,.18],[.52,.26],[.47,.57],[.39,.89],[.31,1.15],[.32,1.29],[.39,1.46],[.37,1.55],[.25,1.67],[.16,1.70]].map(([radius,y])=>new Vector3(radius,y,0));
+  const robe=MeshBuilder.CreateLathe("mentor continuous robe",{shape:profile,tessellation:20,cap:Mesh.CAP_ALL},scene);
+  robe.scaling.z=.76;add(robe,jade,0,0,0);
+  // Flush, subdued cap masks only the old shared rune circle intersecting pavers.
+  cylinder(dark,0,.157,0,.064,3.25,3.25);
+  bead(porcelain,0,1.82,.055,.24,.35,.25);
+  cylinder(gold,0,1.66,.025,.055,.39,.41);
+  const hem=MeshBuilder.CreateCylinder("mentor fitted hem",{height:.035,diameterTop:1.05,diameterBottom:1.06,tessellation:20},scene);
+  hem.scaling.z=.76;add(hem,gold,0,.215,0);
+  for(const side of [-1,1]){
+    // Face is the original baked sphere. Only small readable eyes and brows
+    // are placed on its approach side; no second face or detached fringe.
+    bead(dark,side*.105,2.08,.348,.045,.060,.028);
+    bead(dark,side*.107,2.146,.333,.087,.020,.026,-side*.12);
+    bead(porcelain,side*.243,1.99,.145,.079,.13,.09);
+    bead(gold,side*.255,1.94,.165,.047,.065,.045);
+    // Rounded tapered sleeves, cuff and hands (a quiet, neutral pose).
+    bead(jade,side*.37,1.42,.015,.26,.65,.30,side*.24);
+    if(side<0){
+      bead(jade,-.46,1.12,.040,.20,.44,.23,-.14);
+      bead(gold,-.47,1.00,.055,.19,.055,.20);
+      bead(porcelain,-.49,.92,.070,.15,.19,.17,-.06);
+    }else{
+      // The original amber field book is on her right, just behind the forearm.
+      const arm=MeshBuilder.CreateSphere("mentor bent sleeve",{segments:6,diameterX:.22,diameterY:.41,diameterZ:.23},scene);
+      arm.rotation.x=.96;add(arm,jade,.47,1.23,-.16,.08);
+      bead(gold,.51,1.16,-.32,.18,.12,.12);
+      bead(porcelain,.54,1.17,-.365,.16,.18,.15);
+    }
+    box(gold,side*.125,1.55,.248,.035,.31,.027,-side*.56);
+    // Short, inset ornamental embroidery instead of large floating blobs.
+    box(gold,side*.16,.28,.404,.022,.23,.021,-side*.18);
   }
-  const dais = MeshBuilder.CreateCylinder("dais", {height:0.04,diameter:3.23,tessellation:36},scene);
-  dais.position.set(mentor.x,0.121,mentor.z);
-  dais.material = dark;
-  groups.get(dark).push(dais);
-  bead(gold, 0, 1.64, 0.524, 0.32, 0.365, 0.095);
-  bead(jade, 0, 1.64, 0.579, 0.194, 0.239, 0.06);
-  bead(gold, 0, 1.65, 0.612, 0.058, 0.142, 0.02);
-  for (const [mat, parts] of groups) {
-    const batch = Mesh.MergeMeshes(parts, true);
-    batch.name = mat.name;
-    batch.isPickable = false;
-    batch.freezeWorldMatrix();
-    batches.push(batch);
+  bead(porcelain,0,2.025,.375,.075,.085,.076);
+  bead(dark,0,1.943,.337,.083,.021,.025);
+  bead(gold,0,1.49,.279,.16,.19,.053);
+  bead(jade,0,1.49,.308,.095,.11,.036);
+  const batches=[];
+  for(const [mat,parts] of groups){
+    const batch=Mesh.MergeMeshes(parts,true);
+    batch.name=mat.name;batch.isPickable=false;batch.freezeWorldMatrix();batches.push(batch);
   }
   return batches;
 }
@@ -2419,7 +2447,7 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
     });
     // Details on the approach side of the baked teacher. Keep her original
     // silhouette and interaction anchor. Merge matching pieces into static batches.
-    const details = addMentorDetails();
+    const details = addMentorDetails(result.meshes);
     details.push(...makeCourtyardFacade(scene));
     details.push(makeGardenGateway(scene).batch);
     outdoorRoot = courtyardRoot;

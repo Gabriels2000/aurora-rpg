@@ -327,6 +327,7 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: Browser smoke test
+        id: browser_gates
         run: |
           mkdir -p ../artifacts/review
           cp ../artifacts/blender/courtyard_preview.png ../artifacts/review/courtyard_preview.png
@@ -335,36 +336,45 @@ jobs:
           cp ../artifacts/protagonist/*.png ../artifacts/review/
           npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/aurora-vite-preview.log 2>&1 &
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
-          npm run test:browser
-          RESIDENCE_TEST_URL=http://127.0.0.1:4173 node test-residence-browser.mjs
-          RESIDENCE_TEST_URL=http://127.0.0.1:4173 node test-residence-wings-browser.mjs
-          RESIDENCE_TEST_URL=http://127.0.0.1:4173 node test-residence-wings-touch.mjs
-          GARDEN_TEST_URL=http://127.0.0.1:4173 node test-garden-polish-touch.mjs
-          AURORA_TEST_URL=http://127.0.0.1:4173/ node test-expanded-rooms-browser.mjs
-          CAMERA_TEST_URL=http://127.0.0.1:4173 node test-camera-browser.mjs
-          node test-lesson-browser.mjs
-          node test-narrative-browser.mjs
-          node test-school-population-browser.mjs
-          node test-school-daily-life-browser.mjs
-          node test-academic-browser.mjs
-          node test-academic-all-routes-browser.mjs
-          node test-magic-lessons-browser.mjs
-          node test-grimoire-browser.mjs
-          node test-research-browser.mjs
-          node test-rune-close-browser.mjs
-          node test-journey-recovery-browser.mjs
-          node test-undo-recovery-browser.mjs
-          node test-offline-context-browser.mjs
-          node test-internal-clock-browser.mjs
-          AURORA_SOAK_SECONDS=60 node test-sector-soak.mjs
-          node test-temporus-browser.mjs
-          AURORA_CAPTURE_DIR=../artifacts/review node test-courtyard-facade-browser.mjs
-          AURORA_VISUAL_DPR=.9 AURORA_CAPTURE_DIR=../artifacts/review/visual-audit node visual-regression.mjs
-          AURORA_VISUAL_DPR=.9 AURORA_CAPTURE_DIR=../artifacts/review/visual-audit-supplements AURORA_VISUAL_SUPPLEMENT=1 node visual-regression.mjs
-          AURORA_VISUAL_DPR=.9 AURORA_CAPTURE_DIR=../artifacts/review/visual-residences AURORA_VISUAL_RESIDENCES=1 node visual-regression.mjs
+          failures=()
+          run_gate() {
+            local name="$1"; shift
+            echo "::group::Gate $name"
+            if "$@"; then echo "GATE_PASS $name"; else failures+=("$name"); echo "::error::GATE_FAIL $name"; fi
+            echo "::endgroup::"
+          }
+          run_gate desktop-webkit-smoke npm run test:browser
+          run_gate test-residence-browser env RESIDENCE_TEST_URL=http://127.0.0.1:4173 node test-residence-browser.mjs
+          run_gate test-residence-wings-browser env RESIDENCE_TEST_URL=http://127.0.0.1:4173 node test-residence-wings-browser.mjs
+          run_gate test-residence-wings-touch env RESIDENCE_TEST_URL=http://127.0.0.1:4173 node test-residence-wings-touch.mjs
+          run_gate test-garden-polish-touch env GARDEN_TEST_URL=http://127.0.0.1:4173 node test-garden-polish-touch.mjs
+          run_gate test-expanded-rooms-browser env AURORA_TEST_URL=http://127.0.0.1:4173/ node test-expanded-rooms-browser.mjs
+          run_gate test-camera-browser env CAMERA_TEST_URL=http://127.0.0.1:4173 node test-camera-browser.mjs
+          run_gate test-lesson-browser node test-lesson-browser.mjs
+          run_gate test-narrative-browser node test-narrative-browser.mjs
+          run_gate test-school-population-browser node test-school-population-browser.mjs
+          run_gate test-school-daily-life-browser node test-school-daily-life-browser.mjs
+          run_gate test-academic-browser node test-academic-browser.mjs
+          run_gate test-academic-all-routes-browser node test-academic-all-routes-browser.mjs
+          run_gate test-magic-lessons-browser node test-magic-lessons-browser.mjs
+          run_gate test-grimoire-browser node test-grimoire-browser.mjs
+          run_gate test-research-browser node test-research-browser.mjs
+          run_gate test-rune-close-browser node test-rune-close-browser.mjs
+          run_gate test-journey-recovery-browser node test-journey-recovery-browser.mjs
+          run_gate test-undo-recovery-browser node test-undo-recovery-browser.mjs
+          run_gate test-offline-context-browser node test-offline-context-browser.mjs
+          run_gate test-internal-clock-browser node test-internal-clock-browser.mjs
+          run_gate test-sector-soak env AURORA_SOAK_SECONDS=60 node test-sector-soak.mjs
+          run_gate test-temporus-browser node test-temporus-browser.mjs
+          run_gate test-mentor-browser node test-mentor-browser.mjs
+          run_gate test-courtyard-facade-browser env AURORA_CAPTURE_DIR=../artifacts/review node test-courtyard-facade-browser.mjs
+          run_gate visual-core env AURORA_VISUAL_DPR=.9 AURORA_CAPTURE_DIR=../artifacts/review/visual-audit node visual-regression.mjs
+          run_gate visual-supplements env AURORA_VISUAL_DPR=.9 AURORA_CAPTURE_DIR=../artifacts/review/visual-audit-supplements AURORA_VISUAL_SUPPLEMENT=1 node visual-regression.mjs
+          run_gate visual-residences env AURORA_VISUAL_DPR=.9 AURORA_CAPTURE_DIR=../artifacts/review/visual-residences AURORA_VISUAL_RESIDENCES=1 node visual-regression.mjs
           for shot in aurora-protagonist-walking aurora-protagonist-south aurora-arrival aurora-browser-smoke aurora-browser-smoke-mobile aurora-browser-smoke-landscape review/estufas aurora-year1-events aurora-g0-east-wing aurora-g0-west-wing review/terreo-leste review/terreo-oeste; do
-            test -s "../artifacts/$shot.png" || { echo "::error::Missing $shot"; exit 1; }
+            test -s "../artifacts/$shot.png" || { echo "::error::Missing $shot"; failures+=("missing-$shot"); }
           done
+          if (( ${#failures[@]} )); then printf "Failed browser gates: %s\n" "${failures[*]}"; exit 1; fi
       - name: Upload protagonist walking screenshot even if smoke checks fail
         if: always()
         uses: actions/upload-artifact@v4
@@ -386,6 +396,7 @@ jobs:
              artifacts/aurora-g0-west-wing.png
           if-no-files-found: error
       - name: Android tablet touch smoke (Samsung Internet compatibility profile)
+        if: ${{ always() && (steps.browser_gates.outcome == 'success' || steps.browser_gates.outcome == 'failure') }}
         run: |
           node --input-type=module <<'JS'
           import { chromium } from 'playwright';
@@ -494,6 +505,7 @@ jobs:
           } finally { await browser.close(); }
           JS
       - uses: actions/upload-artifact@v4
+        if: ${{ always() && (steps.browser_gates.outcome == 'success' || steps.browser_gates.outcome == 'failure') }}
         with:
           name: aurora-pilot-dist
           path: |

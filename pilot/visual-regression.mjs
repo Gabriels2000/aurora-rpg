@@ -14,6 +14,7 @@ const legacyLive=baseline==="33a2f90";
 const mobileOnly=process.env.AURORA_VISUAL_MOBILE_ONLY==="1";
 const supplement=process.env.AURORA_VISUAL_SUPPLEMENT==="1";
 const residenceAudit=process.env.AURORA_VISUAL_RESIDENCES==="1";
+const allRoomAudit=process.env.AURORA_VISUAL_ALL_ROOMS==="1";
 const dpr=Number(process.env.AURORA_VISUAL_DPR||".65");
 assert(dpr>=.25&&dpr<=1);
 await mkdir(out,{recursive:true});
@@ -22,10 +23,10 @@ const shots=[],errors=[],external=[];
 const story={version:1,questStep:6,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],registration:5,actionDay:2,actionBlockIndex:0,arrivalDayClosed:true};
 const wallet={version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]};
 if(!shared) {
- const {grantAcademicAccess,emptyAcademicAccess}=await import("./src/academic-access.js");
+ const {grantAcademicAccess,emptyAcademicAccess,ACADEMIC_ACCESS_EVENTS}=await import("./src/academic-access.js");
  let access=emptyAcademicAccess();
  const state={...story,prepared:true,cutsceneCompleted:true};
- for(const [sectorId,actorId] of [["academic-floor-2","academic-info-orientacao_academica"],["academic-floor-6","academic-info-biblioteca_central"]]){
+ for(const [sectorId,actorId] of allRoomAudit?ACADEMIC_ACCESS_EVENTS.map(e=>[e.source,e.actor]):[["academic-floor-2","academic-info-orientacao_academica"],["academic-floor-6","academic-info-biblioteca_central"]]){
   const grant=grantAcademicAccess(access,state,{sectorId,actorId});assert(grant.changed,"invalid academic preview fixture");access=grant.progress;
  }
  story.academicAccess=access;
@@ -76,7 +77,28 @@ async function capture(page,id,room,{x,z,alpha=Math.PI/2-.16,beta=.94,half=10,ta
 }
 async function withRoom(room,x,z,callback,opts){let {page,context}=await open(room,x,z,opts);try{await callback(page);}finally{await context.close();}}
 try {
- if(residenceAudit){
+ if(allRoomAudit){
+  assert(!shared,"all constructed academic rooms are candidate-only");
+  const {academicSectors,academicPlan,canRestoreAcademicPosition}=await import("./src/academic-sectors.js");
+  const {academicStateFromSave}=await import("./src/academic-access.js");
+  const state=academicStateFromSave(story,wallet);
+  for(const sector of academicSectors){
+   const plan=academicPlan(sector.id,state);assert(plan.accessible);
+   await withRoom(sector.id,plan.entry.x,plan.entry.z,async page=>{
+    for(const [index,room] of plan.rooms.entries()){
+     // Inspection of a locked room only moves the camera. Do not put the
+     // protagonist inside a room whose access has not been legitimately earned.
+     let point=plan.entry;
+     if(!room.locked){
+      point=[[room.x,room.z],[room.x+1,room.z],[room.x-1,room.z],[room.x,room.z+1],[room.x,room.z-1]].map(([x,z])=>({x,z})).find(p=>canRestoreAcademicPosition(sector.id,p.x,p.z,state))||point;
+     }
+     await capture(page,sector.id+"-"+String(index+1).padStart(2,"0")+"-"+room.id,sector.id,{x:point.x,z:point.z,lookX:room.x,lookZ:room.z,half:room.wide?13:8,targetY:2,beta:1.08});
+     Object.assign(shots.at(-1),{academicRoom:room.id,academicLabel:room.label,locked:room.locked,inspectionOnly:room.locked});
+    }
+   });
+  }
+  assert.equal(shots.length,52);
+ } else if(residenceAudit){
   assert(!shared,"private wing captures exist only in the candidate");
   for(const house of ["Aurora","Brumafria","Raizalta"]){
    const room="residence-"+house.toLowerCase();
