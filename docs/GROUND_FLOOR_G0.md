@@ -34,3 +34,5 @@ Orçamento R$0; sem áudio, serviços, APIs pagas ou deploy.
 
 ## Lote de arquitetura e interação
 Quatro salas laterais com paredes de cantaria, aberturas, pórticos e detecção de lugar: Galeria da Taça das Casas, Galeria de Retratos e Estátuas, Galeria de Clubes e Salão de Convivência. Paredes altas são recortadas apenas quando encobrem a linha câmera-personagem. Retratos originais, diálogos e dois NPCs que se orientam em direção ao jogador. A grande escadaria possui dois lances com pedras, corrimãos e patamares; o bloqueio acadêmico é preservado. O módulo separado das três estufas contém duas pontes, portas e malha de circulação validável, mas não possui ligação jogável com o G0 nesta etapa. O analógico usa intensidade proporcional, não apenas direção. Primeiro aprendizado de Lumen aciona a animação e um efeito visual silencioso. Validação visual em dispositivo físico ainda pendente.
+
+O Atlas da Academia abre ao selecionar o minimapa. Usa as mesmas plantas de colisão do pátio e do térreo, permite zoom e deslocamento, mostra os andares ainda fechados e a planta preparatória das estufas, sem indicar acesso onde não existe.

@@ -1,6 +1,7 @@
 import { mountJourney } from "./journey.js";
 import { SectorManager } from "./sector-manager.js";
-import { stops, errands, plan, blocked, makeHall, hallDialogue, hallLocation } from "./reception.js";
+import { stops, errands, plan, blocked, makeHall, hallDialogue, hallLocation, wingRooms } from "./reception.js";
+import { gardenPlan, greenhouses, bridges } from "./greenhouse-garden.js";
 import "@babylonjs/loaders/glTF";
 import { mountAfterCourtyardCutscene } from "./cutscenes/after-courtyard.js";
 import { mountCornerHud } from "./ui/corner-hud.js";
@@ -958,7 +959,7 @@ function showRoom(enabled) {
   scene.clearColor = inside ? new Color4(.042,.066,.102,1) : new Color4(.18,.25,.34,1);
   document.querySelector("#miniMapPanel strong").textContent = inside ? "TÉRREO" : "MAPA DO PÁTIO";
   document.getElementById("miniMapCoords").textContent = inside ? "Térreo" : "Pátio central";
-  document.getElementById("miniMapPanel").setAttribute("aria-label",inside ? "Mapa do térreo":"Mapa do pátio");
+  document.getElementById("miniMapPanel").setAttribute("aria-label",inside ? "Abrir mapa do térreo":"Abrir mapa do pátio");
   document.getElementById("miniMapCanvas").setAttribute("aria-label",inside ? "Térreo e objetivo atual":"Pátio e objetivo atual");
   document.querySelector(".story-kicker").textContent = inside ? "TÉRREO · O SELO DE MATRÍCULA" : "CAPÍTULO 1 · A CHEGADA";
   nearbyActor = null;
@@ -1109,7 +1110,7 @@ touchInteract.addEventListener("click", () => {
   else interact();
 });
 window.addEventListener("keydown", event => {
-  if ((book.open || document.getElementById("journey").open)) return;
+  if ((book.open || document.getElementById("journey").open || document.getElementById("castleMap").open)) return;
   if (event.key === "1" && !event.repeat) {
     event.preventDefault();
     castLume();
@@ -1318,6 +1319,72 @@ let courtyardMeta = null;
 const miniMapCanvas = document.getElementById("miniMapCanvas");
 const miniMapContext = miniMapCanvas?.getContext("2d") || null;
 let miniMapRenderCount = 0;
+const mapDialog=document.getElementById("castleMap"),atlasCanvas=document.getElementById("atlasCanvas");
+let atlasSector="court",atlasZoom=1,atlasPan={x:0,y:0},atlasDrag=null;
+const atlasLabels={
+  court:[["Portal da Academia",0,-10.8],["Mestra Elowen",0,-1.5],["Mural",8.6,1.8],["Pátio central",0,9]],
+  hall:[["Recepção",0,-12.3],["Secretaria",-7,-18],["Diretoria",7,-18],["Salão de cerimônias",0,-25],
+    ["Galeria central",0,-41],["Grande escadaria",0,-54],["Ala Oeste",-18.9,-45],["Ala Leste",18.9,-45],
+    ...wingRooms.map(r=>[r.label,r.side*26.7,r.z])],
+  garden:[...greenhouses.map(r=>[r.label,r.x,-1]),...bridges.map(r=>["Ponte",r.x,r.z])]
+};
+function drawAtlas(){
+  if(!mapDialog.open)return;
+  const map=atlasSector==="court"?courtyardMeta:atlasSector==="hall"?plan:gardenPlan;
+  if(!map?.bounds)return;
+  const ctx=atlasCanvas.getContext("2d"),rect=atlasCanvas.getBoundingClientRect();
+  const ratio=Math.min(2,window.devicePixelRatio||1),w=Math.max(260,rect.width),h=Math.max(220,rect.height);
+  atlasCanvas.width=Math.round(w*ratio);atlasCanvas.height=Math.round(h*ratio);ctx.scale(ratio,ratio);
+  ctx.fillStyle="#d9caab";ctx.fillRect(0,0,w,h);
+  const b=map.bounds,pad=24,sc=Math.min((w-2*pad)/(b.maxX-b.minX),(h-2*pad)/(b.maxZ-b.minZ))*atlasZoom;
+  const project=(x,z)=>({x:w/2+((b.minX+b.maxX)/2-x)*sc+atlasPan.x,y:h/2+(z-(b.minZ+b.maxZ)/2)*sc+atlasPan.y});
+  const area=r=>{const p=project(r.maxX,r.minZ);return [p.x,p.y,(r.maxX-r.minX)*sc,(r.maxZ-r.minZ)*sc];};
+  ctx.strokeStyle="#9b8c6d44";ctx.lineWidth=1;
+  for(let x=0;x<w;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+  for(let y=0;y<h;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+  ctx.fillStyle=atlasSector==="garden"?"#8fbaac":"#efe5ca";ctx.strokeStyle="#6b735c";ctx.lineWidth=1.5;
+  for(const r of map.walkable??[]){ctx.fillRect(...area(r));ctx.strokeRect(...area(r));}
+  ctx.fillStyle="#53636b";for(const r of map.obstacles??[])ctx.fillRect(...area(r));
+  if(atlasSector==="hall"){
+    ctx.fillStyle="#a38d5277";for(const r of wingRooms){const left=r.side>0?23.85:-29.8,right=r.side>0?29.8:-23.85;ctx.fillRect(...area({minX:left,maxX:right,minZ:r.minZ,maxZ:r.maxZ}));}
+  }
+  const label=(str,x,z)=>{
+    const a=project(x,z);ctx.font="600 "+(atlasZoom>1.4?12:10)+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+    const lines=str.length>19&&w<600?str.split(/ (?=[^ ]+$)/):[str];
+    lines.forEach((line,i)=>{ctx.strokeStyle="#efe5ca";ctx.lineWidth=3;ctx.strokeText(line,a.x,a.y+(i-(lines.length-1)/2)*12);ctx.fillStyle="#263b42";ctx.fillText(line,a.x,a.y+(i-(lines.length-1)/2)*12);});
+  };
+  for(const [title,x,z] of atlasLabels[atlasSector])label(title,x,z);
+  if((inside&&atlasSector==="hall")||(!inside&&atlasSector==="court")){
+    const p=project(player.position.x,player.position.z);ctx.beginPath();ctx.arc(p.x,p.y,5.5,0,Math.PI*2);ctx.fillStyle="#167c7a";ctx.fill();ctx.strokeStyle="#fff5d6";ctx.lineWidth=2;ctx.stroke();
+    const anchor=(map.anchors||{})[objective().target];if(anchor){const a=project(anchor.x,anchor.z);ctx.beginPath();ctx.arc(a.x,a.y,5.5,0,Math.PI*2);ctx.strokeStyle="#b87525";ctx.lineWidth=2.5;ctx.stroke();}
+  }
+  ctx.fillStyle="#324954";ctx.font="bold 12px Georgia";ctx.textAlign="center";ctx.fillText("N",w-15,17);ctx.beginPath();ctx.moveTo(w-15,22);ctx.lineTo(w-21,34);ctx.lineTo(w-9,34);ctx.closePath();ctx.fill();
+}
+function selectAtlasSector(id){
+  atlasSector=id;atlasZoom=1;atlasPan={x:0,y:0};
+  for(const btn of mapDialog.querySelectorAll("[data-map-sector]"))btn.setAttribute("aria-pressed",String(btn.dataset.mapSector===id));
+  document.getElementById("atlasLegend").textContent=id==="garden"?"Planta preparatória: pontes e estufas construídas no módulo, ainda sem acesso jogável.":"● Marcador verde: você • círculo dourado: objetivo • pedra escura: paredes e obstáculos. Arraste para explorar.";
+  drawAtlas();
+}
+function openAtlas(){
+  if(pauseMovement||dialogOpen||book.open||document.getElementById("journey").open||mapDialog.open)return;
+  clearDirectionalInput();
+  document.getElementById("castleMapLocation").textContent="Você está em: "+(inside?hallLocation(player.position.x,player.position.z).label:"Pátio central");
+  mapDialog.showModal();selectAtlasSector(inside?"hall":"court");requestAnimationFrame(drawAtlas);
+}
+const miniMapTrigger=document.getElementById("miniMapPanel");
+miniMapTrigger.addEventListener("click",openAtlas);
+miniMapTrigger.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openAtlas();}});
+document.getElementById("closeCastleMap").addEventListener("click",()=>mapDialog.close());
+mapDialog.addEventListener("close",()=>{atlasDrag=null;clearDirectionalInput();});
+mapDialog.querySelectorAll("[data-map-sector]").forEach(btn=>btn.addEventListener("click",()=>selectAtlasSector(btn.dataset.mapSector)));
+document.getElementById("atlasPlus").addEventListener("click",()=>{atlasZoom=Math.min(3,atlasZoom*1.25);drawAtlas();});
+document.getElementById("atlasMinus").addEventListener("click",()=>{atlasZoom=Math.max(.72,atlasZoom/1.25);drawAtlas();});
+document.getElementById("atlasReset").addEventListener("click",()=>{atlasZoom=1;atlasPan={x:0,y:0};drawAtlas();});
+atlasCanvas.addEventListener("pointerdown",e=>{if(atlasDrag)return;atlasDrag={id:e.pointerId,x:e.clientX,y:e.clientY};atlasCanvas.setPointerCapture(e.pointerId);});
+atlasCanvas.addEventListener("pointermove",e=>{if(atlasDrag?.id!==e.pointerId)return;atlasPan.x+=e.clientX-atlasDrag.x;atlasPan.y+=e.clientY-atlasDrag.y;atlasDrag.x=e.clientX;atlasDrag.y=e.clientY;drawAtlas();});
+for(const event of ["pointerup","pointercancel","lostpointercapture"])atlasCanvas.addEventListener(event,e=>{if(atlasDrag?.id===e.pointerId)atlasDrag=null;});
+window.addEventListener("resize",drawAtlas);
 function renderMiniMap() {
   if (!miniMapContext || !courtyardMeta?.bounds) return;
   const ctx = miniMapContext, width = miniMapCanvas.width, height = miniMapCanvas.height;
@@ -1458,7 +1525,7 @@ scene.onBeforeRenderObservable.add(() => {
   const movement = right.scale(inputRight).add(forward.scale(-inputDown));
   let x = movement.x, z = movement.z;
   const length = Math.hypot(x, z);
-  if (!pauseMovement && !dialogOpen && !(book.open || document.getElementById("journey").open) && length > 0) {
+  if (!pauseMovement && !dialogOpen && !(book.open || document.getElementById("journey").open || document.getElementById("castleMap").open) && length > 0) {
 
     // Analog deflection controls speed; digital diagonal input stays normalized.
     if(length>1){x/=length;z/=length;}

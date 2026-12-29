@@ -41,6 +41,16 @@ try{
  await page.waitForFunction(()=>window.__auroraMiniMapStatus?.().renderCount>0,undefined,{timeout:15000,polling:100});
  const mapInitial=await page.evaluate(()=>window.__auroraMiniMapStatus?.());
  if(!mapInitial?.ready||mapInitial.anchorCount!==7)throw Error("Courtyard mini-map did not initialize with six anchors: "+JSON.stringify(mapInitial));
+ await page.locator("#miniMapPanel").click();
+ await page.waitForFunction(()=>document.getElementById("castleMap").open&&document.querySelector('#castleMap [data-map-sector="court"]').getAttribute("aria-pressed")==="true");
+ await page.locator('#castleMap [data-map-sector="garden"]').click();
+ await page.waitForFunction(()=>document.getElementById("atlasLegend").textContent.includes("ainda sem acesso jogável"));
+ await page.locator("#atlasPlus").click();await page.locator("#atlasReset").click();
+ await page.locator('#castleMap .atlas-tabs [data-map-sector="hall"]').click();
+ const atlas=await page.evaluate(()=>({open:document.getElementById("castleMap").open,floors:document.querySelectorAll(".atlas-floors>div,.atlas-floors>button").length,canvas:document.getElementById("atlasCanvas").width}));
+ if(!atlas.open||atlas.floors!==8||atlas.canvas<260)throw Error("Expanded castle atlas invalid: "+JSON.stringify(atlas));
+ await page.locator("#closeCastleMap").click();
+ console.log("EXPANDED_CASTLE_ATLAS_PASS",JSON.stringify(atlas));
  await page.locator("#todayToggle").click();
  const todayInitial=await page.evaluate(()=>({visible:!document.querySelector("#todayPanel").hidden,expanded:document.querySelector("#todayToggle").getAttribute("aria-expanded"),day:document.querySelector("#todayDay").textContent,classes:[...document.querySelectorAll("#todayClasses li")].map(x=>x.textContent),agenda:document.querySelectorAll("#todayAgenda li").length,mission:document.querySelector("#todayMissionTitle").textContent,secondary:document.querySelector("#todaySideQuest").textContent}));
  if(!todayInitial.visible||todayInitial.expanded!=="true"||!todayInitial.day.startsWith("Segunda")||todayInitial.classes.length!==3||todayInitial.agenda!==13||todayInitial.mission!=="Chegue ao portal"||!todayInitial.secondary.includes("Missões secundárias"))throw Error("Today tab/agenda content failed: "+JSON.stringify(todayInitial));
@@ -560,6 +570,11 @@ try{
  if(!miniMapMobile||miniMapMobile.width>160||miniMapMobile.x+miniMapMobile.width>390||miniMapMobile.y<0)throw Error("Mobile mini-map is outside its safe layout: "+JSON.stringify(miniMapMobile));
  if(mobileHudGeometry.map.top < mobileHudGeometry.mission.bottom + 8)throw Error("MOBILE_MAP_MISSION_OVERLAP: "+JSON.stringify(mobileHudGeometry));
  if(mobileHudGeometry.graphics.right > 390 || mobileHudGeometry.controls.right > 390)throw Error("MOBILE_GRAPHICS_CLIPPED: "+JSON.stringify(mobileHudGeometry));
+ await mobilePage.locator("#miniMapPanel").click();
+ const atlasPhone=await mobilePage.locator("#castleMap").boundingBox();
+ if(!atlasPhone||atlasPhone.width>390||atlasPhone.x<0)throw Error("MOBILE_ATLAS_CLIPPED: "+JSON.stringify(atlasPhone));
+ await mobilePage.locator("#closeCastleMap").click();
+ console.log("MOBILE_EXPANDED_ATLAS_PASS",JSON.stringify(atlasPhone));
  if(mobileHudGeometry.interact.top < mobileHudGeometry.crest.bottom && mobileHudGeometry.interact.bottom > mobileHudGeometry.crest.top && mobileHudGeometry.interact.left < mobileHudGeometry.crest.right && mobileHudGeometry.interact.right > mobileHudGeometry.crest.left)throw Error("MOBILE_INTERACT_CREST_OVERLAP: "+JSON.stringify(mobileHudGeometry));
  await mobilePage.locator("#todayToggle").click();
  const todayMobile=await mobilePage.evaluate(()=>({visible:!document.querySelector("#todayPanel").hidden,day:document.querySelector("#todayDay").textContent,classes:document.querySelectorAll("#todayClasses li").length}));

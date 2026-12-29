@@ -137,6 +137,30 @@
     #todayAgenda time{min-width:78px;color:#9eb8c4;font-variant-numeric:tabular-nums}
     @media(max-width:760px){#miniMapPanel{top:calc(68px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:146px;padding:6px;border-radius:11px}#miniMapPanel header{font-size:8px}#miniMapCoords{font-size:7px}.mini-map-legend{font-size:7px}#todayToggle{top:calc(218px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));min-height:34px;padding:6px 11px;font-size:10px}#todayPanel{top:calc(260px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:min(220px,calc(100vw - 20px));max-height:36vh;padding:10px 11px}}
     #roomNotice{position:fixed;pointer-events:none;z-index:30;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(68vw,340px);padding:8px 17px;color:#ebd7a7;background:#142335ee;border:1px solid #b49259;border-radius:6px;box-shadow:0 4px 16px #08111c99;font-size:13px;font-weight:800;letter-spacing:.04em;text-align:center}
+    #miniMapPanel{pointer-events:auto;cursor:zoom-in}
+    #miniMapPanel:focus-visible{outline:2px solid #dfbb72;outline-offset:2px}
+    .map-expand{font-size:14px;color:#f1d39d;line-height:1}
+    #castleMap{width:min(1000px,94vw);max-height:min(88dvh,780px);overflow:auto;padding:clamp(12px,2vw,22px);border:1px solid #a78c5b;border-radius:13px;color:#f1e7d2;background:linear-gradient(145deg,#172b3c,#0b1925);box-shadow:0 18px 80px #0009}
+    #castleMap::backdrop{background:#07121edd}
+    .map-dialog-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+    #castleMap h2{font:600 clamp(19px,3.2vw,27px) Georgia,serif;color:#f0d6a1;margin:0}
+    #castleMapLocation{font-size:12px;color:#b6c9ce;margin:4px 0 12px}
+    #castleMap button{cursor:pointer;background:#183448;border:1px solid #8f815e;border-radius:6px;color:#f0e1c2;padding:8px 12px;font-weight:700;min-height:38px}
+    #castleMap button[aria-pressed="true"]{background:#b69a65;color:#142535}
+    #closeCastleMap{font-size:22px;line-height:1;min-width:40px}
+    .atlas-tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+    .atlas-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,235px);gap:12px}
+    .atlas-map{min-width:0;border:1px solid #b39b6b;border-radius:8px;overflow:hidden;background:#d1c2a0}
+    #atlasCanvas{display:block;width:100%;height:clamp(290px,52vh,455px);touch-action:none;cursor:grab}
+    #atlasCanvas:active{cursor:grabbing}
+    .atlas-controls{display:flex;gap:7px;justify-content:center;padding:7px;background:#223747}
+    .atlas-controls button{min-width:42px}
+    .atlas-floors{display:flex;flex-direction:column;gap:4px;min-width:0}
+    .atlas-floors h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#e2c28d;margin:4px 0}
+    .atlas-floors>div,.atlas-floors>button{font-size:11px;text-align:left;padding:8px;border:1px solid #e0c58a38;border-radius:5px;background:#182e3f}
+    .atlas-floors small{display:block;color:#aebfc6;font-size:10px;margin-top:2px}
+    .atlas-legend{margin:8px 0 0;color:#d3d4c9;font-size:11px;line-height:1.5}
+    @media(max-width:700px){.atlas-layout{grid-template-columns:1fr}.atlas-floors{display:grid;grid-template-columns:1fr 1fr}.atlas-floors h3{grid-column:1/-1}.atlas-map canvas{height:clamp(270px,43vh,390px)}}
     #roomNotice[hidden]{display:none!important}
     #spellLearnedNotice{position:fixed;z-index:42;pointer-events:none;top:calc(30% + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(250px,70vw);padding:13px;color:#ffdea0;background:#132537ef;border:1px solid #be9a5e;border-radius:9px;text-align:center;font:700 14px Georgia,serif;box-shadow:0 8px 26px #0005}
     #spellLearnedNotice strong{display:block;font-size:20px;margin-top:5px;letter-spacing:.10em}
@@ -239,11 +263,35 @@
   <main id="game"><canvas id="renderCanvas" aria-label="Piloto 3D do pátio da Academia Aurora" tabindex="-1"></canvas></main>
   <div id="hud"><div class="chip">✦ AURORA · A CHEGADA <span id="buildCommit">BUILD · __AURORA_BUILD_SHA__</span><span id="assetCredit">Texturas: Poly Haven (CC0)</span></div><div style="display:flex;gap:6px;pointer-events:auto;align-items:center"><div class="chip" id="fps">FPS —</div><button class="chip" id="cameraRotate" type="button" aria-label="Girar câmera 90 graus">↻ Câmera</button><label class="chip">Gráficos <select id="quality" aria-label="Qualidade gráfica" style="background:#172a3d;color:#fff;border:0"><option value="auto">Auto</option><option value="low">Baixa</option><option value="balanced">Equilibrada</option><option value="high">Alta</option></select> <span id="qualityStatus">Auto</span></label></div></div>
   <div id="status" role="status" aria-live="polite">Exploração da Academia Aurora · WASD / setas ou analógico na tela · E para interagir · 1 para lançar Lumen</div>
-  <aside id="miniMapPanel" aria-label="Minimapa do pátio">
-    <header><strong>MAPA DO PÁTIO</strong><span id="miniMapCoords">Pátio central</span></header>
+  <aside id="miniMapPanel" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Abrir mapa da Academia">
+    <header><strong>MAPA DO PÁTIO</strong><span id="miniMapCoords">Pátio central</span><span class="map-expand" aria-hidden="true">↗</span></header>
     <canvas id="miniMapCanvas" width="192" height="148" role="img" aria-label="Mapa superior do pátio com posição do estudante e pontos de interesse"></canvas>
     <div class="mini-map-legend"><span>Você</span><span>Objetivo</span><span>Locais</span></div>
   </aside>
+  <dialog id="castleMap" aria-labelledby="castleMapTitle">
+    <div class="map-dialog-header"><div><h2 id="castleMapTitle">Atlas da Academia Aurora</h2><p id="castleMapLocation"></p></div><button id="closeCastleMap" type="button" aria-label="Fechar mapa">×</button></div>
+    <nav class="atlas-tabs" aria-label="Setores do mapa">
+      <button type="button" data-map-sector="court">Pátio</button>
+      <button type="button" data-map-sector="hall">Térreo</button>
+      <button type="button" data-map-sector="garden">Estufas</button>
+    </nav>
+    <div class="atlas-layout">
+      <div class="atlas-map"><canvas id="atlasCanvas" role="img" aria-label="Planta do setor selecionado"></canvas>
+        <div class="atlas-controls"><button type="button" id="atlasMinus" aria-label="Diminuir zoom">−</button><button type="button" id="atlasReset">Centralizar</button><button type="button" id="atlasPlus" aria-label="Aumentar zoom">+</button></div>
+      </div>
+      <section class="atlas-floors" aria-label="Andares e alas"><h3>Castelo · oito andares</h3>
+        <button type="button" data-map-sector="hall">1 · Térreo e recepção</button>
+        <div>2 · Vida acadêmica e convivência <small>Fechado</small></div>
+        <div>3 · Combate e treinamento <small>Fechado</small></div>
+        <div>4 · Magia e encantamentos <small>Fechado</small></div>
+        <div>5 · Alquimia e ciências naturais <small>Fechado</small></div>
+        <div>6 · Biblioteca e pesquisa <small>Fechado</small></div>
+        <div>7 · Artes arcanas e runas <small>Fechado</small></div>
+        <div>8 · Observatório <small>Fechado</small></div>
+      </section>
+    </div>
+    <p id="atlasLegend" class="atlas-legend"></p>
+  </dialog>
   <button id="todayToggle" type="button" aria-expanded="false" aria-controls="todayPanel">☷ Hoje</button>
   <section id="todayPanel" hidden aria-labelledby="todayTitle">
     <header><h2 id="todayTitle">Hoje na Aurora</h2><button id="todayClose" type="button" aria-label="Fechar agenda">×</button></header>
