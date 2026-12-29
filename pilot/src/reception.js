@@ -253,9 +253,12 @@ export function makeHall(scene,woodTexture) {
       if(disposed)return;
       disposed=true;
       oak.diffuseTexture=null;
+      const rootChildrenBefore=root.getChildMeshes(false).length;
       root.dispose(false,false);
+      const remainingChildren=root.getChildMeshes(false).length;
       for(const m of groups.keys())m.dispose(false,false);
       groups.clear();
+      return {disposed:true,rootChildrenBefore,remainingChildren};
     },
     get disposed(){return disposed}
   };

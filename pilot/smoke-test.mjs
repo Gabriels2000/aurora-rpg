@@ -370,7 +370,7 @@ try{
  await page.waitForFunction(()=>window.__auroraDebug.room==="court");
  await page.waitForFunction(()=>{const s=window.__auroraDebug.getSectorStatus();return !s.loaded&&s.disposedCount===1&&s.childMeshes===0;});
  const disposed=await page.evaluate(()=>window.__auroraDebug.getSectorStatus());
- if(disposed.loaded||disposed.disposedCount!==1||disposed.childMeshes!==0)throw Error("Ground-floor sector was not fully disposed on exit: "+JSON.stringify(disposed));
+ if(disposed.loaded||disposed.disposedCount!==1||disposed.childMeshes!==0||!disposed.lastDisposal?.disposed||disposed.lastDisposal.rootChildrenBefore<=0||disposed.lastDisposal.remainingChildren!==0)throw Error("Ground-floor sector was not fully disposed on exit: "+JSON.stringify(disposed));
  const metrics=await page.evaluate(()=>window.__auroraDebug.telemetry());
  if(!Number.isFinite(metrics.fps)||!Number.isFinite(metrics.drawCalls)||metrics.estimatedSceneResourceMiB<=0)throw Error("Scene performance telemetry incomplete: "+JSON.stringify(metrics));
  console.log("GROUND_FLOOR_REGISTRATION_RESTORE_AND_DISPOSE_PASS",JSON.stringify({disposed,metrics}));

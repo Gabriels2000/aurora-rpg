@@ -15,16 +15,17 @@
 - Colunas, vigas, frisos e vitrais compartilham os materiais/batches já existentes; nenhuma luz dinâmica ou dependência nova.
 
 ## Estado real de carregamento
-- O salão é criado sob demanda na primeira entrada e permanece retido/desabilitado ao sair.
-- Descarte real via `SectorManager` ainda NÃO implementado; nenhum outro setor deve ser carregado até existir unload/dispose verificável.
-- Portanto, o requisito de descarregar antes de carregar outro setor continua PENDENTE.
+- O salão é criado sob demanda na primeira entrada e destruído ao sair: `TransformNode.dispose(false,false)` remove os meshes filhos; os materiais pertencentes ao setor também são descartados.
+- A textura de madeira compartilhada com o pátio é destacada antes de descartar os materiais, evitando destruir um recurso compartilhado.
+- O smoke test registra quantidade de filhos antes/depois do descarte e exige zero mesh remanescente.
+- Ainda não existe `SectorManager` genérico para múltiplos setores. Como G0 é o único setor autorizado, o ciclo isolado de criação/descarte do térreo está implementado; a abstração multi-setor fica fora deste gate.
 
 ## Gate G0 — ainda pendente
 - `anchorVerified: false`
 - `assetPath: null`
 - `snapTargetY: null`
 - Não avançar para G1–G7, não liberar escadaria/portais e não marcar o setor como concluído.
-- Validar saída ao pátio, caminho contínuo, colisões, minimapa, reload e CI no SHA exato.
-- Draw calls alvo ≤150 por setor; 2 luzes ativas alvo (máximo 3); VRAM ≤105 MiB. Medição física permanece pendente.
+- Smoke test agora percorre o corredor até Z < -48, retorna à saída sul, confirma descarte integral e coleta FPS/frame time/draw calls/estimativa de recursos gráficos.
+- Draw calls alvo ≤150 por setor; 2 luzes ativas alvo (máximo 3); VRAM ≤105 MiB. Estimativa do browser não substitui VRAM física.
 
 Orçamento R$0; sem áudio, serviços, APIs ou deploy.

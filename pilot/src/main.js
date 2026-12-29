@@ -839,11 +839,11 @@ function closeDialog() {
   if (!pauseMovement) advanceScheduleBlock();
 }
 let nearbyLantern = null;
-let hallDisposals=0;
+let hallDisposals=0,lastHallDisposal=null;
 function showRoom(enabled) {
   if (enabled && !hall) hall = makeHall(scene, mats.wood.albedoTexture);
   if (!enabled && hall) {
-    hall.dispose();
+    lastHallDisposal=hall.dispose();
     hall = null;
     hallDisposals++;
   }
@@ -1167,7 +1167,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
   },
   get spawnCollision() { return { blocked: isMovementBlocked(0, 10), xProbe: isMovementBlocked(0.1, 10), zProbe: isMovementBlocked(0, 10.1), clear: courtyardMeta !== null && !isMovementBlocked(0, 10) }; },
   getHallProbe(x,z) { return { blocked: inside ? blocked(x,z) : true, bounds: plan.bounds }; },
-  getSectorStatus() { return {loaded:!!hall,disposedCount:hallDisposals,childMeshes:hall?.root.getChildMeshes(false).length??0}; },
+  getSectorStatus() { return {loaded:!!hall,disposedCount:hallDisposals,childMeshes:hall?.root.getChildMeshes(false).length??0,lastDisposal:lastHallDisposal}; },
   getCollisionProbe(x, z) {
     const obstacle = courtyardMeta?.obstacles?.find(r => x >= r.minX - 0.34 && x <= r.maxX + 0.34 && z >= r.minZ - 0.34 && z <= r.maxZ + 0.34);
     return { blocked: isMovementBlocked(x, z), obstacleId: obstacle?.id ?? null };
