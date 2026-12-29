@@ -352,8 +352,8 @@ try{
  await page.keyboard.down("w");
  await page.waitForFunction(()=>window.__auroraDebug.player.position.z < -12.5);
  await page.keyboard.up("w");
- const g0 = await page.evaluate(() => ({ gallery: window.__auroraDebug.getHallProbe(0,-50), exit: window.__auroraDebug.getHallProbe(0,-10.8), northWall: window.__auroraDebug.getHallProbe(0,-56.8) }));
- if (g0.gallery.blocked || g0.exit.blocked || !g0.northWall.blocked || g0.gallery.bounds.minZ !== -57) throw Error("Expanded G0 corridor/exit collision regression: " + JSON.stringify(g0));
+ const g0 = await page.evaluate(() => ({ join: window.__auroraDebug.getHallProbe(0,-32), gallery: window.__auroraDebug.getHallProbe(0,-50), exit: window.__auroraDebug.getHallProbe(0,-10.8), northWall: window.__auroraDebug.getHallProbe(0,-56.8) }));
+ if (g0.join.blocked || g0.gallery.blocked || g0.exit.blocked || !g0.northWall.blocked || g0.gallery.bounds.minZ !== -57) throw Error("Expanded G0 corridor/exit collision regression: " + JSON.stringify(g0));
  await page.screenshot({path:"../artifacts/review/recepcao.png"});
  await visitStop(0,-15.7,"veyr",1);
  await visitStop(-7,-18.4,"register",2);

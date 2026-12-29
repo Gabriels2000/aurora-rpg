@@ -34,14 +34,15 @@ const officeWalls = [-1,1].flatMap(side => [
 
 export const plan={
   bounds:rectangle(-16,16,-57,-8),
-  walkable:[rectangle(-10,10,-31,-12),rectangle(-2.9,2.9,-15,-8),rectangle(-13.5,13.5,-56,-31)],
+  walkable:[rectangle(-10,10,-31,-12),rectangle(-2.9,2.9,-15,-8),rectangle(-13.5,13.5,-56,-30)],
   obstacles:[
     ...officeWalls.map(({x,z,w,d})=>rectangle(x-w/2,x+w/2,z-d/2,z+d/2)),
     rectangle(-.55,.55,-17.5,-16.5), rectangle(5.3,8.7,-20.9,-19.3),
-    rectangle(-8.7,-5.3,-20.9,-19.3), rectangle(-2.7,2.7,-32,-29.9),
+    rectangle(-8.7,-5.3,-20.9,-19.3), 
     ...[-1,1].flatMap(s=>[-15,-23].map(z=>rectangle(s*4.25-.48,s*4.25+.48,z-.48,z+.48))),
     ...[-1,1].map(s=>rectangle(s*7-2.6,s*7+2.6,-24,-23.5)),
     rectangle(-14.55,-14.15,-44.5,-31.5), rectangle(14.15,14.55,-44.5,-31.5),
+    rectangle(-16,-2.35,-32.2,-31.8), rectangle(2.35,16,-32.2,-31.8),
     rectangle(-16,16,-57.35,-56.95)
   ],
   anchors:Object.fromEntries(stops.map(p=>[p.id,p]))
@@ -144,13 +145,21 @@ export function makeHall(scene,woodTexture) {
   }
   // Recessed window surrounds and stone pilasters.
   for(let i=-4;i<=4;i++){
+    if(i===0)continue;
     const x=i*2.12;
     for(const dx of [-.78,.78])box(stone,x+dx,3.65,-31.49,.16,3.2,.18);
     box(stone,x,2.12,-31.47,1.72,.17,.32);
     box(brass,x,5.18,-31.46,1.64,.09,.15);
   }
-    box(shadow,0,3,-32,20,6,.4);
+    box(shadow,-6,3,-32,8,6,.4);
+  box(shadow,6,3,-32,8,6,.4);
+  box(shadow,0,5.72,-32,4.4,.56,.4);
+  for(const x of [-2.2,2.2]){
+    box(stone,x,2.75,-32,.42,5.5,.52);
+    box(brass,x,5.55,-32,.62,.14,.62);
+  }
   for(let i=-4;i<=4;i++){
+    if(i===0)continue;
     const x=i*2.12;
     box(ember,x,3.65,-31.75,1.35,2.94,.08);
     for(const y of [2.43,4.16])box(brass,x,y,-31.67,1.45,.08,.08);
