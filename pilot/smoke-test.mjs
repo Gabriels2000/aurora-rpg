@@ -512,13 +512,13 @@ try {
    const mobileInputLayout=await safariPage.evaluate(()=>{const root=document.querySelector("#touch"),css=getComputedStyle(root),ring=root.querySelector("#joystickRing"),knob=root.querySelector("#joystickKnob");return {display:css.display,zIndex:Number(css.zIndex),pointerEvents:css.pointerEvents,touchAction:css.touchAction,userSelect:css.userSelect,ring:Boolean(ring),knob:Boolean(knob),bounds:root.getBoundingClientRect().toJSON()};});
    if(mobileInputLayout.display!=="grid"||mobileInputLayout.zIndex<70||mobileInputLayout.pointerEvents!=="auto"||mobileInputLayout.touchAction!=="none"||!mobileInputLayout.ring||!mobileInputLayout.knob)throw new Error("Virtual joystick mobile layout failed: "+JSON.stringify(mobileInputLayout));
    const joystickPointer=[];
-   await safariPage.evaluate(()=>{window.__auroraDebug.player.position.set(0,0,10);window.__auroraDebug.collider.position.set(0,.86,10);window.__auroraDebug.camera.target.set(0,1.05,10);});
+   await safariPage.evaluate(()=>{const d=window.__auroraDebug;d.setPaused(false);d.player.position.set(0,0,0);d.collider.position.set(0,.86,0);d.camera.target.set(0,1.05,0);});
    const stick=safariPage.locator("#touch"),rect=await stick.boundingBox();
    if(!rect)throw new Error("WebKit virtual joystick has no hit target");
    const center={x:rect.x+rect.width/2,y:rect.y+rect.height/2};
-   const before=await safariPage.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
+   const before=await safariPage.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z,paused:window.__auroraDebug.paused,dialogOpen:window.__auroraDebug.dialogOpen}));
    await safariPage.mouse.move(center.x,center.y);await safariPage.mouse.down();await safariPage.mouse.move(center.x,center.y-42,{steps:5});await safariPage.waitForTimeout(900);
-   const held=await safariPage.evaluate(()=>({input:window.__auroraDebug.input,x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z,last:window.__auroraDebug.lastPointerEvent}));
+   const held=await safariPage.evaluate(()=>({input:window.__auroraDebug.input,x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z,last:window.__auroraDebug.lastPointerEvent,paused:window.__auroraDebug.paused,dialogOpen:window.__auroraDebug.dialogOpen,lastMovement:window.__auroraDebug.lastMovement}));
    await safariPage.mouse.up();
    const moved=Math.hypot(held.x-before.x,held.z-before.z);
    if(held.input.down>=-.65||moved<.12)throw new Error("WebKit joystick pointer did not move protagonist: "+JSON.stringify({before,held,moved}));
