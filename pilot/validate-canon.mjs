@@ -288,7 +288,7 @@ assert.ok(runtimeSource.includes("new ParticleSystem") && runtimeSource.includes
 assert.ok(runtimeSource.includes("if (!pauseMovement) advanceScheduleBlock()"), "action-block time must remain frozen while paused");
 assert.ok(!/Aprenda Lume(?!n)|Use Lume(?!n)|Feitiço aprendido: LUME(?!N)/.test(runtimeSource), "player-facing spell name must be Lumen");
 
-assert.match(castleCanonMarkdown, /Versão:\*\* 1\\.2\\.0/);
+assert.match(castleCanonMarkdown, /Versão:\*\* 1\.2\.0/);
 assert.equal(castleCanonMarkdown.split(/\r?\n/).filter(line => /^## \d+\./.test(line)).length, 22, "castle expansion document must contain 22 numbered sections");
 assert.equal(world.castleExpansion.supplementalModules.length, 26, "26 complementary castle modules");
 assert.equal(world.castleExpansion.functionalItemCatalog.length, 26, "26 functional castle items");
