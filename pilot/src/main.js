@@ -106,7 +106,7 @@ function applyRenderScale(mode) {
   const mobileCaps = { low: 0.78, balanced: 0.92, high: 1.05 };
   const mobileCap = mobileCaps[mode] || mobileCaps.balanced;
   const desktopCap = DPR_CAPS[mode] || DPR_CAPS.balanced;
-  const maxDpr = softwareRendererDetected ? 0.25 : (integratedGpuDetected && mode === "low" ? 0.45 : (emergencyRenderScale ? 0.3 : (isMobile ? mobileCap : desktopCap)));
+  const maxDpr = softwareRendererDetected ? 0.25 : (emergencyRenderScale ? 0.3 : (integratedGpuDetected && mode === "low" ? 0.45 : (isMobile ? mobileCap : desktopCap)));
   const effectiveDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
   engine.setHardwareScalingLevel(1 / effectiveDpr);
 }
