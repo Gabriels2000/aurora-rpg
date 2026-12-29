@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 import {LESSONS,emptyLessonProgress,isValidLessonProgress,normalizeLessonProgress,lessonRecord,completedLessons,applyLessonAction} from "./src/lesson-engine.js";
 const canon=JSON.parse(readFileSync(new URL("./data/year1/lessons.json",import.meta.url),"utf8"));
 assert.equal(canon.lessons.length,252);
-assert.equal(LESSONS.length,14);
+assert.equal(LESSONS.length,15);
 for(const lesson of LESSONS){
   const definition=canon.lessons.find(x=>x.id===lesson.id);
   assert(definition,"Unknown canonical lesson");
@@ -23,7 +23,7 @@ for(const lesson of LESSONS){
     else for(const id of s.order)assert(s.options.some(o=>o.id===id));
   }
 }
-assert.deepEqual(new Set(LESSONS.map(l=>l.subjectId)),new Set(["magia","pocoes","transfiguracao","historia","herbologia"]));
+assert.deepEqual(new Set(LESSONS.map(l=>l.subjectId)),new Set(["magia","pocoes","transfiguracao","historia","herbologia","caligrafia_runica"]));
 const oldProgress={version:1,records:{y1_magia_01:{stage:8,step:0,mistakes:1},y1_historia_01:{stage:3,step:0,mistakes:2}}};
 assert(isValidLessonProgress(oldProgress));assert.deepEqual(normalizeLessonProgress(oldProgress),oldProgress);
 assert.equal(completedLessons(oldProgress).length,1);

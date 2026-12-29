@@ -173,5 +173,24 @@ export const LESSONS=freeze([
       ]))
     ]
   },
+  {
+    id:"y1_caligrafia_runica_01",subjectId:"caligrafia_runica",discipline:"Caligrafia Rúnica",teacher:"Elias Runehart",title:"Postura e traço",year:1,prerequisites:[],
+    stages:[
+      line("Preparação","Abra o guia de runas. Vamos praticar traçados num quadro didático; nenhuma inscrição real deve ser alterada."),
+      line("Introdução","Ael significa luz. Para traçar seu modelo, primeiro estabilize a mão, forme a haste ascendente e a descendente e faça a travessa por último."),
+      line("Demonstração","Modelo do exercício: ╱, ╲, ─. Os dois traços inclinados se encontram no alto e a travessa cruza o centro. Compare com o guia antes de registrar."),
+      sequence("Prática acompanhada","Reproduza o traçado de Ael com postura segura e na ordem demonstrada.",[
+        option("cross","─ Travessa","Trace as hastes antes da travessa."),option("prepare","Apoiar a mão e conferir o modelo","Prepare a postura primeiro."),option("rise","╱ Haste ascendente","Primeiro ajuste a postura."),option("fall","╲ Haste descendente","A haste ascendente vem primeiro.")
+      ],["prepare","rise","fall","cross"],true),
+      sequence("Exercício individual","Reproduza novamente o modelo de Ael no quadro, sem indicação.",[
+        option("fall","╲ Haste descendente","Observe a ordem do modelo."),option("cross","─ Travessa","A travessa fecha o traçado."),option("rise","╱ Haste ascendente","Prepare o apoio antes do traço."),option("prepare","Apoiar a mão e conferir o modelo","Comece pelo apoio.")
+      ],["prepare","rise","fall","cross"]),
+      line("Correção e feedback","As hastes e a travessa estão completas. Um traço incompleto pode alterar a interpretação; não improvise."),
+      line("Registro no guia","Ael: luz. Registre o símbolo e a ordem. Uma marca incompleta deve ser comparada com o modelo, nunca completada à força no objeto original."),
+      sequence("Aplicação prática","Um fragmento de Ael em pedra perdeu a travessa. Como realizar uma leitura segura?",[
+        option("force","Gravar a travessa na pedra","Nunca altere uma inscrição arqueológica."),option("compare","Comparar o fragmento com o guia","Observe o fragmento antes."),option("observe","Observar a marca sem alterar o objeto","Comece pela observação."),option("record","Registrar hipótese e marca incompleta no caderno","Compare antes de registrar.")
+      ],["observe","compare","record"])
+    ]
+  },
   ...MAGIC_LESSONS_Y1
 ]);

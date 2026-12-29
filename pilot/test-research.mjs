@@ -5,19 +5,23 @@ import {RESEARCH_ACTORS,RESEARCH_RUNES} from "./src/research-data.js";
 import {emptyResearch,validResearch,researchSpellForActor} from "./src/research-engine.js";
 import {mountResearchGlyphs} from "./src/research-world.js";
 import {emptyNarrativeProgress,narrativeProgressCoherent,narrativeView,applyResearchAction} from "./src/narrative-engine.js";
+import {academicPlan,academicBlocked} from "./src/academic-sectors.js";
+import {gardenBlocked} from "./src/greenhouse-garden.js";
 import {blocked} from "./src/reception.js";
 const glossary=JSON.parse(readFileSync(new URL("./data/year1/glossary.json",import.meta.url),"utf8"));
 for(const rune of RESEARCH_RUNES)assert(glossary.runes.some(x=>x.name===rune.name&&x.meaning===rune.meaning));
-assert.equal(RESEARCH_RUNES.length,4);
+assert.equal(RESEARCH_RUNES.length,10);
 const meta=JSON.parse(readFileSync(new URL("./public/assets/courtyard_meta.json",import.meta.url),"utf8"));
 for(const a of RESEARCH_ACTORS){
   if(a.room==="hall")assert(!blocked(a.x,a.z),"Blocked research anchor "+a.id);
+  else if(a.room==="garden")assert(!gardenBlocked(a.x,a.z));
+  else if(a.room.startsWith("academic-")){const state={questStep:6,registration:5,selectedHouse:"Aurora",prepared:true,spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],permissions:[a.room]};assert(!academicBlocked(a.room,a.x,a.z,state),"Blocked academic anchor "+a.id);}
   else{
     assert(meta.walkable.some(r=>a.x>=r.minX+.34&&a.x<=r.maxX-.34&&a.z>=r.minZ+.34&&a.z<=r.maxZ-.34));
     assert(!meta.obstacles.some(r=>a.x>=r.minX-.34&&a.x<=r.maxX+.34&&a.z>=r.minZ-.34&&a.z<=r.maxZ+.34));
   }
 }
-const facts={intro:true,light:true,registered:true,magicDone:true,historyDone:true,guardianPage:true,architectPage:false,clarusAvailable:false,clarusDone:false};
+const facts={actionBlockIndex:0,intro:true,light:true,registered:true,magicDone:true,historyDone:true,guardianPage:true,architectPage:false,clarusAvailable:false,clarusDone:false};
 const fullyTaught={...facts,clarusAvailable:true,clarusDone:true};
 let p=emptyNarrativeProgress();
 assert(!applyResearchAction(p,facts,{actor:"elowen",type:"interact"}).handled);
@@ -58,7 +62,7 @@ assert.deepEqual(p.research.runes,["ael","lun","mor","vor"]);
 const view=narrativeView(p,fullyTaught);assert.equal(view.runes.length,4);assert.equal(view.runeTarget,10);
 assert.equal(view.completedChapters,3);assert.equal(view.current.id,"y1_ch04");
 assert.equal(view.current.main.filter(m=>m.status==="complete").length,2);
-assert(view.current.main.some(m=>m.id==="y1_ch04_night"&&m.status==="planned"));
+assert(view.current.main.some(m=>m.id==="y1_ch04_night"&&m.status==="locked"));
 assert(view.chapters.slice(4).every(c=>c.status==="locked"));
 assert(!validResearch({...p.research,runes:["ael","ael"]}));
 assert(!validResearch({...emptyResearch(),runes:["vor"]}));
@@ -72,4 +76,28 @@ assert.equal(scene.meshes.filter(m=>m.isEnabled()).length,2);
 assert.equal(scene.lights.length,0);
 glyphs.dispose();assert.equal(scene.meshes.length,0);assert.equal(scene.materials.length,0);
 engine.dispose();
+const full={...fullyTaught,herbDone:true,runicDone:true,accessEvents:["orientation-first-year","defense-orientation","botany-orientation","library-guidance","runes-guidance","coordination-service-routes"]};
+assert(!action("research-aer","cast",{spell:"clarus"},fullyTaught).changed);
+for(const rune of RESEARCH_RUNES.slice(4)){
+  assert(!action(rune.actor,"cast",{spell:rune.spell==="clarus"?"lumen":"clarus"},full).changed);
+  assert(action(rune.actor,"cast",{spell:rune.spell},full).changed,rune.id);
+  assert(!action(rune.actor,"cast",{spell:rune.spell},full).changed);
+}
+assert.equal(narrativeView(p,full).runes.length,10);
+assert(narrativeProgressCoherent(p,full));
+assert(!narrativeProgressCoherent(p,{...full,runicDone:false}));
+assert(!narrativeProgressCoherent(p,{...full,accessEvents:[]}));
+assert(action("elowen","interact",{},full).prompt);
+assert(!action("elowen","answer",{choice:"force-seal"},full).changed);
+assert(action("elowen","answer",{choice:"read-seal"},full).changed);
+assert(!action("research-seal","cast",{spell:"clarus"},full).changed);
+assert(!narrativeProgressCoherent({...p,research:{...p.research,seal:true}},full));
+assert(action("elowen","answer",{choice:"wait-night"},full).nightStart);
+const night={...full,actionBlockIndex:12};
+assert(!narrativeProgressCoherent(p,full));assert(narrativeProgressCoherent(p,night));
+assert(!action("research-seal","cast",{spell:"clarus"},night).changed);
+assert(action("research-medallion","cast",{spell:"clarus"},night).changed);
+assert(action("research-seal","cast",{spell:"clarus"},night).sealOpened);
+assert(narrativeProgressCoherent(p,night));
+console.log("TEN_CANON_RUNES_REAL_POSITIONS_MASTERY_PERMISSION_REVIEW_AND_NIGHT_SEAL_LOCK_PASS");
 console.log("RESEARCH_REAL_GLYPHS_ELowen_CLARUS_GATE_GHOST_FOUR_OF_TEN_AND_NO_NIGHT_SKIP_PASS");

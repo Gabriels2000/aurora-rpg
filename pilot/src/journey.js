@@ -1,3 +1,4 @@
+import {isSchoolEventSaveValid} from "./school-events.js";
 import {isValidTemporusBond} from "./temporus-quest.js";
 import {narrativeProgressCoherent,narrativeFacts} from "./narrative-engine.js";
 import {validHousingWing} from "./residence-wings.js";
@@ -28,7 +29,7 @@ function check(data) {
   requireValid(Array.isArray(story.litLanterns)&&story.litLanterns.every(x=>["lantern1","lantern2","lantern3"].includes(x))&&new Set(story.litLanterns).size===story.litLanterns.length);
   requireValid(Number.isInteger(story.registration)&&story.registration>=0&&story.registration<=5);
   if(story.questStep===6)requireValid(story.selectedHouse&&story.spellUnlocked&&story.litLanterns.length===3);
-  if(pos.room==="hall"||story.registration)requireValid(story.questStep===6&&wallet?.cutsceneCompleted);
+  if(pos.room==="hall"||story.registration)requireValid(story.questStep===6&&wallet?.cutsceneCompleted===true);
   if(pos.room==="garden")requireValid(gardenAuthorized(story,wallet)&&!gardenBlocked(pos.x,pos.z));
   requireValid(validHousingWing(story.housingWing));
   // A legacy save has no assignment; private positions must be reached using
@@ -38,7 +39,7 @@ function check(data) {
   // Arrival-day closure is optional for old Aurora.1 backups, but may not
   // claim completion before the actually implemented story and matrícula.
   if(story.arrivalDayClosed!==undefined)requireValid(typeof story.arrivalDayClosed==="boolean");
-  if(story.arrivalDayClosed)requireValid(Number.isSafeInteger(story.actionDay)&&story.actionDay>=2&&story.actionBlockIndex===0&&story.questStep===6&&story.registration===5&&wallet?.cutsceneCompleted===true);
+  if(story.arrivalDayClosed)requireValid(Number.isSafeInteger(story.actionDay)&&story.actionDay>=2&&(story.actionBlockIndex===0&&!story.narrativeProgress?.research?.night||story.actionBlockIndex===12&&!!story.narrativeProgress?.research?.night)&&story.questStep===6&&story.registration===5&&wallet?.cutsceneCompleted===true);
   if(story.lessonProgress!==undefined){
     requireValid(isValidLessonProgress(story.lessonProgress));
     if(Object.keys(story.lessonProgress.records).length)requireValid(story.arrivalDayClosed===true);
@@ -48,11 +49,12 @@ function check(data) {
   if(story.academicAccess!==undefined)requireValid(isAcademicAccessValid(story.academicAccess,{...story,prepared:wallet?.cutsceneCompleted===true,cutsceneCompleted:wallet?.cutsceneCompleted===true}));
   if(academic)requireValid(canRestoreAcademicPosition(academic.id,pos.x,pos.z,academicState));
   requireValid(isValidTemporusBond(story,wallet));
-  if(wallet)requireValid(Number.isFinite(wallet.studentCoins)&&Array.isArray(wallet.inventory)&&wallet.inventory.every(item=>typeof item?.id==="string"&&Number.isInteger(item.quantity)&&item.quantity>0));
+  if(wallet)requireValid(Number.isFinite(wallet.studentCoins)&&(wallet.cutsceneCompleted===undefined||typeof wallet.cutsceneCompleted==="boolean")&&Array.isArray(wallet.inventory)&&wallet.inventory.every(item=>typeof item?.id==="string"&&Number.isInteger(item.quantity)&&item.quantity>0));
   if(hp)requireValid(Number.isFinite(hp.hp)&&Number.isFinite(hp.maxHp)&&hp.maxHp>0&&hp.hp>=0&&hp.hp<=hp.maxHp);
-  if(school)requireValid(school.events&&typeof school.events==="object"&&Array.isArray(school.earnedTitles)&&school.completedAt&&Object.values(school.events).every(e=>["active","completed"].includes(e?.status)&&Array.isArray(e.completedObjectives)));
+  if(school)requireValid(isSchoolEventSaveValid(school));
   return data;
 }
+export {check as validatePortableJourney};
 function snapshot() {
   return check({format,records:keys.map(k=>JSON.parse(localStorage.getItem(k)||"null"))});
 }

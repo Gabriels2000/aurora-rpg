@@ -35,7 +35,7 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
     ch("y1_ch04","As vozes do castelo",[
       m("y1_ch04_guardians","Memória do Guardião Aurora","Encontre o Guardião da Casa Aurora caminhando pela Ala Leste e escute a orientação.",["ghostConsulted"],["lunFound"]),
       m("y1_ch04_runes","Fragmentos rúnicos nas galerias","Use Clarus em Mor na Galeria de Retratos e Lumen em Vor na Galeria de Clubes, conforme a orientação do guardião.",["hallRunes"],["ghostConsulted"]),
-      m("y1_ch04_night","O pulso antes do silêncio","Observar, em uma futura atividade noturna real e autorizada, o pulso das lanternas e do medalhão.")
+      m("y1_ch04_night","O pulso antes do silêncio","Aguarde a observação autorizada de Elowen às 21h, após reunir dez sinais, e use Clarus no medalhão.",["nightObserved"],["hallRunes","tenRunes","herbDone","runicDone","researchReviewed"])
     ],[
       m("y1_ch04_portraits","Retratos contraditórios","Confrontar interpretações sem inventar uma versão definitiva."),
       m("y1_ch04_classmate","Uma ajuda de confiança","Resolver um desafio cooperativo com autorização de um colega.")
@@ -57,7 +57,7 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch06_review","Revisão de História","Aplicar o método de pesquisa a registros efetivamente consultados.")
     ]),
     ch("y1_ch07","O traçado das runas",[
-      m("y1_ch07_lesson","A aula de Caligrafia Rúnica","Aprender os traçados exigidos antes de tentar interpretar uma inscrição."),
+      m("y1_ch07_lesson","A aula de Caligrafia Rúnica","Complete Postura e Traço com Elias Runehart.",["runicDone"]),
       m("y1_ch07_practice","O exercício acompanhado","Reproduzir sinais conhecidos sob orientação do professor."),
       m("y1_ch07_apply","A inscrição legível","Aplicar os traçados ensinados a uma pista autorizada da investigação.")
     ],[
@@ -65,9 +65,9 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch07_notebook","O guia rúnico","Registrar a interpretação demonstrada no caderno.")
     ]),
     ch("y1_ch08","Dez runas, uma leitura",[
-      m("y1_ch08_remaining","As runas restantes","Reunir com Elowen e os guardiões as dez runas previstas no arco."),
+      m("y1_ch08_remaining","As runas restantes","Reúna os dez sinais efetivamente colocados no castelo.",["tenRunes"]),
       m("y1_ch08_translation","A sequência dos sinais","Verificar a leitura e a ordem das dez runas com as habilidades aprendidas."),
-      m("y1_ch08_report","O relatório da Primeira Luz","Apresentar a interpretação, distinguindo evidências e hipóteses.")
+      m("y1_ch08_report","O relatório da Primeira Luz","Apresente e valide a leitura com Elowen.",["researchReviewed"])
     ],[
       m("y1_ch08_sources","A comparação das pistas","Confirmar uma interpretação com duas fontes pertinentes."),
       m("y1_ch08_training","Luz sob controle","Repetir Lumen e Clarus nos alvos autorizados do treinamento.")
@@ -91,7 +91,7 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
     ch("y1_ch11","O primeiro selo",[
       m("y1_ch11_mastery","As competências reunidas","Demonstrar o domínio exigido em Magia, História, Herbologia e Caligrafia Rúnica."),
       m("y1_ch11_runes","A validação das dez runas","Apresentar as dez runas efetivamente reunidas e interpretadas."),
-      m("y1_ch11_seal","O primeiro selo da Câmara","Abrir o primeiro selo apenas após as runas e os requisitos acadêmicos.")
+      m("y1_ch11_seal","O primeiro selo da Câmara","Abra o mecanismo físico do primeiro selo no subsolo após a observação noturna e os fundamentos.",["firstSeal"])
     ],[
       m("y1_ch11_foundation","Fragmentos da fundação","Catalogar as páginas ligadas ao primeiro selo que foram efetivamente descobertas."),
       m("y1_ch11_guide","O guia de competências","Revisar aplicações e registros, sem conceder domínio não demonstrado.")

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {NullEngine,Scene,TransformNode} from '@babylonjs/core';
 import {blocked} from './src/reception.js';
-import {SCHOOL_HOUSES,createStudentRoster,createFacultyRoster,schoolClock,studentDuty,teacherDuty,residentCandidates,validPopulationRoutes,GROUND_POPULATION_ROUTES,mountSchoolPopulation} from './src/school-population.js';
+import {academicPlan,academicBlocked} from './src/academic-sectors.js';
+import {SCHOOL_HOUSES,createStudentRoster,createFacultyRoster,schoolClock,studentDuty,teacherDuty,residentCandidates,validPopulationRoutes,GROUND_POPULATION_ROUTES,FLOOR2_POPULATION_ROUTES,academicPopulationRoutes,dailyRoutine,routineGesture,mountSchoolPopulation} from './src/school-population.js';
 const base=createStudentRoster(),expanded=createStudentRoster(48),faculty=createFacultyRoster();
 assert.equal(base.length,192);assert.equal(expanded.length,384);assert.equal(faculty.length,36);assert.equal(new Set(faculty.map(p=>p.id)).size,faculty.length);
 assert.equal(new Set(base.map(p=>p.id)).size,192);assert.equal(new Set(expanded.map(p=>p.id)).size,384);
@@ -20,9 +21,22 @@ assert.equal(validPopulationRoutes(GROUND_POPULATION_ROUTES,blocked).length,12);
 const engine=new NullEngine(),scene=new Scene(engine),sector=new TransformNode('ground',scene);let clock={actionDay:1,actionBlockIndex:2};
 const population=mountSchoolPopulation(scene,sector,{blocked,getClock:()=>clock});
 for(let t=0;t<3;t+=.05)population.update({x:0,z:-40},t);
-const before=population.snapshot();assert.equal(before.active.length,8);assert(before.active.some(x=>x.kind==='teacher'));assert(before.active.every(x=>!blocked(x.x,x.z)));assert.equal(before.batchMeshes,5);assert(before.activeBatches<=5);assert.equal(before.instances,24);
+const before=population.snapshot();assert.equal(before.active.length,8);assert(before.active.some(x=>x.kind==='teacher'));assert(before.active.every(x=>!blocked(x.x,x.z)));assert.equal(before.batchMeshes,9);assert(before.activeBatches<=9);assert.equal(before.armInstances,16);assert.equal(before.instances,40+before.propInstances);assert(before.propInstances>=1&&before.propInstances<=8);
+assert(before.active.some(x=>x.routine==='walk'));assert(before.active.some(x=>x.routine==='read'&&x.heldProp==='book'&&!x.moving));const pair=before.active.filter(x=>x.routine==='converse');assert.equal(pair.length,2);assert(Math.hypot(pair[0].x-pair[1].x,pair[0].z-pair[1].z)<2);assert(Math.abs(Math.atan2(Math.sin(pair[0].yaw-pair[1].yaw),Math.cos(pair[0].yaw-pair[1].yaw)))>3);assert(before.active.some(x=>x.id==='student-lyra'&&x.routine==='walk'));assert(before.active.some(x=>x.id==='student-cassian'&&x.routine==='walk'));
 for(let t=3;t<5;t+=.05)population.update({x:0,z:-40},t);const later=population.snapshot();assert(later.active.some(x=>{const y=before.active.find(p=>p.id===x.id);return y&&Math.hypot(x.x-y.x,x.z-y.z)>.3;}));
 population.update({x:-27.8,z:-40.5},5);const book=population.snapshot().floatingTome;assert.equal(book.enabled,true);assert.notEqual(book.y,2.40);
+clock={actionDay:8,actionBlockIndex:1};population.update({x:0,z:-40},5.1);assert(population.snapshot().active.some(x=>x.routine==='walk-to-lesson'));
 clock={actionDay:8,actionBlockIndex:12};population.update({x:0,z:-40},5);const night=population.snapshot();assert(night.active.every(x=>x.kind==='teacher'));assert.equal(night.clockKey,'8:12');
 population.update({x:0,z:20},5.2);assert.equal(population.snapshot().active.length,0);population.dispose();population.dispose();assert.equal(scene.meshes.length,0);assert.equal(scene.materials.length,0);assert.equal(population.disposed,true);scene.dispose();engine.dispose();
+// Floor 2 meals: actual table-adjacent idle poses on verified geometry.
+const baseState={questStep:6,registration:5,selectedHouse:"Aurora",spellUnlocked:true,prepared:true,litLanterns:["lantern1","lantern2","lantern3"],permissions:["academic-floor-4","academic-floor-6"]};
+const e2=new NullEngine(),s2=new Scene(e2),f2=academicPlan("academic-floor-2",baseState),b2=(x,z)=>academicBlocked(f2.id,x,z,f2);
+assert.equal(academicPopulationRoutes(f2,b2).length,12);assert.equal(validPopulationRoutes(FLOOR2_POPULATION_ROUTES,b2).length,12);
+let mealClock={actionDay:1,actionBlockIndex:5};const mealPop=mountSchoolPopulation(s2,new TransformNode('banquet',s2),{blocked:b2,routes:academicPopulationRoutes(f2,b2),area:'academic',getClock:()=>mealClock,includeGhost:false,includeFloatingTome:false});
+mealPop.update({x:0,z:-37.4},0);const meal=mealPop.snapshot();assert(meal.active.length>=4&&meal.active.length<=8);assert(meal.active.every(a=>a.routine==='eat'&&a.heldProp==='food'&&!a.moving&&!b2(a.x,a.z)));const eating=meal.active[0];mealPop.update({x:0,z:-37.4},.09);assert.notEqual(mealPop.snapshot().active.find(a=>a.id===eating.id).gesture.rightPitch,eating.gesture.rightPitch);mealPop.dispose();
+// Only genuinely open classrooms receive demonstrations; correct scheduled teacher identity.
+const f4=academicPlan("academic-floor-4",baseState),b4=(x,z)=>academicBlocked(f4.id,x,z,f4),routes4=academicPopulationRoutes(f4,b4);assert(routes4.some(r=>r.roomId==='sala_de_magia_i'&&r.role==='teacher'));assert(!routes4.some(r=>r.roomId==='sala_de_magia_ii'||r.roomId==='sala_de_encantamentos'));
+assert.equal(dailyRoutine(celestine,teacherDuty(celestine,classClock),routes4.find(r=>r.roomId==='sala_de_magia_i'&&r.role==='teacher'),classClock),'demonstrate');
+const classPop=mountSchoolPopulation(s2,new TransformNode('classroom',s2),{blocked:b4,routes:routes4,area:'academic',getClock:()=>({actionDay:8,actionBlockIndex:2}),includeGhost:false,includeFloatingTome:false});classPop.update({x:-12,z:-8.6},0);const classroom=classPop.snapshot();const demo=classroom.active.find(a=>a.routine==='demonstrate');assert.equal(demo?.name,'Celestine Arvand');assert.equal(demo.subject,'Magia');assert.equal(demo.roomId,'sala_de_magia_i');assert.equal(demo.heldProp,'pointer');assert(classroom.active.some(a=>a.routine==='read'&&a.roomId==='sala_de_magia_i'));assert(classroom.active.every(a=>!b4(a.x,a.z)));assert.equal(new Set(classroom.active.map(a=>a.id)).size,classroom.active.length);assert.notEqual(routineGesture('demonstrate',0).rightPitch,routineGesture('demonstrate',1).rightPitch);classPop.dispose();assert.equal(s2.meshes.length,0);assert.equal(s2.materials.length,0);s2.dispose();e2.dispose();
+console.log('SCHOOL_DAILY_LIFE_READING_CONVERSATION_TRANSIT_BANQUET_TEACHER_POSES_PASS');
 console.log('SCHOOL_POPULATION_STABLE_ROSTER_SCHEDULE_ROUTES_BOUNDED_POOL_PASS');

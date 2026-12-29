@@ -56,7 +56,7 @@ try{
   await page.locator("#endDayButton").tap();
   await page.waitForFunction(()=>document.querySelector("#scheduleChip").textContent.includes("Dia 2 · 07:00"));
   assert(await page.locator("#endDayButton").isDisabled());
-  assert((await page.locator("#endDayStatus").innerText()).includes("ainda não estão disponíveis"));
+  const dayStatus=await page.locator("#endDayStatus").innerText();assert(dayStatus.includes("aulas-piloto disponíveis")&&dayStatus.includes("demais permanecem planejadas"));
   const closed=await snapshot(page);
   assert.equal(closed.actionDay,2);assert.equal(closed.actionBlockIndex,0);assert.equal(closed.arrivalDayClosed,true);
   await page.waitForFunction(()=>!document.querySelector("#sceneTransition").classList.contains("is-active"));

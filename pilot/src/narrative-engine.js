@@ -25,7 +25,7 @@ export function narrativeFacts(story,wallet){
     registered:story?.arrivalDayClosed===true&&arrivalComplete({...story,prepared}),
     architectPage:pages(pageArchitect),guardianPage:pages(pageGuardian),
     magicDone:ids.has("y1_magia_01"),historyDone:ids.has("y1_historia_01"),
-    clarusAvailable:LESSONS.some(l=>l.id==="y1_magia_10"),clarusDone:ids.has("y1_magia_10")};
+    clarusAvailable:LESSONS.some(l=>l.id==="y1_magia_10"),clarusDone:ids.has("y1_magia_10"),herbDone:ids.has("y1_herbologia_01"),runicDone:ids.has("y1_caligrafia_runica_01"),accessEvents:Array.isArray(story?.academicAccess?.events)?story.academicAccess.events:[],actionBlockIndex:story?.actionBlockIndex};
 }
 const all=(facts,keys)=>keys.every(key=>facts[key]===true);
 export function narrativeProgressCoherent(progress,facts){
@@ -42,13 +42,13 @@ export function narrativeView(progress,facts){
   const r=p.research;
   const effective={...facts,guardianReport:p.guardian.reported&&all(facts,missionRequirements),
     elowenConsulted:r.consulted,researchAuthorized:r.authorized,aelFound:r.runes.includes("ael"),
-    lunFound:r.runes.includes("lun"),ghostConsulted:r.ghostConsulted,hallRunes:r.runes.includes("mor")&&r.runes.includes("vor")};
+    lunFound:r.runes.includes("lun"),ghostConsulted:r.ghostConsulted,hallRunes:r.runes.includes("mor")&&r.runes.includes("vor"),nightObserved:r.night==="observed",tenRunes:r.runes.length===10,runicDone:facts.runicDone,researchReviewed:r.reviewed,firstSeal:r.seal};
   let predecessorComplete=true;
   const chapters=YEAR1_NARRATIVE_DRAFT.chapters.map(chapter=>{
     const accessible=predecessorComplete;
     const renderMission=mission=>({...mission,
       status:!mission.playable||((mission.id==="y1_ch03_clarus"||mission.id==="y1_ch03_glyph")&&!facts.clarusAvailable)?"planned":
-        !accessible?"locked":all(effective,mission.requires)?"complete":!all(effective,mission.gate)?"locked":
+        all(effective,mission.requires)?"complete":!accessible?"locked":!all(effective,mission.gate)?"locked":
         mission.id==="y1_ch02_guardian_report"&&p.guardian.accepted?"in_progress":"available"
     });
     const main=chapter.main.map(renderMission),side=chapter.side.map(renderMission);
@@ -60,7 +60,7 @@ export function narrativeView(progress,facts){
   const current=chapters.find(chapter=>chapter.status==="active")||null;
   const runes=RESEARCH_RUNES.filter(rune=>r.runes.includes(rune.id));
   return {chapters,current,completedChapters:chapters.filter(ch=>ch.complete).length,runes,runeTarget:10,
-    placedRuneCount:RESEARCH_RUNES.length};
+    placedRuneCount:RESEARCH_RUNES.length,nightObserved:r.night==="observed",firstSeal:r.seal===true};
 }
 const missingLabels=Object.freeze({
   magicDone:"Conclua a prática-piloto de Magia no Caderno de aulas.",

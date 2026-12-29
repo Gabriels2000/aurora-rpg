@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {NullEngine,Scene} from "@babylonjs/core";
-import {academicSectors,academicById,academicPlan,academicBlocked,academicLocation,academicActors,academicRouteChoices,canAccessAcademicSector,canAccessAcademicRoom,canRestoreAcademicPosition,makeAcademicSector} from "./src/academic-sectors.js";
+import {academicSectors,academicById,academicPlan,academicArrivalPosition,academicBlocked,academicLocation,academicActors,academicRouteChoices,canAccessAcademicSector,canAccessAcademicRoom,canRestoreAcademicPosition,makeAcademicSector} from "./src/academic-sectors.js";
 import {SectorManager} from "./src/sector-manager.js";
 const base={questStep:6,registration:5,spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],selectedHouse:"Aurora",prepared:true,year:1,masteredYear:0,permissions:[]};
 const all={...base,year:8,masteredYear:7,seals:[1],permissions:academicSectors.flatMap(s=>[s.id,...s.rooms.map(r=>r.id)])};
@@ -35,6 +35,18 @@ function walkable(id,p){
 const initial=walkable(first,p);for(const r of p.rooms){
   if(r.locked){assert(!initial.reachedRoom(r),"locked room bypass: "+r.id);assert(!academicActors(first,p).some(a=>a.roomId===r.id&&a.kind==="info"));}
   else{assert(initial.reachable(r.x,r.z),"room unreachable: "+r.id);assert.equal(academicLocation(first,r.x,r.z,p).id,r.id);}
+}
+for(const def of academicSectors.filter(s=>s.parent)){
+  const annex=academicPlan(def.id,all),parent=academicPlan(def.parent,all);
+  const back=annex.actors.find(a=>a.id==="academic-return");
+  assert.equal(back.destination,def.parent);assert(!back.label.includes("térreo"));
+  const link=parent.actors.find(a=>a.destination===def.id);assert(link);
+  const point=academicArrivalPosition(def.parent,def.id,all);
+  assert.deepEqual(point,{x:link.x,z:link.z});
+  assert(!academicBlocked(def.parent,point.x,point.z,parent));
+  assert(walkable(def.parent,parent).reachable(point.x,point.z));
+  assert.equal(academicLocation(def.parent,point.x,point.z,parent).id,parent.rooms.find(r=>r.link===def.id).id);
+  assert.equal(academicArrivalPosition(def.parent,def.id,base),null);
 }
 const engine=new NullEngine(),scene=new Scene(engine),manager=new SectorManager(),metrics=[];
 try{

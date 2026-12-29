@@ -1,5 +1,15 @@
 const DEFAULT_KEY = "aurora.schoolEvents.v1";
 const clone = value => JSON.parse(JSON.stringify(value));
+const plain = value => value!==null&&typeof value==="object"&&!Array.isArray(value);
+const strings = list => Array.isArray(list)&&list.every(v=>typeof v==="string")&&new Set(list).size===list.length;
+const timestamp = value => value===undefined||Number.isFinite(value);
+export function isSchoolEventSaveValid(value){
+  return plain(value)&&value.version===1&&plain(value.events)&&plain(value.completedAt)&&
+    strings(value.earnedTitles)&&(value.activeEventId===undefined||value.activeEventId===null||typeof value.activeEventId==="string")&&
+    Object.values(value.completedAt).every(Number.isFinite)&&
+    Object.values(value.events).every(e=>plain(e)&&["active","completed"].includes(e.status)&&strings(e.completedObjectives)&&timestamp(e.startedAt)&&timestamp(e.completedAt));
+}
+
 function initialState() {
   return { version: 1, activeEventId: null, events: {}, earnedTitles: [], completedAt: {} };
 }
@@ -9,7 +19,8 @@ export function createSchoolEventEngine({ events = [], storage = globalThis.loca
   const load = () => {
     try {
       const saved = storage?.getItem(key);
-      return saved ? { ...initialState(), ...JSON.parse(saved) } : initialState();
+      const state=saved?{...initialState(),...JSON.parse(saved)}:initialState();
+      return isSchoolEventSaveValid(state)?state:initialState();
     } catch { return initialState(); }
   };
   let state = load();

@@ -93,7 +93,7 @@ try{
   assert.equal(await j.locator('[data-chapter-id="y1_ch02"]').getAttribute("data-state"),"complete");
   assert.equal(await j.locator('[data-chapter-id="y1_ch03"]').getAttribute("data-state"),clarus?"complete":"active");
   assert.equal(await j.locator('[data-chapter-id="y1_ch04"]').getAttribute("data-state"),clarus?"active":"locked");
-  assert.equal(await j.locator('[data-mission-id="y1_ch04_night"]').getAttribute("data-state"),"planned");
+  assert.equal(await j.locator('[data-mission-id="y1_ch04_night"]').getAttribute("data-state"),"locked");
   await page.locator("#narrativeClose").tap();await page.locator("#todayClose").tap();
   const after=await snapshot(page);assert.equal(after.actionDay,2);assert.equal(after.actionBlockIndex,0);
   await page.reload({waitUntil:"domcontentloaded"});await ready(page,clarus?"hall":"court");

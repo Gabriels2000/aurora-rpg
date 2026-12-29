@@ -5,7 +5,7 @@ import {runeActorAvailable} from "./research-engine.js";
 // no obstacle or external asset, and no hidden fake pickups.
 export function mountResearchGlyphs(scene,parent,room){
   const root=new TransformNode("Pesquisa · inscrições de "+room,scene);if(parent)root.parent=parent;
-  const entries=RESEARCH_RUNES.filter(r=>r.room===room).map(r=>{
+  const entries=[...RESEARCH_RUNES,...(room==="academic-basement"?[{id:"first-seal-mechanism",name:"Mecanismo do primeiro selo",actor:"research-seal",room,x:0,z:-35,y:.07,spell:"clarus",strokes:[[-.34,-.34,.34,-.34],[.34,-.34,.34,.34],[.34,.34,-.34,.34],[-.34,.34,-.34,-.34],[-.20,-.20,.20,.20],[.20,-.20,-.20,.20]]}]:[])].filter(r=>r.room===room).map(r=>{
     const mat=new StandardMaterial("Runa · "+r.name,scene);
     mat.specularColor=new Color3(.12,.12,.09);
     const pieces=r.strokes.map(([x1,z1,x2,z2])=>{
@@ -20,7 +20,7 @@ export function mountResearchGlyphs(scene,parent,room){
   });
   function refresh(research){
     for(const {r,mesh,mat} of entries){
-      const found=research?.runes?.includes(r.id);
+      const found=r.id==="first-seal-mechanism"?research?.seal:research?.runes?.includes(r.id);
       const color=found?(r.spell==="clarus"?"#b9eaff":"#f4cb76"):"#8d7958";
       mat.diffuseColor=Color3.FromHexString(color);
       mat.emissiveColor=mat.diffuseColor.scale(found ? .58 : .035);
@@ -28,6 +28,6 @@ export function mountResearchGlyphs(scene,parent,room){
     }
   }
   refresh(null);
-  return {root,actors:RESEARCH_ACTORS.filter(a=>a.room===room),refresh,
+  return {root,actors:RESEARCH_ACTORS.filter(a=>a.room===room),refresh,pulse(time){if(room==="court")for(const {mat} of entries)mat.emissiveColor=mat.diffuseColor.scale(.66+.25*Math.sin(time*.004));},
     dispose(){root.dispose(false,false);for(const e of entries)e.mat.dispose(false,false);}};
 }

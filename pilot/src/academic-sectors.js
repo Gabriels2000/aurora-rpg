@@ -71,7 +71,7 @@ export function canAccessAcademicSector(id,state){
 export function canAccessAcademicRoom(sectorId,roomId,state){
   const s=academicById(sectorId),r=s?.rooms.find(r=>r.id===roomId);
   if(!r||!canAccessAcademicSector(sectorId,state)||r.restricted||restrictedNow(state,roomId))return false; // protected archive has no public route
-  if(r.seal&&!hasFirstSeal(state,r.seal))return false;
+  if(r.seal)return hasFirstSeal(state,r.seal);
   if(hasPermanent(state,roomId))return true; // Previously earned explicit permission survives subsequent years/schedule changes.
   if(r.year>1&&(year(state)<r.year||mastered(state)<r.year-1))return false;
   return !(r.permission||r.year>1)||hasPermission(state,r.id);
@@ -151,7 +151,8 @@ export function academicPlan(id,state={}){
   const actor=(id,label,x,z,extra={})=>{const a={id,label,x,z,radius:1.65,...extra};actors.push(a);anchors[id]=a;return a;};
   const entry={id:"entrance",x:0,z:5.9};anchors.entrance=entry;
   actor("academic-stairs","Escadaria principal",0,6.7,{radius:1.9,kind:"stairs",message:stairsLabel});
-  actor("academic-return","Voltar ao térreo",-2.25,5.6,{radius:1.35,kind:"return",destination:"hall"});
+  const parentLabel=def.parent?academicById(def.parent).rooms.find(r=>r.link===id)?.label:null;
+  actor("academic-return",parentLabel?"Voltar · "+parentLabel:"Voltar ao térreo",-2.25,5.6,{radius:1.35,kind:"return",destination:def.parent??"hall"});
   actor("academic-up","Outros andares",2.25,5.6,{radius:1.35,kind:"stairs"});
   // Outside the side-room clusters, the stair vestibule has its own continuous walls.
   for(const side of [-1,1])addWall(side*hallHalf,-.5,.34,3.0);
@@ -211,7 +212,24 @@ export function academicLocation(id,x,z,stateOrPlan={}){
   if(r)return {id:r.id,label:r.label};return {id:"academic-corridor",label:p?.definition.label??"Escadaria"};
 }
 export function academicActors(id,stateOrPlan={}){const p=resolved(id,stateOrPlan);return p?.accessible?p.actors:[];}
-export function canRestoreAcademicPosition(id,x,z,state){return canAccessAcademicSector(id,state)&&!academicBlocked(id,x,z,state);}
+export function canRestoreAcademicPosition(id,x,z,state){
+  // A closed door blocks walking, but an imported coordinate could otherwise
+  // spawn beyond that door on a valid floor tile of an unauthorized room.
+  const p=academicPlan(id,state);
+  return !!p?.accessible&&!p.rooms.some(r=>r.locked&&contain(r,x,z))&&!academicBlocked(id,x,z,p);
+}
+// Returning from a linked annex uses its actual parent-room stair landing;
+// arriving from the principal staircase still uses the normal vestibule.
+export function academicArrivalPosition(destination,origin,state){
+  const plan=academicPlan(destination,state);
+  if(!plan?.accessible)return null;
+  if(academicById(origin)?.parent===destination){
+    const link=plan.actors.find(a=>a.kind==="link"&&a.destination===origin);
+    if(link&&!academicBlocked(destination,link.x,link.z,plan))return {x:link.x,z:link.z};
+  }
+  return plan.entry;
+}
+
 
 export function makeAcademicSector(scene,id,state={}){
   const p=academicPlan(id,state);if(!p?.accessible)throw new Error("Setor acadêmico não autorizado: "+String(id));
@@ -227,7 +245,119 @@ export function makeAcademicSector(scene,id,state={}){
   for(const r of p.rooms)slab(r.kind==="library"||r.kind==="archive"||r.kind==="mezzanine"?wood:r.kind==="lab"||r.kind==="health"?stone:warm,r,.013,.025);
   const hall=p.walkable[0];for(const side of [-1,1])box(brass,side*2.95,.028,(hall.minZ+hall.maxZ)/2,.07,.025,hall.maxZ-hall.minZ);
   for(let z=hall.minZ+1;z<hall.maxZ-1;z+=3.4)box(dark,0,.032,z,.72,.026,.72,0,Math.PI/4);
-  for(const w of p.walls){box(stone,w.x,w.h/2,w.z,w.w,w.h,w.d);box(dark,w.x,.08,w.z,w.w+.05,.15,w.d+.05);box(brass,w.x,w.h+.06,w.z,w.w+.06,.12,w.d+.06);}
+  for(const w of p.walls){
+    const balconyEdge=p.definition.id==="academic-library-mezzanine"&&w.z===p.rooms[0].minZ;
+    const h=balconyEdge?.35:w.h;
+    box(stone,w.x,h/2,w.z,w.w,h,w.d);box(dark,w.x,.08,w.z,w.w+.05,.15,w.d+.05);box(brass,w.x,h+.06,w.z,w.w+.06,.12,w.d+.06);
+  }
+  // Contextual art lives wholly inside this renderer. All navigation, locks,
+  // collision footprints and saved coordinates still use the original plan.
+  function band(m,x,z,w,d,y=.047){box(m,x,y,z,w,.024,d);}
+  function pennant(x,y,z,m,w=1.25,h=2.15){
+    box(brass,x,y+h*.53,z,w+.24,.10,.13);
+    box(m,x,y,z,w,h,.09);box(brass,x,y-h*.42,z,w,.08,.11);
+    box(ivory,x,y+.05,z+.065,.31,.31,.07,Math.PI/4);
+  }
+  function pilaster(x,z,h){
+    box(dark,x,.17,z,.49,.34,.31);box(stone,x,h*.5,z,.32,h,.28);
+    box(brass,x,h-.12,z,.42,.2,.32);box(dark,x,h+.07,z,.48,.13,.33);
+  }
+  // Original leaded, pointed architectural motif; opaque colored inlays
+  // share existing materials, never add lights or alpha/texture dependencies.
+  function lancet(x,z,w,h,bottom){
+    box(dark,x,bottom+h*.44,z,w+.28,h*.88,.19);
+    box(stone,x,bottom+h*.44,z+.10,w+.12,h*.85,.06);
+    box(cloth,x,bottom+h*.42,z+.15,w*.79,h*.78,.05);
+    for(const sign of [-1,1]){
+      box(leaf,x+sign*w*.19,bottom+h*.43,z+.19,w*.32,h*.69,.04);
+      box(brass,x+sign*w*.24,bottom+h*.90,z+.12,.12,w*.71,.16,sign*Math.PI/4);
+      box(brass,x+sign*w*.23,bottom+h*.48,z+.21,.06,h*.77,.04);
+    }
+    box(brass,x,bottom+h*.43,z+.22,w*.81,.09,.04);
+    box(glow,x,bottom+h*.68,z+.22,w*.29,w*.29,.05,Math.PI/4);
+    box(brass,x,bottom+h*.05,z+.22,w+.24,.13,.19);
+  }
+  for(const r of p.rooms){
+    const w=r.maxX-r.minX,d=r.maxZ-r.minZ,north=r.minZ-.01;
+    if(r.kind==="banquet"){
+      // Principal facing is the outer north wall, so the near cutaway
+      // remains low and the walking space is visible from the normal camera.
+      box(stone,r.x,2.95,north,w,2.9,.30);
+      box(dark,r.x,4.46,north,w,.20,.34);
+      box(brass,r.x,4.58,north,w,.12,.36);
+      for(const dx of [-.38,-.19,0,.19,.38]){
+        lancet(r.x+w*dx,north+.20,2.55,2.95,1.30);
+      }
+      for(const dx of [-.47,-.285,-.095,.095,.285,.47])pilaster(r.x+w*dx,north+.15,4.50);
+      // Three original house-color pennants above the ceremonial dais.
+      for(const [dx,m] of [[-.12,brass],[0,cloth],[.12,leaf]])pennant(r.x+w*dx,2.5,north+.44,m,1.37,2.1);
+      band(wine,r.x,r.z,4.65,d*.88);for(const side of [-1,1])band(brass,r.x+side*2.18,r.z,.1,d*.88,.066);
+      for(const side of [-1,1])for(let n=0;n<8;n++)band(slate,r.x+side*w*.12,r.minZ+1.8+n*(d-3.6)/7,.55,.55);
+      cyl(brass,r.x,.069,r.z,2.5,.025,16);cyl(wine,r.x,.086,r.z,2.24,.02,16);
+      box(brass,r.x,.105,r.z,.68,.022,.68,0,Math.PI/4);
+    }else if(r.kind==="library"){
+      // Decorative gallery above the ground-level walk mesh. Existing
+      // mezzanine remains a separately loaded, authorized stair transition.
+      box(stone,r.x,3.2,north,w,3.4,.30);
+      box(dark,r.x,5.0,north,w,.23,.34);
+      for(const dx of [-.42,-.28,-.14,0,.14,.28,.42])lancet(r.x+w*dx,north+.17,1.65,1.72,3.03);
+      for(const dx of [-.47,-.35,-.21,-.07,.07,.21,.35,.47])pilaster(r.x+w*dx,north+.15,4.82);
+      // Shallow bookcase relief stays within the north wall collision
+      // envelope and gives the lower library a readable archival identity.
+      for(const dx of [-.425,-.29,-.155,.155,.29,.425]){
+        const x=r.x+w*dx,span=w*.105;
+        box(wood,x,1.29,north+.16,span,2.54,.18);
+        for(let i=0;i<4;i++){
+          const y=.22+i*.55;box(brass,x,y,north+.26,span,.055,.10);
+          for(let j=0;j<8;j++)box(tones[(i+j)%tones.length],x+span*.83*(j/7-.5),y+.21,north+.29,span*.085,.29+.04*((i+j)%3),.07);
+        }
+      }
+      box(wood,r.x,3.04,north+.93,w-.6,.26,1.56);
+      box(brass,r.x,4.09,north+1.69,w-.64,.12,.12);
+      for(let n=0;n<30;n++)box(brass,r.minX+.55+n*(w-1.1)/29,3.58,north+1.69,.08,.96,.08);
+      for(const side of [-1,1]){
+        const x=r.x+side*w*.445;
+        box(wood,x,3.04,r.z,w*.09,.26,d*.88);
+        box(brass,x-side*w*.042,4.09,r.z,.12,.12,d*.88);
+        for(let n=0;n<14;n++)box(brass,x-side*w*.042,3.58,r.minZ+1+n*(d-2)/13,.08,.96,.08);
+      }
+      band(cloth,r.x,r.z,5.6,d*.83);for(const side of [-1,1])band(brass,r.x+side*2.66,r.z,.08,d*.83,.065);
+      for(let n=0;n<7;n++)band(wood,r.x,r.minZ+2+n*(d-4)/6,2.8,.06,.068);
+    }else if(r.kind==="mezzanine"){
+      // Same oak/brass gallery language and upper clerestory. The visual
+      // lower shelf strip lies OUTSIDE the blocked north edge, not a pit
+      // cut into the playable walkway or a new navigable floor.
+      box(wood,r.x,-3.36,north-1.1,w-.2,.32,2.2);
+      box(stone,r.x,.12,north-2.05,w,6.8,.26);
+      box(brass,r.x,1.13,north,w-.2,.14,.16);
+      for(let n=0;n<21;n++)box(brass,r.minX+.45+n*(w-.9)/20,.75,north,.08,.78,.08);
+      for(const dx of [-.4,-.2,0,.2,.4]){
+        const x=r.x+w*dx; box(wood,x,-1.8,north-1.4,w*.145,2.8,.48);
+        for(let i=0;i<4;i++){box(brass,x,-2.84+i*.68,north-1.13,w*.14,.08,.15);
+          for(let j=0;j<5;j++)box(tones[(i+j)%tones.length],x+w*.125*(j/4-.5),-2.52+i*.68,north-1.07,w*.019,.48,.12);}
+        lancet(x,north-1.87,1.5,1.9,.65);
+      }
+      band(cloth,r.x,r.z,4.7,d*.80);for(const side of [-1,1])band(brass,r.x+side*2.23,r.z,.08,d*.80,.065);
+    }else if(!r.locked){
+      // Floor inlays give each academic discipline a distinct, readable
+      // palette/silhouette without occupying any navigable space.
+      const tint={classroom:cloth,demonstration:wine,lab:leaf,health:leaf,guidance:wine,study:cloth,runes:wine,observatory:dark,kitchen:wood,clock:dark}[r.kind];
+      if(tint){band(tint,r.x,r.z,Math.min(4.2,w*.27),d*.64);
+        for(const side of [-1,1])band(brass,r.x+side*Math.min(2.0,w*.12),r.z,.055,d*.64,.067);}
+      if(["classroom","demonstration","runes","guidance","health","lab"].includes(r.kind)){
+        // High pilasters only on the wall's own footprint, no new obstacles.
+        for(const sign of [-1,1]){
+          const x=r.x+sign*w*.34;pilaster(x,north+.02,2.12);
+          lancet(x,north+.19,1.08,1.18,1.12);
+        }
+      }
+      if(["classroom","demonstration","runes"].includes(r.kind)){
+        const y=.076; const x=r.x,z=r.z;
+        for(const a of [0,Math.PI/4,Math.PI/2,3*Math.PI/4])box(brass,x,y,z,.07,.022,2.0,0,a);
+        cyl(tint??cloth,x,y+.016,z,.52,.025,12);cyl(brass,x,y+.033,z,.26,.015,8);
+      }
+    }
+  }
   // Every doorway has a tall pilaster-and-lintel portal and an actual gate if locked.
   for(const d of p.doors){const vx=d.axis==="z"?1:0,vz=d.axis==="x"?1:0;
     for(const sign of [-1,1]){const x=d.x+sign*vx*(d.width/2+.14),z=d.z+sign*vz*(d.width/2+.14);box(dark,x,.16,z,.68,.32,.68);box(stone,x,1.48,z,.42,2.7,.42);box(brass,x,2.86,z,.65,.15,.65);}
@@ -243,9 +373,22 @@ export function makeAcademicSector(scene,id,state={}){
   for(let n=0;n<6;n++)box(stone,0,.105+n*.19,8.0+n*.36,3.4,.21+n*.38,.38);
   for(const side of [-1,1]){box(brass,side*1.85,.80,8.85,.12,.12,2.6,-.0,0,-.4);for(let n=0;n<3;n++)box(brass,side*1.85,.76+n*.25,8.0+n*.85,.10,1.2+n*.12,.10);}
   function table(p,m=wood){box(m,p.x,p.h-.09,p.z,p.w,.18,p.d);for(const sx of [-1,1])for(const sz of [-1,1])box(dark,p.x+sx*(p.w*.4),p.h*.42,p.z+sz*(p.d*.4),.13,p.h*.84,.13);}
-  function shelf(p){box(wood,p.x,p.h/2,p.z,p.w,p.h,p.d);for(let i=1;i<4;i++){
-    const y=i*p.h/4;box(dark,p.x,y,p.z,p.w+.035,.07,p.d+.035);
-    const count=Math.max(2,Math.min(7,Math.floor(p.d/.32)));for(let j=0;j<count;j++)box(tones[(i+j)%tones.length],p.x,y+.19,p.z-p.d*.39+(j+.5)*p.d*.78/count,p.w*.92,.30,Math.min(.23,p.d*.74/count));}}
+  function shelf(p){
+    const alongZ=p.d>p.w,span=alongZ?p.d:p.w,base=alongZ?p.w:p.d;
+    const tall=p.kind==="shelf"&&p.h>=2;
+    const height=tall?p.h*1.45:p.h,levels=tall?5:3;
+    const inward=p.x<0?1:-1;
+    const shelfBox=(offset,y,depth,spanWidth,h,m,front=0)=>box(m,p.x+(alongZ?front*inward:offset),y,p.z+(alongZ?offset:front),alongZ?depth:spanWidth,h,alongZ?spanWidth:depth);
+    shelfBox(0,height/2,.12,span,height,wood,-base*.39);
+    for(const e of [-1,1])shelfBox(e*span*.47,height/2,base,.08,height,wood);
+    shelfBox(0,height-.07,base,span,.14,wood);
+    const count=Math.max(3,Math.min(9,Math.floor(span/.27)));
+    for(let i=0;i<levels;i++){
+      const y=.12+i*(height-.21)/levels;shelfBox(0,y,base,span,.10,dark);
+      for(let j=0;j<count;j++)shelfBox(-span*.40+j*span*.80/(count-1),y+.24,base*.62,Math.min(.21,span*.72/count),.28+.05*((i+j)%3),tones[(i+j)%tones.length],base*.08);
+    }
+    shelfBox(0,height+.02,base,span,.06,brass);
+  }
   for(const f of p.props){
     const {x,z,w,d,h}=f;
     switch(f.kind){
@@ -255,11 +398,20 @@ export function makeAcademicSector(scene,id,state={}){
         else if(f.kind==="rune")for(const dx of [-w*.22,0,w*.22])box(brass,x+dx,h+.025,z,.28,.045,.28,0,Math.PI/4);
         else{box(ivory,x-w*.2,h+.025,z,.34,.045,.26);box(wine,x+w*.2,h+.035,z,.28,.07,.32);}
         break;
-      case "banquet":table(f);for(const sign of [-1,1])for(let i=0;i<5;i++)box(cloth,x+sign*w*.41,.45,z-d*.41+i*d*.205,.31,.13,.66);for(let i=0;i<5;i++)cyl(ivory,x,h+.035,z-d*.4+i*d*.2,.29,.055,10);break;
-      case "dais":box(dark,x,h/2,z,w,h,d);box(brass,x,h+.04,z,w,.08,d);break;
+      case "banquet":table(f);
+        box(wine,x,h+.012,z,w*.40,.018,d*.92);
+        for(const sign of [-1,1]){
+          box(wood,x+sign*w*.40,.45,z,.29,.15,d*.91);
+          for(let i=0;i<6;i++){const zz=z-d*.40+i*d*.16;box(dark,x+sign*w*.40,.22,zz,.14,.43,.17);cyl(ivory,x+sign*w*.26,h+.045,zz,.27,.045,8);}
+        }
+        for(let i=0;i<4;i++){const zz=z-d*.34+i*d*.226;cyl(brass,x,h+.09,zz,.27,.17,8);cyl(glow,x,h+.28,zz,.11,.27,6);}
+        break;
+      case "dais":box(dark,x,h/2,z,w,h,d);box(brass,x,h+.04,z,w,.08,d);for(const dx of [-w*.31,0,w*.31]){box(wood,x+dx,h+.46,z,.94,.84,.84);box(cloth,x+dx,h+.91,z-.29,.95,.90,.24);box(brass,x+dx,h+1.39,z-.29,.98,.07,.26);}break;
       case "bed":box(wood,x,.17,z,w,.34,d);box(cloth,x,.44,z,w*.91,.19,d*.87);box(ivory,x,.58,z-d*.29,w*.65,.17,d*.22);box(wood,x,.68,z-d*.46,w,.72,.14);break;
       case "shelf":case "cabinet":shelf(f);break;
-      case "board":case "rune-board":box(dark,x,h/2,z,w,h,d);box(wine,x,h*.75,z,w*.84,h*.40,d+.04);if(f.kind==="rune-board")for(const dx of [-w*.24,0,w*.24])box(brass,x+dx,h*.75,z+d*.6,.28,.28,.045,Math.PI/4);break;
+      case "board":case "rune-board":box(wood,x,h/2,z,w,h,d);box(dark,x,h*.56,z,w*.87,h*.69,d+.04);
+        for(const dx of [-w*.25,0,w*.25]){box(f.kind==="rune-board"?brass:ivory,x+dx,h*.64,z+d*.6,.27,.27,.045,Math.PI/4);box(ivory,x+dx,h*.43,z+d*.6,w*.15,.045,.035);}
+        break;
       case "dummy":cyl(dark,x,.13,z,w,.26,8);cyl(wood,x,.78,z,.18,1.24,7);box(cloth,x,1.22,z,w*.76,.48,.50);cyl(ivory,x,1.59,z,.38,.3,7);break;
       case "block":case "crate":box(wood,x,h/2,z,w,h,d);box(brass,x,h*.20,z,w+.04,.07,d+.04);box(brass,x,h*.80,z,w+.04,.07,d+.04);break;
       case "ring":cyl(brass,x,.034,z,w,.035,24);cyl(dark,x,.056,z,w*.89,.021,24);cyl(brass,x,.071,z,w*.35,.018,12);break;

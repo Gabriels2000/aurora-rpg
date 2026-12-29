@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import {validatePortableJourney} from "./src/journey.js";
+import {LESSONS,emptyLessonProgress,applyLessonAction} from "./src/lesson-engine.js";
+import {RESEARCH_RUNES,emptyResearch} from "./src/research-engine.js";
+import {emptyNarrativeProgress} from "./src/narrative-engine.js";
+import {ACADEMIC_ACCESS_EVENTS,emptyAcademicAccess,grantAcademicAccess,academicStateFromSave} from "./src/academic-access.js";
+import {academicPlan,academicBlocked,canRestoreAcademicPosition} from "./src/academic-sectors.js";
+import {createSchoolEventEngine,isSchoolEventSaveValid} from "./src/school-events.js";
+const base={version:1,questStep:6,registration:5,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],actionDay:2,actionBlockIndex:0,arrivalDayClosed:true};
+const wallet={version:1,studentCoins:8,cutsceneCompleted:true,inventory:[{id:"aurora_page_guardian_secret",name:"Anotação da guardiã",quantity:1}]};
+const pos=(room,x,z)=>({version:1,room,x,z});
+const backup=(location,story,economy=wallet,school=null)=>({format:"Aurora.1",records:[location,story,economy,{version:1,hp:76,maxHp:100},school]});
+let valid=0,invalid=0;
+function accepts(name,data){assert.deepEqual(validatePortableJourney(structuredClone(data)),data,name);valid++;}
+function rejects(name,data){assert.throws(()=>validatePortableJourney(structuredClone(data)),/incompatível/,name);invalid++;}
+const legacy={version:1,questStep:0,registration:0,selectedHouse:null,spellUnlocked:false,litLanterns:[]};
+accepts("old courtyard",backup(pos("court",0,10),legacy,null));
+const legacyHall={...base};delete legacyHall.arrivalDayClosed;delete legacyHall.actionDay;delete legacyHall.actionBlockIndex;
+accepts("legacy hall with no new fields",backup(pos("hall",0,-12.1),legacyHall));
+accepts("expanded hall wings",backup(pos("hall",26.1,-51.4),legacyHall));
+accepts("legacy room before assignment",backup(pos("residence-aurora",0,-6.75),legacyHall));
+const privateState={...base,housingWing:"masculina",temporusBonded:true};
+accepts("private dorm assignment",backup(pos("residence-aurora",14.3,2.02),privateState));
+rejects("opposite dorm wing",backup(pos("residence-aurora",-14.3,2.02),privateState));
+rejects("another house",backup(pos("residence-brumafria",14.3,2.02),privateState));
+rejects("unassigned private wing",backup(pos("residence-aurora",14.3,2.02),{...base,housingWing:null}));
+rejects("housing before matriculation",backup(pos("court",0,10),{...legacy,housingWing:"masculina"},null));
+accepts("garden and pet",backup(pos("garden",0,5.25),privateState));
+rejects("garden before matriculation",backup(pos("garden",0,5.25),legacy,null));
+rejects("pet before enrollment",backup(pos("court",0,10),{...legacy,temporusBonded:true},null));
+rejects("invalid pet flag",backup(pos("court",0,10),{...base,temporusBonded:"true"}));
+let access=emptyAcademicAccess();
+for(const e of ACADEMIC_ACCESS_EVENTS){
+ const a=grantAcademicAccess(access,{...base,prepared:true},{sectorId:e.source,actorId:e.actor});
+ assert(a.changed);access=a.progress;
+}
+const storyWithAccess={...base,academicAccess:access};
+accepts("floor2 auto permission legacy",backup(pos("academic-floor-2",0,5.9),base));
+accepts("authorized floor4",backup(pos("academic-floor-4",0,5.9),storyWithAccess));
+rejects("forged floor4 access",backup(pos("academic-floor-4",0,5.9),base));
+rejects("forged permanent room",backup(pos("academic-floor-4",0,5.9),{...storyWithAccess,academicAccess:{...access,permanent:[...access.permanent,"sala_de_magia_ii"]}}));
+rejects("locked center with legitimate grant",backup(pos("academic-floor-4",12.15,-21.8),storyWithAccess));
+rejects("forged lesson10 without ancestors",backup(pos("court",0,10),{...base,lessonProgress:{version:1,records:{y1_magia_10:{stage:8,step:0,mistakes:0}}}}));
+let progress=emptyLessonProgress();
+for(const l of LESSONS.filter(l=>l.subjectId==="magia"||["y1_historia_01","y1_herbologia_01","y1_caligrafia_runica_01"].includes(l.id))){
+ for(const stage of l.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){
+  const r=applyLessonAction(progress,l.id,{type:stage.type==="dialogue"?"continue":"select",id});assert(r.ok&&r.changed,l.id);progress=r.progress;
+ }
+}
+const guardian={accepted:true,reported:true};
+const gathered={...emptyResearch(),consulted:true,authorized:true,inspected:true,ghostConsulted:true,runes:RESEARCH_RUNES.map(r=>r.id),reviewed:true};
+const preNight={...storyWithAccess,lessonProgress:progress,narrativeProgress:{version:1,guardian,research:gathered}};
+accepts("ten runes before night",backup(pos("court",0,-8.4),preNight));
+const night={...preNight,actionBlockIndex:12,narrativeProgress:{version:1,guardian,research:{...gathered,night:"authorized"}}};
+accepts("authorized night, seal still closed",backup(pos("court",0,-8.4),night));
+rejects("fake night time without authorization",backup(pos("court",0,-8.4),{...preNight,actionBlockIndex:12}));
+rejects("night authorization inconsistent time",backup(pos("court",0,-8.4),{...night,actionBlockIndex:0}));
+const sealed={...night,narrativeProgress:{version:1,guardian,research:{...gathered,night:"observed",seal:true}}};
+const state=academicStateFromSave(sealed,wallet);
+const room=academicPlan("academic-basement",state).rooms.find(r=>r.id==="camara_da_primeira_luz");
+assert(!room.locked);
+const point=[[room.x,room.z],[room.x+1,room.z],[room.x,room.z+1]].find(([x,z])=>!academicBlocked("academic-basement",x,z,state));
+assert(point);
+accepts("first seal legitimate room",backup(pos("academic-basement",...point),sealed));
+rejects("same room before seal",backup(pos("academic-basement",...point),night));
+rejects("seal before observed night",backup(pos("academic-basement",0,5.9),{...sealed,narrativeProgress:{...sealed.narrativeProgress,research:{...sealed.narrativeProgress.research,night:"authorized"}}}));
+const broken={...sealed,academicAccess:{...access,permanent:[]}};
+assert(!academicStateFromSave(broken,wallet).seals.includes(1),"raw event names cannot open seal without checked academic grants");
+rejects("seal with forged academic access",backup(pos("academic-basement",0,5.9),broken));
+const noRunic=structuredClone(sealed);delete noRunic.lessonProgress.records.y1_caligrafia_runica_01;
+rejects("seal without runic foundation",backup(pos("academic-basement",0,5.9),noRunic));
+const noClarus=structuredClone(sealed);delete noClarus.lessonProgress.records.y1_magia_09;
+rejects("seal with broken Clarus chain",backup(pos("academic-basement",0,5.9),noClarus));
+rejects("seal without guardian evidence",backup(pos("academic-basement",0,5.9),sealed,{...wallet,inventory:[]}));
+accepts("legacy guardian report without research field",backup(pos("hall",0,-12.1),{...base,lessonProgress:progress,narrativeProgress:{version:1,guardian}}));
+rejects("truthy forged preparation",backup(pos("hall",0,-12.1),base,{...wallet,cutsceneCompleted:"yes"}));
+const events=[{id:"event",objectives:[{id:"o"}],completionTitle:"Title"}];
+let raw=null;const storage={getItem:()=>raw,setItem:(_,v)=>{raw=v;}};
+const engine=createSchoolEventEngine({events,storage});
+engine.start("event");engine.completeObjective("event","o");engine.finish("event");
+const school=JSON.parse(raw);assert(isSchoolEventSaveValid(school));
+accepts("school event proper state",backup(pos("court",0,10),legacy,null,school));
+rejects("school record malformed completion map",backup(pos("court",0,10),legacy,null,{...school,completedAt:1}));
+rejects("school record array map",backup(pos("court",0,10),legacy,null,{...school,events:[]}));
+rejects("school record malformed objective",backup(pos("court",0,10),legacy,null,{...school,events:{event:{status:"active",completedObjectives:[{}]}}}));
+raw=JSON.stringify({...school,completedAt:1});
+const repaired=createSchoolEventEngine({events,storage});
+repaired.start("event");repaired.completeObjective("event","o");assert.equal(repaired.finish("event").events.event.status,"completed");
+console.log("PORTABLE_LEGACY_GARDEN_RESIDENCE_ACADEMIC_RESEARCH_NIGHT_SEAL_INVALID_STATE_PASS",JSON.stringify({valid,invalid}));

@@ -5,7 +5,7 @@ import { cameraHalfHeight, mountCameraControls } from "./camera-controls.js";
 import "./ui/camera-controls.css";
 import { mountJourney } from "./journey.js";
 import { mountGrimoire } from "./ui/grimoire.js";
-import {academicById,academicPlan,academicBlocked,academicLocation,academicRouteChoices,canAccessAcademicSector,canRestoreAcademicPosition,makeAcademicSector} from "./academic-sectors.js";
+import {academicById,academicPlan,academicArrivalPosition,academicBlocked,academicLocation,academicRouteChoices,canAccessAcademicSector,canRestoreAcademicPosition,makeAcademicSector} from "./academic-sectors.js";
 import {emptyAcademicAccess,normalizeAcademicAccess,academicStateFor,grantAcademicAccess} from "./academic-access.js";
 import {houseResidences,residenceById,residencePlan,residenceBlocked,residenceLocation,makeHouseResidence,
   canEnterResidence,canUseResidenceBed,residenceInteractions} from "./house-residence.js";
@@ -18,7 +18,7 @@ import {researchAuthorizationChoices,runeActorAvailable,researchSpellForActor} f
 import {mountResearchGlyphs} from "./research-world.js";
 import {mountNarrativeUI} from "./ui/narrative-ui.js";
 import { mountHallExploration, readDiscoveryItems } from "./exploration.js";
-import {mountSchoolPopulation,FLOOR2_POPULATION_ROUTES} from "./school-population.js";
+import {mountSchoolPopulation,academicPopulationRoutes} from "./school-population.js";
 import { SectorManager } from "./sector-manager.js";
 import { stops, errands, plan, blocked, makeHall, hallDialogue, hallLocation, wingRooms } from "./reception.js";
 import { gardenPlan, greenhouses, bridges, gardenBlocked, gardenLocation, gardenGate, gardenReturn, gardenActors, gardenSpawn, gardenCourtSpawn, gardenGateCollider, makeGardenGateway, makeGreenhouseGarden } from "./greenhouse-garden.js";
@@ -457,11 +457,13 @@ function clarusMastered(){return lessonRecord(lessonProgress,"y1_magia_10")?.com
 function refreshResearchGlyphs(){
   outdoorResearch?.refresh(narrativeProgress.research);
   hall?.research?.refresh(narrativeProgress.research);
+  academic?.research?.refresh(narrativeProgress.research);
+  garden?.research?.refresh(narrativeProgress.research);
 }
 function researchInteractionActors(base,tick){
   const r=narrativeProgress.research;
   if(!r?.authorized)return base;
-  const sector=inside?hall?.research:hasLocalSector()?null:outdoorResearch;
+  const sector=academicId?academic?.research:gardenActive?garden?.research:inside?hall?.research:hasLocalSector()?null:outdoorResearch;
   const actors=(sector?.actors||[]).filter(a=>runeActorAvailable(a.id,r));
   if(inside&&runeActorAvailable("ghost_aurora",r)){
     if(tick%4===0||!ghostResearchCandidate){
@@ -474,7 +476,7 @@ function researchInteractionActors(base,tick){
   return actors.length?[...base,...actors]:base;
 }
 function canEnter() {
-  return questStep === 6 && selectedHouse && prepared && spellUnlocked && litLanterns.length === 3;
+  return questStep === 6 && ["Aurora","Raizalta","Brumafria"].includes(selectedHouse) && prepared && spellUnlocked && litLanterns.length === 3;
 }
 function canVisitGarden(){return canEnter()&&registration===5;}
 function canVisitResidence(house){return canEnter()&&canEnterResidence(house,{selectedHouse,registration});}
@@ -483,13 +485,14 @@ function privateWingFor(house){
   return canVisitResidence(house)&&canEnterPrivateWing(housingWing,{ownHouse:isOwnResidence(house),registration,selectedWing:housingWing})?housingWing:null;
 }
 function academicBaseState(){return {questStep,registration,selectedHouse,prepared:prepared||narrativeWallet()?.cutsceneCompleted===true,spellUnlocked,litLanterns};}
-function getAcademicState(){return academicStateFor(academicAccess,academicBaseState());}
+function getAcademicState(){return academicStateFor(academicAccess,{...academicBaseState(),firstSealEarned:narrativeProgress.research?.seal===true});}
 function canVisitAcademic(id){return canAccessAcademicSector(id,getAcademicState());}
 const academicLessonByActor=Object.freeze({
   "academic-info-sala_de_magia_i":"y1_magia_01",
   "academic-info-biblioteca_central":"y1_historia_01",
   "academic-info-laboratorio_de_pocoes":"y1_pocoes_01",
   "academic-info-sala_de_demonstracoes":"y1_transfiguracao_01",
+  "academic-info-atelie_de_runas_e_artes":"y1_caligrafia_runica_01",
   "greenhouse-1":"y1_herbologia_01"
 });
 function openAcademicLesson(actor){const id=academicLessonByActor[actor?.id];return !!(id&&LESSONS.some(l=>l.id===id)&&lessonUI?.open(id));}
@@ -533,14 +536,23 @@ try {
       : [];
     if (questStep === 6 && Number.isInteger(storySave.registration))
       registration = Math.max(0, Math.min(errands.length - 1, storySave.registration));
-    selectedHouse = typeof storySave.selectedHouse === "string" ? storySave.selectedHouse : null;
-    housingWing=questStep===6&&registration===5&&residenceById(selectedHouse)&&wingById(storySave.housingWing)?storySave.housingWing:null;
-    academicAccess=storySave.academicAccess??emptyAcademicAccess();
-    arrivalDayClosed=storySave.arrivalDayClosed===true && actionDay>=2 && actionBlockIndex===0 &&
-      arrivalComplete({questStep,registration,selectedHouse,spellUnlocked,litLanterns,prepared:true});
-    if(arrivalDayClosed)lessonProgress=normalizeLessonProgress(storySave.lessonProgress);
-    temporusBonded=restoreTemporusBond(storySave,temporusWallet());
-    narrativeProgress=normalizeNarrativeProgress(storySave.narrativeProgress,narrativeFacts(storySave,narrativeWallet()));
+    selectedHouse = ["Aurora","Raizalta","Brumafria"].includes(storySave.selectedHouse) ? storySave.selectedHouse : null;
+    if(questStep===6&&!selectedHouse){questStep=5;registration=0;}
+    const wallet=narrativeWallet();
+    const base={questStep,registration,selectedHouse,spellUnlocked,litLanterns,prepared:wallet?.cutsceneCompleted===true};
+    const closedReady=storySave.arrivalDayClosed===true&&actionDay>=2&&arrivalComplete(base);
+    housingWing=arrivalComplete(base)&&wingById(storySave.housingWing)?storySave.housingWing:null;
+    academicAccess=normalizeAcademicAccess(storySave.academicAccess,base);
+    // Derive research/night permissions from the checked grants and mastery
+    // records, never from unverified event names in a raw local save.
+    if(closedReady)lessonProgress=normalizeLessonProgress(storySave.lessonProgress);
+    const verifiedStory=()=>({...storySave,...base,actionDay,actionBlockIndex,arrivalDayClosed:closedReady,lessonProgress,academicAccess});
+    const validNight=closedReady&&actionBlockIndex===12&&!!storySave.narrativeProgress?.research?.night&&
+      narrativeProgressCoherent(storySave.narrativeProgress,narrativeFacts(verifiedStory(),wallet));
+    if(closedReady&&actionBlockIndex!==0&&!validNight)actionBlockIndex=0;
+    arrivalDayClosed=closedReady&&(actionBlockIndex===0||validNight);
+    temporusBonded=restoreTemporusBond(verifiedStory(),wallet);
+    narrativeProgress=normalizeNarrativeProgress(storySave.narrativeProgress,narrativeFacts({...verifiedStory(),arrivalDayClosed},wallet));
   }
 } catch {}
 
@@ -958,12 +970,12 @@ function saveLessonProgress(next){
     return true;
   }catch{return false;}
 }
-function saveNarrativeProgress(next){
-  if(restoring||!narrativeProgressCoherent(next,getNarrativeFacts()))return false;
+function saveNarrativeProgress(next,block=actionBlockIndex){
+  if(restoring||!narrativeProgressCoherent(next,{...getNarrativeFacts(),actionBlockIndex:block}))return false;
   try{
     if(!saveProgress())return false;
-    localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({...storySnapshot(),narrativeProgress:next}));
-    narrativeProgress=next;refreshResearchGlyphs();narrativeUI?.refresh();return true;
+    localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({...storySnapshot(),narrativeProgress:next,actionBlockIndex:block}));
+    narrativeProgress=next;actionBlockIndex=block;refreshResearchGlyphs();narrativeUI?.refresh();renderScheduleBlock();applyResearchNight();return true;
   }catch{return false;}
 }
 function saveStory() {
@@ -984,7 +996,7 @@ function startAfterCourtyardCutscene() {
     if (saved && saved.version === 1) {
       economy.studentCoins = Math.max(0, Math.min(500, Math.floor(Number(saved.studentCoins) || 0)));
       economy.inventory = Array.isArray(saved.inventory) ? saved.inventory : [];
-      economy.cutsceneCompleted = Boolean(saved.cutsceneCompleted);
+      economy.cutsceneCompleted = saved.cutsceneCompleted===true;
     }
   } catch {}
   if (economy.cutsceneCompleted) {
@@ -1113,11 +1125,17 @@ function applyInteriorLights(enabled){
   }
 }
 function placeAtEntrance(enabled,gardenEnabled=false,residenceEnabled=null,academicEnabled=null){
-  const p=academicEnabled?academicPlan(academicEnabled,getAcademicState()).entry:residenceEnabled?residencePlan(residenceEnabled).anchors.entrance:(residenceHouse||academicId)&&enabled?{x:0,z:-53.2}:gardenEnabled?gardenSpawn:gardenActive?gardenCourtSpawn:{x:0,z:enabled?-12.1:-9.35};
+  const p=academicEnabled?academicArrivalPosition(academicEnabled,academicId,getAcademicState()):residenceEnabled?residencePlan(residenceEnabled).anchors.entrance:(residenceHouse||academicId)&&enabled?{x:0,z:-53.2}:gardenEnabled?gardenSpawn:gardenActive?gardenCourtSpawn:{x:0,z:enabled?-12.1:-9.35};
   player.position.set(p.x,0,p.z);collider.position.set(p.x,.86,p.z);
   camera.target.set(p.x,2.25,p.z);
 }
 
+function applyResearchNight(){
+  if(hasLocalSector()||!narrativeProgress.research?.night)return;
+  skyFill.intensity=.72;sun.intensity=.28;sun.diffuse=new Color3(.44,.57,.82);
+  scene.clearColor=new Color4(.035,.075,.14,1);scene.ambientColor=new Color3(.12,.17,.25);
+  for(const light of lanternLights)light.setEnabled(true);
+}
 function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnabled=null) {
   const academicDestination=academicById(academicEnabled);
   if(academic&&academic.id!==academicDestination?.id){lastAcademicDisposal=sectorManager.unload();academic=null;}
@@ -1125,16 +1143,23 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
   if(residence&&(residence.stats.house!==destination?.id||residence.stats.privateWing!==privateWing)){lastResidenceDisposal=sectorManager.unload();residence=null;}
   if(garden&&!gardenEnabled){lastGardenDisposal=sectorManager.unload();garden=null;}
   if(hall&&!enabled){lastHallDisposal=sectorManager.unload();hall=null;}
-  if(gardenEnabled&&!garden)garden=sectorManager.load("garden-greenhouses",()=>makeGreenhouseGarden(scene));
+  if(gardenEnabled&&!garden)garden=sectorManager.load("garden-greenhouses",()=>{
+    const sector=makeGreenhouseGarden(scene);
+    sector.research=mountResearchGlyphs(scene,sector.root,"garden");sector.research.refresh(narrativeProgress.research);
+    const dispose=sector.dispose.bind(sector);sector.dispose=()=>{sector.research.dispose();return dispose();};return sector;
+  });
   if(destination&&!residence)residence=sectorManager.load(destination.sector,()=>makeHouseResidence(scene,destination.id,privateWing));
   if(academicDestination&&!academic)academic=sectorManager.load(academicDestination.id,()=>{
     const sector=makeAcademicSector(scene,academicDestination.id,getAcademicState());
-    if(academicDestination.id==="academic-floor-2"){
-      const population=mountSchoolPopulation(scene,sector.root,{area:"academic",routes:FLOOR2_POPULATION_ROUTES,blocked:(x,z)=>academicBlocked(sector.id,x,z,sector.plan),getClock:()=>({actionDay,actionBlockIndex}),includeGhost:false,includeFloatingTome:false});
+    const populationBlocked=(x,z)=>academicBlocked(sector.id,x,z,sector.plan),populationRoutes=academicPopulationRoutes(sector.plan,populationBlocked);
+    if(populationRoutes.length){
+      const population=mountSchoolPopulation(scene,sector.root,{area:"academic",routes:populationRoutes,blocked:populationBlocked,getClock:()=>({actionDay,actionBlockIndex}),includeGhost:false,includeFloatingTome:false});
       const dispose=sector.dispose.bind(sector);sector.lifeStatus=()=>population.snapshot();
       sector.updateView=position=>population.update(position,performance.now()*.001);
       sector.dispose=()=>{population.dispose();return dispose();};
     }
+    sector.research=mountResearchGlyphs(scene,sector.root,academicDestination.id);sector.research.refresh(narrativeProgress.research);
+    const dispose=sector.dispose.bind(sector);sector.dispose=()=>{sector.research.dispose();return dispose();};
     return sector;
   });
   if (enabled && !hall) hall = sectorManager.load("ground-floor-main",()=>{
@@ -1172,6 +1197,7 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
   }
   scene.fogMode = hasLocalSector() || activeQualityPreset==="low" ? Scene.FOGMODE_NONE : Scene.FOGMODE_EXP2;
   scene.clearColor = isInteriorSector() ? new Color4(.042,.066,.102,1) : gardenActive?new Color4(.13,.24,.25,1):new Color4(.18,.25,.34,1);
+  applyResearchNight();
   document.querySelector("#miniMapPanel strong").textContent = academicId?"ACADEMIA":residenceHouse?"RESIDÊNCIA":gardenActive?"JARDINS":inside?"TÉRREO":"MAPA DO PÁTIO";
   document.getElementById("miniMapCoords").textContent = activeRoom()==="court"?"Pátio central":areaLabel();
   document.getElementById("miniMapPanel").setAttribute("aria-label","Abrir mapa · "+areaLabel());
@@ -1288,7 +1314,10 @@ function appendAcademicRoutes(choices,includeGround=false){
     });choices.append(button);
   };
   if(includeGround)add("hall","1º nível · Térreo",true,"");
-  for(const sector of academicRouteChoices(getAcademicState()))add(sector.id,sector.label,sector.allowed,sector.reason);
+  for(const sector of academicRouteChoices(getAcademicState())){
+    if(academicById(sector.id).parent)continue; // linked annexes are reached from their actual parent rooms
+    add(sector.id,sector.label,sector.allowed,sector.reason);
+  }
 }
 function academicStairChoices(){
   speak("Escadaria principal • As permissões conquistadas continuam válidas. Os setores selados abrem apenas por orientação e condições narrativas.");
@@ -1344,15 +1373,19 @@ function portraitNarrative(action){
 function researchDialogue(action){
   const result=applyResearchAction(narrativeProgress,getNarrativeFacts(),action);
   if(!result.handled)return false;
-  if(result.changed&&!saveNarrativeProgress(result.progress)){
+  if(result.changed&&!saveNarrativeProgress(result.progress,result.nightStart?12:actionBlockIndex)){
     speak("Não foi possível guardar a evidência. Verifique o armazenamento e tente novamente.");return true;
+  }
+  if(result.sealOpened&&academicId==="academic-basement"){
+    const id=academicId;lastAcademicDisposal=sectorManager.unload();academic=null;
+    showRoom(false,false,null,id);
   }
   if(result.cast)playLumen(false,result.cast);
   speak(result.message);
   if(result.prompt){
     const choices=document.createElement("div");choices.id="narrativeChoices";
     choices.style.cssText="display:grid;gap:7px;margin:0 0 10px";
-    for(const option of researchAuthorizationChoices){
+    for(const option of result.choices??researchAuthorizationChoices){
       const button=document.createElement("button");button.type="button";button.dataset.researchAnswer=option.id;button.textContent=option.label;
       button.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf;text-align:left";
       button.addEventListener("click",()=>{
@@ -1441,7 +1474,12 @@ function interact() {
   if (dialogOpen || pauseMovement || lessonUI?.dialog.open || narrativeUI?.dialog.open) return;
   if(academicId){
     const actor=nearbyActor;
-    if(actor?.kind==="return")return changeRoom(true);
+    if(researchDialogue({type:"interact",actor:actor?.id}))return;
+    if(actor?.kind==="return"){
+      if(actor.destination==="hall")return changeRoom(true);
+      if(canVisitAcademic(actor.destination))return changeRoom(false,false,null,actor.destination);
+      return speak("A passagem está temporariamente selada. Use a escadaria principal para retornar ao térreo.");
+    }
     if(actor?.kind==="stairs")return academicStairChoices();
     if(actor?.kind==="link")return canVisitAcademic(actor.destination)?changeRoom(false,false,null,actor.destination):speak("A escadaria está selada. Consulte a orientação acadêmica deste setor.");
     const granted=grantAcademicActor(actor);if(granted)return speak(granted);
@@ -1470,6 +1508,7 @@ function interact() {
     return speak("Residência • Explore o salão comunal e o dormitório pela porta central.");
   }
   if(gardenActive){
+    if(researchDialogue({type:"interact",actor:nearbyActor?.id}))return;
     if(nearbyActor?.id===TEMPORUS_ENCOUNTER.id)return offerTemporusBond();
     if(nearbyActor?.id===gardenReturn.id)return changeRoom(false);
     const granted=grantAcademicActor(nearbyActor);if(granted)return speak(granted);
@@ -1539,7 +1578,7 @@ function openBook() {
     selectedHouse,actionDay,questStep,registration,arrivalDayClosed,spellUnlocked,temporusBonded,
     learnedSpells:clarusMastered()?["Clarus"]:[],spellDetails:{Clarus:"Nitidez e observação. Use a tecla 2 ou o botão contextual da inscrição."},
     lanternCount:litLanterns.length,inventory,discoveries:readDiscoveryItems(localStorage),
-    earnedTitles:schoolState?.earnedTitles||[],
+    earnedTitles:[...(schoolState?.earnedTitles||[]),...(narrative.firstSeal?["Primeiro selo da Câmara da Primeira Luz"]:[])],
     events:(schoolEventEngine?.getEventList()||[]).map(e=>({...e,...schoolState?.events?.[e.id]})),
     lessonProgress,lessonsAvailable:arrivalDayClosed&&arrivalComplete(getDayState()),
     storySteps,nextObjective:objective(),narrativeView:narrative,journalEntries,
@@ -1638,17 +1677,22 @@ joystickElement?.addEventListener("contextmenu",event=>event.preventDefault());
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null"); } catch {}
 if (saved && saved.version === 1 && Number.isFinite(saved.x) && Number.isFinite(saved.z)) {
-  if(academicById(saved.room)&&canRestoreAcademicPosition(saved.room,saved.x,saved.z,getAcademicState())){
-    academicId=saved.room;player.position.set(saved.x,0,saved.z);
-  } else if(typeof saved.room==="string"&&saved.room.startsWith("residence-")&&canVisitResidence(saved.room)&&!residenceBlocked(saved.room,saved.x,saved.z,privateWingFor(saved.room))){
+  const oldPosition={x:saved.x,z:saved.z};
+  const place=position=>player.position.set(position.x,0,position.z);
+  if(academicById(saved.room)&&canVisitAcademic(saved.room)){
+    academicId=saved.room;
+    const academicState=getAcademicState();
+    place(canRestoreAcademicPosition(saved.room,saved.x,saved.z,academicState)?oldPosition:academicPlan(saved.room,academicState).entry);
+  } else if(typeof saved.room==="string"&&saved.room.startsWith("residence-")&&canVisitResidence(saved.room)){
     residenceHouse=residenceById(saved.room).id;
-    player.position.set(saved.x,0,saved.z);
-  } else if(saved.room==="garden"&&canVisitGarden()&&!gardenBlocked(saved.x,saved.z)){
+    const wing=privateWingFor(saved.room);
+    place(residenceBlocked(saved.room,saved.x,saved.z,wing)?residencePlan(saved.room,wing).anchors.entrance:oldPosition);
+  } else if(saved.room==="garden"&&canVisitGarden()){
     gardenActive=true;
-    player.position.set(saved.x,0,saved.z);
-  } else if (saved.room === "hall" && canEnter() && !blocked(saved.x,saved.z)) {
+    place(gardenBlocked(saved.x,saved.z)?gardenSpawn:oldPosition);
+  } else if (saved.room === "hall" && canEnter()) {
     inside = true;
-    player.position.set(saved.x, 0, saved.z);
+    place(blocked(saved.x,saved.z)?{x:0,z:-12.1}:oldPosition);
   } else if (!saved.room || saved.room === "court") {
     player.position.set(Math.max(-19.2, Math.min(19.2, saved.x)), 0, Math.max(-15.2, Math.min(15.2, saved.z)));
   }
@@ -1922,6 +1966,15 @@ fetch("/assets/courtyard_meta.json").then(response => {
   meta.obstacles.push(gardenGateCollider);
   meta.anchors[gardenGate.id]=gardenGate;
   courtyardMeta = meta;
+  // A stale court coordinate may be beyond the new walkable area or in a
+  // newly solid obstacle. Recover at the verified spawn without resetting story.
+  if(!hasLocalSector()&&isMovementBlocked(player.position.x,player.position.z)){
+    const spawn=meta.anchors?.spawn??{x:0,z:10};
+    if(!isMovementBlocked(spawn.x,spawn.z)){
+      player.position.set(spawn.x,0,spawn.z);collider.position.set(spawn.x,.86,spawn.z);
+      camera.target.set(spawn.x,2.25,spawn.z);saveProgress();
+    }
+  }
   renderMiniMap();
 }).catch(error => setFatalError(error, "Falha ao carregar colisões do pátio"));
 function blocksStep(x,z,nx,nz) {
@@ -2103,6 +2156,11 @@ scene.onBeforeRenderObservable.add(() => {
     updateHallLocation(now);
   } else if(academicId||residenceHouse){academic?.updateView(player.position,camera.position);lanternLights[0].position.set(player.position.x,4.1,player.position.z-1.8);updateHallLocation(now);}
   else if(gardenActive)updateHallLocation(now);
+  if(!hasLocalSector()&&narrativeProgress.research?.night){
+    const pulse=.9+.25*Math.sin(now*.004);
+    lanternLights.forEach((light,i)=>light.intensity=pulse+.12*i);
+    outdoorResearch?.pulse(now);
+  }
   const hint = document.getElementById("interactHint");
   if (questStep === 4 && nearbyLantern && !dialogOpen) {
     hint.textContent = "1 / LUMEN · " + nearbyLantern.id.toUpperCase();
@@ -2112,7 +2170,7 @@ scene.onBeforeRenderObservable.add(() => {
     const researchSpell=researchSpellForActor(nearbyActor.id,narrativeProgress.research,clarusMastered());
     const needsLight=researchSpell==="lumen"||(inside && nearbyActor.requiresLight && !hall?.exploration?.isClaimed(nearbyActor.id));
     hint.textContent = (researchSpell==="clarus"?"2 / CLARUS · ":needsLight ? "1 / LUMEN · " : "E / INTERAGIR · ") + nearbyActor.label;
-    touchInteract.textContent = researchSpell==="clarus"?"CLARUS ✦":needsLight ? "LUMEN ✦" : nearbyActor.id==="academic-return"?"TÉRREO":nearbyActor.kind==="stairs"?"ESCADARIA":nearbyActor.id==="residence-exit"?"TÉRREO":(nearbyActor.id==="residence-rest"||nearbyActor.id==="residence-private-rest")?"DESCANSAR":(nearbyActor.id === "exit"||nearbyActor.id===gardenReturn.id) ? "PÁTIO" :
+    touchInteract.textContent = researchSpell==="clarus"?"CLARUS ✦":needsLight ? "LUMEN ✦" : nearbyActor.id==="academic-return"?(nearbyActor.destination==="hall"?"TÉRREO":"VOLTAR"):nearbyActor.kind==="stairs"?"ESCADARIA":nearbyActor.id==="residence-exit"?"TÉRREO":(nearbyActor.id==="residence-rest"||nearbyActor.id==="residence-private-rest")?"DESCANSAR":(nearbyActor.id === "exit"||nearbyActor.id===gardenReturn.id) ? "PÁTIO" :
       nearbyActor.id === "portal" && canEnter() ? "ENTRAR" : "INTERAGIR";
     touchInteract.style.display = "block";
   } else {
@@ -2342,6 +2400,7 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
     outdoorDetails = details;
     outdoorResearch=mountResearchGlyphs(scene,null,"court");
     outdoorResearch.refresh(narrativeProgress.research);
+    applyResearchNight();
     outdoorResearch.root.setEnabled(!hasLocalSector());
     if (hasLocalSector()) showRoom(inside,gardenActive,residenceHouse,academicId);
     contact.setEnabled(true);

@@ -45,6 +45,17 @@ try{
    await Promise.all([m.waitForEvent("domcontentloaded"),m.locator("#saveFile").setInputFiles(file)]);await ready(m,"academic-floor-4");
    const transferred=await m.evaluate(()=>({access:window.__auroraDebug.getAcademicAccess(),x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));assert.deepEqual(transferred.access,granted);assert(Math.abs(transferred.x-position.x)<.1&&Math.abs(transferred.z-position.z)<.1);
    const tampered=JSON.parse(await readFile(file,"utf8"));tampered.records[1].academicAccess.permanent.push("sala_de_magia_ii");await m.locator("#journeyButton").tap();await m.locator("#saveFile").setInputFiles({name:"fake-permission.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(tampered))});await m.waitForFunction(()=>document.querySelector("#saveReport").textContent.includes("incompatível"));await m.locator("#journey form button").tap();assert.deepEqual(await m.evaluate(()=>window.__auroraDebug.getAcademicAccess()),granted);
+   // Change only the location to coordinates inside a locked second-year room.
+   // The underlying academic grants remain completely valid.
+   const lockedLocation=JSON.parse(await readFile(file,"utf8"));
+   lockedLocation.records[0].x=12.15;lockedLocation.records[0].z=-21.8;
+   await m.locator("#journeyButton").tap();
+   await m.locator("#saveFile").setInputFiles({name:"sealed-room-position.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(lockedLocation))});
+   await m.waitForFunction(()=>document.querySelector("#saveReport").textContent.includes("incompatível"));
+   await m.locator("#journey form button").tap();
+   const unchanged=await m.evaluate(()=>({room:window.__auroraDebug.room,x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z,access:window.__auroraDebug.getAcademicAccess()}));
+   assert.equal(unchanged.room,"academic-floor-4");assert(Math.abs(unchanged.x-position.x)<.1&&Math.abs(unchanged.z-position.z)<.1);assert.deepEqual(unchanged.access,granted);
+   console.log("ACADEMIC_PORTABLE_LOCKED_INTERIOR_REJECTION_PASS");
    await moveTo(m,"academic-return",-2.25,5.6);await m.locator("#touchInteract").tap();await ready(m,"hall");assert.equal(await m.evaluate(()=>window.__auroraDebug.getSectorStatus().lastAcademicDisposal.remainingChildren),0);
    await moveTo(m,"grand-stairs",0,-53.2);await m.locator("#touchInteract").tap();await m.locator('[data-academic-sector="academic-floor-2"]').tap();await ready(m,"academic-floor-2");assert.deepEqual(await m.evaluate(()=>window.__auroraDebug.getAcademicAccess()),granted);
  }finally{await mobile.close();}

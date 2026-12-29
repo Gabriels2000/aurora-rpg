@@ -44,6 +44,8 @@ export function schoolClock(clock={},data=scheduleData){
 export function studentDuty(person,time){
   if(person.fixed)return {area:"ground",activity:"fixed"};
   if(time.block>=11||time.block===0)return {area:`residence-${slug(person.house)}`,activity:"residence"};
+  if(time.block===5||time.block===10)return {area:"banquet",activity:"meal"};
+  if(time.block===1&&!time.arrival)return {area:hash(person.id+time.day)%2?"ground":"academic",activity:"transit"};
   // Arrival before regular instruction. Do not move named arrival walkers out of the hall.
   if(time.arrival){const bucket=hash(person.id)%10;return {area:person.id==="student-lyra"||person.id==="student-cassian"||bucket<6?"ground":bucket<9?"academic":"banquet",activity:"arrival"};}
   if(time.subject){
@@ -52,7 +54,6 @@ export function studentDuty(person,time){
     // not invented timetables or named lesson attendance.
     return hash(`${person.id}:${time.day}:${time.block}`)%5===0?{area:"ground",activity:"transit"}:{area:"academic",activity:"study"};
   }
-  if(time.block===5||time.block===10)return {area:"banquet",activity:"meal"};
   if(time.block===8)return {area:hash(person.id)%2?"ground":"academic",activity:"club"};
   return {area:"ground",activity:"leisure"};
 }
@@ -65,17 +66,17 @@ export function teacherDuty(person,time){
   if(time.subject&&!time.arrival&&hash(person.id)%3!==0)return {area:"academic",activity:"faculty-work"};
   return {area:"ground",activity:"circulation"};
 }
-const lane=(id,points,speed=1.0,phase=0,area)=>Object.freeze({id,waypoints:points,speed,phase,...(area?{area}:{})});
+const lane=(id,points,speed=1.0,phase=0,area,options={})=>Object.freeze({id,waypoints:points,speed,phase,...(area?{area}:{}),...options});
 export const GROUND_POPULATION_ROUTES=Object.freeze([
-  lane("g0-center-east",[[3.2,-36],[3.2,-47],[1.3,-47],[1.3,-36]],1.12,0),
-  lane("g0-center-west",[[-3.4,-46],[-11,-46],[-11,-40],[-3.4,-40]],1.04,4),
-  lane("g0-center-north",[[0,-45],[0,-50],[3.1,-50],[3.1,-45]],1.18,6),
-  lane("g0-center-south",[[-3,-36],[-3,-30],[2,-30],[2,-36]],1.08,9),
-  lane("g0-center-far-east",[[9.3,-36],[9.3,-46],[11.5,-46],[11.5,-36]],1.13,2),
-  lane("g0-center-far-west",[[-9.6,-36],[-9.6,-42],[-6.5,-42],[-6.5,-36]],.95,6),
-  lane("g0-east-gallery",[[17.5,-38.9],[22.1,-38.9],[22.1,-46],[17.5,-46]],1.15,3),
+  lane("g0-center-east",[[3.2,-36],[3.2,-47],[1.3,-47],[1.3,-36]],1.12,0,null,{preferredId:"student-lyra"}),
+  lane("g0-center-west",[[-3.4,-46],[-11,-46],[-11,-40],[-3.4,-40]],1.04,4,null,{preferredId:"student-cassian"}),
+  lane("g0-center-north",[[0,-45],[0,-50],[3.1,-50],[3.1,-45]],1.18,6,null,{behavior:"read",role:"student",idle:{x:0,z:-46.2,yaw:.35}}),
+  lane("g0-center-south",[[-3,-36],[-3,-30],[2,-30],[2,-36]],1.08,9,null,{role:"teacher",behavior:"read",idle:{x:-3,z:-34,yaw:.5}}),
+  lane("g0-center-far-east",[[9.3,-36],[9.3,-46],[11.5,-46],[11.5,-36]],1.13,2,null,{behavior:"converse",role:"student",pair:"g0-chat-east",idle:{x:9.3,z:-42.8,yaw:Math.PI/2}}),
+  lane("g0-center-far-west",[[-9.6,-36],[-9.6,-42],[-6.5,-42],[-6.5,-36]],.95,6,null,{behavior:"converse",role:"student",pair:"g0-chat-east",idle:{x:10.8,z:-42.8,yaw:-Math.PI/2}}),
+  lane("g0-east-gallery",[[17.5,-38.9],[22.1,-38.9],[22.1,-46],[17.5,-46]],1.15,3,null,{behavior:"read",idle:{x:17.5,z:-40.5,yaw:.35}}),
   lane("g0-east-north",[[17.7,-48],[22.1,-48],[22.1,-53],[17.7,-53]],1.05,8),
-  lane("g0-west-gallery",[[-17.5,-39],[-22,-39],[-22,-46],[-17.5,-46]],1.07,4),
+  lane("g0-west-gallery",[[-17.5,-39],[-22,-39],[-22,-46],[-17.5,-46]],1.07,4,null,{behavior:"read",idle:{x:-17.5,z:-40.5,yaw:-.35}}),
   lane("g0-west-north",[[-17.5,-48],[-22,-48],[-22,-53],[-17.5,-53]],1.1,5),
   lane("g0-east-access",[[12.5,-39.5],[17.8,-39.5],[17.8,-40.1],[12.5,-40.1]],.9,2),
   lane("g0-west-access",[[-12.5,-39.5],[-17.8,-39.5],[-17.8,-40.1],[-12.5,-40.1]],.9,4)
@@ -87,20 +88,65 @@ export const FLOOR2_POPULATION_ROUTES=Object.freeze([
   lane("f2-corridor-west",[[-2.7,-9],[-2.7,-20],[-1.2,-20],[-1.2,-9]],1.02,4,"academic"),
   lane("f2-corridor-east",[[1.5,-10],[1.5,-23],[2.7,-23],[2.7,-10]],1.06,6,"academic"),
   lane("f2-antechamber",[[-1.6,-23],[-1.6,-28],[1.6,-28],[1.6,-23]],.9,2,"academic"),
-  lane("f2-orientation",[[-2,-8.6],[-9,-8.6],[-9,-7.9],[-2,-7.9]],.95,1,"academic"),
-  lane("f2-banquet-west-aisle",[[-11,-32],[-11,-42],[-9.5,-42],[-9.5,-32]],.9,2,"banquet"),
-  lane("f2-banquet-east-aisle",[[9.5,-32],[9.5,-42],[11,-42],[11,-32]],.9,4,"banquet"),
-  lane("f2-banquet-center",[[-3.4,-32],[-3.4,-43],[-1.2,-43],[-1.2,-32]],1.0,1,"banquet"),
-  lane("f2-banquet-center-east",[[1.3,-32],[1.3,-42],[3.4,-42],[3.4,-32]],1.0,4,"banquet"),
-  lane("f2-banquet-far-west",[[-18,-32],[-18,-42],[-17,-42],[-17,-32]],.9,7,"banquet"),
-  lane("f2-banquet-far-east",[[17,-32],[17,-42],[18,-42],[18,-32]],.9,8,"banquet"),
+  lane("f2-orientation",[[-2,-8.6],[-9,-8.6],[-9,-7.9],[-2,-7.9]],.95,1,"academic",{behavior:"orient",role:"teacher",idle:{x:-8.4,z:-8.6,yaw:.4}}),
+  lane("f2-banquet-west-aisle",[[-11,-32],[-11,-42],[-9.5,-42],[-9.5,-32]],.9,2,"banquet",{behavior:"eat",idle:{x:-9.5,z:-36.8,yaw:Math.PI/2}}),
+  lane("f2-banquet-east-aisle",[[9.5,-32],[9.5,-42],[11,-42],[11,-32]],.9,4,"banquet",{behavior:"eat",idle:{x:9.5,z:-38.5,yaw:-Math.PI/2}}),
+  lane("f2-banquet-center",[[-3.4,-32],[-3.4,-43],[-1.2,-43],[-1.2,-32]],1.0,1,"banquet",{behavior:"eat",idle:{x:-5.7,z:-36.8,yaw:-Math.PI/2}}),
+  lane("f2-banquet-center-east",[[1.3,-32],[1.3,-42],[3.4,-42],[3.4,-32]],1.0,4,"banquet",{behavior:"eat",idle:{x:5.7,z:-38.5,yaw:Math.PI/2}}),
+  lane("f2-banquet-far-west",[[-18,-32],[-18,-42],[-17,-42],[-17,-32]],.9,7,"banquet",{behavior:"eat",idle:{x:-16,z:-39.8,yaw:Math.PI/2}}),
+  lane("f2-banquet-far-east",[[17,-32],[17,-42],[18,-42],[18,-32]],.9,8,"banquet",{behavior:"eat",idle:{x:16,z:-39.8,yaw:-Math.PI/2}}),
 ]);
 function compileRouteSampler(route){
   const w=route.waypoints,segments=w.map((a,i)=>{const b=w[(i+1)%w.length];return {a,b,len:Math.hypot(b[0]-a[0],b[1]-a[1]),yaw:Math.atan2(b[0]-a[0],b[1]-a[1])};}),total=segments.reduce((sum,s)=>sum+s.len,0);
   return seconds=>{let distance=((seconds*route.speed+route.phase)%total+total)%total;for(const {a,b,len,yaw} of segments){if(distance<=len){const f=len?distance/len:0;return {x:a[0]+(b[0]-a[0])*f,z:a[1]+(b[1]-a[1])*f,yaw};}distance-=len;}return {x:w[0][0],z:w[0][1],yaw:0};};
 }
 export function validPopulationRoutes(routes,blocked){
-  return routes.filter(route=>verifyLifeRoutes(blocked,[route]));
+  return routes.filter(route=>verifyLifeRoutes(blocked,[route])&&(!route.idle||!blocked(route.idle.x,route.idle.z)));
+}
+// Additional academic routes are generated only from actually open, authoritative room plans.
+// They never introduce permission or change the map; central corridors are validated as usual.
+const classroomAreas=Object.freeze({sala_de_magia_i:"charms",sala_de_demonstracoes:"transfiguration",laboratorio_de_pocoes:"potions",biblioteca_central:"history",atelie_de_runas_e_artes:"runes",sala_de_defesa:"defense",observatorio_de_criaturas:"creatures",observatorio_da_torre_norte:"astronomy",sala_de_musica_arcana_visual:"music",sala_de_estudo_silencioso:"library",mezanino_leitura:"library"});
+function pointNear(room,x,z,blocked,used){
+  const candidates=[];
+  for(let px=room.minX+1;px<room.maxX-1;px+=.65)for(let pz=room.minZ+1;pz<room.maxZ-1;pz+=.65){if(!blocked(px,pz)&&used.every(a=>Math.hypot(a.x-px,a.z-pz)>1.4))candidates.push({x:px,z:pz,dist:Math.hypot(px-x,pz-z)});}
+  candidates.sort((a,b)=>a.dist-b.dist);return candidates[0]||null;
+}
+function smallLoop(point,blocked){for(const [dx,dz] of [[.38,0],[-.38,0],[0,.38],[0,-.38]])if(!blocked(point.x+dx,point.z+dz))return [[point.x,point.z],[point.x+dx,point.z+dz]];return null;}
+export function academicPopulationRoutes(plan,blocked){
+  if(!plan?.accessible)return [];
+  if(plan.id==="academic-floor-2")return validPopulationRoutes(FLOOR2_POPULATION_ROUTES,blocked);
+  const routes=[],corridor=plan.walkable?.[0];
+  if(corridor)for(const [i,x] of [-2.0,1.1,-.6,2.15].entries()){
+    const far=Math.max(corridor.minZ+1.2,-28),near=Math.min(corridor.maxZ-1.3,4),mid=(far+near)/2,a=i<2?near:mid,b=i<2?mid:far;
+    const points=[[x,a],[x,b],[x+.42,b],[x+.42,a]];
+    if(Math.abs(a-b)>.5)routes.push(lane(`${plan.id}-circulation-${i}`,points,.97,i*2,"academic"));
+  }
+  for(const room of plan.rooms||[]){
+    if(room.locked)continue;const area=classroomAreas[room.id];if(!area)continue;
+    const used=[],classroom=["classroom","demonstration","lab","runes","observatory"].includes(room.kind),reading=["library","study","mezzanine"].includes(room.kind);
+    if(classroom||area==="history"){const p=pointNear(room,room.x,room.minZ+3.6,blocked,used),w=p&&smallLoop(p,blocked);if(w){used.push(p);routes.push(lane(`${room.id}-teacher`,w,.8,0,area,{role:"teacher",behavior:"demonstrate",roomId:room.id,idle:{x:p.x,z:p.z,yaw:0}}));}}
+    const count=classroom?3:reading?4:2;
+    for(let i=0;i<count;i++){const sign=i%2?1:-1,p=pointNear(room,room.x+sign*(1.4+(i>1?2:0)),room.z+1.6+(i>1?2:0),blocked,used),w=p&&smallLoop(p,blocked);if(!w)continue;used.push(p);routes.push(lane(`${room.id}-student-${i}`,w,.8,i,area,{role:"student",behavior:"read",roomId:room.id,idle:{x:p.x,z:p.z,yaw:Math.PI}}));}
+  }
+  return validPopulationRoutes(routes,blocked);
+}
+export function dailyRoutine(person,duty,route,time){
+  if(duty.activity==="meal"&&route.area==="banquet"&&route.idle)return "eat";
+  if(duty.activity==="teaching"&&person.kind==="teacher"&&route.behavior==="demonstrate")return "demonstrate";
+  if(person.kind==="teacher"&&route.behavior==="orient"&&route.idle)return "orient";
+  if(duty.activity==="transit")return "walk-to-lesson";
+  if(duty.activity==="night-duty")return "patrol";
+  if(route.idle&&route.behavior==="converse")return "converse";
+  if(route.idle&&route.behavior==="read")return "read";
+  return "walk";
+}
+export function routineGesture(routine,time,phase=0){
+  const t=time+phase;
+  if(routine==="read")return {leftPitch:-.92,rightPitch:-.92-.08*Math.sin(t*1.4),leftRoll:-.12,rightRoll:.12,bodyPitch:.045,prop:"book"};
+  if(routine==="converse")return {leftPitch:-.32-.30*Math.sin(t*2.1),rightPitch:-.54-.28*Math.sin(t*1.65+1.4),leftRoll:-.18,rightRoll:.3,bodyPitch:.018*Math.sin(t*1.2),prop:null};
+  if(routine==="eat")return {leftPitch:-.86,rightPitch:-.85-.98*(.5+.5*Math.sin(t*1.75)),leftRoll:-.1,rightRoll:.15,bodyPitch:.035,prop:"food"};
+  if(routine==="demonstrate"||routine==="orient")return {leftPitch:-.18,rightPitch:-1.18-.40*Math.sin(t*1.45),leftRoll:-.08,rightRoll:.24+.18*Math.sin(t),bodyPitch:.02,prop:"pointer"};
+  return {leftPitch:0,rightPitch:0,leftRoll:0,rightRoll:0,bodyPitch:0,prop:null};
 }
 // Candidate identities change only with action blocks. No real-clock school progression.
 export function residentCandidates(students,faculty,time,area="ground"){
@@ -127,31 +173,48 @@ function createMeshPool(scene,root){
     mesh.thinInstanceSetBuffer("matrix",new Float32Array(capacity*16),16,false);mesh.thinInstanceCount=0;mesh.setEnabled(false);return mesh;
   };
   const body=Object.fromEntries(Object.entries(PALETTES).map(([k,[robe,faceTone,hair,accent]])=>{
-    const parts=[colored(cyl(0,.87,0,.56,.86,1.13),robe),colored(sph(0,1.34,0,.81,.46,.49),robe),colored(sph(-.43,1.09,0,.19,.62,.20),robe),colored(sph(.43,1.09,0,.19,.62,.20),robe),colored(sph(0,1.73,.015,.47,.57,.48),faceTone),colored(sph(-.43,.79,.045,.18,.18,.17),faceTone),colored(sph(.43,.79,.045,.18,.18,.17),faceTone),colored(sph(0,1.97,-.03,.52,.29,.54),hair),colored(sph(0,1.75,-.16,.51,.41,.24),hair),colored(sph(-.09,1.77,.239,.048,.05,.035),hair),colored(sph(.09,1.77,.239,.048,.05,.035),hair),colored(box(0,1.40,.25,.075,.35,.03),accent),colored(box(0,.32,.22,.4,.05,.03),accent)];
+    const parts=[colored(cyl(0,.87,0,.56,.86,1.13),robe),colored(sph(0,1.34,0,.81,.46,.49),robe),colored(sph(0,1.73,.015,.47,.57,.48),faceTone),colored(sph(0,1.97,-.03,.52,.29,.54),hair),colored(sph(0,1.75,-.16,.51,.41,.24),hair),colored(sph(-.09,1.77,.239,.048,.05,.035),hair),colored(sph(.09,1.77,.239,.048,.05,.035),hair),colored(box(0,1.40,.25,.075,.35,.03),accent),colored(box(0,.32,.22,.4,.05,.03),accent)];
     return [k,prepare("População • "+k,parts,CAP)];
   }));
   const boots=prepare("População • botas animadas",[colored(cyl(0,-.13,0,.19,.23,.34),"#293139"),colored(box(0,-.30,.055,.24,.16,.34),"#293139")],CAP*2);
-  const batches=[...Object.values(body),boots];
-  // One reusable matrix and quaternion per write avoids allocating per frame per citizen.
-  const matrix=Matrix.Identity(),q=Quaternion.Identity(),scale=Vector3.One(),pos=Vector3.Zero();
-  const put=(mesh,index,x,y,z,yaw,swing,size)=>{
-    scale.set(size,size,size);pos.set(x,y,z);Quaternion.RotationYawPitchRollToRef(yaw,swing,0,q);Matrix.ComposeToRef(scale,q,pos,matrix);mesh.thinInstanceSetMatrixAt(index,matrix,false);
+  // Shared instanced sleeves/hands let every citizen gesture without adding individual rigs.
+  const arms=prepare("População • braços e gestos",[colored(sph(0,-.25,0,.19,.51,.20),"#34404b"),colored(sph(0,-.49,.02,.18,.18,.17),"#c8a682")],CAP*2);
+  const props={
+    book:prepare("População • livros abertos",[colored(box(-.13,0,0,.26,.045,.34),"#796048"),colored(box(.13,0,0,.26,.045,.34),"#796048"),colored(box(-.12,.03,0,.23,.027,.31),"#e2d5b3"),colored(box(.12,.03,0,.23,.027,.31),"#e2d5b3"),colored(box(0,.038,0,.016,.016,.31),"#b39870")],CAP),
+    food:prepare("População • pão das refeições",[colored(sph(0,.055,0,.24,.15,.20),"#b7884c"),colored(box(0,.124,0,.12,.012,.035),"#e2c68e")],CAP),
+    pointer:prepare("População • ponteiros docentes",[colored(cyl(0,.16,0,.035,.075,.35),"#95705a"),colored(sph(0,.35,0,.055,.06,.055),"#c4aa70")],CAP)
   };
+  const batches=[...Object.values(body),boots,arms,...Object.values(props)];
+  const matrix=Matrix.Identity(),q=Quaternion.Identity(),scale=Vector3.One(),pos=Vector3.Zero();
+  const put=(mesh,index,x,y,z,yaw,pitch,size,roll=0)=>{
+    scale.set(size,size,size);pos.set(x,y,z);Quaternion.RotationYawPitchRollToRef(yaw,pitch,roll,q);Matrix.ComposeToRef(scale,q,pos,matrix);mesh.thinInstanceSetMatrixAt(index,matrix,false);
+  };
+  const count=(m,n)=>{m.thinInstanceCount=n;m.setEnabled(n>0);};
   return {render(actors){
-    const counts={Aurora:0,Brumafria:0,Raizalta:0,teacher:0},legCount=actors.length*2;
-    // Set counts before writing newly enabled indices.
-    for(const a of actors){const key=a.person.kind==="teacher"?"teacher":a.person.house;counts[key]++;}
-    for(const [key,m] of Object.entries(body)){m.thinInstanceCount=counts[key];m.setEnabled(counts[key]>0);counts[key]=0;}
-    boots.thinInstanceCount=legCount;boots.setEnabled(legCount>0);
+    const counts={Aurora:0,Brumafria:0,Raizalta:0,teacher:0},propCounts={book:0,food:0,pointer:0},limbCount=actors.length*2;
+    for(const a of actors){const key=a.person.kind==="teacher"?"teacher":a.person.house;counts[key]++;if(a.gesture.prop)propCounts[a.gesture.prop]++;}
+    for(const [key,m] of Object.entries(body)){count(m,counts[key]);counts[key]=0;}
+    for(const [key,m] of Object.entries(props)){count(m,propCounts[key]);propCounts[key]=0;}
+    count(boots,limbCount);count(arms,limbCount);
     for(const [i,a] of actors.entries()){
-      const key=a.person.kind==="teacher"?"teacher":a.person.house,size=key==="teacher"?1.16:1;
-      put(body[key],counts[key]++,a.x,0,a.z,a.yaw,0,size);
-      for(const j of [0,1]){const side=j?1:-1,offset=.19*side*size;
-        put(boots,i*2+j,a.x+Math.cos(a.yaw)*offset,.38*size,a.z-Math.sin(a.yaw)*offset,a.yaw,a.moving?Math.sin(a.walk*7.1+j*Math.PI)*.30:0,size);
+      const key=a.person.kind==="teacher"?"teacher":a.person.house,size=key==="teacher"?1.16:1,g=a.gesture;
+      const world=(lx,lz)=>({x:a.x+(Math.cos(a.yaw)*lx+Math.sin(a.yaw)*lz)*size,z:a.z+(-Math.sin(a.yaw)*lx+Math.cos(a.yaw)*lz)*size});
+      put(body[key],counts[key]++,a.x,0,a.z,a.yaw,g.bodyPitch,size);
+      for(const j of [0,1]){const side=j?1:-1,leg=world(.19*side,0),shoulder=world(.38*side,0);
+        put(boots,i*2+j,leg.x,.38*size,leg.z,a.yaw,a.moving?Math.sin(a.walk*7.1+j*Math.PI)*.30:0,size);
+        const pitch=a.moving?Math.sin(a.walk*7.1+j*Math.PI+Math.PI)*.22:j?g.rightPitch:g.leftPitch;
+        put(arms,i*2+j,shoulder.x,1.34*size,shoulder.z,a.yaw,pitch,size,j?g.rightRoll:g.leftRoll);
+      }
+      if(g.prop){
+        let lx=0,lz=.42,y=1.05,pitch=.18,roll=0;
+        if(g.prop==="food"){lx=.34;lz=.24-.20*Math.sin(g.rightPitch);y=1.34-.49*Math.cos(g.rightPitch);pitch=-.15* Math.sin(a.gestureTime);}
+        if(g.prop==="pointer"){lx=.42;lz=.48;y=1.34-.42*Math.cos(g.rightPitch);pitch=-1.1;roll=.13;}
+        const local=world(lx,lz);put(props[g.prop],propCounts[g.prop]++,local.x,y*size,local.z,a.yaw,pitch,size,roll);
       }
     }
     for(const m of batches)if(m.isEnabled())m.thinInstanceBufferUpdated("matrix");
-  },stats:()=>({batchMeshes:batches.length,activeBatches:batches.filter(m=>m.isEnabled()).length,instances:batches.reduce((sum,m)=>sum+m.thinInstanceCount,0)}),dispose(){for(const m of batches)m.dispose(false,false);mat.dispose();}};
+  },stats:()=>({batchMeshes:batches.length,activeBatches:batches.filter(m=>m.isEnabled()).length,instances:batches.reduce((sum,m)=>sum+m.thinInstanceCount,0),armInstances:arms.thinInstanceCount,propInstances:Object.values(props).reduce((sum,m)=>sum+m.thinInstanceCount,0)}),dispose(){for(const m of batches)m.dispose(false,false);mat.dispose();}};
+
 }
 // Lightweight floating tome in the portrait gallery, high enough to leave navigation unobstructed.
 // It is decorative (not a reward, not an inventory object), and only renders when approached.
@@ -182,16 +245,22 @@ export function mountSchoolPopulation(scene,parent,{blocked,area="ground",getClo
     if(key!==clockKey){
       clockKey=key;const peopleByArea=new Map();
       for(const route of candidates){const routeArea=route.area||area;if(!peopleByArea.has(routeArea))peopleByArea.set(routeArea,residentCandidates(students,faculty,current,routeArea).filter(p=>!excluded.has(p.person.id)));}
-      byRoute=candidates.map(route=>({route,sample:compileRouteSampler(route),person:peopleByArea.get(route.area||area)?.shift()?.person,walk:0})).filter(a=>a.person);
+      // Reserve requested teacher/student slots before generic circulation draws from the list.
+      const assigned=new Map();
+      const priority=r=>r.preferredId?2:r.role?1:0;
+      for(const route of [...candidates].sort((a,b)=>priority(b)-priority(a))){const list=peopleByArea.get(route.area||area)||[];let i=route.preferredId?list.findIndex(x=>x.person.id===route.preferredId):-1;if(i<0)i=route.role?list.findIndex(x=>x.person.kind===route.role):0;if(i<0)continue;const chosen=list.splice(i,1)[0];if(chosen)assigned.set(route.id,{route,sample:compileRouteSampler(route),person:chosen.person,duty:chosen.duty,walk:0});}
+      byRoute=candidates.map(route=>assigned.get(route.id)).filter(Boolean);
+      for(const a of byRoute){a.routine=dailyRoutine(a.person,a.duty,a.route,current);if(a.routine==="converse"&&byRoute.filter(other=>other.route.pair===a.route.pair).length<2)a.routine="read";}
     }
     const nearby=[];
     for(const a of byRoute){
-      const pose=a.sample(a.walk),distance=Math.hypot(player.x-pose.x,player.z-pose.z),moving=distance>1.05;
+      const idle=!['walk','walk-to-lesson','patrol'].includes(a.routine)&&a.route.idle;
+      const pose=idle?a.route.idle:a.sample(a.walk),distance=Math.hypot(player.x-pose.x,player.z-pose.z),moving=!idle&&distance>1.05;
       if(moving)a.walk+=dt;
-      const updated=a.sample(a.walk);
-      if(distance<18)nearby.push({...updated,person:a.person,walk:a.walk,moving,distance});
+      const updated=idle?pose:a.sample(a.walk),gestureTime=time+(hash(a.person.id)%13)*.3,gesture=routineGesture(a.routine,gestureTime);
+      if(distance<18)nearby.push({...updated,person:a.person,duty:a.duty,route:a.route,routine:a.routine,gesture,gestureTime,walk:a.walk,moving,distance});
     }
     active=nearby.sort((a,b)=>a.distance-b.distance).slice(0,CAP);pool.render(active);ghost?.update(player,now);tome?.update(player,time);
   }
-  return {root,update,snapshot:()=>({students:students.length,faculty:faculty.length,active:active.map(a=>({id:a.person.id,name:a.person.name,kind:a.person.kind,house:a.person.house,x:a.x,z:a.z,moving:a.moving})),routes:candidates.length,clockKey,ghost:ghost?.snapshot()||[],floatingTome:tome?.snapshot()??null,...pool.stats()}),dispose(){if(disposed)return;disposed=true;ghost?.dispose();tome?.dispose();pool.dispose();root.dispose(false,false);},get disposed(){return disposed;}};
+  return {root,update,snapshot:()=>({students:students.length,faculty:faculty.length,active:active.map(a=>({id:a.person.id,name:a.person.name,kind:a.person.kind,house:a.person.house,x:a.x,z:a.z,yaw:a.yaw,moving:a.moving,routine:a.routine,subject:a.duty.subject??null,area:a.duty.area,roomId:a.route.roomId??null,heldProp:a.gesture.prop,gesture:{leftPitch:a.gesture.leftPitch,rightPitch:a.gesture.rightPitch}})),routes:candidates.length,clockKey,ghost:ghost?.snapshot()||[],floatingTome:tome?.snapshot()??null,...pool.stats()}),dispose(){if(disposed)return;disposed=true;ghost?.dispose();tome?.dispose();pool.dispose();root.dispose(false,false);},get disposed(){return disposed;}};
 }

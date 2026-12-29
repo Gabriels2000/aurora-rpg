@@ -60,7 +60,8 @@ export function mountNarrativeUI({getView,canOpen,clearInput,doc=document}){
     content.replaceChildren(node("p","1º ano · "+YEAR1_NARRATIVE_DRAFT.arc),
       node("p","Meta de produção: 12 capítulos, 36 missões principais e 24 opcionais. O quadro diferencia o que já é jogável do que ainda é planejamento."),
       node("h3","EVIDÊNCIAS RÚNICAS"),
-      node("p",view.runes.length+" / "+view.runeTarget+" runas efetivamente registradas. "+view.placedRuneCount+" inscrições físicas nesta etapa; as outras ainda serão implementadas."));
+      node("p",view.runes.length+" / "+view.runeTarget+" runas efetivamente registradas. "+view.placedRuneCount+" inscrições físicas disponíveis."));
+    content.append(node("p","Observação noturna: "+(view.nightObserved?"registrada":"pendente")+" · Primeiro selo: "+(view.firstSeal?"aberto":"fechado")));
     for(const r of view.runes)content.append(node("p","✦ "+r.name+" · "+r.meaning+" · "+r.place));
     for(const chapter of view.chapters){
       const details=node("details");details.dataset.chapterId=chapter.id;details.dataset.state=chapter.status;
