@@ -1044,7 +1044,17 @@ function updateJoystick(clientX,clientY) {
  joystickVector.x=dx*scale; joystickVector.y=dy*scale;
  if(joystickKnob){const limit=joystickRadius*.68, k=distance>limit?limit/distance:.68;joystickKnob.style.transform="translate("+dx*k+"px,"+dy*k+"px)";}
 }
-function resetJoystick(){joystickPointerId=null;joystickVector.x=0;joystickVector.y=0;if(joystickKnob)joystickKnob.style.transform="translate(0,0)";joystickElement?.classList.remove("is-active");}
+function resetJoystick(){
+ const pointerId=joystickPointerId;
+ joystickPointerId=null;
+ joystickVector.x=0;
+ joystickVector.y=0;
+ if(pointerId!==null&&joystickElement?.hasPointerCapture(pointerId)){
+  try{joystickElement.releasePointerCapture(pointerId);}catch{}
+ }
+ if(joystickKnob)joystickKnob.style.transform="translate(0,0)";
+ joystickElement?.classList.remove("is-active");
+}
 let lastMovementDebug = {dt:0,paused:pauseMovement,keys:[],input:{right:0,down:0},forward:{x:-Math.SQRT1_2,z:Math.SQRT1_2},right:{x:Math.SQRT1_2,z:Math.SQRT1_2},desired:null,blocked:null,position:{x:player.position.x,z:player.position.z}};
 let lastFrameDebug = {frameCount:0,dt:0,rawDt:0,paused:pauseMovement,dialogOpen:false,visibilityState:document.visibilityState,focused:document.hasFocus(),input:{right:0,down:0},position:{x:player.position.x,z:player.position.z}};
 window.addEventListener("keydown",event=>{const target=event.target;const editing=target instanceof HTMLElement&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));if(editing)return;const key=normalizeMovementKey(event);lastKeyEvent={type:"keydown",code:event.code,key:event.key,normalized:key,repeat:event.repeat,at:performance.now()};if(movementKeys.includes(key)||key===" ")event.preventDefault();keys.add(key);},{capture:true});

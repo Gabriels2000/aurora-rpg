@@ -374,7 +374,7 @@ try{
  await arrive(0,-10.8,"exit");
  await page.keyboard.press("e");
  await page.waitForFunction(()=>window.__auroraDebug.room==="court");
- await page.waitForFunction(()=>{const s=window.__auroraDebug.getSectorStatus();return !s.loaded&&s.disposedCount===1&&s.childMeshes===0;});
+ await page.waitForFunction(()=>{const s=window.__auroraDebug.getSectorStatus();return !s.loaded&&s.unloadCount===1&&s.childMeshes===0;});
  const disposed=await page.evaluate(()=>window.__auroraDebug.getSectorStatus());
  if(disposed.loaded||disposed.activeSectorId!==null||disposed.unloadCount!==1||disposed.childMeshes!==0||disposed.lastDisposal?.id!=="ground-floor-main"||!disposed.lastDisposal?.disposed||disposed.lastDisposal.rootChildrenBefore<=0||disposed.lastDisposal.remainingChildren!==0)throw Error("Ground-floor sector was not fully disposed on exit: "+JSON.stringify(disposed));
  const courtMetrics=await page.evaluate(()=>window.__auroraDebug.telemetry());
@@ -465,6 +465,12 @@ try{
    await mobilePage.waitForFunction(()=>window.__auroraDebug.input.down < -0.75 && window.__auroraDebug.lastMovement.input.down < -0.75 && window.__auroraDebug.facingAlignment>0.96,{},{timeout:15000,polling:40});
    const sample=await mobilePage.evaluate(()=>({input:window.__auroraDebug.input,joystick:window.__auroraDebug.lastFrame.joystick,alignment:window.__auroraDebug.facingAlignment,walk:window.__auroraAnimations?.Walk?.isPlaying}));
    if(!sample.walk||sample.input.down>=-.75)throw Error("Virtual joystick failed to drive Walk: "+JSON.stringify(sample));
+   const activePointerIds=await mobilePage.evaluate(()=>window.__auroraDebug.activePointers.map(([id])=>id));
+   if(activePointerIds.length!==1)throw Error("Virtual joystick did not retain exactly one active pointer: "+JSON.stringify(activePointerIds));
+   await mobilePage.evaluate(()=>window.dispatchEvent(new Event("blur")));
+   await mobilePage.waitForFunction(()=>window.__auroraDebug.activePointers.length===0&&window.__auroraDebug.input.right===0&&window.__auroraDebug.input.down===0,undefined,{timeout:5000,polling:40});
+   const blurRelease=await mobilePage.evaluate(id=>({captured:document.querySelector("#touch").hasPointerCapture(id),active:window.__auroraDebug.activePointers.length}),activePointerIds[0]);
+   if(blurRelease.captured||blurRelease.active!==0)throw Error("Joystick pointer capture survived window blur: "+JSON.stringify(blurRelease));
    await mobilePage.screenshot({path:"../artifacts/aurora-protagonist-joystick-forward.png"});
    console.log("VIRTUAL_JOYSTICK_FORWARD_PASS",JSON.stringify(sample));
  }finally{await touchSession.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}
