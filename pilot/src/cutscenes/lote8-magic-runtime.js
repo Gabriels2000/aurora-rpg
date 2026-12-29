@@ -1,3 +1,4 @@
+import {magicReviewComposition} from "../lote8-cinematic-framing.js";
 // Existing-scene integration of the read-only review. The off-map diorama
 // is not a navigable sector; player, collision, clock and save remain intact.
 import {ArcRotateCamera,Color4,Scene} from "@babylonjs/core";
@@ -29,12 +30,13 @@ export function mountLote8MagicRuntime({scene,engine,camera,doc=document,getStat
  let restoredPose=null;
  const controls=ensureControls(doc,()=>skip());
  const aspect=()=>engine.getRenderWidth()/Math.max(1,engine.getRenderHeight());
- function resize(){if(!active)return false;const a=Math.max(.12,aspect()),half=Math.max(1.52-.17*blend,1.58/a);
+ function resize(){if(!active)return false;const a=Math.max(.12,aspect()),half=magicReviewComposition(blend,a,reducedMotion()===true).halfHeight;
   camera.orthoTop=half;camera.orthoBottom=-half;camera.orthoLeft=-half*a;camera.orthoRight=half*a;return true;}
  function position(frame={blend:0}){
   blend=frame.blend??0;camera.mode=ArcRotateCamera.ORTHOGRAPHIC_CAMERA;camera.inertialAlphaOffset=0;camera.inertialBetaOffset=0;camera.inertialRadiusOffset=0;
-  camera.lowerBetaLimit=.82;camera.upperBetaLimit=1.23;camera.alpha=Math.PI/2-.30;camera.beta=1.06;camera.radius=6;
-  camera.target.set(ANCHOR.x+.03,ANCHOR.y+.76,ANCHOR.z);scene.clearColor.copyFrom(reviewColor);scene.fogMode=Scene.FOGMODE_NONE;resize();
+  const shot=magicReviewComposition(blend,aspect(),reducedMotion()===true);
+  camera.lowerBetaLimit=.82;camera.upperBetaLimit=1.23;camera.alpha=shot.alpha;camera.beta=shot.beta;camera.radius=shot.radius;
+  camera.target.set(ANCHOR.x+shot.targetX,ANCHOR.y+shot.targetY,ANCHOR.z);scene.clearColor.copyFrom(reviewColor);scene.fogMode=Scene.FOGMODE_NONE;resize();
  }
  function restoreCamera(s){if(!s)return;changedAspect=Math.abs(aspect()-s.aspect)>.005;
   camera.mode=s.mode;camera.lowerBetaLimit=s.lowerBetaLimit;camera.upperBetaLimit=s.upperBetaLimit;camera.alpha=s.alpha;camera.beta=s.beta;camera.radius=s.radius;

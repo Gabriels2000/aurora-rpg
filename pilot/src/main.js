@@ -1,3 +1,4 @@
+import {createFrameWindow,setUiText,setUiDisplay,setUiHidden,setUiAttribute,gaitRate} from "./lote8-frame-care.js";
 import {ATRIUM_FIRST_UPPER_RETURN,ATRIUM_FIRST_DOOR,ATRIUM_BACKUP_FALLBACK,canUseAtriumFirstRoute,isAtriumRuntimeApproach,atriumFirstLocation,atriumFirstHeight,atriumFirstDoorAvailable,atriumRuntimeStep,makeAtriumRuntimeSave,recoverAtriumRuntimeSave,isAtriumReturnValid} from "./lote8-atrium-runtime.js";
 import {attachGhostSector} from "./lote8-ghost-runtime.js";
 import {observeGhost} from "./lote8-ghost-canon.js";
@@ -1317,14 +1318,14 @@ let exteriorLights=null, currentHallLocation=null, roomNoticeUntil=0;
 const roomNotice=document.getElementById("roomNotice");
 function updateHallLocation(now,force=false){
   const location=currentAreaLocation();
-  if(!hasLocalSector()&&location.id==="court"){if(currentHallLocation!==null)document.getElementById("miniMapCoords").textContent=location.label;currentHallLocation=null;roomNotice.hidden=true;return;}
+  if(!hasLocalSector()&&location.id==="court"){if(currentHallLocation!==null)document.getElementById("miniMapCoords").textContent=location.label;currentHallLocation=null;setUiHidden(roomNotice,true);return;}
   if(force || currentHallLocation!==location.id){
     currentHallLocation=location.id;
     document.getElementById("miniMapCoords").textContent=location.label;
     roomNotice.textContent=location.label;
     roomNoticeUntil=now+2400;
   }
-  roomNotice.hidden=dialogOpen||pauseMovement||now>=roomNoticeUntil;
+  setUiHidden(roomNotice,dialogOpen||pauseMovement||now>=roomNoticeUntil);
 }
 function applyInteriorLights(enabled){
   const focal=lanternLights[0];
@@ -2494,7 +2495,7 @@ window.__auroraDebug = {
     };
   },
   telemetry() {
-    const samples=[...frameTimeSamples].sort((a,b)=>a-b);
+    const samples=frameTimeSamples.snapshot().sort((a,b)=>a-b);
     const percentile=p=>samples.length?samples[Math.min(samples.length-1,Math.floor((samples.length-1)*p))]:null;
     let estimatedGeometryBytes=0, estimatedTextureBytes=0;
     for(const mesh of scene.meshes){
@@ -2511,7 +2512,7 @@ window.__auroraDebug = {
       if(size?.width&&size?.height)estimatedTextureBytes+=size.width*size.height*4*1.34;
     }
     return {
-      fps:engine.getFps(),frameTimeMedianMs:percentile(.5),frameTimeP95Ms:percentile(.95),frameSamples:samples.length,
+      fps:engine.getFps(),frameTimeMedianMs:percentile(.5),frameTimeP95Ms:percentile(.95),frameTimeP99Ms:percentile(.99),frameTimePeakMs:samples.length?samples[samples.length-1]:null,frameSamples:samples.length,
       drawCalls:engine._drawCalls?.current==null?null:Math.round(engine._drawCalls.current/Math.max(1,frameCount)),drawCallsMeasurement:"average_per_rendered_frame_since_startup",activeTriangles:Math.round(scene.getActiveIndices()/3),activeMeshes:scene.getActiveMeshes().length,activeLights:scene.lights.filter(light=>light.isEnabled()).length,
       estimatedGeometryMiB:+(estimatedGeometryBytes/1048576).toFixed(2),estimatedTextureMiB:+(estimatedTextureBytes/1048576).toFixed(2),
       estimatedSceneResourceMiB:+((estimatedGeometryBytes+estimatedTextureBytes)/1048576).toFixed(2),
@@ -2522,8 +2523,8 @@ window.__auroraDebug = {
     };
   },
   get frameCount() { return frameCount; }, get lastFrameAt() { return lastFrameAt; },
-  get frameTimeSamples() { return [...frameTimeSamples]; },
-  get frameTimeSampleTotal() { return frameTimeSampleTotal; },
+  get frameTimeSamples() { return frameTimeSamples.snapshot(); },
+  get frameTimeSampleTotal() { return frameTimeSamples.total; },
   get paused() { return pauseMovement; },
   get input() { const x=Number(keys.has("d")||keys.has("arrowright"))-Number(keys.has("a")||keys.has("arrowleft"))+joystickVector.x; const y=Number(keys.has("s")||keys.has("arrowdown"))-Number(keys.has("w")||keys.has("arrowup"))+joystickVector.y; const n=Math.hypot(x,y); return {right:n>1?x/n:x,down:n>1?y/n:y}; },
   get lastKeyEvent() { return lastKeyEvent; }, get lastPointerEvent() { return lastPointerEvent; }, get activePointers() { return joystickPointerId===null?[]:[[joystickPointerId,{...joystickVector}]]; },
@@ -2906,8 +2907,9 @@ let criticalFpsSamples = 0;
 let recoveryFpsSamples = 0;
 let frameCount = 0;
 let lastFrameAt = performance.now();
-const frameTimeSamples = [];
-let frameTimeSampleTotal = 0;
+const frameTimeSamples=createFrameWindow(600);
+let currentGaitRate=1;
+const frameHint=document.getElementById("interactHint"),frameActions=document.getElementById("actions");
 scene.onBeforeRenderObservable.add(() => {
   const now = performance.now();
   frameCount++;
@@ -2916,8 +2918,6 @@ scene.onBeforeRenderObservable.add(() => {
   const dt = Number.isFinite(rawDt) ? Math.max(0, Math.min(rawDt, 0.05)) : 0;
   if (Number.isFinite(rawDt) && rawDt > 0) {
     frameTimeSamples.push(rawDt * 1000);
-    frameTimeSampleTotal++;
-    if (frameTimeSamples.length > 600) frameTimeSamples.shift();
   }
   lastTime = now;
   if(movementBlockedByUI()&&(keys.size||joystickPointerId!==null))clearDirectionalInput();
@@ -2991,10 +2991,15 @@ scene.onBeforeRenderObservable.add(() => {
       actionMinuteCarry=clock.carry;
       if(clock.minute!==actionMinute){actionMinute=clock.minute;renderClockChip();}
     }
+    if(moving&&protagonistWalkGroup){
+      const actualDistance=Math.hypot(travel.x,travel.z);
+      currentGaitRate=gaitRate(protagonistWalkGroup.isPlaying?currentGaitRate:undefined,actualDistance,dt);
+      if(Math.abs(protagonistWalkGroup.speedRatio-currentGaitRate)>.015)protagonistWalkGroup.speedRatio=currentGaitRate;
+    }
     if (moving && protagonistWalkGroup && !protagonistWalkGroup.isPlaying) {
       protagonistCastGroup?.stop();
       protagonistIdleGroup?.stop();
-      protagonistWalkGroup.start(true);
+      protagonistWalkGroup.start(true,currentGaitRate);
     } else if (!moving && protagonistWalkGroup?.isPlaying) {
       protagonistWalkGroup.stop();
       protagonistIdleGroup?.start(true);
@@ -3066,25 +3071,25 @@ scene.onBeforeRenderObservable.add(() => {
     lanternLights.forEach((light,i)=>light.intensity=pulse+.12*i);
     outdoorResearch?.pulse(now);
   }
-  const hint = document.getElementById("interactHint");
+  const hint=frameHint;
   if (questStep === 4 && nearbyLantern && !dialogOpen) {
-    hint.textContent = "1 / LUMEN · " + nearbyLantern.id.toUpperCase();
-    touchInteract.textContent = "LUMEN ✦";
-    touchInteract.style.display = "block";
+    setUiText(hint,"1 / LUMEN · " + nearbyLantern.id.toUpperCase());
+    setUiText(touchInteract,"LUMEN ✦");
+    setUiDisplay(touchInteract,"block");
   } else if (nearbyActor && !dialogOpen) {
     const station=contextualPractice(nearbyActor.id);
     const researchSpell=contextualResearchSpell(nearbyActor.id);
     const needsLight=researchSpell==="lumen"||(inside && nearbyActor.requiresLight && !hall?.exploration?.isClaimed(nearbyActor.id));
-    hint.textContent = (station?station.name.toUpperCase()+" · ":researchSpell==="clarus"?"2 / CLARUS · ":needsLight ? "1 / LUMEN · " : "E / INTERAGIR · ") + nearbyActor.label;
-    touchInteract.textContent = station?station.name.toUpperCase()+" ✦":researchSpell==="clarus"?"CLARUS ✦":needsLight ? "LUMEN ✦" : nearbyActor.id==="academic-return"?(nearbyActor.destination==="hall"?"TÉRREO":"VOLTAR"):nearbyActor.kind==="grand-stair-landing"?"SUBIR":nearbyActor.kind==="stairs"?"ESCADARIA":nearbyActor.id==="residence-exit"?"TÉRREO":(nearbyActor.id==="residence-rest"||nearbyActor.id==="residence-private-rest")?"CAMA":(nearbyActor.id==="residence-chair"||nearbyActor.id==="residence-bench"||publicSeatTarget(activeRoom(),nearbyActor.id))?"SENTAR":(nearbyActor.id === "exit"||nearbyActor.id===gardenReturn.id||nearbyActor.id===cloisterReturn.id) ? "PÁTIO" :
-      districtId&&nearbyActor.id===districtById(districtId).ret.id?"CLAUSTRO":nearbyActor.id==="corujal-exit"?"VOLTAR":nearbyActor.id===CORUJAL_LINK.id?"CORUJAL":nearbyActor.id==="ceremony-exit"?"PÁTIO":nearbyActor.id==="ceremony-basin"?"BACIA":nearbyActor.id === "portal" ? ((canEnter()||canVisitCeremony())?"ENTRAR":"EXAMINAR PORTAL") : nearbyActor.id==="elowen"?"Conversar · Mestra Elowen":nearbyActor.id==="mural"?"Ler mural":nearbyActor.label || "INTERAGIR";
-    touchInteract.setAttribute("aria-label","Interagir: "+nearbyActor.label);
-    touchInteract.style.display = "block";
+    setUiText(hint,(station?station.name.toUpperCase()+" · ":researchSpell==="clarus"?"2 / CLARUS · ":needsLight ? "1 / LUMEN · " : "E / INTERAGIR · ") + nearbyActor.label);
+    setUiText(touchInteract,station?station.name.toUpperCase()+" ✦":researchSpell==="clarus"?"CLARUS ✦":needsLight ? "LUMEN ✦" : nearbyActor.id==="academic-return"?(nearbyActor.destination==="hall"?"TÉRREO":"VOLTAR"):nearbyActor.kind==="grand-stair-landing"?"SUBIR":nearbyActor.kind==="stairs"?"ESCADARIA":nearbyActor.id==="residence-exit"?"TÉRREO":(nearbyActor.id==="residence-rest"||nearbyActor.id==="residence-private-rest")?"CAMA":(nearbyActor.id==="residence-chair"||nearbyActor.id==="residence-bench"||publicSeatTarget(activeRoom(),nearbyActor.id))?"SENTAR":(nearbyActor.id === "exit"||nearbyActor.id===gardenReturn.id||nearbyActor.id===cloisterReturn.id) ? "PÁTIO" :
+      districtId&&nearbyActor.id===districtById(districtId).ret.id?"CLAUSTRO":nearbyActor.id==="corujal-exit"?"VOLTAR":nearbyActor.id===CORUJAL_LINK.id?"CORUJAL":nearbyActor.id==="ceremony-exit"?"PÁTIO":nearbyActor.id==="ceremony-basin"?"BACIA":nearbyActor.id === "portal" ? ((canEnter()||canVisitCeremony())?"ENTRAR":"EXAMINAR PORTAL") : nearbyActor.id==="elowen"?"Conversar · Mestra Elowen":nearbyActor.id==="mural"?"Ler mural":nearbyActor.label || "INTERAGIR");
+    setUiAttribute(touchInteract,"aria-label","Interagir: "+nearbyActor.label);
+    setUiDisplay(touchInteract,"block");
   } else {
-    hint.textContent = areaLabel() + " · WASD / setas · E para interagir";
-    touchInteract.style.display = "none";
+    setUiText(hint,areaLabel() + " · WASD / setas · E para interagir");
+    setUiDisplay(touchInteract,"none");
   }
-  document.getElementById("actions").hidden = pauseMovement || dialogOpen;
+  setUiHidden(frameActions,pauseMovement||dialogOpen);
   quickSpellUI?.refresh();
   const windTime = now * 0.00035;
   // ParticleSystem updates its own lightweight leaf and firefly particles.

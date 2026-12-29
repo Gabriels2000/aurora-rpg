@@ -28,7 +28,7 @@ const calls=[],dummy=()=>({rotation:{}});galleryExtensionDrawing({box:dummy,cone
 assert.equal(calls.length,2);for(const call of calls){const f=GALLERY_EXTENSION_FURNITURE.find(a=>a.kind===call.kind);assert(f&&Math.abs(call.x-f.x)<=f.w/2&&Math.abs(call.z-f.z)<=f.d/2);}
 const state={questStep:6,registration:5,selectedHouse:"Aurora",spellUnlocked:true,prepared:true,litLanterns:["lantern1","lantern2","lantern3"],permissions:["academic-floor-4","academic-floor-8"],year:1};
 for(const id of ["academic-floor-4","academic-floor-8"]){
- const s=makeAcademicSector(scene,id,state);assert.equal(s.ambientStatus().entries.length,1);assert.equal(s.ambientStatus().entries[0].kind,"globo");assert(s.stats.batches<=11);assert.equal(s.root.getChildMeshes().length,s.stats.batches);
+ const s=makeAcademicSector(scene,id,state);const entries=s.ambientStatus().entries;assert.equal(entries.length,id==="academic-floor-4"?2:1);assert.equal(entries.filter(a=>a.kind==="globo").length,1);if(id==="academic-floor-4")assert.equal(entries.filter(a=>a.kind==="form-study").length,1);assert.equal(s.ambientStatus().cap,1);assert(s.stats.batches<=11);assert.equal(s.root.getChildMeshes().length,s.stats.batches);
  const plan=academicPlan(id,state),r=plan.rooms.find(r=>r.id===(id==="academic-floor-4"?"sala_de_magia_i":"observatorio_da_torre_norte"));assert(r&&!r.locked);assert(!academicBlocked(id,r.x,r.z,plan));
  s.dispose();assert.equal(scene.meshes.length,0);assert.equal(scene.materials.length,0);assert.equal(scene.textures.length,0);
 }

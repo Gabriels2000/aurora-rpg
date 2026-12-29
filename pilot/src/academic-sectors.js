@@ -1,3 +1,4 @@
+import {createFormSpecimen} from "./lote8-form-specimen.js";
 import {basementCounterParts,basementHearthParts,basementRackParts,basementCrateParts,basementWallParts,renderBasementArt} from "./lote8-basement-art.js";
 import {grandHallFurniture,grandHallWindowParts,grandHallProfileData,renderGrandHallParts} from "./lote8-grand-hall.js";
 import {libraryShelfParts,libraryWritingSurface,potionStationParts,potionCabinetParts,renderLote8RoomArt} from "./lote8-room-art.js";
@@ -273,7 +274,7 @@ export function makeAcademicSector(scene,id,state={}){
   const p=academicPlan(id,state);if(!p?.accessible)throw new Error("Setor acadêmico não autorizado: "+String(id));
   const root=new TransformNode(p.definition.label,scene),groups=new Map();
   const ambient=createAmbientGovernor({scene,maxActive:1}),ambientObjects=createAmbientObjects(scene,root,{prefix:id+" • ambiente",governor:ambient});
-  let globeMounted=false;
+  let globeMounted=false,formSpecimen=null;
   function finish(name,hex,glow=0){const m=new StandardMaterial(id+"-"+name,scene);const c=Color3.FromHexString(hex);m.diffuseColor=c;m.specularColor=new Color3(.11,.10,.09);m.specularPower=36;if(glow)m.emissiveColor=c.scale(glow);groups.set(m,[]);return m;}
   const stone=finish("cantaria","#89948f"),slate=finish("ardosia","#4b646a"),warm=finish("piso","#b0a48e"),dark=finish("sombra","#374854"),wood=finish("nogueira","#76563e"),brass=finish("latao","#aa874d"),cloth=finish("veludo","#315f6b"),ivory=finish("pergaminho","#d9c9ad"),wine=finish("vinho","#754955"),leaf=finish("folha","#59817d"),glow=finish("luz-dourada","#dbaf63",.22);
   const tones=[wine,cloth,leaf,brass,ivory];
@@ -813,7 +814,22 @@ export function makeAcademicSector(scene,id,state={}){
     // composition (e.g. brass labels among the new book faces).
     for(const label of aliases){if(!detailByRoom[r.id].compositions.includes(label))detailByRoom[r.id].compositions.push(label);mark(r,label);}
   }
-  function disciplineComposition(kind,f,r){const parts=disciplineParts(kind,f);renderDisciplineParts(parts,{box,cyl,taper,palette:disciplinePalette});mark(r,kind);}
+  function disciplineComposition(kind,f,r){
+    let parts=disciplineParts(kind,f);
+    // Substitute just one existing wood shape, only in the authorized first
+    // demonstration room. Static supports, materials and collider are intact.
+    if(kind==="transfiguration-forms"&&!r.locked&&!formSpecimen){
+      const specimen=parts.find(a=>a.shape==="box"&&a.mat==="wood");
+      if(specimen){
+        formSpecimen=createFormSpecimen(scene,{parent:root,material:wood,x:specimen.x,y:specimen.y,z:specimen.z,diameter:specimen.w,height:specimen.h});
+        formSpecimen.mesh.name=id+" • ficha de forma reversível";parts=parts.filter(a=>a!==specimen);
+        ambient.register({id:"ficha-forma-reversivel",kind:"form-study",x:specimen.x,y:specimen.y,z:specimen.z,
+          tick:()=>formSpecimen.activate(),reset:()=>formSpecimen.reset(),status:()=>formSpecimen.status()});
+        mark(r,"reversible-form-study");
+      }
+    }
+    renderDisciplineParts(parts,{box,cyl,taper,palette:disciplinePalette});mark(r,kind);
+  }
   function book(x,y,z,w=.62,d=.45){
     box(wood,x,y,z,w,.11,d);box(ivory,x,y+.08,z,w*.94,.065,d*.93);
     box(dark,x,y+.13,z,.035,.035,d*.90);
@@ -1277,7 +1293,7 @@ export function makeAcademicSector(scene,id,state={}){
   }
   for(const m of groups.keys())if(!m.isDisposed)m.freeze();
   // Ambient meshes are actual counted batches, never excluded from the gate.
-  batches.push(...ambientObjects.meshes);
+  batches.push(...ambientObjects.meshes);if(formSpecimen)batches.push(formSpecimen.mesh);
   // A north-facing view uses an architectural section rather than opaque
   // tall backdrop. Camera/control state remains untouched. Normal south
   // view keeps the entire monumental shell; the low wall always remains.
@@ -1290,5 +1306,5 @@ export function makeAcademicSector(scene,id,state={}){
   }
   const viewObserver=cutawayBatches.length?scene.onBeforeRenderObservable.add(()=>updateCutaway()):null;
   let disposed=false;const stats={id,rooms:p.rooms.length,batches:batches.length,triangles:batches.reduce((n,m)=>n+m.getTotalIndices()/3,0),surfaceTextures:textures.length,surfaceTextureBytes:Math.ceil(textures.length*128*128*4*4/3),cutawayBatches:cutawayBatches.length,roomDetailCompositions:detailByRoom,roomSetPieces:Object.fromEntries(Object.entries(artByRoom).map(([room,kinds])=>[room,[...kinds]]))};
-  return {id,root,plan:p,actors:p.actors,stats,ambientStatus:()=>ambient.snapshot(),updateView(position){updateCutaway();if(position&&ambientObjects.meshes.length)ambient.update(position,performance.now()*.001,scene.activeCamera);},dispose(){if(disposed)return {disposed:true,remainingChildren:0};const rootChildrenBefore=root.getChildMeshes(false).length;disposed=true;if(viewObserver)scene.onBeforeRenderObservable.remove(viewObserver);ambient.dispose();ambientObjects.dispose();root.dispose(false,false);for(const m of groups.keys())if(!m.isDisposed)m.dispose(false,false);groups.clear();for(const texture of textures)texture.dispose();textures.length=0;return {disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
+  return {id,root,plan:p,actors:p.actors,stats,ambientStatus:()=>ambient.snapshot(),updateView(position){updateCutaway();const now=performance.now();if(position&&(ambientObjects.meshes.length||formSpecimen))ambient.update(position,now*.001,scene.activeCamera);formSpecimen?.update(now);},dispose(){if(disposed)return {disposed:true,remainingChildren:0};const rootChildrenBefore=root.getChildMeshes(false).length;disposed=true;if(viewObserver)scene.onBeforeRenderObservable.remove(viewObserver);ambient.dispose();formSpecimen?.dispose();ambientObjects.dispose();root.dispose(false,false);for(const m of groups.keys())if(!m.isDisposed)m.dispose(false,false);groups.clear();for(const texture of textures)texture.dispose();textures.length=0;return {disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
 }

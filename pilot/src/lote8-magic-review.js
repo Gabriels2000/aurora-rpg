@@ -1,6 +1,6 @@
 // One read-only original 3D practice diorama. All props are presentational;
 // no actors, inventory rewards, save writes, collision volumes, or permissions.
-import {Color3,MeshBuilder,StandardMaterial,TransformNode,Vector3} from "@babylonjs/core";
+import {Color3,Mesh,MeshBuilder,StandardMaterial,TransformNode,Vector3} from "@babylonjs/core";
 import {planLote8Magic} from "./lote8-magic-intent.js";
 import {createLote8CastPresentation} from "./lote8-magic-effects.js";
 const clamp=v=>Math.max(0,Math.min(1,v));
@@ -16,6 +16,18 @@ export function createLote8MagicReview(scene,{anchor={x:0,y:0,z:0},reducedMotion
  const box=(name,parent,m,x,y,z,w,h,d)=>bind(MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene),parent,m,x,y,z);
  const ring=(name,parent,m,x,y,z,d,t=.06)=>bind(MeshBuilder.CreateTorus(name,{diameter:d,thickness:t,tessellation:18},scene),parent,m,x,y,z);
  cyl("Revisão-piso",root,stone,0,.07,0,2.5,.14,16);
+ // Original geometric brass inlays around the platform, one shared-material
+ // mesh. They make the demonstration look like an academy instrument rather
+ // than a bare test platform, without a new light, texture or alpha pass.
+ const ornament=[];
+ for(let i=0;i<12;i++){
+  const a=i*Math.PI/6,r=1.04;
+  const tick=MeshBuilder.CreateBox("Revisão-inlay-part",{width:i%3===0?.065:.035,height:.012,depth:i%3===0?.19:.10},scene);
+  tick.position.set(Math.sin(a)*r,.146,Math.cos(a)*r);tick.rotation.y=a;ornament.push(tick);
+ }
+ const inlay=Mesh.MergeMeshes(ornament,true,true);
+ if(inlay){inlay.name="Revisão-inlay";bind(inlay,root,trim,0,0,0);}
+
  cyl("Revisão-plinto",root,stone,.34,.39,0,.94,.56,12);
  ring("Revisão-borda",root,trim,.34,.69,0,.83,.048);
  box("Revisão-varinha demonstrativa",root,trim,-.83,.80,0,.035,.035,.64).rotation.y=Math.PI/2;
@@ -40,7 +52,7 @@ export function createLote8MagicReview(scene,{anchor={x:0,y:0,z:0},reducedMotion
  let active=null,startTime=0,ended=false,disposed=false;
  root.setEnabled(false);
  function reset(){
-  spinner.rotation.y=0;slider.position.x=-.25;fill.scaling.y=.03;fill.position.y=.08;crystal.scaling.setAll(1);clarity.visibility=.30;
+  spinner.rotation.y=0;slider.position.x=-.25;fill.scaling.y=.03;fill.position.y=.08;crystal.scaling.setAll(1);crystal.rotation.y=0;clarity.visibility=.30;
  }
  function end(reason){
   const was=active;if(!was)return false;
@@ -56,7 +68,7 @@ export function createLote8MagicReview(scene,{anchor={x:0,y:0,z:0},reducedMotion
  }
  function update(now){
   if(!active||disposed)return false;const t=Math.max(0,(now-startTime)/1000),amount=smooth((t-.65)/.7);
-  if(active==="lumen"){crystal.scaling.setAll(1+(reducedMotion?.12:.34)*amount);}
+  if(active==="lumen"){crystal.scaling.setAll(1+(reducedMotion?.12:.34)*amount);crystal.rotation.y=reducedMotion?0:amount*.55;}
   else if(active==="clarus")clarity.visibility=.3+.7*amount;
   else if(active==="ventus")spinner.rotation.y=(reducedMotion?Math.PI/2:t*6)*amount;
   else if(active==="motus")slider.position.x=-.25+.5*amount;
