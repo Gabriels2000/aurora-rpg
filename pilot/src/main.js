@@ -2097,13 +2097,34 @@ function drawAtlas(){
   if(atlasSector==="hall"){
     ctx.fillStyle="#a38d5277";for(const r of wingRooms)ctx.fillRect(...area(r));
   }
-  const label=(str,x,z)=>{
+  const label=(str,x,z,roomWidth)=>{
     const a=project(x,z);ctx.font="600 "+(atlasZoom>1.4?12:10)+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
-    const lines=str.length>19&&w<600?str.split(/ (?=[^ ]+$)/):[str];
+    let lines=str.length>19&&w<600?str.split(/ (?=[^ ]+$)/):[str];
+    if(roomWidth!==undefined){
+      // Map labels must fit their physical rectangles at overview scale;
+      // enlarged halls otherwise squeeze classroom names into each other.
+      const limit=Math.max(36,roomWidth*sc-7),wrapped=[];
+      let line="";
+      for(const word of str.split(" ")){
+        const next=line?line+" "+word:word;
+        if(line&&ctx.measureText(next).width>limit){wrapped.push(line);line=word;}else line=next;
+      }
+      if(line)wrapped.push(line);lines=wrapped;
+    }
     lines.forEach((line,i)=>{ctx.strokeStyle="#efe5ca";ctx.lineWidth=3;ctx.strokeText(line,a.x,a.y+(i-(lines.length-1)/2)*12);ctx.fillStyle="#263b42";ctx.fillText(line,a.x,a.y+(i-(lines.length-1)/2)*12);});
   };
-  const labels=academicById(atlasSector)?map.rooms.map(r=>[r.locked?"Porta selada":r.label,r.x,r.z]):atlasLabels[atlasSector]??Object.values(map.anchors).filter(a=>a.label).map(a=>[a.label,a.x,a.z]);
-  for(const [title,x,z] of labels)label(title,x,z);
+  const fitMonumentalLabels=map.rooms?.some(r=>r.monumental)===true;
+  const labels=academicById(atlasSector)?map.rooms.flatMap(r=>{
+    const entries=[[r.locked?"Porta selada":r.label,r.x,r.z,fitMonumentalLabels?r.maxX-r.minX:undefined]];
+    // A north-wing label is informational atlas artwork, not an actor
+    // or a new destination. Preserve the original room/interaction label.
+    if(r.monumental&&!r.locked){
+      const wing=r.kind==="banquet"?"Mesas das casas":r.kind==="library"?"Acervo e leitura":"Galeria norte";
+      entries.push([wing,r.x,(r.monumental.minZ+r.monumental.legacyMinZ)/2,r.maxX-r.minX]);
+    }
+    return entries;
+  }):atlasLabels[atlasSector]??Object.values(map.anchors).filter(a=>a.label).map(a=>[a.label,a.x,a.z]);
+  for(const [title,x,z,roomWidth] of labels)label(title,x,z,roomWidth);
   if(activeRoom()===atlasSector){
     const p=project(player.position.x,player.position.z);ctx.beginPath();ctx.arc(p.x,p.y,5.5,0,Math.PI*2);ctx.fillStyle="#167c7a";ctx.fill();ctx.strokeStyle="#fff5d6";ctx.lineWidth=2;ctx.stroke();
     const anchor=(map.anchors||{})[objective().target];if(anchor){const a=project(anchor.x,anchor.z);ctx.beginPath();ctx.arc(a.x,a.y,5.5,0,Math.PI*2);ctx.strokeStyle="#b87525";ctx.lineWidth=2.5;ctx.stroke();}

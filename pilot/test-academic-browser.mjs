@@ -43,7 +43,7 @@ try{
  await page.goto(url,{waitUntil:"domcontentloaded"});await ready(page,"hall");await moveTo(page,"grand-stairs",0,-53.2);await page.keyboard.press("e");
  await page.locator('[data-academic-sector="academic-floor-4"]').click();await text(page,"escadaria está selada");assert.equal(await page.evaluate(()=>window.__auroraDebug.room),"hall");
  await page.locator('[data-academic-sector="academic-floor-2"]').click();await ready(page,"academic-floor-2");
- const population=await page.evaluate(()=>window.__auroraDebug.getPopulationStatus());assert(population?.routes===12&&population.students===192&&population.faculty===36,"floor2 population integration missing or invalid: "+JSON.stringify(population));
+ const population=await page.evaluate(()=>window.__auroraDebug.getPopulationStatus());assert(population?.routes===17&&population.students===192&&population.faculty===36,"floor2 population integration missing or invalid: "+JSON.stringify(population));
  // Actual keyboard movement through the physical entrance into an initial room.
  await moveTo(page,null,-2.1,-8.6);await walk(page,"d","x",-11.25,false);
  await page.waitForFunction(()=>window.__auroraDebug.getNearbyActor()==="academic-info-orientacao_academica",undefined,{timeout:30000});await page.keyboard.press("e");await text(page,"Autorização de circulação concedida");await page.locator("#dialogClose").click();

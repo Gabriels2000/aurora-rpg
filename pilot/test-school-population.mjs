@@ -51,9 +51,17 @@ population.update({x:0,z:20},5.2);assert.equal(population.snapshot().active.leng
 // Floor 2 meals: actual table-adjacent idle poses on verified geometry.
 const baseState={questStep:6,registration:5,selectedHouse:"Aurora",spellUnlocked:true,prepared:true,litLanterns:["lantern1","lantern2","lantern3"],permissions:["academic-floor-4","academic-floor-6"]};
 const e2=new NullEngine(),s2=new Scene(e2),f2=academicPlan("academic-floor-2",baseState),b2=(x,z)=>academicBlocked(f2.id,x,z,f2);
-assert.equal(academicPopulationRoutes(f2,b2).length,12);assert.equal(validPopulationRoutes(FLOOR2_POPULATION_ROUTES,b2).length,12);
+const expandedBanquetRoutes=academicPopulationRoutes(f2,b2);
+assert.equal(validPopulationRoutes(FLOOR2_POPULATION_ROUTES,b2).length,12);
+assert(FLOOR2_POPULATION_ROUTES.every(old=>expandedBanquetRoutes.some(route=>route.id===old.id)),"legacy floor2 route lost");
+assert.equal(expandedBanquetRoutes.length,17);
+assert.equal(expandedBanquetRoutes.filter(r=>r.id.includes("-north-")).length,5);
 let mealClock={actionDay:1,actionBlockIndex:5};const mealPop=mountSchoolPopulation(s2,new TransformNode('banquet',s2),{blocked:b2,routes:academicPopulationRoutes(f2,b2),area:'academic',getClock:()=>mealClock,includeGhost:false,includeFloatingTome:false});
-mealPop.update({x:0,z:-37.4},0);const meal=mealPop.snapshot();assert(meal.active.length>=4&&meal.active.length<=8);assert(meal.active.every(a=>a.routine==='eat'&&a.heldProp==='food'&&!a.moving&&!b2(a.x,a.z)));const eating=meal.active[0];mealPop.update({x:0,z:-37.4},.09);assert.notEqual(mealPop.snapshot().active.find(a=>a.id===eating.id).gesture.rightPitch,eating.gesture.rightPitch);mealPop.dispose();
+mealPop.update({x:0,z:-37.4},0);const meal=mealPop.snapshot();assert(meal.active.length>=4&&meal.active.length<=8);assert(meal.active.every(a=>a.routine==='eat'&&a.heldProp==='food'&&!a.moving&&!b2(a.x,a.z)));const eating=meal.active[0];mealPop.update({x:0,z:-37.4},.09);assert.notEqual(mealPop.snapshot().active.find(a=>a.id===eating.id).gesture.rightPitch,eating.gesture.rightPitch);
+const banquetNorth=f2.rooms.find(r=>r.id==="grande_salao_e_refeitorio").monumental.legacyMinZ;
+mealPop.update({x:0,z:banquetNorth-16},.15);const northMeal=mealPop.snapshot().active.filter(a=>a.z<banquetNorth);
+assert(northMeal.length===3&&northMeal.every(a=>a.routine==="eat"&&a.heldProp==="food"&&!b2(a.x,a.z)),"new three-house dining routes not actually populated");
+mealPop.dispose();
 // Only genuinely open classrooms receive demonstrations; correct scheduled teacher identity.
 const f4=academicPlan("academic-floor-4",baseState),b4=(x,z)=>academicBlocked(f4.id,x,z,f4),routes4=academicPopulationRoutes(f4,b4);assert(routes4.some(r=>r.roomId==='sala_de_magia_i'&&r.role==='teacher'));assert(!routes4.some(r=>r.roomId==='sala_de_magia_ii'||r.roomId==='sala_de_encantamentos'));
 assert.equal(dailyRoutine(celestine,teacherDuty(celestine,classClock),routes4.find(r=>r.roomId==='sala_de_magia_i'&&r.role==='teacher'),classClock),'demonstrate');

@@ -137,6 +137,35 @@ function furnishings(room){
   }
   return out;
 }
+// Lote 7: only these existing wide rooms extend northward. The old
+// circulation, door, actor and fixture coordinates are permanent.
+const MONUMENTAL_ROOMS=new Set(["grande_salao_e_refeitorio","biblioteca_central","mezanino_leitura"]);
+function monumentalFixtures(room){
+  const e=room.monumental;if(!e)return [];
+  const props=[], north=e.minZ,old=e.legacyMinZ;
+  function add(kind,x,z,w,d,h,extra={}){props.push(Object.freeze({...fixture(kind,x,z,w,d,h),extension:true,...extra}));}
+  if(room.kind==="banquet"){
+    // Three canon houses, with a clear central promenade and side aisles.
+    for(const [house,x] of [["Aurora",-12.8],["Brumafria",-5.0],["Raizalta",10.5]])
+      add("house-banquet",x,old-16.0,3.0,18.5,.87,{house});
+    add("faculty-banquet",0,north+3.5,17.8,2.15,.90);
+    // The old four tables remain as common ceremonial/visitor seating.
+    for(const x of [-16.5,15.7])add("banquet-buffet",x,old-28.5,3.0,3.4,.86);
+  }else if(room.kind==="library"){
+    // Paired book-stack aisles on each side; the axis x=0 remains
+    // walkable through the old reading room and the new north wing.
+    for(const x of [-14.0,-7.4,7.4,14.0])for(const z of [old-8.5,old-24.5])
+      add("monumental-stack",x,z,3.6,1.65,2.65);
+    for(const x of [-9.5,9.5])for(const z of [old-16,old-31])
+      add("monumental-reading",x,z,3.5,1.8,.86);
+  }else{
+    for(const x of [-7.4,7.4])for(const z of [old-6.2,old-18.0])
+      add("monumental-stack",x,z,3.4,1.55,2.35);
+    for(const x of [-5.8,5.8])for(const z of [old-12.0,old-22.1])
+      add("monumental-reading",x,z,2.7,1.5,.85);
+  }
+  return props;
+}
 const layoutCache=new Map();
 function fingerprint(id,state){return JSON.stringify([id,academicArrivalComplete(state),year(state),mastered(state),[...perms(state)].filter(s=>typeof s==="string").sort(),[...permanent(state)].filter(s=>typeof s==="string").sort(),[...(Array.isArray(state?.temporaryRestrictions)?state.temporaryRestrictions:[])].sort(),[...(Array.isArray(state?.seals)?state.seals:[])].sort()]);}
 export function academicPlan(id,state={}){
@@ -144,7 +173,8 @@ export function academicPlan(id,state={}){
   const key=fingerprint(id,state);if(layoutCache.has(key))return layoutCache.get(key);
   const half=def.compact?12.4:20.4,hallHalf=3.9,depth=def.compact?10.8:13.2;
   const sideRooms=def.rooms.filter(r=>!r.wide),wideRoom=def.rooms.find(r=>r.wide),rows=Math.ceil(sideRooms.length/2);
-  const corridorEnd=-2-rows*depth,wideDepth=wideRoom?(def.compact?13.0:18.0):0;
+  const corridorEnd=-2-rows*depth,legacyWideDepth=wideRoom?(def.compact?13.0:18.0):0;
+  const wideDepth=wideRoom&&MONUMENTAL_ROOMS.has(wideRoom.id)?legacyWideDepth*3:legacyWideDepth;
   const north=corridorEnd-wideDepth,walkable=[rect(-hallHalf-.65,hallHalf+.65,corridorEnd-.85,7.6)],obstacles=[],walls=[],rooms=[],props=[],doors=[],actors=[],anchors={};
   const wallKeys=new Set();
   const addWall=(x,z,w,d,h=1.5)=>{const k=[x.toFixed(4),z.toFixed(4),w.toFixed(4),d.toFixed(4)].join(",");if(wallKeys.has(k))return;wallKeys.add(k);walls.push({x,z,w,d,h});obstacles.push({...boxRect(x,z,w,d),id:"wall"});};
@@ -160,12 +190,14 @@ export function academicPlan(id,state={}){
   const available=canAccessAcademicSector(id,state);
   function addRoom(r,side,minZ,maxZ,wide=false){
     const a=wide?-half:side<0?-half:hallHalf,b=wide?half:side<0?-hallHalf:half;
-    const room={...r,side,wide,minX:a,maxX:b,minZ,maxZ,x:(a+b)/2,z:(minZ+maxZ)/2,locked:!canAccessAcademicRoom(id,r.id,state)};
+    const extended=wide&&MONUMENTAL_ROOMS.has(r.id),legacyMinZ=extended?maxZ-legacyWideDepth:minZ;
+    const legacyRoom={...r,side,wide,minX:a,maxX:b,minZ:legacyMinZ,maxZ,x:(a+b)/2,z:(legacyMinZ+maxZ)/2,locked:!canAccessAcademicRoom(id,r.id,state)};
+    const room=extended?{...legacyRoom,minZ,monumental:Object.freeze({minZ,legacyMinZ,legacyMaxZ:maxZ,areaRatio:(maxZ-minZ)/(maxZ-legacyMinZ),centerZ:(minZ+maxZ)/2})}:legacyRoom;
     rooms.push(room);
     walkable.push(rect(a-(wide?0:side>0?.85:0),b+(wide?0:side<0?.85:0),minZ,maxZ+(wide?.85:0)));
     const doorWidth=wide?5.6:3.05;
     if(wide){
-      const doorZ=maxZ;addWall(-half,room.z,.34,maxZ-minZ);addWall(half,room.z,.34,maxZ-minZ);addWall(0,minZ,2*half+.34,.34);
+      const doorZ=maxZ,wallZ=(minZ+maxZ)/2;addWall(-half,wallZ,.34,maxZ-minZ);addWall(half,wallZ,.34,maxZ-minZ);addWall(0,minZ,2*half+.34,.34);
       addWall((-half-doorWidth/2)/2,doorZ,half-doorWidth/2,.36);addWall((half+doorWidth/2)/2,doorZ,half-doorWidth/2,.36);
       doors.push({roomId:r.id,locked:room.locked,axis:"z",x:0,z:doorZ,width:doorWidth});
       if(room.locked)obstacles.push({...boxRect(0,doorZ,doorWidth,.42),id:"locked-"+r.id});
@@ -178,7 +210,7 @@ export function academicPlan(id,state={}){
       if(room.locked)obstacles.push({...boxRect(doorX,room.z,.42,doorWidth),id:"locked-"+r.id});
       actor("academic-door-"+r.id,r.label,side*(hallHalf-1.2),room.z,{kind:"door",roomId:r.id,locked:room.locked,message:academicLockReason(id,r.id,state)||("Entrada de "+r.label)});
     }
-    const roomProps=furnishings(room);props.push(...roomProps);
+    const roomProps=[...furnishings(legacyRoom),...monumentalFixtures(room)];props.push(...roomProps);
     for(const p of roomProps)if(p.solid)obstacles.push({...boxRect(p.x,p.z,p.w,p.d),id:p.kind+"-"+r.id});
     if(!room.locked){
       // Every room has an explicit interaction anchor on the clear central axis.
@@ -308,6 +340,13 @@ export function makeAcademicSector(scene,id,state={}){
   }
   function box(m,x,y,z,w,h,d,rz=0,ry=0,rx=0){const o=MeshBuilder.CreateBox("elemento",{width:w,height:h,depth:d},scene);scaledUV(o,m,x,y,z);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.material=m;collect(o,m,y,h);return o;}
   function cyl(m,x,y,z,d,h,tess=8,rx=0,rz=0){const o=MeshBuilder.CreateCylinder("elemento",{diameter:d,height:h,tessellation:tess},scene);scaledUV(o,m,x,y,z);o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.material=m;collect(o,m,y,h);return o;}
+  // Shallow book-spine reliefs on the rear wall are painted panels,
+  // not invisible back-face boxes. Preserve their visible color and scale
+  // while spending four triangles instead of twelve per book.
+  function panel(m,x,y,z,w,h){
+    const o=MeshBuilder.CreatePlane("elemento",{width:w,height:h,sideOrientation:Mesh.DOUBLESIDE},scene);
+    scaledUV(o,m,x,y,z);o.position.set(x,y,z);o.material=m;collect(o,m,y,h);return o;
+  }
   function taper(m,x,y,z,dt,db,h,tess=8,rx=0,rz=0){
     const o=MeshBuilder.CreateCylinder("elemento",{diameterTop:dt,diameterBottom:db,height:h,tessellation:tess},scene);
     scaledUV(o,m,x,y,z);o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.material=m;collect(o,m,y,h);return o;
@@ -333,7 +372,8 @@ export function makeAcademicSector(scene,id,state={}){
     const w=r.maxX-r.minX-2*inset,d=r.maxZ-r.minZ-2*inset;
     if(w<=1||d<=1)return;
     for(const sign of [-1,1]){
-      band(m,r.x+sign*w/2,r.z,.12,d,y);band(m,r.x,r.z+sign*d/2,w,.12,y);
+      const rz=(r.minZ+r.maxZ)/2;
+      band(m,r.x+sign*w/2,rz,.12,d,y);band(m,r.x,rz+sign*d/2,w,.12,y);
     }
   }
   function medallion(x,z,size,m,y=.066){
@@ -347,7 +387,7 @@ export function makeAcademicSector(scene,id,state={}){
     if(r.kind==="mezzanine")continue;
     border(r,dark,.73);border(r,brass,.91,.065);
     for(const sx of [-1,1])for(const sz of [-1,1]){
-      medallion(r.x+sx*((r.maxX-r.minX)*.5-1.16),r.z+sz*((r.maxZ-r.minZ)*.5-1.16),.58,slate,.076);
+      medallion(r.x+sx*((r.maxX-r.minX)*.5-1.16),(r.minZ+r.maxZ)/2+sz*((r.maxZ-r.minZ)*.5-1.16),.58,slate,.076);
     }
   }
   for(let z=hall.minZ+1.75;z<hall.maxZ-1.6;z+=3.4){
@@ -398,7 +438,8 @@ export function makeAcademicSector(scene,id,state={}){
     box(brass,x,bottom+h*.05,z+.22,w+.24,.13,.19);
   }
   for(const r of p.rooms){
-    const w=r.maxX-r.minX,d=r.maxZ-r.minZ,north=r.minZ-.01;
+    const w=r.maxX-r.minX,d=r.maxZ-r.minZ,north=r.minZ-.01,centerZ=(r.minZ+r.maxZ)/2;
+    const legacyD=r.monumental?r.maxZ-r.monumental.legacyMinZ:d;
     if(r.kind==="banquet"){
       // Principal facing is the outer north wall, so the near cutaway
       // remains low and the walking space is visible from the normal camera.
@@ -415,11 +456,11 @@ export function makeAcademicSector(scene,id,state={}){
       backdrop=false;
       // Four aisle carpets frame the actual four table/bench colliders.
       for(const side of [-1,1])for(const dx of [w*.18,w*.36]){
-        band(dark,r.x+side*dx,r.z,3.45,d*.80,.045);
-        band(wine,r.x+side*dx,r.z,3.15,d*.76,.063);
-        for(const edge of [-1,1])band(brass,r.x+side*dx+edge*1.49,r.z,.08,d*.76,.079);
+        band(dark,r.x+side*dx,r.z,3.45,legacyD*.80,.045);
+        band(wine,r.x+side*dx,r.z,3.15,legacyD*.76,.063);
+        for(const edge of [-1,1])band(brass,r.x+side*dx+edge*1.49,r.z,.08,legacyD*.76,.079);
       }
-      band(wine,r.x,r.z,4.65,d*.88);for(const side of [-1,1])band(brass,r.x+side*2.18,r.z,.1,d*.88,.066);
+      band(wine,r.x,centerZ,4.65,d*.88);for(const side of [-1,1])band(brass,r.x+side*2.18,centerZ,.1,d*.88,.066);
       for(const side of [-1,1])for(let n=0;n<8;n++)band(slate,r.x+side*w*.12,r.minZ+1.8+n*(d-3.6)/7,.55,.55);
       cyl(brass,r.x,.069,r.z,2.5,.025,16);cyl(wine,r.x,.086,r.z,2.24,.02,16);
       box(brass,r.x,.105,r.z,.68,.022,.68,0,Math.PI/4);
@@ -432,7 +473,7 @@ export function makeAcademicSector(scene,id,state={}){
         // The upper walkway is carried by the existing exterior wall and
         // visible, overhead timber ribs; no columns project into navigation.
         for(const dz of [-d*.33,0,d*.33]){
-          const x=r.x+side*(w*.5-.13),zz=r.z+dz;
+          const x=r.x+side*(w*.5-.13),zz=centerZ+dz;
           box(stone,x,1.52,zz,.25,3.05,.49);
           box(brass,x,2.98,zz,.35,.14,.60);
           box(wood,x-side*w*.02,2.86,zz,w*.045,.29,.45);
@@ -449,7 +490,7 @@ export function makeAcademicSector(scene,id,state={}){
         for(const side of [-1,1])box(wood,x+side*span*.48,1.29,north+.24,.12,2.54,.36);
         for(let i=0;i<4;i++){
           const y=.22+i*.55;box(wood,x,y,north+.24,span,.09,.32);
-          for(let j=0;j<6;j++)box(tones[(i+j)%tones.length],x+span*.83*(j/5-.5),y+.23,north+.27,span*.11,.29+.075*((i+j)%3),.20);
+          for(let j=0;j<6;j++)panel(tones[(i+j)%tones.length],x+span*.83*(j/5-.5),y+.23,north+.38,span*.11,.29+.075*((i+j)%3));
         }
         box(brass,x,2.56,north+.20,span,.08,.31);
       }
@@ -458,12 +499,12 @@ export function makeAcademicSector(scene,id,state={}){
       for(let n=0;n<30;n++)box(brass,r.minX+.55+n*(w-1.1)/29,3.58,north+1.69,.08,.96,.08);
       for(const side of [-1,1]){
         const x=r.x+side*w*.445;
-        box(wood,x,3.04,r.z,w*.09,.26,d*.88);
-        box(brass,x-side*w*.042,4.09,r.z,.12,.12,d*.88);
+        box(wood,x,3.04,centerZ,w*.09,.26,d*.88);
+        box(brass,x-side*w*.042,4.09,centerZ,.12,.12,d*.88);
         for(let n=0;n<14;n++)box(brass,x-side*w*.042,3.58,r.minZ+1+n*(d-2)/13,.08,.96,.08);
       }
       backdrop=false;
-      band(cloth,r.x,r.z,5.6,d*.83);for(const side of [-1,1])band(brass,r.x+side*2.66,r.z,.08,d*.83,.065);
+      band(cloth,r.x,centerZ,5.6,d*.83);for(const side of [-1,1])band(brass,r.x+side*2.66,centerZ,.08,d*.83,.065);
       for(let n=0;n<7;n++)band(wood,r.x,r.minZ+2+n*(d-4)/6,2.8,.06,.068);
     }else if(r.kind==="mezzanine"){
       // Same oak/brass gallery language and upper clerestory. The visual
@@ -481,8 +522,60 @@ export function makeAcademicSector(scene,id,state={}){
         lancet(x,north-1.87,1.5,1.9,.65);
       }
       backdrop=false;
-      band(cloth,r.x,r.z,4.7,d*.80);for(const side of [-1,1])band(brass,r.x+side*2.23,r.z,.08,d*.80,.065);
-    }else if(!r.locked){
+      band(cloth,r.x,centerZ,4.7,d*.80);for(const side of [-1,1])band(brass,r.x+side*2.23,centerZ,.08,d*.80,.065);
+    }
+    if(r.monumental){
+      const e=r.monumental,old=e.legacyMinZ,extra=old-e.minZ;
+      const palette=r.kind==="banquet"?wine:cloth;
+      // A visible transverse threshold, dividing original wing from new wing.
+      for(const zz of [old-.7,old-extra*.49,old-extra*.92]){
+        band(dark,0,zz,w-1.25,.25,.055);
+        for(const sign of [-1,1])band(brass,sign*(w*.25),zz,w*.40,.07,.076);
+        medallion(0,zz,.95,palette,.083);
+      }
+      // Masonry bays on both long side walls, warm ornamental panels and
+      // capital rhythm. Only low cutaway walls on the player's near side.
+      for(const sign of [-1,1])for(const fraction of [.16,.43,.70,.91]){
+        const zz=old-extra*fraction,xx=sign*(w/2-.08);
+        box(stone,xx,.85,zz,.35,1.7,.72);box(warm,xx,1.68,zz,.43,.17,.82);
+        box(dark,xx-sign*.08,1.00,zz+.88,.16,.78,.92);
+        box(palette,xx-sign*.17,1.00,zz+.88,.08,.59,.73);
+        box(brass,xx-sign*.22,1.0,zz+.88,.06,.26,.26,0,Math.PI/4);
+      }
+      // Selective open vault ribs, never a roof over the player's view.
+      // They sit in the existing two upper-shell cutaway batches. Each
+      // rib begins against a genuine outer wall, and the centre stays open.
+      backdrop=true;
+      for(const fraction of (r.kind==="mezzanine"?[.53]:[.29,.76])){
+        const zz=old-extra*fraction;
+        for(const sign of [-1,1]){
+          // Retain the middle third as a real open cutaway; long thin
+          // overhead ribs must not cross the player's central sightline.
+          const edge=sign*(w/2-.11),inner=sign*(w*.23);
+          box(stone,edge,2.46,zz,.28,1.48,.55);
+          let lx=edge,ly=3.20;
+          for(let n=1;n<=3;n++){
+            const t=n/3,nx=edge+(inner-edge)*t,ny=3.20+2.5*Math.sin(t*Math.PI/2);
+            bar(stone,lx,ly,nx,ny,zz,.19,.34);lx=nx;ly=ny;
+          }
+        }
+      }
+      backdrop=false;
+      // Ground-level aisle carpets under real fixture rectangles in the
+      // extension must not imply extra collision or cover stairs.
+      for(const f of p.props.filter(f=>f.extension&&contain(r,f.x,f.z))){
+        if(f.kind==="house-banquet"){
+          const houseTone=f.house==="Aurora"?brass:f.house==="Brumafria"?cloth:leaf;
+          band(dark,f.x,f.z,f.w+1.0,f.d+1.35,.045);
+          band(houseTone,f.x,f.z,f.w+.68,f.d+1.0,.066);
+        }else if(f.kind==="faculty-banquet"){
+          band(wine,f.x,f.z,f.w+.8,f.d+1.0,.058);
+        }else if(f.kind==="monumental-reading"){
+          band(palette,f.x,f.z,f.w+.5,f.d+.55,.057);
+        }
+      }
+    }
+    if(!r.monumental&&!r.locked&&!["banquet","library","mezzanine"].includes(r.kind)){
       // Floor inlays give each academic discipline a distinct, readable
       // palette/silhouette without occupying any navigable space.
       const tint={classroom:cloth,demonstration:wine,lab:leaf,health:leaf,guidance:wine,study:cloth,runes:wine,observatory:dark,kitchen:wood,clock:dark}[r.kind];
@@ -818,6 +911,70 @@ export function makeAcademicSector(scene,id,state={}){
           mark(r,rid.includes("defesa")?"defense-study-desk":"lesson-desk");
         }
         break;
+      }
+      case "house-banquet":{
+        const tone=f.house==="Aurora"?brass:f.house==="Brumafria"?cloth:leaf;
+        // Long table with clear house-colour runner and full-length backed
+        // benches, all within the new rectangle. Reused low-poly materials.
+        table({...f,w:w*.59});box(tone,x,h+.012,z,w*.34,.022,d*.94);
+        for(const side of [-1,1]){
+          box(wood,x+side*w*.39,.46,z,w*.17,.14,d*.93);
+          box(tone,x+side*w*.39,.55,z,w*.16,.06,d*.92);
+          box(wood,x+side*w*.468,.76,z,.08,.34,d*.93);
+          for(let n=0;n<5;n++){
+            const zz=z-d*.41+n*d*.205;
+            box(dark,x+side*w*.39,.24,zz,.14,.43,.16);
+            cyl(ivory,x+side*w*.17,h+.037,zz,.31,.055,6);
+          }
+        }
+        for(let n=0;n<5;n++){
+          const zz=z-d*.37+n*d*.185;cyl(brass,x,h+.09,zz,.27,.16,6);cyl(glow,x,h+.27,zz,.11,.24,6);
+        }
+        mark(r,"house-table-"+f.house);break;
+      }
+      case "faculty-banquet":{
+        table(f);box(wine,x,h+.015,z,w*.94,.025,d*.40);
+        for(let n=0;n<7;n++){
+          const xx=x-w*.43+n*w*.86/6,zz=z-d*.34;
+          box(wood,xx,.48,zz,.78,.18,.55);box(wine,xx,.94,zz-.20,.75,.83,.12);
+          box(brass,xx,1.37,zz-.20,.80,.09,.14);
+          cyl(ivory,xx,h+.038,z+d*.20,.28,.055,6);
+        }
+        mark(r,"faculty-banquet-table");break;
+      }
+      case "banquet-buffet":{
+        box(wood,x,h*.47,z,w*.96,h*.90,d*.95);box(dark,x,h,z,w,.14,d);
+        for(const sx of [-1,1])for(const sz of [-1,1])cyl(ivory,x+sx*w*.26,h+.12,z+sz*d*.26,.46,.16,8);
+        mark(r,"banquet-service-buffet");break;
+      }
+      case "monumental-stack":{
+        // Double-faced stack with broad readable spines and three tiers.
+        // 1 geometry batch per existing material (merged with room), no
+        // separate texture or active light. Its base is the actual collider.
+        box(wood,x,h*.49,z,w*.97,h*.96,.14);
+        for(const sx of [-1,1])box(wood,x+sx*w*.47,h*.49,z,.15,h*.96,d*.93);
+        box(wood,x,h,z,w,.15,d);
+        for(let level=0;level<3;level++){
+          const yy=.19+level*h*.27;box(wood,x,yy,z,w,.10,d*.94);
+          for(let n=0;n<3;n++){
+            const xx=x-w*.31+n*w*.31;
+            box(tones[(n+level)%tones.length],xx,yy+.31,z,w*.23,.50+.08*((n+level)%2),d*.67);
+          }
+        }
+        mark(r,"monumental-double-book-stacks");break;
+      }
+      case "monumental-reading":{
+        table(f);
+        for(const sx of [-1,1]){
+          const xx=x+sx*w*.24;box(wood,xx,h+.05,z,w*.37,.10,d*.49);box(ivory,xx,h+.12,z,w*.35,.045,d*.46);
+          box(dark,xx,h+.15,z,.045,.024,d*.46);
+        }
+        for(const side of [-1,1]){
+          box(wood,x,.45,z+side*d*.38,w*.76,.16,d*.20);
+          box(cloth,x,.55,z+side*d*.38,w*.74,.06,d*.19);
+        }
+        cyl(brass,x,h+.10,z,.30,.17,6);cyl(brass,x,h+.40,z,.08,.54,6);taper(cloth,x,h+.71,z,.19,.42,.25,6);
+        mark(r,"monumental-reading-table");break;
       }
       case "banquet":mark(r,"banquet-benches-and-tableware");table({...f,w:w*.67});
         box(wine,x,h+.012,z,w*.32,.018,d*.92);

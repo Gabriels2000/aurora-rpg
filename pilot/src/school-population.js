@@ -131,9 +131,31 @@ function pointNear(room,x,z,blocked,used){
   candidates.sort((a,b)=>a.dist-b.dist);return candidates[0]||null;
 }
 function smallLoop(point,blocked){for(const [dx,dz] of [[.38,0],[-.38,0],[0,.38],[0,-.38]])if(!blocked(point.x+dx,point.z+dz))return [[point.x,point.z],[point.x+dx,point.z+dz]];return null;}
+// New north wings are still part of their original authorized rooms.
+// Keep every legacy route and derive new walks/idle positions exclusively
+// from the same collision plan. No extra mesh pools or citizen identities.
+function monumentalPopulationRoutes(plan,blocked){
+  const routes=[];
+  for(const room of plan.rooms||[]){
+    if(room.locked||!room.monumental)continue;
+    const e=room.monumental,near=e.legacyMinZ-2.1,far=e.minZ+(room.kind==="banquet"?7.8:3.2);
+    const area=room.kind==="banquet"?"banquet":room.kind==="library"?"history":"library";
+    for(const [i,x] of [-1.9,1.0].entries()){
+      const points=[[x,near],[x,far],[x+.48,far],[x+.48,near]];
+      routes.push(lane(room.id+"-north-promenade-"+i,points,.90,i*2,"academic",{role:"student",roomId:room.id}));
+    }
+    for(const [i,f] of (plan.props||[]).filter(f=>f.extension&&f.kind===(room.kind==="banquet"?"house-banquet":"monumental-reading")).entries()){
+      const sign=f.x<0?1:-1,x=f.x+sign*(f.w/2+.72),z=f.z;
+      if(!blocked(x,z)&&!blocked(x,z+.55)){
+        routes.push(lane(room.id+"-north-idle-"+i,[[x,z],[x,z+.55]],.65,i*1.7,area,{role:"student",behavior:room.kind==="banquet"?"eat":"read",roomId:room.id,idle:{x,z,yaw:sign>0?-Math.PI/2:Math.PI/2}}));
+      }
+    }
+  }
+  return validPopulationRoutes(routes,blocked);
+}
 export function academicPopulationRoutes(plan,blocked){
   if(!plan?.accessible)return [];
-  if(plan.id==="academic-floor-2")return validPopulationRoutes(FLOOR2_POPULATION_ROUTES,blocked);
+  if(plan.id==="academic-floor-2")return validPopulationRoutes([...FLOOR2_POPULATION_ROUTES,...monumentalPopulationRoutes(plan,blocked)],blocked);
   const routes=[],corridor=plan.walkable?.[0];
   if(corridor)for(const [i,x] of [-2.0,1.1,-.6,2.15].entries()){
     const far=Math.max(corridor.minZ+1.2,-28),near=Math.min(corridor.maxZ-1.3,4),mid=(far+near)/2,a=i<2?near:mid,b=i<2?mid:far;
@@ -143,11 +165,14 @@ export function academicPopulationRoutes(plan,blocked){
   for(const room of plan.rooms||[]){
     if(room.locked)continue;const area=classroomAreas[room.id];if(!area)continue;
     const used=[],classroom=["classroom","demonstration","lab","runes","observatory"].includes(room.kind),reading=["library","study","mezzanine"].includes(room.kind);
-    if(classroom||area==="history"){const p=pointNear(room,room.x,room.minZ+3.6,blocked,used),w=p&&smallLoop(p,blocked);if(w){used.push(p);routes.push(lane(`${room.id}-teacher`,w,.8,0,area,{role:"teacher",behavior:"demonstrate",roomId:room.id,idle:{x:p.x,z:p.z,yaw:0}}));}}
+    // Preserve the old route grid and teaching/reading anchors even if
+    // the logical room has acquired a north extension.
+    const legacyRoom=room.monumental?{...room,minZ:room.monumental.legacyMinZ}:room;
+    if(classroom||area==="history"){const p=pointNear(legacyRoom,room.x,legacyRoom.minZ+3.6,blocked,used),w=p&&smallLoop(p,blocked);if(w){used.push(p);routes.push(lane(`${room.id}-teacher`,w,.8,0,area,{role:"teacher",behavior:"demonstrate",roomId:room.id,idle:{x:p.x,z:p.z,yaw:0}}));}}
     const count=classroom?3:reading?4:2;
-    for(let i=0;i<count;i++){const sign=i%2?1:-1,p=pointNear(room,room.x+sign*(1.4+(i>1?2:0)),room.z+1.6+(i>1?2:0),blocked,used),w=p&&smallLoop(p,blocked);if(!w)continue;used.push(p);routes.push(lane(`${room.id}-student-${i}`,w,.8,i,area,{role:"student",behavior:"read",roomId:room.id,idle:{x:p.x,z:p.z,yaw:Math.PI}}));}
+    for(let i=0;i<count;i++){const sign=i%2?1:-1,p=pointNear(legacyRoom,room.x+sign*(1.4+(i>1?2:0)),room.z+1.6+(i>1?2:0),blocked,used),w=p&&smallLoop(p,blocked);if(!w)continue;used.push(p);routes.push(lane(`${room.id}-student-${i}`,w,.8,i,area,{role:"student",behavior:"read",roomId:room.id,idle:{x:p.x,z:p.z,yaw:Math.PI}}));}
   }
-  return validPopulationRoutes(routes,blocked);
+  return validPopulationRoutes([...routes,...monumentalPopulationRoutes(plan,blocked)],blocked);
 }
 export function dailyRoutine(person,duty,route,time){
   if(duty.activity==="meal"&&route.area==="banquet"&&route.idle)return "eat";

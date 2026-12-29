@@ -31,7 +31,7 @@ try{
  const mobileCtx=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});const m=await mobileCtx.newPage();watch(m);await m.goto(url,{waitUntil:"domcontentloaded"});await ready(m,"court");
  const before=await panorama(m,true);await screenshot(m,"lote7-panorama-portrait");let r=await m.locator("#castleVistaExit").boundingBox();assert(r.y>=0&&r.y+r.height<=844&&r.height>=44);
  await m.setViewportSize({width:844,height:390});await m.waitForFunction(()=>Math.abs(window.__auroraDebug.camera.orthoRight/window.__auroraDebug.camera.orthoTop-844/390)<.08);
- await screenshot(m,"lote7-panorama-landscape");r=await m.locator("#castleVistaExit").boundingBox();assert(r.y>=0&&r.y+r.height<=390);
+ await screenshot(m,"lote7-panorama-landscape");r=await m.locator("#castleVistaExit").boundingBox();const title=await m.locator("#castleVistaCaption").boundingBox();assert(r.y>=0&&r.y+r.height<=390&&r.x>=844/2&&r.x+r.width<=844);assert(title.x>=0&&title.x+title.width<844/2&&title.y>=0);
  await exitPanorama(m,before,true);const startMobile=await info(m);
  const cdp=await mobileCtx.newCDPSession(m),stick=await m.locator("#touch").boundingBox(),cx=stick.x+stick.width/2,cy=stick.y+stick.height/2;
  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:cx,y:cy,id:1}]});
