@@ -21,7 +21,7 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch02_elowen","Uma pergunta para Elowen","Apresente a leitura provisória à própria professora no pátio.",["elowenConsulted"],["guardianReport"]),
       m("y1_ch02_authorization","A autorização de pesquisa","Converse novamente com Elowen e demonstre um procedimento autorizado e seguro.",["researchAuthorized"],["elowenConsulted"])
     ],[
-      m("y1_ch02_catalog","Notas de procedência","Catalogar as origens dos dois registros sem tratá-los como prova conclusiva."),
+      m("y1_ch02_catalog","Notas de procedência","Converse com o retrato da guardiã depois de descobrir as duas páginas. Registre suas origens sem tratá-las como prova definitiva.",["catalogDone"],["guardianReport","architectPage","guardianPage"]),
       m("y1_ch02_ghost","Uma voz na galeria","Investigar com permissão a memória de um guardião.")
     ]),
     ch("y1_ch03","O medalhão desperta",[
@@ -46,7 +46,7 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch05_evidence","A pista verificada","Retorne à Estufa de Ervas e confronte as duas observações com o registro de Syl, sem confundir evidência e hipótese.",["botanyVerified"],["botanyCompared","sylFound"])
     ],[
       m("y1_ch05_herbarium","Consulta ao herbário","Catalogar um espécime efetivamente estudado."),
-      m("y1_ch05_route","O caminho das três estufas","Reconhecer os percursos permitidos e documentar a localização segura.")
+      m("y1_ch05_route","O caminho das três estufas","Depois da observação noturna e de Herbologia 02, examine presencialmente o ponto de estudo de cada uma das três estufas.",["gardenRouteDone"],["nightObserved","herbObservationDone","sylFound"])
     ]),
     ch("y1_ch06","Os registros da fundação",[
       m("y1_ch06_archive","A consulta autorizada","Conclua Tradição oral e registro (História 02) e consulte o índice na Sala de Estudo Silencioso, dentro da Biblioteca autorizada.",["historyConsulted"],["botanyVerified","historySourceDone","libraryAuthorized"]),

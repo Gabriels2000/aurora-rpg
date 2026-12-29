@@ -1,3 +1,4 @@
+import {validFieldNotes,fieldNotesCoherent,salvageFieldNotes,fieldNotesAction,fieldNotesView} from "./field-notes.js";
 import {validContacts,contactsCoherent,knownContacts,meetContact} from "./social-progress.js";
 import {PRACTICE_STATIONS,validPractice,practiceCoherent,practiceAction} from "./practice-progress.js";
 import {FOUNDATION_LESSONS,FOUNDATION_QUESTIONS,validFoundationAssessment,foundationAssessmentCoherent,foundationAssessmentAction} from "./foundation-assessment.js";
@@ -18,7 +19,7 @@ export function emptyNarrativeProgress(){return {version:1,guardian:{accepted:fa
 export function isValidNarrativeProgress(p){
   return !!p&&p.version===1&&typeof p.guardian?.accepted==="boolean"&&
     typeof p.guardian.reported==="boolean"&&(!p.guardian.reported||p.guardian.accepted)&&
-    (p.research===undefined||validResearch(p.research))&&validBotany(p.botany)&&validHistoryInvestigation(p.historyInvestigation)&&validRunicReview(p.runicReview)&&validTranslation(p.translation)&&validCastleReview(p.castleReview)&&validFoundationAssessment(p.foundationAssessment)&&validPractice(p.spellPractice)&&validContacts(p.contacts);
+    (p.research===undefined||validResearch(p.research))&&validBotany(p.botany)&&validHistoryInvestigation(p.historyInvestigation)&&validRunicReview(p.runicReview)&&validTranslation(p.translation)&&validCastleReview(p.castleReview)&&validFoundationAssessment(p.foundationAssessment)&&validPractice(p.spellPractice)&&validContacts(p.contacts)&&validFieldNotes(p.fieldNotes);
 }
 export function narrativeFacts(story,wallet){
   const items=Array.isArray(wallet?.inventory)?wallet.inventory:[];
@@ -47,7 +48,7 @@ export function narrativeProgressCoherent(progress,facts){
     translationCoherent(progress.translation,progress.runicReview,progress.research??emptyResearch(),facts)&&
     castleReviewCoherent(progress.castleReview,progress.translation,progress.research??emptyResearch(),facts)&&
     foundationAssessmentCoherent(progress.foundationAssessment,progress.castleReview,progress.research??emptyResearch(),facts)&&
-    practiceCoherent(progress.spellPractice,facts)&&contactsCoherent(progress.contacts,facts);
+    practiceCoherent(progress.spellPractice,facts)&&contactsCoherent(progress.contacts,facts)&&fieldNotesCoherent(progress.fieldNotes,progress.guardian,progress.research??emptyResearch(),facts);
 }
 export function normalizeNarrativeProgress(p,facts){
   // Portable imports are strictly checked before writing. Local recovery may
@@ -60,17 +61,19 @@ export function normalizeNarrativeProgress(p,facts){
     p={...p};
     if(!practiceCoherent(p.spellPractice,facts))delete p.spellPractice;
     if(!contactsCoherent(p.contacts,facts))delete p.contacts;
+    p.fieldNotes=salvageFieldNotes(p.fieldNotes,p.guardian,p.research,facts);
     for(const field of ["foundationAssessment","castleReview","translation","runicReview","historyInvestigation","botany"]){
       if(narrativeProgressCoherent(p,facts))break;delete p[field];
     }
     if(!narrativeProgressCoherent(p,facts))return {...emptyNarrativeProgress(),...(practiceCoherent(p.spellPractice,facts)&&p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{}),...(contactsCoherent(p.contacts,facts)&&p.contacts?{contacts:{version:1,met:[...p.contacts.met]}}:{})};
   }
-  return {version:1,guardian:{accepted:p.guardian.accepted,reported:p.guardian.reported},research:normalizeResearch(p.research),...(p.botany?{botany:{version:1,evidence:[...p.botany.evidence]}}:{}),...(p.historyInvestigation?{historyInvestigation:{version:1,evidence:[...p.historyInvestigation.evidence]}}:{}),...(p.runicReview?{runicReview:{...p.runicReview}}:{}),...(p.translation?{translation:{version:1,solved:[...p.translation.solved]}}:{}),...(p.castleReview?{castleReview:{version:1,evidence:[...p.castleReview.evidence]}}:{}),...(p.foundationAssessment?{foundationAssessment:{...p.foundationAssessment,answers:[...p.foundationAssessment.answers]}}:{}),...(p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{}),...(p.contacts?{contacts:{version:1,met:[...p.contacts.met]}}:{})};
+  return {version:1,guardian:{accepted:p.guardian.accepted,reported:p.guardian.reported},research:normalizeResearch(p.research),...(p.botany?{botany:{version:1,evidence:[...p.botany.evidence]}}:{}),...(p.historyInvestigation?{historyInvestigation:{version:1,evidence:[...p.historyInvestigation.evidence]}}:{}),...(p.runicReview?{runicReview:{...p.runicReview}}:{}),...(p.translation?{translation:{version:1,solved:[...p.translation.solved]}}:{}),...(p.castleReview?{castleReview:{version:1,evidence:[...p.castleReview.evidence]}}:{}),...(p.foundationAssessment?{foundationAssessment:{...p.foundationAssessment,answers:[...p.foundationAssessment.answers]}}:{}),...(p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{}),...(p.contacts?{contacts:{version:1,met:[...p.contacts.met]}}:{}),...(p.fieldNotes?{fieldNotes:{version:1,catalog:p.fieldNotes.catalog,greenhouses:[...p.fieldNotes.greenhouses]}}:{})};
 }
 export function narrativeView(progress,facts){
   const p=normalizeNarrativeProgress(progress,facts);
   const r=p.research,botany=botanyCount(p.botany),history=historyCount(p.historyInvestigation),translation=translationCount(p.translation),castleReview=castleReviewCount(p.castleReview);
-  const effective={...facts,guardianReport:p.guardian.reported&&all(facts,missionRequirements),
+  const field=fieldNotesView(p.fieldNotes);
+  const effective={...facts,catalogDone:field.catalogDone,gardenRouteDone:field.gardenRouteDone,guardianReport:p.guardian.reported&&all(facts,missionRequirements),
     elowenConsulted:r.consulted,researchAuthorized:r.authorized,aelFound:r.runes.includes("ael"),
     lunFound:r.runes.includes("lun"),ghostConsulted:r.ghostConsulted,hallRunes:r.runes.includes("mor")&&r.runes.includes("vor"),nightObserved:r.night==="observed",tenRunes:r.runes.length===10,runicDone:facts.runicDone,researchReviewed:r.reviewed,firstSeal:r.seal,sylFound:r.runes.includes("syl"),botanyObserved:botany>=1,botanyCompared:botany>=2,botanyVerified:botany>=3,historyConsulted:history>=1,historyCompared:history>=2,historyVerified:history>=3,libraryAuthorized:facts.accessEvents?.includes("orientation-first-year")===true,mezzanineAuthorized:facts.accessEvents?.includes("library-guidance")===true,runicReviewDone:p.runicReview?.verified===true,translationDone:translation===10,serviceAuthorized:facts.accessEvents?.includes("coordination-service-routes")===true,routeVerified:castleReview>=1,entranceVerified:castleReview>=2,altarVerified:castleReview>=3,castleReport:castleReview>=4,foundationAssessmentDone:p.foundationAssessment?.answers.length===FOUNDATION_QUESTIONS.length,foundationReportDone:p.foundationAssessment?.reported===true};
   let predecessorComplete=true;
@@ -79,7 +82,7 @@ export function narrativeView(progress,facts){
     const renderMission=mission=>({...mission,
       status:!mission.playable||((mission.id==="y1_ch03_clarus"||mission.id==="y1_ch03_glyph")&&!facts.clarusAvailable)?"planned":
         all(effective,mission.requires)?"complete":!accessible?"locked":!all(effective,mission.gate)?"locked":
-        mission.id==="y1_ch02_guardian_report"&&p.guardian.accepted?"in_progress":"available"
+        (mission.id==="y1_ch02_guardian_report"&&p.guardian.accepted||mission.id==="y1_ch05_route"&&p.fieldNotes?.greenhouses.length>0)?"in_progress":"available"
     });
     const main=chapter.main.map(renderMission),side=chapter.side.map(renderMission);
     const complete=accessible&&main.every(m=>m.status==="complete");
@@ -90,7 +93,7 @@ export function narrativeView(progress,facts){
   const current=chapters.find(chapter=>chapter.status==="active")||null;
   const runes=RESEARCH_RUNES.filter(rune=>r.runes.includes(rune.id));
   return {chapters,current,completedChapters:chapters.filter(ch=>ch.complete).length,runes,runeTarget:10,
-    placedRuneCount:RESEARCH_RUNES.length,botanyNotes:BOTANY_STEPS.slice(0,botany).map(s=>s.note),historyNotes:HISTORY_STEPS.slice(0,history).map(s=>s.note),translationCount:translation,castleNotes:CASTLE_REVIEW_STEPS.slice(0,castleReview).map(s=>s.note),contacts:knownContacts(p.contacts),foundationAssessment:{answered:p.foundationAssessment?.answers.length??0,total:FOUNDATION_QUESTIONS.length,reported:p.foundationAssessment?.reported===true,ready:facts.foundationAssessmentReady===true},runicReviewNote:p.runicReview?.verified?{title:"Leitura contextual de Vor",place:"Galeria de Clubes",detail:"Vor significa proteção. O contorno iluminado foi comparado com o guia; a inscrição não comprova uma proteção ativa."}:null,nightObserved:r.night==="observed",firstSeal:r.seal===true};
+    placedRuneCount:RESEARCH_RUNES.length,fieldNotes:field.notes,botanyNotes:BOTANY_STEPS.slice(0,botany).map(s=>s.note),historyNotes:HISTORY_STEPS.slice(0,history).map(s=>s.note),translationCount:translation,castleNotes:CASTLE_REVIEW_STEPS.slice(0,castleReview).map(s=>s.note),contacts:knownContacts(p.contacts),foundationAssessment:{answered:p.foundationAssessment?.answers.length??0,total:FOUNDATION_QUESTIONS.length,reported:p.foundationAssessment?.reported===true,ready:facts.foundationAssessmentReady===true},runicReviewNote:p.runicReview?.verified?{title:"Leitura contextual de Vor",place:"Galeria de Clubes",detail:"Vor significa proteção. O contorno iluminado foi comparado com o guia; a inscrição não comprova uma proteção ativa."}:null,nightObserved:r.night==="observed",firstSeal:r.seal===true};
 }
 const missingLabels=Object.freeze({
   magicDone:"Conclua a prática-piloto de Magia no Caderno de aulas.",
@@ -175,4 +178,9 @@ export function applyPracticeAction(progress,facts,action){
 export function applyContactAction(progress,facts,action){
  const p=normalizeNarrativeProgress(progress,facts),result=meetContact(p.contacts,facts,action);
  return {...result,progress:result.changed?{...p,contacts:result.contacts}:p};
+}
+
+export function applyFieldNotesAction(progress,facts,action){
+ const p=normalizeNarrativeProgress(progress,facts),result=fieldNotesAction(p.fieldNotes,p.guardian,p.research,facts,action);
+ return {...result,progress:result.changed?{...p,fieldNotes:result.record}:p};
 }

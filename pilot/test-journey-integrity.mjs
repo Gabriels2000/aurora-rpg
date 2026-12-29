@@ -5,7 +5,7 @@ import {RESEARCH_RUNES,emptyResearch} from "./src/research-engine.js";
 import {TRANSLATION_SEQUENCE} from "./src/rune-translation.js";
 import {PRACTICE_STATIONS} from "./src/practice-progress.js";
 import {FOUNDATION_LESSONS,FOUNDATION_QUESTIONS} from "./src/foundation-assessment.js";
-import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeFacts,applyBotanyAction,applyHistoryInvestigationAction,applyRunicReviewAction,applyTranslationAction,applyCastleReviewAction,applyFoundationAssessmentAction,applyPracticeAction,applyContactAction,narrativeView} from "./src/narrative-engine.js";
+import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeFacts,applyBotanyAction,applyHistoryInvestigationAction,applyRunicReviewAction,applyTranslationAction,applyCastleReviewAction,applyFoundationAssessmentAction,applyPracticeAction,applyContactAction,applyFieldNotesAction,narrativeView} from "./src/narrative-engine.js";
 import {ACADEMIC_ACCESS_EVENTS,emptyAcademicAccess,grantAcademicAccess,academicStateFromSave} from "./src/academic-access.js";
 import {academicPlan,academicBlocked,canRestoreAcademicPosition} from "./src/academic-sectors.js";
 import {createSchoolEventEngine,isSchoolEventSaveValid} from "./src/school-events.js";
@@ -77,6 +77,20 @@ for(const stage of herb2.stages)for(const id of stage.type==="dialogue"?["contin
 }
 const botanist={...sealed,lessonProgress:botanyLessons},botanyFacts=narrativeFacts(botanist,wallet);
 const noHerbFacts=narrativeFacts(sealed,wallet);
+const fieldWallet={...wallet,inventory:[...wallet.inventory,{id:"aurora_page_first_architects",name:"Folha dos primeiros arquitetos",quantity:1}]};
+const fieldFacts=narrativeFacts(botanist,fieldWallet);let field=botanist.narrativeProgress;
+let cat=applyFieldNotesAction(field,fieldFacts,{type:"catalog",room:"hall",actor:"portrait",choice:"sources"});assert(cat.changed);field=cat.progress;
+accepts("legitimate catalogue with both pages",backup(pos("hall",0,-12.1),{...botanist,narrativeProgress:field},fieldWallet));
+rejects("catalogue missing architects page",backup(pos("hall",0,-12.1),{...botanist,narrativeProgress:field},wallet));
+for(const id of ["greenhouse-2","greenhouse-3","greenhouse-1"]){const r=applyFieldNotesAction(field,fieldFacts,{type:"observe",room:"garden",actor:id});assert(r.changed);field=r.progress;}
+assert.equal(narrativeView(field,fieldFacts).chapters[4].side[1].status,"complete");
+accepts("legitimate optional route",backup(pos("garden",0,-2.1),{...botanist,narrativeProgress:field},fieldWallet));
+rejects("forged optional route without herbology",backup(pos("garden",0,-2.1),{...sealed,narrativeProgress:field},fieldWallet));
+rejects("duplicate field record",backup(pos("garden",0,-2.1),{...botanist,narrativeProgress:{...field,fieldNotes:{...field.fieldNotes,greenhouses:["greenhouse-1","greenhouse-1"]}}},fieldWallet));
+assert.deepEqual(normalizeNarrativeProgress(field,narrativeFacts(botanist,wallet)).research,field.research);
+assert.equal(normalizeNarrativeProgress(field,narrativeFacts(botanist,wallet)).fieldNotes.catalog,false);
+assert.equal(normalizeNarrativeProgress(field,narrativeFacts(botanist,wallet)).fieldNotes.greenhouses.length,3);
+
 let botany=sealed.narrativeProgress;
 assert.equal(narrativeView(botany,botanyFacts).current.id,"y1_ch05");
 assert(!applyBotanyAction(botany,noHerbFacts,{room:"garden",actor:"greenhouse-2",type:"answer",choice:"visible-parts"}).changed);

@@ -20,7 +20,7 @@ import {residenceWings,wingById,wingAssignmentAllowed,canEnterPrivateWing} from 
 import { arrivalComplete, endDayStatus, nextScheduleBlock, nextArrivalDay, normalizeBlockMinute, addBlockMinutes, formatGameTime, advanceExplorationClock } from "./school-day.js";
 import {LESSONS,emptyLessonProgress,normalizeLessonProgress,completedLessons,isValidLessonProgress,lessonRecord} from "./lesson-engine.js";
 import {mountLessonUI} from "./ui/lesson-ui.js";
-import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeProgressCoherent,narrativeFacts,narrativeView,guardianChoices,guardianAction,applyResearchAction,applyBotanyAction,applyHistoryInvestigationAction,applyRunicReviewAction,applyTranslationAction,applyCastleReviewAction,applyFoundationAssessmentAction,applyPracticeAction,applyContactAction} from "./narrative-engine.js";
+import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeProgressCoherent,narrativeFacts,narrativeView,guardianChoices,guardianAction,applyResearchAction,applyBotanyAction,applyHistoryInvestigationAction,applyRunicReviewAction,applyTranslationAction,applyCastleReviewAction,applyFoundationAssessmentAction,applyPracticeAction,applyContactAction,applyFieldNotesAction} from "./narrative-engine.js";
 import {researchAuthorizationChoices,runeActorAvailable,researchSpellForActor} from "./research-engine.js";
 import {mountResearchGlyphs} from "./research-world.js";
 import {mountNarrativeUI} from "./ui/narrative-ui.js";
@@ -1423,6 +1423,13 @@ function portraitNarrative(action){
     speak("Não foi possível registrar a missão. Verifique o armazenamento e tente novamente.");return true;
   }
   speak(result.message);
+  if(action.type==="interact"&&narrativeProgress.guardian.reported&&getNarrativeFacts().architectPage&&getNarrativeFacts().guardianPage){
+    const choices=document.createElement("div");choices.id="narrativeChoices";
+    const b=document.createElement("button");b.type="button";b.id="catalogFieldNotes";b.textContent="Catalogar a procedência das páginas";
+    b.style.cssText="min-height:44px;width:100%;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";
+    b.addEventListener("click",()=>{if(inside&&nearbyActor?.id==="portrait"&&dialogOpen)catalogFieldDialogue();});
+    choices.append(b);dialog.insertBefore(choices,document.getElementById("dialogClose"));
+  }
   if(result.prompt){
     const choices=document.createElement("div");choices.id="narrativeChoices";
     choices.style.cssText="display:grid;gap:7px;margin:0 0 10px";
@@ -1439,6 +1446,22 @@ function portraitNarrative(action){
     dialog.insertBefore(choices,document.getElementById("dialogClose"));
   }
   return true;
+}
+function catalogFieldDialogue(choice){
+ const result=applyFieldNotesAction(narrativeProgress,getNarrativeFacts(),{type:"catalog",room:activeRoom(),actor:"portrait",choice});
+ if(!result.handled)return;
+ if(result.changed&&!saveNarrativeProgress(result.progress))return speak("Não foi possível guardar o registro. Tente novamente sem perder as páginas.");
+ speak(result.message,result.completed?"success":null,result.completed?"Notas de procedência · concluída":null);
+ if(result.choices){const choices=document.createElement("div");choices.id="narrativeChoices";choices.style.cssText="display:grid;gap:7px;margin:0 0 10px";
+  for(const option of result.choices){const b=document.createElement("button");b.type="button";b.dataset.catalogAnswer=option.id;b.textContent=option.label;b.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf;text-align:left";b.addEventListener("click",()=>{if(inside&&nearbyActor?.id==="portrait"&&dialogOpen)catalogFieldDialogue(option.id);});choices.append(b);}
+  dialog.insertBefore(choices,document.getElementById("dialogClose"));
+ }
+}
+function recordGreenhouseFieldNote(actor){
+ if(!actor?.id?.startsWith("greenhouse-"))return null;
+ const result=applyFieldNotesAction(narrativeProgress,getNarrativeFacts(),{type:"observe",room:activeRoom(),actor:actor.id});
+ if(!result.changed)return null;
+ return saveNarrativeProgress(result.progress)?result.message:"Não foi possível guardar esta observação. Você pode repeti-la depois.";
 }
 function researchDialogue(action){
   if(action.actor==="research-vor"&&fieldInvestigationDialogue("runic",action))return true;
@@ -1656,11 +1679,13 @@ function interact() {
     return speak("Residência • Explore o salão comunal e o dormitório pela porta central.");
   }
   if(gardenActive){
+    const fieldNote=recordGreenhouseFieldNote(nearbyActor);
     if(researchDialogue({type:"interact",actor:nearbyActor?.id}))return;
-    if(fieldInvestigationDialogue("botany",{type:"interact",actor:nearbyActor?.id}))return;
+    if(fieldInvestigationDialogue("botany",{type:"interact",actor:nearbyActor?.id})){if(fieldNote)document.getElementById("dialogText").textContent+=" "+fieldNote;return;}
     if(nearbyActor?.id===TEMPORUS_ENCOUNTER.id)return offerTemporusBond();
     if(nearbyActor?.id===gardenReturn.id)return changeRoom(false);
     const granted=grantAcademicActor(nearbyActor);if(granted)return speak(granted);
+    if(fieldNote)return speak(fieldNote);
     if(openAcademicLesson(nearbyActor))return;
     return speak(nearbyActor?.message||"Jardins da Academia • atravesse as pontes e entre nas estufas. O portão central leva de volta ao pátio.");
   }

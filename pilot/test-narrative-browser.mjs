@@ -47,7 +47,7 @@ async function assertResearchBoundary(journal,reported){
     ["y1_ch03_glyph","locked"],
     ["y1_ch04_night","locked"],
     ["y1_ch11_seal","locked"],
-    ["y1_ch02_catalog","planned"]
+    ["y1_ch02_catalog","locked"]
   ])assert.equal(await journal.locator('[data-mission-id="'+id+'"]').getAttribute("data-state"),state,id);
 }
 function assertNoResearchAdvance(story){
