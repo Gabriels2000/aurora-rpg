@@ -31,7 +31,7 @@ const main=readFileSync(new URL("./src/main.js",import.meta.url),"utf8");
 const snapshot=main.match(/function storySnapshot\(\)\{[\s\S]*?\n\}/)?.[0];
 const sessionCode=main.match(/const campaignSession=createCampaignSession\(\{[\s\S]*?\n\}\);/)?.[0];
 assert(snapshot&&sessionCode);
-const state={...ready,narrativeProgress:emptyNarrativeProgress(),lessonProgress:emptyLessonProgress(),academicAccess:emptyAcademicAccess(),ceremonyProgress:undefined,postCeremonyArrivalPending:false,temporusBonded:false,housingWing:null};
+const state={...ready,narrativeProgress:emptyNarrativeProgress(),lessonProgress:emptyLessonProgress(),academicAccess:emptyAcademicAccess(),ceremonyProgress:undefined,postCeremonyArrivalPending:false,temporusBonded:false,housingWing:null,calendarProgress:undefined};
 let writes=0,stored=null,fail=false;
 const context=vm.createContext({...state,campaignProgress:emptyCampaignProgress(),normalizeAcademicAccess,academicBaseState:()=>({...ready,prepared:true}),
  narrativeWallet:()=>wallet,createCampaignSession,isCampaignProgressValid,restoring:false,progressRestoreComplete:true,
@@ -42,6 +42,7 @@ const session=context.session;
 assert.equal(session.view().current.id,"y1_ch02");
 assert.equal(session.view().campaign.unacknowledged[0],"y1_ch01");
 assert.deepEqual(JSON.parse(JSON.stringify(context.readSnapshot().campaignProgress)),emptyCampaignProgress());
+context.actionBlockIndex=1;context.calendarProgress={version:1,originDay:2,rests:0,period:1,archivedNight:false};assert.equal(context.readSnapshot().calendarProgress.period,1);accepts(JSON.parse(JSON.stringify(context.readSnapshot())));context.actionBlockIndex=0;context.calendarProgress=undefined;
 fail=true;assert.equal(session.dispatch({type:"acknowledge-chapter",chapterId:"y1_ch01"}).ok,false);assert.equal(writes,0);
 assert.equal(session.view().campaign.unacknowledged.length,1);
 fail=false;assert(session.dispatch({type:"acknowledge-chapter",chapterId:"y1_ch01"}).changed);assert.equal(writes,1);accepts(stored);

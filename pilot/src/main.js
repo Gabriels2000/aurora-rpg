@@ -62,6 +62,7 @@ import {residenceWings,wingById,wingAssignmentAllowed,canEnterPrivateWing} from 
 import {createResidencePoseRig,residencePoseTarget,canStartResidencePose} from "./residence-pose.js";
 import {publicSeatTarget,canStartPublicSeat} from "./public-seats.js";
 import {postArrivalObjective} from "./arrival-objective.js";
+import {calendarProgressValid,calendarAction,academicPeriodStatus,academicRestStatus,calendarForNightStart,advanceAcademicExploration} from "./lote8-calendar.js";
 import { arrivalComplete, endDayStatus, nextScheduleBlock, nextArrivalDay, normalizeBlockMinute, addBlockMinutes, formatGameTime, advanceExplorationClock } from "./school-day.js";
 import {LESSONS,emptyLessonProgress,normalizeLessonProgress,completedLessons,isValidLessonProgress,lessonRecord} from "./lesson-engine.js";
 import {mountLessonUI} from "./ui/lesson-ui.js";
@@ -501,7 +502,7 @@ collider.position.set(NEW_ARRIVAL_SPAWN.x, 0.86, NEW_ARRIVAL_SPAWN.z);
 // --- Playable first-arrival slice: interaction, objectives and persistent story state.
 let pauseMovement = false, restoring = false;
 let questStep = 0;
-let actionDay = 1, actionBlockIndex = 2, actionMinute=0, actionMinuteCarry=0, arrivalDayClosed = false, housingWing = null;
+let actionDay = 1, actionBlockIndex = 2, actionMinute=0, actionMinuteCarry=0, arrivalDayClosed = false, housingWing = null, calendarProgress;
 let lessonProgress=emptyLessonProgress(),lessonUI=null,quickSpellUI=null;
 let temporusBonded=false,temporusFollower=null,temporusMode=null,temporusRoom=null,temporusSniffHint=null,temporusTrailHint=null;
 let narrativeProgress=emptyNarrativeProgress(),narrativeUI=null;
@@ -663,12 +664,13 @@ try {
     // Derive research/night permissions from the checked grants and mastery
     // records, never from unverified event names in a raw local save.
     if(closedReady)lessonProgress=normalizeLessonProgress(storySave.lessonProgress);
-    const verifiedStory=()=>({...storySave,...base,actionDay,actionBlockIndex,arrivalDayClosed:closedReady,lessonProgress,academicAccess});
+    const verifiedStory=()=>({...storySave,...base,actionDay,actionBlockIndex,arrivalDayClosed:closedReady,lessonProgress,academicAccess,calendarProgress});
+    if(closedReady&&storySave.calendarProgress&&calendarProgressValid(storySave.calendarProgress,{...verifiedStory(),calendarProgress:storySave.calendarProgress},wallet))calendarProgress={...storySave.calendarProgress};
     const validNight=closedReady&&actionBlockIndex===12&&!!storySave.narrativeProgress?.research?.night&&
       narrativeProgressCoherent({...storySave.narrativeProgress,botany:undefined,historyInvestigation:undefined,runicReview:undefined,translation:undefined,castleReview:undefined,foundationAssessment:undefined,spellPractice:undefined,contacts:undefined,ghostObservations:undefined,signalNotebook:undefined},narrativeFacts(verifiedStory(),wallet));
-    if(closedReady&&actionBlockIndex!==0&&!validNight)actionBlockIndex=0;
+    if(closedReady&&!calendarProgress&&actionBlockIndex!==0&&!validNight)actionBlockIndex=0;
     actionMinute=actionBlockIndex===storySave.actionBlockIndex?normalizeBlockMinute(actionBlockIndex,storySave.actionMinute):0;
-    arrivalDayClosed=closedReady&&(actionBlockIndex===0||validNight);
+    arrivalDayClosed=closedReady&&(!!calendarProgress||actionBlockIndex===0||validNight);
     temporusBonded=restoreTemporusBond(verifiedStory(),wallet);
     narrativeProgress=normalizeNarrativeProgress(storySave.narrativeProgress,narrativeFacts({...verifiedStory(),arrivalDayClosed},wallet));
     campaignProgress=normalizeCampaignProgress(storySave.campaignProgress,{...verifiedStory(),arrivalDayClosed,narrativeProgress},wallet);
@@ -929,14 +931,16 @@ const todayCompleted=document.createElement("p");todayCompleted.id="todayComplet
 const todayAgenda = document.getElementById("todayAgenda");
 const endDayButton=document.getElementById("endDayButton");
 const endDayMessage=document.getElementById("endDayStatus");
+const nextPeriodButton=document.createElement("button");nextPeriodButton.type="button";nextPeriodButton.id="academicNextPeriod";nextPeriodButton.textContent="Aguardar próximo período";nextPeriodButton.hidden=true;endDayButton.after(nextPeriodButton);
 function getDayState(){
   return {scheduleReady:!!actionSchedule,actionDay,actionBlockIndex,arrivalDayClosed,
     questStep,registration,prepared,selectedHouse,spellUnlocked,litLanterns};
 }
 function renderEndDayStatus(){
   const state=endDayStatus(getDayState());
-  endDayButton.disabled=!state.enabled;
-  endDayMessage.textContent=state.message;
+  endDayButton.hidden=arrivalDayClosed;endDayButton.disabled=!state.enabled;document.getElementById("endDayHeading").textContent=arrivalDayClosed?"ROTINA ESCOLAR":"DESCANSO";
+  const period=arrivalDayClosed?academicPeriodStatus(storySnapshot(),narrativeWallet()):null;nextPeriodButton.hidden=!arrivalDayClosed;nextPeriodButton.disabled=!period?.enabled;
+  endDayMessage.textContent=arrivalDayClosed?(period?.message??"Rotina acadêmica") :state.message;
 }
 function renderTodayPanel() {
   if (!actionSchedule || !todayPanel) return;
@@ -986,7 +990,17 @@ function advanceScheduleBlock() {
 }
 // Reused by the agenda and, when a physical bed is implemented, its interaction.
 // Store the authoritative story record before announcing the new day.
-function requestEndDay(){
+function requestAcademicCalendar(action,{quiet=false}={}){
+  if(pauseMovement||dialogOpen||restoring||transitionBusy||document.querySelector("dialog[open]"))return {ok:false,message:"Conclua a interação atual."};
+  const story=storySnapshot(),wallet=narrativeWallet(),result=calendarAction(story,wallet,{...action,expectedDay:actionDay,expectedPeriod:actionBlockIndex});
+  if(!result.ok)return result;
+  const next={...story,actionDay:result.actionDay,actionBlockIndex:result.actionBlockIndex,actionMinute:0,calendarProgress:result.calendarProgress};
+  if(!calendarProgressValid(result.calendarProgress,next,wallet)||!narrativeProgressCoherent(narrativeProgress,narrativeFacts(next,wallet)))return {ok:false,message:"O próximo período não é coerente com o registro da investigação."};
+  try{if(!saveProgress())throw Error("position");localStorage.setItem("aurora-rpg-save-v1",JSON.stringify(next));}catch{return {ok:false,message:"Não foi possível guardar a rotina. Tente novamente."};}
+  actionDay=result.actionDay;actionBlockIndex=result.actionBlockIndex;actionMinute=0;actionMinuteCarry=0;calendarProgress=result.calendarProgress;updateStoryUI();renderScheduleBlock();applyResearchNight();if(!quiet)setStatus(result.message);return result;
+}
+function requestEndDay(bed=null){
+  if(arrivalDayClosed){if(!bed)return {ok:false,message:academicRestStatus(storySnapshot(),narrativeWallet()).message};return requestAcademicCalendar({type:"rest",...bed});}
   const result=nextArrivalDay(getDayState());
   if(!result.ok)return result;
   if(pauseMovement || dialogOpen || restoring || transitionBusy || document.querySelector("dialog[open]"))
@@ -1007,6 +1021,7 @@ function requestEndDay(){
   runSceneTransition(null,260);
   return result;
 }
+nextPeriodButton.addEventListener("click",()=>{const result=requestAcademicCalendar({type:"next-period"});if(!result.ok)endDayMessage.textContent=result.message;});
 endDayButton.addEventListener("click",()=>{
   const result=requestEndDay();
   if(!result.ok)endDayMessage.textContent=result.message;
@@ -1155,7 +1170,7 @@ function updateStoryUI() {
 let progressRestoreComplete = false;
 function storySnapshot(){
   const normalizedAcademic=normalizeAcademicAccess(academicAccess,academicBaseState());
-  return {version:1,questStep,spellUnlocked,litLanterns,selectedHouse,registration,actionDay,actionBlockIndex,actionMinute,arrivalDayClosed,housingWing,lessonProgress,narrativeProgress,academicAccess:normalizedAcademic,ceremonyProgress,temporusBonded,campaignProgress,...(postCeremonyArrivalPending?{postCeremonyArrivalPending:true}:{}),updatedAt:Date.now()};
+  return {version:1,questStep,spellUnlocked,litLanterns,selectedHouse,registration,actionDay,actionBlockIndex,actionMinute,arrivalDayClosed,...(calendarProgress?{calendarProgress}:{}),housingWing,lessonProgress,narrativeProgress,academicAccess:normalizedAcademic,ceremonyProgress,temporusBonded,campaignProgress,...(postCeremonyArrivalPending?{postCeremonyArrivalPending:true}:{}),updatedAt:Date.now()};
 }
 function saveLessonProgress(next){
   if(restoring||!arrivalDayClosed||!arrivalComplete(getDayState())||!isValidLessonProgress(next))return false;
@@ -1170,13 +1185,16 @@ function saveLessonProgress(next){
   }catch{return false;}
 }
 function saveNarrativeProgress(next,block=actionBlockIndex){
-  if(restoring||!narrativeProgressCoherent(next,{...getNarrativeFacts(),actionBlockIndex:block}))return false;
+  if(restoring)return false;const old=storySnapshot(),wallet=narrativeWallet();let nextCalendar=calendarProgress;
+  if(block===12&&actionBlockIndex!==12){const night=calendarForNightStart(old,wallet,next.research);if(!night.ok)return false;nextCalendar=night.record;}
+  const nextStory={...old,narrativeProgress:next,actionBlockIndex:block,calendarProgress:nextCalendar};
+  if(!calendarProgressValid(nextCalendar,nextStory,wallet)||!narrativeProgressCoherent(next,narrativeFacts(nextStory,wallet)))return false;
   try{
     if(!saveProgress())return false;
     const minute=block===actionBlockIndex?actionMinute:0;
-    localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({...storySnapshot(),narrativeProgress:next,actionBlockIndex:block,actionMinute:minute}));
+    localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({...nextStory,actionMinute:minute}));
     if(block!==actionBlockIndex)actionMinuteCarry=0;actionMinute=minute;
-    narrativeProgress=next;actionBlockIndex=block;refreshResearchGlyphs();narrativeUI?.refresh();renderScheduleBlock();applyResearchNight();updateStoryUI();return true;
+    narrativeProgress=next;actionBlockIndex=block;calendarProgress=nextCalendar;refreshResearchGlyphs();narrativeUI?.refresh();renderScheduleBlock();applyResearchNight();updateStoryUI();return true;
   }catch{return false;}
 }
 function saveStory() {
@@ -1383,7 +1401,7 @@ function selectNightLantern(){
   for(const light of lanternLights){const enabled=light===nearest;if(light.isEnabled()!==enabled)light.setEnabled(enabled);}
 }
 function applyResearchNight(){
-  if(hasLocalSector()||!narrativeProgress.research?.night)return;
+  if(hasLocalSector()||actionBlockIndex!==12||!narrativeProgress.research?.night)return;
   skyFill.intensity=.72;sun.intensity=.28;sun.diffuse=new Color3(.44,.57,.82);
   scene.clearColor=new Color4(.035,.075,.14,1);scene.ambientColor=new Color3(.12,.17,.25);
   selectNightLantern();
@@ -2095,7 +2113,7 @@ function residenceRestDialogue(actor){
     const end=document.createElement("button");end.type="button";end.id="residencePoseEndDay";end.textContent="Encerrar o dia";end.style.cssText=button.style.cssText;
     end.addEventListener("click",()=>{
       if(activeRoom()!==room||!dialogOpen||!permitted())return;
-      closeDialog();const result=requestEndDay();speak(result?.message||"Seu descanso foi registrado.");
+      closeDialog();const result=requestEndDay({ownBed:true,room,actor:actor.id});speak(result?.message||"Seu descanso foi registrado.");
     });
     choices.append(end);
   }
@@ -2500,7 +2518,7 @@ window.__auroraDebug = {
     questStep = Math.max(0, Math.min(6, Number.isInteger(state.questStep) ? state.questStep : questStep));
     spellUnlocked = state.spellUnlocked ?? spellUnlocked;
     litLanterns = Array.isArray(state.litLanterns) ? [...state.litLanterns] : litLanterns;
-    if (questStep === 0) { actionDay = 1; actionBlockIndex = 2; actionMinute=0;actionMinuteCarry=0; arrivalDayClosed=false; housingWing=null; temporusBonded=false; registration = 0; lessonProgress=emptyLessonProgress(); narrativeProgress=emptyNarrativeProgress(); campaignProgress=emptyCampaignProgress(); academicAccess=emptyAcademicAccess();ceremonyProgress=emptyCeremonyProgress(); }
+    if (questStep === 0) { actionDay = 1; actionBlockIndex = 2; actionMinute=0;actionMinuteCarry=0; arrivalDayClosed=false; calendarProgress=undefined; housingWing=null; temporusBonded=false; registration = 0; lessonProgress=emptyLessonProgress(); narrativeProgress=emptyNarrativeProgress(); campaignProgress=emptyCampaignProgress(); academicAccess=emptyAcademicAccess();ceremonyProgress=emptyCeremonyProgress(); }
     selectedHouse = state.selectedHouse ?? null;
     if(questStep===5&&!selectedHouse)ceremonyProgress=emptyCeremonyProgress();
     if(questStep!==6||!selectedHouse)postCeremonyArrivalPending=false;
@@ -3084,9 +3102,10 @@ scene.onBeforeRenderObservable.add(() => {
     const moving = Math.hypot(travel.x, travel.z) > 1e-6;
     if(moving&&questStep===0)completePortalArrival();
     if(moving&&actionSchedule&&progressRestoreComplete&&!restoring&&!transitionBusy&&!document.hidden&&!document.querySelector("dialog[open]")){
-      const clock=advanceExplorationClock({block:actionBlockIndex,minute:actionMinute,carry:actionMinuteCarry},dt,true);
+      const clock=advanceAcademicExploration({block:actionBlockIndex,minute:actionMinute,carry:actionMinuteCarry},dt,true,arrivalDayClosed&&actionBlockIndex<11);
       actionMinuteCarry=clock.carry;
       if(clock.minute!==actionMinute){actionMinute=clock.minute;renderClockChip();}
+      if(clock.boundary)requestAcademicCalendar({type:"next-period"},{quiet:true});
     }
     if(moving&&protagonistWalkGroup){
       const actualDistance=Math.hypot(travel.x,travel.z);
@@ -3158,7 +3177,7 @@ scene.onBeforeRenderObservable.add(() => {
   const ghostActor=atriumSurfaceId?null:ghostController?.interaction(player.position);
   if(ghostActor&&!(preferredId&&nearbyActor?.id===preferredId)&&(!nearbyActor||Math.hypot(ghostActor.x-player.position.x,ghostActor.z-player.position.z)<Math.hypot(nearbyActor.x-player.position.x,nearbyActor.z-player.position.z)))nearbyActor=ghostActor;
   if(!nearbyActor&&!atriumSurfaceId&&(inside||academicId||residenceHouse||cloisterActive||districtId))nearbyActor=socialActorNearby(populationSocialActors(),player.position,isMovementBlocked);
-  if(!hasLocalSector()&&narrativeProgress.research?.night){
+  if(!hasLocalSector()&&actionBlockIndex===12&&narrativeProgress.research?.night){
     if(frameCount%12===0)selectNightLantern();
     const pulse=.9+.25*Math.sin(now*.004);
     lanternLights.forEach((light,i)=>light.intensity=lanternTargets[i]?.lit?pulse+.12*i:0);

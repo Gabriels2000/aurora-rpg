@@ -19,7 +19,7 @@ export function researchCoherent(r,guardianReported,facts){
     (!RESEARCH_RUNES.some(x=>x.spell==="clarus"&&r.runes.includes(x.id))||facts.clarusDone)&&
     RESEARCH_RUNES.every(x=>!r.runes.includes(x.id)||(!x.requires||facts[x.requires])&&(!x.event||facts.accessEvents?.includes(x.event)))&&
     (!r.reviewed||sealFoundations(facts))&&
-    (r.night?facts.actionBlockIndex===12:!facts.registered||facts.actionBlockIndex===undefined||facts.actionBlockIndex===0)&&
+    (r.night?facts.actionBlockIndex===12||r.night==="observed"&&r.seal===true&&facts.archivedResearchNight===true:!facts.registered||facts.actionBlockIndex===undefined||facts.actionBlockIndex===0||facts.ordinaryCalendar===true)&&
     (!r.seal||r.night==="observed"&&facts.accessEvents?.includes("coordination-service-routes"));
 }
 export function normalizeResearch(r){
@@ -72,7 +72,7 @@ export function researchAction(research,guardianReported,facts,action){
       if(action.choice==="survey")return change({authorized:true},"Autorização registrada. Mestra Elowen • Examine o medalhão do pátio, use Lumen no sinal inicial e complete as aulas antes de experimentar Clarus.");
       return respond("Mestra Elowen • Não podemos forçar selos. Observe com autorização, escolha alvos seguros e documente a evidência.",{prompt:true});
     }
-    if(action.type==="answer"&&r.reviewed&&!r.night&&sealFoundations(facts)&&facts.actionBlockIndex===0){
+    if(action.type==="answer"&&r.reviewed&&!r.night&&sealFoundations(facts)&&(facts.actionBlockIndex===0||facts.ordinaryCalendar===true)){
       if(action.choice==="wait-night")return change({night:"authorized"},"Mestra Elowen • Aguardamos até 21h para a observação supervisionada. As aulas não realizadas continuam pendentes. Examine o medalhão com Clarus.",{nightStart:true});
       if(action.choice==="later-night")return respond("Mestra Elowen • Retorne quando estiver preparado.");
     }

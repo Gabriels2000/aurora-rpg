@@ -139,8 +139,9 @@
     #todayAgenda li{display:flex;gap:8px;padding:2px 5px;border-radius:6px}
     #todayAgenda li.is-current{background:#d6b87822;color:#f5d99e}
     #todayAgenda time{min-width:78px;color:#9eb8c4;font-variant-numeric:tabular-nums}
-    #endDayButton{display:block;width:100%;min-height:46px;margin:6px 0 4px;padding:9px;border:1px solid #d6b878;border-radius:9px;background:#bfa16a;color:#18283a;font-weight:800;cursor:pointer}
-    #endDayButton:disabled{opacity:.52;cursor:not-allowed}
+    #endDayButton,#academicNextPeriod{display:block;width:100%;min-height:46px;margin:6px 0 4px;padding:9px;border:1px solid #d6b878;border-radius:9px;background:#bfa16a;color:#18283a;font-weight:800;cursor:pointer}
+    #endDayButton:disabled,#academicNextPeriod:disabled{opacity:.52;cursor:not-allowed}
+    #endDayButton[hidden],#academicNextPeriod[hidden]{display:none!important}
     #endDayStatus{margin:5px 0;color:#d7e0e4;font-size:10px;line-height:1.5}
     @media(max-width:760px){#miniMapPanel{top:calc(68px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:146px;padding:6px;border-radius:11px}#miniMapPanel header{font-size:8px}#miniMapCoords{font-size:7px}.mini-map-legend{font-size:7px}#todayToggle{top:calc(218px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));min-height:34px;padding:6px 11px;font-size:10px}#todayPanel{top:calc(260px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:min(220px,calc(100vw - 20px));max-height:36vh;padding:10px 11px}}
     #roomNotice{position:fixed;pointer-events:none;z-index:30;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(68vw,340px);padding:8px 17px;color:#ebd7a7;background:#142335ee;border:1px solid #b49259;border-radius:6px;box-shadow:0 4px 16px #08111c99;font-size:13px;font-weight:800;letter-spacing:.04em;text-align:center}

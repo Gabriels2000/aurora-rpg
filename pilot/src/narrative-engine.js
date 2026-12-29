@@ -12,6 +12,7 @@ import {HISTORY_STEPS,validHistoryInvestigation,historyInvestigationCoherent,his
 import {BOTANY_STEPS,validBotany,botanyCoherent,botanyCount,botanyAction} from "./botany-investigation.js";
 import {YEAR1_NARRATIVE_DRAFT} from "./narrative-content.js";
 import {arrivalComplete} from "./school-day.js";
+import {calendarResearchFacts} from "./lote8-calendar.js";
 import {normalizeLessonProgress,completedLessons,LESSONS} from "./lesson-engine.js";
 import {emptyResearch,validResearch,researchCoherent,normalizeResearch,researchAction,RESEARCH_RUNES} from "./research-engine.js";
 export {YEAR1_NARRATIVE_DRAFT};
@@ -34,7 +35,7 @@ export function narrativeFacts(story,wallet){
   const light=story?.questStep===6&&story.spellUnlocked===true&&
     ["Aurora","Brumafria","Raizalta"].includes(story.selectedHouse)&&
     Array.isArray(story.litLanterns)&&story.litLanterns.length===3&&validLanterns.every(id=>story.litLanterns.includes(id));
-  return {intro,light,
+  return {...calendarResearchFacts(story,wallet),intro,light,
     registered:story?.arrivalDayClosed===true&&arrivalComplete({...story,prepared}),foundationMissing,foundationAssessmentReady:foundationMissing.length===0,practiceLessons:PRACTICE_STATIONS.filter(s=>ids.has(s.lesson)).map(s=>s.spell),
     architectPage:pages(pageArchitect),guardianPage:pages(pageGuardian),
     magicDone:ids.has("y1_magia_01"),historyDone:ids.has("y1_historia_01"),historySourceDone:ids.has("y1_historia_02"),
