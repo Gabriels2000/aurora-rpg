@@ -1,3 +1,4 @@
+import {createNpcBodyParts,createNpcArmParts,createNpcBootParts,npcPropPose} from "./lote8-npc-art.js";
 import {createSoleContactTable} from "./audit-citizen-contact.js";
 import {ambientInFrustum,AMBIENT_CADENCE} from "./enchanted-ambient.js";
 import {citizenActors,socialActorNearby} from "./school-conversations.js";
@@ -188,7 +189,7 @@ export function dailyRoutine(person,duty,route,time){
 }
 export function routineGesture(routine,time,phase=0){
   const t=time+phase;
-  if(routine==="read")return {leftPitch:-.92,rightPitch:-.92-.12*Math.sin(t*1.4)-.12*Math.pow(Math.max(0,Math.sin(t*.75)),8),leftRoll:-.12,rightRoll:.12,bodyPitch:.045,prop:"book"};
+  if(routine==="read")return {leftPitch:-.92,rightPitch:-.92-.12*Math.sin(t*1.4)-.12*Math.pow(Math.max(0,Math.sin(t*.75)),8),leftRoll:.23,rightRoll:-.23,bodyPitch:.065,prop:"book"};
   if(routine==="converse")return {leftPitch:-.32-.30*Math.sin(t*2.1),rightPitch:-.54-.28*Math.sin(t*1.65+1.4),leftRoll:-.18,rightRoll:.3,bodyPitch:.025*Math.sin(t*1.2),prop:null};
   if(routine==="eat")return {leftPitch:-.86,rightPitch:-.85-.98*Math.pow(.5+.5*Math.sin(t*1.55),2),leftRoll:-.1,rightRoll:.15,bodyPitch:.035,prop:"food"};
   if(routine==="demonstrate"||routine==="orient")return {leftPitch:-.18,rightPitch:-1.18-.40*Math.sin(t*1.45),leftRoll:-.08,rightRoll:.24+.18*Math.sin(t),bodyPitch:.02,prop:"pointer"};
@@ -265,39 +266,12 @@ function createMeshPool(scene,root){
     const mesh=Mesh.MergeMeshes(parts,true,true);mesh.name=name;mesh.material=mat;mesh.parent=root;mesh.isPickable=false;mesh.alwaysSelectAsActiveMesh=true;
     mesh.thinInstanceSetBuffer("matrix",new Float32Array(capacity*16),16,false);mesh.thinInstanceCount=0;mesh.setEnabled(false);return mesh;
   };
-  const body=Object.fromEntries(Object.entries(PALETTES).map(([k,[robe,faceTone,hair,accent]])=>{
-    const parts=[colored(cyl(0,.87,0,.56,.86,1.13),robe),colored(sph(0,1.34,0,.81,.46,.49),robe),colored(sph(0,1.73,.015,.47,.57,.48),faceTone),colored(sph(0,1.97,-.03,.52,.29,.54),hair),colored(sph(0,1.75,-.16,.51,.41,.24),hair),colored(box(0,1.40,.25,.075,.35,.03),accent),colored(box(0,.32,.22,.4,.05,.03),accent)];
-    // Rounded nose, collar and three original uniform clasps. The alternate
-    // hairstyle changes the silhouette while preserving the house colors.
-    parts.push(colored(sph(0,1.71,.243,.085,.10,.088),faceTone),
-      colored(box(0,1.55,.235,.35,.065,.045),accent));
-    for(const y of [1.27,1.15,1.03])parts.push(colored(sph(.035,y,.285,.045,.045,.035),accent));
-    // Subtle, original miniature features and layered robe stitching. All
-    // detail remains inside the same vertex-color instanced body batch:
-    // no per-student material, draw group, light, physics or actor state.
-    for(const side of [-1,1]){
-      parts.push(
-        colored(sph(side*.088,1.775,.248,.071,.049,.025),"#ede0c7"),
-        colored(sph(side*.088,1.775,.265,.034,.038,.018),"#342c2a"),
-        colored(box(side*.092,1.822,.244,.071,.016,.016),hair),
-        colored(sph(side*.232,1.73,.037,.075,.115,.087),faceTone),
-        colored(box(side*.165,1.13,.236,.023,.47,.018),accent),
-        colored(box(side*.171,.47,.229,.021,.19,.018),accent)
-      );
-    }
-    parts.push(colored(box(0,1.654,.242,.076,.018,.018),"#81584b"),
-      colored(box(0,1.39,.276,.11,.075,.025),accent));
-    // A modest differentiated lapel, not a new costume or accessory system.
-    if(k.startsWith("teacher"))for(const side of [-1,1])parts.push(colored(box(side*.112,1.23,.255,.042,.43,.026),accent));
-    if(k.endsWith("-alt")){
-      parts.push(colored(sph(0,1.91,-.225,.27,.27,.29),hair),colored(sph(-.14,1.91,.14,.21,.18,.18),hair));
-    }
-    return [k,prepare("População • "+k,parts,CAP)];
-  }));
-  const boots=prepare("População • botas animadas",[colored(cyl(0,-.13,0,.19,.23,.34),"#293139"),colored(box(0,-.30,.055,.24,.16,.34),"#293139")],CAP*2);
-  // Shared instanced sleeves/hands let every citizen gesture without adding individual rigs.
+  // Recovered artisanal silhouettes; retain the same instanced batch budget.
+  const body=Object.fromEntries(Object.entries(PALETTES).map(([key,palette])=>[key,prepare("População • "+key,createNpcBodyParts(scene,key,palette),CAP)]));
+  const boots=prepare("População • botas animadas",createNpcBootParts(scene),CAP*2);
+  // Preserve the audit's actual-mesh contact correction for the new boots.
   const soleHeight=createSoleContactTable(boots.getVerticesData(VertexBuffer.PositionKind));
-  const arms=prepare("População • braços e gestos",[colored(sph(0,-.25,0,.19,.51,.20),"#34404b"),colored(sph(0,-.49,.02,.18,.18,.17),"#c8a682")],CAP*2);
+  const arms=prepare("População • braços e gestos",createNpcArmParts(scene),CAP*2);
   const props={
     book:prepare("População • livros abertos",[colored(box(-.13,0,0,.26,.045,.34),"#796048"),colored(box(.13,0,0,.26,.045,.34),"#796048"),colored(box(-.12,.03,0,.23,.027,.31),"#e2d5b3"),colored(box(.12,.03,0,.23,.027,.31),"#e2d5b3"),colored(box(0,.038,0,.016,.016,.31),"#b39870")],CAP),
     food:prepare("População • pão das refeições",[colored(sph(0,.055,0,.24,.15,.20),"#b7884c"),colored(box(0,.124,0,.12,.012,.035),"#e2c68e")],CAP),
@@ -321,7 +295,7 @@ function createMeshPool(scene,root){
       const bob=.026*(1-Math.cos(2*a.stride))*a.gait+.008*Math.sin(a.gestureTime*2.2)*(1-a.gait);
       // Lift body on a step, but keep feet grounded on the same route surface.
       put(body[key],counts[key]++,a.x,bob*size,a.z,a.yaw,g.bodyPitch+.022*Math.sin(a.stride)*a.gait,size,.027*Math.sin(a.stride)*a.gait);
-      for(const j of [0,1]){const side=j?1:-1,leg=world(.19*side,0),shoulder=world(.38*side,0);
+      for(const j of [0,1]){const side=j?1:-1,leg=world(.19*side,0),shoulder=world(.33*side,0);
         const footPitch=Math.sin(a.stride+j*Math.PI)*.32*a.gait;
         const lift=Math.max(0,Math.sin(a.stride+j*Math.PI))*.095*a.gait;
         put(boots,i*2+j,leg.x,(soleHeight(footPitch)+lift)*size,leg.z,a.yaw,footPitch,size);
@@ -329,10 +303,8 @@ function createMeshPool(scene,root){
         put(arms,i*2+j,shoulder.x,(1.34+bob)*size,shoulder.z,a.yaw,pitch,size,j?g.rightRoll:g.leftRoll);
       }
       if(g.prop){
-        let lx=0,lz=.42,y=1.05,pitch=.18,roll=0;
-        if(g.prop==="food"){lx=.34;lz=.24-.20*Math.sin(g.rightPitch);y=1.34-.49*Math.cos(g.rightPitch);pitch=-.15* Math.sin(a.gestureTime);}
-        if(g.prop==="pointer"){lx=.42;lz=.48;y=1.34-.42*Math.cos(g.rightPitch);pitch=-1.1;roll=.13;}
-        const local=world(lx,lz);put(props[g.prop],propCounts[g.prop]++,local.x,(y+bob)*size,local.z,a.yaw,pitch,size,roll);
+        const pose=npcPropPose(g,bob);
+        if(pose){const local=world(pose.x,pose.z);put(props[g.prop],propCounts[g.prop]++,local.x,pose.y*size,local.z,a.yaw,pose.pitch,size,pose.roll);}
       }
     }
     for(const m of batches)if(m.isEnabled())m.thinInstanceBufferUpdated("matrix");
