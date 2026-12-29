@@ -61,6 +61,7 @@ import {houseResidences,residenceById,residencePlan,residenceBlocked,residenceLo
 import {residenceWings,wingById,wingAssignmentAllowed,canEnterPrivateWing} from "./residence-wings.js";
 import {createResidencePoseRig,residencePoseTarget,canStartResidencePose} from "./residence-pose.js";
 import {publicSeatTarget,canStartPublicSeat} from "./public-seats.js";
+import {postArrivalObjective} from "./arrival-objective.js";
 import { arrivalComplete, endDayStatus, nextScheduleBlock, nextArrivalDay, normalizeBlockMinute, addBlockMinutes, formatGameTime, advanceExplorationClock } from "./school-day.js";
 import {LESSONS,emptyLessonProgress,normalizeLessonProgress,completedLessons,isValidLessonProgress,lessonRecord} from "./lesson-engine.js";
 import {mountLessonUI} from "./ui/lesson-ui.js";
@@ -615,11 +616,19 @@ function currentAreaLocation(){if(inside&&atriumSurfaceId)return atriumFirstLoca
   districtId?districtLocation(districtId,player.position.x,player.position.z):cloisterActive?cloisterLocation(player.position.x,player.position.z):gardenActive?gardenLocation(player.position.x,player.position.z):inside?hallLocation(player.position.x,player.position.z,narrativeProgress.portraitPassage?.discovered===true):arrivalCourtLocation(player.position.x,player.position.z);}
 const residenceObjective=Object.freeze({target:"exit",title:"Explore a residência",detail:"Explore o alojamento de acolhimento ou escolha sua ala residencial privada junto às portas laterais. A saída sul retorna ao térreo."});
 const gardenObjective=Object.freeze({target:"garden-return",title:"Explore os Jardins",detail:"Visite as três estufas pelas pontes. Ao terminar, volte ao pátio pelo portão central."});
+let campaignGuideCache=null;
+function currentCampaignGuide(){
+  const now=performance.now(),key=[narrativeProgress,lessonProgress,campaignProgress,academicAccess,actionDay,actionBlockIndex,arrivalDayClosed];
+  if(!campaignGuideCache||now-campaignGuideCache.time>1200||key.some((v,i)=>v!==campaignGuideCache.key[i]))campaignGuideCache={time:now,key,view:campaignSession.view()};
+  return campaignGuideCache.view;
+}
 function objective() {
   if(corujalActive)return {target:"corujal-perch",title:"Explore o Corujal",detail:"Suba as duas escadarias físicas para observar as corujas. Retorne ao vestíbulo para voltar à Orientação Acadêmica."};
   if(ceremonyActive&&postCeremonyArrivalPending)return {target:"ceremony-basin",title:"Boas-vindas à Academia",detail:"Conclua a preparação inicial para seguir diretamente ao térreo."};
   if(ceremonyActive)return {target:"ceremony-basin",title:"A Bacia da Primeira Luz",detail:"Aproxime-se da Bacia. Reflita sobre "+(3-ceremonyProgress.answers.length)+" pergunta(s) restante(s); depois escolha explicitamente sua casa. Antes da escolha, a saída retorna ao pátio."};
   if(canVisitCeremony())return {target:"portal",title:"Entre na cerimônia",detail:"As três lanternas foram acesas. Volte ao portal e entre na Câmara da Cerimônia de Seleção, antes da matrícula."};
+  const arrivalState={questStep,registration,prepared,selectedHouse,spellUnlocked,litLanterns,arrivalDayClosed};
+  if(arrivalComplete(arrivalState)){const next=postArrivalObjective(arrivalState,arrivalDayClosed?currentCampaignGuide():null);if(next)return next;}
   if(academicId)return {target:"academic-stairs",title:"Explore a Academia",detail:"Visite as salas abertas e converse com os pontos de orientação. Retorne à escadaria para seguir outros andares autorizados."};
   if (residenceHouse) return residenceObjective;
   if (gardenActive) return gardenObjective;
@@ -993,6 +1002,7 @@ function requestEndDay(){
   }
   actionDay=result.actionDay;actionBlockIndex=result.actionBlockIndex;actionMinute=0;actionMinuteCarry=0;arrivalDayClosed=true;
   renderScheduleBlock();
+  updateStoryUI();
   setStatus(result.message);
   runSceneTransition(null,260);
   return result;
@@ -1113,6 +1123,7 @@ let nearbyActor = null;
 let dialogOpen = false;
 let afterCourtyardCutsceneStarted = false;
 function updateStoryUI() {
+  campaignGuideCache=null;
   lanternGlass?.sync(litLanterns);
   for(const target of lanternTargets){target.lit=litLanterns.includes(target.id);}
   const step = objective();
@@ -1126,14 +1137,15 @@ function updateStoryUI() {
   // Arrival and enrollment use independent progress counters. The completed
   // enrollment remains the displayed phase even when returning outdoors.
   const enrollment = (hasLocalSector()&&!ceremonyActive) || registration > 0;
-  const phase = ceremonyActive?"REFLEXÕES":enrollment ? "MATRÍCULA" : "CHEGADA";
-  const total = ceremonyActive?3:enrollment ? errands.length - 1 : storySteps.length - 1;
-  const completed = ceremonyActive?ceremonyProgress.answers.length:enrollment ? registration : Math.min(questStep, total);
+  const academicJourney=arrivalDayClosed&&arrivalComplete(getDayState()),chapterProgress=academicJourney?currentCampaignGuide():null;
+  const phase = academicJourney?"CAPÍTULOS":ceremonyActive?"REFLEXÕES":enrollment ? "MATRÍCULA" : "CHEGADA";
+  const total = academicJourney?chapterProgress.chapters.length:ceremonyActive?3:enrollment ? errands.length - 1 : storySteps.length - 1;
+  const completed = academicJourney?chapterProgress.completedChapters:ceremonyActive?ceremonyProgress.answers.length:enrollment ? registration : Math.min(questStep, total);
   document.getElementById("storySummary").textContent = step.title;
   const counter = document.getElementById("storyProgressCount");
   counter.textContent = completed + "/" + total;
   counter.setAttribute("aria-label", phase + ": " + completed + " de " + total + " etapas");
-  progress.innerHTML = '<div class="progress-track"><span style="width:' + (completed / total * 100) + '%"></span></div><div class="progress-caption">' + phase + ' · ' + completed + ' / ' + total + ' ETAPAS</div>' +
+  progress.innerHTML = '<div class="progress-track"><span style="width:' + (completed / total * 100) + '%"></span></div><div class="progress-caption">' + phase + ' · ' + completed + ' / ' + total + (academicJourney?' CAPÍTULOS':' ETAPAS')+'</div>' +
     (questStep === 4 ? '<div class="lantern-pips">' + [0,1,2].map(i => '<i class="' + (i < litLanterns.length ? 'lit' : '') + '"></i>').join('') + '</div>' : '');
   if(!ceremonyActive||!canVisitCeremony()||ceremonyProgress.answers.length!==3)houseChoices.style.display="none";
   if(storyToggle.disabled)setStoryCollapsed(compactStoryLayout.matches);
@@ -1164,7 +1176,7 @@ function saveNarrativeProgress(next,block=actionBlockIndex){
     const minute=block===actionBlockIndex?actionMinute:0;
     localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({...storySnapshot(),narrativeProgress:next,actionBlockIndex:block,actionMinute:minute}));
     if(block!==actionBlockIndex)actionMinuteCarry=0;actionMinute=minute;
-    narrativeProgress=next;actionBlockIndex=block;refreshResearchGlyphs();narrativeUI?.refresh();renderScheduleBlock();applyResearchNight();return true;
+    narrativeProgress=next;actionBlockIndex=block;refreshResearchGlyphs();narrativeUI?.refresh();renderScheduleBlock();applyResearchNight();updateStoryUI();return true;
   }catch{return false;}
 }
 function saveStory() {
@@ -2258,14 +2270,14 @@ function openMagicReview(spell){
     magicReviewRuntime.start(spell);
   });
 }
-const grimoire=mountGrimoire(book,{onSpellReview:openMagicReview,onLessonOpen:id=>{book.close();queueMicrotask(()=>lessonUI?.open(id));},onTemporusOpen:(mode="person")=>{book.close();queueMicrotask(()=>askTemporusToSniff(mode));}});
+const grimoire=mountGrimoire(book,{onArrivalAgenda:()=>{book.close();queueMicrotask(()=>{todayPanel.hidden=false;todayToggle.setAttribute("aria-expanded","true");renderTodayPanel();endDayButton.scrollIntoView({block:"nearest"});});},onMissionFocus:id=>{const result=campaignSession.dispatch({type:"focus",missionId:id});if(!result.ok){setStatus(result.message);return;}guidedSector=null;guideCache=null;book.close();updateStoryUI();setStatus("Missão acompanhada. Siga a orientação do objetivo.");},onSpellReview:openMagicReview,onLessonOpen:id=>{book.close();queueMicrotask(()=>lessonUI?.open(id));},onTemporusOpen:(mode="person")=>{book.close();queueMicrotask(()=>askTemporusToSniff(mode));}});
 function openBook() {
   if (dialogOpen || pauseMovement || premiumPanelOpen() || document.querySelector("dialog[open]")) return;
   clearDirectionalInput();
   let inventory=[];
   try { inventory=JSON.parse(localStorage.getItem("aurora-rpg-economy-v1")||"{}").inventory||[]; } catch {}
   const schoolState=schoolEventEngine?.getState();
-  const narrative=getNarrativeView();
+  const narrative=campaignSession.view();
   const journalEntries=narrative.chapters.flatMap(chapter=>[...chapter.main,...chapter.side]
     .filter(mission=>mission.status==="complete")
     .map(mission=>({title:mission.title,description:mission.id==="y1_ch02_guardian_report"?"leitura provisória contextualizada":"Missão registrada.",chapter:chapter.id})));
@@ -2667,13 +2679,14 @@ function liveGuideMaster(){
  return guideMaster;
 }
 function activeGuideTarget(map){
- if(guidedSector&&guidedSector!==activeRoom()){
-  const master=liveGuideMaster(),edge=nextSectorEdge(master,activeRoom(),guidedSector);
+ const step=objective(),destination=guidedSector??step.sector;
+ if(destination&&destination!==activeRoom()){
+  const master=liveGuideMaster(),edge=nextSectorEdge(master,activeRoom(),destination);
   if(edge){const a=edge.mode==="atrium-physical-route"&&!atriumSurfaceId?{x:7.7,z:-48.4,radius:.55}:edge.fromAnchor;return {...a,id:edge.fromActor??edge.to,label:master.sectors.find(s=>s.id===edge.to)?.label??edge.to,manual:true,mode:edge.mode};}
   return null;
  }
  if(guidedSector===activeRoom()){guidedSector=null;guideCache=null;}
- const id=objective().target;
+ const id=step.target;
  const ids=hasLocalSector()?[id]:id==="portal"?["portal"]:id==="elowen"?["elowen"]:id==="mural"?["noticeboard"]:id==="lanterns"?lanternTargets.filter(l=>!l.lit).map(l=>l.id):[];
  // After leaving the hall mid-registration, direct the student to its real portal.
  const fallback=!hasLocalSector()&&id&&["veyr","register","director","seal"].includes(id)?["portal"]:[];

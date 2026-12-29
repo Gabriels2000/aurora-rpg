@@ -30,7 +30,7 @@ const cap=(n,min,max)=>Math.min(max,Math.max(min,Number.isFinite(Number(n))?Numb
 const normalize=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const houseName=h=>["Aurora","Brumafria","Raizalta"].includes(h)?h:null;
 
-export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpellReview,doc=dialog.ownerDocument}={}){
+export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpellReview,onArrivalAgenda,onMissionFocus,doc=dialog.ownerDocument}={}){
   const root=dialog.querySelector("#bookPages"),identity=dialog.querySelector("#grimoireIdentity");
   let state={},active="overview",query="",filter="all",searchable=[];
   function el(tag,cls,text){
@@ -151,7 +151,7 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
   }
   function lessonCards(host,{onlyCompleted=false}={}){
     const records=lessons().filter(({record})=>!onlyCompleted||record.completed);
-    if(!records.length){note(host,"Nenhuma aula-piloto concluída.");return;}
+    if(!records.length){note(host,"Nenhuma aula concluída.");return;}
     for(const {lesson,record} of records){
       const prerequisitesMet=list(lesson.prerequisites).every(id=>lessonRecord(normalizeLessonProgress(state.lessonProgress),id).completed);
       const available=Boolean(state.lessonsAvailable)&&prerequisitesMet;
@@ -178,6 +178,18 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
     if(!progress)return;
     const chapters=list(progress.chapters);
     host.append(el("p","grim-count",cap(progress.completedChapters,0,chapters.length)+" / "+chapters.length+" capítulos concluídos (meta do 1º ano)."));
+    if(showCurrent&&progress.current){
+      const chapter=progress.current;
+      const current=section("Capítulo atual · objetivos",host);
+      const complete=list(chapter.main).filter(m=>m.status==="complete").length;
+      addEntry(current,{title:chapter.title,icon:"book",status:"progress",badge:"Capítulo atual",bars:[{label:"Missões principais",value:complete,max:chapter.main.length}]});
+      for(const mission of [...list(chapter.main),...list(chapter.side)].filter(m=>m.playable&&["available","in_progress"].includes(m.status))){
+        addEntry(current,{title:mission.title,description:mission.next?.label??mission.detail,icon:"quill",status:mission.status==="in_progress"?"progress":"available",bars:mission.checklist?[{label:"Objetivos",value:mission.checklist.filter(x=>x.done).length,max:mission.checklist.length}]:[],action:typeof onMissionFocus==="function"?()=>onMissionFocus(mission.id):undefined,actionLabel:"Acompanhar missão"});
+      }
+      const planned=[...list(chapter.main),...list(chapter.side)].filter(m=>m.status==="planned").length;
+      if(planned)note(current,planned+" etapas deste capítulo estão planejadas, ainda não jogáveis.");
+    }
+    if(showCurrent)host.append(el("h3","grim-section-title","Registros da jornada"));
     const entries=list(state.journalEntries);
     for(const e of entries){
       if(typeof e==="string")addEntry(host,{title:e,icon:"quill"});
@@ -197,26 +209,18 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
     if(progress.foundationAssessment?.answered)addEntry(host,{title:"Avaliação parcial de fundamentos",description:progress.foundationAssessment.answered+" / "+progress.foundationAssessment.total+" competências verificadas; não equivale à avaliação final do ano.",icon:"book",status:progress.foundationAssessment.reported?"registered":"progress"});
     for(const person of list(progress.contacts))addEntry(host,{title:person.name,description:person.kind==="teacher"?("Professor"+(person.subjects?.length?" · "+person.subjects.join(", "):"")):person.house+" · "+person.year+"º ano",icon:"quill",status:"registered",badge:"Pessoa conhecida"});
     for(const name of list(state.academicAreas))addEntry(host,{title:name,icon:"book",status:"registered",badge:"Área autorizada"});
-    if(showCurrent&&progress.current){
-      const chapter=progress.current;
-      addEntry(host,{title:chapter.title,icon:"book",status:"progress",badge:"Capítulo atual"});
-      for(const mission of [...list(chapter.main),...list(chapter.side)].filter(m=>m.playable&&["available","in_progress"].includes(m.status))){
-        addEntry(host,{title:mission.title,description:mission.detail,icon:"quill",status:mission.status==="in_progress"?"progress":"available"});
-      }
-      const planned=[...list(chapter.main),...list(chapter.side)].filter(m=>m.status==="planned").length;
-      if(planned)note(host,planned+" etapas deste capítulo estão planejadas, ainda não jogáveis.");
-    }
+
   }
   function overview(){
     const identityLine=(houseName(state.selectedHouse)?"Casa "+state.selectedHouse:"Casa por escolher")+" · Dia "+cap(state.actionDay,1,9999);
     heading("A sua jornada",identityLine+" — O registro vivo de tudo que você conquistou.","sun");
     const complete=lessons().filter(r=>r.record.completed).length;
-    stats([["Feitiços aprendidos",String(learnedNames().length),"wand"],["Aulas-piloto",complete+" / "+LESSONS.length,"book"],["Descobertas",found().length+" / "+availableDiscoveries.length,"seal"]]);
-    const next=section("Próximo passo");addEntry(next,{title:state.nextObjective?.title||"Explore a Academia",description:state.nextObjective?.detail||"",status:"available",badge:"Missão atual",icon:"quill"});
+    stats([["Feitiços aprendidos",String(learnedNames().length),"wand"],["Aulas registradas",complete+" / "+LESSONS.length,"book"],["Descobertas",found().length+" / "+availableDiscoveries.length,"seal"]]);
+    const next=section("Próximo passo");addEntry(next,{title:state.nextObjective?.title||"Explore a Academia",description:state.nextObjective?.detail||"",status:"available",badge:"Missão atual",icon:"quill",action:state.nextObjective?.action==="end-arrival"?onArrivalAgenda:undefined,actionLabel:"Abrir agenda Hoje"});
     achievementCards(section("Conquistas e títulos"));
     learnedSpellCards(section("Magia"));
     discoveryCards(section("Descobertas da Academia"));
-    lessonCards(section("Aulas-piloto"),{onlyCompleted:true});
+    lessonCards(section("Aulas registradas"),{onlyCompleted:true});
     if(state.narrativeView)chronicle(section("Crônicas de Aurora"));
     companionCard(section("Companheiro"));
     materialCards(section("Materiais"));
@@ -243,11 +247,12 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
     for(let i=0;i<glossary.potions.length;i++)addEntry(slots,{title:"Receita não estudada "+(i+1),status:"planned",icon:"lock",locked:true});
   }
   function classes(){
-    heading("Aulas","Prévia acadêmica das práticas disponíveis na versão atual; o currículo completo virá depois.","book");
+    heading("Vida acadêmica","Aulas do primeiro ano registráveis nesta versão. O domínio exige cumprir as práticas e requisitos.","book");
+    if(state.registration===5&&!state.arrivalDayClosed)addEntry(panel,{title:"Próximo passo: encerrar a chegada",description:"Sua matrícula está confirmada. Abra a agenda Hoje e encerre o dia para desbloquear as práticas do primeiro ano.",status:"available",icon:"sun",action:onArrivalAgenda,actionLabel:"Abrir agenda Hoje"});
     const n=lessons().filter(x=>x.record.completed).length;
     stats([["Aulas concluídas",n+" / "+LESSONS.length,"book"]]);
     lessonCards(panel);
-    note(panel,"Somente as "+LESSONS.length+" aulas-piloto podem registrar domínio nesta versão. As demais permanecem planejadas.");
+    note(panel,"Este caderno registra apenas as "+LESSONS.length+" aulas implementadas nesta versão. A conclusão do Ano 1 exige o currículo e as avaliações canônicas.");
   }
   function bestiary(){
     heading("Bestiário","O guia de criaturas e espécimes só revela entradas efetivamente estudadas.","paw");
