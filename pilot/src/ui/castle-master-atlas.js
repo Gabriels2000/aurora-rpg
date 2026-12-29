@@ -51,7 +51,7 @@ export function updateMasterAtlas(dialog,options){
   if(!details){
     details=elem("details");details.id="castleMasterOverview";
     const summary=elem("summary","Mapa vertical · visão geral do castelo");summary.style.cssText="padding:12px 0;cursor:pointer;color:#f0d6a1;font-weight:700";
-    details.append(summary);dialog.querySelector(".atlas-tabs").after(details);
+    details.append(summary);dialog.querySelector(".atlas-layout").after(details);
   }
   while(details.children.length>1)details.lastChild.remove();
   const section=elem("section");section.style.cssText="padding:12px;border:1px solid #9c885c;border-radius:8px;background:#112639;margin-bottom:12px";

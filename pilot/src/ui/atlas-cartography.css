@@ -20,3 +20,15 @@ body #castleMasterOverview button{min-height:44px;font:600 12px/1.3 system-ui;ov
 body #castleMasterOverview h3{color:#E5D8B8}
 @media(max-width:360px){body #atlasSectorPickerLabel{display:grid;gap:4px}body #atlasSectorPicker{width:100%}}
 @media(orientation:landscape) and (max-height:600px){body #atlasSectorPickerLabel{margin:4px 0 8px}body #atlasSelection{min-height:36px;padding:6px;font-size:11px}}
+
+/* Clean reading order: sector picker, plant, directory; optional navigation below. */
+body #castleMap{width:min(720px,94vw)}
+body #castleMap .atlas-layout{grid-template-columns:minmax(0,1fr)}
+body #castleMap .map-dialog-header{position:sticky;top:0;z-index:3;background:#101d2b;padding:7px 0}
+body #atlasQuickNavigation summary{cursor:pointer;padding:12px 6px;min-height:44px;color:#e5d8b8;font:700 14px Georgia,serif}
+body #atlasQuickNavigation>.atlas-tabs{flex-wrap:wrap}
+body #atlasQuickNavigation .atlas-floors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+body #atlasQuickNavigation .atlas-floors h3{grid-column:1/-1}
+body #atlasQuickNavigation button{white-space:normal;overflow-wrap:anywhere}
+body #castleMap #atlasCanvas{height:clamp(240px,52dvh,455px)}
+@media(orientation:landscape) and (max-height:600px){body #castleMap #atlasCanvas{height:clamp(220px,62dvh,340px)}}

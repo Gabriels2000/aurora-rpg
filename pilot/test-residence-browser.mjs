@@ -40,7 +40,7 @@ try{
     }finally{await page.keyboard.up("w");}
     assert((await page.evaluate(()=>window.__auroraDebug.player.position.z))<-2.18);
     await page.waitForFunction(h=>document.getElementById("miniMapCoords").textContent==="Dormitório "+h,house);
-    await page.locator("#miniMapPanel").tap();await page.locator('[data-map-sector="'+room+'"]').waitFor({state:"visible"});
+    await page.locator("#miniMapPanel").tap();await page.locator("#atlasSectorPicker").waitFor({state:"visible"});
     assert((await page.locator("#castleMapLocation").innerText()).includes("Dormitório "+house));
     await page.locator("#closeCastleMap").tap();
     await page.reload({waitUntil:"domcontentloaded"});await ready(page,room);

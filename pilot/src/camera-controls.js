@@ -118,11 +118,11 @@ export function mountLote8CameraMenu({controller,canvas,doc=document,win=window,
  function refresh(){
   const s=controller.snapshot(),near=s.mode==="near",signature=[near,s.available,s.reason,s.owner,s.transition,s.sensitivity].join("|");
   if(signature===lastSignature)return;lastSignature=signature;
-  button.textContent=near?"Voltar à câmera clássica":"Câmera próxima";
+  button.textContent=near?"Voltar à câmera clássica":"Terceira pessoa";
   button.disabled=!near&&!s.available;button.setAttribute("aria-pressed",String(near));button.setAttribute("title",near?"Voltar à câmera clássica (C)":"Terceira pessoa (C)");
   reset.hidden=!near;label.hidden=!near;
   select.value=String(s.sensitivity);
-  note.textContent=near?"Arraste o cenário para olhar · R recentraliza":s.available?(s.reason==="blocked-no-safe-near-pose"?"Sem espaço seguro para aproximar. Afaste-se da parede.":"Vista 3/4 preservada por padrão."):"Câmera próxima ainda indisponível neste recinto.";
+  note.textContent=near?"Arraste o cenário para olhar · R recentraliza":s.available?(s.reason==="blocked-no-safe-near-pose"?"Sem espaço seguro para aproximar. Afaste-se da parede.":"Toque para explorar atrás do personagem; arraste para olhar."):"Terceira pessoa indisponível neste ponto. Avance até uma área livre.";
   doc.body.classList.toggle("camera-near-mode",near);
   refreshZoom();
  }

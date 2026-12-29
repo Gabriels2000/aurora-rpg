@@ -16,10 +16,12 @@ export function cameraPreferences(value={}){
 export function readCameraPreferences(storage){try{return cameraPreferences(JSON.parse(storage?.getItem(CAMERA_PREF_KEY)??"{}"));}catch{return cameraPreferences();}}
 export function writeCameraPreferences(storage,value){try{storage?.setItem(CAMERA_PREF_KEY,JSON.stringify(cameraPreferences(value)));return !!storage;}catch{return false;}}
 export function nearCameraZone(room,p,plan){
- // Canonically loaded central exterior only by default; no inference that
- // low cutaway walls in existing interiors constitute a safe close camera.
- // Extra zones require a new explicit envelope and actual browser evidence.
- return room==="court"&&positionFinite(p)&&Math.abs(p.y)<.10&&p.x>=-10.6&&p.x<=10.6&&p.z>=-10.7&&p.z<=11.6&&!!plan?.walkable?.length;
+ // All loaded sectors may use the same camera. Geometry and permissions are
+ // authoritative; unavailable plans and sealed rooms remain ineligible.
+ if(typeof room!=="string"||!positionFinite(p)||!plan?.walkable?.length)return false;
+ const contains=(r)=>[r?.minX,r?.maxX,r?.minZ,r?.maxZ].every(Number.isFinite)&&p.x>=r.minX&&p.x<=r.maxX&&p.z>=r.minZ&&p.z<=r.maxZ;
+ if(plan.rooms?.some(r=>r.locked===true&&contains(r)))return false;
+ return plan.walkable.some(contains);
 }
 export function nearMovementBasis(alpha){
  // ArcRotateCamera stands on (+cos alpha,+sin alpha) in X/Z.
@@ -49,7 +51,7 @@ export function safeNearRadius(player,alpha,beta,desired,isBlocked){
  return allowed;
 }
 export function makeLote8Camera({camera,getPlayer,getZone,isBlocked,getRoom,storage,onClassicProjection=()=>{},clearInput=()=>{},reducedMotion=()=>false,onChange=()=>{},allow=()=>true}){
- let prefs=readCameraPreferences(storage),mode=CAMERA_MODE.CLASSIC,saved=null,transition=null,reason="default-classic",nearAlpha=0,nearBeta=NEAR_CAMERA.defaultBeta,zoom=1,distance=NEAR_CAMERA.radius,requestedRadius=NEAR_CAMERA.radius,lastRoom=null,owner="classic",suspended=false,initialPreferencePending=prefs.mode===CAMERA_MODE.NEAR;
+ let prefs=readCameraPreferences(storage),mode=CAMERA_MODE.CLASSIC,saved=null,transition=null,reason="default-classic",nearAlpha=0,nearBeta=NEAR_CAMERA.defaultBeta,zoom=1,distance=NEAR_CAMERA.radius,requestedRadius=NEAR_CAMERA.radius,lastRoom=null,owner="classic",suspended=false,initialPreferencePending=prefs.mode===CAMERA_MODE.NEAR,retryDelay=0;
  const canUse=()=>{try{return positionFinite(getPlayer())&&getZone(getRoom(),getPlayer())===true;}catch{return false;}};
  const remember=(next)=>{prefs=cameraPreferences({...prefs,mode:next});writeCameraPreferences(storage,prefs);};
  const announce=()=>onChange(snapshot());
@@ -60,7 +62,7 @@ export function makeLote8Camera({camera,getPlayer,getZone,isBlocked,getRoom,stor
    camera.lowerBetaLimit=saved.lowerBetaLimit;camera.upperBetaLimit=saved.upperBetaLimit;const p=getPlayer();if(positionFinite(p))camera.target.set(p.x,p.y+2.25,p.z);else camera.target.set(saved.target.x,saved.target.y,saved.target.z);
   }
   camera.inertialAlphaOffset=0;camera.inertialBetaOffset=0;camera.inertialRadiusOffset=0;
-  transition=null;mode=CAMERA_MODE.CLASSIC;saved=null;owner="classic";reason=why;clearInput();if(persist)remember(mode);onClassicProjection();announce();
+  transition=null;mode=CAMERA_MODE.CLASSIC;saved=null;owner="classic";reason=why;clearInput();if(persist){remember(mode);initialPreferencePending=false;}else if(prefs.mode===CAMERA_MODE.NEAR){initialPreferencePending=true;retryDelay=.5;}onClassicProjection();announce();
  }
  function enter({persist=true,pref=false}={}){
   if(mode===CAMERA_MODE.NEAR)return true;
@@ -69,13 +71,13 @@ export function makeLote8Camera({camera,getPlayer,getZone,isBlocked,getRoom,stor
   const radius=safeNearRadius(p,alpha,beta,NEAR_CAMERA.radius,isBlocked);
   if(radius<NEAR_CAMERA.minRadius){reason="blocked-no-safe-near-pose";announce();return false;}
   saved={projection:camera.mode,alpha:camera.alpha,beta:camera.beta,radius:camera.radius,fov:camera.fov,minZ:camera.minZ,lowerBetaLimit:camera.lowerBetaLimit,upperBetaLimit:camera.upperBetaLimit,target:point(camera.target),half:camera.orthoTop,aspect:Math.abs(camera.orthoRight/Math.max(.001,camera.orthoTop))||1};
-  nearAlpha=alpha;nearBeta=beta;zoom=1;distance=radius;requestedRadius=NEAR_CAMERA.radius;lastRoom=getRoom();mode=CAMERA_MODE.NEAR;owner="exploration";reason=pref?"saved-preference":"manual";clearInput();if(persist)remember(mode);
+  nearAlpha=alpha;nearBeta=beta;zoom=1;distance=radius;requestedRadius=NEAR_CAMERA.radius;lastRoom=getRoom();initialPreferencePending=false;mode=CAMERA_MODE.NEAR;owner="exploration";reason=pref?"saved-preference":"manual";clearInput();if(persist)remember(mode);
   camera.lowerBetaLimit=NEAR_CAMERA.minBeta;camera.upperBetaLimit=NEAR_CAMERA.maxBeta;camera.inertialAlphaOffset=0;camera.inertialBetaOffset=0;camera.inertialRadiusOffset=0;camera.minZ=.12;
   transition=reducedMotion()?null:{kind:"enter",elapsed:0,alpha:saved.alpha,beta:clamp(saved.beta,NEAR_CAMERA.minBeta,NEAR_CAMERA.maxBeta),half:saved.half};
   if(!transition)applyNear(p,0);announce();return true;
  }
  function toggle(){
-  if(mode!==CAMERA_MODE.NEAR)return enter();
+  if(mode!==CAMERA_MODE.NEAR){initialPreferencePending=false;return enter();}
   if(reducedMotion()||transition){restoreClassic("manual",true);return true;}
   remember(CAMERA_MODE.CLASSIC);clearInput();
   transition={kind:"exit",elapsed:0,alpha:camera.alpha,beta:camera.beta,half:saved.half};
@@ -110,7 +112,7 @@ export function makeLote8Camera({camera,getPlayer,getZone,isBlocked,getRoom,stor
   return true;
  }
  function update(dt){
-  if(initialPreferencePending&&allow()&&canUse()){initialPreferencePending=false;enter({persist:false,pref:true});}
+  if(initialPreferencePending){retryDelay=Math.max(0,retryDelay-clamp(finite(dt,0),0,.1));if(retryDelay===0&&allow()&&canUse()){retryDelay=.5;enter({persist:false,pref:true});}}
   if(mode!==CAMERA_MODE.NEAR)return false;
   const p=getPlayer();
   if(!canUse()||getRoom()!==lastRoom){restoreClassic("zone-fallback");return false;}

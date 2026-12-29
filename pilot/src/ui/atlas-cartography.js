@@ -4,7 +4,7 @@ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 export function paintAtlasPaper(ctx,w,h){
  const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,"#f1e2bf");g.addColorStop(.55,"#e5d4aa");g.addColorStop(1,"#d2b981");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
  ctx.strokeStyle="#846a3e66";ctx.lineWidth=1.5;ctx.strokeRect(5,5,w-10,h-10);ctx.strokeStyle="#a18b5b66";ctx.lineWidth=.7;ctx.strokeRect(9,9,w-18,h-18);
- ctx.strokeStyle="#a88e5b27";ctx.lineWidth=.65;
+ ctx.strokeStyle="#a88e5b15";ctx.lineWidth=.65;
  for(let x=24;x<w;x+=24){ctx.beginPath();ctx.moveTo(x,10);ctx.lineTo(x,h-10);ctx.stroke();}
  for(let y=24;y<h;y+=24){ctx.beginPath();ctx.moveTo(10,y);ctx.lineTo(w-10,y);ctx.stroke();}
  // Four restrained hand-ink corner ornaments, not map geometry.
@@ -31,8 +31,7 @@ function wrap(ctx,text,limit){
   }if(line)lines.push(line);
  }return lines.length&&lines.length<=3?lines:null;
 }
-// Keep full labels in the accessible directory. Crowded canvas labels become
-// numbered callouts at real projected anchors, never microscopic compressed text.
+// Keep full names in the directory; crowded labels are revealed by zoom, never replaced by unexplained numbers.
 export function paintAtlasLabels(ctx,labels,project,w,h,scale,zoom,playerPoint){
  const hits=[],used=[{x:w-44,y:6,w:38,h:45}];
  if(playerPoint)used.push({x:playerPoint.x-9,y:playerPoint.y-9,w:18,h:18});
@@ -49,19 +48,10 @@ export function paintAtlasLabels(ctx,labels,project,w,h,scale,zoom,playerPoint){
    const rect={x:p.x-bw/2,y:p.y-bh/2,w:bw,h:bh};
    if(rect.x>=10&&rect.y>=10&&rect.x+rect.w<=w-10&&rect.y+rect.h<=h-10&&!used.some(b=>overlap(rect,b))){
     used.push(rect);hit.box=rect;
-    ctx.fillStyle=locked?"#d8c7a1dd":"#f4e8cddd";ctx.fillRect(rect.x,rect.y,rect.w,rect.h);
-    ctx.strokeStyle=locked?"#85734e88":"#a8905933";ctx.lineWidth=.65;ctx.strokeRect(rect.x,rect.y,rect.w,rect.h);
-    ctx.fillStyle=locked?"#765d42":"#263f3e";lines.forEach((line,j)=>ctx.fillText(line,p.x,p.y+(j-(lines.length-1)/2)*lineHeight));hits.push(hit);continue;
+    ctx.fillStyle=locked?"#765d42":"#263f3e";
+    ctx.strokeStyle="#f4e8ca";ctx.lineWidth=3;ctx.lineJoin="round";
+    lines.forEach((line,j)=>{const y=p.y+(j-(lines.length-1)/2)*lineHeight;ctx.strokeText(line,p.x,y);ctx.fillText(line,p.x,y);});hits.push(hit);continue;
    }
-  }
-  const size=18,offsets=[[0,0],[14,0],[-14,0],[0,14],[0,-14],[22,12],[-22,12],[22,-12],[-22,-12]];
-  for(const [dx,dy] of offsets){
-   const mx=p.x+dx,my=p.y+dy,rect={x:mx-size/2,y:my-size/2,w:size,h:size};
-   if(rect.x<10||rect.y<10||rect.x+size>w-10||rect.y+size>h-10||used.some(b=>overlap(rect,b)))continue;
-   if(dx||dy){ctx.strokeStyle="#806641aa";ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(mx,my);ctx.stroke();}
-   ctx.beginPath();ctx.arc(mx,my,8.5,0,Math.PI*2);ctx.fillStyle=locked?"#a38b62":"#385e53";ctx.fill();ctx.strokeStyle="#f3e3ba";ctx.lineWidth=1;ctx.stroke();
-   ctx.save();ctx.font="bold 9px system-ui";ctx.fillStyle="#fff5dc";ctx.fillText(String(i+1),mx,my);ctx.restore();
-   hit.box=rect;hit.numbered=true;used.push(rect);break;
   }
   hits.push(hit);
  }
@@ -74,9 +64,10 @@ export function mountAtlasCartography(dialog,{selectSector,canvas}){
  const picker=make("select","atlasSectorPicker");picker.setAttribute("aria-label","Selecionar setor do atlas");pickerLabel.append(picker);header.after(pickerLabel);
  picker.addEventListener("change",()=>selectSector(picker.value));
  const directory=make("details","atlasPlaces");const summary=make("summary",null,"Locais da planta");directory.append(summary);
- const list=make("ol","atlasPlacesList");directory.append(list);
+ const list=make("ul","atlasPlacesList");directory.append(list);
  const info=make("p","atlasSelection","Toque num local da planta ou escolha-o na lista.");info.setAttribute("role","status");info.setAttribute("aria-live","polite");
  const map=dialog.querySelector(".atlas-map");map.append(info,directory);
+ const quick=make("details","atlasQuickNavigation");quick.append(make("summary",null,"Navegação por setores e andares"));dialog.querySelector(".atlas-layout").after(quick);for(const node of [dialog.querySelector(".atlas-tabs"),dialog.querySelector(".atlas-floors"),dialog.querySelector(".atlas-annexes")]){if(node)quick.append(node);}
  const legend=dialog.querySelector("#atlasLegend");if(legend){const d=make("details","atlasLegendDetails");d.open=true;legend.before(d);d.append(make("summary",null,"Legenda e acesso"),legend);}
  let inventory=null,hits=[],signature="",logical={w:1,h:1};
  function setInventory(master){
@@ -94,11 +85,11 @@ export function mountAtlasCartography(dialog,{selectSector,canvas}){
   if(!hit)return;const sectorLocked=inventory?.sectors.find(s=>s.id===picker.value)?.status==="locked";info.textContent=(hit.locked||sectorLocked?"Local selado":"Local identificado")+" · "+hit.title+(hit.locked||sectorLocked?" · autorização necessária.":" · consulta da planta, sem viagem rápida.");
  }
  function setActive(id){picker.value=id;const s=inventory?.sectors.find(s=>s.id===id);info.textContent=s?(s.label+" · "+(s.status==="accessible"?"Abra a lista ou toque num local da planta.":"Setor selado; consulte a legenda.")):"Toque num local da planta ou escolha-o na lista.";signature="";}
- function setPlaces(next,w,h){hits=next;logical={w,h};const sig=JSON.stringify(next.map(h=>[h.index,h.title,h.locked]));if(sig===signature)return;signature=sig;list.replaceChildren();summary.textContent="Locais da planta · "+next.length;
-  for(const h of next){const li=make("li"),button=make("button",null,h.index+". "+h.title);button.type="button";button.dataset.atlasPlace=String(h.index);button.addEventListener("click",()=>selectPlace(h));li.append(button);list.append(li);}
+ function setPlaces(next,w,h){hits=next;logical={w,h};const sig=JSON.stringify(next.map(h=>[h.index,h.title,h.locked]));if(sig===signature)return;signature=sig;list.replaceChildren();summary.textContent="Todos os locais ("+next.length+")";
+  for(const h of next){const li=make("li"),button=make("button",null,h.title);button.type="button";button.dataset.atlasPlace=String(h.index);button.addEventListener("click",()=>selectPlace(h));li.append(button);list.append(li);}
  }
  function point(clientX,clientY){const r=canvas.getBoundingClientRect();return{x:(clientX-r.left)*logical.w/Math.max(1,r.width),y:(clientY-r.top)*logical.h/Math.max(1,r.height)};}
- function pick(clientX,clientY){const p=point(clientX,clientY);let found=hits.find(h=>contains(h.box,p.x,p.y));if(!found)found=hits.filter(h=>Math.hypot(h.x-p.x,h.y-p.y)<=24).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];selectPlace(found);}
+ function pick(clientX,clientY){const p=point(clientX,clientY);selectPlace(hits.find(h=>contains(h.box,p.x,p.y)));}
  return {setInventory,setActive,setPlaces,point,pick};
 }
 // Gesture state is only the atlas pan/scale. No world coordinate mutation.

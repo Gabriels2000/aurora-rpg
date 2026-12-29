@@ -85,10 +85,10 @@ try{
  if(!mapInitial?.ready||mapInitial.anchorCount!==9)throw Error("Courtyard mini-map did not initialize with nine anchors: "+JSON.stringify(mapInitial));
  await page.locator("#miniMapPanel").click();
  await page.waitForFunction(()=>document.getElementById("castleMap").open&&document.querySelector('#castleMap [data-map-sector="court"]').getAttribute("aria-pressed")==="true");
- await page.locator('#castleMap [data-map-sector="garden"]').click();
+ await page.locator("#atlasSectorPicker").selectOption("garden");
  await page.waitForFunction(()=>document.getElementById("atlasLegend").textContent.includes("Acesso ainda bloqueado"));
  await page.locator("#atlasPlus").click();await page.locator("#atlasReset").click();
- await page.locator('#castleMap .atlas-tabs [data-map-sector="hall"]').click();
+ await page.locator("#atlasSectorPicker").selectOption("hall");
  const atlas=await page.evaluate(()=>({open:document.getElementById("castleMap").open,floors:document.querySelectorAll(".atlas-floors>div,.atlas-floors>button").length,canvas:document.getElementById("atlasCanvas").width}));
  if(!atlas.open||atlas.floors!==8||atlas.canvas<260)throw Error("Expanded castle atlas invalid: "+JSON.stringify(atlas));
  await page.locator("#closeCastleMap").click();

@@ -116,3 +116,7 @@ body:has(#todayPanel:not([hidden])) #touchInteract{visibility:hidden!important}
 @media(max-width:760px), (orientation:landscape) and (max-height:600px){
  body #storyPanel:not(.is-collapsed){max-height:max(80px,calc(100dvh - 245px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 }
+
+body #screenOrientationHelp{display:none;grid-column:1/-1;margin:0;padding:9px 0;border-top:1px solid #b79a6044;color:#e5d8b8;font:12px/1.45 system-ui}
+body #screenOrientationHelp span{display:block;color:#b6c9ce;margin-top:3px}
+@media(pointer:coarse),(max-width:760px){body #screenOrientationHelp{display:block}}
