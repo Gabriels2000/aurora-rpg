@@ -68,6 +68,7 @@ function probeSoftwareRenderer() {
 const softwareRendererHint = probeSoftwareRenderer();
 let softwareRendererDetected = softwareRendererHint;
 let integratedGpuDetected = false;
+let rendererInfoUnavailable = false;
 let detectedRendererName = "";
 let activeQualityPreset = "balanced";
 const isLowHeadroomRenderer = rendererName => /Intel[^\n]*(?:UHD Graphics 620|HD Graphics 5\d\d|HD Graphics 6\d\d)/i.test(String(rendererName || ""));
@@ -75,7 +76,7 @@ window.__auroraDetectIntegratedGpu = isLowHeadroomRenderer;
 let autoQualityDowngraded = false;
 let emergencyRenderScale = false;
 function qualityLabel(mode) {
-  const selected = mode === "auto" ? (softwareRendererDetected || integratedGpuDetected || autoQualityDowngraded ? "low" : "balanced") : mode;
+  const selected = mode === "auto" ? (softwareRendererDetected || integratedGpuDetected || rendererInfoUnavailable || autoQualityDowngraded ? "low" : "balanced") : mode;
   return selected === "low" ? "Baixa" : (selected === "high" ? "Alta" : "Equilibrada");
 }
 quality?.addEventListener("change", () => {
@@ -1151,7 +1152,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
       estimatedGeometryMiB:+(estimatedGeometryBytes/1048576).toFixed(2),estimatedTextureMiB:+(estimatedTextureBytes/1048576).toFixed(2),
       estimatedSceneResourceMiB:+((estimatedGeometryBytes+estimatedTextureBytes)/1048576).toFixed(2),
       vramMeasurement:"estimate only; browser does not expose physical GPU VRAM",
-      effectiveDpr:1/engine.getHardwareScalingLevel(),softwareRendererDetected,integratedGpuDetected,
+      effectiveDpr:1/engine.getHardwareScalingLevel(),softwareRendererDetected,integratedGpuDetected,rendererInfoUnavailable,
       rendererName:detectedRendererName,qualityPreset:activeQualityPreset,shadowsEnabled:scene.shadowsEnabled,
       renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight()
     };
@@ -1791,7 +1792,10 @@ function setQuality(mode) {
   // The reference PC uses Intel UHD 620 (8th-gen i5). Start it on the
   // genuinely low-cost path instead of making the user endure 0–3 FPS first.
   integratedGpuDetected = isLowHeadroomRenderer(detectedRendererName);
-  const selected = mode === "auto" ? (softwareRendererDetected || integratedGpuDetected || autoQualityDowngraded ? "low" : "balanced") : mode;
+  // Safari/WebKit may hide WEBGL_debug_renderer_info. Unknown renderer means
+  // start conservatively; the user can still raise quality explicitly.
+  rendererInfoUnavailable = !detectedRendererName || /WebKit WebGL|unknown/i.test(detectedRendererName);
+  const selected = mode === "auto" ? (softwareRendererDetected || integratedGpuDetected || rendererInfoUnavailable || autoQualityDowngraded ? "low" : "balanced") : mode;
   const preset = DPR_CAPS[selected] ? selected : "balanced";
   activeQualityPreset = preset;
   applyRenderScale(preset);
