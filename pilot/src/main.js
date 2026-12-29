@@ -780,21 +780,23 @@ fetch("/data/schedule.json").then(response => {
 }).then(data => { actionSchedule = data; renderScheduleBlock(); }).catch(error => console.warn("[Aurora schedule]", error));
 const storyToggle = document.getElementById("storyToggle");
 const compactStoryLayout=window.matchMedia("(max-width: 760px), (orientation: landscape) and (max-height: 600px)");
+function setStoryCollapsed(collapsed) {
+  // Choosing a house is required to progress; neither a delayed resize event
+  // nor the compact toggle may hide this choice before the player selects.
+  const choosingHouse = questStep === 5 && !selectedHouse;
+  collapsed = collapsed && !choosingHouse;
+  storyPanel.classList.toggle("is-collapsed",collapsed);
+  storyToggle.textContent = collapsed ? "＋" : "−";
+  storyToggle.setAttribute("aria-expanded", String(!collapsed));
+  storyToggle.setAttribute("aria-label", choosingHouse ? "Escolha sua casa para continuar" : collapsed ? "Expandir missão" : "Recolher missão");
+  storyToggle.disabled = choosingHouse;
+}
 function collapseStoryForCompactLayout() {
-  if (!compactStoryLayout.matches) return;
-  storyPanel.classList.add("is-collapsed");
-  storyToggle.textContent="＋";
-  storyToggle.setAttribute("aria-expanded","false");
-  storyToggle.setAttribute("aria-label","Expandir missão");
+  if (compactStoryLayout.matches || (questStep === 5 && !selectedHouse)) setStoryCollapsed(compactStoryLayout.matches);
 }
 collapseStoryForCompactLayout();
 compactStoryLayout.addEventListener?.("change",collapseStoryForCompactLayout);
-storyToggle.addEventListener("click", () => {
-  const collapsed = storyPanel.classList.toggle("is-collapsed");
-  storyToggle.textContent = collapsed ? "＋" : "−";
-  storyToggle.setAttribute("aria-expanded", String(!collapsed));
-  storyToggle.setAttribute("aria-label", collapsed ? "Expandir missão" : "Recolher missão");
-});
+storyToggle.addEventListener("click", () => setStoryCollapsed(!storyPanel.classList.contains("is-collapsed")));
 const dialog = document.createElement("div");
 dialog.id = "storyDialog";
 dialog.setAttribute("role", "dialog");
@@ -849,7 +851,10 @@ function updateStoryUI() {
   document.getElementById("storySummary").textContent = step.title + " · " + completed + "/" + total;
   progress.innerHTML = '<div class="progress-track"><span style="width:' + (completed / total * 100) + '%"></span></div><div class="progress-caption">JORNADA · ' + completed + ' / ' + total + ' ETAPAS</div>' +
     (questStep === 4 ? '<div class="lantern-pips">' + [0,1,2].map(i => '<i class="' + (i < litLanterns.length ? 'lit' : '') + '"></i>').join('') + '</div>' : '');
-  houseChoices.style.display = questStep === 5 && !selectedHouse ? "grid" : "none";
+  const choosingHouse = questStep === 5 && !selectedHouse;
+  houseChoices.style.display = choosingHouse ? "grid" : "none";
+  if (choosingHouse) setStoryCollapsed(false);
+  else if (storyToggle.disabled) setStoryCollapsed(compactStoryLayout.matches);
   renderTodayPanel();
   renderSchoolEventPanel();
 }
