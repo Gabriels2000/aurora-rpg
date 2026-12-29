@@ -134,7 +134,7 @@ try{
    dedicated:window.__auroraDetectIntegratedGpu?.("NVIDIA GeForce RTX 3060")
  }));
  if(!gpuProfiles.intelUhd620||!gpuProfiles.intelHd620||gpuProfiles.dedicated)throw Error("Integrated GPU profile detection failed: "+JSON.stringify(gpuProfiles));
- if(startup.telemetry.softwareRendererDetected&&startup.telemetry.qualityPreset!=="low")throw Error("Software renderer did not start on the low-cost preset: "+JSON.stringify(startup.telemetry));
+ if((startup.telemetry.softwareRendererDetected||startup.telemetry.rendererInfoUnavailable)&&startup.telemetry.qualityPreset!=="low")throw Error("Software/unknown renderer did not start on the low-cost preset: "+JSON.stringify(startup.telemetry));
 
  if(!startup.fps||startup.fps.includes("—"))throw Error("FPS did not leave placeholder after first rendered frame");
  if(!startup.cameraButton||startup.assetCredit!=="Texturas: Poly Haven (CC0)")throw Error("Camera control or Poly Haven credit missing");
