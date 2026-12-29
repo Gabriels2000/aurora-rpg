@@ -336,7 +336,7 @@ jobs:
           npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/aurora-vite-preview.log 2>&1 &
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           npm run test:browser
-          for shot in aurora-protagonist-walking aurora-protagonist-south aurora-arrival aurora-browser-smoke aurora-browser-smoke-mobile aurora-year1-events review/terreo-leste review/terreo-oeste; do
+          for shot in aurora-protagonist-walking aurora-protagonist-south aurora-arrival aurora-browser-smoke aurora-browser-smoke-mobile aurora-year1-events aurora-g0-east-wing aurora-g0-west-wing review/terreo-leste review/terreo-oeste; do
             test -s "../artifacts/$shot.png" || { echo "::error::Missing $shot"; exit 1; }
           done
       - name: Upload protagonist walking screenshot even if smoke checks fail
@@ -354,7 +354,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: aurora-year1-events-capture
-          path: artifacts/aurora-year1-events.png
+          path: |
+             artifacts/aurora-year1-events.png
+             artifacts/aurora-g0-east-wing.png
+             artifacts/aurora-g0-west-wing.png
           if-no-files-found: error
       - name: Android tablet touch smoke (Samsung Internet compatibility profile)
         run: |

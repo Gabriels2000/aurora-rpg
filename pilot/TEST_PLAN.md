@@ -43,3 +43,5 @@
 
 ## Critério de aprovação
 Não aprovar a engine nem anunciar compatibilidade até todos os testes críticos passarem nos dois ambientes. O resultado visual atual é blockout; aprovação técnica não equivale a aprovação artística.
+
+- G0 includes two lateral halls and four open passages (Z=-50.5 and Z=-39.5 on both sides); Playwright checks wall/furniture collisions, traverses all four passages with WASD, saves/restores inside a wing, and captures east/west evidence.

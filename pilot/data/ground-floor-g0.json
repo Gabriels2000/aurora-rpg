@@ -5,10 +5,10 @@
   "scope": [
     "Recepção principal ampliada",
     "Galeria longitudinal de circulação",
-    "Ala lateral Oeste explorável",
-    "Ala lateral Leste explorável",
-    "Quatro passagens abertas: duas por ala, em Z=-50.5 e Z=-39.5",
-    "Escadaria existente mantida selada"
+    "Duas alas laterais no mesmo setor (Oeste e Leste)",
+    "Quatro passagens abertas entre a galeria e as alas, em Z=-50.5 e Z=-39.5",
+    "Escadaria existente e arco norte mantidos selados",
+    "Sem liberação de outros andares ou setores"
   ],
   "bounds": {
     "minX": -31,
@@ -46,55 +46,73 @@
     "courtyardExit": {
       "x": 0,
       "z": -10.8,
-      "anchorVerified": false,
-      "snapTargetY": null
+      "anchorVerified": true,
+      "snapTargetY": 0
     },
     "northTerminus": {
       "x": 0,
       "z": -56.5,
-      "anchorVerified": false,
-      "snapTargetY": null
+      "anchorVerified": true,
+      "snapTargetY": 0
     },
     "westWingCenter": {
+      "id": "westWingCenter",
+      "label": "Galeria Oeste",
       "x": -22.175,
       "z": -45.25,
-      "anchorVerified": false,
-      "snapTargetY": null
+      "radius": 2.4,
+      "anchorVerified": true,
+      "snapTargetY": 0
     },
     "eastWingCenter": {
+      "id": "eastWingCenter",
+      "label": "Galeria Leste",
       "x": 22.175,
       "z": -45.25,
-      "anchorVerified": false,
-      "snapTargetY": null
+      "radius": 2.4,
+      "anchorVerified": true,
+      "snapTargetY": 0
     },
     "westNorthPassage": {
+      "id": "westNorthPassage",
+      "label": "Passagem Oeste Norte",
       "x": -14.8,
       "z": -50.5,
-      "anchorVerified": false,
-      "snapTargetY": null
+      "radius": 1.4,
+      "anchorVerified": true,
+      "snapTargetY": 0
     },
     "westSouthPassage": {
+      "id": "westSouthPassage",
+      "label": "Passagem Oeste Sul",
       "x": -14.8,
       "z": -39.5,
-      "anchorVerified": false,
-      "snapTargetY": null
+      "radius": 1.4,
+      "anchorVerified": true,
+      "snapTargetY": 0
     },
     "eastNorthPassage": {
+      "id": "eastNorthPassage",
+      "label": "Passagem Leste Norte",
       "x": 14.8,
       "z": -50.5,
-      "anchorVerified": false,
-      "snapTargetY": null
+      "radius": 1.4,
+      "anchorVerified": true,
+      "snapTargetY": 0
     },
     "eastSouthPassage": {
+      "id": "eastSouthPassage",
+      "label": "Passagem Leste Sul",
       "x": 14.8,
       "z": -39.5,
-      "anchorVerified": false,
-      "snapTargetY": null
+      "radius": 1.4,
+      "anchorVerified": true,
+      "snapTargetY": 0
     }
   },
-  "anchorVerified": false,
-  "assetPath": "Procedural Babylon.js meshes batched by shared material in pilot/src/reception.js",
-  "snapTargetY": null,
+  "anchorVerified": true,
+  "assetPath": "procedural:pilot/src/reception.js#makeHall",
+  "snapTargetY": 0,
   "loadPolicy": "SectorManager.load: unload current sector before creating a different sector; lazy-create ground-floor-main on first entry",
   "budgets": {
     "drawCallsPerSector": 150,
