@@ -106,7 +106,8 @@ body :is(#quickSpellTitle,#ambientSettingsTitle){font-family:Georgia,serif;color
 body #quickSpellToggle{min-width:44px;min-height:44px}
 body.ceremony-feedback #quickSpellFeedback{visibility:hidden!important}
 
-/* Gameplay actions must never cover settings or the open schedule panel.
-   Visibility follows native disclosure/hidden state, so closing either
-   panel immediately restores the unchanged contextual and spell controls. */
-body:has(#technicalHud[open],#todayPanel:not([hidden])) :is(#touchInteract,#actions){visibility:hidden!important}
+/* Context actions must not cover an open menu. Keep the grimoire
+   available from the schedule (including after returning from a lesson).
+   The options disclosure obscures the quickbar; closing restores it. */
+body:has(#technicalHud[open]) :is(#touchInteract,#actions),
+body:has(#todayPanel:not([hidden])) #touchInteract{visibility:hidden!important}
