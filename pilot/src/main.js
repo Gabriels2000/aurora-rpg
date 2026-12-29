@@ -1,3 +1,5 @@
+import {resolveRenderPolicy,QUALITY_DPR} from "./audit-render-policy.js";
+import {contextualActor,registrationNeedsLumen} from "./audit-interactions.js";
 import {nextSectorEdge,findGuidePath,paintGuidePath,clearGuideSegment} from "./mission-guidance.js";
 import {buildCastleMasterplan} from "./castle-masterplan.js";
 import {createFrameWindow,setUiText,setUiDisplay,setUiHidden,setUiAttribute,gaitRate} from "./lote8-frame-care.js";
@@ -147,11 +149,12 @@ window.__auroraDetectIntegratedGpu = isLowHeadroomRenderer;
 let autoQualityDowngraded = false;
 let emergencyRenderScale = false;
 function qualityLabel(mode) {
-  const selected = mode === "auto" ? (softwareRendererDetected || integratedGpuDetected || rendererInfoUnavailable || autoQualityDowngraded ? "low" : "balanced") : mode;
+  const selected = renderPolicy(mode).preset;
   return selected === "low" ? "Baixa" : (selected === "high" ? "Alta" : "Equilibrada");
 }
 quality?.addEventListener("change", () => {
   pendingQuality = quality.value;
+  if(pendingQuality!=="auto"){emergencyRenderScale=false;autoQualityDowngraded=false;}
   if (qualityStatus) qualityStatus.textContent = qualityLabel(pendingQuality);
   if (rendererReady) setQuality(pendingQuality);
 });
@@ -172,14 +175,13 @@ try {
   setFatalError(error, "Falha ao inicializar WebGL / Babylon Engine");
   throw error;
 }
-const DPR_CAPS = Object.freeze({ low: 0.65, balanced: 1.0, high: 1.25 });
+const DPR_CAPS = QUALITY_DPR;
+function renderPolicy(mode){
+  return resolveRenderPolicy({mode,mobile:isMobile,software:softwareRendererDetected,integrated:integratedGpuDetected,unknown:rendererInfoUnavailable,downgraded:autoQualityDowngraded,emergency:emergencyRenderScale,deviceDpr:window.devicePixelRatio||1});
+}
+window.__auroraRenderPolicy=()=>renderPolicy(pendingQuality);
 function applyRenderScale(mode) {
-  // Mobile GPU headroom is limited: step down render scale before frame pacing collapses.
-  const mobileCaps = { low: 0.78, balanced: 0.92, high: 1.25 };
-  const mobileCap = mobileCaps[mode] || mobileCaps.balanced;
-  const desktopCap = DPR_CAPS[mode] || DPR_CAPS.balanced;
-  const maxDpr = softwareRendererDetected ? (emergencyRenderScale ? 0.15 : 0.25) : (emergencyRenderScale ? 0.3 : (integratedGpuDetected && mode === "low" ? 0.45 : (isMobile ? mobileCap : desktopCap)));
-  const effectiveDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+  const {effectiveDpr}=renderPolicy(mode);
   engine.setHardwareScalingLevel(1 / effectiveDpr);
 }
 
@@ -771,7 +773,7 @@ const storyActors = [
     message: "As portas da Academia Aurora se erguem diante de você. A inscrição dourada diz: ‘Toda jornada começa com uma escolha’. O frio parece menos intenso aqui." },
   { id: "elowen", label: "Mestra Elowen", x: 0, z: -1.5, radius: 2.2,
     message: "Mestra Elowen sorri ao reconhecer o novo estudante. ‘Bem-vindo à Aurora. Observe, pergunte e nunca tenha medo de aprender. A magia começa com atenção.’" },
-  { id: "mural", label: "Mural de avisos", x: 8.6, z: 1.8, radius: 2.2,
+  { id: "mural", label: "Mural de avisos", x: 8.6, z: -.2, radius: 1.5, approach:true,
     message: "No mural há um aviso: ‘Novos estudantes: apresentação no Salão Central. Fundamentos Arcanos com Mestra Elowen. Tragam curiosidade — e um caderno.’" },
   gardenGate,cloisterGate
 ];
@@ -798,7 +800,7 @@ const lanternTargets = [
 ].map((target, index) => {
   const isLit = litLanterns.includes(target.id);
   const glowLight = lanternLights[index];
-  glowLight.intensity = isLit ? 1.05 : 0.28;
+  glowLight.intensity = isLit ? 1.05 : 0;
   return { ...target, glowLight, lit: isLit, radius: 2.4 };
 });
 
@@ -1359,7 +1361,7 @@ function placeAtEntrance(enabled,gardenEnabled=false,residenceEnabled=null,acade
 
 function selectNightLantern(){
   let nearest=null,best=Infinity;
-  for(const light of lanternLights){const d=Math.hypot(light.position.x-player.position.x,light.position.z-player.position.z);if(d<best){best=d;nearest=light;}}
+  for(const light of lanternLights){if(!lanternTargets.some(t=>t.glowLight===light&&t.lit))continue;const d=Math.hypot(light.position.x-player.position.x,light.position.z-player.position.z);if(d<best){best=d;nearest=light;}}
   for(const light of lanternLights){const enabled=light===nearest;if(light.isEnabled()!==enabled)light.setEnabled(enabled);}
 }
 function applyResearchNight(){
@@ -1863,7 +1865,7 @@ function premiumPanelOpen(){return document.body.classList.contains("story-journ
 // dialogues, settings, transitions and native modals blocking world movement.
 function movementBlockedByUI(){return hybridCamera?.transitionBusy||pauseMovement||dialogOpen||restoring||transitionBusy||document.getElementById("technicalHud")?.open===true||Boolean(document.querySelector("dialog[open]"));}
 
-function canCastSpell(){return !dialogOpen&&!pauseMovement&&!transitionBusy&&!restoring&&todayPanel.hidden&&!premiumPanelOpen()&&!document.querySelector("dialog[open]");}
+function canCastSpell(){return !dialogOpen&&!pauseMovement&&!transitionBusy&&!restoring&&todayPanel.hidden&&!document.getElementById("technicalHud")?.open&&!document.querySelector("dialog[open]");}
 function freeWandCast(spell,message){
   if(lumenFx?.status().active){quickSpellUI?.feedback("Aguarde o gesto anterior terminar.","blocked");return false;}
   const intent=magicIntent(spell,"free",null);if(!intent.ok){quickSpellUI?.feedback(intent.message,"blocked");return false;}
@@ -1947,10 +1949,11 @@ function visit(useLight = false) {
     registration++;applyMagicStoryBlock(saved);hall.light(registration>=4);
     playLumen(false,"lumen",intent.target,intent,true);updateStoryUI();renderMiniMap();return speak(goal.line);
   }
-  registration++;
-  if (!pauseMovement) advanceScheduleBlock();
+  const saved=persistMagicStoryPatch({registration:registration+1});
+  if(!saved)return speak("Não foi possível guardar a matrícula. Tente novamente.");
+  registration++;applyMagicStoryBlock(saved);
   hall.light(registration>=4);
-  updateStoryUI(); saveStory(); renderMiniMap();
+  updateStoryUI(); renderMiniMap();
   speak(goal.line);
 }
 function castLume() {
@@ -2092,7 +2095,7 @@ function completePortalArrival(){
   return true;
 }
 function interact() {
-  if (dialogOpen || pauseMovement || !todayPanel.hidden || premiumPanelOpen() || document.querySelector("dialog[open]")) return;
+  if (dialogOpen || pauseMovement || restoring || transitionBusy || hybridCamera?.transitionBusy || !todayPanel.hidden || document.getElementById("technicalHud")?.open || document.querySelector("dialog[open]")) return;
   if(inside&&atriumSurfaceId){
     if(nearbyActor?.id===ATRIUM_FIRST_DOOR.id&&atriumFirstDoorAvailable(atriumSurfaceId,player.position.x,player.position.z,getAcademicState()))return changeRoom(false,false,null,ATRIUM_FIRST_DOOR.destination,ATRIUM_FIRST_UPPER_RETURN);
     return speak("Grande Átrio • Siga pelos patamares. As demais escadarias permanecem protegidas; retorne pela mesma escada.");
@@ -2288,14 +2291,14 @@ touchInteract.addEventListener("click", () => {
   const researchSpell=contextualResearchSpell(nearbyActor?.id);
   if(researchSpell==="clarus")return castClarus();
   if(researchSpell==="lumen")return castLume();
-  if ((questStep === 4 && nearbyLantern) ||
+  if (registrationNeedsLumen(inside,registration,nearbyActor) || (questStep === 4 && nearbyLantern) ||
       (inside && nearbyActor?.requiresLight && !hall?.exploration?.isClaimed(nearbyActor.id))) castLume();
   else interact();
 });
 window.addEventListener("keydown", event => {
   if(magicReviewRuntime?.active){if(event.key==="Escape")magicReviewRuntime.skip();event.preventDefault();return;}
   if(quickSpellUI?.handleSelectorKey(event))return;
-  if (premiumPanelOpen() || !todayPanel.hidden || document.querySelector("dialog[open]")) return;
+  if (document.getElementById("technicalHud")?.open || !todayPanel.hidden || document.querySelector("dialog[open]") || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName??"")) return;
   if(event.key.toLowerCase()==="q"&&!event.repeat&&!event.ctrlKey&&!event.metaKey){event.preventDefault();quickSpellUI?.open();return;}
   const hotkey=quickSpellByKey(event.key);
   if(hotkey&&!event.repeat&&!event.ctrlKey&&!event.metaKey){
@@ -2429,7 +2432,7 @@ hybridCamera=makeLote8Camera({
  getZone:(room,p)=>nearCameraZone(room,p,localPlan()??courtyardMeta),isBlocked:isMovementBlocked,
  storage:localStorage,onClassicProjection:setOrtho,clearInput:clearDirectionalInput,
  reducedMotion:()=>window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true,
- allow:()=>cameraModeAllowed()&&!premiumPanelOpen(),
+ allow:()=>cameraModeAllowed()&&!document.getElementById("technicalHud")?.open,recoverObstructed:true,
  onChange:s=>{cameraGestureControls.refresh({resetNear:s.mode==="near"&&s.reason==="manual"&&s.transition==="enter"});hybridCameraMenu?.refresh();}
 });
 hybridCameraMenu=mountLote8CameraMenu({controller:hybridCamera,canvas,allow:cameraModeAllowed,refreshZoom:opts=>cameraGestureControls.refresh(opts)});
@@ -2520,7 +2523,7 @@ window.__auroraDebug = {
       estimatedSceneResourceMiB:+((estimatedGeometryBytes+estimatedTextureBytes)/1048576).toFixed(2),
       vramMeasurement:"estimate only; browser does not expose physical GPU VRAM",
       effectiveDpr:1/engine.getHardwareScalingLevel(),softwareRendererDetected,integratedGpuDetected,rendererInfoUnavailable,
-      rendererName:detectedRendererName,qualityPreset:activeQualityPreset,shadowsEnabled:scene.shadowsEnabled,
+      rendererName:detectedRendererName,qualityPreset:activeQualityPreset,renderPolicy:renderPolicy(pendingQuality),shadowsEnabled:scene.shadowsEnabled,
       renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight()
     };
   },
@@ -2647,7 +2650,7 @@ let guidedSector=null,guideMaster=null,guideMasterKey="",guideCache=null;
 const guideIdentity=Matrix.Identity(),worldGuide=document.getElementById("worldGuide");
 const guideButton=document.getElementById("atlasGuideSector"),clearGuideButton=document.getElementById("atlasClearGuide");
 function liveGuideMaster(){
- const key=[activeRoom(),questStep,registration,selectedHouse,actionDay,spellUnlocked,JSON.stringify(getAcademicState())].join("|");
+ const key=[Boolean(courtyardMeta),activeRoom(),questStep,registration,selectedHouse,actionDay,spellUnlocked,JSON.stringify(getAcademicState())].join("|");
  if(!guideMaster||key!==guideMasterKey){
   guideMaster=buildCastleMasterplan({courtyard:courtyardMeta,academicState:getAcademicState(),canEnterHall:canEnter(),canEnterCeremony:canVisitCeremony(),canEnterGarden:canVisitGarden(),canEnterCloister:canVisitCloister(),canEnterDistrict:canVisitDistrict,canEnterResidence:canVisitResidence,privateWingFor,currentSector:activeRoom()});guideMasterKey=key;
  }
@@ -2704,7 +2707,7 @@ const atlasCartography=mountAtlasCartography(mapDialog,{selectSector:selectAtlas
 const atlasLabels={
   [CORUJAL_ID]:corujalPlan.rooms.map(r=>[r.label,r.x,r.z,r.bounds.maxX-r.bounds.minX]),
   [CEREMONY_ID]:[[CEREMONY_LABEL,0,5.5],["Bacia da Primeira Luz",ceremonyPlan.basin.x,ceremonyPlan.basin.z],["Pátio",0,11.1]],
-  court:[["Portal da Academia",0,-10.8],["Mestra Elowen",0,-1.5],["Mural",8.6,1.8],["Pátio central",0,9],[gardenGate.label,gardenGate.x,gardenGate.z],...ARRIVAL_EXTENSION_LABELS,[cloisterGate.label,cloisterGate.x,cloisterGate.z]],
+  court:[["Portal da Academia",0,-10.8],["Mestra Elowen",0,-1.5],["Mural",8.6,-.2],["Pátio central",0,9],[gardenGate.label,gardenGate.x,gardenGate.z],...ARRIVAL_EXTENSION_LABELS,[cloisterGate.label,cloisterGate.x,cloisterGate.z]],
   [CLOISTER_ID]:[...cloisterPlan.rooms.map(r=>[r.label,r.x,r.z]),...cloisterActors.map(a=>[a.label,a.x,a.z])],
   ...Object.fromEntries(outdoorDistricts.map(d=>[d.id,[...d.rooms.map(r=>[r.label,r.x,r.z]),...d.actors.map(a=>[a.label,a.x,a.z])]])),
   hall:[["Recepção",0,-12.3],["Secretaria",-7,-18],["Diretoria",7,-18],["Salão de cerimônias",0,-25],
@@ -2723,7 +2726,7 @@ function drawAtlas(){
   if(atlasSector===CEREMONY_ID&&!canVisitCeremony()){
     ctx.fillStyle="#324954";ctx.textAlign="center";ctx.font="bold 15px Georgia";ctx.fillText(questStep===6?"Cerimônia já concluída":"Selado · acenda as três lanternas",w/2,h/2);atlasCartography.setPlaces([],w,h);paintAtlasCompass(ctx,w);return;
   }
-  if((atlasSector===CORUJAL_ID&&!canVisitCorujal())||(districtById(atlasSector)&&!canVisitDistrict(atlasSector))||(atlasSector===CLOISTER_ID&&!canVisitCloister())||(academicById(atlasSector)&&!canVisitAcademic(atlasSector))){ctx.fillStyle="#324954";ctx.textAlign="center";ctx.font="bold 15px Georgia";ctx.fillText("Setor selado · autorização necessária",w/2,h/2);atlasCartography.setPlaces([],w,h);paintAtlasCompass(ctx,w);return;}
+  if(liveGuideMaster().sectors.find(s=>s.id===atlasSector)?.status!=="accessible"){ctx.fillStyle="#324954";ctx.textAlign="center";ctx.font="bold 15px Georgia";ctx.fillText("Setor selado · autorização necessária",w/2,h/2);atlasCartography.setPlaces([],w,h);paintAtlasCompass(ctx,w);return;}
   if(residenceById(atlasSector)&&!canVisitResidence(atlasSector)){
     ctx.fillStyle="#324954";ctx.textAlign="center";ctx.font="bold 15px Georgia";ctx.fillText("Residência bloqueada",w/2,h/2);atlasCartography.setPlaces([],w,h);paintAtlasCompass(ctx,w);return;
   }
@@ -2766,7 +2769,7 @@ function selectAtlasSector(id){
   atlasSector=id;atlasZoom=1;atlasPan={x:0,y:0};atlasCartography.setActive(id);syncLote8VerticalAtlas(mapDialog,id);
   for(const btn of mapDialog.querySelectorAll("[data-map-sector]"))btn.setAttribute("aria-pressed",String(btn.dataset.mapSector===id));
   for(const node of mapDialog.querySelectorAll("[data-academic-state]"))node.textContent=canVisitAcademic(node.dataset.academicState)?"Aberto":"Selado";
-  document.getElementById("atlasLegend").textContent=id===CORUJAL_ID&&!canVisitCorujal()?"Torre dos Mensageiros selada: conclua a Orientação Acadêmica.":id===CEREMONY_ID&&!canVisitCeremony()?(questStep===6?"Cerimônia concluída: não precisa repetir.":"Câmara selada: domine Lumen e acenda as três lanternas."):academicById(id)&&!canVisitAcademic(id)?"Setor ainda selado: siga a orientação acadêmica e a narrativa.":residenceById(id)&&!canVisitResidence(id)?"Residência bloqueada: é necessário autorização da casa.":districtById(id)&&!canVisitDistrict(id)?"Pátio selado: "+districtLockReason(id):id===CLOISTER_ID&&!canVisitCloister()?"Claustro selado: conclua a matrícula, Lumen e a Orientação Acadêmica do segundo nível.":id==="garden"&&!canVisitGarden()?"Jardins fechados: conclua a matrícula e Lumen. Acesso ainda bloqueado pelo portão no pátio.":"Seta verde: você • círculo dourado: objetivo • traços escuros: paredes e obstáculos. Use a pinça para aproximar ou consulte Todos os locais.";
+  document.getElementById("atlasLegend").textContent=id===CORUJAL_ID&&!canVisitCorujal()?"Torre dos Mensageiros selada: conclua a Orientação Acadêmica.":id===CEREMONY_ID&&!canVisitCeremony()?(questStep===6?"Cerimônia concluída: não precisa repetir.":"Câmara selada: domine Lumen e acenda as três lanternas."):academicById(id)&&!canVisitAcademic(id)?"Setor ainda selado: siga a orientação acadêmica e a narrativa.":residenceById(id)&&!canVisitResidence(id)?"Residência bloqueada: é necessário autorização da casa.":districtById(id)&&!canVisitDistrict(id)?"Pátio selado: "+districtLockReason(id):id===CLOISTER_ID&&!canVisitCloister()?"Claustro selado: conclua a matrícula, Lumen e a Orientação Acadêmica do segundo nível.":id==="garden"&&!canVisitGarden()?"Jardins fechados: conclua a matrícula e Lumen. Acesso ainda bloqueado pelo portão no pátio.":id==="hall"&&!canEnter()?"Térreo selado: conclua o prólogo e a cerimônia.":"Seta verde: você • círculo dourado: objetivo • traços escuros: paredes e obstáculos. Use a pinça para aproximar ou consulte Todos os locais.";
   syncGuideButtons();drawAtlas();
 }
 function getPanoramaProfile(){
@@ -2803,7 +2806,7 @@ function openAtlas(){
   clearDirectionalInput();
   document.getElementById("castleMapLocation").textContent="Você está em: "+currentAreaLocation().label;
   atlasDiscoveryRecords=recordedAtlasDiscoveries({items:readDiscoveryItems(localStorage),portraitPassage:narrativeProgress.portraitPassage,fieldNotes:narrativeProgress.fieldNotes});
-  const master=updateMasterAtlas(mapDialog,{atlasDiscoveryRecords,courtyard:courtyardMeta,academicState:getAcademicState(),canEnterHall:canEnter(),canEnterCeremony:canVisitCeremony(),canEnterGarden:canVisitGarden(),canEnterCloister:canVisitCloister(),canEnterDistrict:canVisitDistrict,canEnterResidence:canVisitResidence,privateWingFor,currentSector:activeRoom()});
+  const master=updateMasterAtlas(mapDialog,{ceremonyCompleted:questStep===6,atlasDiscoveryRecords,courtyard:courtyardMeta,academicState:getAcademicState(),canEnterHall:canEnter(),canEnterCeremony:canVisitCeremony(),canEnterGarden:canVisitGarden(),canEnterCloister:canVisitCloister(),canEnterDistrict:canVisitDistrict,canEnterResidence:canVisitResidence,privateWingFor,currentSector:activeRoom()});
   atlasCartography.setInventory(master);guideMaster=master;guideMasterKey="";
   const panoramaButton=document.getElementById("castleVistaButton"),profile=getPanoramaProfile();panoramaButton.hidden=!profile||!todayPanel.hidden;if(profile)panoramaButton.textContent=profile.button;
   mapDialog.showModal();selectAtlasSector(activeRoom());requestAnimationFrame(drawAtlas);
@@ -2885,6 +2888,7 @@ fetch("/assets/courtyard_meta.json").then(response => {
     ["lantern1",-6.8,-4.7,.14,.14],["lantern2",6.8,-4.7,.14,.14],
     ["elowen",0,-1.5,.57,.57]
   ]) meta.obstacles.push({id,minX:x-rx,maxX:x+rx,minZ:z-rz,maxZ:z+rz});
+  meta.anchors.noticeboard={...meta.anchors.noticeboard,x:8.6,z:-.2,radius:1.5};
   meta.obstacles.push(...gardenGatewayColliders);
   meta.anchors[gardenGate.id]=gardenGate;
   meta.anchors[cloisterGate.id]=cloisterGate;
@@ -3092,16 +3096,11 @@ scene.onBeforeRenderObservable.add(() => {
   updateTemporus(pauseMovement||dialogOpen?0:dt,now);
   if (frameCount % 6 === 0) {renderMiniMap();hybridCameraMenu?.refresh();}
   nearbyActor = null;
-  let nearestDistance = Infinity;
   const baseActors=inside&&atriumSurfaceId?(atriumFirstDoorAvailable(atriumSurfaceId,player.position.x,player.position.z,getAcademicState())?[ATRIUM_FIRST_DOOR]:[]):corujalActive?corujalPlan.actors:ceremonyActive?ceremonyPlan.actors:academicId?academicLocalActors():residenceHouse?residenceInteractions(residenceHouse,privateWingFor(residenceHouse)):districtId?districtById(districtId).actors:cloisterActive?cloisterActors:gardenActive?gardenActors:inside?(hall?.interactionActors||stops):storyActors;
-  for (const actor of temporusInteractionActors(researchInteractionActors(baseActors,frameCount))) {
-    if(actor.kind==="grand-stair-landing"&&!grandStairLandingAvailable(actor,player.position.x,player.position.z))continue;
-    const distance = Math.hypot(player.position.x - actor.x, player.position.z - actor.z);
-    if (distance <= actor.radius && distance < nearestDistance) {
-      nearbyActor = actor;
-      nearestDistance = distance;
-    }
-  }
+  const preferredId=inside&&!atriumSurfaceId&&registration<5?errands[registration]?.target:null;
+  nearbyActor=contextualActor(temporusInteractionActors(researchInteractionActors(baseActors,frameCount)),player.position,{
+    preferredId,blocked:isMovementBlocked,eligible:actor=>actor.kind!=="grand-stair-landing"||grandStairLandingAvailable(actor,player.position.x,player.position.z)
+  });
   nearbyLantern = null;
   let lanternDistance = Infinity;
   for (const lantern of hasLocalSector() ? [] : lanternTargets) {
@@ -3125,30 +3124,32 @@ scene.onBeforeRenderObservable.add(() => {
   else {arrivalExtension?.update(true,player.position.z);updateHallLocation(now);}
   const ghostController=currentGhostController();ghostController?.update(player.position,now*.001,camera);
   const ghostActor=atriumSurfaceId?null:ghostController?.interaction(player.position);
-  if(ghostActor&&(!nearbyActor||Math.hypot(ghostActor.x-player.position.x,ghostActor.z-player.position.z)<Math.hypot(nearbyActor.x-player.position.x,nearbyActor.z-player.position.z)))nearbyActor=ghostActor;
+  if(ghostActor&&!(preferredId&&nearbyActor?.id===preferredId)&&(!nearbyActor||Math.hypot(ghostActor.x-player.position.x,ghostActor.z-player.position.z)<Math.hypot(nearbyActor.x-player.position.x,nearbyActor.z-player.position.z)))nearbyActor=ghostActor;
   if(!nearbyActor&&!atriumSurfaceId&&(inside||academicId||residenceHouse||cloisterActive||districtId))nearbyActor=socialActorNearby(populationSocialActors(),player.position,isMovementBlocked);
   if(!hasLocalSector()&&narrativeProgress.research?.night){
     if(frameCount%12===0)selectNightLantern();
     const pulse=.9+.25*Math.sin(now*.004);
-    lanternLights.forEach((light,i)=>light.intensity=pulse+.12*i);
+    lanternLights.forEach((light,i)=>light.intensity=lanternTargets[i]?.lit?pulse+.12*i:0);
     outdoorResearch?.pulse(now);
   }
   const hint=frameHint;
-  if (questStep === 4 && nearbyLantern && !dialogOpen) {
+  const promptBlocked=movementBlockedByUI()||!todayPanel.hidden;
+  if (promptBlocked) {setUiText(hint,"");setUiDisplay(touchInteract,"none");}
+  else if (questStep === 4 && nearbyLantern) {
     setUiText(hint,"1 / LUMEN · " + nearbyLantern.id.toUpperCase());
     setUiText(touchInteract,"LUMEN ✦");
     setUiDisplay(touchInteract,"block");
   } else if (nearbyActor && !dialogOpen) {
     const station=contextualPractice(nearbyActor.id);
     const researchSpell=contextualResearchSpell(nearbyActor.id);
-    const needsLight=researchSpell==="lumen"||(inside && nearbyActor.requiresLight && !hall?.exploration?.isClaimed(nearbyActor.id));
+    const needsLight=registrationNeedsLumen(inside,registration,nearbyActor)||researchSpell==="lumen"||(inside && nearbyActor.requiresLight && !hall?.exploration?.isClaimed(nearbyActor.id));
     setUiText(hint,(station?station.name.toUpperCase()+" · ":researchSpell==="clarus"?"2 / CLARUS · ":needsLight ? "1 / LUMEN · " : "E / INTERAGIR · ") + nearbyActor.label);
     setUiText(touchInteract,station?station.name.toUpperCase()+" ✦":researchSpell==="clarus"?"CLARUS ✦":needsLight ? "LUMEN ✦" : nearbyActor.id==="academic-return"?(nearbyActor.destination==="hall"?"TÉRREO":"VOLTAR"):nearbyActor.kind==="grand-stair-landing"?"SUBIR":nearbyActor.kind==="stairs"?"ESCADARIA":nearbyActor.id==="residence-exit"?"TÉRREO":(nearbyActor.id==="residence-rest"||nearbyActor.id==="residence-private-rest")?"CAMA":(nearbyActor.id==="residence-chair"||nearbyActor.id==="residence-bench"||publicSeatTarget(activeRoom(),nearbyActor.id))?"SENTAR":(nearbyActor.id === "exit"||nearbyActor.id===gardenReturn.id||nearbyActor.id===cloisterReturn.id) ? "PÁTIO" :
       districtId&&nearbyActor.id===districtById(districtId).ret.id?"CLAUSTRO":nearbyActor.id==="corujal-exit"?"VOLTAR":nearbyActor.id===CORUJAL_LINK.id?"CORUJAL":nearbyActor.id==="ceremony-exit"?"PÁTIO":nearbyActor.id==="ceremony-basin"?"BACIA":nearbyActor.id === "portal" ? ((canEnter()||canVisitCeremony())?"ENTRAR":"EXAMINAR PORTAL") : nearbyActor.id==="elowen"?"Conversar · Mestra Elowen":nearbyActor.id==="mural"?"Ler mural":nearbyActor.label || "INTERAGIR");
     setUiAttribute(touchInteract,"aria-label","Interagir: "+nearbyActor.label);
     setUiDisplay(touchInteract,"block");
   } else {
-    setUiText(hint,areaLabel() + " · WASD / setas · E para interagir");
+    setUiText(hint,"");
     setUiDisplay(touchInteract,"none");
   }
   setUiHidden(frameActions,pauseMovement||dialogOpen);
@@ -3174,7 +3175,7 @@ scene.onBeforeRenderObservable.add(() => {
       recoveryFpsSamples = sampledFps > (isTouchDevice ? 40 : 56) ? recoveryFpsSamples + 1 : 0;
       // A 0–8 FPS interval is already a severe stall. Switch immediately;
       // waiting for a second sample leaves integrated GPUs unusable for seconds.
-      if (!emergencyRenderScale && (sampledFps < 8 || criticalFpsSamples >= 2)) {
+      if (softwareRendererDetected && !emergencyRenderScale && (sampledFps < 8 || criticalFpsSamples >= 2)) {
         emergencyRenderScale = true;
         autoQualityDowngraded = true;
         lowFpsSamples = 0;
@@ -3550,10 +3551,10 @@ function setQuality(mode) {
   // Safari/WebKit may hide WEBGL_debug_renderer_info. Unknown renderer means
   // start conservatively; the user can still raise quality explicitly.
   rendererInfoUnavailable = !detectedRendererName || /WebKit WebGL|unknown/i.test(detectedRendererName);
-  const selected = mode === "auto" ? (softwareRendererDetected || integratedGpuDetected || rendererInfoUnavailable || autoQualityDowngraded ? "low" : "balanced") : mode;
+  const selected = renderPolicy(mode).preset;
   const preset = DPR_CAPS[selected] ? selected : "balanced";
   activeQualityPreset = preset;
-  applyRenderScale(preset);
+  applyRenderScale(mode);
   scene.shadowsEnabled = useShadowMap && preset !== "low" && Boolean(shadows);
   scene.fogMode = preset === "low" || hasLocalSector() ? Scene.FOGMODE_NONE : Scene.FOGMODE_EXP2;
   const particleScale = preset === "low" ? 0 : (preset === "balanced" ? 0.65 : 1);

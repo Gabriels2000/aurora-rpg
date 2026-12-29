@@ -23,8 +23,9 @@ export function mountTechnicalHud(root=document,{clearInput=()=>{}}={}){
  const update=()=>{
   if(!panel.open)return;
   const quality=root.getElementById("qualityStatus")?.textContent||"—";
+  const requested=root.getElementById("quality")?.selectedOptions?.[0]?.textContent||"—";
   const engine=globalThis.__auroraDebug?.camera?.getScene?.()?.getEngine?.();
-  root.getElementById("technicalEffective").textContent="Qualidade efetiva: "+quality;
+  root.getElementById("technicalEffective").textContent="Selecionada: "+requested+" · Efetiva: "+quality+(globalThis.__auroraRenderPolicy?.()?.softwareFallback?" (WebGL software; compatibilidade)":"");
   root.getElementById("technicalResolution").textContent=engine?("Render: "+engine.getRenderWidth()+" × "+engine.getRenderHeight()+" · DPR "+(1/engine.getHardwareScalingLevel()).toFixed(2)):"Render: carregando";
  };
  panel.open=false;

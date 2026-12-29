@@ -174,3 +174,12 @@
   #book .grim-chapter{margin:0 0 9px;padding:4px 0 7px}
   #book .grim-footer{min-height:24px;padding:5px 8px;font-size:9px}
 }
+
+/* Readability on Safari and short portrait/landscape viewports. The book is
+   deliberately an opaque field journal, not a transparent overlay. */
+body #book[open]{background:#1c3437;color:#392c24;isolation:isolate;min-height:0}
+body #book #bookPages{min-height:0;flex:1 1 0;background:#f1e3c1;color:#382c23}
+body #book .grim-main{min-height:0;flex:1 1 0;color:#382c23;background-color:#f1e3c1}
+body #book .grim-panel{min-height:0;flex:1 1 0;color:#382c23;overflow-y:auto;-webkit-overflow-scrolling:touch}
+body #book .grim-tabs button{float:none}
+@media (max-width:600px){body #book .grim-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}

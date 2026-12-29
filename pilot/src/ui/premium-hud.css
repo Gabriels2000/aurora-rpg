@@ -41,7 +41,7 @@ body #miniMapPanel header strong{color:var(--aurora-parchment);font:700 11px Geo
 body #todayToggle,body #journeyButton,body #todayClose,body #closeCastleMap,body #bookClose,body #dialogClose,body #houseChoices button{min-height:44px;min-width:44px}
 body #todayPanel :is(h2,h3),body #castleMap h2,body #journey h2,body #book h2,body #narrativeDialog h2,body #lessonDialog h2{font-family:Georgia,serif;color:var(--aurora-parchment)}
 body :is(#castleMap,#journey,#book,#todayPanel,#narrativeDialog,#lessonDialog){border-color:var(--aurora-gold)!important;color:var(--aurora-text)}
-body :is(#journey,#todayPanel,#castleMap,#book){background:linear-gradient(145deg,var(--aurora-ink),#142633)}
+body :is(#journey,#todayPanel,#castleMap){background:linear-gradient(145deg,var(--aurora-ink),#142633)}
 body #journey button{min-height:44px}
 body #saveValidity{font-size:12px;color:var(--aurora-muted);line-height:1.4}
 body #dialogSpeaker{font:700 19px Georgia,serif;color:var(--aurora-parchment);margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid #b79a6055}
@@ -120,3 +120,6 @@ body:has(#todayPanel:not([hidden])) #touchInteract{visibility:hidden!important}
 body #screenOrientationHelp{display:none;grid-column:1/-1;margin:0;padding:9px 0;border-top:1px solid #b79a6044;color:#e5d8b8;font:12px/1.45 system-ui}
 body #screenOrientationHelp span{display:block;color:#b6c9ce;margin-top:3px}
 @media(pointer:coarse),(max-width:760px){body #screenOrientationHelp{display:block}}
+
+body #interactHint:empty{display:none}
+body:has(dialog[open]) #touchInteract,body:has(#storyDialog[style*="block"]) #touchInteract{visibility:hidden!important}

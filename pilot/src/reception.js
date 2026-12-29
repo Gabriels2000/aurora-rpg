@@ -11,8 +11,8 @@ import {Color3, DynamicTexture, Mesh, MeshBuilder, StandardMaterial, TransformNo
 
 export const stops = [
   ["veyr","Seraphina Veyr",0,-17],
-  ["register","Secretaria acadêmica",-7,-20],
-  ["director","Aldren Valemont",7,-20],
+  ["register","Ler registro da Secretaria",-7,-18.35,1.45],
+  ["director","Aldren Valemont",7,-18.35,1.45],
   ["seal","Salão de cerimônias",0,-26],
   ["stairs","Galeria central",0,-29.8],
   ["grand-stairs","Grande escadaria",0,-53.2,2.6],
@@ -21,7 +21,7 @@ export const stops = [
   ["monitor","Monitora da Academia",26.1,-52.8,2.0],
   ["student","Estudante da Academia",26.1,-37.4,2.0],
   ["exit","Voltar ao pátio",0,-10.8,3.4]
- ].map(([id,label,x,z,radius])=>({id,label,x,z,radius:radius || 2.15})).concat(staircaseLandings);
+ ].map(([id,label,x,z,radius])=>({id,label,x,z,radius:radius || 2.15,...(["register","director"].includes(id)?{approach:true}:{})})).concat(staircaseLandings);
 
 export const errands = [
   ["veyr","Fale com Seraphina","Encontre a vice-diretora no tapete azul da recepção.",

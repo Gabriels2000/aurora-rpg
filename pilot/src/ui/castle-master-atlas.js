@@ -57,8 +57,8 @@ export function updateMasterAtlas(dialog,options){
   const section=elem("section");section.style.cssText="padding:12px;border:1px solid #9c885c;border-radius:8px;background:#112639;margin-bottom:12px";
   const c=master.counts;
   section.append(elem("strong",c.levels+" níveis · "+c.academicRooms+" recintos acadêmicos nas plantas"));
-  const count=elem("p",c.sectors+" setores modelados · "+c.accessibleSectors+" autorizados no momento");count.style.cssText="margin:4px 0;font-size:12px;color:#e5d8b8";section.append(count);
-  const summary=elem("p",c.accessibleAcademic+" acessíveis agora · "+c.lockedAcademic+" selados. Térreo, casas e estufas são contabilizados separadamente.");
+  const count=elem("p",c.accessibleSectors+" de "+c.sectors+" setores autorizados nesta etapa da história");count.style.cssText="margin:4px 0;font-size:12px;color:#e5d8b8";section.append(count);
+  const summary=elem("p",c.accessibleAcademic+" de "+c.academicRooms+" recintos acadêmicos acessíveis agora. Os demais abrem pela narrativa; não é uma contagem de ambientes explorados.");
   summary.style.cssText="font-size:12px;margin:6px 0;color:#c1d2ce";section.append(summary);
   const hint=elem("p","Diagrama esquemático; não representa distâncias externas. Toque em um setor para consultar sua planta; não há viagem rápida.");
   hint.style.cssText="font-size:11px;color:#d4c4a2";section.append(hint);
@@ -72,7 +72,7 @@ export function updateMasterAtlas(dialog,options){
     const heading=elem("h3",name);heading.style.cssText="grid-column:1/-1;color:#e2c28d;font:600 12px Georgia;margin:8px 0 0";grid.append(heading);
     for(const s of sectors){
       const b=elem("button");b.type="button";b.dataset.masterSector=s.id;b.style.cssText="text-align:left;min-height:44px;overflow-wrap:break-word;line-height:1.3;font-size:12px;padding:8px;"+(s.status==="accessible"?"border-color:#9ac8af":"border-color:#786e61;background:#293343");
-      b.append(elem("span",s.label),elem("small",(s.status==="accessible"?"Aberto":"Selado")+(s.id===master.currentSector?" · Você está aqui":"")));
+      b.append(elem("span",s.label),elem("small",(s.status==="accessible"?"Aberto":s.id==="ceremony-selection"&&options.ceremonyCompleted?"Cerimônia concluída":"Selado")+(s.id===master.currentSector?" · Você está aqui":"")));
       b.lastChild.style.cssText="display:block;margin-top:3px;font-size:10px;color:#c1d2ce";
       b.addEventListener("click",()=>{const target=[...dialog.querySelectorAll("[data-map-sector]")].find(node=>node.dataset.mapSector===s.id);target?.click();details.open=false;});
       grid.append(b);

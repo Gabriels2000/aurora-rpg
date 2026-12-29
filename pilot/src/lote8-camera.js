@@ -1,7 +1,7 @@
 // Single-camera, opt-in exploration perspective. No meshes, extra camera,
 // render-target, scene mutations, permission bypass or additional lighting.
 export const CAMERA_MODE=Object.freeze({CLASSIC:"classic",NEAR:"near"});
-export const NEAR_CAMERA=Object.freeze({radius:3.55,minRadius:1.35,maxRadius:4.15,defaultBeta:1.20,minBeta:1.03,maxBeta:1.43,fov:55*Math.PI/180,pivot:1.20,transition:.48,sample:.19,recovery:4.8});
+export const NEAR_CAMERA=Object.freeze({radius:3.55,minRadius:1.35,maxRadius:4.15,defaultBeta:1.20,minBeta:.78,maxBeta:1.76,fov:55*Math.PI/180,pivot:1.20,transition:.48,sample:.19,recovery:4.8});
 export const CAMERA_PREF_KEY="aurora-camera-preferences-v1";
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=(n,f)=>Number.isFinite(n)?n:f;
@@ -50,7 +50,12 @@ export function safeNearRadius(player,alpha,beta,desired,isBlocked){
  }
  return allowed;
 }
-export function makeLote8Camera({camera,getPlayer,getZone,isBlocked,getRoom,storage,onClassicProjection=()=>{},clearInput=()=>{},reducedMotion=()=>false,onChange=()=>{},allow=()=>true}){
+export function chooseSafeNearPose(player,alpha,beta,desired,isBlocked){
+ const offsets=[0,Math.PI/6,-Math.PI/6,Math.PI/3,-Math.PI/3,Math.PI/2,-Math.PI/2,Math.PI];
+ for(const offset of offsets){const a=alpha+offset,radius=safeNearRadius(player,a,beta,desired,isBlocked);if(radius>=NEAR_CAMERA.minRadius)return {alpha:a,radius};}
+ return null;
+}
+export function makeLote8Camera({camera,getPlayer,getZone,isBlocked,getRoom,storage,onClassicProjection=()=>{},clearInput=()=>{},reducedMotion=()=>false,onChange=()=>{},allow=()=>true,recoverObstructed=false}){
  let prefs=readCameraPreferences(storage),mode=CAMERA_MODE.CLASSIC,saved=null,transition=null,reason="default-classic",nearAlpha=0,nearBeta=NEAR_CAMERA.defaultBeta,zoom=1,distance=NEAR_CAMERA.radius,requestedRadius=NEAR_CAMERA.radius,lastRoom=null,owner="classic",suspended=false,initialPreferencePending=prefs.mode===CAMERA_MODE.NEAR,retryDelay=0;
  const canUse=()=>{try{return positionFinite(getPlayer())&&getZone(getRoom(),getPlayer())===true;}catch{return false;}};
  const remember=(next)=>{prefs=cameraPreferences({...prefs,mode:next});writeCameraPreferences(storage,prefs);};
@@ -67,8 +72,8 @@ export function makeLote8Camera({camera,getPlayer,getZone,isBlocked,getRoom,stor
  function enter({persist=true,pref=false}={}){
   if(mode===CAMERA_MODE.NEAR)return true;
   if(!allow()||!canUse()){reason="zone-unavailable";announce();return false;}
-  const p=getPlayer(),alpha=behindPlayerYaw(p.yaw),beta=NEAR_CAMERA.defaultBeta;
-  const radius=safeNearRadius(p,alpha,beta,NEAR_CAMERA.radius,isBlocked);
+  const p=getPlayer(),beta=NEAR_CAMERA.defaultBeta;let alpha=behindPlayerYaw(p.yaw),radius=safeNearRadius(p,alpha,beta,NEAR_CAMERA.radius,isBlocked);
+  if(recoverObstructed&&radius<NEAR_CAMERA.minRadius){const fallback=chooseSafeNearPose(p,alpha,beta,NEAR_CAMERA.radius,isBlocked);if(fallback){alpha=fallback.alpha;radius=fallback.radius;}}
   if(radius<NEAR_CAMERA.minRadius){reason="blocked-no-safe-near-pose";announce();return false;}
   saved={projection:camera.mode,alpha:camera.alpha,beta:camera.beta,radius:camera.radius,fov:camera.fov,minZ:camera.minZ,lowerBetaLimit:camera.lowerBetaLimit,upperBetaLimit:camera.upperBetaLimit,target:point(camera.target),half:camera.orthoTop,aspect:Math.abs(camera.orthoRight/Math.max(.001,camera.orthoTop))||1};
   nearAlpha=alpha;nearBeta=beta;zoom=1;distance=radius;requestedRadius=NEAR_CAMERA.radius;lastRoom=getRoom();initialPreferencePending=false;mode=CAMERA_MODE.NEAR;owner="exploration";reason=pref?"saved-preference":"manual";clearInput();if(persist)remember(mode);
@@ -95,8 +100,12 @@ export function makeLote8Camera({camera,getPlayer,getZone,isBlocked,getRoom,stor
   const t=transition?clamp(transition.elapsed/NEAR_CAMERA.transition,0,1):1,blend=smooth(t);
   const alpha=transition?transition.alpha+angleDelta(transition.alpha,nearAlpha)*blend:camera.alpha+angleDelta(camera.alpha,nearAlpha)*(1-Math.exp(-12*dt));
   const beta=transition?lerp(transition.beta,nearBeta,blend):lerp(camera.beta,nearBeta,1-Math.exp(-12*dt));
-  const a=transition?alpha:dt===0?nearAlpha:alpha,b=transition?beta:dt===0?nearBeta:beta;
-  const safe=safeNearRadius(p,a,b,requestedRadius,isBlocked);
+  let a=transition?alpha:dt===0?nearAlpha:alpha;const b=transition?beta:dt===0?nearBeta:beta;
+  let safe=safeNearRadius(p,a,b,requestedRadius,isBlocked);
+  if(recoverObstructed&&safe<NEAR_CAMERA.minRadius){
+   const fallback=chooseSafeNearPose(p,nearAlpha,b,requestedRadius,isBlocked);
+   if(fallback){a=nearAlpha=fallback.alpha;safe=fallback.radius;reason="collision-reposition";}
+  }
   if(safe<NEAR_CAMERA.minRadius){restoreClassic("blocked-no-safe-near-pose");return false;}
   // Immediate inward collision correction; outward recovery biased slow.
   distance=safe<distance?safe:lerp(distance,safe,1-Math.exp(-NEAR_CAMERA.recovery*dt));
