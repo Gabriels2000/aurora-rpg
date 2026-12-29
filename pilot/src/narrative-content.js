@@ -49,9 +49,9 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch05_route","O caminho das três estufas","Reconhecer os percursos permitidos e documentar a localização segura.")
     ]),
     ch("y1_ch06","Os registros da fundação",[
-      m("y1_ch06_archive","A consulta autorizada","Investigar na Biblioteca/Arquivo registros ligados ao medalhão com permissão acadêmica."),
-      m("y1_ch06_compare","Duas fontes, uma pista","Comparar autoria, data, procedência e referências das páginas de fundação."),
-      m("y1_ch06_verify","Uma anotação verificada","Demonstrar a interpretação de uma pista sem inventar conclusões.")
+      m("y1_ch06_archive","A consulta autorizada","Conclua Tradição oral e registro (História 02) e consulte o índice na Sala de Estudo Silencioso, dentro da Biblioteca autorizada.",["historyConsulted"],["botanyVerified","historySourceDone","libraryAuthorized"]),
+      m("y1_ch06_compare","Duas fontes, uma pista","Leve a Anotação da guardiã e a Folha dos primeiros arquitetos ao Mezanino de leitura autorizado para comparar as duas fontes.",["historyCompared"],["historyConsulted","architectPage","guardianPage","mezzanineAuthorized"]),
+      m("y1_ch06_verify","Uma anotação verificada","Retorne à Biblioteca Central e relacione as duas fontes ao registro de Sol, sem transformar hipótese em certeza.",["historyVerified"],["historyCompared"])
     ],[
       m("y1_ch06_sources","O índice do arquivo","Localizar documentos permitidos pela catalogação."),
       m("y1_ch06_review","Revisão de História","Aplicar o método de pesquisa a registros efetivamente consultados.")

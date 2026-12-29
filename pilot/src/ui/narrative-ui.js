@@ -67,6 +67,10 @@ export function mountNarrativeUI({getView,canOpen,clearInput,doc=document}){
       content.append(node("h3","CADERNO DE CAMPO · ECOS NAS ESTUFAS"));
       for(const note of view.botanyNotes){const p=node("p",note.title+" · "+note.place+" — "+note.detail);p.dataset.botanyNote="recorded";content.append(p);}
     }
+    if(view.historyNotes?.length){
+      content.append(node("h3","REGISTROS DA FUNDAÇÃO"));
+      for(const note of view.historyNotes){const p=node("p",note.title+" · "+note.place+" — "+note.detail);p.dataset.historyNote="recorded";content.append(p);}
+    }
     for(const chapter of view.chapters){
       const details=node("details");details.dataset.chapterId=chapter.id;details.dataset.state=chapter.status;
       details.open=chapter.status==="active";

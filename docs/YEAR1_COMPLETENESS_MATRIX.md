@@ -79,3 +79,10 @@ Três missões principais agora jogáveis no candidato isolado: consulta botâni
 - Pré-requisito real e feedback de erro nos atores físicos; travessia das pontes por analógico touch, retomada após recarga, Crônicas do capítulo 5 concluídas e capítulo 6 torna-se ativo.
 - Salvamento: 17 casos portáteis aceitos e 27 rejeitados, incluindo ordem adulterada e falta da aula; recuperação de registro botânico inválido preserva as dez runas, horário e primeiro selo legítimos, inclusive posição na Câmara.
 - Build, integração Chromium touch e restauração local/portátil aprovados. CI do checkpoint posterior ainda pendente. Total: 21 missões efetivamente representadas por ações/estados jogáveis de 60 planejadas (há capítulos parcialmente implementados); 20 aulas.
+
+### Continuação narrativa — Capítulo 6, Os registros da fundação (não publicada)
+
+Três missões principais agora jogáveis na Sala de Estudo Silencioso, Mezanino e Biblioteca Central, usando a aula História 02 e os dois documentos já existentes no mundo. O jogador analisa a procedência, recupera a Folha dos primeiros arquitetos no baú real se ainda não a encontrou, compara as fontes no mezanino autorizado e contextualiza Sol. Nenhuma entrada no Arquivo Histórico do ano 2, item fictício, novo poder ou revelação futura.
+- Integração Chromium touch: aula legítima, feedback de erros, coleta física da página, transições autorizadas, retomada da segunda evidência, capítulo 6 concluído e capítulo 7 ativo, registro dos três documentos no caderno. A primeira abertura do selo e a investigação botânica permanecem preservadas.
+- Testes de save: 20 casos aceitos e 29 rejeitados; localmente a corrupção isolada de histórico preserva a investigação botânica, o relógio e o primeiro selo legítimo. Exportação/importação pelo navegador aprovada no checkpoint que integra capítulos 5 e 6.
+- Build e testes locais aprovados. CI do checkpoint posterior pendente; 24 missões efetivamente representadas por ações/estados jogáveis, 20 aulas. Conteúdo e áreas futuras continuam assinalados como planejados.

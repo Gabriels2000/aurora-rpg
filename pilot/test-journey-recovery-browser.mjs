@@ -42,7 +42,7 @@ async function caseRun(label,position,story,expected,check){
   await p.waitForFunction(expected=>{const d=window.__auroraDebug;return Math.hypot(d.player.position.x-expected.x,d.player.position.z-expected.z)<.12;},expected,{timeout:15000,polling:100});
   await p.evaluate(()=>window.__auroraDebug.saveStory());
   const s=await snapshot(p);expectPos(s,expected.room,expected.x,expected.z);
-  assert.equal(s.story.registration,5);assert.equal(s.story.selectedHouse,"Aurora");assert.deepEqual(s.story.lessonProgress,lessons);
+  assert.equal(s.story.registration,5);assert.equal(s.story.selectedHouse,"Aurora");assert.deepEqual(s.story.lessonProgress,story.lessonProgress??lessons);
   if(check)await check(p,s);
   console.log("JOURNEY_LOCAL_RECOVERY_CASE_PASS",label,JSON.stringify(expected));
  }finally{await context.close();}
@@ -78,6 +78,16 @@ try{
  await caseRun("invalid garden coordinate",{room:"garden",x:100,z:100},enrolled,{room:"garden",x:0,z:5.25},async(p,s)=>assert.equal(s.story.temporusBonded,true));
  await caseRun("first seal legitimate room",{room:"academic-basement",x:sealX,z:sealZ},fullNight,{room:"academic-basement",x:sealX,z:sealZ},async(p,s)=>{assert.equal(s.story.actionBlockIndex,12);assert.deepEqual(s.story.narrativeProgress,fullNight.narrativeProgress);});
  await caseRun("invalid optional botany preserves prior night and seal",{room:"academic-basement",x:sealX,z:sealZ},{...fullNight,narrativeProgress:{...fullNight.narrativeProgress,botany:{version:1,evidence:["verify-syl"]}}},{room:"academic-basement",x:sealX,z:sealZ},async(p,s)=>{assert.equal(s.story.actionBlockIndex,12);assert.deepEqual(s.story.narrativeProgress,fullNight.narrativeProgress);});
+ let extraLessons=lessons;
+ for(const id of ["y1_herbologia_02","y1_historia_02"]){
+   const l=LESSONS.find(l=>l.id===id);
+   for(const stage of l.stages)for(const option of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){
+     const a=applyLessonAction(extraLessons,id,{type:stage.type==="dialogue"?"continue":"select",id:option});assert(a.ok);extraLessons=a.progress;
+   }
+ }
+ const validBotany={version:1,evidence:["observe-herbs","compare-collection","verify-syl"]};
+ const brokenHistory={...fullNight,lessonProgress:extraLessons,narrativeProgress:{...fullNight.narrativeProgress,botany:validBotany,historyInvestigation:{version:1,evidence:["verify-note"]}}};
+ await caseRun("invalid history preserves valid botanical records and seal",{room:"academic-basement",x:sealX,z:sealZ},brokenHistory,{room:"academic-basement",x:sealX,z:sealZ},async(p,s)=>{assert.equal(s.story.actionBlockIndex,12);assert.deepEqual(s.story.narrativeProgress,{...fullNight.narrativeProgress,botany:validBotany});});
  const forgedSeal={...fullNight,academicAccess:{...access,permanent:[]}};
  await caseRun("forged first seal with invalid grants",{room:"academic-basement",x:sealX,z:sealZ},forgedSeal,{room:"court",x:0,z:10},async(p,s)=>{assert.equal(s.story.actionBlockIndex,0);assert.equal(s.story.narrativeProgress.research.seal,false);assert(!s.story.academicAccess.permanent.includes("academic-basement"));});
  assert.deepEqual(errors,[]);console.log("JOURNEY_LOCAL_SAFE_RECOVERY_PORTABLE_REJECTION_NIGHT_SEAL_STORY_PRESERVED_PASS");

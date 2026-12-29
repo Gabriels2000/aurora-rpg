@@ -16,7 +16,7 @@ import {residenceWings,wingById,wingAssignmentAllowed,canEnterPrivateWing} from 
 import { arrivalComplete, endDayStatus, nextScheduleBlock, nextArrivalDay, normalizeBlockMinute, addBlockMinutes, formatGameTime, advanceExplorationClock } from "./school-day.js";
 import {LESSONS,emptyLessonProgress,normalizeLessonProgress,completedLessons,isValidLessonProgress,lessonRecord} from "./lesson-engine.js";
 import {mountLessonUI} from "./ui/lesson-ui.js";
-import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeProgressCoherent,narrativeFacts,narrativeView,guardianChoices,guardianAction,applyResearchAction,applyBotanyAction} from "./narrative-engine.js";
+import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeProgressCoherent,narrativeFacts,narrativeView,guardianChoices,guardianAction,applyResearchAction,applyBotanyAction,applyHistoryInvestigationAction} from "./narrative-engine.js";
 import {researchAuthorizationChoices,runeActorAvailable,researchSpellForActor} from "./research-engine.js";
 import {mountResearchGlyphs} from "./research-world.js";
 import {mountNarrativeUI} from "./ui/narrative-ui.js";
@@ -556,7 +556,7 @@ try {
     if(closedReady)lessonProgress=normalizeLessonProgress(storySave.lessonProgress);
     const verifiedStory=()=>({...storySave,...base,actionDay,actionBlockIndex,arrivalDayClosed:closedReady,lessonProgress,academicAccess});
     const validNight=closedReady&&actionBlockIndex===12&&!!storySave.narrativeProgress?.research?.night&&
-      narrativeProgressCoherent({...storySave.narrativeProgress,botany:undefined},narrativeFacts(verifiedStory(),wallet));
+      narrativeProgressCoherent({...storySave.narrativeProgress,botany:undefined,historyInvestigation:undefined},narrativeFacts(verifiedStory(),wallet));
     if(closedReady&&actionBlockIndex!==0&&!validNight)actionBlockIndex=0;
     actionMinute=actionBlockIndex===storySave.actionBlockIndex?normalizeBlockMinute(actionBlockIndex,storySave.actionMinute):0;
     arrivalDayClosed=closedReady&&(actionBlockIndex===0||validNight);
@@ -1409,23 +1409,24 @@ function researchDialogue(action){
   }
   return true;
 }
-function botanyDialogue(action){
-  const result=applyBotanyAction(narrativeProgress,getNarrativeFacts(),{...action,room:activeRoom()});
+function fieldInvestigationDialogue(kind,action){
+  const room=activeRoom(),history=kind==="history",apply=history?applyHistoryInvestigationAction:applyBotanyAction;
+  const result=apply(narrativeProgress,getNarrativeFacts(),{...action,room});
   if(!result.handled)return false;
   if(result.changed&&!saveNarrativeProgress(result.progress)){
     speak("Não foi possível guardar a observação. Verifique o armazenamento e tente novamente.");return true;
   }
-  speak(result.message,result.completed?"success":null,result.completed?"Ecos nas Estufas · concluído":null);
+  speak(result.message,result.completed?"success":null,result.completed?(history?"Registros da fundação · concluído":"Ecos nas Estufas · concluído"):null);
   if(result.choices){
     const choices=document.createElement("div");choices.id="narrativeChoices";
     choices.style.cssText="display:grid;gap:7px;margin:0 0 10px;max-height:42vh;overflow:auto";
     for(const option of result.choices){
-      const button=document.createElement("button");button.type="button";button.dataset.botanyAnswer=option.id;
+      const button=document.createElement("button");button.type="button";button.dataset[history?"historyAnswer":"botanyAnswer"]=option.id;
       button.textContent=option.label;
       button.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf;text-align:left";
       button.addEventListener("click",()=>{
-        if(!gardenActive||nearbyActor?.id!==action.actor||!dialogOpen)return;
-        botanyDialogue({type:"answer",actor:action.actor,choice:option.id});
+        if(activeRoom()!==room||nearbyActor?.id!==action.actor||!dialogOpen)return;
+        fieldInvestigationDialogue(kind,{type:"answer",actor:action.actor,choice:option.id});
       });
       choices.append(button);
     }
@@ -1518,6 +1519,7 @@ function interact() {
     if(actor?.kind==="stairs")return academicStairChoices();
     if(actor?.kind==="link")return canVisitAcademic(actor.destination)?changeRoom(false,false,null,actor.destination):speak("A escadaria está selada. Consulte a orientação acadêmica deste setor.");
     const granted=grantAcademicActor(actor);if(granted)return speak(granted);
+    if(fieldInvestigationDialogue("history",{type:"interact",actor:actor?.id}))return;
     if(openAcademicLesson(actor))return;
     return speak(actor?.message||"Explore as salas abertas. A escadaria principal leva aos demais níveis autorizados.");
   }
@@ -1544,7 +1546,7 @@ function interact() {
   }
   if(gardenActive){
     if(researchDialogue({type:"interact",actor:nearbyActor?.id}))return;
-    if(botanyDialogue({type:"interact",actor:nearbyActor?.id}))return;
+    if(fieldInvestigationDialogue("botany",{type:"interact",actor:nearbyActor?.id}))return;
     if(nearbyActor?.id===TEMPORUS_ENCOUNTER.id)return offerTemporusBond();
     if(nearbyActor?.id===gardenReturn.id)return changeRoom(false);
     const granted=grantAcademicActor(nearbyActor);if(granted)return speak(granted);

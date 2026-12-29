@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {validatePortableJourney} from "./src/journey.js";
 import {LESSONS,emptyLessonProgress,applyLessonAction} from "./src/lesson-engine.js";
 import {RESEARCH_RUNES,emptyResearch} from "./src/research-engine.js";
-import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeFacts,applyBotanyAction,narrativeView} from "./src/narrative-engine.js";
+import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeFacts,applyBotanyAction,applyHistoryInvestigationAction,narrativeView} from "./src/narrative-engine.js";
 import {ACADEMIC_ACCESS_EVENTS,emptyAcademicAccess,grantAcademicAccess,academicStateFromSave} from "./src/academic-access.js";
 import {academicPlan,academicBlocked,canRestoreAcademicPosition} from "./src/academic-sectors.js";
 import {createSchoolEventEngine,isSchoolEventSaveValid} from "./src/school-events.js";
@@ -95,6 +95,33 @@ rejects("botany forged without second Herbology lesson",backup(pos("garden",0,-2
 const invalidBotany={...botany,botany:{version:1,evidence:["verify-syl"]}};
 rejects("botany forged by skipping evidence order",backup(pos("garden",0,-2.1),{...botanist,narrativeProgress:invalidBotany}));
 assert.deepEqual(normalizeNarrativeProgress(invalidBotany,botanyFacts),sealed.narrativeProgress,"Local recovery must preserve valid prior seal");
+const history2=LESSONS.find(l=>l.id==="y1_historia_02");
+let historianLessons=botanyLessons;
+for(const stage of history2.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){
+ const result=applyLessonAction(historianLessons,history2.id,{type:stage.type==="dialogue"?"continue":"select",id});assert(result.ok);historianLessons=result.progress;
+}
+const historian={...botanist,lessonProgress:historianLessons,narrativeProgress:botany};
+const twoPages={...wallet,inventory:[...wallet.inventory,{id:"aurora_page_first_architects",quantity:1}]};
+const historyFacts=narrativeFacts(historian,twoPages),missingSourceFacts=narrativeFacts(historian,wallet);
+let history=botany;
+const archivePath=[["academic-floor-6","academic-info-sala_de_estudo_silencioso","index-sources"],["academic-library-mezzanine","academic-info-mezanino_leitura","separate-evidence"],["academic-floor-6","academic-info-biblioteca_central","context-only"]];
+assert(!applyHistoryInvestigationAction(sealed.narrativeProgress,historyFacts,{room:archivePath[0][0],actor:archivePath[0][1],type:"answer",choice:archivePath[0][2]}).handled);
+assert(!applyHistoryInvestigationAction(history,botanyFacts,{room:archivePath[0][0],actor:archivePath[0][1],type:"answer",choice:archivePath[0][2]}).changed);
+assert(!applyHistoryInvestigationAction(history,historyFacts,{room:"court",actor:archivePath[0][1],type:"answer",choice:archivePath[0][2]}).handled);
+for(const [index,[room,actor,choice]] of archivePath.entries()){
+ if(index===1)assert(!applyHistoryInvestigationAction(history,missingSourceFacts,{room,actor,type:"answer",choice}).changed);
+ const r=applyHistoryInvestigationAction(history,historyFacts,{room,actor,type:"answer",choice});assert(r.changed);history=r.progress;
+ assert.deepEqual(history.research,sealed.narrativeProgress.research);assert.deepEqual(history.botany,botany.botany);
+ accepts("historical source evidence "+choice,backup(pos(room,0,5.9),{...historian,narrativeProgress:history},twoPages));
+}
+assert.equal(narrativeView(history,historyFacts).chapters[5].status,"complete");
+assert.equal(narrativeView(history,historyFacts).current.id,"y1_ch07");
+assert.equal(narrativeView(history,historyFacts).historyNotes.length,3);
+rejects("historical investigation forged without architects page",backup(pos("academic-floor-6",0,5.9),{...historian,narrativeProgress:history},wallet));
+rejects("historical investigation forged with only last evidence",backup(pos("academic-floor-6",0,5.9),{...historian,narrativeProgress:{...history,historyInvestigation:{version:1,evidence:["verify-note"]}}},twoPages));
+const brokenHistory={...history,historyInvestigation:{version:1,evidence:["verify-note"]}};
+assert.deepEqual(normalizeNarrativeProgress(brokenHistory,historyFacts),botany,"Recovery must retain valid botanical and first-seal records");
+
 
 rejects("same room before seal",backup(pos("academic-basement",...point),night));
 rejects("seal before observed night",backup(pos("academic-basement",0,5.9),{...sealed,narrativeProgress:{...sealed.narrativeProgress,research:{...sealed.narrativeProgress.research,night:"authorized"}}}));
