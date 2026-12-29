@@ -1,17 +1,19 @@
 {
   "sectorId": "ground-floor-main",
-  "label": "Térreo ampliado — Recepção e Galeria de Ligação",
+  "label": "Térreo ampliado — Recepção, Galeria e Alas Laterais",
   "status": "G0_IN_PROGRESS",
   "scope": [
     "Recepção principal ampliada",
     "Galeria longitudinal de circulação",
-    "Escadaria existente mantida selada",
-    "Portais laterais visíveis e selados, sem acesso"
+    "Ala lateral Oeste explorável",
+    "Ala lateral Leste explorável",
+    "Quatro passagens abertas: duas por ala, em Z=-50.5 e Z=-39.5",
+    "Escadaria existente mantida selada"
   ],
   "bounds": {
-    "minX": -16,
-    "maxX": 16,
-    "minZ": -57,
+    "minX": -31,
+    "maxX": 31,
+    "minZ": -57.5,
     "maxZ": -8
   },
   "walkable": [
@@ -26,6 +28,18 @@
       "maxX": 2.9,
       "minZ": -15,
       "maxZ": -8
+    },
+    {
+      "minX": -29.8,
+      "maxX": -12.7,
+      "minZ": -55.2,
+      "maxZ": -34.8
+    },
+    {
+      "minX": 12.7,
+      "maxX": 29.8,
+      "minZ": -55.2,
+      "maxZ": -34.8
     }
   ],
   "anchors": {
@@ -40,10 +54,46 @@
       "z": -56.5,
       "anchorVerified": false,
       "snapTargetY": null
+    },
+    "westWingCenter": {
+      "x": -22.175,
+      "z": -45.25,
+      "anchorVerified": false,
+      "snapTargetY": null
+    },
+    "eastWingCenter": {
+      "x": 22.175,
+      "z": -45.25,
+      "anchorVerified": false,
+      "snapTargetY": null
+    },
+    "westNorthPassage": {
+      "x": -14.8,
+      "z": -50.5,
+      "anchorVerified": false,
+      "snapTargetY": null
+    },
+    "westSouthPassage": {
+      "x": -14.8,
+      "z": -39.5,
+      "anchorVerified": false,
+      "snapTargetY": null
+    },
+    "eastNorthPassage": {
+      "x": 14.8,
+      "z": -50.5,
+      "anchorVerified": false,
+      "snapTargetY": null
+    },
+    "eastSouthPassage": {
+      "x": 14.8,
+      "z": -39.5,
+      "anchorVerified": false,
+      "snapTargetY": null
     }
   },
   "anchorVerified": false,
-  "assetPath": null,
+  "assetPath": "Procedural Babylon.js meshes batched by shared material in pilot/src/reception.js",
   "snapTargetY": null,
   "loadPolicy": "SectorManager.load: unload current sector before creating a different sector; lazy-create ground-floor-main on first entry",
   "budgets": {
