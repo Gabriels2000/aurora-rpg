@@ -67,10 +67,13 @@ function probeSoftwareRenderer() {
 }
 const softwareRendererHint = probeSoftwareRenderer();
 let softwareRendererDetected = softwareRendererHint;
+let integratedGpuDetected = false;
+let detectedRendererName = "";
+let activeQualityPreset = "balanced";
 let autoQualityDowngraded = false;
 let emergencyRenderScale = false;
 function qualityLabel(mode) {
-  const selected = mode === "auto" ? (softwareRendererDetected || autoQualityDowngraded ? "low" : "balanced") : mode;
+  const selected = mode === "auto" ? (softwareRendererDetected || integratedGpuDetected || autoQualityDowngraded ? "low" : "balanced") : mode;
   return selected === "low" ? "Baixa" : (selected === "high" ? "Alta" : "Equilibrada");
 }
 quality?.addEventListener("change", () => {
@@ -101,7 +104,7 @@ function applyRenderScale(mode) {
   const mobileCaps = { low: 0.78, balanced: 0.92, high: 1.05 };
   const mobileCap = mobileCaps[mode] || mobileCaps.balanced;
   const desktopCap = DPR_CAPS[mode] || DPR_CAPS.balanced;
-  const maxDpr = softwareRendererDetected ? 0.25 : (emergencyRenderScale ? 0.3 : (isMobile ? mobileCap : desktopCap));
+  const maxDpr = softwareRendererDetected ? 0.25 : (integratedGpuDetected && mode === "low" ? 0.45 : (emergencyRenderScale ? 0.3 : (isMobile ? mobileCap : desktopCap)));
   const effectiveDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
   engine.setHardwareScalingLevel(1 / effectiveDpr);
 }
@@ -856,7 +859,8 @@ function showRoom(enabled) {
   outdoorRoot?.setEnabled(!inside);
   for (const mesh of outdoorDetails) mesh.setEnabled(!inside);
   for (const system of [autumnLeaves, warmFireflies]) {
-    if (inside) { system.stop(); system.reset(); } else system.start();
+    if (inside || activeQualityPreset === "low") { system.stop(); system.reset(); }
+    else system.start();
   }
   scene.clearColor = inside ? new Color4(.042,.066,.102,1) : new Color4(.18,.25,.34,1);
   document.querySelector("#miniMapPanel strong").textContent = inside ? "TÉRREO" : "MAPA DO PÁTIO";
@@ -1145,7 +1149,8 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
       estimatedGeometryMiB:+(estimatedGeometryBytes/1048576).toFixed(2),estimatedTextureMiB:+(estimatedTextureBytes/1048576).toFixed(2),
       estimatedSceneResourceMiB:+((estimatedGeometryBytes+estimatedTextureBytes)/1048576).toFixed(2),
       vramMeasurement:"estimate only; browser does not expose physical GPU VRAM",
-      effectiveDpr:1/engine.getHardwareScalingLevel(),softwareRendererDetected,shadowsEnabled:scene.shadowsEnabled,
+      effectiveDpr:1/engine.getHardwareScalingLevel(),softwareRendererDetected,integratedGpuDetected,
+      rendererName:detectedRendererName,qualityPreset:activeQualityPreset,shadowsEnabled:scene.shadowsEnabled,
       renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight()
     };
   },
@@ -1293,7 +1298,7 @@ function isMovementBlocked(px, pz) {
 
 const CAMERA_FOLLOW = Object.freeze({ smoothing: 12, minX: -18, maxX: 18, minZ: -15.5, maxZ: 15.5, targetY: 2.25 });
 function updateCameraFollow(dt) {
-  const desiredX = Math.max(CAMERA_FOLLOW.minX, Math.min(CAMERA_FOLLOW.maxX, player.position.x));
+  const desiredX = inside ? player.position.x : Math.max(CAMERA_FOLLOW.minX, Math.min(CAMERA_FOLLOW.maxX, player.position.x));
   const desiredZ = inside ? player.position.z : Math.max(CAMERA_FOLLOW.minZ, Math.min(CAMERA_FOLLOW.maxZ, player.position.z));
   const blend = 1 - Math.exp(-CAMERA_FOLLOW.smoothing * Math.max(0, Math.min(dt, 0.05)));
   camera.target.x += (desiredX - camera.target.x) * blend;
@@ -1368,8 +1373,12 @@ scene.onBeforeRenderObservable.add(() => {
     // Deterministic low-cost movement: the previous collision coordinator could
     // swallow input on devices where no active collision meshes were registered.
     // Resolve the intended position explicitly, then mirror it to the visual root.
-    const nextX = Math.max(-19.2, Math.min(19.2, player.position.x + x * speed * dt));
-    const nextZ = Math.max(inside ? -56.2 : -15.2, Math.min(15.2, player.position.z + z * speed * dt));
+    const nextX = inside
+      ? Math.max(plan.bounds.minX + 0.7, Math.min(plan.bounds.maxX - 0.7, player.position.x + x * speed * dt))
+      : Math.max(-19.2, Math.min(19.2, player.position.x + x * speed * dt));
+    const nextZ = inside
+      ? Math.max(plan.bounds.minZ + 0.7, Math.min(plan.bounds.maxZ - 0.7, player.position.z + z * speed * dt))
+      : Math.max(-15.2, Math.min(15.2, player.position.z + z * speed * dt));
     // A legacy save may be inside a newly solid prop. Allow only motion out
     // of its footprint until clear, without snapping or moving the spawn.
     const blockedX = blocksStep(player.position.x,player.position.z,nextX,player.position.z);
@@ -1770,17 +1779,22 @@ function setQuality(mode) {
   // than reporting an unusable frame rate; real Intel/AMD/NVIDIA GPUs retain
   // the balanced desktop preset and the user can still override it manually.
   const gl = engine._gl;
-  const rendererInfo = (() => {
+  detectedRendererName = (() => {
     try {
       const ext = gl?.getExtension("WEBGL_debug_renderer_info");
       return ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || "") : "";
     } catch { return ""; }
   })();
-  softwareRendererDetected = softwareRendererHint || /swiftshader|llvmpipe|software rasterizer/i.test(rendererInfo);
-  const selected = mode === "auto" ? (softwareRendererDetected || autoQualityDowngraded ? "low" : "balanced") : mode;
+  softwareRendererDetected = softwareRendererHint || /swiftshader|llvmpipe|software rasterizer/i.test(detectedRendererName);
+  // The reference PC uses Intel UHD 620 (8th-gen i5). Start it on the
+  // genuinely low-cost path instead of making the user endure 0–3 FPS first.
+  integratedGpuDetected = /Intel[^\n]*(?:UHD Graphics 620|HD Graphics 5\d\d|HD Graphics 6\d\d)/i.test(detectedRendererName);
+  const selected = mode === "auto" ? (softwareRendererDetected || integratedGpuDetected || autoQualityDowngraded ? "low" : "balanced") : mode;
   const preset = DPR_CAPS[selected] ? selected : "balanced";
+  activeQualityPreset = preset;
   applyRenderScale(preset);
   scene.shadowsEnabled = useShadowMap && preset !== "low" && Boolean(shadows);
+  scene.fogMode = preset === "low" ? Scene.FOGMODE_NONE : Scene.FOGMODE_EXP2;
   const particleScale = preset === "low" ? 0 : (preset === "balanced" ? 0.65 : 1);
   autumnLeaves.emitRate = Math.round(8 * particleScale);
   warmFireflies.emitRate = Math.round(2 * particleScale);
