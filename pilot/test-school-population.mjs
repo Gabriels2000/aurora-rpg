@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import {NullEngine,Scene,TransformNode} from '@babylonjs/core';
 import {blocked} from './src/reception.js';
+import {residenceBlocked} from './src/house-residence.js';
 import {academicPlan,academicBlocked} from './src/academic-sectors.js';
-import {SCHOOL_HOUSES,createStudentRoster,createFacultyRoster,schoolClock,studentDuty,teacherDuty,residentCandidates,validPopulationRoutes,GROUND_POPULATION_ROUTES,FLOOR2_POPULATION_ROUTES,academicPopulationRoutes,dailyRoutine,routineGesture,mountSchoolPopulation} from './src/school-population.js';
+import {SCHOOL_HOUSES,createStudentRoster,createFacultyRoster,schoolClock,studentDuty,teacherDuty,residentCandidates,validPopulationRoutes,GROUND_POPULATION_ROUTES,RESIDENCE_POPULATION_ROUTES,FLOOR2_POPULATION_ROUTES,academicPopulationRoutes,dailyRoutine,routineGesture,mountSchoolPopulation} from './src/school-population.js';
 const base=createStudentRoster(),expanded=createStudentRoster(48),faculty=createFacultyRoster();
 assert.equal(base.length,192);assert.equal(expanded.length,384);assert.equal(faculty.length,36);assert.equal(new Set(faculty.map(p=>p.id)).size,faculty.length);
 assert.equal(new Set(base.map(p=>p.id)).size,192);assert.equal(new Set(expanded.map(p=>p.id)).size,384);
@@ -56,5 +57,13 @@ mealPop.update({x:0,z:-37.4},0);const meal=mealPop.snapshot();assert(meal.active
 const f4=academicPlan("academic-floor-4",baseState),b4=(x,z)=>academicBlocked(f4.id,x,z,f4),routes4=academicPopulationRoutes(f4,b4);assert(routes4.some(r=>r.roomId==='sala_de_magia_i'&&r.role==='teacher'));assert(!routes4.some(r=>r.roomId==='sala_de_magia_ii'||r.roomId==='sala_de_encantamentos'));
 assert.equal(dailyRoutine(celestine,teacherDuty(celestine,classClock),routes4.find(r=>r.roomId==='sala_de_magia_i'&&r.role==='teacher'),classClock),'demonstrate');
 const classPop=mountSchoolPopulation(s2,new TransformNode('classroom',s2),{blocked:b4,routes:routes4,area:'academic',getClock:()=>({actionDay:8,actionBlockIndex:2}),includeGhost:false,includeFloatingTome:false});classPop.update({x:-12,z:-8.6},0);const classroom=classPop.snapshot();const demo=classroom.active.find(a=>a.routine==='demonstrate');assert.equal(demo?.name,'Celestine Arvand');assert.equal(demo.subject,'Magia');assert.equal(demo.roomId,'sala_de_magia_i');assert.equal(demo.heldProp,'pointer');assert(classroom.active.some(a=>a.routine==='read'&&a.roomId==='sala_de_magia_i'));assert(classroom.active.every(a=>!b4(a.x,a.z)));assert.equal(new Set(classroom.active.map(a=>a.id)).size,classroom.active.length);assert.notEqual(routineGesture('demonstrate',0).rightPitch,routineGesture('demonstrate',1).rightPitch);classPop.dispose();assert.equal(s2.meshes.length,0);assert.equal(s2.materials.length,0);s2.dispose();e2.dispose();
+const er=new NullEngine(),sr=new Scene(er);
+for(const house of ["aurora","brumafria","raizalta"])for(const wing of [null,"masculina","feminina"]){
+ const b=(x,z)=>residenceBlocked(house,x,z,wing);assert.equal(validPopulationRoutes(RESIDENCE_POPULATION_ROUTES,b).length,4);
+ const root=new TransformNode("lounge-test",sr),pop=mountSchoolPopulation(sr,root,{blocked:b,routes:RESIDENCE_POPULATION_ROUTES,area:"residence-"+house,getClock:()=>({actionDay:2,actionBlockIndex:0}),includeGhost:false,includeFloatingTome:false});
+ pop.update({x:0,z:3},0);const active=pop.snapshot().active;assert.equal(active.length,4);
+ assert(active.every(a=>a.house.toLowerCase()===house&&a.z>=-1.82&&Math.abs(a.x)<=7.45&&!b(a.x,a.z)));
+ pop.dispose();root.dispose();assert.equal(sr.meshes.length,0);assert.equal(sr.materials.length,0);
+}sr.dispose();er.dispose();console.log("ALL_THREE_COMMON_ROOMS_RESIDENTS_NO_PRIVATE_WING_DISPOSAL_PASS");
 console.log('SCHOOL_DAILY_LIFE_READING_CONVERSATION_TRANSIT_BANQUET_TEACHER_POSES_PASS');
 console.log('SCHOOL_POPULATION_STABLE_ROSTER_SCHEDULE_ROUTES_BOUNDED_POOL_PASS');

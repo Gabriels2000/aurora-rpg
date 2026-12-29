@@ -25,7 +25,9 @@ try{
     assert((await page.locator("#dialogText").innerText()).includes("Acesso bloqueado"));assert.equal(await page.evaluate(()=>window.__auroraDebug.room),"hall");
     await page.locator('[data-residence="'+house.toLowerCase()+'"]').tap();await ready(page,room);
     const stats=await page.evaluate(()=>window.__auroraDebug.getSectorStatus());
-    assert.equal(stats.activeSectorId,room);assert.equal(stats.childMeshes,12);
+    assert.equal(stats.activeSectorId,room);
+    const geometryOnly=await page.evaluate(()=>{const d=window.__auroraDebug,s=d.getSectorStatus();return s.childMeshes-d.scene.meshes.filter(m=>m.name.startsWith("População •")).length;});
+    assert.equal(geometryOnly,12);
     assert.equal(await page.evaluate(()=>window.__auroraDebug.getResidenceProbe(5.75,-5.85).blocked),true);
     await teleport(page,0,-1.0);
     const before=await page.evaluate(()=>window.__auroraDebug.player.position.z);
@@ -66,6 +68,7 @@ try{
     }
     await teleport(page,0,7.5,"residence-exit");await page.locator("#touchInteract").tap();await ready(page,"hall");
     assert((await page.evaluate(()=>window.__auroraDebug.getSectorStatus().lastResidenceDisposal)).disposed);
+    assert(!(await page.evaluate(()=>window.__auroraDebug.scene.transformNodes.map(n=>n.name))).some(name=>name.startsWith("População da Academia • residence-")));
     await c.close();
     console.log("RESIDENCE_USER_ROUTE_DENIAL_MOVEMENT_MAP_RELOAD_EXIT_PASS",house);
   }

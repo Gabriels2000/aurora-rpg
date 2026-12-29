@@ -1,3 +1,4 @@
+import {nearestVisibleClue,safeReturnTrail,createTemporusTrailHint} from "./temporus-guidance.js";
 import {citizenGreeting,socialActorNearby} from "./school-conversations.js";
 import {PRACTICE_STATIONS} from "./practice-progress.js";
 import {mountPracticeStations} from "./practice-stations.js";
@@ -24,7 +25,7 @@ import {researchAuthorizationChoices,runeActorAvailable,researchSpellForActor} f
 import {mountResearchGlyphs} from "./research-world.js";
 import {mountNarrativeUI} from "./ui/narrative-ui.js";
 import { mountHallExploration, readDiscoveryItems } from "./exploration.js";
-import {mountSchoolPopulation,academicPopulationRoutes} from "./school-population.js";
+import {mountSchoolPopulation,academicPopulationRoutes,RESIDENCE_POPULATION_ROUTES} from "./school-population.js";
 import { SectorManager } from "./sector-manager.js";
 import { stops, errands, plan, blocked, makeHall, hallDialogue, hallLocation, wingRooms } from "./reception.js";
 import { gardenPlan, greenhouses, bridges, gardenBlocked, gardenLocation, gardenGate, gardenReturn, gardenActors, gardenSpawn, gardenCourtSpawn, gardenGateCollider, makeGardenGateway, makeGreenhouseGarden } from "./greenhouse-garden.js";
@@ -444,7 +445,7 @@ let pauseMovement = false, restoring = false;
 let questStep = 0;
 let actionDay = 1, actionBlockIndex = 2, actionMinute=0, actionMinuteCarry=0, arrivalDayClosed = false, housingWing = null;
 let lessonProgress=emptyLessonProgress(),lessonUI=null;
-let temporusBonded=false,temporusFollower=null,temporusMode=null,temporusRoom=null,temporusSniffHint=null;
+let temporusBonded=false,temporusFollower=null,temporusMode=null,temporusRoom=null,temporusSniffHint=null,temporusTrailHint=null;
 let narrativeProgress=emptyNarrativeProgress(),narrativeUI=null;
 let spellUnlocked = false;
 let litLanterns = [];
@@ -1059,7 +1060,7 @@ function closeDialog() {
   document.getElementById("temporusChoices")?.remove();
   document.getElementById("narrativeChoices")?.remove();
   if(!dialogOpen)return;
-  academic?.releaseCitizen?.();hall?.releaseCitizen?.();
+  academic?.releaseCitizen?.();hall?.releaseCitizen?.();residence?.releaseCitizen?.();
   dialogOpen = false;
   dialog.style.display = "none";
   dialog.removeAttribute("data-tone");document.getElementById("spellResultLabel").hidden=true;
@@ -1169,7 +1170,12 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
     sector.research=mountResearchGlyphs(scene,sector.root,"garden");sector.research.refresh(narrativeProgress.research);
     const dispose=sector.dispose.bind(sector);sector.dispose=()=>{sector.research.dispose();return dispose();};return sector;
   });
-  if(destination&&!residence)residence=sectorManager.load(destination.sector,()=>makeHouseResidence(scene,destination.id,privateWing));
+  if(destination&&!residence)residence=sectorManager.load(destination.sector,()=>{
+    const sector=makeHouseResidence(scene,destination.id,privateWing),blocked=(x,z)=>residenceBlocked(destination.id,x,z,privateWing);
+    const population=mountSchoolPopulation(scene,sector.root,{area:destination.sector,routes:RESIDENCE_POPULATION_ROUTES,blocked,getClock:()=>({actionDay,actionBlockIndex}),includeGhost:false,includeFloatingTome:false});
+    const dispose=sector.dispose.bind(sector);sector.lifeStatus=()=>population.snapshot();sector.socialActors=()=>population.socialActors();sector.engageCitizen=(id,pos)=>population.engageCitizen(id,pos);sector.releaseCitizen=()=>population.releaseCitizen();
+    sector.updateView=position=>population.update(position,performance.now()*.001);sector.dispose=()=>{population.dispose();return dispose();};return sector;
+  });
   if(academicDestination&&!academic)academic=sectorManager.load(academicDestination.id,()=>{
     const sector=makeAcademicSector(scene,academicDestination.id,getAcademicState());
     const populationBlocked=(x,z)=>academicBlocked(sector.id,x,z,sector.plan),populationRoutes=academicPopulationRoutes(sector.plan,populationBlocked);
@@ -1264,11 +1270,11 @@ function temporusWallet(){
 function temporusContext(){return {room:activeRoom(),bonded:temporusBonded,story:storySnapshot(),wallet:temporusWallet(),playerPosition:player.position};}
 function temporusRuntimeEligible(){return !!canVisitGarden()&&["Aurora","Brumafria","Raizalta"].includes(selectedHouse);}
 function temporusInteractionActors(base){return gardenActive&&!temporusBonded&&temporusRuntimeEligible()?[...base,TEMPORUS_ENCOUNTER]:base;}
-function populationSocialActors(){return (academicId?academic?.socialActors?.():inside?hall?.socialActors?.():[])||[];}
+function populationSocialActors(){return (academicId?academic?.socialActors?.():residenceHouse?residence?.socialActors?.():inside?hall?.socialActors?.():[])||[];}
 function currentTemporusActors(){return [...temporusInteractionActors(researchInteractionActors((academicId?(academic?.actors||[]):residenceHouse?residenceInteractions(residenceHouse,privateWingFor(residenceHouse)):gardenActive?gardenActors:inside?(hall?.interactionActors||stops):storyActors),frameCount)),...populationSocialActors()];}
 function updateTemporus(dt,now){
   const room=activeRoom(),eligible=temporusRuntimeEligible(),mode=temporusBonded&&eligible?"follow":gardenActive&&garden&&!temporusBonded&&eligible?"encounter":null;
-  temporusSniffHint?.update(now,room);
+  temporusSniffHint?.update(now,room);temporusTrailHint?.update(now,room);
   if(!mode){if(temporusFollower){temporusFollower.dispose();temporusFollower=null;}temporusMode=null;temporusRoom=null;return;}
   if(!temporusFollower)temporusFollower=createTemporusFollower(scene);
   if(mode!==temporusMode||room!==temporusRoom){
@@ -1293,15 +1299,47 @@ function offerTemporusBond(){
   const later=document.createElement("button");later.type="button";later.id="temporusBondLater";later.textContent="Depois";later.style.cssText=accept.style.cssText;later.addEventListener("click",closeDialog);
   choices.append(accept,later);dialog.insertBefore(choices,document.getElementById("dialogClose"));
 }
-function askTemporusToSniff(){
+function askTemporusToSniff(mode="person"){
   if(dialogOpen||pauseMovement||restoring||document.querySelector("dialog[open]"))return;
   if(!temporusBonded||!temporusEligible(storySnapshot(),temporusWallet()))return;
   if(!temporusFollower?.getStatus().visible)return speak("Temporus ficou para trás por segurança. Aproxime-se dele para que possa farejar.");
-  const found=findNearbyCharacter({playerPosition:player.position,actors:currentTemporusActors(),isBlocked:isMovementBlocked,bonded:temporusBonded,petVisible:true});
-  if(!found)return speak("Temporus fareja o ar, mas não encontra nenhum personagem acessível por perto.");
+  const room=activeRoom(),actors=currentTemporusActors(),now=performance.now();
+  const blocked=(x,z)=>isMovementBlocked(x,z)||(inside&&hall?.doors?.blocked(x,z,player.position)===true);
+  if(mode==="trail"){
+    if(!narrativeProgress.research?.seal||!canVisitAcademic("academic-basement"))return speak("Temporus só pode marcar a trilha da Câmara da Primeira Luz depois de sua abertura legítima.");
+    const targetId=room==="court"?"portal":room==="hall"?"grand-stairs":room==="garden"?"garden-return":residenceHouse?"residence-exit":room==="academic-basement"?"academic-info-camara_da_primeira_luz":"academic-stairs";
+    const target=actors.find(a=>a.id===targetId);if(!target||target.locked)return speak("Temporus não encontrou um acesso autorizado neste setor.");
+    const bounds=localPlan()?.bounds??{minX:-19.2,maxX:19.2,minZ:-15.2,maxZ:15.5};
+    const markers=safeReturnTrail({start:player.position,target,bounds,blocked});
+    if(!markers.length)return speak("Temporus não encontrou um trecho seguro daqui. Volte ao corredor autorizado e tente de novo.");
+    if(!temporusTrailHint)temporusTrailHint=createTemporusTrailHint(scene);
+    temporusSniffHint?.hide();temporusTrailHint.show(markers,now,room);
+    return speak("Temporus marcou o trecho seguro até "+target.label+". Siga as marcas e repita o pedido ao mudar de setor. Nenhuma porta foi aberta.");
+  }
+  let found=null,message="";
+  if(mode==="clue"){
+    const facts=getNarrativeFacts(),r=narrativeProgress.research;
+    const relevant=actors.filter(a=>{
+      if(a.id==="discovery-guardian-seal")return inside&&spellUnlocked&&narrativeProgress.guardian.accepted&&!hall?.exploration?.isClaimed(a.id);
+      const spell=researchSpellForActor(a.id,r,clarusMastered());
+      return RESEARCH_RUNES.some(g=>g.actor===a.id&&g.spell===spell&&!r.runes.includes(g.id)&&(!g.requires||facts[g.requires])&&(!g.event||facts.accessEvents?.includes(g.event)));
+    }).map(a=>({...a,available:true}));
+    found=nearestVisibleClue({player:player.position,clues:relevant,blocked,bonded:true,visible:true});
+    if(!found)return speak("Temporus não encontrou uma pista autorizada e acessível por perto. Nenhum segredo bloqueado foi revelado.");
+    message="Temporus fareja uma pista da investigação que você já tem autorização para examinar: "+found.label+".";
+  }else if(mode==="patrol"){
+    if(actionBlockIndex!==12)return speak("Ainda não é o período de ronda noturna no relógio da academia.");
+    found=findNearbyCharacter({playerPosition:player.position,actors:actors.filter(a=>a.kind==="teacher"&&a.routine==="patrol"),isBlocked:blocked,bonded:true,petVisible:true});
+    if(!found)return speak("Temporus fareja o corredor; nenhuma ronda visível está por perto. Respeite as áreas autorizadas.");
+    message="Temporus percebeu a ronda de "+found.label+" por perto. Mantenha-se nos caminhos permitidos.";
+  }else{
+    found=findNearbyCharacter({playerPosition:player.position,actors,isBlocked:isMovementBlocked,bonded:true,petVisible:true});
+    if(!found)return speak("Temporus fareja o ar, mas não encontra nenhum personagem acessível por perto.");
+    message="Temporus fareja o ar. Uma pequena fenda luminosa indica "+found.label+" por perto.";
+  }
   if(!temporusSniffHint)temporusSniffHint=createTemporusSniffHint(scene);
-  temporusSniffHint.show(found,performance.now(),activeRoom());
-  speak("Temporus fareja o ar. Uma pequena fenda luminosa indica "+found.label+" por perto. Siga o brilho; nenhum caminho foi desbloqueado.");
+  temporusTrailHint?.hide();temporusSniffHint.show(found,now,room);
+  speak(message+" Siga o brilho; nenhum caminho foi desbloqueado.");
 }
 function chooseHousingWing(){
   if(!wingAssignmentAllowed({ownHouse:isOwnResidence(residenceHouse),registration,selectedWing:housingWing}))return speak("A atribuição da ala privada só pode ser feita após a matrícula na sua casa.");
@@ -1567,7 +1605,7 @@ function castClarus(){
 }
 function socialDialogue(actor){
   if(!actor?.personId||!actor.id?.startsWith("school-citizen-"))return false;
-  const sector=academicId?academic:inside?hall:null,person=sector?.engageCitizen?.(actor.personId,player.position);
+  const sector=academicId?academic:residenceHouse?residence:inside?hall:null,person=sector?.engageCitizen?.(actor.personId,player.position);
   if(!person){speak("O estudante ou professor se afastou. Aproxime-se para iniciar a conversa.");return true;}
   const result=applyContactAction(narrativeProgress,getNarrativeFacts(),{type:"meet",personId:person.personId,room:activeRoom()});
   const saved=!result.changed||saveNarrativeProgress(result.progress);
@@ -1674,7 +1712,7 @@ document.getElementById("dialogClose").addEventListener("click", closeDialog);
 document.getElementById("magic").addEventListener("click",castLume);
 document.getElementById("missions").addEventListener("click",()=>document.getElementById("storyToggle").click());
 const book = document.getElementById("book");
-const grimoire=mountGrimoire(book,{onLessonOpen:id=>{book.close();queueMicrotask(()=>lessonUI?.open(id));},onTemporusOpen:()=>{book.close();queueMicrotask(askTemporusToSniff);}});
+const grimoire=mountGrimoire(book,{onLessonOpen:id=>{book.close();queueMicrotask(()=>lessonUI?.open(id));},onTemporusOpen:(mode="person")=>{book.close();queueMicrotask(()=>askTemporusToSniff(mode));}});
 function openBook() {
   if (dialogOpen || pauseMovement || document.querySelector("dialog[open]")) return;
   clearDirectionalInput();
@@ -1921,8 +1959,8 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
   getWingDoorStatus(){return hall?.doors?.snapshot()??[];},
   getGardenProbe(x,z){return {blocked:!gardenActive||gardenBlocked(x,z),bounds:gardenPlan.bounds};},
   getResidenceProbe(x,z){const wing=privateWingFor(residenceHouse);return {blocked:!residenceHouse||residenceBlocked(residenceHouse,x,z,wing),bounds:residencePlan(residenceHouse,wing)?.bounds??null,housingWing:wing};},
-  getTemporusStatus(){return {bonded:temporusBonded,mode:temporusMode,room:temporusRoom,follower:temporusFollower?.getStatus()??null,sniff:temporusSniffHint?.getStatus()??null};},
-  getPopulationStatus(){return academic?.lifeStatus?.()??hall?.lifeStatus?.()??null;},
+  getTemporusStatus(){return {bonded:temporusBonded,mode:temporusMode,room:temporusRoom,follower:temporusFollower?.getStatus()??null,sniff:temporusSniffHint?.getStatus()??null,trail:temporusTrailHint?.getStatus()??null};},
+  getPopulationStatus(){return academic?.lifeStatus?.()??residence?.lifeStatus?.()??hall?.lifeStatus?.()??null;},
   getAcademicProbe(x,z){return {blocked:!academicId||academicBlocked(academicId,x,z,localPlan()),bounds:academicId?localPlan().bounds:null};},
   getAcademicAccess(){return normalizeAcademicAccess(academicAccess,academicBaseState());},
   getPracticeStatus(){return academic?.practice?.snapshot()??[];},
@@ -2291,9 +2329,9 @@ scene.onBeforeRenderObservable.add(() => {
     hall?.updateView(player.position,camera.position);
     lanternLights[0].position.set(player.position.x,4.1,player.position.z-1.8);
     updateHallLocation(now);
-  } else if(academicId||residenceHouse){academic?.updateView(player.position,camera.position);lanternLights[0].position.set(player.position.x,4.1,player.position.z-1.8);updateHallLocation(now);}
+  } else if(academicId||residenceHouse){academic?.updateView(player.position,camera.position);residence?.updateView?.(player.position,camera.position);lanternLights[0].position.set(player.position.x,4.1,player.position.z-1.8);updateHallLocation(now);}
   else if(gardenActive)updateHallLocation(now);
-  if(!nearbyActor&&(inside||academicId))nearbyActor=socialActorNearby(populationSocialActors(),player.position,isMovementBlocked);
+  if(!nearbyActor&&(inside||academicId||residenceHouse))nearbyActor=socialActorNearby(populationSocialActors(),player.position,isMovementBlocked);
   if(!hasLocalSector()&&narrativeProgress.research?.night){
     if(frameCount%12===0)selectNightLantern();
     const pulse=.9+.25*Math.sin(now*.004);

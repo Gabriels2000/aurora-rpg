@@ -252,6 +252,7 @@ rejects("seal without runic foundation",backup(pos("academic-basement",0,5.9),no
 const noClarus=structuredClone(sealed);delete noClarus.lessonProgress.records.y1_magia_09;
 rejects("seal with broken Clarus chain",backup(pos("academic-basement",0,5.9),noClarus));
 rejects("seal without guardian evidence",backup(pos("academic-basement",0,5.9),sealed,{...wallet,inventory:[]}));
+rejects("portable malformed unrelated lesson still rejected",backup(pos("academic-basement",...point),{...sealed,lessonProgress:{version:1,records:{...sealed.lessonProgress.records,y1_pocoes_01:{stage:99,step:0,mistakes:0}}}}));
 accepts("legacy guardian report without research field",backup(pos("hall",0,-12.1),{...base,lessonProgress:progress,narrativeProgress:{version:1,guardian}}));
 rejects("truthy forged preparation",backup(pos("hall",0,-12.1),base,{...wallet,cutsceneCompleted:"yes"}));
 const events=[{id:"event",objectives:[{id:"o"}],completionTitle:"Title"}];

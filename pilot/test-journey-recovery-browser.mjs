@@ -42,7 +42,7 @@ async function caseRun(label,position,story,expected,check){
   await p.waitForFunction(expected=>{const d=window.__auroraDebug;return Math.hypot(d.player.position.x-expected.x,d.player.position.z-expected.z)<.12;},expected,{timeout:15000,polling:100});
   await p.evaluate(()=>window.__auroraDebug.saveStory());
   const s=await snapshot(p);expectPos(s,expected.room,expected.x,expected.z);
-  assert.equal(s.story.registration,5);assert.equal(s.story.selectedHouse,"Aurora");assert.deepEqual(s.story.lessonProgress,story.lessonProgress??lessons);
+  assert.equal(s.story.registration,5);assert.equal(s.story.selectedHouse,"Aurora");assert.deepEqual(s.story.lessonProgress,expected.lessonProgress??story.lessonProgress??lessons);
   if(check)await check(p,s);
   console.log("JOURNEY_LOCAL_RECOVERY_CASE_PASS",label,JSON.stringify(expected));
  }finally{await context.close();}
@@ -88,6 +88,8 @@ try{
  const validBotany={version:1,evidence:["observe-herbs","compare-collection","verify-syl"]};
  const brokenHistory={...fullNight,lessonProgress:extraLessons,narrativeProgress:{...fullNight.narrativeProgress,botany:validBotany,historyInvestigation:{version:1,evidence:["verify-note"]}}};
  await caseRun("invalid history preserves valid botanical records and seal",{room:"academic-basement",x:sealX,z:sealZ},brokenHistory,{room:"academic-basement",x:sealX,z:sealZ},async(p,s)=>{assert.equal(s.story.actionBlockIndex,12);assert.deepEqual(s.story.narrativeProgress,{...fullNight.narrativeProgress,botany:validBotany});});
+ const unrelatedLessonDamage={...fullNight,lessonProgress:{version:1,records:{...lessons.records,y1_pocoes_01:{stage:99,step:0,mistakes:0},y1_pocoes_02:{stage:8,step:0,mistakes:0},unknown:{stage:8,step:0,mistakes:0}}}};
+ await caseRun("unrelated damaged lesson preserves valid mastery and first seal",{room:"academic-basement",x:sealX,z:sealZ},unrelatedLessonDamage,{room:"academic-basement",x:sealX,z:sealZ,lessonProgress:lessons},async(p,s)=>{assert.equal(s.story.actionBlockIndex,12);assert.deepEqual(s.story.narrativeProgress,fullNight.narrativeProgress);assert(!s.story.lessonProgress.records.y1_pocoes_02);});
  const forgedSeal={...fullNight,academicAccess:{...access,permanent:[]}};
  await caseRun("forged first seal with invalid grants",{room:"academic-basement",x:sealX,z:sealZ},forgedSeal,{room:"court",x:0,z:10},async(p,s)=>{assert.equal(s.story.actionBlockIndex,0);assert.equal(s.story.narrativeProgress.research.seal,false);assert(!s.story.academicAccess.permanent.includes("academic-basement"));});
  assert.deepEqual(errors,[]);console.log("JOURNEY_LOCAL_SAFE_RECOVERY_PORTABLE_REJECTION_NIGHT_SEAL_STORY_PRESERVED_PASS");

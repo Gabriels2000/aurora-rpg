@@ -29,6 +29,11 @@ assert.deepEqual(new Set(LESSONS.map(l=>l.subjectId)),new Set(["magia","pocoes",
 const oldProgress={version:1,records:{y1_magia_01:{stage:8,step:0,mistakes:1},y1_historia_01:{stage:3,step:0,mistakes:2}}};
 assert(isValidLessonProgress(oldProgress));assert.deepEqual(normalizeLessonProgress(oldProgress),oldProgress);
 assert.equal(completedLessons(oldProgress).length,1);
+const malformed={version:1,records:{...oldProgress.records,unknown:{stage:8,step:0,mistakes:0},y1_pocoes_01:{stage:99,step:0,mistakes:0},y1_pocoes_02:{stage:8,step:0,mistakes:0}}};
+assert(!isValidLessonProgress(malformed));assert.deepEqual(normalizeLessonProgress(malformed),oldProgress);
+const brokenChain={version:1,records:{y1_magia_01:{stage:99,step:0,mistakes:0},y1_magia_02:{stage:8,step:0,mistakes:0},y1_historia_01:{stage:8,step:0,mistakes:0}}};
+assert(!isValidLessonProgress(brokenChain));assert.deepEqual(normalizeLessonProgress(brokenChain),{version:1,records:{y1_historia_01:brokenChain.records.y1_historia_01}});
+
 assert.equal(lessonRecord(oldProgress,"y1_pocoes_01").stage,0);
 let progress=emptyLessonProgress();
 for(const lesson of LESSONS.filter(l=>l.id.endsWith("_02")&&l.subjectId!=="magia")){

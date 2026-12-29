@@ -93,6 +93,13 @@ export const GROUND_POPULATION_ROUTES=Object.freeze([
   lane("g0-east-access",[[12.5,-39.5],[17.8,-39.5],[17.8,-40.1],[12.5,-40.1]],.9,2),
   lane("g0-west-access",[[-12.5,-39.5],[-17.8,-39.5],[-17.8,-40.1],[-12.5,-40.1]],.9,4)
 ]);
+// Shared lounge only; route samples never enter a bedroom or a private wing.
+export const RESIDENCE_POPULATION_ROUTES=Object.freeze([
+ lane("residence-conversation-a",[[-2.7,2.0],[-2.7,2.8],[-2.1,2.8],[-2.1,2.0]],.62,0,null,{role:"student",behavior:"converse",pair:"residence-chat",idle:{x:-2.7,z:2.4,yaw:0}}),
+ lane("residence-conversation-b",[[-2.7,3.6],[-2.7,4.4],[-2.1,4.4],[-2.1,3.6]],.64,2,null,{role:"student",behavior:"converse",pair:"residence-chat",idle:{x:-2.7,z:3.7,yaw:Math.PI}}),
+ lane("residence-reading",[[2.7,.4],[3.0,.4],[3.0,1.1],[2.7,1.1]],.60,4,null,{role:"student",behavior:"read",idle:{x:3.0,z:.7,yaw:-.4}}),
+ lane("residence-circulation",[[2.0,3.2],[2.0,5.4],[2.8,5.4],[2.8,3.2]],.68,5,null,{role:"student"})
+]);
 // Floor 2: verified corridors and banquet aisles. Never enters default-locked staff room.
 export const FLOOR2_POPULATION_ROUTES=Object.freeze([
   lane("f2-entry",[[-2.2,3],[-2.2,-4],[-.5,-4],[-.5,3]],.95,0,"academic"),

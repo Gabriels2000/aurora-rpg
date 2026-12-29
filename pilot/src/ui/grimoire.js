@@ -159,9 +159,14 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,doc=dia
   function companionCard(host){
     const bonded=state.temporus?.bonded===true||state.temporusBonded===true;
     const entry=addEntry(host,{title:"Coelho Temporus",icon:"paw",status:bonded?"registered":"locked",badge:bonded?"Vínculo registrado":"Vínculo bloqueado",
-      description:bonded?"Companheiro acolhido nos Jardins. Fareja personagens próximos sem alterar o tempo.":state.gardenAvailable?"Dizem que um coelho branco costuma explorar os Jardins, perto da ponte ocidental.":"O vínculo ainda não foi conquistado.",locked:!bonded,
+      description:bonded?"Companheiro acolhido nos Jardins. Pode farejar pessoas e pistas autorizadas, avisar sobre a ronda interna e marcar a trilha de retorno à Câmara, sem alterar o tempo.":state.gardenAvailable?"Dizem que um coelho branco costuma explorar os Jardins, perto da ponte ocidental.":"O vínculo ainda não foi conquistado.",locked:!bonded,
       action:bonded&&typeof onTemporusOpen==="function"?onTemporusOpen:undefined,actionLabel:"Pedir que Temporus fareje alguém próximo"});
     const sniff=entry.querySelector(".grim-action");if(sniff)sniff.id="temporusSniffButton";
+    if(bonded&&typeof onTemporusOpen==="function"){
+      for(const [mode,id,label] of [["clue","temporusClueButton","Farejar pista autorizada"],["patrol","temporusPatrolButton","Verificar ronda noturna"],["trail","temporusTrailButton","Marcar trilha para a Câmara"]]){
+        const button=el("button","grim-action",label);button.type="button";button.id=id;button.addEventListener("click",()=>onTemporusOpen(mode));entry.append(button);
+      }
+    }
   }
   function chronicle(host,{showCurrent=false}={}){
     const progress=state.narrativeView;

@@ -4,21 +4,38 @@ const find=id=>LESSONS.find(l=>l.id===id);
 const plainRecord=v=>v!==null && typeof v==="object" && !Array.isArray(v);
 const defaultRecord=()=>({stage:0,step:0,mistakes:0});
 export const emptyLessonProgress=()=>({version:1,records:{}});
+const validRecord=(l,r)=>{
+  if(!l||!plainRecord(r)||!Number.isInteger(r.stage)||r.stage<0||r.stage>l.stages.length||
+    !Number.isInteger(r.step)||r.step<0||!Number.isInteger(r.mistakes)||r.mistakes<0||r.mistakes>9999)return false;
+  const stage=l.stages[r.stage];return stage?.type==="sequence"?r.step<stage.order.length:r.step===0;
+};
+const recordCopy=r=>({stage:r.stage,step:r.step,mistakes:r.mistakes});
 export function isValidLessonProgress(progress){
   if(!plainRecord(progress)||progress.version!==1||!plainRecord(progress.records))return false;
   return Object.entries(progress.records).every(([id,r])=>{
     const l=find(id);
-    if(!l||!plainRecord(r)||!Number.isInteger(r.stage)||r.stage<0||r.stage>l.stages.length||
-      !Number.isInteger(r.step)||r.step<0||!Number.isInteger(r.mistakes)||r.mistakes<0||r.mistakes>9999)return false;
-    const stage=l.stages[r.stage];
-    if(!(stage?.type==="sequence"?r.step<stage.order.length:r.step===0))return false;
-    // Imported and local lesson records cannot skip the prerequisite chain.
-    return l.prerequisites.every(p=>find(p)&&progress.records[p]?.stage===find(p).stages.length);
+    return validRecord(l,r)&&l.prerequisites.every(p=>find(p)&&validRecord(find(p),progress.records[p])&&progress.records[p].stage===find(p).stages.length);
   });
 }
 export function normalizeLessonProgress(progress){
-  if(!isValidLessonProgress(progress))return emptyLessonProgress();
-  return {version:1,records:Object.fromEntries(Object.entries(progress.records).map(([id,r])=>[id,{stage:r.stage,step:r.step,mistakes:r.mistakes}]))};
+  // Portable imports still require an entirely valid record. Recover local
+  // data conservatively: preserve demonstrably valid unrelated lessons and
+  // their prerequisite chains instead of deleting the entire school record.
+  if(!plainRecord(progress)||progress.version!==1||!plainRecord(progress.records))return emptyLessonProgress();
+  if(isValidLessonProgress(progress))return {version:1,records:Object.fromEntries(Object.entries(progress.records).map(([id,r])=>[id,recordCopy(r)]))};
+  const records={};
+  // Multiple passes tolerate data reorder; invalid prerequisites can never
+  // be skipped. Each successful pass adds a known lesson or terminates.
+  for(let pass=0;pass<LESSONS.length;pass++){
+    let added=0;
+    for(const l of LESSONS){
+      const r=progress.records[l.id];
+      if(Object.hasOwn(records,l.id)||!validRecord(l,r)||!l.prerequisites.every(id=>find(id)&&records[id]?.stage===find(id).stages.length))continue;
+      records[l.id]=recordCopy(r);added++;
+    }
+    if(!added)break;
+  }
+  return {version:1,records};
 }
 export function lessonRecord(progress,id){
   const l=find(id);if(!l)return null;
