@@ -42,7 +42,7 @@ const wingBoundaryObstacles=[-1,1].flatMap(side=>[
   rectangle(side*27.6-1.4,side*27.6+1.4,-45.82,-44.68)
 ]);
 const wingPillarObstacles=[-1,1].flatMap(side=>[side*16.2,side*28.15].flatMap(x=>
-  [-52,-45.25,-38.5].map(z=>rectangle(x-.21,x+.21,z-.21,z+.21))));
+  [-52,-45.25,-37.0].map(z=>rectangle(x-.21,x+.21,z-.21,z+.21))));
 export const plan={
   bounds:rectangle(-31,31,-57.5,-8),
   walkable:[
@@ -230,12 +230,12 @@ export function makeHall(scene,woodTexture) {
       box(brass,cx,5.65,z,15.9,.12,.52);
     }
     for(const x of [side*16.2,side*28.15]){
-      for(const z of [-52,-45.25,-38.5]){
+      for(const z of [-52,-45.25,-37.0]){
         box(shadow,x,3.0,z,.42,6.0,.42);
         box(brass,x-side*.22,3.0,z,.08,6.0,.48);
       }
     }
-    for(const z of [-52,-45.25,-38.5]){
+    for(const z of [-52,-45.25,-37.0]){
       box(shadow,cx,5.95,z,15.8,.30,.48);
       box(brass,cx,5.72,z,15.8,.10,.56);
     }
