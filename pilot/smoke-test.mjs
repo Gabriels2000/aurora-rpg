@@ -30,8 +30,8 @@ async function completeCeremonyThroughPortal(page){
    await page.waitForFunction(id=>window.__auroraDebug?.getNearbyActor()===id,id,{timeout:20000});
    await page.keyboard.press("e");
  };
- // The premium mission journal is modal for world input; explicitly return
- // to exploration before the real portal interaction. Do not skip ceremony.
+  // The journal permits walking, but explicit world actions remain guarded.
+  // Close it before the real portal interaction. Do not skip ceremony.
  if(await page.locator("body").evaluate(el=>el.classList.contains("story-journal-open")))
    await page.locator("#storyToggle").click();
  await waitMovementReady(page);
@@ -42,7 +42,7 @@ async function completeCeremonyThroughPortal(page){
  await waitMovementReady(page);await approach("ceremony-basin",0,-.25);
  for(let i=0;i<3;i++)await page.locator("[data-ceremony-answer]").first().click({timeout:20000});
  await page.locator('#houseChoices [data-house="Aurora"]').click();
- await page.waitForFunction(()=>window.__auroraDebug.getQuestStep()===6&&!window.__auroraDebug.getCeremonyStatus().active&&getComputedStyle(document.querySelector("#storyDialog")).display==="block",undefined,{timeout:30000});
+ await page.waitForFunction(()=>window.__auroraDebug.getQuestStep()===6&&window.__auroraDebug.getCeremonyStatus().active&&getComputedStyle(document.querySelector("#storyDialog")).display==="block",undefined,{timeout:30000});
 }
 async function frames(n){await page.waitForFunction(v=>window.__auroraDebug&&window.__auroraDebug.frameCount>=v,n,{timeout:90000,polling:100})}
 try{
@@ -229,7 +229,10 @@ try{
  await page.locator("#aurora-after-courtyard button").click();
  await page.locator("#aurora-after-courtyard .ac-wallet").waitFor({ state: "visible" });
  await page.locator("#aurora-after-courtyard button", { hasText: "Confirmar compra" }).click();
- await page.locator("#aurora-after-courtyard button", { hasText: "Voltar ao pátio" }).click();
+ await page.locator("#aurora-after-courtyard button", { hasText: "Seguir ao térreo da Academia" }).click();
+  await page.waitForFunction(()=>window.__auroraDebug.room==="hall"&&!document.querySelector("#sceneTransition").classList.contains("is-active"),undefined,{timeout:30000});
+  {const arrived=await page.evaluate(()=>({pos:JSON.parse(localStorage.getItem("aurora-pilot-v1")),story:JSON.parse(localStorage.getItem("aurora-rpg-save-v1"))}));
+  if(arrived.pos.room!=="hall"||arrived.story.postCeremonyArrivalPending||arrived.story.registration!==0)throw Error("POST_CEREMONY_SAFE_DIRECT_ARRIVAL "+JSON.stringify(arrived));}
  if (!(await page.locator("#aurora-corner-hud").isVisible())) throw Error("HUD did not return after the cutscene");
  const economyResult = await page.evaluate(() => JSON.parse(localStorage.getItem("aurora-rpg-economy-v1") || "null"));
  if (!economyResult || economyResult.studentCoins !== 4 || !economyResult.cutsceneCompleted ||
@@ -325,7 +328,15 @@ try{
   const yawError=Math.acos(Math.max(-1,Math.min(1,alignment)));
   const cameraDx=a.camera.target.x-b.camera.target.x,cameraDz=a.camera.target.z-b.camera.target.z,cameraDot=cameraDx*expected[key].x+cameraDz*expected[key].z;const pass=dot>.08&&cameraDot>.01&&a.camera.lag<1.5&&Math.abs(a.a-b.a)<1e-8&&Math.abs(a.b-b.b)<1e-8;const row={key,result:pass&&yawError<0.35?"PASS":"FAIL",dx:+dx.toFixed(3),dz:+dz.toFixed(3),expectedDot:+dot.toFixed(3),facingDot:+alignment.toFixed(4),facingError:+yawError.toFixed(3),cameraDot:+cameraDot.toFixed(3),cameraLag:+a.camera.lag.toFixed(3)};report.push(row);console.log("DIRECTION",JSON.stringify(row));if(!pass||yawError>=0.35)throw Error("Direction/facing failed "+key);if(key==="w")await page.screenshot({path:"../artifacts/aurora-protagonist-walking.png"});if(key==="s")await page.screenshot({path:"../artifacts/aurora-protagonist-south.png"})
  }
- const boundsStart=await page.evaluate(()=>{
+ await page.locator("#storyToggle").click();
+  const journalBefore=await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
+  await page.keyboard.down("w");
+  try{
+    await page.waitForFunction(before=>document.body.classList.contains("story-journal-open")&&Math.hypot(window.__auroraDebug.player.position.x-before.x,window.__auroraDebug.player.position.z-before.z)>.08,journalBefore,{timeout:20000});
+  }finally{await page.keyboard.up("w");}
+  await page.locator("#storyToggle").click();
+  console.log("MISSION_JOURNAL_NONMODAL_WALK_PASS");
+  const boundsStart=await page.evaluate(()=>{
    const d=window.__auroraDebug;d.player.position.set(19.2,0,15.2);d.collider.position.set(19.2,0.86,15.2);d.camera.target.set(0,1.05,0);return d.frameCount;
  });
  await frames(boundsStart+90);
@@ -400,7 +411,10 @@ try{
  await page.locator("#aurora-after-courtyard button").click();
  await page.locator("#aurora-after-courtyard .ac-wallet").waitFor({ state: "visible" });
  await page.locator("#aurora-after-courtyard button", { hasText: "Confirmar compra" }).click();
- await page.locator("#aurora-after-courtyard button", { hasText: "Voltar ao pátio" }).click();
+ await page.locator("#aurora-after-courtyard button", { hasText: "Seguir ao térreo da Academia" }).click();
+  await page.waitForFunction(()=>window.__auroraDebug.room==="hall"&&!document.querySelector("#sceneTransition").classList.contains("is-active"),undefined,{timeout:30000});
+  {const arrived=await page.evaluate(()=>({pos:JSON.parse(localStorage.getItem("aurora-pilot-v1")),story:JSON.parse(localStorage.getItem("aurora-rpg-save-v1"))}));
+  if(arrived.pos.room!=="hall"||arrived.story.postCeremonyArrivalPending||arrived.story.registration!==0)throw Error("POST_CEREMONY_SAFE_DIRECT_ARRIVAL "+JSON.stringify(arrived));}
  console.log("FIRST_YEAR_JOURNEY_PASS",JSON.stringify({questStep:6,spell:"Lumen",litLanterns:journeySave.litLanterns,selectedHouse:journeySave.selectedHouse,persisted:true,cutsceneCompleted:true}));
  await page.reload({waitUntil:"domcontentloaded"});
  await page.waitForFunction(()=>window.__auroraDebug&&window.__auroraAssetStatus?.().courtyardLoaded&&window.__auroraAssetStatus?.().protagonistLoaded&&window.__auroraAssetStatus?.().metadataLoaded&&!window.__auroraAssetStatus?.().fatal,undefined,{timeout:90000,polling:100});
@@ -421,7 +435,11 @@ try{
    await page.locator("#dialogClose").click();
    if(await page.evaluate(()=>window.__auroraDebug.registration)!==count)throw Error("Registration failed at "+id);
  }
- await arrive(9.5,10.85,"garden-gate");
+  if(await page.evaluate(()=>window.__auroraDebug.room)!=="hall")throw Error("POST_CEREMONY_RELOAD_NOT_HALL");
+  await arrive(0,-10.8,"exit");
+  await page.keyboard.press("e");
+  await page.waitForFunction(()=>window.__auroraDebug.room==="court"&&!document.querySelector("#sceneTransition").classList.contains("is-active"));
+  await arrive(9.5,10.85,"garden-gate");
  await page.keyboard.press("e");
  await page.waitForFunction(()=>document.querySelector("#dialogText").textContent.includes("Conclua a matrícula"));
  if(await page.evaluate(()=>window.__auroraDebug.room)!=="court")throw Error("Garden gate bypassed matriculation");
@@ -723,6 +741,17 @@ try{
    console.log("VIRTUAL_JOYSTICK_FORWARD_PASS",JSON.stringify(sample));
  }finally{await touchSession.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}
  await mobilePage.waitForFunction(()=>window.__auroraDebug.input.down===0&&window.__auroraDebug.input.right===0);
+ await mobilePage.locator("#storyToggle").click();
+ const journalTouchBefore=await mobilePage.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z}));
+ const hit=await mobilePage.evaluate(({x,y})=>Boolean(document.elementFromPoint(x,y)?.closest("#touch")),{x:cx,y:cy});
+ if(!hit)throw Error("MISSION_JOURNAL_TOUCH_CONTROL_OBSCURED");
+ await touchSession.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:cx,y:cy,id:2}]});
+ try{
+   await touchSession.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:cx,y:cy+42,id:2}]});
+   await mobilePage.waitForFunction(before=>document.body.classList.contains("story-journal-open")&&Math.hypot(window.__auroraDebug.player.position.x-before.x,window.__auroraDebug.player.position.z-before.z)>.08,journalTouchBefore,{timeout:20000});
+ }finally{await touchSession.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}
+ await mobilePage.locator("#storyToggle").click();
+ console.log("MISSION_JOURNAL_TOUCH_WALK_PASS");
  await touchSession.detach();
  const storyMobile=await mobilePage.evaluate(()=>({collapsed:document.querySelector("#storyPanel")?.classList.contains("is-collapsed"),summary:document.querySelector("#storySummary")?.textContent,schedule:document.querySelector("#scheduleChip")?.textContent,scheduleVisible:getComputedStyle(document.querySelector("#scheduleChip")).display!=="none",qualityStatus:getComputedStyle(document.querySelector("#qualityStatus")).display}));
  const miniMapMobile=await mobilePage.locator("#miniMapPanel").boundingBox();

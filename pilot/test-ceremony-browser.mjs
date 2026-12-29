@@ -59,10 +59,21 @@ try{
  assert.equal((await status()).visual.litRings,3);assert(await page.locator("#houseChoices").isVisible());
  const budget=await page.evaluate(()=>window.__auroraDebug.telemetry());assert(budget.activeLights<=3&&budget.estimatedSceneResourceMiB<=105&&(budget.drawCalls==null||budget.drawCalls<=150));
  await page.screenshot({path:resolve(out,"three-rings-and-explicit-choice.png")});await artCapture("three-rings-and-explicit-choice");
- await page.locator('[data-house="Raizalta"]').click();await page.waitForFunction(()=>window.__auroraDebug.room==="court"&&window.__auroraDebug.getQuestStep()===6&&window.__auroraDebug.dialogOpen,undefined,{timeout:30000});
+ await page.locator('[data-house="Raizalta"]').click();await page.waitForFunction(()=>window.__auroraDebug.room==="ceremony-selection"&&window.__auroraDebug.getQuestStep()===6&&window.__auroraDebug.dialogOpen,undefined,{timeout:30000});
  const final=await page.evaluate(()=>({story:JSON.parse(localStorage.getItem("aurora-rpg-save-v1")),pos:JSON.parse(localStorage.getItem("aurora-pilot-v1")),sector:window.__auroraDebug.getSectorStatus()}));
- assert.equal(final.story.selectedHouse,"Raizalta");assert.deepEqual(final.story.ceremonyProgress.answers,["explore","experiment","knowledge"]);assert.equal(final.pos.room,"court");assert.equal(final.sector.lastCeremonyDisposal.remainingChildren,0);assert(!(await status()).allowed);
+ assert.equal(final.story.selectedHouse,"Raizalta");assert.deepEqual(final.story.ceremonyProgress.answers,["explore","experiment","knowledge"]);assert.equal(final.pos.room,"court");assert.equal(final.story.postCeremonyArrivalPending,true);assert(!(await status()).allowed);
  await page.locator("#dialogClose").click();await page.locator("#aurora-after-courtyard").waitFor({state:"visible",timeout:20000});
+    for(let step=0;step<8;step++){
+      const skip=page.locator('#aurora-after-courtyard button',{hasText:"Concluir sem comprar"});
+      if(await skip.count()){await skip.click();break;}
+      await page.locator("#aurora-after-courtyard button").first().click();
+    }
+
+    await ready("hall");
+    const arrived=await page.evaluate(()=>({story:JSON.parse(localStorage.getItem("aurora-rpg-save-v1")),position:JSON.parse(localStorage.getItem("aurora-pilot-v1")),sector:window.__auroraDebug.getSectorStatus()}));
+    assert.equal(arrived.position.room,"hall");assert.equal(arrived.story.registration,0);assert.equal(arrived.story.postCeremonyArrivalPending,undefined);assert.equal(arrived.sector.lastCeremonyDisposal.remainingChildren,0);
+    await page.reload({waitUntil:"domcontentloaded"});await ready("hall");
+
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  const report={moved,restored,final,budget,errors,external};await writeFile(resolve(out,"manifest.json"),JSON.stringify(report,null,2));console.log("CEREMONY_REAL_MOVEMENT_SAVE_CHOICE_AND_RETURN_PASS",JSON.stringify(report));
 }finally{await context.close();await browser.close();}

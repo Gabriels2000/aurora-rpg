@@ -508,6 +508,7 @@ let cloister=null,cloisterActive=false,lastCloisterDisposal=null;
 let district=null,districtId=null,lastDistrictDisposal=null;
 let corujal=null,corujalActive=false,lastCorujalDisposal=null;
 let ceremony=null,ceremonyActive=false,ceremonyProgress=emptyCeremonyProgress();
+let postCeremonyArrivalPending=false;
 let outdoorRoot = null, outdoorDetails = [],courtExterior=null,arrivalExtension=null,gardenGateway=null;
 let outdoorResearch=null,ghostResearchCandidate=null;
 function narrativeWallet(){
@@ -607,7 +608,8 @@ const residenceObjective=Object.freeze({target:"exit",title:"Explore a residênc
 const gardenObjective=Object.freeze({target:"garden-return",title:"Explore os Jardins",detail:"Visite as três estufas pelas pontes. Ao terminar, volte ao pátio pelo portão central."});
 function objective() {
   if(corujalActive)return {target:"corujal-perch",title:"Explore o Corujal",detail:"Suba as duas escadarias físicas para observar as corujas. Retorne ao vestíbulo para voltar à Orientação Acadêmica."};
-  if(ceremonyActive)return {target:"ceremony-basin",title:"A Bacia da Primeira Luz",detail:"Aproxime-se da Bacia. Reflita sobre "+(3-ceremonyProgress.answers.length)+" pergunta(s) restante(s); depois escolha explicitamente sua casa. A saída retorna ao pátio."};
+  if(ceremonyActive&&postCeremonyArrivalPending)return {target:"ceremony-basin",title:"Boas-vindas à Academia",detail:"Conclua a preparação inicial para seguir diretamente ao térreo."};
+  if(ceremonyActive)return {target:"ceremony-basin",title:"A Bacia da Primeira Luz",detail:"Aproxime-se da Bacia. Reflita sobre "+(3-ceremonyProgress.answers.length)+" pergunta(s) restante(s); depois escolha explicitamente sua casa. Antes da escolha, a saída retorna ao pátio."};
   if(canVisitCeremony())return {target:"portal",title:"Entre na cerimônia",detail:"As três lanternas foram acesas. Volte ao portal e entre na Câmara da Cerimônia de Seleção, antes da matrícula."};
   if(academicId)return {target:"academic-stairs",title:"Explore a Academia",detail:"Visite as salas abertas e converse com os pontos de orientação. Retorne à escadaria para seguir outros andares autorizados."};
   if (residenceHouse) return residenceObjective;
@@ -634,6 +636,7 @@ try {
     selectedHouse = ["Aurora","Raizalta","Brumafria"].includes(storySave.selectedHouse) ? storySave.selectedHouse : null;
     if(questStep===6&&!selectedHouse){questStep=5;registration=0;}
     ceremonyProgress=normalizeCeremonyProgress(storySave.ceremonyProgress,ceremonyState());
+    postCeremonyArrivalPending=storySave.postCeremonyArrivalPending===true&&questStep===6&&registration===0&&!!selectedHouse&&spellUnlocked&&litLanterns.length===3&&ceremonyProgress.answers.length===3;
     const wallet=narrativeWallet();
     const base={questStep,registration,selectedHouse,spellUnlocked,litLanterns,prepared:wallet?.cutsceneCompleted===true};
     const closedReady=storySave.arrivalDayClosed===true&&actionDay>=2&&arrivalComplete(base);
@@ -1082,23 +1085,20 @@ function finishCeremony(house){
   catch{speak("Não foi possível acessar o salvamento. Tente novamente junto à Bacia.");return;}
   try{
     localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"court",...ceremonyPlan.courtReturn,savedAt:Date.now()}));
-    localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({...storySnapshot(),questStep:6,selectedHouse:house.id,ceremonyProgress}));
+    localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({...storySnapshot(),questStep:6,selectedHouse:house.id,ceremonyProgress,postCeremonyArrivalPending:true}));
   }catch{
     try{for(const [key,value] of [["aurora-pilot-v1",oldPos],["aurora-rpg-save-v1",oldStory]])value===null?localStorage.removeItem(key):localStorage.setItem(key,value);}catch{}
     speak("Não foi possível guardar a escolha da casa. Confira o armazenamento e volte à Bacia para tentar novamente.");return;
   }
   ceremony?.announce(house.id,performance.now());clearDirectionalInput();document.body.classList.add("ceremony-feedback");
   clearCeremonyChoices();dialogOpen=false;dialog.style.display="none";pauseMovement=true;restoring=true;
-  // Leave the pre-matriculation sector before questStep 6 and the existing
-  // preparation cutscene. No position is ever saved in a now-locked sector.
-  runSceneTransition(()=>{
-    placeAtEntrance(false,false,null,null,null,false,false);
-    showRoom(false,false,null,null,false,false);
-    selectedHouse=house.id;questStep=6;restoring=false;
-    completeSchoolEventObjective("year1_arrival_ceremony","choose_house");updateCornerHud();
-    pauseMovement=false;advanceScheduleBlock();saveStory();updateStoryUI();
-    speak("A cerimônia anuncia sua casa: "+house.name+". "+house.values+" · "+house.head+". Uma nova etapa da sua vida começa na Academia Aurora.");
-  });
+  // Keep the ceremonial view for the announcement and preparation. The
+  // persisted position remains a safe exterior fallback until admission.
+  // The modal announcement/preparation prevent free movement in this sealed sector.
+  selectedHouse=house.id;questStep=6;postCeremonyArrivalPending=true;restoring=false;
+  completeSchoolEventObjective("year1_arrival_ceremony","choose_house");updateCornerHud();
+  pauseMovement=false;advanceScheduleBlock();saveStory();updateStoryUI();
+  speak("A cerimônia anuncia sua casa: "+house.name+". "+house.values+" · "+house.head+". Conclua a preparação inicial para seguir ao térreo da Academia.");
 }
 let nearbyActor = null;
 let dialogOpen = false;
@@ -1132,7 +1132,7 @@ function updateStoryUI() {
 let progressRestoreComplete = false;
 function storySnapshot(){
   const normalizedAcademic=normalizeAcademicAccess(academicAccess,academicBaseState());
-  return {version:1,questStep,spellUnlocked,litLanterns,selectedHouse,registration,actionDay,actionBlockIndex,actionMinute,arrivalDayClosed,housingWing,lessonProgress,narrativeProgress,academicAccess:normalizedAcademic,ceremonyProgress,temporusBonded,campaignProgress,updatedAt:Date.now()};
+  return {version:1,questStep,spellUnlocked,litLanterns,selectedHouse,registration,actionDay,actionBlockIndex,actionMinute,arrivalDayClosed,housingWing,lessonProgress,narrativeProgress,academicAccess:normalizedAcademic,ceremonyProgress,temporusBonded,campaignProgress,...(postCeremonyArrivalPending?{postCeremonyArrivalPending:true}:{}),updatedAt:Date.now()};
 }
 function saveLessonProgress(next){
   if(restoring||!arrivalDayClosed||!arrivalComplete(getDayState())||!isValidLessonProgress(next))return false;
@@ -1163,6 +1163,30 @@ function saveStory() {
     return saveProgress();
   } catch { return false; }
 }
+function continuePostCeremonyArrival(){
+  if(!postCeremonyArrivalPending||!progressRestoreComplete||!canEnter())return false;
+  if(inside){
+    postCeremonyArrivalPending=false;
+    if(!saveStory())postCeremonyArrivalPending=true;
+    return true;
+  }
+  if(hasLocalSector()&&!ceremonyActive)return false;
+  pauseMovement=true;clearDirectionalInput();
+  runSceneTransition(()=>{
+    // Recheck the normal admission gate. Do not grant matrícula or later access.
+    if(!canEnter()){pauseMovement=false;return;}
+    placeAtEntrance(true);
+    showRoom(true);
+    pauseMovement=false;
+    // Commit the legal interior position first. A failed write keeps recovery pending.
+    if(saveProgress()){
+      postCeremonyArrivalPending=false;
+      if(!saveStory())postCeremonyArrivalPending=true;
+    }
+    setStatus("Bem-vindo à Academia Aurora. Siga a orientação de matrícula no térreo.");
+  });
+  return true;
+}
 function startAfterCourtyardCutscene() {
   if (afterCourtyardCutsceneStarted) return;
   afterCourtyardCutsceneStarted = true;
@@ -1182,21 +1206,29 @@ function startAfterCourtyardCutscene() {
     pauseMovement = false;
     cornerHud.setVisible(true);
     setStatus("Sua preparação inicial já foi concluída.");
+    continuePostCeremonyArrival();
     return;
   }
   mountAfterCourtyardCutscene({
     balance: economy.studentCoins,
+    completionLabel:postCeremonyArrivalPending?"Seguir ao térreo da Academia":"Voltar ao pátio",
     onComplete: ({ items, spent, remaining }) => {
-      prepared = true; updateStoryUI();
       const existing = new Set(economy.inventory.map(item => item.id));
       const inventory = [...economy.inventory, ...items.filter(item => !existing.has(item.id))];
       const next = { version: 1, studentCoins: remaining, inventory, cutsceneCompleted: true, updatedAt: Date.now() };
-      try { localStorage.setItem("aurora-rpg-economy-v1", JSON.stringify(next)); } catch {}
+      try { localStorage.setItem("aurora-rpg-economy-v1", JSON.stringify(next)); }
+      catch {
+        afterCourtyardCutsceneStarted=false;pauseMovement=false;cornerHud.setVisible(true);
+        speak("Não foi possível guardar sua preparação. Confira o armazenamento e tente novamente.");
+        return;
+      }
+      prepared=true;updateStoryUI();
       window.__auroraEconomyStatus = () => ({ studentCoins: next.studentCoins, inventory: next.inventory.map(item => item.id), spent });
       pauseMovement = false;
       cornerHud.setVisible(true);
       if (!pauseMovement) advanceScheduleBlock();
       saveStory();
+      if(continuePostCeremonyArrival())return;
       setStatus(items.length
         ? "Materiais guardados. Volte a explorar a Academia Aurora."
         : "Você concluiu a preparação sem comprar materiais.");
@@ -1205,6 +1237,7 @@ function startAfterCourtyardCutscene() {
       pauseMovement = false;
       cornerHud.setVisible(true);
       afterCourtyardCutsceneStarted = false;
+      if(postCeremonyArrivalPending)speak("Conclua a preparação inicial para seguir ao térreo.");
     }
   });
 }
@@ -1315,7 +1348,7 @@ function placeAtEntrance(enabled,gardenEnabled=false,residenceEnabled=null,acade
   const verticalReturn=enabled&&hallLanding===ATRIUM_FIRST_UPPER_RETURN&&canUseAtriumFirstRoute(getAcademicState());
   atriumSurfaceId=verticalReturn?ATRIUM_FIRST_UPPER_RETURN.surfaceId:null;
   atriumReturn=!enabled&&academicEnabled==='academic-floor-3'&&hallLanding===ATRIUM_FIRST_UPPER_RETURN;
-  const p=verticalReturn?ATRIUM_FIRST_UPPER_RETURN:academicEnabled===CORUJAL_ID?corujalPlan.entry:corujalActive&&academicEnabled===CORUJAL_PARENT?CORUJAL_LINK:ceremonyEnabled?ceremonyPlan.entry:districtEnabled?districtById(districtEnabled).spawn:ceremonyActive?ceremonyPlan.courtReturn:cloisterEnabled?(districtId?districtById(districtId).returnSpawn:cloisterSpawn):cloisterActive&&!enabled&&!gardenEnabled&&!residenceEnabled&&!academicEnabled?cloisterCourtSpawn:enabled&&hallLanding===grandStairReturn?hallLanding:academicEnabled?academicArrivalPosition(academicEnabled,academicId,getAcademicState()):residenceEnabled?residencePlan(residenceEnabled).anchors.entrance:(residenceHouse||academicId)&&enabled?{x:0,z:-53.2}:gardenEnabled?gardenSpawn:gardenActive?gardenCourtSpawn:{x:0,z:enabled?-12.1:-9.35};
+  const p=verticalReturn?ATRIUM_FIRST_UPPER_RETURN:academicEnabled===CORUJAL_ID?corujalPlan.entry:corujalActive&&academicEnabled===CORUJAL_PARENT?CORUJAL_LINK:ceremonyEnabled?ceremonyPlan.entry:districtEnabled?districtById(districtEnabled).spawn:ceremonyActive&&!enabled?ceremonyPlan.courtReturn:cloisterEnabled?(districtId?districtById(districtId).returnSpawn:cloisterSpawn):cloisterActive&&!enabled&&!gardenEnabled&&!residenceEnabled&&!academicEnabled?cloisterCourtSpawn:enabled&&hallLanding===grandStairReturn?hallLanding:academicEnabled?academicArrivalPosition(academicEnabled,academicId,getAcademicState()):residenceEnabled?residencePlan(residenceEnabled).anchors.entrance:(residenceHouse||academicId)&&enabled?{x:0,z:-53.2}:gardenEnabled?gardenSpawn:gardenActive?gardenCourtSpawn:{x:0,z:enabled?-12.1:-9.35};
   const height=verticalReturn?ATRIUM_FIRST_UPPER_RETURN.y:enabled?grandStairHeight(p.x,p.z):0;
   player.position.set(p.x,height,p.z);collider.position.set(p.x,height+.86,p.z);
   camera.target.set(p.x,2.25+height,p.z);
@@ -1823,7 +1856,9 @@ function contextualPractice(actorId){
 function premiumPanelOpen(){return document.body.classList.contains("story-journal-open")||document.getElementById("technicalHud")?.open===true;}
 // The agenda is a read-only companion panel rather than a modal. It may
 // remain open during walking, but never authorizes spells or interactions.
-function movementBlockedByUI(){return hybridCamera?.transitionBusy||pauseMovement||dialogOpen||restoring||transitionBusy||premiumPanelOpen()||Boolean(document.querySelector("dialog[open]"));}
+// The mission journal is a companion, not a modal for locomotion. Keep actual
+// dialogues, settings, transitions and native modals blocking world movement.
+function movementBlockedByUI(){return hybridCamera?.transitionBusy||pauseMovement||dialogOpen||restoring||transitionBusy||document.getElementById("technicalHud")?.open===true||Boolean(document.querySelector("dialog[open]"));}
 
 function canCastSpell(){return !dialogOpen&&!pauseMovement&&!transitionBusy&&!restoring&&todayPanel.hidden&&!premiumPanelOpen()&&!document.querySelector("dialog[open]");}
 function freeWandCast(spell,message){
@@ -2286,7 +2321,10 @@ narrativeUI=mountNarrativeUI({
 });
 updateStoryUI();
 saveStory();
-if (questStep === 6 && selectedHouse) startAfterCourtyardCutscene();
+if (questStep === 6 && selectedHouse) {
+  if(postCeremonyArrivalPending)pauseMovement=true; // wait for authoritative spawn and sector assets
+  else startAfterCourtyardCutscene();
+}
 document.getElementById("resetProgress")?.addEventListener("click", () => {
   if (!window.confirm("Reiniciar a jornada da Academia Aurora? O progresso salvo será apagado.")) return;
   localStorage.removeItem("aurora-pilot-v1"); localStorage.removeItem("aurora-rpg-save-v1"); localStorage.removeItem("aurora-rpg-economy-v1"); window.location.reload();
@@ -2397,6 +2435,10 @@ document.getElementById("journey").addEventListener("close",clearDirectionalInpu
 function saveProgress() {
   if (!progressRestoreComplete || restoring) return;
   try {
+    if(postCeremonyArrivalPending&&ceremonyActive){
+      localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"court",...ceremonyPlan.courtReturn,savedAt:Date.now()}));
+      return true;
+    }
     const room=activeRoom(),atr=inside&&atriumSurfaceId?makeAtriumRuntimeSave(atriumSurfaceId,player.position.x,player.position.z,getAcademicState()):null;
     if(inside&&atriumSurfaceId&&!atr)return false;
     localStorage.setItem("aurora-pilot-v1", JSON.stringify({
@@ -2436,6 +2478,7 @@ window.__auroraDebug = {
     if (questStep === 0) { actionDay = 1; actionBlockIndex = 2; actionMinute=0;actionMinuteCarry=0; arrivalDayClosed=false; housingWing=null; temporusBonded=false; registration = 0; lessonProgress=emptyLessonProgress(); narrativeProgress=emptyNarrativeProgress(); campaignProgress=emptyCampaignProgress(); academicAccess=emptyAcademicAccess();ceremonyProgress=emptyCeremonyProgress(); }
     selectedHouse = state.selectedHouse ?? null;
     if(questStep===5&&!selectedHouse)ceremonyProgress=emptyCeremonyProgress();
+    if(questStep!==6||!selectedHouse)postCeremonyArrivalPending=false;
     updateStoryUI();
     saveStory();
     return { questStep, spellUnlocked, litLanterns: [...litLanterns], selectedHouse };
@@ -3333,6 +3376,7 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
     arrivalExtension.update(!hasLocalSector(),player.position.z);
     courtyardLoaded = true;
     refreshAssetStatus();
+    if(postCeremonyArrivalPending)startAfterCourtyardCutscene();
   })
   .catch(error => reportGlbFailure(error, "/assets/aurora_academy_courtyard.glb", "Falha ao carregar o cenário GLB (aurora_academy_courtyard.glb)"));
 

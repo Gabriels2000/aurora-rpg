@@ -28,8 +28,20 @@ try{
  const landscape=await key("ArrowLeft");
  assert(await page.locator("#todayPanel").isVisible());
  await page.locator("#todayClose").tap();assert(!await page.locator("#todayPanel").isVisible());
+ if(await page.locator("#storyPanel").evaluate(el=>el.classList.contains("is-collapsed")))await page.locator("#storyToggle").tap();
+ assert(await page.evaluate(()=>document.body.classList.contains("story-journal-open")));
+ const journal=await key("ArrowRight");
+ assert(await page.evaluate(()=>document.body.classList.contains("story-journal-open")));
+ if(engine===chromium){
+  const cdp=await context.newCDPSession(page),stick=await page.locator("#touch").boundingBox(),cx=stick.x+stick.width/2,cy=stick.y+stick.height/2;
+  const send=(type,touchPoints)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints});
+  const a=await pos();await send("touchStart",[{x:cx,y:cy,id:1}]);
+  try{await send("touchMove",[{x:cx-stick.width*.33,y:cy,id:1}]);await moved(a);}finally{await send("touchEnd",[]);}
+  await released();await cdp.detach();
+ }
+ await page.locator("#storyToggle").tap();
  await page.locator("#journeyButton").tap();await page.locator("#journey[open]").waitFor();const before=await pos();
  await page.keyboard.down("ArrowRight");await page.waitForTimeout(1800);await page.keyboard.up("ArrowRight");assert.deepEqual(await pos(),before,"save modal must prevent movement");await page.locator("#journey form button").tap();
  await released();assert.deepEqual(errors,[]);
- console.log("NONMODAL_AGENDA_KEYBOARD_TOUCH_ROTATION_MODAL_LOCK_PASS",JSON.stringify({engine:engine===chromium?"Chromium":"WebKit",keyboard,landscape}));
+ console.log("NONMODAL_AGENDA_KEYBOARD_TOUCH_ROTATION_MODAL_LOCK_PASS",JSON.stringify({engine:engine===chromium?"Chromium":"WebKit",keyboard,landscape,journal}));
 }finally{await browser.close();}

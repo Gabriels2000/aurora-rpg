@@ -43,6 +43,10 @@ function check(data) {
   if(story.questStep===6)requireValid(story.selectedHouse&&story.spellUnlocked&&story.litLanterns.length===3);
   if(pos.room==="hall"||story.registration)requireValid(story.questStep===6&&wallet?.cutsceneCompleted===true);
   requireValid(isCeremonyProgressValid(story.ceremonyProgress,story));
+  if(story.postCeremonyArrivalPending!==undefined){
+    requireValid(typeof story.postCeremonyArrivalPending==="boolean");
+    if(story.postCeremonyArrivalPending)requireValid(story.questStep===6&&story.registration===0&&story.ceremonyProgress?.answers?.length===3&&(pos.room==="court"||pos.room==="hall"));
+  }
   if(pos.room===CORUJAL_ID)requireValid(canRestoreCorujalPosition(academicState,pos.x,pos.z));
   if(pos.room===CEREMONY_ID)requireValid(canRestoreCeremonyPosition(story,pos.x,pos.z));
   if(pos.room==="hall"&&passageThreshold(pos.x,pos.z))requireValid(story.narrativeProgress?.portraitPassage?.open===true&&!hallBlocked(pos.x,pos.z,true));

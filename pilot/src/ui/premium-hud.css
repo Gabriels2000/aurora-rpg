@@ -79,7 +79,7 @@ body.ceremony-active #storyDialog #dialogClose{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){body #storyPanel,body #roomNotice,body #technicalHudControls{transition:none!important;animation:none!important}}
 body #todayAgenda li.is-past{opacity:.65}body #todayAgenda li.is-past span::before{content:"Horário anterior · ";color:var(--aurora-muted)}body #todayAgenda li.is-next span::before{content:"Próxima · ";color:var(--aurora-parchment);font-weight:700}
-body.story-journal-open:not(.ceremony-active) :is(#miniMapPanel,#todayToggle,#todayPanel,#journeyButton,#touch,#touchInteract,#actions){visibility:hidden}
+body.story-journal-open:not(.ceremony-active) :is(#miniMapPanel,#todayToggle,#todayPanel,#journeyButton,#touchInteract,#actions){visibility:hidden}
 #technicalDiagnostics{order:10}
 body #resetProgress,body #castleMap :is(button,#atlasMinus,#atlasPlus,#atlasReset),body #narrativeDialog summary{min-height:44px}
 body #storyPanel .story-mobile-bar{cursor:pointer}
@@ -111,3 +111,8 @@ body.ceremony-feedback #quickSpellFeedback{visibility:hidden!important}
    The options disclosure obscures the quickbar; closing restores it. */
 body:has(#technicalHud[open]) :is(#touchInteract,#actions),
 body:has(#todayPanel:not([hidden])) #touchInteract{visibility:hidden!important}
+
+/* Keep the mission journal readable without obscuring the virtual joystick. */
+@media(max-width:760px), (orientation:landscape) and (max-height:600px){
+ body #storyPanel:not(.is-collapsed){max-height:max(80px,calc(100dvh - 245px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+}

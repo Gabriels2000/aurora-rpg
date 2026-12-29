@@ -78,13 +78,24 @@ try{
    assert(await p.locator("#houseChoices").isVisible());assert.equal(await p.locator("#houseChoices button").count(),3);
    await shot(p,"bacia-choice-"+house.id);
    await p.locator('[data-house="'+house.id+'"]').tap();
-   await p.waitForFunction(()=>window.__auroraDebug.room==="court"&&window.__auroraDebug.getQuestStep()===6&&window.__auroraDebug.dialogOpen,undefined,{timeout:30000});
+   await p.waitForFunction(()=>window.__auroraDebug.room==="ceremony-selection"&&window.__auroraDebug.getQuestStep()===6&&window.__auroraDebug.dialogOpen,undefined,{timeout:30000});
    assert(await p.evaluate(()=>document.body.classList.contains("ceremony-feedback")));
    for(const sel of peripheral)assert.equal(await p.locator(sel).isVisible(),false,sel);
    const final=await p.evaluate(()=>({story:JSON.parse(localStorage.getItem("aurora-rpg-save-v1")),position:JSON.parse(localStorage.getItem("aurora-pilot-v1")),sector:window.__auroraDebug.getSectorStatus()}));
-   assert.equal(final.story.selectedHouse,house.id);assert.deepEqual(final.story.ceremonyProgress.answers,["explore","experiment","knowledge"]);assert.equal(final.position.room,"court");assert.equal(final.sector.lastCeremonyDisposal.remainingChildren,0);
+   assert.equal(final.story.selectedHouse,house.id);assert.deepEqual(final.story.ceremonyProgress.answers,["explore","experiment","knowledge"]);assert.equal(final.position.room,"court");assert.equal(final.story.postCeremonyArrivalPending,true);
    await shot(p,"bacia-feedback-"+house.id);await p.locator("#dialogClose").tap();assert.equal(await p.evaluate(()=>document.body.classList.contains("ceremony-feedback")),false);
    await p.locator("#aurora-after-courtyard").waitFor({state:"visible",timeout:20000});
+    for(let step=0;step<8;step++){
+      const skip=p.locator('#aurora-after-courtyard button',{hasText:"Concluir sem comprar"});
+      if(await skip.count()){await skip.click();break;}
+      await p.locator("#aurora-after-courtyard button").first().click();
+    }
+
+    await ready(p,"hall");
+    const arrived=await p.evaluate(()=>({story:JSON.parse(localStorage.getItem("aurora-rpg-save-v1")),position:JSON.parse(localStorage.getItem("aurora-pilot-v1")),sector:window.__auroraDebug.getSectorStatus()}));
+    assert.equal(arrived.position.room,"hall");assert.equal(arrived.story.registration,0);assert.equal(arrived.story.postCeremonyArrivalPending,undefined);assert.equal(arrived.sector.lastCeremonyDisposal.remainingChildren,0);
+    await p.reload({waitUntil:"domcontentloaded"});await ready(p,"hall");
+
    console.log("PREMIUM_REAL_BACIA_HOUSE_PASS",house.id,i===0?"legacy portal + interruption/reload/backup":"legal chamber save");
   }finally{await context.close()}
  }

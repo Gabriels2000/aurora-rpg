@@ -74,6 +74,7 @@ export function mountAfterCourtyardCutscene({
   onCancel = () => {},
   supplies = STARTING_SUPPLIES,
   balance = 12,
+  completionLabel = "Voltar ao pátio",
   letter = "A Academia Aurora confirma sua chegada.\n\nApresente esta carta no primeiro dia e leve consigo os materiais básicos indicados. A equipe de acolhimento estará disponível para orientar você.\n\nCom estima,\nDireção da Academia Aurora.",
   title = "A carta de boas-vindas"
 } = {}) {
@@ -175,7 +176,7 @@ export function mountAfterCourtyardCutscene({
       for (const item of purchased) { const row = doc.createElement("div"); row.className = "ac-item"; const strong = doc.createElement("strong"); strong.textContent = item.name; row.append(strong); doneList.append(row); }
       content.append(doneKicker, doneHeading, doneText, doneList);
       actions.replaceChildren(); setProgress(100);
-      button("Voltar ao pátio", () => finish({ items: purchased, spent, remaining }));
+      button(completionLabel, () => finish({ items: purchased, spent, remaining }));
     });
     button("Concluir sem comprar", () => finish({ items: [], spent: 0, remaining: wallet }), true);
   }

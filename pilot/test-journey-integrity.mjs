@@ -20,6 +20,15 @@ const legacy={version:1,questStep:0,registration:0,selectedHouse:null,spellUnloc
 accepts("old courtyard",backup(pos("court",0,10),legacy,null));
 const legacyHall={...base};delete legacyHall.arrivalDayClosed;delete legacyHall.actionDay;delete legacyHall.actionBlockIndex;
 accepts("legacy hall with no new fields",backup(pos("hall",0,-12.1),legacyHall));
+const arrivalPending={...legacyHall,registration:0,ceremonyProgress:{version:1,answers:["explore","experiment","knowledge"]},postCeremonyArrivalPending:true};
+const unpreparedWallet={version:1,studentCoins:0,cutsceneCompleted:false,inventory:[]};
+accepts("pending ceremony arrival before preparation",backup(pos("court",0,-9.35),arrivalPending,unpreparedWallet));
+accepts("pending ceremony arrival after preparation",backup(pos("hall",0,-12.1),arrivalPending));
+rejects("pending arrival cannot open hall before preparation",backup(pos("hall",0,-12.1),arrivalPending,unpreparedWallet));
+rejects("pending arrival cannot grant registration",backup(pos("court",0,-9.35),{...arrivalPending,registration:1}));
+rejects("pending arrival requires three valid answers",backup(pos("court",0,-9.35),{...arrivalPending,ceremonyProgress:{version:1,answers:["explore"]}}));
+rejects("pending arrival must be boolean",backup(pos("court",0,-9.35),{...arrivalPending,postCeremonyArrivalPending:"true"}));
+
 accepts("expanded hall wings",backup(pos("hall",26.1,-51.4),legacyHall));
 accepts("legacy room before assignment",backup(pos("residence-aurora",0,-6.75),legacyHall));
 const privateState={...base,housingWing:"masculina",temporusBonded:true};
