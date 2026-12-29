@@ -134,7 +134,7 @@ export function makeHall(scene,textures={}) {
     brass=finish("Latão","#9d7844",.03),blue=finish("Veludo","#254c61"),ivory=finish("Pergaminho","#d6bd91",.06),
     ember=finish("Vidro mel","#f5bd68",.64),leaf=finish("Raizalta","#39765e"),wine=finish("Vinho","#733a47"),
     ice=finish("Brumafria","#79a9ba",.07),stone=finish("Cantaria","#81909a",.025),face=finish("Pele","#d49b78",.06),
-    mortar=finish("Argamassa","#394c58"),iron=finish("Ferro","#222c37"),plaster=finish("Pedra clara","#acaaa2",.02);
+    mortar=finish("Argamassa","#394c58"),iron=finish("Ferro","#222c37"),plaster=finish("Pedra clara","#8e9692",.015);
   const shared=[oak,stone,brass];
   oak.diffuseTexture=textures.wood||null;
   stone.diffuseTexture=textures.slate||null;
@@ -322,10 +322,11 @@ export function makeHall(scene,textures={}) {
   for(const side of [-1,1]){
     for(const [z0,z1] of sideWallRuns){
       const z=(z0+z1)/2, depth=z1-z0;
-      box(stone,side*14.35,1.42,z,.42,2.84,depth);
-      box(walnut,side*14.35,.40,z,.50,.8,depth);
-      box(brass,side*14.35,2.86,z,.52,.08,depth);
-      for(let j=z0+.55;j<z1;j+=1.1)box(mortar,side*14.105,1.87,j,.022,.95,.023);
+      box(stone,side*14.35,.53,z,.42,1.06,depth);
+      box(walnut,side*14.35,.33,z,.50,.66,depth);
+      box(brass,side*14.35,1.08,z,.52,.06,depth);
+      upperWall({x:side*14.35,z,w:.42,d:depth},1.06,3.25);
+      for(let j=z0+.55;j<z1;j+=1.1)box(mortar,side*14.105,.85,j,.022,.38,.023);
       lantern(side*13.96,2.25,z);
     }
     for(const z of [-34.5,-40.5,-46.5,-52.5]){
@@ -355,13 +356,16 @@ export function makeHall(scene,textures={}) {
     }
     box(side<0?wine:blue,side*19.4,.012,cz,3.5,.035,19.3);
     for(const dx of [-1.55,1.55])box(brass,side*19.4+dx,.039,cz,.055,.018,19.0);
-    box(stone,side*30.05,1.45,cz,.44,2.9,20.5);
+    box(stone,side*30.05,.53,cz,.44,1.06,20.5);
     box(walnut,side*30.05,.4,cz,.51,.8,20.5);
-    box(brass,side*30.05,2.94,cz,.54,.08,20.5);
+    box(brass,side*30.05,1.08,cz,.54,.06,20.5);
+    // Three independently culled segments keep walls immersive without covering the student.
+    for(const z of [-52.08,-45.25,-38.42])upperWall({x:side*30.05,z,w:.44,d:6.83},1.06,3.35);
     for(const z of [-55.5,-35.0]){
-      box(stone,cx,1.65,z,16.0,3.3,.44);
-      box(walnut,cx,.44,z,16.0,.88,.5);
-      box(brass,cx,3.31,z,15.9,.12,.52);
+      box(stone,cx,.53,z,16.0,1.06,.44);
+      box(walnut,cx,.36,z,16.0,.72,.5);
+      box(brass,cx,1.08,z,15.9,.06,.52);
+      for(const dx of [-5.33,0,5.33])upperWall({x:cx+dx,z,w:5.33,d:.44},1.06,3.35);
     }
     for(const x of [side*16.2,side*28.15]){
       for(const z of [-52,-45.25,-37.0]){
