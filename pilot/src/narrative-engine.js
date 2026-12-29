@@ -1,3 +1,4 @@
+import {validContacts,contactsCoherent,knownContacts,meetContact} from "./social-progress.js";
 import {PRACTICE_STATIONS,validPractice,practiceCoherent,practiceAction} from "./practice-progress.js";
 import {FOUNDATION_LESSONS,FOUNDATION_QUESTIONS,validFoundationAssessment,foundationAssessmentCoherent,foundationAssessmentAction} from "./foundation-assessment.js";
 import {CASTLE_REVIEW_STEPS,validCastleReview,castleReviewCoherent,castleReviewCount,castleReviewAction} from "./castle-review.js";
@@ -17,7 +18,7 @@ export function emptyNarrativeProgress(){return {version:1,guardian:{accepted:fa
 export function isValidNarrativeProgress(p){
   return !!p&&p.version===1&&typeof p.guardian?.accepted==="boolean"&&
     typeof p.guardian.reported==="boolean"&&(!p.guardian.reported||p.guardian.accepted)&&
-    (p.research===undefined||validResearch(p.research))&&validBotany(p.botany)&&validHistoryInvestigation(p.historyInvestigation)&&validRunicReview(p.runicReview)&&validTranslation(p.translation)&&validCastleReview(p.castleReview)&&validFoundationAssessment(p.foundationAssessment)&&validPractice(p.spellPractice);
+    (p.research===undefined||validResearch(p.research))&&validBotany(p.botany)&&validHistoryInvestigation(p.historyInvestigation)&&validRunicReview(p.runicReview)&&validTranslation(p.translation)&&validCastleReview(p.castleReview)&&validFoundationAssessment(p.foundationAssessment)&&validPractice(p.spellPractice)&&validContacts(p.contacts);
 }
 export function narrativeFacts(story,wallet){
   const items=Array.isArray(wallet?.inventory)?wallet.inventory:[];
@@ -46,7 +47,7 @@ export function narrativeProgressCoherent(progress,facts){
     translationCoherent(progress.translation,progress.runicReview,progress.research??emptyResearch(),facts)&&
     castleReviewCoherent(progress.castleReview,progress.translation,progress.research??emptyResearch(),facts)&&
     foundationAssessmentCoherent(progress.foundationAssessment,progress.castleReview,progress.research??emptyResearch(),facts)&&
-    practiceCoherent(progress.spellPractice,facts);
+    practiceCoherent(progress.spellPractice,facts)&&contactsCoherent(progress.contacts,facts);
 }
 export function normalizeNarrativeProgress(p,facts){
   // Portable imports are strictly checked before writing. Local recovery may
@@ -58,12 +59,13 @@ export function normalizeNarrativeProgress(p,facts){
     // prerequisite field was damaged, discard both while retaining research.
     p={...p};
     if(!practiceCoherent(p.spellPractice,facts))delete p.spellPractice;
+    if(!contactsCoherent(p.contacts,facts))delete p.contacts;
     for(const field of ["foundationAssessment","castleReview","translation","runicReview","historyInvestigation","botany"]){
       if(narrativeProgressCoherent(p,facts))break;delete p[field];
     }
-    if(!narrativeProgressCoherent(p,facts))return {...emptyNarrativeProgress(),...(practiceCoherent(p.spellPractice,facts)&&p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{})};
+    if(!narrativeProgressCoherent(p,facts))return {...emptyNarrativeProgress(),...(practiceCoherent(p.spellPractice,facts)&&p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{}),...(contactsCoherent(p.contacts,facts)&&p.contacts?{contacts:{version:1,met:[...p.contacts.met]}}:{})};
   }
-  return {version:1,guardian:{accepted:p.guardian.accepted,reported:p.guardian.reported},research:normalizeResearch(p.research),...(p.botany?{botany:{version:1,evidence:[...p.botany.evidence]}}:{}),...(p.historyInvestigation?{historyInvestigation:{version:1,evidence:[...p.historyInvestigation.evidence]}}:{}),...(p.runicReview?{runicReview:{...p.runicReview}}:{}),...(p.translation?{translation:{version:1,solved:[...p.translation.solved]}}:{}),...(p.castleReview?{castleReview:{version:1,evidence:[...p.castleReview.evidence]}}:{}),...(p.foundationAssessment?{foundationAssessment:{...p.foundationAssessment,answers:[...p.foundationAssessment.answers]}}:{}),...(p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{})};
+  return {version:1,guardian:{accepted:p.guardian.accepted,reported:p.guardian.reported},research:normalizeResearch(p.research),...(p.botany?{botany:{version:1,evidence:[...p.botany.evidence]}}:{}),...(p.historyInvestigation?{historyInvestigation:{version:1,evidence:[...p.historyInvestigation.evidence]}}:{}),...(p.runicReview?{runicReview:{...p.runicReview}}:{}),...(p.translation?{translation:{version:1,solved:[...p.translation.solved]}}:{}),...(p.castleReview?{castleReview:{version:1,evidence:[...p.castleReview.evidence]}}:{}),...(p.foundationAssessment?{foundationAssessment:{...p.foundationAssessment,answers:[...p.foundationAssessment.answers]}}:{}),...(p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{}),...(p.contacts?{contacts:{version:1,met:[...p.contacts.met]}}:{})};
 }
 export function narrativeView(progress,facts){
   const p=normalizeNarrativeProgress(progress,facts);
@@ -88,7 +90,7 @@ export function narrativeView(progress,facts){
   const current=chapters.find(chapter=>chapter.status==="active")||null;
   const runes=RESEARCH_RUNES.filter(rune=>r.runes.includes(rune.id));
   return {chapters,current,completedChapters:chapters.filter(ch=>ch.complete).length,runes,runeTarget:10,
-    placedRuneCount:RESEARCH_RUNES.length,botanyNotes:BOTANY_STEPS.slice(0,botany).map(s=>s.note),historyNotes:HISTORY_STEPS.slice(0,history).map(s=>s.note),translationCount:translation,castleNotes:CASTLE_REVIEW_STEPS.slice(0,castleReview).map(s=>s.note),foundationAssessment:{answered:p.foundationAssessment?.answers.length??0,total:FOUNDATION_QUESTIONS.length,reported:p.foundationAssessment?.reported===true,ready:facts.foundationAssessmentReady===true},runicReviewNote:p.runicReview?.verified?{title:"Leitura contextual de Vor",place:"Galeria de Clubes",detail:"Vor significa proteção. O contorno iluminado foi comparado com o guia; a inscrição não comprova uma proteção ativa."}:null,nightObserved:r.night==="observed",firstSeal:r.seal===true};
+    placedRuneCount:RESEARCH_RUNES.length,botanyNotes:BOTANY_STEPS.slice(0,botany).map(s=>s.note),historyNotes:HISTORY_STEPS.slice(0,history).map(s=>s.note),translationCount:translation,castleNotes:CASTLE_REVIEW_STEPS.slice(0,castleReview).map(s=>s.note),contacts:knownContacts(p.contacts),foundationAssessment:{answered:p.foundationAssessment?.answers.length??0,total:FOUNDATION_QUESTIONS.length,reported:p.foundationAssessment?.reported===true,ready:facts.foundationAssessmentReady===true},runicReviewNote:p.runicReview?.verified?{title:"Leitura contextual de Vor",place:"Galeria de Clubes",detail:"Vor significa proteção. O contorno iluminado foi comparado com o guia; a inscrição não comprova uma proteção ativa."}:null,nightObserved:r.night==="observed",firstSeal:r.seal===true};
 }
 const missingLabels=Object.freeze({
   magicDone:"Conclua a prática-piloto de Magia no Caderno de aulas.",
@@ -168,4 +170,9 @@ export function applyPracticeAction(progress,facts,action){
   const p=normalizeNarrativeProgress(progress,facts);
   const result=practiceAction(p.spellPractice,facts,action);
   return {...result,progress:result.changed?{...p,spellPractice:result.practice}:p};
+}
+
+export function applyContactAction(progress,facts,action){
+ const p=normalizeNarrativeProgress(progress,facts),result=meetContact(p.contacts,facts,action);
+ return {...result,progress:result.changed?{...p,contacts:result.contacts}:p};
 }

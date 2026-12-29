@@ -1,3 +1,4 @@
+import {citizenGreeting,socialActorNearby} from "./school-conversations.js";
 import {PRACTICE_STATIONS} from "./practice-progress.js";
 import {mountPracticeStations} from "./practice-stations.js";
 import {createCastPresentation} from "./cast-presentation.js";
@@ -18,7 +19,7 @@ import {residenceWings,wingById,wingAssignmentAllowed,canEnterPrivateWing} from 
 import { arrivalComplete, endDayStatus, nextScheduleBlock, nextArrivalDay, normalizeBlockMinute, addBlockMinutes, formatGameTime, advanceExplorationClock } from "./school-day.js";
 import {LESSONS,emptyLessonProgress,normalizeLessonProgress,completedLessons,isValidLessonProgress,lessonRecord} from "./lesson-engine.js";
 import {mountLessonUI} from "./ui/lesson-ui.js";
-import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeProgressCoherent,narrativeFacts,narrativeView,guardianChoices,guardianAction,applyResearchAction,applyBotanyAction,applyHistoryInvestigationAction,applyRunicReviewAction,applyTranslationAction,applyCastleReviewAction,applyFoundationAssessmentAction,applyPracticeAction} from "./narrative-engine.js";
+import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeProgressCoherent,narrativeFacts,narrativeView,guardianChoices,guardianAction,applyResearchAction,applyBotanyAction,applyHistoryInvestigationAction,applyRunicReviewAction,applyTranslationAction,applyCastleReviewAction,applyFoundationAssessmentAction,applyPracticeAction,applyContactAction} from "./narrative-engine.js";
 import {researchAuthorizationChoices,runeActorAvailable,researchSpellForActor} from "./research-engine.js";
 import {mountResearchGlyphs} from "./research-world.js";
 import {mountNarrativeUI} from "./ui/narrative-ui.js";
@@ -559,7 +560,7 @@ try {
     if(closedReady)lessonProgress=normalizeLessonProgress(storySave.lessonProgress);
     const verifiedStory=()=>({...storySave,...base,actionDay,actionBlockIndex,arrivalDayClosed:closedReady,lessonProgress,academicAccess});
     const validNight=closedReady&&actionBlockIndex===12&&!!storySave.narrativeProgress?.research?.night&&
-      narrativeProgressCoherent({...storySave.narrativeProgress,botany:undefined,historyInvestigation:undefined,runicReview:undefined,translation:undefined,castleReview:undefined,foundationAssessment:undefined,spellPractice:undefined},narrativeFacts(verifiedStory(),wallet));
+      narrativeProgressCoherent({...storySave.narrativeProgress,botany:undefined,historyInvestigation:undefined,runicReview:undefined,translation:undefined,castleReview:undefined,foundationAssessment:undefined,spellPractice:undefined,contacts:undefined},narrativeFacts(verifiedStory(),wallet));
     if(closedReady&&actionBlockIndex!==0&&!validNight)actionBlockIndex=0;
     actionMinute=actionBlockIndex===storySave.actionBlockIndex?normalizeBlockMinute(actionBlockIndex,storySave.actionMinute):0;
     arrivalDayClosed=closedReady&&(actionBlockIndex===0||validNight);
@@ -1058,6 +1059,7 @@ function closeDialog() {
   document.getElementById("temporusChoices")?.remove();
   document.getElementById("narrativeChoices")?.remove();
   if(!dialogOpen)return;
+  academic?.releaseCitizen?.();hall?.releaseCitizen?.();
   dialogOpen = false;
   dialog.style.display = "none";
   dialog.removeAttribute("data-tone");document.getElementById("spellResultLabel").hidden=true;
@@ -1173,7 +1175,7 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
     const populationBlocked=(x,z)=>academicBlocked(sector.id,x,z,sector.plan),populationRoutes=academicPopulationRoutes(sector.plan,populationBlocked);
     if(populationRoutes.length){
       const population=mountSchoolPopulation(scene,sector.root,{area:"academic",routes:populationRoutes,blocked:populationBlocked,getClock:()=>({actionDay,actionBlockIndex}),includeGhost:false,includeFloatingTome:false});
-      const dispose=sector.dispose.bind(sector);sector.lifeStatus=()=>population.snapshot();
+      const dispose=sector.dispose.bind(sector);sector.lifeStatus=()=>population.snapshot();sector.socialActors=()=>population.socialActors();sector.engageCitizen=(id,pos)=>population.engageCitizen(id,pos);sector.releaseCitizen=()=>population.releaseCitizen();
       sector.updateView=position=>population.update(position,performance.now()*.001);
       sector.dispose=()=>{population.dispose();return dispose();};
     }
@@ -1262,7 +1264,8 @@ function temporusWallet(){
 function temporusContext(){return {room:activeRoom(),bonded:temporusBonded,story:storySnapshot(),wallet:temporusWallet(),playerPosition:player.position};}
 function temporusRuntimeEligible(){return !!canVisitGarden()&&["Aurora","Brumafria","Raizalta"].includes(selectedHouse);}
 function temporusInteractionActors(base){return gardenActive&&!temporusBonded&&temporusRuntimeEligible()?[...base,TEMPORUS_ENCOUNTER]:base;}
-function currentTemporusActors(){return temporusInteractionActors(researchInteractionActors((academicId?(academic?.actors||[]):residenceHouse?residenceInteractions(residenceHouse,privateWingFor(residenceHouse)):gardenActive?gardenActors:inside?(hall?.interactionActors||stops):storyActors),frameCount));}
+function populationSocialActors(){return (academicId?academic?.socialActors?.():inside?hall?.socialActors?.():[])||[];}
+function currentTemporusActors(){return [...temporusInteractionActors(researchInteractionActors((academicId?(academic?.actors||[]):residenceHouse?residenceInteractions(residenceHouse,privateWingFor(residenceHouse)):gardenActive?gardenActors:inside?(hall?.interactionActors||stops):storyActors),frameCount)),...populationSocialActors()];}
 function updateTemporus(dt,now){
   const room=activeRoom(),eligible=temporusRuntimeEligible(),mode=temporusBonded&&eligible?"follow":gardenActive&&garden&&!temporusBonded&&eligible?"encounter":null;
   temporusSniffHint?.update(now,room);
@@ -1562,8 +1565,18 @@ function castClarus(){
   if(researchDialogue({type:"cast",actor:nearbyActor?.id,spell:"clarus"}))return;
   playLumen(false,"clarus");speak("Clarus • A luz azul-clara torna visíveis detalhes finos. Procure uma inscrição autorizada.","clarus","Clarus · nitidez");
 }
+function socialDialogue(actor){
+  if(!actor?.personId||!actor.id?.startsWith("school-citizen-"))return false;
+  const sector=academicId?academic:inside?hall:null,person=sector?.engageCitizen?.(actor.personId,player.position);
+  if(!person){speak("O estudante ou professor se afastou. Aproxime-se para iniciar a conversa.");return true;}
+  const result=applyContactAction(narrativeProgress,getNarrativeFacts(),{type:"meet",personId:person.personId,room:activeRoom()});
+  const saved=!result.changed||saveNarrativeProgress(result.progress);
+  speak(citizenGreeting(person)+(result.changed&&saved?" Pessoa conhecida registrada no grimório.":result.changed?" Não foi possível guardar o encontro; converse novamente depois.":""));
+  return true;
+}
 function interact() {
   if (dialogOpen || pauseMovement || lessonUI?.dialog.open || narrativeUI?.dialog.open) return;
+  if(socialDialogue(nearbyActor))return;
   if(academicId){
     const actor=nearbyActor;
     if(practiceDialogue({type:"interact",actor:actor?.id}))return;
@@ -2280,6 +2293,7 @@ scene.onBeforeRenderObservable.add(() => {
     updateHallLocation(now);
   } else if(academicId||residenceHouse){academic?.updateView(player.position,camera.position);lanternLights[0].position.set(player.position.x,4.1,player.position.z-1.8);updateHallLocation(now);}
   else if(gardenActive)updateHallLocation(now);
+  if(!nearbyActor&&(inside||academicId))nearbyActor=socialActorNearby(populationSocialActors(),player.position,isMovementBlocked);
   if(!hasLocalSector()&&narrativeProgress.research?.night){
     if(frameCount%12===0)selectNightLantern();
     const pulse=.9+.25*Math.sin(now*.004);

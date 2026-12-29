@@ -5,7 +5,7 @@ import {RESEARCH_RUNES,emptyResearch} from "./src/research-engine.js";
 import {TRANSLATION_SEQUENCE} from "./src/rune-translation.js";
 import {PRACTICE_STATIONS} from "./src/practice-progress.js";
 import {FOUNDATION_LESSONS,FOUNDATION_QUESTIONS} from "./src/foundation-assessment.js";
-import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeFacts,applyBotanyAction,applyHistoryInvestigationAction,applyRunicReviewAction,applyTranslationAction,applyCastleReviewAction,applyFoundationAssessmentAction,applyPracticeAction,narrativeView} from "./src/narrative-engine.js";
+import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeFacts,applyBotanyAction,applyHistoryInvestigationAction,applyRunicReviewAction,applyTranslationAction,applyCastleReviewAction,applyFoundationAssessmentAction,applyPracticeAction,applyContactAction,narrativeView} from "./src/narrative-engine.js";
 import {ACADEMIC_ACCESS_EVENTS,emptyAcademicAccess,grantAcademicAccess,academicStateFromSave} from "./src/academic-access.js";
 import {academicPlan,academicBlocked,canRestoreAcademicPosition} from "./src/academic-sectors.js";
 import {createSchoolEventEngine,isSchoolEventSaveValid} from "./src/school-events.js";
@@ -226,6 +226,16 @@ assert.deepEqual(practice.spellPractice.completed,["ventus","motus","aqua"]);
 const corruptedPractice={...practice,spellPractice:{version:1,completed:["ventus","ventus"]}};
 rejects("duplicate spell practice forged",backup(pos("academic-floor-4",0,5.9),{...assessedStory,narrativeProgress:corruptedPractice},twoPages));
 assert.deepEqual(normalizeNarrativeProgress(corruptedPractice,examFacts),exam,"Invalid optional practice cannot erase valid assessment or chapter progress");
+const social=applyContactAction(practice,examFacts,{type:"meet",room:"hall",personId:"student-lyra"});assert(social.changed);
+assert.deepEqual(social.progress.contacts.met,["student-lyra"]);assert.equal(narrativeView(social.progress,examFacts).contacts[0].name,"Lyra Monteverde");
+assert(!applyContactAction(social.progress,examFacts,{type:"meet",room:"hall",personId:"student-lyra"}).changed);
+assert(!applyContactAction(social.progress,examFacts,{type:"meet",room:"hall",personId:"invented-unavailable"}).changed);
+assert(!applyContactAction(social.progress,examFacts,{type:"meet",room:"court",personId:"student-cassian"}).changed);
+accepts("real contact independently recorded",backup(pos("hall",0,-40),{...assessedStory,narrativeProgress:social.progress},twoPages));
+const forgedContact={...social.progress,contacts:{version:1,met:["invented-unavailable"]}};
+rejects("unknown contact",backup(pos("hall",0,-40),{...assessedStory,narrativeProgress:forgedContact},twoPages));
+assert.deepEqual(normalizeNarrativeProgress(forgedContact,examFacts),practice,"Invalid contact must not erase legitimate magic or story");
+
 
 
 

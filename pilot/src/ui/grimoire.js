@@ -184,6 +184,7 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,doc=dia
     if(progress.translationCount)addEntry(host,{title:"Conferência dos dez sinais",description:progress.translationCount+" / 10 significados verificados no Ateliê de Runas.",icon:"seal",status:progress.translationCount===10?"registered":"progress"});
     for(const entry of list(progress.castleNotes))addEntry(host,{title:entry.title,description:entry.detail,meta:entry.place,icon:"seal",status:"registered",badge:"Relato da Câmara"});
     if(progress.foundationAssessment?.answered)addEntry(host,{title:"Avaliação parcial de fundamentos",description:progress.foundationAssessment.answered+" / "+progress.foundationAssessment.total+" competências verificadas; não equivale à avaliação final do ano.",icon:"book",status:progress.foundationAssessment.reported?"registered":"progress"});
+    for(const person of list(progress.contacts))addEntry(host,{title:person.name,description:person.kind==="teacher"?("Professor"+(person.subjects?.length?" · "+person.subjects.join(", "):"")):person.house+" · "+person.year+"º ano",icon:"quill",status:"registered",badge:"Pessoa conhecida"});
     for(const name of list(state.academicAreas))addEntry(host,{title:name,icon:"book",status:"registered",badge:"Área autorizada"});
     if(showCurrent&&progress.current){
       const chapter=progress.current;

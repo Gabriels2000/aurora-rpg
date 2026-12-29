@@ -743,6 +743,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
   return {
     root,doors,
     lifeStatus:()=>castleLife.snapshot(),
+    socialActors:()=>castleLife.socialActors(),engageCitizen:(id,player)=>castleLife.engageCitizen(id,player),releaseCitizen:()=>castleLife.releaseCitizen(),
     updateView(position,camera){
       if(disposed)return;
       const dx=camera.x-position.x,dz=camera.z-position.z;

@@ -1,3 +1,4 @@
+import {citizenActors,socialActorNearby} from "./school-conversations.js";
 import {generatedStudentName} from "./student-names.js";
 import {Color3,Matrix,Mesh,MeshBuilder,Quaternion,StandardMaterial,TransformNode,Vector3,VertexBuffer} from "@babylonjs/core";
 import facultyData from "../data/faculty.json" with {type:"json"};
@@ -44,7 +45,14 @@ export function schoolClock(clock={},data=scheduleData){
 }
 export function studentDuty(person,time){
   if(person.fixed)return {area:"ground",activity:"fixed"};
-  if(time.block>=11||time.block===0)return {area:`residence-${slug(person.house)}`,activity:"residence"};
+  if(time.block>=11)return {area:`residence-${slug(person.house)}`,activity:"residence"};
+  // The implemented first morning must feel inhabited without advancing the
+  // calendar or claiming that a scheduled class has already begun.
+  if(time.block===0){const bucket=hash(person.id+":"+time.day)%5;
+    if(bucket===0)return {area:"ground",activity:"morning-circulation"};
+    if(bucket===1)return {area:"academic",activity:"morning-study"};
+    return {area:`residence-${slug(person.house)}`,activity:"residence"};
+  }
   if(time.block===5||time.block===10)return {area:"banquet",activity:"meal"};
   if(time.block===1&&!time.arrival)return {area:hash(person.id+time.day)%2?"ground":"academic",activity:"transit"};
   // Arrival before regular instruction. Do not move named arrival walkers out of the hall.
@@ -61,7 +69,10 @@ export function studentDuty(person,time){
 export function teacherDuty(person,time){
   if(person.fixed)return {area:"ground",activity:"fixed"};
   if(time.subject&&person.subjects.includes(time.subject)&&!time.arrival)return {area:time.area,activity:"teaching",subject:time.subject};
-  if(time.block>=11||time.block===0)return {area:time.block===12&&hash(person.id+time.day)%8===0?"ground":"staff",activity:"night-duty"};
+  if(time.block>=11)return {area:time.block===12&&hash(person.id+time.day)%8===0?"ground":"staff",activity:"night-duty"};
+  if(time.block===0){const bucket=hash(person.id+":"+time.day)%5;
+    return {area:bucket===0?"ground":bucket===1?"academic":"staff",activity:"morning-duty"};
+  }
   if(time.block===5||time.block===10)return {area:"banquet",activity:"meal"};
   if(time.arrival&&hash(person.id)%3===0)return {area:"academic",activity:"arrival-duty"};
   if(time.subject&&!time.arrival&&hash(person.id)%3!==0)return {area:"academic",activity:"faculty-work"};
@@ -192,11 +203,18 @@ export function citizenMotion({state,route,sample,player,dt,clock,blocked,idle})
   state.stride=(state.stride??0)+dt*route.speed*(moving?state.pace:0)*6.0;
   return {...updated,yaw:state.yaw,moving,distance,gait:state.gait,stride:state.stride};
 }
-const PALETTES={Aurora:["#a57839","#d4aa70","#332925","#dcc18a"],Brumafria:["#345c78","#ddb38b","#283642","#b7cfda"],Raizalta:["#39765e","#bd865e","#493329","#d5ba7b"],teacher:["#543749","#cda38b","#76716d","#c9a877"]};
+const PALETTES={Aurora:["#a57839","#d4aa70","#332925","#dcc18a"],"Aurora-alt":["#a57839","#a87555","#aa794b","#dcc18a"],
+ Brumafria:["#345c78","#ddb38b","#283642","#b7cfda"],"Brumafria-alt":["#345c78","#bd9578","#633f37","#b7cfda"],
+ Raizalta:["#39765e","#bd865e","#493329","#d5ba7b"],"Raizalta-alt":["#39765e","#e3bd96","#836449","#d5ba7b"],
+ teacher:["#543749","#cda38b","#76716d","#c9a877"],"teacher-alt":["#543749","#92664e","#413637","#c9a877"]};
+const bodyKey=person=>{
+ const key=person.kind==="teacher"?"teacher":person.house;
+ return ["student-lyra","student-cassian"].includes(person.id)||hash(person.id)%2===0?key:key+"-alt";
+};
 function createMeshPool(scene,root){
   const mat=new StandardMaterial("População • cores por vértice",scene);mat.diffuseColor=Color3.White();mat.specularColor=Color3.Black();
   const at=(m,x,y,z)=>{m.position.set(x,y,z);return m;};
-  const sph=(x,y,z,dx,dy,dz)=>at(MeshBuilder.CreateSphere("forma",{diameterX:dx,diameterY:dy,diameterZ:dz,segments:5},scene),x,y,z);
+  const sph=(x,y,z,dx,dy,dz)=>at(MeshBuilder.CreateSphere("forma",{diameterX:dx,diameterY:dy,diameterZ:dz,segments:6},scene),x,y,z);
   const cyl=(x,y,z,dt,db,h)=>at(MeshBuilder.CreateCylinder("forma",{diameterTop:dt,diameterBottom:db,height:h,tessellation:8},scene),x,y,z);
   const box=(x,y,z,w,h,d)=>at(MeshBuilder.CreateBox("forma",{width:w,height:h,depth:d},scene),x,y,z);
   const colored=(mesh,hex)=>{const c=Color3.FromHexString(hex),a=new Float32Array(mesh.getTotalVertices()*4);for(let i=0;i<a.length;i+=4){a[i]=c.r;a[i+1]=c.g;a[i+2]=c.b;a[i+3]=1;}mesh.setVerticesData(VertexBuffer.ColorKind,a);return mesh;};
@@ -206,6 +224,14 @@ function createMeshPool(scene,root){
   };
   const body=Object.fromEntries(Object.entries(PALETTES).map(([k,[robe,faceTone,hair,accent]])=>{
     const parts=[colored(cyl(0,.87,0,.56,.86,1.13),robe),colored(sph(0,1.34,0,.81,.46,.49),robe),colored(sph(0,1.73,.015,.47,.57,.48),faceTone),colored(sph(0,1.97,-.03,.52,.29,.54),hair),colored(sph(0,1.75,-.16,.51,.41,.24),hair),colored(sph(-.09,1.77,.239,.048,.05,.035),hair),colored(sph(.09,1.77,.239,.048,.05,.035),hair),colored(box(0,1.40,.25,.075,.35,.03),accent),colored(box(0,.32,.22,.4,.05,.03),accent)];
+    // Rounded nose, collar and three original uniform clasps. The alternate
+    // hairstyle changes the silhouette while preserving the house colors.
+    parts.push(colored(sph(0,1.71,.243,.085,.10,.088),faceTone),
+      colored(box(0,1.55,.235,.35,.065,.045),accent));
+    for(const y of [1.27,1.15,1.03])parts.push(colored(sph(.035,y,.285,.045,.045,.035),accent));
+    if(k.endsWith("-alt")){
+      parts.push(colored(sph(0,1.91,-.225,.27,.27,.29),hair),colored(sph(-.14,1.91,.14,.21,.18,.18),hair));
+    }
     return [k,prepare("População • "+k,parts,CAP)];
   }));
   const boots=prepare("População • botas animadas",[colored(cyl(0,-.13,0,.19,.23,.34),"#293139"),colored(box(0,-.30,.055,.24,.16,.34),"#293139")],CAP*2);
@@ -223,13 +249,13 @@ function createMeshPool(scene,root){
   };
   const count=(m,n)=>{m.thinInstanceCount=n;m.setEnabled(n>0);};
   return {render(actors){
-    const counts={Aurora:0,Brumafria:0,Raizalta:0,teacher:0},propCounts={book:0,food:0,pointer:0},limbCount=actors.length*2;
-    for(const a of actors){const key=a.person.kind==="teacher"?"teacher":a.person.house;counts[key]++;if(a.gesture.prop)propCounts[a.gesture.prop]++;}
+    const counts=Object.fromEntries(Object.keys(body).map(k=>[k,0])),propCounts={book:0,food:0,pointer:0},limbCount=actors.length*2;
+    for(const a of actors){const key=bodyKey(a.person);counts[key]++;if(a.gesture.prop)propCounts[a.gesture.prop]++;}
     for(const [key,m] of Object.entries(body)){count(m,counts[key]);counts[key]=0;}
     for(const [key,m] of Object.entries(props)){count(m,propCounts[key]);propCounts[key]=0;}
     count(boots,limbCount);count(arms,limbCount);
     for(const [i,a] of actors.entries()){
-      const key=a.person.kind==="teacher"?"teacher":a.person.house,size=key==="teacher"?1.16:1,g=a.gesture;
+      const key=bodyKey(a.person),size=a.person.kind==="teacher"?1.16:1,g=a.gesture;
       const world=(lx,lz)=>({x:a.x+(Math.cos(a.yaw)*lx+Math.sin(a.yaw)*lz)*size,z:a.z+(-Math.sin(a.yaw)*lx+Math.cos(a.yaw)*lz)*size});
       const bob=.026*(1-Math.cos(2*a.stride))*a.gait+.008*Math.sin(a.gestureTime*2.2)*(1-a.gait);
       // Lift body on a step, but keep feet grounded on the same route surface.
@@ -271,13 +297,13 @@ export function mountSchoolPopulation(scene,parent,{blocked,area="ground",getClo
   const ghostRoutes=includeGhost?validPopulationRoutes(castleLifeRoutes.filter(r=>r.kind==="ghost"),blocked):[];
   const ghost=ghostRoutes.length?mountCastleLife(scene,root,{blocked,routes:ghostRoutes}):null;
   const tome=includeFloatingTome&&!blocked(-27.8,-42)?mountFloatingTome(scene,root):null;
-  let byRoute=[],clockKey="",time=0,previous=null,active=[],disposed=false;
+  let byRoute=[],clockKey="",time=0,previous=null,active=[],disposed=false,engaged=null;
   function update(player,now){
     if(disposed)return;
     const dt=previous===null?0:Math.max(0,Math.min(.1,now-previous));previous=now;time+=dt;
     const current=schoolClock(getClock()),key=`${current.day}:${current.block}`;
     if(key!==clockKey){
-      clockKey=key;const peopleByArea=new Map();
+      clockKey=key;engaged=null;const peopleByArea=new Map();
       for(const route of candidates){const routeArea=route.area||area;if(!peopleByArea.has(routeArea))peopleByArea.set(routeArea,residentCandidates(students,faculty,current,routeArea).filter(p=>!excluded.has(p.person.id)));}
       // Reserve requested teacher/student slots before generic circulation draws from the list.
       const assigned=new Map();
@@ -289,11 +315,30 @@ export function mountSchoolPopulation(scene,parent,{blocked,area="ground",getClo
     const nearby=[];
     for(const a of byRoute){
       const idle=!['walk','walk-to-lesson','patrol'].includes(a.routine)&&a.route.idle;
-      const updated=citizenMotion({state:a,route:a.route,sample:a.sample,player,dt,clock:time,blocked,idle}),gestureTime=time+a.phase,gesture=routineGesture(a.routine,gestureTime);
-      if(updated.distance<18)nearby.push({...updated,person:a.person,duty:a.duty,route:a.route,routine:a.routine,gesture,gestureTime});
+      let updated,routine=a.routine;
+      if(engaged?.id===a.person.id){
+        const distance=Math.hypot(player.x-engaged.x,player.z-engaged.z);
+        if(distance>2.5)engaged=null;
+        else{
+          const target=Math.atan2(player.x-engaged.x,player.z-engaged.z);
+          a.yaw=a.yaw===undefined?target:a.yaw+angleDelta(target,a.yaw)*(1-Math.exp(-dt*10));
+          a.gait=smooth(a.gait??0,0,dt,11);
+          updated={x:engaged.x,z:engaged.z,yaw:a.yaw,moving:false,distance,gait:a.gait,stride:a.stride??0};routine="converse";
+        }
+      }
+      if(!updated)updated=citizenMotion({state:a,route:a.route,sample:a.sample,player,dt,clock:time,blocked,idle});
+      const gestureTime=time+a.phase,gesture=routineGesture(routine,gestureTime);
+      if(updated.distance<18)nearby.push({...updated,person:a.person,duty:a.duty,route:a.route,routine,gesture,gestureTime});
 
     }
     active=nearby.sort((a,b)=>a.distance-b.distance).slice(0,CAP);pool.render(active);ghost?.update(player,now);tome?.update(player,time);
   }
-  return {root,update,snapshot:()=>({students:students.length,faculty:faculty.length,active:active.map(a=>({id:a.person.id,name:a.person.name,kind:a.person.kind,house:a.person.house,x:a.x,z:a.z,yaw:a.yaw,moving:a.moving,gait:a.gait,routine:a.routine,subject:a.duty.subject??null,area:a.duty.area,roomId:a.route.roomId??null,heldProp:a.gesture.prop,gesture:{leftPitch:a.gesture.leftPitch,rightPitch:a.gesture.rightPitch}})),routes:candidates.length,clockKey,ghost:ghost?.snapshot()||[],floatingTome:tome?.snapshot()??null,...pool.stats()}),dispose(){if(disposed)return;disposed=true;ghost?.dispose();tome?.dispose();pool.dispose();root.dispose(false,false);},get disposed(){return disposed;}};
+  function socialActors(){return citizenActors(active);}
+  function engageCitizen(id,player){
+    const candidate=socialActorNearby(socialActors().filter(x=>x.personId===id),player,blocked);
+    if(!candidate)return null;
+    engaged={id,x:candidate.x,z:candidate.z};return candidate;
+  }
+  function releaseCitizen(){engaged=null;}
+  return {root,update,socialActors,engageCitizen,releaseCitizen,snapshot:()=>({students:students.length,faculty:faculty.length,engaged:engaged?.id??null,active:active.map(a=>({id:a.person.id,name:a.person.name,kind:a.person.kind,house:a.person.house,year:a.person.year??null,appearance:bodyKey(a.person),x:a.x,z:a.z,yaw:a.yaw,moving:a.moving,gait:a.gait,routine:a.routine,subject:a.duty.subject??null,area:a.duty.area,roomId:a.route.roomId??null,heldProp:a.gesture.prop,gesture:{leftPitch:a.gesture.leftPitch,rightPitch:a.gesture.rightPitch}})),routes:candidates.length,clockKey,ghost:ghost?.snapshot()||[],floatingTome:tome?.snapshot()??null,...pool.stats()}),dispose(){if(disposed)return;disposed=true;engaged=null;ghost?.dispose();tome?.dispose();pool.dispose();root.dispose(false,false);},get disposed(){return disposed;}};
 }
