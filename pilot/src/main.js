@@ -839,8 +839,14 @@ function closeDialog() {
   if (!pauseMovement) advanceScheduleBlock();
 }
 let nearbyLantern = null;
+let hallDisposals=0;
 function showRoom(enabled) {
   if (enabled && !hall) hall = makeHall(scene, mats.wood.albedoTexture);
+  if (!enabled && hall) {
+    hall.dispose();
+    hall = null;
+    hallDisposals++;
+  }
   inside = enabled;
   hall?.root.setEnabled(inside);
   hall?.light(registration >= 4);
@@ -1101,7 +1107,33 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
       bounds: { minX: CAMERA_FOLLOW.minX, maxX: CAMERA_FOLLOW.maxX, minZ: CAMERA_FOLLOW.minZ, maxZ: CAMERA_FOLLOW.maxZ }
     };
   },
-  telemetry() { return { drawCalls: engine._drawCalls?.current ?? null, activeTriangles: Math.round(scene.getActiveIndices() / 3), activeMeshes: scene.getActiveMeshes().length, effectiveDpr: 1 / engine.getHardwareScalingLevel(), softwareRendererDetected, shadowsEnabled: scene.shadowsEnabled, renderWidth: engine.getRenderWidth(), renderHeight: engine.getRenderHeight() }; },
+  telemetry() {
+    const samples=[...frameTimeSamples].sort((a,b)=>a-b);
+    const percentile=p=>samples.length?samples[Math.min(samples.length-1,Math.floor((samples.length-1)*p))]:null;
+    let estimatedGeometryBytes=0, estimatedTextureBytes=0;
+    for(const mesh of scene.meshes){
+      if(!mesh.isEnabled())continue;
+      for(const kind of mesh.getVerticesDataKinds?.()||[]){
+        const data=mesh.getVerticesData(kind);
+        if(data?.byteLength)estimatedGeometryBytes+=data.byteLength;
+      }
+      const indices=mesh.getIndices?.();
+      if(indices?.byteLength)estimatedGeometryBytes+=indices.byteLength;
+    }
+    for(const texture of scene.textures){
+      const size=texture.getSize?.();
+      if(size?.width&&size?.height)estimatedTextureBytes+=size.width*size.height*4*1.34;
+    }
+    return {
+      fps:engine.getFps(),frameTimeMedianMs:percentile(.5),frameTimeP95Ms:percentile(.95),frameSamples:samples.length,
+      drawCalls:engine._drawCalls?.current??null,activeTriangles:Math.round(scene.getActiveIndices()/3),activeMeshes:scene.getActiveMeshes().length,
+      estimatedGeometryMiB:+(estimatedGeometryBytes/1048576).toFixed(2),estimatedTextureMiB:+(estimatedTextureBytes/1048576).toFixed(2),
+      estimatedSceneResourceMiB:+((estimatedGeometryBytes+estimatedTextureBytes)/1048576).toFixed(2),
+      vramMeasurement:"estimate only; browser does not expose physical GPU VRAM",
+      effectiveDpr:1/engine.getHardwareScalingLevel(),softwareRendererDetected,shadowsEnabled:scene.shadowsEnabled,
+      renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight()
+    };
+  },
   get frameCount() { return frameCount; }, get lastFrameAt() { return lastFrameAt; },
   get frameTimeSamples() { return [...frameTimeSamples]; },
   get frameTimeSampleTotal() { return frameTimeSampleTotal; },
@@ -1135,6 +1167,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
   },
   get spawnCollision() { return { blocked: isMovementBlocked(0, 10), xProbe: isMovementBlocked(0.1, 10), zProbe: isMovementBlocked(0, 10.1), clear: courtyardMeta !== null && !isMovementBlocked(0, 10) }; },
   getHallProbe(x,z) { return { blocked: inside ? blocked(x,z) : true, bounds: plan.bounds }; },
+  getSectorStatus() { return {loaded:!!hall,disposedCount:hallDisposals,childMeshes:hall?.root.getChildMeshes(false).length??0}; },
   getCollisionProbe(x, z) {
     const obstacle = courtyardMeta?.obstacles?.find(r => x >= r.minX - 0.34 && x <= r.maxX + 0.34 && z >= r.minZ - 0.34 && z <= r.maxZ + 0.34);
     return { blocked: isMovementBlocked(x, z), obstacleId: obstacle?.id ?? null };
@@ -1320,7 +1353,7 @@ scene.onBeforeRenderObservable.add(() => {
     // swallow input on devices where no active collision meshes were registered.
     // Resolve the intended position explicitly, then mirror it to the visual root.
     const nextX = Math.max(-19.2, Math.min(19.2, player.position.x + x * speed * dt));
-    const nextZ = Math.max(inside ? -32 : -15.2, Math.min(15.2, player.position.z + z * speed * dt));
+    const nextZ = Math.max(inside ? -56.2 : -15.2, Math.min(15.2, player.position.z + z * speed * dt));
     // A legacy save may be inside a newly solid prop. Allow only motion out
     // of its footprint until clear, without snapping or moving the spawn.
     const blockedX = blocksStep(player.position.x,player.position.z,nextX,player.position.z);

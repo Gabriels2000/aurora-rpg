@@ -245,5 +245,18 @@ export function makeHall(scene,woodTexture) {
     batch.name="Térreo • "+m.name;batch.parent=root;batch.isPickable=false;
     batch.freezeWorldMatrix();
   }
-  return {root,light(on){gem.material=on?ember:ice;gem.position.y=on?1.35:.67}};
+  let disposed=false;
+  return {
+    root,
+    light(on){if(disposed)return;gem.material=on?ember:ice;gem.position.y=on?1.35:.67},
+    dispose(){
+      if(disposed)return;
+      disposed=true;
+      oak.diffuseTexture=null;
+      root.dispose(false,false);
+      for(const m of groups.keys())m.dispose(false,false);
+      groups.clear();
+    },
+    get disposed(){return disposed}
+  };
 }
