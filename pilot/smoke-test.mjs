@@ -128,6 +128,14 @@ try{
  if(Object.values(collisionChecks).some(pass=>!pass))throw Error("Collision metadata/probe mismatch: "+JSON.stringify(collisionChecks));
  await page.waitForFunction(()=>Number((document.querySelector("#fps")?.textContent||"").replace(/[^0-9]/g,""))>0,undefined,{timeout:15000,polling:100});
  const startup=await page.evaluate(()=>({cameraButton:Boolean(document.querySelector("#cameraRotate")),assetCredit:document.querySelector("#assetCredit")?.textContent,fps:document.querySelector("#fps")?.textContent,build:document.querySelector("#buildCommit")?.textContent,statusClass:document.querySelector("#status")?.className,audio:document.querySelectorAll("audio,button[aria-label*=som i],button[aria-label*=audio i]").length,interactVisible:getComputedStyle(document.querySelector("#touchInteract")).display!=="none",fallbackVisible:window.__auroraDebug.player.getChildMeshes().some(m=>m.name.startsWith("player-")&&m.visibility>0),activeLights:window.__auroraDebug.scene.lights.filter(light=>light.isEnabled()).length,telemetry:window.__auroraDebug.telemetry()}));
+ const gpuProfiles=await page.evaluate(()=>({
+   intelUhd620:window.__auroraDetectIntegratedGpu?.("ANGLE (Intel(R) UHD Graphics 620 Direct3D11)"),
+   intelHd620:window.__auroraDetectIntegratedGpu?.("Intel(R) HD Graphics 620"),
+   dedicated:window.__auroraDetectIntegratedGpu?.("NVIDIA GeForce RTX 3060")
+ }));
+ if(!gpuProfiles.intelUhd620||!gpuProfiles.intelHd620||gpuProfiles.dedicated)throw Error("Integrated GPU profile detection failed: "+JSON.stringify(gpuProfiles));
+ if(startup.telemetry.softwareRendererDetected&&startup.telemetry.qualityPreset!=="low")throw Error("Software renderer did not start on the low-cost preset: "+JSON.stringify(startup.telemetry));
+
  if(!startup.fps||startup.fps.includes("—"))throw Error("FPS did not leave placeholder after first rendered frame");
  if(!startup.cameraButton||startup.assetCredit!=="Texturas: Poly Haven (CC0)")throw Error("Camera control or Poly Haven credit missing");
   if(startup.activeLights!==2)throw Error("Runtime must start with only sky + sun; one lantern may add the third light: "+startup.activeLights);
