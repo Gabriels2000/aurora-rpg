@@ -50,8 +50,8 @@ assert(!isAtriumPortableRecordValid({...position,x:p.x},state));assert(!isAtrium
 assert(!isAtriumPortableRecordValid({...position,atrium:{...position.atrium,surfaceId:atriumSpineId(8)}},state));
 assert(isAtriumPortableRecordValid({version:1,room:'hall',x:0,z:-12.1},partial));
 assert(isAtriumReturnValid({room:'academic-floor-3',atriumReturn:true},state));assert(!isAtriumReturnValid({room:'academic-floor-4',atriumReturn:true},state));
-// Cannot ascend further even if future floor access is already earned.
-walk(11.34,-55.4);walk(11.34,-54.10);const upperSealed=atriumRuntimeStep(p,11.34,-53.95,state,blocked);assert(!upperSealed.ok);
+// A genuinely blocked next floor still rejects the physical step.
+walk(11.34,-55.4);walk(11.34,-54.10);const upperSealed=atriumRuntimeStep(p,11.34,-53.95,{...state,temporaryRestrictions:['academic-floor-4']},blocked);assert(!upperSealed.ok);
 // Descend continuously on the same physical surfaces, no reset/teleport.
 walk(12.87,-54.10);walk(12.87,-50.34);walk(11.34,-50.34);walk(11.34,-54.45);walk(11.34,-55.35);walk(8.5,-55.35);assert.equal(p.surfaceId,null);assert.equal(p.y,2.86);
 walk(7.7,-55.35);walk(7.7,-48.4);assert.equal(p.y,0);assert.equal(p.surfaceId,null);

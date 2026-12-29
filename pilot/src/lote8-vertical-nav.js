@@ -1,5 +1,5 @@
-// Pure candidate surface/transition contract for a future height-aware atrium.
-// Disabled by default: does not alter the existing room/save/permission system.
+// Stable height-aware surface/transition contract. Pure graph is disabled by
+// default; the bounded runtime separately enables physically integrated tiers.
 import {GRAND_STAIR,staircaseLandings,grandStairHeight,grandStairReturn} from './grand-staircase.js';
 import {canAccessAcademicSector} from './academic-sectors.js';
 const freeze=Object.freeze;
@@ -41,9 +41,9 @@ export function sampleAtriumSurface(id,x,z,radius=0){
 const edges=[];
 const add=(from,to,kind,extra={})=>edges.push(freeze({id:`${from}__${to}`,from,to,kind,...extra}));
 const reverse=(a,b,kind,extra={})=>{add(a,b,kind,extra);add(b,a,kind,extra);};
-// Existing stairs remain authentic independent entry points. An explicit
-// physical bridge from the east landing around its existing guardrail is NOT
-// implemented; keep graph disabled there until world integration verifies it.
+// Existing stairs remain authentic independent entry points. The explicitly
+// integrated east bridge is gated by the bounded live runtime and cannot
+// be traversed through graph permission alone.
 for(const a of legacy)add(a.id,'academic-floor-2','sector-door',{targetLevel:2,legacy:true});
 reverse('grand-stair-east-landing',ATRIUM_BRIDGE.id,'bridge',{requiresBridge:true,level:3});
 reverse(ATRIUM_BRIDGE.id,atriumSpineId(2),'bridge',{requiresBridge:true,level:3});

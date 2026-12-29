@@ -13,7 +13,7 @@ const original=capturePanoramaPose(camera),pos=actor.position.asArray();applyPan
 assert.deepEqual(camera.target.asArray(),ATRIUM_OVERVIEW.target);assert.equal(camera.beta,1.23);assert.equal(camera.alpha,ATRIUM_OVERVIEW.alpha);assert.deepEqual(actor.position.asArray(),pos);assert.equal(scene.cameras.length,1);
 assert.equal(atriumViewState(actor.position,camera.position),"near");
 const root=new TransformNode("g0",scene),atrium=mountLote8Atrium(scene,root);atrium.updateView(actor.position,camera.position);
-const status=atrium.snapshot();assert.equal(status.state,"near");assert.equal(status.levels,8);assert.ok(status.activeBatches>0&&status.activeBatches<=4);assert.equal(status.walkableUpperGaleries,0);assert.equal(status.scenicUpperLevels,6);
+const status=atrium.snapshot();assert.equal(status.state,"near");assert.equal(status.levels,8);assert.ok(status.coreActiveBatches-Math.max(0,status.gates.filter(g=>g.visible).length-1)<=4&&status.envelope.activeBatches<=16&&status.activeBatches<=23);assert.equal(status.walkableUpperGaleries,0);assert.equal(status.scenicUpperLevels,6);
 restorePanoramaPose(camera,original);assert.deepEqual(capturePanoramaPose(camera),original);assert.deepEqual(actor.position.asArray(),pos);
 for(const room of ["court","garden"]){assert.equal(panoramaProfile(room,{exteriorReady:false}),null);const e=panoramaProfile(room,{exteriorReady:true});assert.equal(panoramaHalfHeight(e,16/9),room==="court"?33:27);assert.deepEqual(e.target,room==="court"?[0,8.5,-15]:[0,5.5,-14]);}
 assert.equal(ATRIUM_BOUNDS.maxY,26.43);atrium.dispose();scene.dispose();engine.dispose();

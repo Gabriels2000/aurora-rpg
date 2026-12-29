@@ -1,21 +1,24 @@
+import {atriumGroundNearView} from "./lote8-atrium-near.js";
 // Original Aurora atrium: one vertical architectural shell around the legacy
 // real stair landings. Only existing ground/stair paths are playable. Upper
 // galleries are scenic until a height-aware navigation/save contract exists.
 import {Color3,Mesh,MeshBuilder,StandardMaterial,TransformNode,VertexBuffer} from '@babylonjs/core';
 import {GRAND_STAIR,staircaseLandings,grandStairHeight} from './grand-staircase.js';
 import {ATRIUM_ELEVATIONS,ATRIUM_UPPER_FLIGHTS,ATRIUM_SWITCHBACK,ATRIUM_BRIDGE} from './lote8-vertical-nav.js';
+import {mountAtriumEnvelope,ATRIUM_ENVELOPE_LEVELS} from './lote8-atrium-envelope.js';
 
 const freeze=Object.freeze;
 const tiers=ATRIUM_ELEVATIONS;
 export const ATRIUM_LEVELS=freeze(tiers.map((height,n)=>freeze({
   number:n+1,height,walkable:n===0,physicalLanding:n===1,
-  access:n===0?'hall':n===1?'existing academic-floor-2 permission + interaction':'scenic-only; no new access',
+  access:n===0?'hall':n===1?'existing academic-floor-2 permission + interaction':'physical spine only when sequential canonical permission; surrounding balconies scenic',
   gallery:n===0?null:n===1?freeze({segments:freeze([freeze([-13.66,-10.57]),freeze([-4.98,4.98]),freeze([10.57,13.66])]),minZ:-56.95,maxZ:-54.12}):freeze({minX:-13.72,maxX:13.72,minZ:-57.2,maxZ:-54.12})
 })));
 export const ATRIUM_BOUNDS=freeze({minX:-14.18,maxX:14.60,minZ:-57.27,maxZ:-48.20,minY:0,maxY:26.43});
-export const ATRIUM_OVERVIEW=freeze({target:freeze([0,12.6,-54.6]),alpha:Math.PI/2-.17,beta:1.23,minHalfHeight:16,minHalfWidth:15.3});
-export const ATRIUM_LOD=freeze({showFromZ:-37,detailsFromZ:-46,rearMargin:1.6,maxBatches:5,maxTriangles:16000});
-export function atriumViewState(player,camera){
+export const ATRIUM_OVERVIEW=freeze({target:freeze([0,14.6,-50.7]),alpha:Math.PI/2-.17,beta:1.23,minHalfHeight:19,minHalfWidth:16.4});
+export const ATRIUM_LOD=freeze({showFromZ:-37,detailsFromZ:-46,rearMargin:1.6,maxBatches:10,maxTriangles:16000});
+export function atriumViewState(player,camera,{nearMode=false}={}){
+  if(atriumGroundNearView(player,camera,nearMode))return "near";
   if(!player||!camera||![player.x,player.z,camera.z].every(Number.isFinite))return 'hidden';
   // Avoid masking the near player when rotating toward the backside. The
   // legacy facade remains in place; scenic vertical additions are cut away.
@@ -24,7 +27,7 @@ export function atriumViewState(player,camera){
 }
 export function atriumConnectionEvidence(){return staircaseLandings.map(a=>({id:a.id,x:a.x,z:a.z,height:grandStairHeight(a.x,a.z),destination:a.destination,requiresExistingGate:true}));}
 
-const palette={stone:'#777d83',mortar:'#3e4e5a',limestone:'#aaa9a0',slate:'#314552',walnut:'#513b2e',iron:'#24343b',gold:'#b99555',teal:'#27586a',amber:'#f1b75c',glass:'#73c8c6',pale:'#f3da9d',shadow:'#24343f'};
+const palette={stone:'#777d83',mortar:'#3e4e5a',limestone:'#aaa9a0',slate:'#314552',walnut:'#513b2e',iron:'#24343b',gold:'#b99555',teal:'#27586a',amber:'#f1b75c',glass:'#73c8c6',pale:'#f3da9d',shadow:'#24343f',green:'#72a18b',violet:'#9290c5',wine:'#713d59',rust:'#ad7950',blueGlass:'#75a9cc',paper:'#c9b483'};
 // Geometry batches are vertex colored, avoiding a new atlas/material per
 // architectural piece. No procedural light objects or external textures.
 function builder(scene,mat,name){
@@ -45,23 +48,23 @@ function builder(scene,mat,name){
   }
   return {box,cylinder,beam,finish};
 }
-function rail(b,x0,x1,y,z,detail){
+function rail(b,x0,x1,y,z,detail,finish='gold'){
   const mid=(x0+x1)/2,w=x1-x0;
   b.box('slate',mid,y+.08,z,w,.16,.24);
   b.box('walnut',mid,y+.96,z,w,.14,.17);
-  b.box('gold',mid,y+1.035,z,w,.055,.19);
+  b.box(finish,mid,y+1.035,z,w,.055,.19);
   const segments=Math.max(1,Math.ceil(w/(detail?1.82:2.70)));
   for(let i=0;i<=segments;i++){
     const x=x0+w*i/segments;
     b.box('iron',x,y+.51,z,.095,.9,.10);
-    if(detail&&i%2===0)b.box('gold',x,y+1.095,z,.14,.14,.14,Math.PI/4);
+    if(detail&&i%2===0)b.box(finish,x,y+1.095,z,.14,.14,.14,Math.PI/4);
     if(i<segments&&(detail||i%2===0)){const xx=x0+w*(i+.5)/segments;
       b.beam('iron',[x+.05,y+.18,z],[x0+w*(i+1)/segments-.05,y+.88,z],.05,.07);
-      if(detail&&i%2===0){b.beam('iron',[x+.05,y+.88,z],[x0+w*(i+1)/segments-.05,y+.18,z],.05,.07);b.box('gold',xx,y+.53,z,.19,.19,.066,Math.PI/4);}
+      if(detail&&i%2===0){b.beam('iron',[x+.05,y+.88,z],[x0+w*(i+1)/segments-.05,y+.18,z],.05,.07);b.box(finish,xx,y+.53,z,.19,.19,.066,Math.PI/4);}
     }
   }
 }
-function arch(b,x,y,z,width,height,detail){
+function arch(b,x,y,z,width,height,detail,round=false){
   const spring=y+height*.48,half=width/2;
   for(const side of [-1,1]){
     b.box('stone',x+side*half,y+(spring-y)/2,z,.32,spring-y,.46);
@@ -70,22 +73,22 @@ function arch(b,x,y,z,width,height,detail){
     const n=detail?4:3;
     // Pointed rib. Each segment lies on its previous neighbor (no detached keystone).
     for(let j=1;j<=n;j++){
-      const t=j/n,next=[x+side*half*(1-t*t),spring+(y+height-spring)*t,z];
+      const t=j/n,next=[x+side*half*(round?Math.cos(t*Math.PI/2):1-t*t),spring+(y+height-spring)*(round?Math.sin(t*Math.PI/2):t),z];
       b.beam(j%2&&detail?'limestone':'stone',last,next,detail?.24:.28,.43);last=next;
     }
   }
   if(detail)b.box('gold',x,y+height-.025,z+.23,.16,.22,.07,Math.PI/4);
 }
-function stainedGlass(b,g,x,y,z,w,h,detail){
+function stainedGlass(b,g,x,y,z,w,h,detail,theme){
   // Tall lancet in a deep reveal: panes themselves are colored, modestly
   // emissive, never transparent planes or dynamic lights. Lead bars are solid.
   b.box('shadow',x,y+h*.41,z,w,h*.82,.29);
-  g.box('glass',x,y+h*.41,z+.18,w-.19,h*.82-.17,.033);
-  arch(b,x,y,z+.25,w,h,detail);
+  const tint=theme.glass==='blue'?'blueGlass':theme.glass;g.box(tint,x,y+h*.41,z+.18,w-.19,h*.82-.17,.033);
+  arch(b,x,y,z+.25,w,h,detail,theme.arch==='round');
   b.box('iron',x,y+h*.39,z+.28,.07,h*.78,.085);
   for(const f of detail?[.20,.43,.63]:[.35,.61]){
     b.box('iron',x,y+h*f,z+.28,w-.15,.075,.085);
-    g.box(f>.5?'pale':'amber',x,y+h*(f+.09),z+.29,.42,.42,.025,Math.PI/4);
+    g.box(f>.5?'pale':'amber',x,y+h*(f+.09),z+.29,theme.name==='Observatório'?.55:.42,theme.name==='Observatório'?.55:.42,.025,Math.PI/4);
   }
 }
 function upperFlightGeometry(b,flight,detail){
@@ -169,14 +172,14 @@ function populate(b,g,detail){
   // Every higher slab joins the back shell. These six galleries have no
   // actors or collision; the real stair landings remain at 2.86 m.
   for(let i=2;i<ATRIUM_LEVELS.length;i++){
-    const y=tiers[i],ceil=i===7?26.1:tiers[i+1],h=ceil-y,rich=detail&&i<=3;
+    const y=tiers[i],ceil=i===7?26.1:tiers[i+1],h=ceil-y,rich=detail&&i<=3,theme=ATRIUM_ENVELOPE_LEVELS[i];
     // Full back shell supports the upper arcade. Each slab joins this shell;
     // capacity is explicit, never an isolated wall or floating balcony.
-    b.box('slate',0,y+h/2,-57.08,27.4,h,.34);
+    b.box(i===5?'walnut':i===4?'mortar':'stone',0,y+h/2,-57.08,27.4,h,.34);
     b.box('stone',0,y-.18,-55.64,27.42,.36,3.24);
     b.box('limestone',0,y+.025,-54.22,27.5,.12,.25);
     b.box('mortar',0,y-.37,-54.28,27.45,.14,.36);
-    b.box('stone',0,y-.52,-55.28,27.35,.17,.85);
+    b.box(['stone','stone','slate','teal','rust','walnut','mortar','limestone'][i],0,y-.52,-55.28,27.35,.17,.85);
     // Gallery side returns with end piers and rail. Distinct central bays.
     for(const side of [-1,1]){
       const x=side*13.24;
@@ -195,21 +198,23 @@ function populate(b,g,detail){
     }
     const bays=[-10.68,-6.45,0,6.45,10.68];
     for(const x of bays){
-      if(x===0){stainedGlass(b,g,x,y+.15,-56.82,3.55,h-.33,rich);}
+      if(i>=3&&x===10.68)continue; // actual framed sector door replaces this decorative bay
+      if(x===0){const width=[0,0,3.12,3.82,3.15,4.12,3.50,4.18][i];stainedGlass(b,g,x,y+.15,-56.82,width,h-.33,rich,theme);}
       else{
         // Recessed lantern-toned gallery bay. Original canon doors remain in
         // their own sectors; these upper panels are scenic, with no actors.
         b.box('shadow',x,y+(h-.22)*.43,-56.84,2.20,(h-.22)*.86,.12);
-        b.box('walnut',x,y+.80,-56.70,1.65,1.6,.13);
-        g.box(i%2?'amber':'pale',x,y+1.65,-56.58,1.43,.48,.038);
-        arch(b,x,y+.1,-56.50,2.53,h-.38,rich);
+        b.box(i===4?'rust':i===6?'wine':'walnut',x,y+.80,-56.70,1.65,1.6,.13);
+        g.box(theme.glass==='blue'?'blueGlass':theme.glass,x,y+1.65,-56.58,1.43,.48,.038);
+        arch(b,x,y+.1,-56.50,i===2?2.25:i===5?2.80:2.53,h-.38,rich,theme.arch==='round');
         if(rich){b.box('gold',x,y+.80,-56.56,.06,1.50,.055);b.box('gold',x+.27,y+.84,-56.50,.11,.19,.07);}
       }
     }
-    // Only level 3 arrival lane can become open in the first route. The
-    // other levels retain their original continuous protective railing.
-    rail(b,-13.37,i===2?12.13:13.37,y+.10,-54.04,rich);
-    if(i===2){
+    // Two protected lane apertures on levels 3–7; only arrival on level8.
+    // Actual closed gate meshes remain conditional, and no ninth flight exists.
+    rail(b,-13.37,i<7?10.54:12.13,y+.10,-54.04,rich,['gold','gold','limestone','gold','rust','gold','limestone','gold'][i]);
+    if(i<7)b.box('iron',12.10,y+.58,-54.04,.14,.94,.14);
+    if(i>=2){
       b.box('walnut',12.12,y+1.12,-56.60,1.42,2.24,.17);
       for(const sign of [-1,1])b.box('stone',12.12+sign*.77,y+1.16,-56.43,.19,2.32,.22);
       b.box('limestone',12.12,y+2.32,-56.43,1.69,.18,.24);
@@ -234,9 +239,9 @@ function populate(b,g,detail){
   b.box('slate',0,26.22,-55.73,27.83,.36,3.04);
   b.box('limestone',0,26.39,-54.17,27.88,.08,.25);
   // Original First Light hanging banners on exterior gallery face, no texture.
-  for(const x of [-10.65,10.65]){
-    const y=tiers[4]-.68;
-    b.box('teal',x,y,-53.85,1.20,2.12,.075);
+  for(const [x,i,tint] of [[-10.65,3,'wine'],[8.65,4,'teal'],[-8.65,6,'green'],[5.8,7,'violet']]){
+    const y=tiers[i]-.68;
+    b.box(tint,x,y,-53.85,1.20,2.12,.075);
     b.box('gold',x,y+1.05,-53.79,1.36,.085,.10);
     for(const s of [-1,1])b.box('gold',x+s*.53,y,-53.79,.055,2.01,.07);
     b.box('gold',x,y-.05,-53.76,.47,.47,.056,Math.PI/4);
@@ -245,7 +250,8 @@ function populate(b,g,detail){
 }
 export function mountLote8Atrium(scene,parent){
   const root=new TransformNode('Lote8 • Grande Átrio vertical',scene);root.parent=parent;
-  const makeMat=(name,glow=false)=>{const m=new StandardMaterial(name,scene);m.diffuseColor=Color3.White();m.specularColor=Color3.Black();if(glow){m.emissiveColor=new Color3(.34,.28,.18);m.ambientColor=new Color3(.28,.24,.15);}return m;};
+  const makeMat=(name,glow=false)=>{const m=new StandardMaterial(name,scene);m.diffuseColor=Color3.White();m.specularColor=Color3.Black();if(glow){m.emissiveColor=new Color3(.34,.28,.18);m.ambientColor=new Color3(.28,.24,.15);}else m.emissiveColor=new Color3(.14,.105,.075);return m;};
+  const envelope=mountAtriumEnvelope(scene,root);
   const opaque=makeMat('Átrio • cantaria e guarda-corpo vertex'),glass=makeMat('Átrio • vitral âmbar e teal vertex',true);
   const variants={};
   for(const key of ['near','far']){
@@ -253,22 +259,28 @@ export function mountLote8Atrium(scene,parent){
     const b=builder(scene,opaque,`Átrio ${key} • estrutura`),g=builder(scene,glass,`Átrio ${key} • vitrais`);
     populate(b,g,key==='near');const meshes=[b.finish(node),g.finish(node)].filter(Boolean);node.setEnabled(false);variants[key]={node,meshes};
   }
-  // One shared closed-permission batch, independent of LOD. It is never
-  // used as collision authority: runtime bridge/route gating is canonical.
-  const gates=builder(scene,opaque,'Átrio • portões selados do primeiro percurso');
-  const gate=(x,y,z,w,depth,alongZ=false)=>{
-    const box=(k,dx,dy,ww,hh,dd)=>gates.box(k,alongZ?x:x+dx,y+dy,alongZ?z+dx:z,alongZ?dd:ww,hh,alongZ?ww:dd);
-    box('walnut',0,1.03,w,.13,depth);box('slate',0,.12,w,.15,depth);
-    for(let i=0;i<=5;i++)box(i===0||i===5?'gold':'iron',-w/2+w*i/5,.54,.085,.94,.095);
-  };
-  gate(10.67,tiers[1],-55.33,1.20,.15,true);
-  gate(ATRIUM_SWITCHBACK.laneA,tiers[1],ATRIUM_SWITCHBACK.backZ,1.36,.15,false);
-  gate(ATRIUM_SWITCHBACK.laneB,tiers[2],ATRIUM_SWITCHBACK.backZ,1.36,.15,false);
-  const gateMesh=gates.finish(root);gateMesh.setEnabled(false);
-  let state='hidden',disposed=false,routeOpen=false;
-  function syncGate(){gateMesh.setEnabled(state!=='hidden'&&!routeOpen);}
-  function setVerticalAccess(open){const next=open===true;if(next===routeOpen)return;routeOpen=next;syncGate();}
-  function updateView(player,camera){if(disposed)return;const occupied=routeOpen&&player.y>=2.85&&player.x>=8.78&&player.x<=13.70&&player.z>=-56.5&&player.z<=-49.1;const next=occupied?'near':atriumViewState(player,camera);if(next===state)return;for(const [key,v] of Object.entries(variants))v.node.setEnabled(key===next);state=next;syncGate();}
-  function snapshot(){return {state,levels:ATRIUM_LEVELS.length,physicalLandings:atriumConnectionEvidence(),scenicUpperLevels:6,upperFlights:ATRIUM_UPPER_FLIGHTS.length*2,activeBatches:state==='hidden'?0:variants[state].meshes.length+(routeOpen?0:1),totalBatches:Object.values(variants).reduce((n,v)=>n+v.meshes.length,0)+1,triangles:Object.fromEntries(Object.entries(variants).map(([k,v])=>[k,v.meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0)])),lights:0,textureCount:0,walkableUpperGaleries:routeOpen?1:0,firstRouteOpen:routeOpen,gateTriangles:gateMesh.getTotalIndices()/3};}
-  return {root,updateView,setVerticalAccess,snapshot,dispose(){if(disposed)return;disposed=true;root.dispose(false,false);opaque.dispose();glass.dispose();}};
+  // Six shared permission batches: bridge/first flight and the five next
+  // switches. Each remains closed until its exact contiguous gate permits.
+  // Reuse the two existing finish materials; no additional lights/textures.
+  const gateMeshes=[];
+  for(const level of [3,4,5,6,7,8]){
+    const gates=builder(scene,opaque,`Átrio • portões selados percurso ${level}`);
+    const gate=(x,y,z,w,depth,alongZ=false)=>{
+      const box=(k,dx,dy,ww,hh,dd)=>gates.box(k,alongZ?x:x+dx,y+dy,alongZ?z+dx:z,alongZ?dd:ww,hh,alongZ?ww:dd);
+      box('walnut',0,1.03,w,.13,depth);box('slate',0,.12,w,.15,depth);
+      for(let i=0;i<=5;i++)box(i===0||i===5?'gold':'iron',-w/2+w*i/5,.54,.085,.94,.095);
+    };
+    if(level===3)gate(10.67,tiers[1],-55.33,1.20,.15,true);
+    gate(ATRIUM_SWITCHBACK.laneA,tiers[level-2],ATRIUM_SWITCHBACK.backZ,1.36,.15,false);
+    gate(ATRIUM_SWITCHBACK.laneB,tiers[level-1],ATRIUM_SWITCHBACK.backZ,1.36,.15,false);
+    const mesh=gates.finish(root);mesh.setEnabled(false);gateMeshes.push({level,mesh});
+  }
+  let state='hidden',disposed=false,maxPhysicalLevel=2,routeOpen=false;
+  function syncGate(){for(const g of gateMeshes)g.mesh.setEnabled(state!=='hidden'&&maxPhysicalLevel<g.level);}
+  function setVerticalAccessLevel(level){const next=Number.isInteger(level)?Math.max(2,Math.min(8,level)):2;if(next===maxPhysicalLevel)return;maxPhysicalLevel=next;routeOpen=next>=3;syncGate();}
+  // Backward-compatible visual control for older tests/callers.
+  function setVerticalAccess(open){setVerticalAccessLevel(open===true?3:2);}
+  function updateView(player,camera,{nearMode=false}={}){if(disposed)return;const occupied=routeOpen&&player.y>=2.85&&player.x>=8.78&&player.x<=13.70&&player.z>=-56.5&&player.z<=-49.1;const next=occupied?'near':atriumViewState(player,camera,{nearMode});envelope.updateView(player,camera,{active:occupied});if(next===state)return;for(const [key,v] of Object.entries(variants))v.node.setEnabled(key===next);state=next;syncGate();}
+  function snapshot(){const env=envelope.snapshot(),coreActive=state==='hidden'?0:variants[state].meshes.length+gateMeshes.filter(g=>g.mesh.isEnabled()).length,coreBatches=Object.values(variants).reduce((n,v)=>n+v.meshes.length,0)+gateMeshes.length;return {state,levels:ATRIUM_LEVELS.length,physicalLandings:atriumConnectionEvidence(),scenicUpperLevels:8-maxPhysicalLevel,upperFlights:ATRIUM_UPPER_FLIGHTS.length*2,activeBatches:coreActive+env.activeBatches,totalBatches:coreBatches+env.batches,coreActiveBatches:coreActive,coreBatches,triangles:Object.fromEntries(Object.entries(variants).map(([k,v])=>[k,v.meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0)])),lights:0,textureCount:env.textureCount,walkableUpperGaleries:maxPhysicalLevel-2,walkableUpperSpines:maxPhysicalLevel-2,firstRouteOpen:routeOpen,maxPhysicalLevel,gateTriangles:gateMeshes.reduce((n,g)=>n+g.mesh.getTotalIndices()/3,0),activeGateTriangles:gateMeshes.filter(g=>g.mesh.isEnabled()).reduce((n,g)=>n+g.mesh.getTotalIndices()/3,0),gates:gateMeshes.map(g=>({level:g.level,closed:maxPhysicalLevel<g.level,visible:g.mesh.isEnabled()})),envelope:env};}
+  return {root,nearReady:()=>!disposed&&root.isEnabled(),updateView,setVerticalAccess,setVerticalAccessLevel,snapshot,dispose(){if(disposed)return;disposed=true;envelope.dispose();root.dispose(false,false);opaque.dispose();glass.dispose();}};
 }

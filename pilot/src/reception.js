@@ -817,9 +817,9 @@ export function makeHall(scene,textures={},populationOptions={}) {
     lifeStatus:()=>castleLife.snapshot(),
     ambientStatus:()=>({...ambient.snapshot(),portraitAtlas:portraitMotion.snapshot(),meshCount:ambientObjects.meshes.length}),
     socialActors:()=>castleLife.socialActors(),engageCitizen:(id,player)=>castleLife.engageCitizen(id,player),releaseCitizen:()=>castleLife.releaseCitizen(),
-    updateView(position,camera){
+    updateView(position,camera,options={}){
       if(disposed)return;
-      atrium.updateView(position,camera);
+      atrium.updateView(position,camera,options);
       const dx=camera.x-position.x,dz=camera.z-position.z;
       const now=performance.now()*.001;
       doors.update(position,now);

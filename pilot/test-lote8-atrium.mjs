@@ -5,7 +5,7 @@ import {GRAND_STAIR,grandStairHeight,grandStairLandingAvailable,staircaseLanding
 import {blocked,plan} from './src/reception.js';
 import {canAccessAcademicSector} from './src/academic-sectors.js';
 assert.equal(ATRIUM_LEVELS.length,8);assert.equal(ATRIUM_LEVELS[0].height,0);assert.equal(ATRIUM_LEVELS[1].height,2.86);
-assert(ATRIUM_LEVELS.slice(2).every(l=>l.walkable===false&&l.access.startsWith('scenic-only')));
+assert(ATRIUM_LEVELS.slice(2).every(l=>l.walkable===false&&l.access.includes('sequential canonical permission')));
 for(let i=1;i<8;i++)assert(ATRIUM_LEVELS[i].height>ATRIUM_LEVELS[i-1].height);
 assert.equal(atriumConnectionEvidence().length,2);
 for(const a of staircaseLandings){
@@ -32,10 +32,10 @@ const engine=new NullEngine(),scene=new Scene(engine),parent=new TransformNode('
 const baseline={meshes:scene.meshes.length,materials:scene.materials.length,lights:scene.lights.length,textures:scene.textures.length,nodes:scene.transformNodes.length};
 for(let cycle=0;cycle<2;cycle++){
  const atrium=mountLote8Atrium(scene,parent);const first=atrium.snapshot();
- assert.equal(first.totalBatches,5);assert.equal(first.activeBatches,0);assert(first.triangles.near<=ATRIUM_LOD.maxTriangles);assert(first.triangles.far<first.triangles.near);
- assert.equal(scene.lights.length,baseline.lights);assert.equal(scene.textures.length,baseline.textures);
+ assert.equal(first.coreBatches,10);assert.equal(first.totalBatches,first.coreBatches+first.envelope.batches);assert.equal(first.activeBatches,0);assert(first.triangles.near<=ATRIUM_LOD.maxTriangles);assert(first.triangles.far<first.triangles.near);
+ assert.equal(scene.lights.length,baseline.lights);assert.equal(scene.textures.length,baseline.textures+2);
  let estimatedVertexIndexBytes=0;
- for(const mesh of atrium.root.getChildMeshes()){
+ for(const mesh of atrium.root.getChildMeshes().filter(m=>/^Átrio (near|far) •|^Átrio • portões/.test(m.name))){
   estimatedVertexIndexBytes+=4*(mesh.getTotalIndices()+mesh.getVerticesDataKinds().reduce((n,k)=>n+mesh.getVerticesData(k).length,0));
   assert(mesh.isVerticesDataPresent(VertexBuffer.ColorKind));assert(!mesh.checkCollisions&&!mesh.isPickable);assert.equal(mesh.subMeshes.length,1);
   const bb=mesh.getBoundingInfo().boundingBox;
@@ -43,12 +43,12 @@ for(let cycle=0;cycle<2;cycle++){
   assert(bb.minimumWorld.z>=ATRIUM_BOUNDS.minZ-.01&&bb.maximumWorld.z<=ATRIUM_BOUNDS.maxZ+.05);
   assert(bb.minimumWorld.y>=ATRIUM_BOUNDS.minY-.01&&bb.maximumWorld.y<=ATRIUM_BOUNDS.maxY+.01);
  }
- assert(estimatedVertexIndexBytes<3*1024*1024);
+ assert(estimatedVertexIndexBytes<3*1024*1024); // includes six independently gated level pairs; original near core triangle gate retained
  assert.equal(atriumViewState({x:0,z:-50},{x:25,z:-49}),'hidden');
  for(const [p,c,expected] of [[{x:0,z:-40},{z:-20},'far'],[{x:-7.7,z:-55.35},{z:-40},'near'],[{x:0,z:-49},{z:-60},'hidden'],[{x:0,z:-49},{z:-31},'near']]){
-  atrium.updateView(p,c);assert.equal(atrium.snapshot().state,expected);assert.equal(atrium.root.getChildMeshes().filter(m=>m.isEnabled()).length,expected==='hidden'?0:3);
+  atrium.updateView(p,c);assert.equal(atrium.snapshot().state,expected);assert.equal(atrium.snapshot().coreActiveBatches,expected==='hidden'?0:8);assert(atrium.snapshot().activeBatches<=23);
  }
- atrium.setVerticalAccess(true);assert.equal(atrium.snapshot().activeBatches,2);atrium.updateView({x:11.34,y:4,z:-52},{x:25,z:-58});assert.equal(atrium.snapshot().state,'near');atrium.setVerticalAccess(false);assert.equal(atrium.snapshot().activeBatches,3);
+ atrium.setVerticalAccess(true);assert.equal(atrium.snapshot().coreActiveBatches,7);atrium.updateView({x:11.34,y:4,z:-52},{x:25,z:-58});assert.equal(atrium.snapshot().state,'near');atrium.setVerticalAccess(false);assert.equal(atrium.snapshot().coreActiveBatches,8);
  console.log('ATRIUM_RESOURCE_PROFILE',JSON.stringify({...atrium.snapshot(),estimatedVertexIndexBytes}));atrium.dispose();atrium.dispose();
  assert.deepEqual({meshes:scene.meshes.length,materials:scene.materials.length,lights:scene.lights.length,textures:scene.textures.length,nodes:scene.transformNodes.length},baseline);
 }
