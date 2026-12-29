@@ -273,13 +273,13 @@ Essas áreas permanecem **PLANNED** até existir geometria, colisão, interaçã
 
 ## 16. Expansão das três alas residenciais
 
-Cada ala residencial ganha uma estrutura funcional equivalente, com identidade visual própria sem oferecer personalização de dormitório:
+Cada ala residencial ganha uma estrutura funcional equivalente, com identidade visual própria sem permitir customização de dormitórios:
 
 - **Casa Aurora — Ala Leste:** vestíbulo do brasão, salão comunal, corredor dos dormitórios, sala de estudos, mural de avisos e terraço protegido.
 - **Casa Brumafria — Ala Oeste:** vestíbulo do brasão, salão comunal, corredor dos dormitórios, sala de estratégia, arquivo de feitos e galeria de inverno interior (sem sistema de clima).
 - **Casa Raizalta — Ala Sul:** vestíbulo do brasão, salão comunal, corredor dos dormitórios, sala de estudos naturais, arquivo de expedições e varanda interna.
 
-Só a ala correspondente à casa escolhida é carregada como espaço jogável no primeiro ano. As outras duas aparecem como portas e brasões visíveis, sem instanciar seus interiores. Camas, mesas, baús funcionais, bancos e quadros são módulos compartilhados; não existe editor de decoração.
+Só a ala correspondente à casa escolhida é carregada como espaço jogável no primeiro ano. As outras duas aparecem como portas e brasões visíveis, sem instanciar seus interiores. Camas, mesas, baús funcionais, bancos e quadros são módulos compartilhados; não há ferramentas de alteração estética de interiores.
 
 ## 17. Torres, subsolo e circulação vertical
 
@@ -291,7 +291,7 @@ Só a ala correspondente à casa escolhida é carregada como espaço jogável no
 
 ## 18. Catálogo de 26 itens funcionais
 
-Os itens são ferramentas, documentos e permissões usados em aulas, missões ou pesquisa. Não são drops aleatórios nem colecionáveis pesados. O inventário deve guardar apenas itens necessários a uma função ou marco.
+Os itens são ferramentas, documentos e permissões usados em aulas, missões ou pesquisa. Não são recompensas aleatórias nem itens de acúmulo massivo. O inventário deve guardar apenas itens necessários a uma função ou marco.
 
 1. Chave de Latão — abre fechadura comum autorizada.
 2. Permissão Selada — comprova autorização de acesso.
@@ -330,7 +330,7 @@ Os itens são ferramentas, documentos e permissões usados em aulas, missões ou
 
 **Poções e ciências:** bancadas, balanças, suportes de frascos, almofarizes, pinças, etiquetas, armários de segurança e recipientes identificados. A interação é didática e limitada ao currículo.
 
-**Estufas e observação:** vasos de espécimes estudados, placas botânicas, regadores de aula, bancadas, lentes, caixas de amostras e instrumentos de medição. Não adicionar sistema de jardinagem livre.
+**Estufas e observação:** vasos de espécimes estudados, placas botânicas, regadores de aula, bancadas, lentes, caixas de amostras e instrumentos de medição. Não adicionar mecânicas livres de cultivo doméstico.
 
 **Treino e defesa:** alvos, bonecos de treino estáticos, barreiras, marcadores de percurso, armários de proteção e placas de regras. Sem combate completo nesta expansão.
 
