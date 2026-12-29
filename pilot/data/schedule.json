@@ -3,6 +3,8 @@
   "timeModel": "action_blocks_only",
   "wallClockAdvances": false,
   "pausedTimeAdvances": false,
+  "activeExplorationMinuteSeconds": 3,
+  "explorationCannotCrossAuthorizedBlock": true,
   "operatingHours": {
     "start": "07:00",
     "end": "22:00"

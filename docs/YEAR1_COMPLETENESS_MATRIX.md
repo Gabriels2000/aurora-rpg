@@ -38,3 +38,5 @@ Legenda: **P** planejado; **D** em desenvolvimento; **I** código testado isolad
 | Publicação | P; único deploy conjunto após aprovação | GitHub CI, Render somente Preview | verificar BUILD/SHA | `3539dc5` verde é referência, não versão final | CI final, revisão visual, status live do SHA correto e teste físico separado |
 
 **Restrições futuras:** não adicionar clima/estações visuais, personalização predefinida de dormitório, jogos de mesa, comércio escolar, monetização, novos companheiros animais, viagem temporal real, áudio, infraestrutura paga ou CDN. Não revelar Severin Duskhollow no Ano 1. Recompensas, acessos e títulos só podem decorrer de ações autorizadas e verificadas.
+
+**Atualização de estabilidade:** relógio interno por blocos autorizados, minuto interno durante deslocamento e domínio acadêmico, pausa em menus/diálogos, sem uso do horário do dispositivo. Noite autorizada às 21h, com no máximo três luzes ativas; limite de bloco impede pular permissões. Teste prolongado de transições em execução; aprovação gráfica final ainda pendente.

@@ -44,7 +44,7 @@ try{
  await arrive(p,"elowen",0,-1.5);await tap();await p.locator('[data-research-answer="force-seal"]').tap();assert(!(await snap(p)).narrativeProgress.research.reviewed);
  await p.locator('[data-research-answer="read-seal"]').tap();await msg("Leitura validada");await close();
  await tap();await p.locator('[data-research-answer="later-night"]').tap();await close();assert.equal((await snap(p)).actionBlockIndex,0);
- await tap();await p.locator('[data-research-answer="wait-night"]').tap();await close();assert.equal((await snap(p)).actionBlockIndex,12);assert((await p.locator("#scheduleChip").innerText()).includes("21:00"));
+ await tap();await p.locator('[data-research-answer="wait-night"]').tap();await close();assert.equal((await snap(p)).actionBlockIndex,12);assert((await p.locator("#scheduleChip").innerText()).includes("21:00"));assert((await p.evaluate(()=>window.__auroraDebug.scene.lights.filter(l=>l.isEnabled()).length))<=3,"Night event exceeded three active lights");
  await arrive(p,"research-medallion",0,-8.4);await tap();await msg("observação noturna está registrada");await close();
  await arrive(p,"portal",0,-10.8);await tap();await ready(p,"hall");await stairs("academic-basement",true);
  await arrive(p,"research-seal",0,-35);await tap();await msg("Primeiro selo aberto");await close();

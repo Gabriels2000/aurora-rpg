@@ -30,3 +30,18 @@ for(const legacyDay of [2,3,100]){
 assert.equal(state.actionDay,1);
 assert.equal(state.actionBlockIndex,12);
 console.log("SCHOOL_DAY_GUARDS_NO_AUTOMATIC_ROLLOVER_AND_LEGACY_PASS");
+
+const {advanceExplorationClock,formatGameTime,addBlockMinutes,normalizeBlockMinute,validBlockMinute,BLOCK_START_MINUTES}=await import("./src/school-day.js");
+assert.equal(formatGameTime(12,0),"21:00");
+assert.equal(formatGameTime(0,44),"07:44");
+assert.equal(addBlockMinutes(0,44,100),44);
+assert(!validBlockMinute(0,45));assert(!validBlockMinute(12,-1));assert.equal(normalizeBlockMinute(0,undefined),0);
+let clock={block:0,minute:0,carry:0};
+for(let i=0;i<80;i++)clock={block:0,...advanceExplorationClock(clock,.05,true)};
+assert.equal(clock.minute,1);
+const paused=advanceExplorationClock(clock,60000,false);assert.deepEqual(paused,{minute:clock.minute,carry:clock.carry});
+const hiddenGap=advanceExplorationClock(clock,60000,true);assert.equal(hiddenGap.minute,clock.minute);
+const oldNow=Date.now;try{Date.now=()=>999999999999999;assert.equal(formatGameTime(12,0),"21:00");assert.equal(advanceExplorationClock(clock,.05,true).minute,clock.minute);}finally{Date.now=oldNow;}
+const fs=await import("node:fs");const schedule=JSON.parse(fs.readFileSync(new URL("./data/schedule.json",import.meta.url)));
+assert.deepEqual(schedule.schoolWeek.dailyBlocks.map(b=>{const [h,m]=b.start.split(":").map(Number);return 60*h+m;}),BLOCK_START_MINUTES.slice(0,13));
+console.log("INTERNAL_CLOCK_ACTIVE_MINUTES_PAUSE_DEVICE_TIME_AUTHORIZED_BLOCK_CAP_PASS");

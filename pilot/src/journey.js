@@ -1,3 +1,4 @@
+import {validBlockMinute} from "./school-day.js";
 import {isSchoolEventSaveValid} from "./school-events.js";
 import {isValidTemporusBond} from "./temporus-quest.js";
 import {narrativeProgressCoherent,narrativeFacts} from "./narrative-engine.js";
@@ -38,6 +39,7 @@ function check(data) {
   if(residence)requireValid(pos.room===residence.sector&&gardenAuthorized(story,wallet)&&canEnterResidence(residence.id,{selectedHouse:story.selectedHouse,registration:story.registration})&&!residenceBlocked(residence.id,pos.x,pos.z,story.housingWing));
   // Arrival-day closure is optional for old Aurora.1 backups, but may not
   // claim completion before the actually implemented story and matrícula.
+  if(story.actionMinute!==undefined)requireValid(Number.isInteger(story.actionBlockIndex)&&story.actionBlockIndex>=0&&story.actionBlockIndex<13&&validBlockMinute(story.actionBlockIndex,story.actionMinute));
   if(story.arrivalDayClosed!==undefined)requireValid(typeof story.arrivalDayClosed==="boolean");
   if(story.arrivalDayClosed)requireValid(Number.isSafeInteger(story.actionDay)&&story.actionDay>=2&&(story.actionBlockIndex===0&&!story.narrativeProgress?.research?.night||story.actionBlockIndex===12&&!!story.narrativeProgress?.research?.night)&&story.questStep===6&&story.registration===5&&wallet?.cutsceneCompleted===true);
   if(story.lessonProgress!==undefined){

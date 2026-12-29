@@ -350,6 +350,8 @@ jobs:
           node test-research-browser.mjs
           node test-rune-close-browser.mjs
           node test-journey-recovery-browser.mjs
+          node test-internal-clock-browser.mjs
+          AURORA_SOAK_SECONDS=60 node test-sector-soak.mjs
           node test-temporus-browser.mjs
           AURORA_CAPTURE_DIR=../artifacts/review node test-courtyard-facade-browser.mjs
           AURORA_CAPTURE_DIR=../artifacts/review/visual-audit node visual-regression.mjs
@@ -498,4 +500,5 @@ jobs:
             artifacts/review/*.png
             artifacts/review/visual-audit/
             artifacts/review/visual-audit-supplements/
+            artifacts/aurora-sector-soak.json
           if-no-files-found: error

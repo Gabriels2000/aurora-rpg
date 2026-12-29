@@ -1,5 +1,5 @@
 import { chromium, webkit } from "playwright";
-const browser=await chromium.launch({headless:true,args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--disable-background-timer-throttling","--disable-renderer-backgrounding","--disable-backgrounding-occluded-windows"]});
+const browser=await chromium.launch({headless:true,...(process.env.AURORA_CHROMIUM_PATH?{executablePath:process.env.AURORA_CHROMIUM_PATH}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--disable-background-timer-throttling","--disable-renderer-backgrounding","--disable-backgrounding-occluded-windows"]});
 const page=await browser.newPage({viewport:{width:1280,height:720}}),errors=[],externalRequests=[];
 page.on("request",r=>{if(new URL(r.url()).origin!=="http://127.0.0.1:4173")externalRequests.push(r.url())});
 page.on("pageerror",e=>errors.push("pageerror "+e.message));page.on("console",m=>{if(m.type()==="error")errors.push("console "+m.text())});page.on("requestfailed",r=>errors.push("request "+r.url()));page.on("response",r=>{if(r.status()>=400)errors.push("HTTP "+r.status()+" "+r.url())});
@@ -385,7 +385,7 @@ try{
  });
  await page.keyboard.up("w");
  const g0 = await page.evaluate(() => ({join:window.__auroraDebug.getHallProbe(0,-32),gallery:window.__auroraDebug.getHallProbe(0,-50),exit:window.__auroraDebug.getHallProbe(0,-10.8),northWall:window.__auroraDebug.getHallProbe(0,-56.8),position:window.__auroraDebug.player.position.asArray()}));
- if(g0.join.blocked||g0.gallery.blocked||g0.exit.blocked||!g0.northWall.blocked||g0.gallery.bounds.minZ!==-57.5||g0.position[2]>-48)throw Error("Expanded G0 central gallery traversal failed: "+JSON.stringify(g0));
+ if(g0.join.blocked||g0.gallery.blocked||g0.exit.blocked||!g0.northWall.blocked||g0.gallery.bounds.minZ!==-61.5||g0.position[2]>-48)throw Error("Expanded G0 central gallery traversal failed: "+JSON.stringify(g0));
  const wings=await page.evaluate(()=>{
    const probe=(x,z)=>window.__auroraDebug.getHallProbe(x,z).blocked;
    const path=(from,to,z)=>{const step=from<to?0.25:-0.25;for(let x=from;step>0?x<=to:x>=to;x+=step)if(probe(x,z))return false;return true;};

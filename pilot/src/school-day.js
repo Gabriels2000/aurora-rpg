@@ -28,3 +28,18 @@ export function nextArrivalDay(state) {
   return {ok:true,actionDay,actionBlockIndex:0,arrivalDayClosed:true,
     message:"Dia da chegada encerrado. Bem-vindo à próxima manhã! As aulas-piloto disponíveis estão no caderno; as demais permanecem planejadas."};
 }
+
+// An internal minute offset never changes the authorized action block or day.
+// Movement uses bounded simulation time; no device date or wall-clock catch-up.
+export const BLOCK_START_MINUTES=Object.freeze([420,465,480,570,600,690,780,870,900,990,1080,1140,1260,1320]);
+export function maxBlockMinute(block){return Number.isInteger(block)&&block>=0&&block<13?BLOCK_START_MINUTES[block+1]-BLOCK_START_MINUTES[block]-1:0;}
+export function validBlockMinute(block,minute){return Number.isInteger(minute)&&minute>=0&&minute<=maxBlockMinute(block);}
+export function normalizeBlockMinute(block,minute){return validBlockMinute(block,minute)?minute:0;}
+export function addBlockMinutes(block,minute,amount){return Math.min(maxBlockMinute(block),normalizeBlockMinute(block,minute)+Math.max(0,Math.floor(Number.isFinite(amount)?amount:0)));}
+export function formatGameTime(block,minute=0){const total=(BLOCK_START_MINUTES[block]??480)+normalizeBlockMinute(block,minute);return String(Math.floor(total/60)).padStart(2,"0")+":"+String(total%60).padStart(2,"0");}
+export function advanceExplorationClock({block,minute,carry},seconds,active){
+  if(!active||!Number.isFinite(seconds)||seconds<=0)return {minute,carry};
+  const sum=Math.max(0,carry)+Math.min(seconds,.05); // dropped/hidden frames never fast-forward
+  const ticks=Math.floor(sum/3); // three active simulation seconds per game minute
+  return {minute:addBlockMinutes(block,minute,ticks),carry:sum%3};
+}
