@@ -10,6 +10,7 @@
 - CI downloads the generated Blender GLB and places it in `pilot/public/assets/`.
 - Playwright opens the Vite preview in headless Chromium with SwiftShader.
 - The Chromium pass validates GLB/animation loading, collision probes, a maximum of three active lights, camera rotation/follow/bounds, all eight movement directions and facing, quality/DPR caps, no external requests/audio UI, and localStorage position restore.
+- G0 additionally samples all four side-passage paths (west/east × north/south), verifies side-wall/outer-boundary/pillar collisions, saves and reloads from inside the east wing, and captures both wing interiors.
 - It also walks the complete first-arrival mission: portal → Elowen → notice board → Lumen → three lanterns → house choice, then verifies the saved quest state. The minimap must load all six courtyard anchors, and the Hoje panel must show the current mission, three Monday classes and all thirteen daily schedule blocks.
 - A separate Playwright WebKit pass checks the mobile HUD, safe areas, character framing, all four D-pad directions through pointer and touch paths, and visible load-error diagnostics.
 - These are automated browser-engine checks; they do not prove physical iPhone Safari behavior or performance on Intel UHD 620 / a physical Galaxy Tab.
@@ -28,7 +29,7 @@
 | Movimento WASD/setas | Movimento contínuo em 8 direções | Vídeo curto |
 | Colisão | Personagem não atravessa paredes nem troncos | Vídeo curto |
 | Câmera | Segue personagem sem saltos | Vídeo curto |
-| FPS | Registrar média e quedas durante 60 s | Captura HUD |
+| FPS | Registrar média, mediana/p95 de frame time e quedas durante 60 s; conferir renderer e preset efetivo | Captura HUD + telemetria |
 | Memória | Sem crescimento contínuo após 10 min | Medição do navegador |
 | Salvamento | Recarregar e restaurar posição aproximada | Teste manual |
 | Build | Vite gera pasta dist sem erro | Log do terminal |
