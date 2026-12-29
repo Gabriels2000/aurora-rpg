@@ -75,7 +75,8 @@
     "Ala Leste: residência e passagens associadas à Casa Aurora",
     "Ala Oeste: residência e passagens associadas à Casa Brumafria",
     "Ala Sul: residência e passagens associadas à Casa Raizalta",
-    "6º andar da Biblioteca: Acervo dos Selos Partidos, seção muito antiga e proibida, com acesso protegido e rastros ligados ao Guardião da Biblioteca/Arquivo"
+    "6º andar da Biblioteca: Acervo dos Selos Partidos, seção muito antiga e proibida, com acesso protegido e rastros ligados ao Guardião da Biblioteca/Arquivo",
+    "Torre do Relógio: torre de circulação vertical, terraço de observação, cúpula interna e mirante histórico, liberados progressivamente."
   ],
   "academicAreas": [
     {
@@ -3591,7 +3592,114 @@
       "oneSupplementalModulePerSlice": true,
       "loadParentSectorOnly": true,
       "allSupplementalModulesAtOnceForbidden": true
-    }
+    },
+    "residentialWingPlans": [
+      {
+        "house": "Casa Aurora",
+        "wing": "Ala Leste",
+        "status": "PLANNED",
+        "loadRule": "somente se esta for a casa escolhida; não carregar as outras residências",
+        "levels": 3,
+        "rooms": [
+          "Vestíbulo do Brasão",
+          "Salão Comunal",
+          "Corredor dos Dormitórios",
+          "Sala de Estudos",
+          "Mural de Avisos",
+          "Terraço Protegido"
+        ],
+        "functionalProps": [
+          "brasão",
+          "bancos",
+          "mesas de estudo",
+          "baús de uso narrativo",
+          "quadro de avisos"
+        ]
+      },
+      {
+        "house": "Casa Brumafria",
+        "wing": "Ala Oeste",
+        "status": "PLANNED",
+        "loadRule": "somente se esta for a casa escolhida; não carregar as outras residências",
+        "levels": 3,
+        "rooms": [
+          "Vestíbulo do Brasão",
+          "Salão Comunal",
+          "Corredor dos Dormitórios",
+          "Sala de Estratégia",
+          "Arquivo de Feitos",
+          "Galeria Interior"
+        ],
+        "functionalProps": [
+          "brasão",
+          "bancos",
+          "mesa de estratégia",
+          "armário de registros",
+          "quadro de avisos"
+        ]
+      },
+      {
+        "house": "Casa Raizalta",
+        "wing": "Ala Sul",
+        "status": "PLANNED",
+        "loadRule": "somente se esta for a casa escolhida; não carregar as outras residências",
+        "levels": 3,
+        "rooms": [
+          "Vestíbulo do Brasão",
+          "Salão Comunal",
+          "Corredor dos Dormitórios",
+          "Sala de Estudos Naturais",
+          "Arquivo de Expedições",
+          "Varanda Interna"
+        ],
+        "functionalProps": [
+          "brasão",
+          "bancos",
+          "mesas de estudo",
+          "armário de expedições",
+          "quadro de avisos"
+        ]
+      }
+    ],
+    "towerExpansion": [
+      {
+        "tower": "Torre Norte",
+        "function": "observação e cartografia celeste",
+        "modules": [
+          "Base de Acesso",
+          "Escada Helicoidal",
+          "Patamar de Observação",
+          "Sala de Cartografia Celeste",
+          "Câmara de Instrumentos Astronômicos",
+          "Observatório Superior"
+        ],
+        "status": "PLANNED"
+      },
+      {
+        "tower": "Torre Sul",
+        "function": "artes arcanas visuais e estudos rítmicos silenciosos",
+        "modules": [
+          "Base da Torre",
+          "Ateliê Visual",
+          "Sala de Composição Visual",
+          "Arquivo de Partituras Visuais",
+          "Mirante Protegido"
+        ],
+        "status": "PLANNED"
+      },
+      {
+        "tower": "Torre do Relógio",
+        "function": "circulação, manutenção e legado histórico",
+        "modules": [
+          "Vestíbulo",
+          "Escada de Manutenção",
+          "Terraço do Relógio",
+          "Cúpula Interna do Relógio",
+          "Mirante dos Fundadores"
+        ],
+        "status": "PLANNED"
+      }
+    ]
   },
   "canonicalScopeExclusions": {
     "prohibited": [
