@@ -70,6 +70,8 @@ let softwareRendererDetected = softwareRendererHint;
 let integratedGpuDetected = false;
 let detectedRendererName = "";
 let activeQualityPreset = "balanced";
+const isLowHeadroomRenderer = rendererName => /Intel[^\n]*(?:UHD Graphics 620|HD Graphics 5\d\d|HD Graphics 6\d\d)/i.test(String(rendererName || ""));
+window.__auroraDetectIntegratedGpu = isLowHeadroomRenderer;
 let autoQualityDowngraded = false;
 let emergencyRenderScale = false;
 function qualityLabel(mode) {
@@ -864,7 +866,7 @@ function showRoom(enabled) {
   }
   scene.clearColor = inside ? new Color4(.042,.066,.102,1) : new Color4(.18,.25,.34,1);
   document.querySelector("#miniMapPanel strong").textContent = inside ? "TÉRREO" : "MAPA DO PÁTIO";
-  document.getElementById("miniMapCoords").textContent = inside ? "1º andar" : "Pátio central";
+  document.getElementById("miniMapCoords").textContent = inside ? "Térreo" : "Pátio central";
   document.getElementById("miniMapPanel").setAttribute("aria-label",inside ? "Mapa do térreo":"Mapa do pátio");
   document.getElementById("miniMapCanvas").setAttribute("aria-label",inside ? "Térreo e objetivo atual":"Pátio e objetivo atual");
   document.querySelector(".story-kicker").textContent = inside ? "TÉRREO · O SELO DE MATRÍCULA" : "CAPÍTULO 1 · A CHEGADA";
@@ -1123,7 +1125,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
       target: { x: camera.target.x, y: camera.target.y, z: camera.target.z },
       player: { x: player.position.x, z: player.position.z },
       lag: Math.hypot(camera.target.x - player.position.x, camera.target.z - player.position.z),
-      bounds: { minX: CAMERA_FOLLOW.minX, maxX: CAMERA_FOLLOW.maxX, minZ: CAMERA_FOLLOW.minZ, maxZ: CAMERA_FOLLOW.maxZ }
+      bounds: inside ? {...plan.bounds} : { minX: CAMERA_FOLLOW.minX, maxX: CAMERA_FOLLOW.maxX, minZ: CAMERA_FOLLOW.minZ, maxZ: CAMERA_FOLLOW.maxZ }
     };
   },
   telemetry() {
@@ -1788,7 +1790,7 @@ function setQuality(mode) {
   softwareRendererDetected = softwareRendererHint || /swiftshader|llvmpipe|software rasterizer/i.test(detectedRendererName);
   // The reference PC uses Intel UHD 620 (8th-gen i5). Start it on the
   // genuinely low-cost path instead of making the user endure 0–3 FPS first.
-  integratedGpuDetected = /Intel[^\n]*(?:UHD Graphics 620|HD Graphics 5\d\d|HD Graphics 6\d\d)/i.test(detectedRendererName);
+  integratedGpuDetected = isLowHeadroomRenderer(detectedRendererName);
   const selected = mode === "auto" ? (softwareRendererDetected || integratedGpuDetected || autoQualityDowngraded ? "low" : "balanced") : mode;
   const preset = DPR_CAPS[selected] ? selected : "balanced";
   activeQualityPreset = preset;
