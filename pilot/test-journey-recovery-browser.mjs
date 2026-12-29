@@ -77,6 +77,7 @@ try{
  await caseRun("wrong house unauthorized",{room:"residence-brumafria",x:14.3,z:2.02},enrolled,{room:"court",x:0,z:10});
  await caseRun("invalid garden coordinate",{room:"garden",x:100,z:100},enrolled,{room:"garden",x:0,z:5.25},async(p,s)=>assert.equal(s.story.temporusBonded,true));
  await caseRun("first seal legitimate room",{room:"academic-basement",x:sealX,z:sealZ},fullNight,{room:"academic-basement",x:sealX,z:sealZ},async(p,s)=>{assert.equal(s.story.actionBlockIndex,12);assert.deepEqual(s.story.narrativeProgress,fullNight.narrativeProgress);});
+ await caseRun("invalid optional botany preserves prior night and seal",{room:"academic-basement",x:sealX,z:sealZ},{...fullNight,narrativeProgress:{...fullNight.narrativeProgress,botany:{version:1,evidence:["verify-syl"]}}},{room:"academic-basement",x:sealX,z:sealZ},async(p,s)=>{assert.equal(s.story.actionBlockIndex,12);assert.deepEqual(s.story.narrativeProgress,fullNight.narrativeProgress);});
  const forgedSeal={...fullNight,academicAccess:{...access,permanent:[]}};
  await caseRun("forged first seal with invalid grants",{room:"academic-basement",x:sealX,z:sealZ},forgedSeal,{room:"court",x:0,z:10},async(p,s)=>{assert.equal(s.story.actionBlockIndex,0);assert.equal(s.story.narrativeProgress.research.seal,false);assert(!s.story.academicAccess.permanent.includes("academic-basement"));});
  assert.deepEqual(errors,[]);console.log("JOURNEY_LOCAL_SAFE_RECOVERY_PORTABLE_REJECTION_NIGHT_SEAL_STORY_PRESERVED_PASS");

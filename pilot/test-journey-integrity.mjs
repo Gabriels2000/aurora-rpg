@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {validatePortableJourney} from "./src/journey.js";
 import {LESSONS,emptyLessonProgress,applyLessonAction} from "./src/lesson-engine.js";
 import {RESEARCH_RUNES,emptyResearch} from "./src/research-engine.js";
-import {emptyNarrativeProgress} from "./src/narrative-engine.js";
+import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeFacts,applyBotanyAction,narrativeView} from "./src/narrative-engine.js";
 import {ACADEMIC_ACCESS_EVENTS,emptyAcademicAccess,grantAcademicAccess,academicStateFromSave} from "./src/academic-access.js";
 import {academicPlan,academicBlocked,canRestoreAcademicPosition} from "./src/academic-sectors.js";
 import {createSchoolEventEngine,isSchoolEventSaveValid} from "./src/school-events.js";
@@ -65,6 +65,37 @@ assert(!room.locked);
 const point=[[room.x,room.z],[room.x+1,room.z],[room.x,room.z+1]].find(([x,z])=>!academicBlocked("academic-basement",x,z,state));
 assert(point);
 accepts("first seal legitimate room",backup(pos("academic-basement",...point),sealed));
+// Real chapter 5 progression must preserve existing saves and never grant a
+// seal, new room, or mastery when an interaction is performed out of order.
+const herb2=LESSONS.find(l=>l.id==="y1_herbologia_02");
+let botanyLessons=progress;
+for(const stage of herb2.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){
+ const result=applyLessonAction(botanyLessons,herb2.id,{type:stage.type==="dialogue"?"continue":"select",id});assert(result.ok);botanyLessons=result.progress;
+}
+const botanist={...sealed,lessonProgress:botanyLessons},botanyFacts=narrativeFacts(botanist,wallet);
+const noHerbFacts=narrativeFacts(sealed,wallet);
+let botany=sealed.narrativeProgress;
+assert.equal(narrativeView(botany,botanyFacts).current.id,"y1_ch05");
+assert(!applyBotanyAction(botany,noHerbFacts,{room:"garden",actor:"greenhouse-2",type:"answer",choice:"visible-parts"}).changed);
+assert(!applyBotanyAction(botany,botanyFacts,{room:"court",actor:"greenhouse-2",type:"answer",choice:"visible-parts"}).handled);
+assert(!applyBotanyAction(botany,botanyFacts,{room:"garden",actor:"greenhouse-3",type:"answer",choice:"compare-visible"}).changed);
+assert(!applyBotanyAction(botany,botanyFacts,{room:"garden",actor:"greenhouse-2",type:"answer",choice:"harvest"}).changed);
+const path=[["greenhouse-2","visible-parts"],["greenhouse-3","compare-visible"],["greenhouse-2","verified-context"]];
+for(const [actor,choice] of path){
+ const r=applyBotanyAction(botany,botanyFacts,{room:"garden",actor,type:"answer",choice});assert(r.changed);
+ botany=r.progress;assert.deepEqual(botany.research,sealed.narrativeProgress.research);
+ accepts("botany staged evidence "+choice,backup(pos("garden",0,-2.1),{...botanist,narrativeProgress:botany}));
+ assert.deepEqual(normalizeNarrativeProgress(botany,botanyFacts),botany);
+}
+assert.equal(narrativeView(botany,botanyFacts).chapters[4].status,"complete");
+assert.equal(narrativeView(botany,botanyFacts).botanyNotes.length,3);
+assert.equal(narrativeView(botany,botanyFacts).current.id,"y1_ch06");
+assert(!applyBotanyAction(botany,botanyFacts,{room:"garden",actor:"greenhouse-2",type:"answer",choice:"verified-context"}).changed);
+rejects("botany forged without second Herbology lesson",backup(pos("garden",0,-2.1),{...sealed,narrativeProgress:botany}));
+const invalidBotany={...botany,botany:{version:1,evidence:["verify-syl"]}};
+rejects("botany forged by skipping evidence order",backup(pos("garden",0,-2.1),{...botanist,narrativeProgress:invalidBotany}));
+assert.deepEqual(normalizeNarrativeProgress(invalidBotany,botanyFacts),sealed.narrativeProgress,"Local recovery must preserve valid prior seal");
+
 rejects("same room before seal",backup(pos("academic-basement",...point),night));
 rejects("seal before observed night",backup(pos("academic-basement",0,5.9),{...sealed,narrativeProgress:{...sealed.narrativeProgress,research:{...sealed.narrativeProgress.research,night:"authorized"}}}));
 const broken={...sealed,academicAccess:{...access,permanent:[]}};

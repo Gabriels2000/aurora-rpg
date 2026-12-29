@@ -177,6 +177,7 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,doc=dia
       const runes=list(progress.runes);host.append(el("p","grim-count",runes.length+" / "+progress.runeTarget+" runas registradas; "+progress.placedRuneCount+" inscrições físicas nesta etapa."));
       for(const r of runes)addEntry(host,{title:r.name,description:r.meaning,meta:r.place,icon:"seal",status:"registered",badge:"Runa"});
     }
+    for(const entry of list(progress.botanyNotes))addEntry(host,{title:entry.title,description:entry.detail,meta:entry.place,icon:"quill",status:"registered",badge:"Caderno de campo"});
     for(const name of list(state.academicAreas))addEntry(host,{title:name,icon:"book",status:"registered",badge:"Área autorizada"});
     if(showCurrent&&progress.current){
       const chapter=progress.current;

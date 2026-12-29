@@ -41,9 +41,9 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch04_classmate","Uma ajuda de confiança","Resolver um desafio cooperativo com autorização de um colega.")
     ]),
     ch("y1_ch05","Ecos nas estufas",[
-      m("y1_ch05_observation","A consulta botânica","Aplicar a lição de Herbologia à observação de espécimes e aos registros disponíveis."),
-      m("y1_ch05_patterns","O padrão nas inscrições","Comparar padrões rúnicos com a orientação de Elowen, sem inventar propriedades das plantas."),
-      m("y1_ch05_evidence","A pista verificada","Registrar a pista rúnica somente após demonstração acadêmica.")
+      m("y1_ch05_observation","A consulta botânica","Conclua Partes de uma planta (Herbologia 02). Após a observação noturna, examine as folhas e os caules visíveis na Estufa de Ervas.",["botanyObserved"],["nightObserved","herbObservationDone","sylFound"]),
+      m("y1_ch05_patterns","O padrão nas inscrições","Atravesse a ponte até a Estufa de Coleções e compare as partes visíveis dos espécimes sem atribuir propriedades.",["botanyCompared"],["botanyObserved"]),
+      m("y1_ch05_evidence","A pista verificada","Retorne à Estufa de Ervas e confronte as duas observações com o registro de Syl, sem confundir evidência e hipótese.",["botanyVerified"],["botanyCompared","sylFound"])
     ],[
       m("y1_ch05_herbarium","Consulta ao herbário","Catalogar um espécime efetivamente estudado."),
       m("y1_ch05_route","O caminho das três estufas","Reconhecer os percursos permitidos e documentar a localização segura.")

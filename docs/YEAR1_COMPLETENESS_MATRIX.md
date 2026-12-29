@@ -72,3 +72,10 @@ CI #975 identificado por conjunto completo de gates: transições de cenário e 
 ### Continuação isolada do Ano 1 — não publicada
 
 Branch `work/aurora-year1-continuation`, iniciada a partir do SHA Live. Aulas canônicas 02 de Poções, Transfiguração, História, Herbologia e Caligrafia Rúnica: 8 etapas práticas, feedback, pré-requisito e persistência pelo motor existente; 20 aulas no candidato após essa fatia. Acesso pelos atores acadêmicos continua pela primeira aula disponível da disciplina. Build, testes de unidade e testes Chromium touch/retomada/exportação/importação aprovados; a jornada do primeiro selo continua íntegra, e o professor de Runas oferece Ael após a aula anterior. CI desta branch ainda pendente. Nenhum novo poder, permissão, calendário, sistema ou deploy autorizado por esta implementação.
+
+### Continuação narrativa — Capítulo 5, Ecos nas Estufas (não publicada)
+
+Três missões principais agora jogáveis no candidato isolado: consulta botânica (Herbologia 02 e observação noturna), comparação presencial entre Estufa de Ervas e Estufa de Coleções, e verificação contextual de Syl. O caderno de campo registra somente as três evidências obtidas, em ordem. Nenhum novo selo, feitiço, item, área ou coleta é concedido. As missões opcionais permanecem planejadas.
+- Pré-requisito real e feedback de erro nos atores físicos; travessia das pontes por analógico touch, retomada após recarga, Crônicas do capítulo 5 concluídas e capítulo 6 torna-se ativo.
+- Salvamento: 17 casos portáteis aceitos e 27 rejeitados, incluindo ordem adulterada e falta da aula; recuperação de registro botânico inválido preserva as dez runas, horário e primeiro selo legítimos, inclusive posição na Câmara.
+- Build, integração Chromium touch e restauração local/portátil aprovados. CI do checkpoint posterior ainda pendente. Total: 21 missões efetivamente representadas por ações/estados jogáveis de 60 planejadas (há capítulos parcialmente implementados); 20 aulas.

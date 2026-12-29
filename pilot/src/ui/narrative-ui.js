@@ -63,6 +63,10 @@ export function mountNarrativeUI({getView,canOpen,clearInput,doc=document}){
       node("p",view.runes.length+" / "+view.runeTarget+" runas efetivamente registradas. "+view.placedRuneCount+" inscrições físicas disponíveis."));
     content.append(node("p","Observação noturna: "+(view.nightObserved?"registrada":"pendente")+" · Primeiro selo: "+(view.firstSeal?"aberto":"fechado")));
     for(const r of view.runes)content.append(node("p","✦ "+r.name+" · "+r.meaning+" · "+r.place));
+    if(view.botanyNotes?.length){
+      content.append(node("h3","CADERNO DE CAMPO · ECOS NAS ESTUFAS"));
+      for(const note of view.botanyNotes){const p=node("p",note.title+" · "+note.place+" — "+note.detail);p.dataset.botanyNote="recorded";content.append(p);}
+    }
     for(const chapter of view.chapters){
       const details=node("details");details.dataset.chapterId=chapter.id;details.dataset.state=chapter.status;
       details.open=chapter.status==="active";

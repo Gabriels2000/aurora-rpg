@@ -3,6 +3,7 @@ import {chromium,webkit} from "playwright";
 import {LESSONS} from "./src/lesson-engine.js";
 import {grantAcademicAccess,emptyAcademicAccess,ACADEMIC_ACCESS_EVENTS} from "./src/academic-access.js";
 import {RESEARCH_RUNES} from "./src/research-data.js";
+import {waitMovementReady} from "./movement-ready.mjs";
 const url="http://127.0.0.1:4173",executablePath=process.env.AURORA_CHROMIUM_PATH;
 const browser=process.env.AURORA_RESEARCH_ENGINE==="webkit"?await webkit.launch({headless:true}):await chromium.launch({headless:true,...(executablePath?{executablePath}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader"]});
 const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,acceptDownloads:true});
@@ -14,6 +15,7 @@ for(const rule of ACADEMIC_ACCESS_EVENTS){const a=grantAcademicAccess(access,sta
 const records=Object.fromEntries(LESSONS.filter(l=>l.subjectId==="magia"||["y1_historia_01","y1_herbologia_01"].includes(l.id)).map(l=>[l.id,{stage:l.stages.length,step:0,mistakes:0}]));
 const fixture={...state,academicAccess:access,lessonProgress:{version:1,records},narrativeProgress:{version:1,guardian:{accepted:true,reported:true},research:{consulted:true,authorized:true,inspected:true,ghostConsulted:true,runes:["ael","lun","mor","vor"]}}};
 const p=await context.newPage();inspect(p);
+const cdp=process.env.AURORA_RESEARCH_ENGINE==="webkit"?null:await context.newCDPSession(p);
 const ready=async(page,room)=>page.waitForFunction(room=>window.__auroraDebug?.room===room&&window.__auroraAssetStatus?.()?.protagonistLoaded&&window.__auroraDebug.frameCount>3&&!document.querySelector("#sceneTransition.is-active"),room,{timeout:90000,polling:100});
 const arrive=async(page,id,x,z)=>{await page.evaluate(({x,z})=>{let d=window.__auroraDebug;d.player.position.set(x,0,z);d.collider.position.set(x,.86,z);d.camera.target.set(x,2.25,z);},{x,z});await page.waitForFunction(id=>window.__auroraDebug?.getNearbyActor()===id,id,{timeout:30000,polling:100});};
 const tap=()=>p.locator("#touchInteract").tap();
@@ -21,6 +23,21 @@ const close=()=>p.locator("#dialogClose").tap();
 const msg=async(t)=>p.waitForFunction(t=>document.querySelector("#dialogText").textContent.includes(t),t,{timeout:30000,polling:100});
 const snap=page=>page.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")));
 async function stairs(dest,fromHall=false){await arrive(p,fromHall?"grand-stairs":"academic-stairs",0,fromHall?-53.2:6.7);await tap();await p.locator('[data-academic-sector="'+dest+'"]').tap();await ready(p,dest);}
+async function walk(dx,dz,axis,limit,sign){
+ if(!cdp)return; // WebKit compatibility path uses the checked actor interact fixtures.
+ await waitMovementReady(p);
+ const b=await p.locator("#touch").boundingBox(),c={x:b.x+b.width/2,y:b.y+b.height/2,id:1};
+ const v=await p.evaluate(({dx,dz})=>{const c=window.__auroraDebug.camera,f=c.target.subtract(c.position);f.y=0;f.normalize();return {u:dx*f.z-dz*f.x,v:-dx*f.x-dz*f.z};},{dx,dz});
+ await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[c]});
+ try{
+   await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:c.x+v.u*b.width*.35,y:c.y+v.v*b.height*.35,id:1}]});
+   await p.waitForFunction(()=>window.__auroraDebug.activePointers.length===1&&Math.hypot(window.__auroraDebug.input.right,window.__auroraDebug.input.down)>.1,null,{timeout:5000});
+   await p.waitForFunction(({axis,limit,sign})=>(window.__auroraDebug.player.position[axis]-limit)*sign>=0,{axis,limit,sign},{timeout:45000});
+ }finally{await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}
+ await p.waitForFunction(()=>window.__auroraDebug.input.right===0&&window.__auroraDebug.input.down===0);
+}
+const botanyAnswer=id=>p.locator('[data-botany-answer="'+id+'"]').tap();
+const waitActor=id=>p.waitForFunction(id=>window.__auroraDebug.getNearbyActor()===id,id,{timeout:15000});
 async function collect(r){await arrive(p,r.actor,r.x,r.z);assert(await p.evaluate(n=>window.__auroraDebug.scene.meshes.find(m=>m.name==="Runa física · "+n)?.isEnabled(),r.name));await tap();await msg("Runa "+r.name);await close();assert((await snap(p)).narrativeProgress.research.runes.includes(r.id));console.log("Collected",r.name); }
 try{
  await p.addInitScript(f=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"garden",x:0,z:0}));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify(f));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCoins:8,cutsceneCompleted:true,inventory:[{id:"aurora_page_guardian_secret",name:"Anotação da guardiã",quantity:1}]}));},fixture);
@@ -57,6 +74,42 @@ try{
  await arrive(p,"portal",0,-10.8);await tap();await ready(p,"hall");await stairs("academic-basement",true);
  await arrive(p,"research-seal",0,-35);await tap();await msg("Primeiro selo aberto");await close();
  assert(!(await p.evaluate(()=>window.__auroraDebug.getAcademicProbe(-3.9,-35).blocked)));
+ // The already opened seal and prior progress remain intact. The optional
+ // second Herbology lesson is a real prerequisite of the subsequent new
+ // chapter, but never a retroactive requirement for the live first seal.
+ const sealBefore=(await snap(p)).narrativeProgress.research;
+ await arrive(p,"academic-return",-2.25,5.6);await tap();await ready(p,"hall");
+ await arrive(p,"exit",0,-10.8);await tap();await ready(p,"court");
+ await arrive(p,"garden-gate",9.5,10.85);await tap();await ready(p,"garden");
+ await arrive(p,"greenhouse-2",0,-2.1);await tap();await msg("Partes de uma planta");assert(!(await snap(p)).narrativeProgress.botany);await close();
+ await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();
+ await p.locator('[data-lesson-id="y1_herbologia_02"]').tap();
+ const herb2=LESSONS.find(l=>l.id==="y1_herbologia_02");
+ for(const stage of herb2.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order)await p.locator('[data-lesson-action="'+id+'"]').tap();
+ assert(await p.locator(".lesson-mastery").isVisible());await p.locator("#lessonDialog .lesson-close").first().tap();await p.locator("#todayClose").tap();
+ await waitActor("greenhouse-2");await tap();await botanyAnswer("harvest");await msg("Ainda não");assert(!(await snap(p)).narrativeProgress.botany);
+ await botanyAnswer("visible-parts");await msg("Observação registrada");await close();
+ assert.deepEqual((await snap(p)).narrativeProgress.botany.evidence,["observe-herbs"]);
+ await p.reload({waitUntil:"domcontentloaded"});await ready(p,"garden");await waitActor("greenhouse-2");
+ assert.deepEqual((await snap(p)).narrativeProgress.botany.evidence,["observe-herbs"]);
+ await tap();await msg("Estufa de Coleções");await close();
+ if(cdp){await walk(0,1,"z",4.4,1);await walk(1,0,"x",14.7,1);await walk(0,-1,"z",-1.4,-1);await waitActor("greenhouse-3");}else await arrive(p,"greenhouse-3",15,-2.1);
+ await tap();await botanyAnswer("magical-cause");await msg("Ainda não");await botanyAnswer("compare-visible");await msg("Comparação registrada");await close();
+ assert.deepEqual((await snap(p)).narrativeProgress.botany.evidence,["observe-herbs","compare-collection"]);
+ if(cdp){await walk(0,1,"z",4.4,1);await walk(-1,0,"x",.15,-1);await walk(0,-1,"z",-1.4,-1);await waitActor("greenhouse-2");}else await arrive(p,"greenhouse-2",0,-2.1);
+ await tap();await botanyAnswer("prove-power");await msg("Ainda não");await botanyAnswer("verified-context");await msg("Pista verificada");await close();
+ const botany=(await snap(p)).narrativeProgress.botany;
+ assert.deepEqual(botany.evidence,["observe-herbs","compare-collection","verify-syl"]);assert.deepEqual((await snap(p)).narrativeProgress.research,sealBefore);
+ await tap();await msg("Nenhuma recompensa adicional");await close();assert.deepEqual((await snap(p)).narrativeProgress.botany,botany);
+ await p.locator("#todayToggle").tap();await p.locator("[data-open-narrative='narrativeAgenda']").tap();
+ assert.equal(await p.locator('[data-chapter-id="y1_ch05"]').getAttribute("data-state"),"complete");
+ assert.equal(await p.locator('[data-chapter-id="y1_ch06"]').getAttribute("data-state"),"active");
+ assert.equal(await p.locator("[data-botany-note=recorded]").count(),3);
+ await p.locator("#narrativeClose").tap();await p.locator("#todayClose").tap();
+ await arrive(p,"garden-return",0,6.2);await tap();await ready(p,"court");
+ await arrive(p,"portal",0,-10.8);await tap();await ready(p,"hall");await stairs("academic-basement",true);
+ await arrive(p,"research-seal",0,-35);await tap();await msg("Primeiro selo já aberto");await close();
+ console.log("BOTANY_WORLD_ACTORS_ORDERED_EVIDENCE_WRONG_ANSWERS_REAL_BRIDGES_AND_LEGACY_SEAL_PASS",cdp?"Chromium touch":"WebKit actor fixtures");
  const after=await snap(p);assert.equal(after.actionBlockIndex,12);assert.equal(after.narrativeProgress.research.runes.length,10);assert.equal(after.narrativeProgress.research.reviewed,true);assert.equal(after.narrativeProgress.research.seal,true);
  await p.reload({waitUntil:"domcontentloaded"});await ready(p,"academic-basement");
  assert.deepEqual((await snap(p)).narrativeProgress,after.narrativeProgress);

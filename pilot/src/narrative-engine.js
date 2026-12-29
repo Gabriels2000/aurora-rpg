@@ -1,3 +1,4 @@
+import {BOTANY_STEPS,validBotany,botanyCoherent,botanyCount,botanyAction} from "./botany-investigation.js";
 import {YEAR1_NARRATIVE_DRAFT} from "./narrative-content.js";
 import {arrivalComplete} from "./school-day.js";
 import {normalizeLessonProgress,completedLessons,LESSONS} from "./lesson-engine.js";
@@ -10,7 +11,7 @@ export function emptyNarrativeProgress(){return {version:1,guardian:{accepted:fa
 export function isValidNarrativeProgress(p){
   return !!p&&p.version===1&&typeof p.guardian?.accepted==="boolean"&&
     typeof p.guardian.reported==="boolean"&&(!p.guardian.reported||p.guardian.accepted)&&
-    (p.research===undefined||validResearch(p.research));
+    (p.research===undefined||validResearch(p.research))&&validBotany(p.botany);
 }
 export function narrativeFacts(story,wallet){
   const items=Array.isArray(wallet?.inventory)?wallet.inventory:[];
@@ -25,24 +26,31 @@ export function narrativeFacts(story,wallet){
     registered:story?.arrivalDayClosed===true&&arrivalComplete({...story,prepared}),
     architectPage:pages(pageArchitect),guardianPage:pages(pageGuardian),
     magicDone:ids.has("y1_magia_01"),historyDone:ids.has("y1_historia_01"),
-    clarusAvailable:LESSONS.some(l=>l.id==="y1_magia_10"),clarusDone:ids.has("y1_magia_10"),herbDone:ids.has("y1_herbologia_01"),runicDone:ids.has("y1_caligrafia_runica_01"),accessEvents:Array.isArray(story?.academicAccess?.events)?story.academicAccess.events:[],actionBlockIndex:story?.actionBlockIndex};
+    clarusAvailable:LESSONS.some(l=>l.id==="y1_magia_10"),clarusDone:ids.has("y1_magia_10"),herbDone:ids.has("y1_herbologia_01"),herbObservationDone:ids.has("y1_herbologia_02"),runicDone:ids.has("y1_caligrafia_runica_01"),accessEvents:Array.isArray(story?.academicAccess?.events)?story.academicAccess.events:[],actionBlockIndex:story?.actionBlockIndex};
 }
 const all=(facts,keys)=>keys.every(key=>facts[key]===true);
 export function narrativeProgressCoherent(progress,facts){
   return isValidNarrativeProgress(progress)&&(!progress.guardian.accepted||facts.registered)&&
     (!progress.guardian.reported||all(facts,missionRequirements))&&
-    researchCoherent(progress.research??emptyResearch(),progress.guardian.reported,facts);
+    researchCoherent(progress.research??emptyResearch(),progress.guardian.reported,facts)&&
+    botanyCoherent(progress.botany,progress.research??emptyResearch(),facts);
 }
 export function normalizeNarrativeProgress(p,facts){
-  if(!narrativeProgressCoherent(p,facts))return emptyNarrativeProgress();
-  return {version:1,guardian:{accepted:p.guardian.accepted,reported:p.guardian.reported},research:normalizeResearch(p.research)};
+  // Portable imports are strictly checked before writing. Local recovery may
+  // discard an invalid optional investigation without deleting valid older
+  // research, the ten runes, or an already legitimately opened seal.
+  if(!narrativeProgressCoherent(p,facts)){
+    if(!p||!narrativeProgressCoherent({...p,botany:undefined},facts))return emptyNarrativeProgress();
+    p={...p,botany:undefined};
+  }
+  return {version:1,guardian:{accepted:p.guardian.accepted,reported:p.guardian.reported},research:normalizeResearch(p.research),...(p.botany?{botany:{version:1,evidence:[...p.botany.evidence]}}:{})};
 }
 export function narrativeView(progress,facts){
   const p=normalizeNarrativeProgress(progress,facts);
-  const r=p.research;
+  const r=p.research,botany=botanyCount(p.botany);
   const effective={...facts,guardianReport:p.guardian.reported&&all(facts,missionRequirements),
     elowenConsulted:r.consulted,researchAuthorized:r.authorized,aelFound:r.runes.includes("ael"),
-    lunFound:r.runes.includes("lun"),ghostConsulted:r.ghostConsulted,hallRunes:r.runes.includes("mor")&&r.runes.includes("vor"),nightObserved:r.night==="observed",tenRunes:r.runes.length===10,runicDone:facts.runicDone,researchReviewed:r.reviewed,firstSeal:r.seal};
+    lunFound:r.runes.includes("lun"),ghostConsulted:r.ghostConsulted,hallRunes:r.runes.includes("mor")&&r.runes.includes("vor"),nightObserved:r.night==="observed",tenRunes:r.runes.length===10,runicDone:facts.runicDone,researchReviewed:r.reviewed,firstSeal:r.seal,sylFound:r.runes.includes("syl"),botanyObserved:botany>=1,botanyCompared:botany>=2,botanyVerified:botany>=3};
   let predecessorComplete=true;
   const chapters=YEAR1_NARRATIVE_DRAFT.chapters.map(chapter=>{
     const accessible=predecessorComplete;
@@ -60,7 +68,7 @@ export function narrativeView(progress,facts){
   const current=chapters.find(chapter=>chapter.status==="active")||null;
   const runes=RESEARCH_RUNES.filter(rune=>r.runes.includes(rune.id));
   return {chapters,current,completedChapters:chapters.filter(ch=>ch.complete).length,runes,runeTarget:10,
-    placedRuneCount:RESEARCH_RUNES.length,nightObserved:r.night==="observed",firstSeal:r.seal===true};
+    placedRuneCount:RESEARCH_RUNES.length,botanyNotes:BOTANY_STEPS.slice(0,botany).map(s=>s.note),nightObserved:r.night==="observed",firstSeal:r.seal===true};
 }
 const missingLabels=Object.freeze({
   magicDone:"Conclua a prática-piloto de Magia no Caderno de aulas.",
@@ -98,4 +106,10 @@ export function applyResearchAction(progress,facts,action){
   const p=normalizeNarrativeProgress(progress,facts);
   const result=researchAction(p.research,p.guardian.reported,facts,action);
   return {...result,progress:{...p,research:result.research}};
+}
+
+export function applyBotanyAction(progress,facts,action){
+  const p=normalizeNarrativeProgress(progress,facts);
+  const result=botanyAction(p.botany,p.research,facts,action);
+  return {...result,progress:result.changed?{...p,botany:result.botany}:p};
 }
