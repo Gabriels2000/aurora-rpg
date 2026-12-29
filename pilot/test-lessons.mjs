@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {LESSONS,emptyLessonProgress,isValidLessonProgress,normalizeLessonProgress,lessonRecord,completedLessons,applyLessonAction} from "./src/lesson-engine.js";
+const canon=JSON.parse(readFileSync(new URL("./data/year1/lessons.json",import.meta.url),"utf8"));
+assert.equal(canon.lessons.length,252);
+assert.equal(LESSONS.length,14);
+for(const lesson of LESSONS){
+  const definition=canon.lessons.find(x=>x.id===lesson.id);
+  assert(definition,"Unknown canonical lesson");
+  assert.equal(lesson.teacher,definition.teacher);
+  assert.equal(lesson.discipline,definition.discipline);
+  assert.equal(lesson.title,definition.activity.topic);
+  assert.deepEqual(lesson.prerequisites,definition.prerequisites);
+  assert.deepEqual(lesson.stages.map(s=>s.phase),definition.activity.steps);
+  for(const s of lesson.stages.filter(s=>s.type!=="dialogue")){
+    assert.equal(new Set(s.options.map(o=>o.id)).size,s.options.length);
+    if(s.board){
+      assert(["potion","transform","plant"].includes(s.board.kind));
+      assert.equal(s.board.states.length,s.type==="sequence"?s.order.length+1:1);
+      assert(s.board.states.every(state=>typeof state==="string"&&state.length>0));
+    }
+    if(s.type==="choice")assert(s.options.some(o=>o.id===s.correct));
+    else for(const id of s.order)assert(s.options.some(o=>o.id===id));
+  }
+}
+assert.deepEqual(new Set(LESSONS.map(l=>l.subjectId)),new Set(["magia","pocoes","transfiguracao","historia","herbologia"]));
+const oldProgress={version:1,records:{y1_magia_01:{stage:8,step:0,mistakes:1},y1_historia_01:{stage:3,step:0,mistakes:2}}};
+assert(isValidLessonProgress(oldProgress));assert.deepEqual(normalizeLessonProgress(oldProgress),oldProgress);
+assert.equal(completedLessons(oldProgress).length,1);
+assert.equal(lessonRecord(oldProgress,"y1_pocoes_01").stage,0);
+let progress=emptyLessonProgress();
+assert(isValidLessonProgress(progress));
+assert(!applyLessonAction(progress,"unknown",{type:"continue"}).changed);
+assert(!applyLessonAction(progress,"y1_magia_01",{type:"select",id:"cast"}).changed);
+for(const lesson of LESSONS){
+  const id=lesson.id;
+  for(let stageIndex=0;stageIndex<lesson.stages.length;stageIndex++){
+    const s=lesson.stages[stageIndex];
+    assert.equal(lessonRecord(progress,id).stage,stageIndex);
+    assert.equal(lessonRecord(progress,id).completed,false);
+    if(s.type==="dialogue"){
+      const action=applyLessonAction(progress,id,{type:"continue"});
+      assert(action.ok);progress=action.progress;
+    }else{
+      assert(!applyLessonAction(progress,id,{type:"continue"}).changed,"Cannot skip exercise");
+      const correct=s.type==="choice"?s.correct:s.order[0];
+      const wrong=s.options.find(o=>o.id!==correct);
+      if(wrong){
+        const before=lessonRecord(progress,id);
+        const mistake=applyLessonAction(progress,id,{type:"select",id:wrong.id});
+        assert(!mistake.ok);assert(mistake.changed);assert(mistake.message.length>0);
+        progress=mistake.progress;
+        assert.equal(lessonRecord(progress,id).stage,before.stage);
+        assert.equal(lessonRecord(progress,id).step,before.step);
+        assert.equal(lessonRecord(progress,id).mistakes,before.mistakes+1);
+      }
+      for(const option of s.type==="choice"?[s.correct]:s.order){
+        const next=applyLessonAction(progress,id,{type:"select",id:option});
+        assert(next.ok);progress=next.progress;
+        assert(isValidLessonProgress(progress));
+        const saved=normalizeLessonProgress(JSON.parse(JSON.stringify(progress)));
+        assert.deepEqual(saved,progress);
+      }
+    }
+  }
+  assert(lessonRecord(progress,id).completed);
+  const repeated=applyLessonAction(progress,id,{type:"continue"});
+  assert(!repeated.changed);assert(repeated.completed);assert.deepEqual(repeated.progress,progress);
+}
+assert.equal(completedLessons(progress).length,LESSONS.length);
+assert(!isValidLessonProgress({version:1,records:{y1_magia_01:{stage:9,step:0,mistakes:0}}}));
+assert(!isValidLessonProgress({version:1,records:{y1_historia_01:{stage:3,step:1,mistakes:0}}}));
+assert(!isValidLessonProgress({version:1,records:{unknown:{stage:0,step:0,mistakes:0}}}));
+assert.deepEqual(normalizeLessonProgress(undefined),emptyLessonProgress());
+console.log("LESSON_CANON_8_STAGES_FEEDBACK_NO_SKIP_RESUME_AND_MASTERY_PASS");

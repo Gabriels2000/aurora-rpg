@@ -1,0 +1,101 @@
+import {YEAR1_NARRATIVE_DRAFT} from "./narrative-content.js";
+import {arrivalComplete} from "./school-day.js";
+import {normalizeLessonProgress,completedLessons,LESSONS} from "./lesson-engine.js";
+import {emptyResearch,validResearch,researchCoherent,normalizeResearch,researchAction,RESEARCH_RUNES} from "./research-engine.js";
+export {YEAR1_NARRATIVE_DRAFT};
+const pageArchitect="aurora_page_first_architects",pageGuardian="aurora_page_guardian_secret";
+const validLanterns=["lantern1","lantern2","lantern3"];
+const missionRequirements=["magicDone","historyDone","guardianPage"];
+export function emptyNarrativeProgress(){return {version:1,guardian:{accepted:false,reported:false},research:emptyResearch()};}
+export function isValidNarrativeProgress(p){
+  return !!p&&p.version===1&&typeof p.guardian?.accepted==="boolean"&&
+    typeof p.guardian.reported==="boolean"&&(!p.guardian.reported||p.guardian.accepted)&&
+    (p.research===undefined||validResearch(p.research));
+}
+export function narrativeFacts(story,wallet){
+  const items=Array.isArray(wallet?.inventory)?wallet.inventory:[];
+  const pages=id=>items.some(i=>i?.id===id&&Number.isInteger(i.quantity)&&i.quantity>0);
+  const ids=new Set(completedLessons(normalizeLessonProgress(story?.lessonProgress)).map(l=>l.id));
+  const prepared=wallet?.cutsceneCompleted===true;
+  const intro=Number.isInteger(story?.questStep)&&story.questStep>=3;
+  const light=story?.questStep===6&&story.spellUnlocked===true&&
+    ["Aurora","Brumafria","Raizalta"].includes(story.selectedHouse)&&
+    Array.isArray(story.litLanterns)&&story.litLanterns.length===3&&validLanterns.every(id=>story.litLanterns.includes(id));
+  return {intro,light,
+    registered:story?.arrivalDayClosed===true&&arrivalComplete({...story,prepared}),
+    architectPage:pages(pageArchitect),guardianPage:pages(pageGuardian),
+    magicDone:ids.has("y1_magia_01"),historyDone:ids.has("y1_historia_01"),
+    clarusAvailable:LESSONS.some(l=>l.id==="y1_magia_10"),clarusDone:ids.has("y1_magia_10")};
+}
+const all=(facts,keys)=>keys.every(key=>facts[key]===true);
+export function narrativeProgressCoherent(progress,facts){
+  return isValidNarrativeProgress(progress)&&(!progress.guardian.accepted||facts.registered)&&
+    (!progress.guardian.reported||all(facts,missionRequirements))&&
+    researchCoherent(progress.research??emptyResearch(),progress.guardian.reported,facts);
+}
+export function normalizeNarrativeProgress(p,facts){
+  if(!narrativeProgressCoherent(p,facts))return emptyNarrativeProgress();
+  return {version:1,guardian:{accepted:p.guardian.accepted,reported:p.guardian.reported},research:normalizeResearch(p.research)};
+}
+export function narrativeView(progress,facts){
+  const p=normalizeNarrativeProgress(progress,facts);
+  const r=p.research;
+  const effective={...facts,guardianReport:p.guardian.reported&&all(facts,missionRequirements),
+    elowenConsulted:r.consulted,researchAuthorized:r.authorized,aelFound:r.runes.includes("ael"),
+    lunFound:r.runes.includes("lun"),ghostConsulted:r.ghostConsulted,hallRunes:r.runes.includes("mor")&&r.runes.includes("vor")};
+  let predecessorComplete=true;
+  const chapters=YEAR1_NARRATIVE_DRAFT.chapters.map(chapter=>{
+    const accessible=predecessorComplete;
+    const renderMission=mission=>({...mission,
+      status:!mission.playable||((mission.id==="y1_ch03_clarus"||mission.id==="y1_ch03_glyph")&&!facts.clarusAvailable)?"planned":
+        !accessible?"locked":all(effective,mission.requires)?"complete":!all(effective,mission.gate)?"locked":
+        mission.id==="y1_ch02_guardian_report"&&p.guardian.accepted?"in_progress":"available"
+    });
+    const main=chapter.main.map(renderMission),side=chapter.side.map(renderMission);
+    const complete=accessible&&main.every(m=>m.status==="complete");
+    const status=complete?"complete":accessible?"active":"locked";
+    predecessorComplete=complete;
+    return {...chapter,main,side,status,complete,implementedMain:chapter.main.filter(m=>m.playable).length};
+  });
+  const current=chapters.find(chapter=>chapter.status==="active")||null;
+  const runes=RESEARCH_RUNES.filter(rune=>r.runes.includes(rune.id));
+  return {chapters,current,completedChapters:chapters.filter(ch=>ch.complete).length,runes,runeTarget:10,
+    placedRuneCount:RESEARCH_RUNES.length};
+}
+const missingLabels=Object.freeze({
+  magicDone:"Conclua a prática-piloto de Magia no Caderno de aulas.",
+  historyDone:"Conclua a prática-piloto de História no Caderno de aulas.",
+  guardianPage:"Use Lumen no relevo da guardiã, nesta galeria."
+});
+export const guardianChoices=Object.freeze([
+  {id:"definitive",label:"Afirmar que a inscrição prova toda a história"},
+  {id:"provisional",label:"Registrar a inscrição como pista; verificar autoria, data e contexto"}
+]);
+export function guardianAction(progress,facts,action){
+  if(!facts.registered||action?.actor!=="portrait")
+    return {handled:false,changed:false,progress,message:""};
+  const p=normalizeNarrativeProgress(progress,facts);
+  if(p.guardian.reported)return {handled:true,changed:false,progress:p,message:"Retrato da guardiã • A sua leitura provisória já está registrada. Procure Mestra Elowen no pátio para a orientação de pesquisa."};
+  const missing=missionRequirements.filter(k=>!facts[k]);
+  if(action.type==="interact"){
+    if(!p.guardian.accepted)
+      return {handled:true,changed:true,progress:{...p,guardian:{accepted:true,reported:false}},
+        message:"Retrato da guardiã • Uma anotação à luz. A inscrição é uma pista, não uma certeza. Conclua as práticas-piloto de Magia e História no Caderno de aulas, descubra a anotação com Lumen e volte para comparar o que encontrou."};
+    if(missing.length)return {handled:true,changed:false,progress:p,message:"Retrato da guardiã • Ainda precisamos de evidências. "+missing.map(k=>missingLabels[k]).join(" ")};
+    return {handled:true,changed:false,progress:p,prompt:true,message:"Retrato da guardiã • Você iluminou a anotação e estudou segurança e fontes. Agora, como devemos registrar a descoberta?"};
+  }
+  if(action.type!=="answer"||!p.guardian.accepted||missing.length)
+    return {handled:true,changed:false,progress:p,message:"Retrato da guardiã • Conclua os preparativos antes de responder."};
+  if(action.choice==="definitive")
+    return {handled:true,changed:false,progress:p,prompt:true,message:"Retrato da guardiã • Uma inscrição isolada não comprova toda a história. Revise o método de História e escolha novamente."};
+  if(action.choice!=="provisional")
+    return {handled:true,changed:false,progress:p,prompt:true,message:"Retrato da guardiã • Escolha como documentar a evidência."};
+  return {handled:true,changed:true,progress:{...p,guardian:{accepted:true,reported:true}},completed:true,
+    message:"Missão concluída: Uma anotação à luz. O retrato aprova sua leitura provisória. Registre a anotação contextualizada no grimório. Procure Mestra Elowen no pátio. As dez runas e o primeiro selo ainda exigirão investigação."};
+}
+
+export function applyResearchAction(progress,facts,action){
+  const p=normalizeNarrativeProgress(progress,facts);
+  const result=researchAction(p.research,p.guardian.reported,facts,action);
+  return {...result,progress:{...p,research:result.research}};
+}

@@ -11,9 +11,9 @@
     "Sem liberação de outros andares ou setores"
   ],
   "bounds": {
-    "minX": -31,
-    "maxX": 31,
-    "minZ": -57.5,
+    "minX": -38,
+    "maxX": 38,
+    "minZ": -61.5,
     "maxZ": -8
   },
   "walkable": [
@@ -40,6 +40,18 @@
       "maxX": 29.8,
       "minZ": -55.2,
       "maxZ": -34.8
+    },
+    {
+      "minX": -36.6,
+      "maxX": -13.8,
+      "minZ": -60.4,
+      "maxZ": -30.4
+    },
+    {
+      "minX": 13.8,
+      "maxX": 36.6,
+      "minZ": -60.4,
+      "maxZ": -30.4
     }
   ],
   "anchors": {
@@ -137,6 +149,29 @@
     ],
     "navigation": "entradas abertas com colisão por segmento; identificação de local automática",
     "stairAccess": "estrutura física no térreo; pisos superiores não liberados",
-    "gardenBridge": "setor 3D separado, três estufas com bancadas e duas pontes caminháveis; acesso jogável pelo portão dos Jardins no pátio, após matrícula"
+    "gardenBridge": "setor 3D separado, três estufas com bancadas e duas pontes caminháveis; acesso jogável pelo portão dos Jardins no pátio, após matrícula",
+    "expandedDimensions": [
+      {
+        "id": "trophy",
+        "widthM": 12.75,
+        "depthM": 13
+      },
+      {
+        "id": "portraits",
+        "widthM": 12.75,
+        "depthM": 12.6
+      },
+      {
+        "id": "clubs",
+        "widthM": 12.75,
+        "depthM": 13
+      },
+      {
+        "id": "common",
+        "widthM": 12.75,
+        "depthM": 12.6
+      }
+    ],
+    "legacySaveCompatibility": "Existing portals, coordinates, actors and discovery anchors retained; expansion adds walkable extents outside existing walls."
   }
 }

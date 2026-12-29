@@ -1777,7 +1777,8 @@
       ],
       "lightweightSingleModel": true,
       "silent": true,
-      "status": "NÃO IMPLEMENTADO"
+      "implementedFunctions": ["farejar personagens próximos por fenda visual"],
+      "status": "PARCIALMENTE IMPLEMENTADO — encontro voluntário, companhia e faro de personagens próximos; demais funções pendentes"
     },
     "uniform": {
       "singleStandardUniform": true,
@@ -1842,10 +1843,11 @@
       "buscar item perdido",
       "marcar trilha de retorno à Câmara da Primeira Luz"
     ],
-    "status": "NÃO IMPLEMENTADO",
+    "status": "PARCIALMENTE IMPLEMENTADO — encontro voluntário, companhia e faro de personagens próximos; demais funções pendentes",
+    "implementedFunctions": ["farejar personagens próximos por fenda visual"],
     "ref": "coelho_temporus",
-    "modelPresent": false,
-    "modelStatus": "NÃO IMPLEMENTADO"
+    "modelPresent": true,
+    "modelStatus": "IMPLEMENTADO"
   },
   "functionalItemCanon": {
     "count": 26,

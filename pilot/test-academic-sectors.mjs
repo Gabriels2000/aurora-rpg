@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import {NullEngine,Scene} from "@babylonjs/core";
+import {academicSectors,academicById,academicPlan,academicBlocked,academicLocation,academicActors,academicRouteChoices,canAccessAcademicSector,canAccessAcademicRoom,canRestoreAcademicPosition,makeAcademicSector} from "./src/academic-sectors.js";
+import {SectorManager} from "./src/sector-manager.js";
+const base={questStep:6,registration:5,spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],selectedHouse:"Aurora",prepared:true,year:1,masteredYear:0,permissions:[]};
+const all={...base,year:8,masteredYear:7,seals:[1],permissions:academicSectors.flatMap(s=>[s.id,...s.rooms.map(r=>r.id)])};
+const first="academic-floor-2";
+assert.deepEqual(academicSectors.filter(s=>/^academic-floor-/.test(s.id)).map(s=>s.floor),[2,3,4,5,6,7,8]);
+assert.equal(new Set(academicSectors.map(s=>s.id)).size,academicSectors.length);
+assert.equal(academicById("unknown"),null);
+assert.deepEqual(academicRouteChoices(base).filter(s=>s.allowed).map(s=>s.id),[first]);
+assert.deepEqual(academicRouteChoices({...base,year:8,masteredYear:7}).filter(s=>s.allowed).map(s=>s.id),[first],"advancing calendar/year cannot grant access");
+assert(!canAccessAcademicSector(first,{...base,registration:4}));assert(!canAccessAcademicSector(first,{...base,spellUnlocked:false}));
+assert(!canAccessAcademicSector(first,{...base,litLanterns:["lantern1","lantern1","lantern1"]}));
+assert(!canAccessAcademicSector("academic-library-mezzanine",{...base,permissions:["academic-library-mezzanine"]}));
+assert(canAccessAcademicRoom(first,"enfermaria",base));assert(!canAccessAcademicRoom(first,"sala_dos_professores",base));
+assert(!canAccessAcademicRoom("academic-floor-6","broken_seals_archive_section",all));
+assert(!canAccessAcademicRoom("academic-floor-4","sala_de_encantamentos",{...all,year:1}));
+assert(!canAccessAcademicRoom("academic-basement","camara_da_primeira_luz",{...all,seals:[]}));
+assert(canAccessAcademicRoom("academic-basement","camara_da_primeira_luz",all));
+const p=academicPlan(first,base),wide=p.rooms.find(r=>r.wide);assert(wide.maxX-wide.minX>38&&wide.maxZ-wide.minZ>=18);
+assert.equal(academicPlan(first,base),p,"plan cache must return same immutable instance");
+assert(!academicBlocked(first,p.entry.x,p.entry.z,p));assert(academicBlocked(first,99,99,p));
+assert(canRestoreAcademicPosition(first,p.entry.x,p.entry.z,base));assert(!canRestoreAcademicPosition("academic-floor-8",0,5.9,base));
+function walkable(id,p){
+  const step=.4,minX=p.bounds.minX,minZ=p.bounds.minZ,cols=Math.ceil((p.bounds.maxX-minX)/step)+1,rows=Math.ceil((p.bounds.maxZ-minZ)/step)+1;
+  const coords=(i,j)=>({x:minX+i*step,z:minZ+j*step});const cell=(x,z)=>[Math.round((x-minX)/step),Math.round((z-minZ)/step)];
+  const key=(i,j)=>j*cols+i;const available=new Uint8Array(cols*rows);
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const {x,z}=coords(i,j);available[key(i,j)]=Number(!academicBlocked(id,x,z,p));}
+  const [startI,startJ]=cell(p.entry.x,p.entry.z),seen=new Set(),q=[[startI,startJ]];assert(available[key(startI,startJ)]);seen.add(key(startI,startJ));
+  for(let n=0;n<q.length;n++){const [i,j]=q[n];for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=i+di,z=j+dj,k=key(x,z);if(x<0||x>=cols||z<0||z>=rows||!available[k]||seen.has(k))continue;seen.add(k);q.push([x,z]);}}
+  return {reachable:(x,z)=>{const [i,j]=cell(x,z);return seen.has(key(i,j));},
+    reachedRoom:r=>q.some(([i,j])=>{const {x,z}=coords(i,j);return x>=r.minX+.9&&x<=r.maxX-.9&&z>=r.minZ+.9&&z<=r.maxZ-.9;})};
+}
+const initial=walkable(first,p);for(const r of p.rooms){
+  if(r.locked){assert(!initial.reachedRoom(r),"locked room bypass: "+r.id);assert(!academicActors(first,p).some(a=>a.roomId===r.id&&a.kind==="info"));}
+  else{assert(initial.reachable(r.x,r.z),"room unreachable: "+r.id);assert.equal(academicLocation(first,r.x,r.z,p).id,r.id);}
+}
+const engine=new NullEngine(),scene=new Scene(engine),manager=new SectorManager(),metrics=[];
+try{
+  assert.throws(()=>makeAcademicSector(scene,"academic-floor-8",base),/não autorizado/);
+  for(const def of academicSectors){
+    const layout=academicPlan(def.id,all),access=walkable(def.id,layout);
+    for(const r of layout.rooms){const msg=def.id+"/"+r.id;
+      if(r.locked){assert(!access.reachedRoom(r),"locked room leaked: "+msg);assert(!academicActors(def.id,layout).some(a=>a.roomId===r.id&&a.kind==="info"));}
+      else{assert(!academicBlocked(def.id,r.x,r.z,layout),"fixture blocks interaction: "+msg);assert(access.reachable(r.x,r.z),"room not traversable: "+msg);assert.equal(academicLocation(def.id,r.x,r.z,layout).id,r.id);}
+    }
+    const room=manager.load(def.id,()=>makeAcademicSector(scene,def.id,all));
+    assert.equal(room.root.getChildMeshes(false).length,room.stats.batches);assert(room.stats.batches<=11&&room.stats.triangles<25000,JSON.stringify(room.stats));
+    assert(scene.meshes.every(m=>m.name.startsWith(def.id+" • ")),"leaked meshes from another sector");
+    assert(scene.meshes.every(m=>!m.isPickable&&!m.checkCollisions));metrics.push(room.stats);
+  }
+  const dispose=manager.unload();assert(dispose.disposed&&dispose.remainingChildren===0);assert.equal(scene.meshes.length,0);assert.equal(scene.materials.filter(m=>m.name.startsWith("academic-")).length,0);
+}finally{scene.dispose();engine.dispose();}
+console.log("ACADEMIC_EIGHT_LEVEL_SECTORS_GATES_REACHABILITY_GEOMETRY_DISPOSAL_PASS",JSON.stringify({sectorCount:academicSectors.length,roomCount:metrics.reduce((n,m)=>n+m.rooms,0),metrics,firstFloorOpen:p.rooms.filter(r=>!r.locked).map(r=>r.label)}));

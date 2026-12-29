@@ -1,0 +1,285 @@
+// The grimoire is a read-only view of actual journey records. It never awards
+// a title, spell, studied recipe, discovery or lesson; future content is marked.
+import {LESSONS, lessonRecord, normalizeLessonProgress} from "../lesson-engine.js";
+import {discoveries as availableDiscoveries} from "../exploration.js";
+import glossary from "../../data/year1/glossary.json";
+
+const TAB_DATA=Object.freeze([
+  ["overview","Visão geral","sun"],["spells","Feitiços","wand"],
+  ["potions","Poções","flask"],["lessons","Aulas","book"],
+  ["bestiary","Bestiário","paw"],["achievements","Conquistas","shield"],
+  ["relics","Relíquias","seal"],["history","História","quill"]
+]);
+const ICON_PATHS=Object.freeze({
+  sun:"M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M19 5l-3 3M8 16l-3 3M12 7l5 5-5 5-5-5z",
+  wand:"m4 20 12-12 3 3L7 23zM17 2v4m-2-2h4m2 2v4m-2-2h4M9 1v4M7 3h4",
+  flask:"M9 3h6m-5 0v7l-5 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-8V3M8 15h8m-5 3h2",
+  book:"M12 5Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 0zm0 0v15M5 8l4 1m6-1 4-1M5 12l4 1m6-1 4-1",
+  paw:"M7 13c2-2 3-3 5-3s3 1 5 3c3 3 4 6 1 7-2 1-4-1-6-1s-4 2-6 1c-3-1-2-4 1-7zM3 7a2 3 0 1 0 4 0 2 3 0 1 0-4 0zm6-3a2 3 0 1 0 4 0 2 3 0 1 0-4 0zm7 3a2 3 0 1 0 4 0 2 3 0 1 0-4 0z",
+  shield:"M12 2 3 6v7c0 5 4 8 9 10 5-2 9-5 9-10V6zM12 7l1.6 3.4 3.8.6-2.7 2.7.6 3.8-3.3-1.8-3.3 1.8.6-3.8L6.6 11l3.8-.6z",
+  seal:"M4 3h16v13H4zm3 4h10M7 10h10M8 16v6l4-2 4 2v-6",
+  quill:"M4 20 20 4M5 17c-1-5 8-14 16-14 0 8-9 17-14 16M12 9v5m-5 0h5M2 22h10",
+  lock:"M6 10h12v11H6zm2 0V6a4 4 0 0 1 8 0v4m-4 4v3",
+  star:"M12 2 15 9l7 3-7 3-3 7-3-7-7-3 7-3z"
+});
+const STATUS_LABEL={registered:"Registrado",available:"Disponível",progress:"Em estudo",planned:"Planejado",locked:"Bloqueado"};
+const list=v=>Array.isArray(v)?v:[];
+const cap=(n,min,max)=>Math.min(max,Math.max(min,Number.isFinite(Number(n))?Number(n):min));
+const normalize=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const houseName=h=>["Aurora","Brumafria","Raizalta"].includes(h)?h:null;
+
+export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,doc=dialog.ownerDocument}={}){
+  const root=dialog.querySelector("#bookPages"),identity=dialog.querySelector("#grimoireIdentity");
+  let state={},active="overview",query="",filter="all",searchable=[];
+  function el(tag,cls,text){
+    const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n;
+  }
+  function glyph(name,cls="grim-icon"){
+    const svg=doc.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("class",cls);svg.setAttribute("aria-hidden","true");
+    const path=doc.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d",ICON_PATHS[name]||ICON_PATHS.star);svg.append(path);return svg;
+  }
+  const tabs=el("nav","grim-tabs");tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","Capítulos do grimório");
+  const main=el("div","grim-main");
+  const tools=el("div","grim-tools");
+  const searchLabel=el("label","grim-search");searchLabel.append(glyph("quill"));
+  const search=el("input","grim-search-input");search.type="search";search.placeholder="Buscar nesta aba";search.setAttribute("aria-label","Buscar no capítulo do grimório");searchLabel.append(search);
+  const select=el("select","grim-filter");select.setAttribute("aria-label","Filtrar registros por estado");
+  for(const [value,label] of [["all","Todos"],["registered","Registrados"],["available","Disponíveis"],["locked","Bloqueados / planejados"]]){
+    const o=el("option",null,label);o.value=value;select.append(o);
+  }
+  tools.append(searchLabel,select);
+  const result=el("p","grim-result");result.setAttribute("aria-live","polite");
+  const panel=el("section","grim-panel");panel.id="grimPanel";panel.setAttribute("role","tabpanel");panel.tabIndex=0;
+  main.append(tools,result,panel);root.replaceChildren(tabs,main);
+  const tabButtons=new Map();
+  for(const [id,label,icon] of TAB_DATA){
+    const b=el("button","grim-tab");b.type="button";b.id="grimTab-"+id;b.dataset.grimTab=id;b.setAttribute("role","tab");b.setAttribute("aria-controls",panel.id);b.append(glyph(icon),el("span",null,label));
+    b.addEventListener("click",()=>openTab(id));tabs.append(b);tabButtons.set(id,b);
+  }
+  tabs.addEventListener("keydown",event=>{
+    const i=TAB_DATA.findIndex(t=>t[0]===active);
+    let next=null;if(event.key==="ArrowRight"||event.key==="ArrowDown")next=(i+1)%TAB_DATA.length;
+    else if(event.key==="ArrowLeft"||event.key==="ArrowUp")next=(i+TAB_DATA.length-1)%TAB_DATA.length;
+    else if(event.key==="Home")next=0;else if(event.key==="End")next=TAB_DATA.length-1;
+    if(next===null)return;event.preventDefault();openTab(TAB_DATA[next][0]);tabButtons.get(active).focus();
+  });
+  search.addEventListener("input",()=>{query=search.value;applyFilters();});
+  select.addEventListener("change",()=>{filter=select.value;applyFilters();});
+
+  function addEntry(host,{title,description="",status="registered",badge,icon="star",meta="",detail="",bars=[],action,actionLabel,locked=false}){
+    const article=el("article","grim-card"+(locked?" grim-locked":""));article.dataset.status=status;
+    const top=el("div","grim-card-top"),mark=el("div","grim-card-mark");mark.append(glyph(icon));
+    const names=el("div","grim-card-title");names.append(el("h3",null,title));
+    if(meta)names.append(el("p","grim-meta",meta));
+    top.append(mark,names,el("span","grim-badge grim-badge-"+status,badge||STATUS_LABEL[status]||status));article.append(top);
+    if(description)article.append(el("p","grim-description",description));
+    for(const item of bars){
+      const {label,value,max}=item;
+      const meter=el("div","grim-meter");
+      meter.append(el("span",null,label),el("span","grim-meter-count",String(value)+" / "+String(max)));
+      const progress=el("progress");progress.max=Math.max(1,max);progress.value=cap(value,0,max);progress.setAttribute("aria-label",label);meter.append(progress);article.append(meter);
+    }
+    if(detail){const disclosure=el("details","grim-details");disclosure.append(el("summary",null,"Ler anotação"),el("p",null,detail));article.append(disclosure);}
+    if(action&&actionLabel){const b=el("button","grim-action",actionLabel);b.type="button";b.addEventListener("click",action);article.append(b);}
+    host.append(article);searchable.push(article);return article;
+  }
+  function heading(title,sub,icon){
+    const h=el("header","grim-chapter");
+    const ornament=el("span","grim-chapter-icon");ornament.append(glyph(icon));const text=el("div");text.append(el("h2",null,title));if(sub)text.append(el("p",null,sub));h.append(ornament,text);panel.append(h);
+  }
+  function section(title,container=panel){const node=el("section","grim-section");node.append(el("h3","grim-section-title",title));container.append(node);return node;}
+  function note(host,text){host.append(el("p","grim-note",text));}
+  function stats(rows){
+    const grid=el("div","grim-stats");
+    for(const [label,value,icon]of rows){const card=el("div","grim-stat");card.append(glyph(icon),el("strong",null,value),el("span",null,label));grid.append(card);}
+    panel.append(grid);
+  }
+  function found(){return list(state.discoveries);}
+  function materialItems(){const pageIds=new Set(found().map(d=>d.item?.id));return list(state.inventory).filter(i=>i&&typeof i.name==="string"&&Number.isInteger(i.quantity)&&i.quantity>0&&!pageIds.has(i.id));}
+  function lessons(){return LESSONS.map(l=>({lesson:l,record:lessonRecord(normalizeLessonProgress(state.lessonProgress),l.id)}));}
+  function titles(){
+    const base=Array.from(new Set(list(state.earnedTitles).filter(s=>typeof s==="string"&&s.trim())));
+    if(state.registration===5)base.push("Selo de matrícula · Térreo");
+    return base;
+  }
+  function learnedNames(){
+    const provided=list(state.learnedSpells).map(v=>typeof v==="string"?v:v?.name).filter(Boolean);
+    const known=provided.concat(state.spellUnlocked?["Lumen"]:[]);
+    return glossary.spells.map(s=>s.uiName).filter(name=>known.includes(name));
+  }
+  function learnedSpellCards(host){
+    const learned=learnedNames();
+    spellsCard(host);
+    for(const name of learned.filter(n=>n!=="Lumen")){
+      const detail=state.spellDetails?.[name];
+      addEntry(host,{title:name,icon:"wand",status:"registered",badge:"Aprendido",description:typeof detail==="string"?detail:"Feitiço registrado pelo progresso da partida."});
+    }
+  }
+  function spellsCard(host){
+    const lit=cap(state.lanternCount,0,3);
+    addEntry(host,{title:learnedNames().includes("Lumen")?"Lumen":"Lumen · ainda não aprendido",icon:"wand",status:learnedNames().includes("Lumen")?"registered":"locked",badge:learnedNames().includes("Lumen")?"Aprendido":"Bloqueado",
+      description:learnedNames().includes("Lumen")?"Luz dourada. Aprendido com Mestra Elowen. Use a tecla 1 ou o botão de estrela.":"Encontre Elowen e conclua sua primeira lição.",
+      meta:"Lanternas acesas · "+lit+" de 3",bars:[{label:"Primeira Luz",value:lit,max:3}],locked:!learnedNames().includes("Lumen")});
+  }
+  function discoveryCards(host,{includeUnknown=false}={}){
+    const entries=found(),total=availableDiscoveries.length;
+    host.append(el("p","grim-count",entries.length+" / "+total+" páginas encontradas no térreo."));
+    for(const d of entries){
+      if(!d.item)continue;
+      addEntry(host,{title:d.item.name,icon:"seal",meta:d.room,description:"Página recuperada na Academia.",detail:d.item.detail,status:"registered",badge:"Descoberta"});
+    }
+    if(includeUnknown)for(let i=entries.length;i<total;i++)addEntry(host,{title:"Página não encontrada",icon:"lock",status:"locked",description:"Observe os objetos das galerias e procure inscrições ocultas.",locked:true});
+    if(!entries.length&&!includeUnknown)note(host,"Observe os objetos das galerias e use Lumen em inscrições ocultas.");
+  }
+  function materialCards(host){
+    const items=materialItems();
+    if(!items.length){note(host,"Nenhum material adquirido.");return;}
+    const grid=el("div","grim-materials");host.append(grid);
+    for(const item of items)addEntry(grid,{title:item.name+" × "+item.quantity,icon:"book",status:"registered",badge:"Guardado"});
+  }
+  function achievementCards(host){
+    const items=titles();
+    if(!items.length){note(host,"Conclua a chegada e a primeira aula de luz para registrar títulos.");return;}
+    for(const title of items)addEntry(host,{title,icon:"shield",status:"registered",badge:"Conquistado"});
+  }
+  function lessonCards(host,{onlyCompleted=false}={}){
+    const records=lessons().filter(({record})=>!onlyCompleted||record.completed);
+    if(!records.length){note(host,"Nenhuma aula-piloto concluída.");return;}
+    for(const {lesson,record} of records){
+      const prerequisitesMet=list(lesson.prerequisites).every(id=>lessonRecord(normalizeLessonProgress(state.lessonProgress),id).completed);
+      const available=Boolean(state.lessonsAvailable)&&prerequisitesMet;
+      const status=record.completed?"registered":!available?"locked":record.stage>0?"progress":"available";
+      addEntry(host,{title:lesson.title,icon:"book",meta:lesson.discipline+" · "+lesson.teacher,status,badge:record.completed?"Domínio":STATUS_LABEL[status],
+        description:record.completed?"Domínio registrado no grimório.":!prerequisitesMet?"Domine as lições anteriores de Magia para desbloquear.":!available?"Disponível após encerrar a chegada.":"Progresso guardado; continue a prática no caderno.",bars:[{label:"Etapas",value:record.stage,max:lesson.stages.length}],
+        locked:!available&&!record.completed,action:available?()=>onLessonOpen(lesson.id):undefined,actionLabel:record.completed?"Rever aula":record.stage?"Continuar aula":"Abrir aula"});
+    }
+  }
+  function companionCard(host){
+    const bonded=state.temporus?.bonded===true||state.temporusBonded===true;
+    const entry=addEntry(host,{title:"Coelho Temporus",icon:"paw",status:bonded?"registered":"locked",badge:bonded?"Vínculo registrado":"Vínculo bloqueado",
+      description:bonded?"Companheiro acolhido nos Jardins. Fareja personagens próximos sem alterar o tempo.":state.gardenAvailable?"Dizem que um coelho branco costuma explorar os Jardins, perto da ponte ocidental.":"O vínculo ainda não foi conquistado.",locked:!bonded,
+      action:bonded&&typeof onTemporusOpen==="function"?onTemporusOpen:undefined,actionLabel:"Pedir que Temporus fareje alguém próximo"});
+    const sniff=entry.querySelector(".grim-action");if(sniff)sniff.id="temporusSniffButton";
+  }
+  function chronicle(host,{showCurrent=false}={}){
+    const progress=state.narrativeView;
+    if(!progress)return;
+    const chapters=list(progress.chapters);
+    host.append(el("p","grim-count",cap(progress.completedChapters,0,chapters.length)+" / "+chapters.length+" capítulos concluídos (meta do 1º ano)."));
+    const entries=list(state.journalEntries);
+    for(const e of entries){
+      if(typeof e==="string")addEntry(host,{title:e,icon:"quill"});
+      else if(e&&typeof e==="object"&&(e.title||e.label))addEntry(host,{title:e.title||e.label,description:e.description||e.text||e.detail||"",meta:e.day!==undefined?"Dia "+e.day:"",icon:"quill",status:"registered"});
+    }
+    if(!entries.length)note(host,"Nenhuma missão narrativa concluída registrada.");
+    if(Number.isInteger(progress.runeTarget)){
+      const runes=list(progress.runes);host.append(el("p","grim-count",runes.length+" / "+progress.runeTarget+" runas registradas; "+progress.placedRuneCount+" inscrições físicas nesta etapa."));
+      for(const r of runes)addEntry(host,{title:r.name,description:r.meaning,meta:r.place,icon:"seal",status:"registered",badge:"Runa"});
+    }
+    for(const name of list(state.academicAreas))addEntry(host,{title:name,icon:"book",status:"registered",badge:"Área autorizada"});
+    if(showCurrent&&progress.current){
+      const chapter=progress.current;
+      addEntry(host,{title:chapter.title,icon:"book",status:"progress",badge:"Capítulo atual"});
+      for(const mission of [...list(chapter.main),...list(chapter.side)].filter(m=>m.playable&&["available","in_progress"].includes(m.status))){
+        addEntry(host,{title:mission.title,description:mission.detail,icon:"quill",status:mission.status==="in_progress"?"progress":"available"});
+      }
+      const planned=[...list(chapter.main),...list(chapter.side)].filter(m=>m.status==="planned").length;
+      if(planned)note(host,planned+" etapas deste capítulo estão planejadas, ainda não jogáveis.");
+    }
+  }
+  function overview(){
+    const identityLine=(houseName(state.selectedHouse)?"Casa "+state.selectedHouse:"Casa por escolher")+" · Dia "+cap(state.actionDay,1,9999);
+    heading("A sua jornada",identityLine+" — O registro vivo de tudo que você conquistou.","sun");
+    const complete=lessons().filter(r=>r.record.completed).length;
+    stats([["Feitiços aprendidos",String(learnedNames().length),"wand"],["Aulas-piloto",complete+" / "+LESSONS.length,"book"],["Descobertas",found().length+" / "+availableDiscoveries.length,"seal"]]);
+    const next=section("Próximo passo");addEntry(next,{title:state.nextObjective?.title||"Explore a Academia",description:state.nextObjective?.detail||"",status:"available",badge:"Missão atual",icon:"quill"});
+    achievementCards(section("Conquistas e títulos"));
+    learnedSpellCards(section("Magia"));
+    discoveryCards(section("Descobertas da Academia"));
+    lessonCards(section("Aulas-piloto"),{onlyCompleted:true});
+    if(state.narrativeView)chronicle(section("Crônicas de Aurora"));
+    companionCard(section("Companheiro"));
+    materialCards(section("Materiais"));
+  }
+  function spells(){
+    heading("Feitiços","Luz, intenção e domínio. Só os feitiços aprendidos entram no seu registro.","wand");
+    learnedSpellCards(panel);
+    const planned=section("Currículo previsto — indisponível");
+    for(const spell of glossary.spells.filter(s=>s.uiName!=="Lumen"&&!learnedNames().includes(s.uiName)))addEntry(planned,{title:spell.uiName,description:"Previsto no currículo do primeiro ano; ainda não implementado nem aprendido.",status:"planned",icon:"lock",locked:true});
+  }
+  function potions(){
+    heading("Caderno de poções","Receitas aparecem somente após estudo ou experimento confirmado.","flask");
+    addEntry(panel,{title:"Nenhuma receita estudada",description:"A primeira prática acadêmica de segurança está disponível no caderno de aulas. Receitas completas permanecem não estudadas.",status:"planned",icon:"flask",locked:true});
+    const grid=section("Folhas reservadas · "+glossary.potions.length+" previstas");
+    const slots=el("div","grim-unknown-grid");grid.append(slots);
+    for(let i=0;i<glossary.potions.length;i++)addEntry(slots,{title:"Receita não estudada "+(i+1),status:"planned",icon:"lock",locked:true});
+  }
+  function classes(){
+    heading("Aulas","Prévia acadêmica das práticas disponíveis na versão atual; o currículo completo virá depois.","book");
+    const n=lessons().filter(x=>x.record.completed).length;
+    stats([["Aulas concluídas",n+" / "+LESSONS.length,"book"]]);
+    lessonCards(panel);
+    note(panel,"Somente as "+LESSONS.length+" aulas-piloto podem registrar domínio nesta versão. As demais permanecem planejadas.");
+  }
+  function bestiary(){
+    heading("Bestiário","O guia de criaturas e espécimes só revela entradas efetivamente estudadas.","paw");
+    addEntry(panel,{title:"Nenhuma criatura estudada",description:"As práticas de estudo de criaturas ainda não estão disponíveis; nomes e registros permanecem ocultos.",status:"planned",icon:"paw",locked:true});
+    const creatures=section("Criaturas desconhecidas · "+glossary.creatures.length+" registros previstos");
+    const grid=el("div","grim-unknown-grid");creatures.append(grid);
+    for(let i=0;i<glossary.creatures.length;i++)addEntry(grid,{title:"Registro desconhecido "+(i+1),icon:"lock",status:"locked",locked:true});
+    const plants=section("Herbário de consulta");
+    note(plants,"Nenhum espécime colecionável registrado. A prática introdutória de Herbologia está no caderno de aulas.");
+    companionCard(section("Companheiro · registro separado do bestiário"));
+  }
+  function achievements(){
+    heading("Conquistas","Títulos e selos registrados somente quando os objetivos são cumpridos.","shield");
+    stats([["Títulos e selos",String(titles().length),"shield"]]);achievementCards(panel);
+    const events=section("Eventos acadêmicos");
+    for(const e of list(state.events)){
+      const objectives=list(e.objectives),count=list(e.completedObjectives).length,done=e.status==="completed";
+      addEntry(events,{title:e.title,icon:"shield",description:e.description||"",status:done?"registered":e.status==="active"?"progress":"locked",
+        badge:done?"Concluído":e.status==="active"?"Em andamento":"Bloqueado",bars:[{label:"Objetivos",value:count,max:objectives.length}],locked:!e.status});
+    }
+  }
+  function relics(){
+    heading("Relíquias e descobertas","Páginas da Academia, vestígios e materiais guardados na sua jornada.","seal");
+    discoveryCards(panel,{includeUnknown:true});
+    materialCards(section("Materiais guardados"));
+  }
+  function history(){
+    heading("História","Um diário de acontecimentos confirmados pela sua partida.","quill");
+    if(state.narrativeView)chronicle(section("Crônicas de Aurora"),{showCurrent:true});
+    const timeline=section("A chegada à Academia");
+    const steps=list(state.storySteps).slice(0,6),completed=cap(state.questStep,0,6);
+    for(let i=0;i<completed&&i<steps.length;i++)addEntry(timeline,{title:steps[i].title,icon:"quill",status:"registered",badge:"Concluído"});
+    if(state.registration===5)addEntry(timeline,{title:"Matrícula confirmada",description:"Selo de matrícula registrado no térreo.",icon:"seal"});
+    if(state.arrivalDayClosed)addEntry(timeline,{title:"Chegada encerrada",description:"Primeiros estudos disponíveis após o encerramento da chegada.",icon:"sun"});
+    addEntry(timeline,{title:state.nextObjective?.title||"Próximo passo",description:state.nextObjective?.detail||"",icon:"quill",status:"available",badge:"Atual"});
+    note(panel,"Os capítulos futuros não são revelados antes que seus acontecimentos sejam registrados.");
+  }
+  function applyFilters(){
+    const keyword=normalize(query);let visible=0;
+    for(const card of searchable){
+      const status=card.dataset.status;
+      const canFilter=filter==="all"||(filter==="registered"&&status==="registered")||(filter==="available"&&["available","progress"].includes(status))||(filter==="locked"&&["locked","planned"].includes(status));
+      card.hidden=!(canFilter&&(!keyword||normalize(card.textContent).includes(keyword)));
+      if(!card.hidden)visible++;
+    }
+    result.textContent=query||filter!=="all"?(visible?visible+" registro"+(visible===1?"":"s")+" encontrado"+(visible===1?"":"s"):"Nenhum registro corresponde à busca."):"";
+  }
+  function openTab(id){
+    active=TAB_DATA.some(t=>t[0]===id)?id:"overview";
+    for(const [key,b]of tabButtons){const selected=key===active;b.setAttribute("aria-selected",String(selected));b.tabIndex=selected?0:-1;}
+    panel.setAttribute("aria-labelledby","grimTab-"+active);panel.replaceChildren();searchable=[];
+    const pages={overview,spells,potions,lessons:classes,bestiary,achievements,relics,history};pages[active]();
+    query="";filter="all";search.value="";select.value="all";applyFilters();panel.scrollTop=0;
+  }
+  function render(next){
+    state=next||{};
+    const house=houseName(state.selectedHouse);dialog.dataset.house=house?.toLowerCase()||"neutral";
+    identity.textContent=(house?"Casa "+house:"Casa por escolher")+" · Dia "+cap(state.actionDay,1,9999);
+    openTab("overview");
+  }
+  return {render,openTab,get activeTab(){return active;}};
+}

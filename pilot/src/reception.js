@@ -1,4 +1,5 @@
-import {mountCastleLife} from "./castle-life.js";
+import {mountSchoolPopulation} from "./school-population.js";
+import {mountAutomaticWingDoors} from "./automatic-doors.js";
 import {Color3, DynamicTexture, Mesh, MeshBuilder, StandardMaterial, TransformNode, VertexBuffer} from "@babylonjs/core";
 
 export const stops = [
@@ -30,12 +31,18 @@ export const errands = [
 ].map(([target,title,detail,line])=>({target,title,detail,line}));
 
 const rectangle=(minX,maxX,minZ,maxZ)=>({minX,maxX,minZ,maxZ});
-// All lower-wall segments and openings use the same coordinates as navigation.
-export const wingRooms = Object.freeze([
-  {id:"trophy",label:"Galeria da Taça das Casas",side:-1,z:-50.5,minZ:-55.2,maxZ:-47.4,theme:"brass"},
-  {id:"portraits",label:"Galeria de Retratos e Estátuas",side:-1,z:-39.5,minZ:-43.0,maxZ:-34.8,theme:"wine"},
-  {id:"clubs",label:"Galeria de Clubes",side:1,z:-50.5,minZ:-55.2,maxZ:-47.4,theme:"leaf"},
-  {id:"common",label:"Salão de Convivência",side:1,z:-39.5,minZ:-43.0,maxZ:-34.8,theme:"ice"}
+// Expand away from existing circulation rather than scaling old coordinates.
+// Portal centers, old furnishings and save locations retain their exact units.
+export const WING_LAYOUT=Object.freeze({innerX:23.85,outerX:36.85,walkMaxX:36.6,north:-60.7,south:-30.1,walkNorth:-60.4,walkSouth:-30.4});
+const wingRoom=(id,label,side,z,minZ,maxZ,theme)=>{
+  const minX=side<0?-WING_LAYOUT.walkMaxX:WING_LAYOUT.innerX,maxX=side<0?-WING_LAYOUT.innerX:WING_LAYOUT.walkMaxX;
+  return Object.freeze({id,label,side,z,minX,maxX,minZ,maxZ,centerX:(minX+maxX)/2,centerZ:(minZ+maxZ)/2,theme});
+};
+export const wingRooms=Object.freeze([
+  wingRoom("trophy","Galeria da Taça das Casas",-1,-50.5,WING_LAYOUT.walkNorth,-47.4,"brass"),
+  wingRoom("portraits","Galeria de Retratos e Estátuas",-1,-39.5,-43.0,WING_LAYOUT.walkSouth,"wine"),
+  wingRoom("clubs","Galeria de Clubes",1,-50.5,WING_LAYOUT.walkNorth,-47.4,"leaf"),
+  wingRoom("common","Salão de Convivência",1,-39.5,-43.0,WING_LAYOUT.walkSouth,"ice")
 ]);
 export const hallDialogue = Object.freeze({
   stairs:"A galeria central liga a recepção às alas Oeste e Leste. A grande escadaria fica ao norte.",
@@ -46,9 +53,9 @@ export const hallDialogue = Object.freeze({
   student:"Estudante da Academia • A recepção fica ao sul. Se quiser voltar, atravesse qualquer uma das duas passagens desta ala."
 });
 export function hallLocation(x,z){
-  const room=wingRooms.find(r=>x*r.side>23.85 && z>r.minZ && z<r.maxZ);
+  const room=wingRooms.find(r=>x>r.minX && x<r.maxX && z>r.minZ && z<r.maxZ);
   if(room)return room;
-  if(Math.abs(x)>14.6 && z<-34.8)return {id:x>0?"east":"west",label:x>0?"Ala Leste":"Ala Oeste"};
+  if(Math.abs(x)>14.6 && z<WING_LAYOUT.south)return {id:x>0?"east":"west",label:x>0?"Ala Leste":"Ala Oeste"};
   if(z<-50.9 && Math.abs(x)<3.4)return {id:"stairs",label:"Grande escadaria"};
   if(z<-31.8)return {id:"gallery",label:"Galeria central"};
   if(z<-23.8 && Math.abs(x)<4)return {id:"ceremony",label:"Salão de cerimônias"};
@@ -58,8 +65,8 @@ export function hallLocation(x,z){
 const roomWalls=wingRooms.flatMap(r=>{
   const pieces=[[r.minZ,r.z-1.55],[r.z+1.55,r.maxZ]];
   return [
-    ...pieces.map(([a,b])=>({x:r.side*23.85,z:(a+b)/2,w:.34,d:b-a})),
-    {x:r.side*26.89,z:r.z<-45?r.maxZ:r.minZ,w:6.08,d:.34}
+    ...pieces.map(([a,b])=>({x:r.side*WING_LAYOUT.innerX,z:(a+b)/2,w:.34,d:b-a})),
+    {x:r.side*(WING_LAYOUT.innerX+WING_LAYOUT.outerX)/2,z:r.z<-45?r.maxZ:r.minZ,w:WING_LAYOUT.outerX-WING_LAYOUT.innerX,d:.34}
   ];
 });
 const stairObstacles=[-1,1].map(side=>rectangle(side*7.7-2.55,side*7.7+2.55,-55.85,-49.15));
@@ -74,24 +81,36 @@ const officeWalls = [-1,1].flatMap(side => [
  {x:side*7.1,z:-15,w:6,d:.32},
  {x:side*7.1,z:-25,w:6,d:.32}
 ]);
-const sideWallRuns=[[-57.1,-52.25],[-48.75,-41.25],[-37.75,-31.3]];
+const sideWallRuns=[[WING_LAYOUT.north,-52.25],[-48.75,-41.25],[-37.75,WING_LAYOUT.south]];
 const sideWallObstacles=[-1,1].flatMap(side=>sideWallRuns.map(([z0,z1])=>
   rectangle(side*14.35-.22,side*14.35+.22,z0,z1)));
 const portalJambObstacles=[-1,1].flatMap(side=>[-50.5,-39.5].flatMap(z=>
   [-1,1].map(offset=>rectangle(side*14.35-.25,side*14.35+.25,z+offset*1.75-.21,z+offset*1.75+.21))));
+const wingWallCenter=(14.35+WING_LAYOUT.outerX)/2,wingWallWidth=WING_LAYOUT.outerX-14.35;
 const wingBoundaryObstacles=[-1,1].flatMap(side=>[
-  rectangle(side*30.05-.22,side*30.05+.22,-55.5,-35.0),
-  rectangle(side*22.175-8.25,side*22.175+8.25,-55.72,-55.28),
-  rectangle(side*22.175-8.25,side*22.175+8.25,-35.22,-34.78),
+  rectangle(side*WING_LAYOUT.outerX-.22,side*WING_LAYOUT.outerX+.22,WING_LAYOUT.north,WING_LAYOUT.south),
+  rectangle(side*wingWallCenter-wingWallWidth/2,side*wingWallCenter+wingWallWidth/2,WING_LAYOUT.north-.22,WING_LAYOUT.north+.22),
+  rectangle(side*wingWallCenter-wingWallWidth/2,side*wingWallCenter+wingWallWidth/2,WING_LAYOUT.south-.22,WING_LAYOUT.south+.22),
   rectangle(side*27.6-1.4,side*27.6+1.4,-45.82,-44.68)
 ]);
 const wingPillarObstacles=[-1,1].flatMap(side=>[side*16.2,side*28.15].flatMap(x=>
   [-52,-45.25,-37.0].map(z=>rectangle(x-.21,x+.21,z-.21,z+.21))));
+// All extra freestanding props are beyond the old exterior wall: a legacy
+// player position can never be invalidated by new furniture.
+export const expandedWingFurniture=Object.freeze([
+  ...[-31.4,-33.4,-35.4].map(x=>({kind:"trophy-case",x,z:-59.0,w:1.45,d:.85})),
+  {kind:"gallery-bench",x:-33.5,z:-32.0,w:3.3,d:.85},
+  {kind:"club-table",x:33.4,z:-55.8,w:3.7,d:2.3},
+  {kind:"lounge-table",x:33.4,z:-36.7,w:3.6,d:2.5}
+].map(Object.freeze));
+const expandedFurnitureObstacles=expandedWingFurniture.map(p=>rectangle(p.x-p.w/2,p.x+p.w/2,p.z-p.d/2,p.z+p.d/2));
 export const plan={
-  bounds:rectangle(-31,31,-57.5,-8),
+  bounds:rectangle(-38,38,-61.5,-8),
   walkable:[
     rectangle(-13.5,13.5,-56,-12),rectangle(-2.9,2.9,-15,-8),
-    rectangle(-29.8,-12.7,-55.2,-34.8),rectangle(12.7,29.8,-55.2,-34.8)
+    rectangle(-29.8,-12.7,-55.2,-34.8),rectangle(12.7,29.8,-55.2,-34.8),
+    rectangle(-WING_LAYOUT.walkMaxX,-13.8,WING_LAYOUT.walkNorth,WING_LAYOUT.walkSouth),
+    rectangle(13.8,WING_LAYOUT.walkMaxX,WING_LAYOUT.walkNorth,WING_LAYOUT.walkSouth)
   ],
   obstacles:[
     ...officeWalls.map(({x,z,w,d})=>rectangle(x-w/2,x+w/2,z-d/2,z+d/2)),
@@ -99,7 +118,7 @@ export const plan={
     ...[-1,1].flatMap(s=>[-15,-23].map(z=>rectangle(s*4.25-.48,s*4.25+.48,z-.48,z+.48))),
     ...[-1,1].map(s=>rectangle(s*7-2.6,s*7+2.6,-24,-23.5)),
     ...sideWallObstacles,...portalJambObstacles,...wingBoundaryObstacles,...wingPillarObstacles,
-    ...roomWalls.map(({x,z,w,d})=>rectangle(x-w/2,x+w/2,z-d/2,z+d/2)),...stairObstacles,...npcObstacles,...smallProps,
+    ...roomWalls.map(({x,z,w,d})=>rectangle(x-w/2,x+w/2,z-d/2,z+d/2)),...stairObstacles,...npcObstacles,...smallProps,...expandedFurnitureObstacles,
     rectangle(-16,-8,-32.2,-31.8),rectangle(8,16,-32.2,-31.8),rectangle(-16,16,-57.35,-56.95)
   ],
   anchors:{
@@ -118,7 +137,7 @@ export function blocked(x,z) {
 }
 
 // Construct on first entrance. One static batch for each finish.
-export function makeHall(scene,textures={}) {
+export function makeHall(scene,textures={},populationOptions={}) {
   const root=new TransformNode("Academia • Térreo",scene);
   const groups=new Map();
   const sightWalls=[];
@@ -353,23 +372,25 @@ export function makeHall(scene,textures={}) {
   }
   // Two lateral wings extend from the gallery; each has two return passages.
   for(const side of [-1,1]){
-    const cx=side*22.175, cz=-45.25;
-    box(mortar,cx,-.13,cz,16.9,.20,21.0);
-    for(let ix=0;ix<8;ix++)for(let iz=0;iz<10;iz++){
-      box((ix+iz)%5===0?plaster:stone,side*(14.75+ix*2.05),-.035,-54.65+iz*2.05,2.02,.07,2.02);
+    const cx=side*wingWallCenter, cz=(WING_LAYOUT.north+WING_LAYOUT.south)/2, depth=WING_LAYOUT.south-WING_LAYOUT.north;
+    const tileInner=13.6,tileWidth=WING_LAYOUT.outerX-tileInner;
+    box(mortar,side*(tileInner+WING_LAYOUT.outerX)/2,-.13,cz,tileWidth,.20,depth);
+    const nx=11,nz=15,tileW=tileWidth/nx,tileD=depth/nz;
+    for(let ix=0;ix<nx;ix++)for(let iz=0;iz<nz;iz++){
+      box((ix+iz)%5===0?plaster:stone,side*(tileInner+(ix+.5)*tileW),-.035,WING_LAYOUT.north+(iz+.5)*tileD,tileW-.025,.07,tileD-.025);
     }
-    box(side<0?wine:blue,side*19.4,.012,cz,3.5,.035,19.3);
-    for(const dx of [-1.55,1.55])box(brass,side*19.4+dx,.039,cz,.055,.018,19.0);
-    box(stone,side*30.05,.53,cz,.44,1.06,20.5);
-    box(walnut,side*30.05,.4,cz,.51,.8,20.5);
-    box(brass,side*30.05,1.08,cz,.54,.06,20.5);
-    // Three independently culled segments keep walls immersive without covering the student.
-    for(const z of [-52.08,-45.25,-38.42])upperWall({x:side*30.05,z,w:.44,d:6.83},1.06,3.35);
-    for(const z of [-55.5,-35.0]){
-      box(stone,cx,.53,z,16.0,1.06,.44);
-      box(walnut,cx,.36,z,16.0,.72,.5);
-      box(brass,cx,1.08,z,15.9,.06,.52);
-      for(const dx of [-5.33,0,5.33])upperWall({x:cx+dx,z,w:5.33,d:.44},1.06,3.35);
+    box(side<0?wine:blue,side*19.4,.012,cz,3.5,.035,depth-1.0);
+    for(const dx of [-1.55,1.55])box(brass,side*19.4+dx,.039,cz,.055,.018,depth-1.3);
+    box(stone,side*WING_LAYOUT.outerX,.53,cz,.44,1.06,depth);
+    box(walnut,side*WING_LAYOUT.outerX,.4,cz,.51,.8,depth);
+    box(brass,side*WING_LAYOUT.outerX,1.08,cz,.54,.06,depth);
+    // Keep occluding wall caps local so an interior camera can reveal the player.
+    for(let i=0;i<4;i++)upperWall({x:side*WING_LAYOUT.outerX,z:WING_LAYOUT.north+(i+.5)*depth/4,w:.44,d:depth/4},1.06,3.35);
+    for(const z of [WING_LAYOUT.north,WING_LAYOUT.south]){
+      box(stone,cx,.53,z,wingWallWidth,1.06,.44);
+      box(walnut,cx,.36,z,wingWallWidth,.72,.5);
+      box(brass,cx,1.08,z,wingWallWidth-.1,.06,.52);
+      for(let i=0;i<4;i++)upperWall({x:side*(14.35+(i+.5)*wingWallWidth/4),z,w:wingWallWidth/4,d:.44},1.06,3.35);
     }
     for(const x of [side*16.2,side*28.15]){
       for(const z of [-52,-45.25,-37.0]){
@@ -378,15 +399,16 @@ export function makeHall(scene,textures={}) {
         box(stone,x,.15,z,.78,.30,.78);
       }
     }
-    for(const z of [-51.2,-45.25,-39.0])lantern(side*29.4,2.15,z);
-    const benchX=side*27.6;
-    box(walnut,benchX,.55,cz,2.6,1.1,.85);
-    box(oak,benchX,1.15,cz,2.8,.14,1.0);
-    for(const dx of [-1,1])box(brass,benchX+dx,.28,cz,.12,.55,.78);
-    box(wine,side*18.1,2.9,-35.55,2.4,2.6,.12);
-    box(brass,side*18.1,2.9,-35.46,2.15,2.35,.08);
-    box(side<0?leaf:ice,side*18.1,2.9,-35.39,1.55,1.75,.06);
-    cone(brass,side*18.1,2.9,-35.30,.22,.46,.85,6);
+    for(const z of [-57.2,-50.5,-45.25,-39.5,-33.8])lantern(side*(WING_LAYOUT.outerX-.65),2.15,z);
+    // Keep the archivists’ chest support and existing coordinates intact.
+    const benchX=side*27.6,benchZ=-45.25;
+    box(walnut,benchX,.55,benchZ,2.6,1.1,.85);
+    box(oak,benchX,1.15,benchZ,2.8,.14,1.0);
+    for(const dx of [-1,1])box(brass,benchX+dx,.28,benchZ,.12,.55,.78);
+    box(wine,side*18.1,2.9,WING_LAYOUT.south-.55,2.4,2.6,.12);
+    box(brass,side*18.1,2.9,WING_LAYOUT.south-.46,2.15,2.35,.08);
+    box(side<0?leaf:ice,side*18.1,2.9,WING_LAYOUT.south-.39,1.55,1.75,.06);
+    cone(brass,side*18.1,2.9,WING_LAYOUT.south-.30,.22,.46,.85,6);
   }
   function upperWall({x,z,w,d},bottom=1.12,top=3.65){
     // Individual wall caps are omitted ONLY when the camera-to-player ray
@@ -399,9 +421,12 @@ export function makeHall(scene,textures={}) {
   // Four actual rooms separated by the same walls used for collision.
   const themes={brass:ochreCloth,leaf,wine,ice};
   for(const r of wingRooms){
-    const x=r.side*26.8,m=themes[r.theme],d=r.maxZ-r.minZ;
-    box(m,x,.023,(r.minZ+r.maxZ)/2,4.6,.034,d-.75);
-    for(const side of [-1,1])box(brass,x+side*2.12,.047,(r.minZ+r.maxZ)/2,.045,.012,d-1);
+    const x=r.centerX,m=themes[r.theme],d=r.maxZ-r.minZ,w=r.maxX-r.minX;
+    box(m,x,.023,r.centerZ,w-2.0,.034,d-2.0);
+    for(const side of [-1,1]){
+      box(brass,x+side*(w-2.3)/2,.047,r.centerZ,.045,.012,d-2.25);
+      box(brass,x,.047,r.centerZ+side*(d-2.3)/2,w-2.25,.012,.045);
+    }
     for(const dz of [-1.55,1.55]){
       box(stone,r.side*23.85,1.54,r.z+dz,.52,3.08,.38);
       box(brass,r.side*23.85,3.10,r.z+dz,.58,.12,.48);
@@ -409,15 +434,15 @@ export function makeHall(scene,textures={}) {
     box(walnut,r.side*23.85,3.14,r.z,.55,.25,3.5);
     box(brass,r.side*23.85,3.30,r.z,.60,.075,3.6);
     pointedArch(r.side*23.85,r.z,3.20,1.55,.91);
-    const end=r.z<-45?-55.22:-35.25;
+    const end=r.z<-45?WING_LAYOUT.north+.28:WING_LAYOUT.south-.25;
     // Artwork faces the gallery from the north end; south walls are cutaway.
     if(r.z<-45)picture(x,2.13,end+.10,r.side<0?2:3,1.7,2.0);
     else if(r.side<0){picture(x-1.3,2.05,r.minZ+.24,0);picture(x+1.0,2.05,r.minZ+.24,1);}
     else picture(x,2.0,r.minZ+.24,3);
-    lantern(r.side*29.25,2.1,r.z);
+    lantern(r.side*(WING_LAYOUT.outerX-.8),2.1,r.z);
     // Wall-mounted joinery gives every wing room a distinct silhouette while
     // leaving the pre-existing walkable space and collision map unchanged.
-    const wallX=r.side*29.83;
+    const wallX=r.side*(WING_LAYOUT.outerX-.22);
     for(const dz of [-1.95,1.95]){
       box(walnut,wallX,1.48,r.z+dz,.26,1.96,1.52);
       box(oak,wallX-r.side*.15,1.48,r.z+dz,.06,1.72,1.30);
@@ -430,7 +455,7 @@ export function makeHall(scene,textures={}) {
     // Small furnishings stay clear of the door and corridor.
     if(r.id==="trophy"){
       for(const dx of [-1.5,0,1.5]){
-        const tx=x+dx, tz=-54.5;
+        const tx=-26.8+dx, tz=-54.5; // Legacy displays and collisions stay in place.
         box(walnut,tx,.43,tz,.90,.86,.65);
         box(brass,tx,.88,tz,.96,.09,.7);
         cone(brass,tx,1.12,tz,.20,.35,.44);
@@ -441,6 +466,39 @@ export function makeHall(scene,textures={}) {
       cone(stone,r.side*28.9,.35,-36.2,.62,.84,.7,8);
       cone(plaster,r.side*28.9,1.03,-36.2,.52,.63,.66,8);
       orb(plaster,r.side*28.9,1.55,-36.2,.45,.50,.42);
+    }
+  }
+  // Purposeful new space: prize cases, gallery bench, club meeting table and
+  // furnished common-room sitting area. Each footprint shares plan collision.
+  for(const {kind,x,z,w,d} of expandedWingFurniture){
+    if(kind==="trophy-case"){
+      box(walnut,x,.62,z,w,1.24,d);box(brass,x,1.27,z,w,.09,d);
+      cone(brass,x,1.49,z,.20,.37,.35);cone(brass,x,1.82,z,.57,.21,.37);
+      for(const side of [-1,1])box(brass,x+side*.32,1.84,z,.13,.30,.20);
+      box(shadow,x,.72,z+d*.51,w-.30,.56,.035);
+      box(brass,x,.72,z+d*.54,w-.45,.04,.025);
+    }else if(kind==="gallery-bench"){
+      box(walnut,x,.53,z,w,.20,d);box(wine,x,.70,z,w-.15,.17,d-.13);
+      for(const side of [-1,1]){box(walnut,x+side*(w/2-.17),.23,z,.22,.46,d);box(brass,x+side*(w/2-.17),.45,z,.12,.06,d);}
+    }else if(kind==="club-table"){
+      box(oak,x,.94,z,w-.18,.17,d-.72);
+      for(const dx of [-1,1])for(const dz of [-1,1])box(walnut,x+dx*(w/2-.28),.45,z+dz*.48,.18,.90,.18);
+      for(const dx of [-1,0,1])for(const side of [-1,1]){
+        box(walnut,x+dx*1.0,.40,z+side*(d/2-.23),.66,.17,.48);
+        box(blue,x+dx*1.0,.49,z+side*(d/2-.23),.59,.09,.41);
+        box(walnut,x+dx*1.0,.80,z+side*(d/2-.02),.66,.68,.09);
+      }
+      box(ivory,x,.04+1.025,z,.67,.04,.45).rotation.y=.16;
+      box(wine,x+.7,1.045,z,.38,.055,.48).rotation.y=-.11;
+    }else if(kind==="lounge-table"){
+      for(const side of [-1,1]){
+        box(walnut,x,.28,z+side*(d/2-.40),w-.24,.56,.80);
+        box(blue,x,.61,z+side*(d/2-.40),w-.38,.18,.67);
+        box(blue,x,.84,z+side*(d/2-.10),w-.24,.64,.18);
+        for(const dx of [-1,1])box(walnut,x+dx*(w/2-.16),.72,z+side*(d/2-.40),.21,.36,.82);
+      }
+      box(oak,x,.42,z,1.81,.13,.56);
+      for(const dx of [-.65,.65])box(walnut,x+dx,.20,z,.14,.40,.40);
     }
   }
   for(const {x,z,w,d} of roomWalls){
@@ -559,15 +617,17 @@ export function makeHall(scene,textures={}) {
   // Extend actual office walls to full height too; low base is visible
   // only if the upper wall obscures the camera's sightline.
   for(const wall of officeWalls)upperWall(wall,1.56,3.65);
-  const castleLife=mountCastleLife(scene,root,{blocked});
+  const castleLife=mountSchoolPopulation(scene,root,{...populationOptions,blocked});
+  const doors=mountAutomaticWingDoors(scene,root,wingRooms,{wood:walnut,trim:brass});
   let disposed=false,sealLit=false;
   return {
-    root,
+    root,doors,
     lifeStatus:()=>castleLife.snapshot(),
     updateView(position,camera){
       if(disposed)return;
       const dx=camera.x-position.x,dz=camera.z-position.z;
       const now=performance.now()*.001;
+      doors.update(position,now);
       castleLife.update(position,now);
       if(sealLit){gem.position.y=1.30+Math.sin(now*2.2)*.13;gem.rotation.y=now*.8;}
       for(const npc of livingNpcs){
@@ -590,6 +650,7 @@ export function makeHall(scene,textures={}) {
     dispose(){
       if(disposed)return;
       disposed=true;
+      doors.dispose();
       castleLife.dispose();
       for(const mat of shared)mat.diffuseTexture=null;
       painted.diffuseTexture=null;

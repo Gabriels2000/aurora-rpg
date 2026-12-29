@@ -1,6 +1,8 @@
 // Three original Academy residences. Geometry and navigation share every
 // structural/furniture footprint; only the active house is instantiated.
 import {Color3, Mesh, MeshBuilder, StandardMaterial, TransformNode} from "@babylonjs/core";
+import {wingById,wingGateActors,wingGateBlockers,residenceSideWalls,privateResidenceWingPlan,
+  privateWingAt,privateWingInteractions,buildPrivateResidenceWing} from "./residence-wings.js";
 
 const rect=(minX,maxX,minZ,maxZ)=>Object.freeze({minX,maxX,minZ,maxZ});
 const footprint=(x,z,width,depth)=>rect(x-width/2,x+width/2,z-depth/2,z+depth/2);
@@ -35,7 +37,7 @@ export function canEnterResidence(house,{selectedHouse,registration,permissions=
 }
 
 const wallRuns=freeze([
-  {x:-7.6,z:-2,width:.3,depth:21.6,height:1.28},{x:7.6,z:-2,width:.3,depth:21.6,height:1.28},
+  ...residenceSideWalls,
   {x:0,z:-12.7,width:15.2,depth:.3,height:3.25},
   {x:-4.27,z:8.7,width:6.65,depth:.3,height:1.05},{x:4.27,z:8.7,width:6.65,depth:.3,height:1.05},
   {x:-4.48,z:-2.0,width:6.24,depth:.34,height:1.08},{x:4.48,z:-2.0,width:6.24,depth:.34,height:1.08}
@@ -63,10 +65,16 @@ const furniture=freeze([
 const walkable=freeze([rect(-7.45,7.45,-12.55,8.55)]);
 const obstacles=freeze([...wallRuns.map(w=>footprint(w.x,w.z,w.width,w.depth)),...furniture]);
 const roomBounds=freeze({common:rect(-7.45,7.45,-1.82,8.55),dorm:rect(-7.45,7.45,-12.55,-2.18)});
-const plans=new Map(houseResidences.map(h=>[h.id,freeze({
-  bounds:rect(-7.75,7.75,-12.85,8.85),
-  walkable,obstacles,
+const plans=new Map(houseResidences.flatMap(h=>[null,"feminina","masculina"].map(wing=>{
+ const privatePlan=privateResidenceWingPlan(wing);
+ const boxes=wingGateBlockers.filter(g=>g.wing!==wing).map(g=>g.box);
+ return [h.id+":"+(wing??"legacy"),freeze({
+  bounds:rect(privatePlan?.wing.side===-1?-24.35:-7.75,privatePlan?.wing.side===1?24.35:7.75,-12.85,8.85),
+  walkable:freeze([...walkable,...(privatePlan?.walkable??[])]),
+  obstacles:freeze([...obstacles,...boxes,...(privatePlan?.obstacles??[])]),
   anchors:freeze({
+    ...Object.fromEntries(wingGateActors.map(a=>[a.id,a])),
+    ...(privatePlan?.anchors??{}),
     exit:freeze({id:"residence-exit",label:"Voltar à Academia",x:0,z:7.5,radius:1.85}),
     entrance:freeze({id:"residence-entrance",label:h.common,x:0,z:6.0}),
     communal:freeze({id:h.id+"-common",label:h.common,x:0,z:3.1}),
@@ -78,33 +86,37 @@ const plans=new Map(houseResidences.map(h=>[h.id,freeze({
   }),
   rooms:freeze([
     freeze({id:h.id+"-common",label:h.common,bounds:roomBounds.common}),
-    freeze({id:h.id+"-dorm",label:h.dorm,bounds:roomBounds.dorm})
+    freeze({id:h.id+"-dorm",label:h.dorm,bounds:roomBounds.dorm}),
+    ...(privatePlan?.rooms??[])
   ])
-})]));
-export function residencePlan(house){const h=residenceById(house);return h?plans.get(h.id):null;}
+ })];
+})));
+export function residencePlan(house,wing=null){const h=residenceById(house);return h?plans.get(h.id+":"+(wingById(wing)?.id??"legacy")):null;}
 export function canUseResidenceBed(house,selectedHouse){
   const destination=residenceById(house),own=residenceById(selectedHouse);
   return Boolean(destination&&own&&destination.id===own.id);
 }
-export function residenceInteractions(house){
-  const p=residencePlan(house);
+export function residenceInteractions(house,wing=null){
+  const p=residencePlan(house,wing);
   if(!p)return [];
-  return [p.anchors.exit,p.anchors.rest,p.anchors.chest,p.anchors.books];
+  return [p.anchors.exit,p.anchors.rest,p.anchors.chest,p.anchors.books,...wingGateActors,...privateWingInteractions(wing)];
 }
-export function residenceBlocked(house,x,z){
-  const plan=residencePlan(house);
+export function residenceBlocked(house,x,z,wing=null){
+  const plan=residencePlan(house,wing);
   if(!plan||!Number.isFinite(x)||!Number.isFinite(z))return true;
   const contains=(r,m)=>x>=r.minX-m&&x<=r.maxX+m&&z>=r.minZ-m&&z<=r.maxZ+m;
   return !plan.walkable.some(r=>contains(r,-.34))||plan.obstacles.some(r=>contains(r,.34));
 }
-export function residenceLocation(house,x,z){
+export function residenceLocation(house,x,z,wing=null){
   const h=residenceById(house);
   if(!h)return null;
+  const privateRoom=privateWingAt(wing,x,z);
+  if(privateRoom)return {id:h.id+"-"+privateRoom.id,label:privateRoom.label};
   if(z< -2.18)return {id:h.id+"-dorm",label:h.dorm};
   return {id:h.id+"-common",label:h.common};
 }
 
-export function makeHouseResidence(scene,house){
+export function makeHouseResidence(scene,house,wing=null){
   const h=residenceById(house);
   if(!h)throw new RangeError("Residência desconhecida");
   const root=new TransformNode(h.sector,scene),groups=new Map();
@@ -140,6 +152,20 @@ export function makeHouseResidence(scene,house){
     box(stone,w.x,w.height/2,w.z,w.width,w.height,w.depth);
     box(trim,w.x,.11,w.z,w.width+.05,.22,w.depth+.05);
     box(accent,w.x,w.height-.05,w.z,w.width+.06,.10,w.depth+.04);
+  }
+  // Closed wing doors coincide with collision gates; only assigned wing opens.
+  for(const a of wingGateActors){
+    const sign=Math.sign(a.x),x=sign*7.6,z=a.z;
+    if(wing!==a.wing){
+      box(wood,x,1.08,z,.26,2.16,2.82);
+      box(accent,x-sign*.15,2.06,z,.07,.12,2.73);
+      box(accent,x-sign*.16,1.04,z-.94,.08,.13,.13);
+      box(dark,x-sign*.17,1.03,z,.06,.35,.42);
+      box(accent,x-sign*.21,1.03,z,.025,.22,.24);
+    }
+    for(const dir of [-1,1])box(stone,x,1.25,z+dir*1.42,.43,2.5,.23);
+    box(stone,x,2.63,z,.44,.25,3.03);
+    box(accent,x,2.79,z,.42,.08,2.94);
   }
   // Open doors in the central room divider: leaves stay flush with the wall
   // so their collision is already captured by the architectural footprint.
@@ -252,16 +278,18 @@ export function makeHouseResidence(scene,house){
     cylinder(plant,x,.55,7.67,.2,.46);
     for(const side of [-1,1])box(plant,x+side*.18,.65,7.67,.36,.06,.18,0,side*.44);
   }
+  const privateStats=buildPrivateResidenceWing({box,cylinder,palette:{stone,trim,wood,lightwood,fabric,accent,rug,linen,paper,dark}},wing);
   for(const [m,parts] of groups){
     if(!parts.length)continue;
     const batch=Mesh.MergeMeshes(parts,true,true);
     if(!batch)throw new Error("Falha ao agrupar residência");
     batch.name=h.sector+" • "+m.name;batch.parent=root;batch.isPickable=false;batch.freezeWorldMatrix();
   }
-  const stats={house:h.id,rooms:2,beds:beds.length,chests:chests.length,desks:desks.length,
-    banners:3,batches:root.getChildMeshes().length};
+  const privateWing=wingById(wing)?.id??null;
+  const stats={house:h.id,rooms:privateWing?4:2,beds:beds.length+privateStats.beds,chests:chests.length+privateStats.chests,
+    desks:desks.length+privateStats.desks,privateWing,privateBeds:privateStats.beds,banners:3,batches:root.getChildMeshes().length};
   let disposed=false;
-  return {root,plan:residencePlan(house),stats,dispose(){
+  return {root,plan:residencePlan(house,wing),stats,dispose(){
     if(disposed)return{disposed:true,remainingChildren:0};
     disposed=true;const before=root.getChildMeshes().length;root.dispose(false,false);
     for(const m of groups.keys())m.dispose(false,false);groups.clear();

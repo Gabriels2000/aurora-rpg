@@ -1,0 +1,108 @@
+// Production outline, not a rewrite of story.json or the 8-year canon.
+// The chapter/mission totals are delivery targets, not a claim of implementation.
+// Only entries marked playable derive completion from implemented mechanics.
+const m=(id,title,detail,requires=null,gate=[])=>Object.freeze({id,title,detail,playable:Array.isArray(requires),requires:Object.freeze(requires??[]),gate:Object.freeze(gate)});
+const ch=(id,title,main,side)=>Object.freeze({id,title,main:Object.freeze(main),side:Object.freeze(side)});
+export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
+  year:1,productionTarget:true,countsStatus:"META DE PRODUÇÃO — planejamento, não conteúdo entregue",arc:"O Mistério da Primeira Luz",
+  chapterTargetsByYear:Object.freeze([12,15,18,21,24,27,30,33]),
+  missionTargets:Object.freeze({mainPerChapter:3,optionalPerChapter:2,totalChapters:180,totalMain:540,totalOptional:360}),
+  chapters:Object.freeze([
+    ch("y1_ch01","A chegada à Academia",[
+      m("y1_ch01_arrival","O portal de Aurora","Conheça Mestra Elowen e consulte o mural.",["intro"]),
+      m("y1_ch01_light","As três lanternas","Aprenda Lumen, acenda as lanternas e escolha a casa.",["light"]),
+      m("y1_ch01_registry","O selo de matrícula","Conclua os materiais, a matrícula e encerre o dia da chegada.",["registered"])
+    ],[
+      m("y1_ch01_architects","O baú dos arquivistas","Encontre a Folha dos primeiros arquitetos na Ala Leste.",["architectPage"]),
+      m("y1_ch01_hidden_note","O relevo da guardiã","Use Lumen na inscrição da Galeria de Retratos e Estátuas.",["guardianPage"])
+    ]),
+    ch("y1_ch02","O registro iluminado",[
+      m("y1_ch02_guardian_report","Uma anotação à luz","Converse com o retrato da guardiã, conclua as práticas-piloto de Magia e História, revele a inscrição e retorne para comparar a evidência.",["guardianReport"]),
+      m("y1_ch02_elowen","Uma pergunta para Elowen","Apresente a leitura provisória à própria professora no pátio.",["elowenConsulted"],["guardianReport"]),
+      m("y1_ch02_authorization","A autorização de pesquisa","Converse novamente com Elowen e demonstre um procedimento autorizado e seguro.",["researchAuthorized"],["elowenConsulted"])
+    ],[
+      m("y1_ch02_catalog","Notas de procedência","Catalogar as origens dos dois registros sem tratá-los como prova conclusiva."),
+      m("y1_ch02_ghost","Uma voz na galeria","Investigar com permissão a memória de um guardião.")
+    ]),
+    ch("y1_ch03","O medalhão desperta",[
+      m("y1_ch03_first_glyph","O primeiro sinal iluminado","Examine o medalhão autorizado do pátio, depois use Lumen para revelar Ael.",["aelFound"],["researchAuthorized"]),
+      m("y1_ch03_clarus","A lição de Clarus","Domine as dez primeiras aulas canônicas de Magia, incluindo Clarus na décima.",["clarusDone"],["aelFound"]),
+      m("y1_ch03_glyph","A segunda leitura do medalhão","Depois de dominar Clarus e registrar Ael, use Clarus para revelar Lun no medalhão.",["lunFound"],["aelFound","clarusDone"])
+    ],[
+      m("y1_ch03_patrol","As regras da ronda","Conhecer as regras de circulação noturna e obter autorização de pesquisa."),
+      m("y1_ch03_notebook","O desenho do sinal","Registrar uma reprodução acadêmica do sinal no caderno.")
+    ]),
+    ch("y1_ch04","As vozes do castelo",[
+      m("y1_ch04_guardians","Memória do Guardião Aurora","Encontre o Guardião da Casa Aurora caminhando pela Ala Leste e escute a orientação.",["ghostConsulted"],["lunFound"]),
+      m("y1_ch04_runes","Fragmentos rúnicos nas galerias","Use Clarus em Mor na Galeria de Retratos e Lumen em Vor na Galeria de Clubes, conforme a orientação do guardião.",["hallRunes"],["ghostConsulted"]),
+      m("y1_ch04_night","O pulso antes do silêncio","Observar, em uma futura atividade noturna real e autorizada, o pulso das lanternas e do medalhão.")
+    ],[
+      m("y1_ch04_portraits","Retratos contraditórios","Confrontar interpretações sem inventar uma versão definitiva."),
+      m("y1_ch04_classmate","Uma ajuda de confiança","Resolver um desafio cooperativo com autorização de um colega.")
+    ]),
+    ch("y1_ch05","Ecos nas estufas",[
+      m("y1_ch05_observation","A consulta botânica","Aplicar a lição de Herbologia à observação de espécimes e aos registros disponíveis."),
+      m("y1_ch05_patterns","O padrão nas inscrições","Comparar padrões rúnicos com a orientação de Elowen, sem inventar propriedades das plantas."),
+      m("y1_ch05_evidence","A pista verificada","Registrar a pista rúnica somente após demonstração acadêmica.")
+    ],[
+      m("y1_ch05_herbarium","Consulta ao herbário","Catalogar um espécime efetivamente estudado."),
+      m("y1_ch05_route","O caminho das três estufas","Reconhecer os percursos permitidos e documentar a localização segura.")
+    ]),
+    ch("y1_ch06","Os registros da fundação",[
+      m("y1_ch06_archive","A consulta autorizada","Investigar na Biblioteca/Arquivo registros ligados ao medalhão com permissão acadêmica."),
+      m("y1_ch06_compare","Duas fontes, uma pista","Comparar autoria, data, procedência e referências das páginas de fundação."),
+      m("y1_ch06_verify","Uma anotação verificada","Demonstrar a interpretação de uma pista sem inventar conclusões.")
+    ],[
+      m("y1_ch06_sources","O índice do arquivo","Localizar documentos permitidos pela catalogação."),
+      m("y1_ch06_review","Revisão de História","Aplicar o método de pesquisa a registros efetivamente consultados.")
+    ]),
+    ch("y1_ch07","O traçado das runas",[
+      m("y1_ch07_lesson","A aula de Caligrafia Rúnica","Aprender os traçados exigidos antes de tentar interpretar uma inscrição."),
+      m("y1_ch07_practice","O exercício acompanhado","Reproduzir sinais conhecidos sob orientação do professor."),
+      m("y1_ch07_apply","A inscrição legível","Aplicar os traçados ensinados a uma pista autorizada da investigação.")
+    ],[
+      m("y1_ch07_correct","O traçado corrigido","Refazer um exercício depois do feedback do professor."),
+      m("y1_ch07_notebook","O guia rúnico","Registrar a interpretação demonstrada no caderno.")
+    ]),
+    ch("y1_ch08","Dez runas, uma leitura",[
+      m("y1_ch08_remaining","As runas restantes","Reunir com Elowen e os guardiões as dez runas previstas no arco."),
+      m("y1_ch08_translation","A sequência dos sinais","Verificar a leitura e a ordem das dez runas com as habilidades aprendidas."),
+      m("y1_ch08_report","O relatório da Primeira Luz","Apresentar a interpretação, distinguindo evidências e hipóteses.")
+    ],[
+      m("y1_ch08_sources","A comparação das pistas","Confirmar uma interpretação com duas fontes pertinentes."),
+      m("y1_ch08_training","Luz sob controle","Repetir Lumen e Clarus nos alvos autorizados do treinamento.")
+    ]),
+    ch("y1_ch09","As permissões e o caminho",[
+      m("y1_ch09_permission","A licença de acesso","Obter autorização mediante domínio demonstrado e investigação validada."),
+      m("y1_ch09_route","A planta do Subsolo","Interpretar os caminhos permitidos a partir dos registros e pistas."),
+      m("y1_ch09_entrance","A entrada esquecida","Descobrir no Subsolo do Pátio a entrada da Câmara da Primeira Luz.")
+    ],[
+      m("y1_ch09_trail","A trilha de retorno","Documentar o caminho autorizado até a entrada."),
+      m("y1_ch09_counsel","O conselho do guardião","Revisar a hipótese com auxílio de um guardião.")
+    ]),
+    ch("y1_ch10","O limiar da Câmara",[
+      m("y1_ch10_mechanism","O mecanismo selado","Examinar o mecanismo sem abrir a ala antes de cumprir seus requisitos."),
+      m("y1_ch10_threshold","O desafio do limiar","Aplicar as habilidades ensinadas para interpretar o acesso."),
+      m("y1_ch10_validation","O relato a Elowen","Confirmar o procedimento e as condições de segurança antes do desafio do selo.")
+    ],[
+      m("y1_ch10_map","O ponto de referência","Registrar a localização efetivamente descoberta."),
+      m("y1_ch10_review","Última revisão de símbolos","Verificar os sinais conhecidos antes de qualquer tentativa de ativação.")
+    ]),
+    ch("y1_ch11","O primeiro selo",[
+      m("y1_ch11_mastery","As competências reunidas","Demonstrar o domínio exigido em Magia, História, Herbologia e Caligrafia Rúnica."),
+      m("y1_ch11_runes","A validação das dez runas","Apresentar as dez runas efetivamente reunidas e interpretadas."),
+      m("y1_ch11_seal","O primeiro selo da Câmara","Abrir o primeiro selo apenas após as runas e os requisitos acadêmicos.")
+    ],[
+      m("y1_ch11_foundation","Fragmentos da fundação","Catalogar as páginas ligadas ao primeiro selo que foram efetivamente descobertas."),
+      m("y1_ch11_guide","O guia de competências","Revisar aplicações e registros, sem conceder domínio não demonstrado.")
+    ]),
+    ch("y1_ch12","O legado do primeiro ano",[
+      m("y1_ch12_assessment","A avaliação do ano","Concluir avaliações de aulas efetivamente ensinadas."),
+      m("y1_ch12_report","A investigação encerrada","Registrar o resultado da investigação autônoma e a abertura validada do primeiro selo."),
+      m("y1_ch12_departure","O encerramento do primeiro ano","Concluir o primeiro ano após os requisitos escolares e narrativos, sem abrir automaticamente o segundo.")
+    ],[
+      m("y1_ch12_reflection","O caderno da jornada","Refletir sobre as competências e pistas verificadas no ano."),
+      m("y1_ch12_classmates","Os encontros do ano","Despedir-se dos colegas e professores com os vínculos efetivamente construídos.")
+    ])
+  ])
+});

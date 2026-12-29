@@ -64,7 +64,7 @@ try {
   const grim=await page.locator("#bookPages").innerText();
   for(const d of discoveries)assert(grim.includes(d.item.name));
   assert(grim.includes("2 / 2"));
-  await page.locator("#book button").click();
+  await page.locator("#bookClose").click();
   // Transfer from courtyard; the same inventory also survives a hall save once
   // the independent expanded-hall coordinate validator is integrated.
   await moveTo(page,"exit",0,-10.8);await page.keyboard.press("e");await ready(page,"court");
@@ -84,7 +84,7 @@ try {
     const transferred=await target.locator("#bookPages").innerText();
     for(const d of discoveries)assert(transferred.includes(d.item.name));
     assert(transferred.includes("2 / 2"));
-    await target.locator("#book button").tap();
+    await target.locator("#bookClose").tap();
     await moveTo(target,"portal",0,-10.8);await target.locator("#touchInteract").tap();await ready(target,"hall");
     await moveTo(target,chest.id,chest.x,chest.z);await target.locator("#touchInteract").tap();await textIncludes(target,"já registrou");
     assert.equal((await target.evaluate(key=>JSON.parse(localStorage.getItem(key)).inventory,ECONOMY_KEY)).length,3);

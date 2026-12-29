@@ -337,6 +337,12 @@ jobs:
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           npm run test:browser
           RESIDENCE_TEST_URL=http://127.0.0.1:4173 node test-residence-browser.mjs
+          RESIDENCE_TEST_URL=http://127.0.0.1:4173 node test-residence-wings-browser.mjs
+          AURORA_TEST_URL=http://127.0.0.1:4173/ node test-expanded-rooms-browser.mjs
+          CAMERA_TEST_URL=http://127.0.0.1:4173 node test-camera-browser.mjs
+          node test-lesson-browser.mjs
+          node test-narrative-browser.mjs
+          node test-school-population-browser.mjs
           for shot in aurora-protagonist-walking aurora-protagonist-south aurora-arrival aurora-browser-smoke aurora-browser-smoke-mobile aurora-browser-smoke-landscape review/estufas aurora-year1-events aurora-g0-east-wing aurora-g0-west-wing review/terreo-leste review/terreo-oeste; do
             test -s "../artifacts/$shot.png" || { echo "::error::Missing $shot"; exit 1; }
           done

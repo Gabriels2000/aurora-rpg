@@ -1,0 +1,81 @@
+import {YEAR1_NARRATIVE_DRAFT} from "../narrative-engine.js";
+const phaseLabels=Object.freeze({complete:"Concluída",active:"Em andamento",locked:"Bloqueado",available:"Disponível",in_progress:"Em andamento",planned:"Planejada — não jogável"});
+export function mountNarrativeUI({getView,canOpen,clearInput,doc=document}){
+  const node=(tag,text,cls)=>{const e=doc.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
+  const style=node("style");style.textContent=`
+    #storyPanel.is-collapsed #narrativePanel{display:none!important}
+    #narrativePanel{margin-top:8px;padding-top:8px;border-top:1px solid #ffffff24}
+    #narrativePanel p,#narrativeAgenda p{font-size:10px;line-height:1.4;color:#d5e3e7;margin:4px 0}
+    #narrativePanel button,#narrativeAgenda button{min-height:44px;width:100%;padding:7px;border-radius:9px;border:1px solid #d6b878;background:#243e52;color:#f8dfac;font-weight:800;cursor:pointer}
+    #narrativeDialog{box-sizing:border-box;width:min(620px,calc(100vw - 24px));max-height:min(82vh,710px);overflow:auto;overscroll-behavior:contain;padding:16px;border:1px solid #d6b878;border-radius:16px;background:linear-gradient(145deg,#233b4d,#101e2e);color:#e9eef1}
+    #narrativeDialog::backdrop{background:#071321bb}
+    #narrativeDialog header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    #narrativeDialog h2{font:700 21px Georgia,serif;color:#f7d9a1;margin:0}
+    #narrativeDialog button{min-height:44px;padding:8px 12px;border:1px solid #d6b878;border-radius:10px;background:#1b3447;color:#ffebc2;font-weight:800;cursor:pointer}
+    #narrativeDialog p{font:13px/1.5 system-ui,sans-serif;margin:8px 0}
+    #narrativeDialog details{border:1px solid #7899a344;padding:9px;margin:7px 0;border-radius:10px;background:#172d3d}
+    #narrativeDialog summary{font-weight:800;color:#f7dda5;cursor:pointer;min-height:40px;display:list-item}
+    #narrativeDialog details[data-state="complete"]{border-color:#71c59b66}
+    #narrativeDialog details[data-state="active"]{border-color:#d6b878}
+    #narrativeDialog h3{font-size:12px;color:#bcd9de;letter-spacing:.04em;margin:8px 0 4px}
+    #narrativeDialog ol{list-style:none;margin:0;padding:0}
+    #narrativeDialog li{padding:6px 2px;border-bottom:1px solid #ffffff16}
+    #narrativeDialog li strong{display:block;font-size:13px}
+    #narrativeDialog li span{display:block;color:#c1d8df;font-size:11px}
+    #narrativeDialog li[data-state="planned"]{opacity:.8}
+    #narrativeDialog li[data-state="complete"] strong{color:#b7ebc7}
+    #narrativeDialog li p{margin:2px 0;color:#d5e0e3;font-size:12px}
+  `;doc.head.append(style);
+  const dialog=node("dialog");dialog.id="narrativeDialog";dialog.setAttribute("aria-labelledby","narrativeHeading");
+  const header=node("header"),title=node("h2","Crônicas de Aurora");title.id="narrativeHeading";
+  const close=node("button","Fechar");close.type="button";close.id="narrativeClose";header.append(title,close);dialog.append(header);
+  const content=node("div");content.id="narrativeContent";dialog.append(content);doc.body.append(dialog);
+  function entry(id,target,before){
+    const section=node("section");section.id=id;
+    if(id==="narrativeAgenda"){section.className="today-section";section.append(node("h3","CRÔNICAS DO ANO"));}
+    const button=node("button","Abrir crônicas do 1º ano");button.type="button";button.dataset.openNarrative=id;
+    const info=node("p");info.setAttribute("aria-live","polite");section.append(button,info);
+    if(before)target.insertBefore(section,before);else target.append(section);
+    button.addEventListener("click",open);return info;
+  }
+  const hint=doc.getElementById("interactHint"),storyInfo=entry("narrativePanel",hint.parentElement,hint);
+  const agenda=doc.getElementById("todayAgenda").closest(".today-section");
+  const agendaInfo=entry("narrativeAgenda",agenda.parentElement,agenda);
+  function refresh(){
+    const view=getView(),count=view.completedChapters;
+    const text=(view.current?view.current.title+" · ":"")+count+" / "+YEAR1_NARRATIVE_DRAFT.chapters.length+" capítulos concluídos · "+view.runes.length+" / "+view.runeTarget+" runas";
+    storyInfo.textContent=text;agendaInfo.textContent=text;
+  }
+  function list(group,heading){
+    const h=node("h3",heading),ol=node("ol");
+    for(const mission of group){
+      const li=node("li");li.dataset.missionId=mission.id;li.dataset.state=mission.status;
+      li.append(node("strong",mission.title),node("span",phaseLabels[mission.status]),node("p",mission.detail));
+      ol.append(li);
+    }
+    return [h,ol];
+  }
+  function render(){
+    const view=getView();
+    content.replaceChildren(node("p","1º ano · "+YEAR1_NARRATIVE_DRAFT.arc),
+      node("p","Meta de produção: 12 capítulos, 36 missões principais e 24 opcionais. O quadro diferencia o que já é jogável do que ainda é planejamento."),
+      node("h3","EVIDÊNCIAS RÚNICAS"),
+      node("p",view.runes.length+" / "+view.runeTarget+" runas efetivamente registradas. "+view.placedRuneCount+" inscrições físicas nesta etapa; as outras ainda serão implementadas."));
+    for(const r of view.runes)content.append(node("p","✦ "+r.name+" · "+r.meaning+" · "+r.place));
+    for(const chapter of view.chapters){
+      const details=node("details");details.dataset.chapterId=chapter.id;details.dataset.state=chapter.status;
+      details.open=chapter.status==="active";
+      const done=chapter.main.filter(m=>m.status==="complete").length;
+      details.append(node("summary",chapter.title+" · "+phaseLabels[chapter.status]+" · "+done+"/3 principais"));
+      details.append(...list(chapter.main,"MISSÕES PRINCIPAIS"),...list(chapter.side,"OPCIONAIS"));
+      content.append(details);
+    }
+  }
+  function open(){
+    if(!canOpen())return;
+    clearInput();render();dialog.showModal();
+  }
+  close.addEventListener("click",()=>dialog.close());
+  dialog.addEventListener("close",clearInput);
+  refresh();return {dialog,refresh,open};
+}

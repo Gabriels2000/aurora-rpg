@@ -3730,12 +3730,13 @@
       ],
       "asset": {
         "singleLightweightModelRequired": true,
-        "modelPresent": false,
-        "modelStatus": "NÃO IMPLEMENTADO",
+        "modelPresent": true,
+        "modelStatus": "IMPLEMENTADO",
         "noAudio": true,
         "lazyLoad": true
       },
-      "status": "NÃO IMPLEMENTADO"
+      "implementedFunctions": ["farejar personagens próximos por fenda visual"],
+      "status": "PARCIALMENTE IMPLEMENTADO — encontro voluntário, companhia e faro de personagens próximos; demais funções pendentes"
     }
   },
   "schoolSystems": {
@@ -3901,7 +3902,7 @@
       "order": 6,
       "system": "Coelho Temporus",
       "scope": "um modelo leve e seis funções definidas",
-      "status": "NÃO IMPLEMENTADO"
+      "status": "PARCIALMENTE IMPLEMENTADO — encontro voluntário, companhia e faro de personagens próximos; demais funções pendentes"
     },
     {
       "order": 7,

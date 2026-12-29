@@ -267,7 +267,8 @@
     ],
     "singleLightweightModel": true,
     "audio": false,
-    "status": "NÃO IMPLEMENTADO"
+    "implementedFunctions": ["farejar personagens próximos por fenda visual"],
+    "status": "PARCIALMENTE IMPLEMENTADO — encontro voluntário, companhia e faro de personagens próximos; demais funções pendentes"
   },
   "schoolSystemsRef": "world.schoolSystems",
   "exclusions": [

@@ -1,0 +1,176 @@
+/* Original Aurora field book: emerald cover, etched seals and warm pages.
+   No remote fonts/images, sound, canvas or GPU effects. */
+#book {
+  --grim-ink:#382c23; --grim-muted:#735c48; --grim-paper:#f1e3c1;
+  --grim-gold:#c49a51; --grim-cover:#1a3438; --grim-accent:#346d63;
+  width:min(900px,calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  height:min(720px,calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  max-height:none; max-width:none; padding:6px; margin:auto; overflow:hidden;
+  color:var(--grim-ink); border:1px solid #d9b375; border-radius:17px;
+  background:linear-gradient(105deg,#34382c,#1c3437 5%,#2a4647 94%,#4f4330);
+  box-shadow:0 22px 85px #03070bdc,inset 0 0 0 1px #dcb77966,inset 0 0 0 4px #071d24;
+  color-scheme:light; font:14px/1.45 system-ui,-apple-system,sans-serif;
+}
+#book[data-house=brumafria]{--grim-cover:#243950;--grim-accent:#42668a}
+#book[data-house=raizalta]{--grim-cover:#2b4037;--grim-accent:#4c7954}
+#book[open]{display:flex;flex-direction:column;gap:0}
+#book::backdrop{background:#08121ae8}
+#book *{box-sizing:border-box}
+#book .grim-header{
+  min-height:83px;display:flex;align-items:center;gap:14px;padding:13px 17px;
+  background:linear-gradient(110deg,#102a32,var(--grim-cover) 70%,#163038);
+  border:1px solid #c69e5b; border-radius:11px 11px 0 0;color:#fce9c0;flex:none;position:relative;
+}
+#book .grim-header::after{content:"";position:absolute;left:8px;right:8px;bottom:4px;height:1px;background:linear-gradient(90deg,transparent,#c29b60b8,transparent);pointer-events:none}
+#book .grim-emblem{
+  width:60px;height:60px;border:1px solid #dab16e;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:radial-gradient(circle,#30575a,#142d34);box-shadow:inset 0 0 0 4px #152f36,inset 0 0 0 5px #b08a517d;
+}
+#book .grim-emblem svg{width:43px;height:43px;fill:none;stroke:#f3d395;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+#book .grim-heading{flex:1;min-width:0}
+#book .stamp{color:#d4b77d;font:700 10px/1.3 system-ui,sans-serif;letter-spacing:.17em}
+#book h2#bookTitle{font:700 clamp(24px,4vw,34px)/1.1 Georgia,serif;color:#fff0d0;margin:3px 0 2px;text-shadow:0 2px 0 #06151c}
+#book #grimoireIdentity{font:12px/1.3 system-ui,sans-serif;margin:2px 0 0;color:#c4d3cd;letter-spacing:.02em}
+#book form{margin:0;flex:none}
+#book #bookClose{
+  float:none;min-width:74px;min-height:44px;padding:8px 12px;border:1px solid #d9b77a;border-radius:10px;
+  background:#e0c28a;color:#1b3439;font:750 13px system-ui,sans-serif;cursor:pointer;box-shadow:inset 0 1px 0 #fff9;
+}
+#book #bookPages{min-height:0;display:grid;grid-template-columns:166px minmax(0,1fr);flex:1;overflow:hidden;background:var(--grim-paper);border-inline:1px solid #c6a268}
+#book .grim-tabs{
+  min-height:0; display:flex;flex-direction:column;gap:5px;padding:12px 7px 10px 9px;overflow:auto;
+  background:linear-gradient(90deg,#193137,#233e42 88%,#102b32);border-right:1px solid #b68c4b;scrollbar-width:thin;
+}
+#book .grim-tab{
+  display:flex;align-items:center;justify-content:flex-start;gap:9px;float:none;min-height:46px;width:100%;padding:8px 10px;
+  border:1px solid #c39b5b44;border-radius:8px;background:#163238;color:#e1e6d7;cursor:pointer;font:650 12px/1.18 system-ui,sans-serif;text-align:left;
+  box-shadow:inset 0 1px #ffffff0c;
+}
+#book .grim-tab[aria-selected=true]{
+  color:#202b25;background:linear-gradient(115deg,#f1d79c,#d4ad67);border-color:#f6e2b5;
+  box-shadow:inset 2px 0 #fff4ca,0 3px 9px #071b2360;font-weight:850;
+}
+#book .grim-tab:hover:not([aria-selected=true]){border-color:#d5b87a;color:#ffebbc}
+#book .grim-icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#book .grim-main{display:flex;flex-direction:column;min-width:0;min-height:0;background:radial-gradient(ellipse at 8% 8%,#fff8df 0,transparent 48%),radial-gradient(ellipse at bottom right,#d2b77c53,transparent 60%),linear-gradient(95deg,#dec690,#f7ebcf 4%,#f0e1bd 98%);}
+#book .grim-tools{display:flex;align-items:center;gap:8px;padding:9px 14px 5px;min-width:0;flex:none}
+#book .grim-search{
+  display:flex;align-items:center;gap:6px;min-width:0;flex:1;height:42px;padding:0 10px;border:1px solid #a58957;border-radius:8px;background:#fff9e7aa;color:#735b41;
+}
+#book .grim-search .grim-icon{width:16px;height:16px}
+#book .grim-search-input{border:0;outline:none;min-width:0;width:100%;padding:4px 0;color:#382c23;background:transparent;font:13px/1.2 system-ui,sans-serif}
+#book .grim-search:focus-within{outline:2px solid var(--grim-accent);outline-offset:1px}
+#book .grim-search-input::placeholder{color:#806a52}
+#book .grim-filter{height:42px;max-width:45%;border:1px solid #a58957;border-radius:8px;padding:6px 7px;background:#fff9e7;color:#443628;font:650 11px/1.2 system-ui,sans-serif}
+#book .grim-result{margin:0;padding:0 15px;color:#705d48;font:11px/1.25 system-ui,sans-serif;flex:none}
+#book .grim-result:empty{display:none}
+#book .grim-panel{min-height:0;overflow:auto;overscroll-behavior:contain;flex:1;padding:9px 15px 22px;scrollbar-width:thin;scrollbar-color:#b59154 #e8d5ae}
+#book .grim-panel:focus-visible{outline:2px solid var(--grim-accent);outline-offset:-2px}
+#book .grim-chapter{display:flex;align-items:center;gap:11px;margin:2px 0 14px;padding:8px 0 11px;border-bottom:1px solid #b69a62}
+#book .grim-chapter-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:50%;border:1px solid #8d6e3e;background:#e5ce98;color:var(--grim-accent)}
+#book .grim-chapter-icon .grim-icon{width:28px;height:28px}
+#book .grim-chapter h2{margin:0;color:#3e3328;font:700 clamp(22px,3vw,28px)/1.15 Georgia,serif;letter-spacing:-.01em}
+#book .grim-chapter p{margin:4px 0 0;color:var(--grim-muted);font:12px/1.4 system-ui,sans-serif}
+#book .grim-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 16px}
+#book .grim-stat{min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 7px;padding:9px 7px;border:1px solid #ac8b50;border-radius:9px;background:#fffae1b3;color:var(--grim-accent)}
+#book .grim-stat .grim-icon{grid-row:span 2;width:22px;height:22px}
+#book .grim-stat strong{font:700 17px/1.1 Georgia,serif;color:#3c3529;white-space:nowrap}
+#book .grim-stat span{font:10px/1.15 system-ui,sans-serif;color:#6e5740;overflow-wrap:anywhere}
+#book .grim-section{margin:13px 0 16px}
+#book h3.grim-section-title{display:flex;align-items:center;gap:7px;margin:0 0 8px;padding:0;border:0;color:#6f4f29;font:800 11px/1.2 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+#book h3.grim-section-title::before{content:"✦";color:#aa7d3c;font-size:13px}
+#book h3.grim-section-title::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#b79a69,transparent)}
+#book .grim-card{
+  border:1px solid #bca16b;border-radius:10px;padding:10px 11px;margin:0 0 8px;
+  color:#413326;background:linear-gradient(120deg,#fff7dfc4,#f1e0b9b5);box-shadow:0 3px 7px #72521c12;overflow-wrap:anywhere;
+}
+#book .grim-card[hidden]{display:none!important}
+#book .grim-card-top{display:flex;align-items:center;gap:8px;min-width:0}
+#book .grim-card-mark{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:8px;background:#e1ca94;border:1px solid #b09258;color:var(--grim-accent)}
+#book .grim-card-mark .grim-icon{width:22px;height:22px}
+#book .grim-card-title{flex:1;min-width:0}
+#book .grim-card h3{font:700 16px/1.22 Georgia,serif;letter-spacing:0;text-transform:none;color:#3f3025;border:0;padding:0;margin:0}
+#book .grim-meta{margin:2px 0 0!important;font:10px/1.3 system-ui,sans-serif;color:#77614a}
+#book .grim-badge{align-self:flex-start;max-width:38%;white-space:normal;text-align:center;flex:none;background:#d9c08e;color:#533c22;border-radius:10px;border:1px solid #bda06a;letter-spacing:.02em;padding:3px 6px;font:750 9px/1.15 system-ui,sans-serif}
+#book .grim-badge-registered{background:#dce5c7;border-color:#8ca172;color:#36523a}
+#book .grim-badge-available{background:#d8e9df;border-color:#8ea99b;color:#2a554d}
+#book .grim-badge-progress{background:#f3da9b;border-color:#d2aa53;color:#70501f}
+#book .grim-locked{background:#e6d5b1aa;border-style:dashed;box-shadow:none}
+#book .grim-locked .grim-card-mark{background:#dac9aa;color:#8a7654;border-style:dashed}
+#book .grim-description{font:12px/1.48 system-ui,sans-serif!important;color:#574736;margin:7px 0 0!important}
+#book .grim-note,#book .grim-count{font:12px/1.45 system-ui,sans-serif!important;color:#6e5741;margin:5px 0 10px!important}
+#book .grim-count{font-weight:750!important;color:#4f6045}
+#book .grim-meter{display:grid;grid-template-columns:1fr auto;gap:3px 8px;margin-top:8px;align-items:center;font:10px/1.2 system-ui,sans-serif;color:#66513c}
+#book .grim-meter-count{font-weight:800;font-variant-numeric:tabular-nums}
+#book .grim-meter progress{grid-column:1/-1;appearance:none;width:100%;height:7px;accent-color:var(--grim-accent);background:#d7c39b;border:1px solid #ba9d6b;border-radius:12px;overflow:hidden}
+#book .grim-meter progress::-webkit-progress-bar{background:#d7c39b}
+#book .grim-meter progress::-webkit-progress-value{background:linear-gradient(90deg,var(--grim-accent),#a7a669)}
+#book .grim-meter progress::-moz-progress-bar{background:var(--grim-accent)}
+#book .grim-details{margin:8px 0 0;border-top:1px solid #bfa57275;padding-top:7px;color:#5d4935}
+#book .grim-details summary{-webkit-tap-highlight-color:#d4b77d55;cursor:pointer;color:#41675b;font:750 12px/1.4 system-ui,sans-serif;padding:5px 0;min-height:30px}
+#book .grim-details p{font:15px/1.55 Georgia,serif;margin:5px 0 0!important;color:#604a33}
+#book .grim-action{float:none;min-height:40px;margin:9px 0 0;padding:7px 12px;border:1px solid #567b6d;border-radius:8px;background:var(--grim-cover);color:#ffebc0;font:700 12px/1.2 system-ui,sans-serif}
+#book .grim-materials,#book .grim-unknown-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px}
+#book .grim-materials .grim-card,#book .grim-unknown-grid .grim-card{margin-bottom:2px}
+#book .grim-unknown-grid .grim-card-top{gap:6px}
+#book .grim-unknown-grid .grim-card-mark{width:27px;height:27px;flex-basis:27px}
+#book .grim-unknown-grid .grim-card h3{font-size:13px}
+#book .grim-footer{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 13px 10px;min-height:37px;border:1px solid #c69e5b;border-radius:0 0 11px 11px;background:var(--grim-cover);color:#d9bf8e;font:10px/1.25 system-ui,sans-serif}
+#book .grim-footer span:last-child{color:#b4c9c1}
+#book :is(button,input,select,summary):focus-visible{outline:2px solid #946b29;outline-offset:2px}
+@media(max-width:600px) and (orientation:portrait){
+  #book{width:calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));height:calc(100dvh - 22px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:4px;border-radius:13px}
+  #book .grim-header{min-height:65px;padding:9px 10px;gap:7px}
+  #book .grim-emblem{width:43px;height:43px}
+  #book .grim-emblem svg{width:29px;height:29px}
+  #book .stamp{font-size:8px;letter-spacing:.1em}
+  #book h2#bookTitle{font-size:25px}
+  #book #grimoireIdentity{font-size:11px}
+  #book #bookClose{min-width:59px;min-height:44px;padding:7px 8px;font-size:11px}
+  #book #bookPages{display:flex;flex-direction:column}
+  #book .grim-tabs{padding:5px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:none;border-right:0;border-bottom:1px solid #ad884f;overflow:visible}
+  #book .grim-tab{min-height:48px;flex-direction:column;justify-content:center;gap:2px;text-align:center;padding:4px 2px;font-size:10.3px;line-height:1.15}
+  #book .grim-tab .grim-icon{width:20px;height:20px}
+  #book .grim-main{flex:1}
+  #book .grim-tools{padding:7px 8px 4px;gap:5px}
+  #book .grim-search{height:38px;padding:0 6px}
+  #book .grim-search-input{font-size:12px}
+  #book .grim-filter{height:38px;max-width:42%;font-size:10px}
+  #book .grim-panel{padding:7px 9px 17px}
+  #book .grim-chapter{gap:7px;margin-bottom:10px;padding:3px 0 8px}
+  #book .grim-chapter-icon{width:35px;height:35px}
+  #book .grim-chapter-icon .grim-icon{width:23px;height:23px}
+  #book .grim-chapter h2{font-size:22px}
+  #book .grim-chapter p{font-size:11px}
+  #book .grim-stat{padding:7px 4px;gap:0 4px}
+  #book .grim-stat .grim-icon{width:16px;height:16px}
+  #book .grim-stat strong{font-size:15px}
+  #book .grim-stat span{font-size:9px}
+  #book .grim-card{padding:8px 9px}
+  #book .grim-card h3{font-size:15px}
+  #book .grim-card-mark{width:29px;height:29px;flex-basis:29px}
+  #book .grim-badge{font-size:9px;padding:3px 5px}
+  #book .grim-materials{grid-template-columns:1fr}
+  #book .grim-unknown-grid .grim-card-top{flex-wrap:wrap}
+  #book .grim-unknown-grid .grim-badge{max-width:none}
+  #book .grim-footer{font-size:9px;padding:6px 8px;min-height:28px}
+}
+@media(orientation:landscape) and (max-height:600px){
+  #book{width:calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right));height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:4px}
+  #book .grim-header{min-height:55px;padding:5px 10px;gap:10px}
+  #book .grim-emblem{width:42px;height:42px}
+  #book .grim-emblem svg{width:29px;height:29px}
+  #book .stamp{font-size:9px}
+  #book h2#bookTitle{font-size:24px;margin:1px 0}
+  #book #grimoireIdentity{font-size:10px}
+  #book #bookClose{min-height:39px}
+  #book #bookPages{grid-template-columns:158px minmax(0,1fr)}
+  #book .grim-tabs{padding:5px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:3px}
+  #book .grim-tab{min-height:44px;flex-direction:column;justify-content:center;text-align:center;gap:2px;font-size:9px;padding:3px 1px}
+  #book .grim-tab .grim-icon{width:18px;height:18px}
+  #book .grim-tools{padding:5px 9px 3px}
+  #book .grim-search,#book .grim-filter{height:35px}
+  #book .grim-panel{padding:5px 10px 14px}
+  #book .grim-chapter{margin:0 0 9px;padding:4px 0 7px}
+  #book .grim-footer{min-height:24px;padding:5px 8px;font-size:9px}
+}

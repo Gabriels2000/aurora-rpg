@@ -4,13 +4,13 @@
 
 ## Escopo isolado
 - Recepção principal ampliada e galeria longitudinal no mesmo setor.
-- Duas alas laterais no térreo: Oeste e Leste, aproximadamente X [-30, -13.6] e [13.6, 30], Z [-54, -36].
+- Duas alas laterais no térreo: Oeste e Leste, aproximadamente X [-36.6, -13.6] e [13.6, 36.6], Z [-60.4, -30.4].
 - Quatro passagens reais entre a galeria e as alas: duas por lado, nos eixos Z=-50.5 e Z=-39.5.
 - Grande escadaria dupla no término norte; os acessos aos outros sete andares permanecem selados. Nenhum outro andar ou setor é carregado.
 - Saída sul para o pátio preservada no anchor (0, -10.8).
 
 ## Planta e circulação
-- Limites do setor: X [-31, 31], Z [-57.5, -8].
+- Limites do setor: X [-38, 38], Z [-61.5, -8].
 - Galeria central e alas laterais usam um único setor `ground-floor-main`.
 - As quatro passagens têm abertura caminhável; paredes laterais, limites externos, extremidades norte/sul e mobiliário têm colisões próprias.
 - Cada ala recebe piso, corredor central, molduras, pilares, frisos, bancos e marcos decorativos. Geometria estática é agrupada por material.
@@ -39,3 +39,6 @@ O Atlas da Academia abre ao selecionar o minimapa. Usa as mesmas plantas de coli
 
 ## Residências, exploração e descanso
 Cada casa possui sala comunal e dormitório separados, mobiliados e com circulação e colisões próprias. A entrada, retorno, restauração local e transferência portátil preservam o acesso por casa. Duas descobertas opcionais registram páginas no grimório apenas uma vez. Dois estudantes circulam pelo térreo e um guardião flutua na Ala Leste com descarte ao sair. Encerrar o dia só permite concluir a chegada e avançar à manhã do dia 2; aulas ainda não jogáveis não são puladas. Os outros andares e as permissões de visitante continuam planejados.
+
+## Ampliação física das quatro salas laterais
+As galerias da Taça e de Clubes passam a 12,75 × 13,0 m; Retratos e Convivência, 12,75 × 12,6 m. Os eixos e aberturas anteriores permanecem; novas vitrines, bancos, mesa e sofás usam colisores próprios. O atlas usa limites e centros reais, e o teste de grade preserva posições legadas. As quatro portas públicas articuladas abrem por proximidade, mantêm abertura enquanto o personagem atravessa e fecham à distância; acessos restritos permanecem protegidos.

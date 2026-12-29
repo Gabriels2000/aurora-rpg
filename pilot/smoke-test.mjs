@@ -390,21 +390,21 @@ try{
    const probe=(x,z)=>window.__auroraDebug.getHallProbe(x,z).blocked;
    const path=(from,to,z)=>{const step=from<to?0.25:-0.25;for(let x=from;step>0?x<=to:x>=to;x+=step)if(probe(x,z))return false;return true;};
    return {
-     eastNorth:path(13.1,29.3,-50.5),eastSouth:path(13.1,29.3,-39.5),
-     westNorth:path(-13.1,-29.3,-50.5),westSouth:path(-13.1,-29.3,-39.5),
+     eastNorth:path(13.1,35.7,-50.5),eastSouth:path(13.1,35.7,-39.5),
+     westNorth:path(-13.1,-35.7,-50.5),westSouth:path(-13.1,-35.7,-39.5),
      eastCenter:!probe(22.175,-45.25),westCenter:!probe(-22.175,-45.25),
      eastDividerBlocked:probe(14.35,-45.25),westDividerBlocked:probe(-14.35,-45.25),
      eastBenchBlocked:probe(27.6,-45.25),westBenchBlocked:probe(-27.6,-45.25),
-     eastNorthBoundaryBlocked:probe(22.175,-55.5),westNorthBoundaryBlocked:probe(-22.175,-55.5),
-     eastSouthBoundaryBlocked:probe(22.175,-34.8),westSouthBoundaryBlocked:probe(-22.175,-34.8),
-     eastOuterBlocked:probe(30.5,-45.25),westOuterBlocked:probe(-30.5,-45.25),
+     eastNorthBoundaryBlocked:probe(22.175,-60.7),westNorthBoundaryBlocked:probe(-22.175,-60.7),
+     eastSouthBoundaryBlocked:probe(22.175,-30.1),westSouthBoundaryBlocked:probe(-22.175,-30.1),
+     eastOuterBlocked:probe(37.3,-45.25),westOuterBlocked:probe(-37.3,-45.25),
      bounds:window.__auroraDebug.getHallProbe(22.175,-45.25).bounds
    };
  });
  if(!wings.eastNorth||!wings.eastSouth||!wings.westNorth||!wings.westSouth||
     !wings.eastCenter||!wings.westCenter||!wings.eastDividerBlocked||!wings.westDividerBlocked||
     !wings.eastBenchBlocked||!wings.westBenchBlocked||!wings.eastOuterBlocked||!wings.westOuterBlocked||
-    !wings.eastNorthBoundaryBlocked||!wings.westNorthBoundaryBlocked||!wings.eastSouthBoundaryBlocked||!wings.westSouthBoundaryBlocked||wings.bounds.minX!==-31||wings.bounds.maxX!==31)
+    !wings.eastNorthBoundaryBlocked||!wings.westNorthBoundaryBlocked||!wings.eastSouthBoundaryBlocked||!wings.westSouthBoundaryBlocked||wings.bounds.minX!==-38||wings.bounds.maxX!==38)
    throw Error("G0 four-passage/wings collision traversal failed: "+JSON.stringify(wings));
  async function walkHallAxis(key,axis,target,greater){
     await page.keyboard.down(key);
@@ -424,6 +424,14 @@ try{
   await walkHallAxis("a","x",-12.5,true);
   const keyboardWings=await page.evaluate(()=>({position:window.__auroraDebug.player.position.asArray(),room:window.__auroraDebug.room}));
   if(keyboardWings.room!=="hall"||Math.abs(keyboardWings.position[0])>13)throw Error("WASD did not traverse all four G0 passages: "+JSON.stringify(keyboardWings));
+ // Public hinged room doors open on approach from either side and close behind.
+ await page.evaluate(()=>{const d=window.__auroraDebug;d.player.position.set(20.3,0,-50.5);d.collider.position.set(20.3,.86,-50.5);d.camera.target.set(20.3,1.05,-50.5);});
+ await walkHallAxis("a","x",25,true);
+ await page.waitForFunction(()=>window.__auroraDebug.getWingDoorStatus().find(door=>door.id==="door-clubs")?.fraction>.9,undefined,{timeout:10000,polling:100});
+ await walkHallAxis("d","x",19,false);
+ await page.waitForFunction(()=>window.__auroraDebug.getWingDoorStatus().find(door=>door.id==="door-clubs")?.fraction<.02,undefined,{timeout:10000,polling:100});
+ console.log("G0_PUBLIC_DOOR_AUTO_OPEN_CROSS_CLOSE_PASS");
+
   await page.evaluate(()=>{const d=window.__auroraDebug;d.player.position.set(22.175,0,-45.25);d.collider.position.set(22.175,.86,-45.25);d.camera.target.set(22.175,1.05,-45.25);if(!d.saveProgress())throw Error("Could not save east-wing position");});
  await page.reload({waitUntil:"domcontentloaded"});
  await page.waitForFunction(()=>window.__auroraDebug?.room==="hall"&&Math.abs(window.__auroraDebug.player.position.x-22.175)<.1&&Math.abs(window.__auroraDebug.player.position.z+45.25)<.1,undefined,{timeout:90000,polling:100});
@@ -489,8 +497,8 @@ try{
  await page.waitForFunction(()=>!document.querySelector("#sceneTransition").classList.contains("is-active"));
  await page.locator("#todayClose").click();
  console.log("SCHOOL_DAY_END_ONCE_PASS");
- // Export from a separated room beyond the legacy x/z bounds.
- await arrive(26.1,-51.4,"monitor");
+ // Export from the expanded Clubs room beyond the old ±31 bounds.
+ await page.evaluate(()=>{const d=window.__auroraDebug;d.player.position.set(35.7,0,-50.5);d.collider.position.set(35.7,.86,-50.5);d.camera.target.set(35.7,1.05,-50.5);if(!d.saveProgress())throw Error("Expanded wing save failed");});
  await page.locator("#journeyButton").click();
  const [wingDownload]=await Promise.all([page.waitForEvent("download",{timeout:10000}),page.locator("#exportSave").click()]);
  await page.locator("#journey form button").click();
@@ -522,7 +530,14 @@ try{
    if(restoredDay.actionDay!==2||restoredDay.actionBlockIndex!==0||!restoredDay.arrivalDayClosed)throw Error("Day closure not restored from portable save");
    for(const name of ["Selo de matrícula","Lumen","Casa Aurora","3 de 3","Folha dos primeiros arquitetos","Anotação da guardiã","2 / 2 páginas"]) if(!journal.includes(name))throw Error("Grimório missing "+name);
    await second.screenshot({path:"../artifacts/review/grimorio.png"});
-   await second.locator("#book button").click();
+   if(await second.locator("#book [role=tab]").count()!==8)throw Error("Grimoire chapter tabs missing");
+   await second.locator('[data-grim-tab="spells"]').click();
+   if(!(await second.locator("#grimPanel").innerText()).includes("Lanternas acesas · 3 de 3"))throw Error("Learned Lumen disappeared from spell tab");
+   await second.locator('[data-grim-tab="relics"]').click();
+   await second.locator("#grimPanel details summary").first().click();
+   if(!(await second.locator("#grimPanel details[open]").innerText()).includes("três mãos distintas"))throw Error("Discovery detail did not open");
+   console.log("GRIMOIRE_CHAPTER_TABS_AND_DISCOVERY_DETAILS_PASS");
+   await second.locator("#bookClose").click();
    console.log("GRIMOIRE_RESTORED_PASS");
    await second.locator("#journeyButton").click();
    await Promise.all([second.waitForEvent("domcontentloaded"),second.locator("#undoSave").click()]);
@@ -531,7 +546,7 @@ try{
    await second.waitForFunction(()=>window.__auroraAssetStatus?.().courtyardLoaded&&window.__auroraAssetStatus?.().protagonistLoaded,undefined,{timeout:90000,polling:100});
    await second.locator("#journeyButton").click();
    await Promise.all([second.waitForEvent("domcontentloaded"),second.locator("#saveFile").setInputFiles(await wingDownload.path())]);
-   await second.waitForFunction(()=>{const d=window.__auroraDebug,a=window.__auroraAssetStatus?.();return a?.courtyardLoaded&&a?.protagonistLoaded&&d?.room==="hall"&&d.registration===5&&d.getQuestStep()===6&&Math.abs(d.player.position.x-26.1)<.1&&Math.abs(d.player.position.z+51.4)<.1&&d.getSectorStatus().loaded},undefined,{timeout:90000,polling:100});
+   await second.waitForFunction(()=>{const d=window.__auroraDebug,a=window.__auroraAssetStatus?.();return a?.courtyardLoaded&&a?.protagonistLoaded&&d?.room==="hall"&&d.registration===5&&d.getQuestStep()===6&&Math.abs(d.player.position.x-35.7)<.1&&Math.abs(d.player.position.z+50.5)<.1&&d.getSectorStatus().loaded},undefined,{timeout:90000,polling:100});
    await second.locator("#journeyButton").click();
    await Promise.all([second.waitForEvent("domcontentloaded"),second.locator("#undoSave").click()]);
    await second.waitForFunction(()=>window.__auroraDebug?.getQuestStep()===0&&window.__auroraDebug?.room==="court");

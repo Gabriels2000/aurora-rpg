@@ -1,0 +1,148 @@
+import {magicPracticeDiagram} from "./magic-practice-diagram.js";
+import { LESSONS, applyLessonAction, lessonRecord, completedLessons } from "../lesson-engine.js";
+export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearInput,doc=document}) {
+  const element=(tag,text,cls)=>{
+    const node=doc.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;
+  };
+  const style=element("style");
+  style.textContent=`
+    #lessonDialog{box-sizing:border-box;width:min(560px,calc(100vw - 24px));max-height:min(82vh,660px);overflow:auto;overscroll-behavior:contain;border:1px solid #d6b878;border-radius:17px;background:linear-gradient(145deg,#263a4b,#101b29);color:#f3ebd8;padding:18px;box-shadow:0 20px 50px #0009}
+    #lessonDialog::backdrop{background:#051018bb}
+    #lessonDialog header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    #lessonDialog h2{font:700 21px Georgia,serif;margin:0;color:#f5dca7}
+    #lessonDialog h3{font:700 18px Georgia,serif;margin:12px 0 5px;color:#ffe5af}
+    #lessonDialog p{font:14px/1.58 system-ui,sans-serif;margin:8px 0}
+    #lessonDialog button,#lessonOpen{border:1px solid #d6b878;border-radius:10px;min-height:46px;padding:8px 12px;background:#bfa16a;color:#162639;font-weight:800;cursor:pointer}
+    #lessonDialog button:focus-visible,#lessonOpen:focus-visible{outline:3px solid #a0d4e5;outline-offset:2px}
+    #lessonOpen{width:100%;margin:5px 0;font-size:12px}
+    #lessonOpen:disabled,#lessonDialog button:disabled{opacity:.55;cursor:not-allowed}
+    #lessonDialog .lesson-list,#lessonDialog .lesson-actions{display:grid;gap:8px}
+    #lessonDialog .lesson-choice{display:block;text-align:left;background:#1b3447;color:#ffebc2;border-color:#8bafbb}
+    #lessonDialog .lesson-teacher{color:#e2c181;font-weight:800;text-align:left}
+    #lessonDialog .lesson-phase{font-size:11px;letter-spacing:.05em;font-weight:700;color:#a9d0d6}
+    #lessonDialog .lesson-feedback{min-height:24px;color:#ffdfa3}
+    #lessonDialog .lesson-field{position:relative;display:grid;place-items:center;margin:10px 0;height:68px;border-radius:14px;background:radial-gradient(ellipse,#527c8755,#101b29);border:1px solid #9fbece55}
+    #lessonDialog .lesson-field:before{content:"";width:44px;height:44px;position:absolute;border-radius:50%;border:2px solid #c8b48b;box-shadow:inset 0 0 0 8px #7fb6c329}
+    #lessonDialog .lesson-field span{z-index:1;color:#ffe1a6;font-weight:800;font-size:18px}
+    #lessonDialog .lesson-simulation{padding:12px;border:1px solid #a7c6ce66;border-radius:12px;background:linear-gradient(140deg,#34536599,#102933);text-align:center}
+    #lessonDialog .lesson-simulation strong{display:block;font:700 15px Georgia,serif;color:#f5dca7;margin-bottom:6px}
+    #lessonDialog .magic-practice-svg{display:block;width:100%;height:85px;margin:0 auto 5px}
+    #lessonDialog .lesson-simulation p{display:inline-block;padding:5px 8px;margin:2px 0;background:#0b1f30;border-radius:7px;color:#ffebc2;font-weight:700}
+
+    #lessonDialog .lesson-workbench{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;gap:12px;margin:10px 0;padding:10px;border:1px solid #9fbece55;border-radius:12px;background:#182d3b;min-height:74px}
+    #lessonDialog .lesson-workbench[data-kind="potion"]{background:linear-gradient(125deg,#322a4c,#152a36);border-color:#bba1d477}
+    #lessonDialog .lesson-workbench[data-kind="transform"]{background:linear-gradient(125deg,#273c58,#122835);border-color:#a9c6e777}
+    #lessonDialog .lesson-workbench[data-kind="plant"]{background:linear-gradient(125deg,#294738,#122c31);border-color:#a0c39b88}
+    #lessonDialog .lesson-workbench .lab-art{height:59px;display:grid;place-items:center;font-size:36px;font-weight:700;color:#ffe2ad;border-radius:10px;background:#102030b0;border:1px solid #ffffff22;text-align:center}
+    #lessonDialog .lesson-workbench[data-kind="potion"] .lab-art{color:#c5deea}
+    #lessonDialog .lesson-workbench[data-warning="true"] .lab-art{color:#ffb66b;border-color:#ffb66b}
+    #lessonDialog .lesson-workbench[data-kind="plant"] .lab-art{color:#acd5a2}
+    #lessonDialog .lesson-workbench .lab-copy{min-width:0}
+    #lessonDialog .lesson-workbench .lab-copy strong{display:block;color:#ffe2ad;font-size:13px;line-height:1.3}
+    #lessonDialog .lesson-workbench .lab-copy p{margin:4px 0;font-size:12px;line-height:1.4}
+    #lessonDialog .lesson-workbench .lab-count{font-weight:700;color:#b3dbe2;font-size:11px}
+    @media(max-height:460px){#lessonDialog .lesson-workbench{grid-template-columns:48px minmax(0,1fr);gap:8px;padding:7px;min-height:52px}#lessonDialog .lesson-workbench .lab-art{height:43px;font-size:27px}}
+    #lessonDialog .lesson-close{background:#1b3447;color:#ffebc2;min-width:46px}
+    #lessonSummary{margin:4px 0;color:#d0dbe3;font-size:10px;line-height:1.45}
+  `;
+  doc.head.append(style);
+  const section=element("section",undefined,"today-section");section.id="lessonAccess";
+  const heading=element("h3","AULAS-PILOTO");
+  const button=element("button","Abrir caderno de aulas");button.type="button";button.id="lessonOpen";button.setAttribute("aria-describedby","lessonSummary");
+  const summary=element("p");summary.id="lessonSummary";summary.setAttribute("aria-live","polite");
+  section.append(heading,button,summary);
+  const agenda=doc.getElementById("todayAgenda");
+  // Positioned before the long daily schedule, including on small touch screens.
+  agenda.closest(".today-section").before(section);
+  const dialog=element("dialog");dialog.id="lessonDialog";dialog.setAttribute("aria-labelledby","lessonHeading");
+  const header=element("header"),title=element("h2","Caderno de aulas");title.id="lessonHeading";
+  const close=element("button","Fechar","lesson-close");close.type="button";close.setAttribute("aria-label","Fechar caderno de aulas");
+  header.append(title,close);dialog.append(header);
+  const body=element("div");body.id="lessonBody";dialog.append(body);doc.body.append(dialog);
+  let active=null,feedback="";
+  const prerequisitesMet=lesson=>lesson.prerequisites.every(id=>lessonRecord(getProgress(),id)?.completed);
+  function refresh(){
+    const count=completedLessons(getProgress()).length;
+    button.disabled=!available();
+    summary.textContent=available()?count+" / "+LESSONS.length+" aulas-piloto concluídas. As demais aulas permanecem planejadas.":
+      "As práticas-piloto ficam disponíveis depois do encerramento da chegada.";
+  }
+  function control(label,click,cls,id){
+    const b=element("button",label,cls);b.type="button";if(id)b.dataset.lessonAction=id;b.addEventListener("click",click);return b;
+  }
+  function perform(action){
+    const outcome=applyLessonAction(getProgress(),active,action);
+    if(outcome.changed && !saveProgress(outcome.progress)){
+      feedback="Não foi possível guardar esta etapa. Confira o armazenamento e tente novamente.";
+      render();return;
+    }
+    feedback=outcome.message;
+    refresh();render();
+  }
+  function render(){
+    body.replaceChildren();
+    if(!active){
+      body.append(element("p",LESSONS.length+" módulos interativos de introdução. As demais aulas permanecem planejadas; não substituem o calendário letivo completo."));
+      const list=element("div",undefined,"lesson-list");
+      for(const lesson of LESSONS){
+        const record=lessonRecord(getProgress(),lesson.id),locked=!prerequisitesMet(lesson);
+        const b=control(lesson.discipline+" · "+lesson.title+" — "+(record.completed?"Concluída":locked?"Bloqueada: conclua a aula anterior":record.stage?"Continuar":"Começar"),
+          ()=>{active=lesson.id;feedback="";render();},undefined,lesson.id);
+        b.dataset.lessonId=lesson.id;
+        b.disabled=locked;
+        list.append(b);
+      }
+      body.append(list);return;
+    }
+    const lesson=LESSONS.find(l=>l.id===active),record=lessonRecord(getProgress(),active);
+    body.append(control("← Voltar às aulas",()=>{active=null;feedback="";render();},"lesson-close","back"));
+    body.append(element("h3",lesson.discipline+" · "+lesson.title),element("p",lesson.teacher,"lesson-teacher"));
+    if(record.completed){
+      body.append(element("p",lesson.stages.length+"/"+lesson.stages.length+" · Domínio registrado no grimório.","lesson-phase"),
+        element("p","Você concluiu a prática acompanhada, o exercício individual, o feedback e a aplicação final."));
+      return;
+    }
+    const stage=lesson.stages[record.stage];
+    const phase=element("p",(record.stage+1)+"/"+lesson.stages.length+" · "+stage.phase,"lesson-phase");phase.dataset.stage=String(record.stage);
+    body.append(phase,element("p",stage.text));
+    if(stage.simulation){
+      const sim=element("section",undefined,"lesson-simulation");
+      sim.setAttribute("aria-label","Simulação de prática");
+      sim.dataset.simulationStep=String(record.step);
+      sim.append(element("strong",stage.simulation.caption));
+      const diagram=magicPracticeDiagram(doc,stage.simulation.kind,record.step,stage.order.length);
+      if(diagram)sim.append(diagram);
+      sim.append(element("p",stage.simulation.states[record.step]||"Aguardando ação"));
+      body.append(sim);
+    }
+    if(stage.board){
+      const board=stage.board,state=board.states[record.step]??board.states[0];
+      const field=element("div",undefined,"lesson-workbench");field.dataset.kind=board.kind;field.dataset.step=String(record.step);
+      if(board.kind==="potion"&&board.label==="Aviso de instabilidade"&&record.step===0)field.dataset.warning="true";
+      const glyph=board.kind==="potion"?"⚗":board.kind==="plant"?"❧":(state.match(/[□○△◇]/)?.[0]??"◇");
+      const artwork=element("span",glyph,"lab-art");artwork.setAttribute("aria-hidden","true");
+      const copy=element("div",undefined,"lab-copy");
+      copy.append(element("strong",board.label),element("p",state));
+      if(stage.type==="sequence")copy.append(element("span",record.step+" / "+stage.order.length+" ações corretas","lab-count"));
+      field.append(artwork,copy);field.setAttribute("aria-label",board.label+" — "+state);body.append(field);
+    }else if(stage.type==="sequence"){
+      const field=element("div",undefined,"lesson-field");
+      field.append(element("span",record.step+" / "+stage.order.length));field.setAttribute("aria-label","Etapas práticas concluídas");
+      body.append(field);
+    }
+    if(stage.type==="sequence"&&stage.guided)body.append(element("p","Professor: "+stage.options.find(o=>o.id===stage.order[record.step]).label+"."));
+    const message=element("p",feedback,"lesson-feedback");message.id="lessonFeedback";message.setAttribute("role","status");message.setAttribute("aria-live","polite");body.append(message);
+    const actions=element("div",undefined,"lesson-actions");
+    if(stage.type==="dialogue")actions.append(control("Continuar",()=>perform({type:"continue"}),undefined,"continue"));
+    else for(const option of stage.options) actions.append(control(option.label,()=>perform({type:"select",id:option.id}),"lesson-choice",option.id));
+    body.append(actions);
+  }
+  function open(id=null){
+    if(!available()||!canOpen())return false;
+    clearInput();const requested=LESSONS.find(l=>l.id===id);active=requested&&prerequisitesMet(requested)?id:null;feedback="";render();dialog.showModal();return true;
+  }
+  button.addEventListener("click",()=>open());
+  close.addEventListener("click",()=>dialog.close());
+  dialog.addEventListener("close",clearInput);
+  refresh();return {dialog,open,refresh};
+}

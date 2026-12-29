@@ -1,3 +1,9 @@
+import {isValidTemporusBond} from "./temporus-quest.js";
+import {narrativeProgressCoherent,narrativeFacts} from "./narrative-engine.js";
+import {validHousingWing} from "./residence-wings.js";
+import {isValidLessonProgress} from "./lesson-engine.js";
+import {academicById,academicPlan,canRestoreAcademicPosition} from "./academic-sectors.js";
+import {academicStateFromSave,isAcademicAccessValid} from "./academic-access.js";
 import {plan as hallPlan} from "./reception.js";
 import {gardenPlan,gardenBlocked,gardenAuthorized} from "./greenhouse-garden.js";
 import {residenceById,residencePlan,residenceBlocked,canEnterResidence} from "./house-residence.js";
@@ -14,7 +20,8 @@ function check(data) {
   const [pos,story,wallet,hp,school]=data.records;
   requireValid(data.records.every(r=>r===null||r?.version===1));
   const residence=typeof pos?.room==="string"&&pos.room.startsWith("residence-")?residenceById(pos.room):null;
-  const bounds=residence?residencePlan(residence.id).bounds:pos?.room==="garden"?gardenPlan.bounds:pos?.room==="hall"?hallPlan.bounds:pos?.room==="court"?legacyCourtSaveBounds:null;
+  const academic=academicById(pos?.room),academicState=academicStateFromSave(story,wallet);
+  const bounds=academic?academicPlan(academic.id,academicState).bounds:residence?residencePlan(residence.id,story?.housingWing).bounds:pos?.room==="garden"?gardenPlan.bounds:pos?.room==="hall"?hallPlan.bounds:pos?.room==="court"?legacyCourtSaveBounds:null;
   requireValid(bounds&&Number.isFinite(pos?.x)&&Number.isFinite(pos.z)&&pos.x>=bounds.minX&&pos.x<=bounds.maxX&&pos.z>=bounds.minZ&&pos.z<=bounds.maxZ);
   requireValid(Number.isInteger(story?.questStep)&&story.questStep>=0&&story.questStep<=6&&typeof story.spellUnlocked==="boolean");
   requireValid([null,"Aurora","Raizalta","Brumafria"].includes(story.selectedHouse));
@@ -23,11 +30,24 @@ function check(data) {
   if(story.questStep===6)requireValid(story.selectedHouse&&story.spellUnlocked&&story.litLanterns.length===3);
   if(pos.room==="hall"||story.registration)requireValid(story.questStep===6&&wallet?.cutsceneCompleted);
   if(pos.room==="garden")requireValid(gardenAuthorized(story,wallet)&&!gardenBlocked(pos.x,pos.z));
-  if(residence)requireValid(pos.room===residence.sector&&gardenAuthorized(story,wallet)&&canEnterResidence(residence.id,{selectedHouse:story.selectedHouse,registration:story.registration})&&!residenceBlocked(residence.id,pos.x,pos.z));
+  requireValid(validHousingWing(story.housingWing));
+  // A legacy save has no assignment; private positions must be reached using
+  // an explicit first-year assignment after registration in the same house.
+  if(story.housingWing!=null)requireValid(gardenAuthorized(story,wallet));
+  if(residence)requireValid(pos.room===residence.sector&&gardenAuthorized(story,wallet)&&canEnterResidence(residence.id,{selectedHouse:story.selectedHouse,registration:story.registration})&&!residenceBlocked(residence.id,pos.x,pos.z,story.housingWing));
   // Arrival-day closure is optional for old Aurora.1 backups, but may not
   // claim completion before the actually implemented story and matrícula.
   if(story.arrivalDayClosed!==undefined)requireValid(typeof story.arrivalDayClosed==="boolean");
   if(story.arrivalDayClosed)requireValid(Number.isSafeInteger(story.actionDay)&&story.actionDay>=2&&story.actionBlockIndex===0&&story.questStep===6&&story.registration===5&&wallet?.cutsceneCompleted===true);
+  if(story.lessonProgress!==undefined){
+    requireValid(isValidLessonProgress(story.lessonProgress));
+    if(Object.keys(story.lessonProgress.records).length)requireValid(story.arrivalDayClosed===true);
+  }
+  if(story.narrativeProgress!==undefined)
+    requireValid(narrativeProgressCoherent(story.narrativeProgress,narrativeFacts(story,wallet)));
+  if(story.academicAccess!==undefined)requireValid(isAcademicAccessValid(story.academicAccess,{...story,prepared:wallet?.cutsceneCompleted===true,cutsceneCompleted:wallet?.cutsceneCompleted===true}));
+  if(academic)requireValid(canRestoreAcademicPosition(academic.id,pos.x,pos.z,academicState));
+  requireValid(isValidTemporusBond(story,wallet));
   if(wallet)requireValid(Number.isFinite(wallet.studentCoins)&&Array.isArray(wallet.inventory)&&wallet.inventory.every(item=>typeof item?.id==="string"&&Number.isInteger(item.quantity)&&item.quantity>0));
   if(hp)requireValid(Number.isFinite(hp.hp)&&Number.isFinite(hp.maxHp)&&hp.maxHp>0&&hp.hp>=0&&hp.hp<=hp.maxHp);
   if(school)requireValid(school.events&&typeof school.events==="object"&&Array.isArray(school.earnedTitles)&&school.completedAt&&Object.values(school.events).every(e=>["active","completed"].includes(e?.status)&&Array.isArray(e.completedObjectives)));
@@ -41,7 +61,7 @@ function write(data) {
 }
 function summary(data) {
   const [p,s]=data.records;
-  return (s.selectedHouse||"Sem casa")+" · "+(residenceById(p.room)?.name??(p.room==="garden"?"Jardins":p.room==="hall"?"Térreo":"Pátio"))+" · Jornada "+s.questStep+"/6 · Matrícula "+s.registration+"/5";
+  return (s.selectedHouse||"Sem casa")+" · "+(academicById(p.room)?.label??residenceById(p.room)?.name??(p.room==="garden"?"Jardins":p.room==="hall"?"Térreo":"Pátio"))+" · Jornada "+s.questStep+"/6 · Matrícula "+s.registration+"/5";
 }
 export function mountJourney({flush,freeze}) {
   const el=id=>document.getElementById(id);

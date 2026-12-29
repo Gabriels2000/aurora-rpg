@@ -11,7 +11,7 @@ export function arrivalComplete(state) {
 }
 export function endDayStatus(state) {
   if (!state.scheduleReady) return {enabled:false,message:"Carregando a agenda da Academia."};
-  if (state.arrivalDayClosed) return {enabled:false,message:"A chegada foi encerrada. As próximas aulas ainda não estão disponíveis nesta versão; você pode continuar explorando."};
+  if (state.arrivalDayClosed) return {enabled:false,message:"A chegada foi encerrada. As aulas-piloto disponíveis estão no caderno; as demais permanecem planejadas. Você pode continuar explorando."};
   if (!arrivalComplete(state)) return {enabled:false,message:"Conclua a chegada, aprenda Lumen, acenda as três lanternas, escolha sua casa, prepare os materiais e obtenha o selo de matrícula."};
   return {enabled:true,message:"Chegada e matrícula concluídas. Descanse para iniciar a próxima manhã; as aulas futuras permanecem planejadas."};
 }
@@ -26,5 +26,5 @@ export function nextArrivalDay(state) {
   // those to their current day rather than inventing more school days.
   const actionDay=Math.max(2,Number.isSafeInteger(state.actionDay) ? state.actionDay : 1);
   return {ok:true,actionDay,actionBlockIndex:0,arrivalDayClosed:true,
-    message:"Dia da chegada encerrado. Bem-vindo à próxima manhã! As próximas aulas ainda não estão disponíveis nesta versão."};
+    message:"Dia da chegada encerrado. Bem-vindo à próxima manhã! As aulas-piloto disponíveis estão no caderno; as demais permanecem planejadas."};
 }

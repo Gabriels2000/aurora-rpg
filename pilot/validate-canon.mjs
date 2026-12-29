@@ -139,8 +139,9 @@ assert.equal(world.canonicalScopeExclusions.singlePet.id, "coelho_temporus");
 assert.equal(world.canonicalScopeExclusions.singlePet.functions.length, 6);
 assert.equal(world.canonicalScopeExclusions.singlePet.name, "Coelho Temporus");
 assert.equal(world.canonicalScopeExclusions.singlePet.appearance, "coelho branco");
-assert.equal(world.canonicalScopeExclusions.singlePet.asset.modelPresent, false);
-assert.equal(world.canonicalScopeExclusions.singlePet.asset.modelStatus, "NÃO IMPLEMENTADO");
+assert.equal(world.canonicalScopeExclusions.singlePet.asset.modelPresent, true);
+assert.equal(world.canonicalScopeExclusions.singlePet.asset.modelStatus, "IMPLEMENTADO");
+assert.deepEqual(world.canonicalScopeExclusions.singlePet.implementedFunctions,["farejar personagens próximos por fenda visual"]);
 assert.equal(world.schoolSystems.houseCup.status, "NÃO IMPLEMENTADO");
 assert.deepEqual(world.schoolSystems.moralityDiscipline.levels.map(x=>x.name), ["Leve","Moderada","Grave","Muito grave"]);
 assert.deepEqual(world.schoolSystems.relationships.dimensions, ["amizade","rivalidade","confiança"]);
@@ -170,8 +171,14 @@ assert.equal(faculty.elowen.officialRole, "Monitora veterana da Casa Aurora e as
 
 assert.equal(story.annualArcs.length, 8, "eight annual story arcs");
 assert.equal(story.petCanon.ref, "coelho_temporus");
-assert.equal(story.petCanon.modelPresent, false);
-assert.equal(story.petCanon.modelStatus, "NÃO IMPLEMENTADO");
+assert.equal(story.petCanon.modelPresent, true);
+assert.equal(story.petCanon.modelStatus, "IMPLEMENTADO");
+assert.deepEqual(story.petCanon.implementedFunctions,["farejar personagens próximos por fenda visual"]);
+assert.deepEqual(systems.pets.implementedFunctions,story.petCanon.implementedFunctions);
+assert.match(world.canonicalScopeExclusions.singlePet.status,/PARCIALMENTE IMPLEMENTADO/);
+assert.match(story.petCanon.status,/PARCIALMENTE IMPLEMENTADO/);
+assert.ok(fs.existsSync(path.join(root,"src","temporus-follower.js")));
+assert.ok(fs.existsSync(path.join(root,"src","temporus-quest.js")));
 assert.equal(story.petCanon.name, "Coelho Temporus");
 assert.equal(story.petCanon.appearance, "coelho branco");
 assert.equal(story.petCanon.onlyPet, true);

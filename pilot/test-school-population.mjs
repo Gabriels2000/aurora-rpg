@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {NullEngine,Scene,TransformNode} from '@babylonjs/core';
+import {blocked} from './src/reception.js';
+import {SCHOOL_HOUSES,createStudentRoster,createFacultyRoster,schoolClock,studentDuty,teacherDuty,residentCandidates,validPopulationRoutes,GROUND_POPULATION_ROUTES,mountSchoolPopulation} from './src/school-population.js';
+const base=createStudentRoster(),expanded=createStudentRoster(48),faculty=createFacultyRoster();
+assert.equal(base.length,192);assert.equal(expanded.length,384);assert.equal(faculty.length,36);assert.equal(new Set(faculty.map(p=>p.id)).size,faculty.length);
+assert.equal(new Set(base.map(p=>p.id)).size,192);assert.equal(new Set(expanded.map(p=>p.id)).size,384);
+const expandedIds=new Set(expanded.map(p=>p.id));assert(base.every(p=>expandedIds.has(p.id)));
+for(let y=1;y<=8;y++)for(const h of SCHOOL_HOUSES){assert.equal(base.filter(p=>p.year===y&&p.house===h).length,8);assert.equal(expanded.filter(p=>p.year===y&&p.house===h).length,16);}
+assert(base.some(p=>p.id==='student-lyra'));assert(base.some(p=>p.id==='student-cassian'));assert.throws(()=>createStudentRoster(49));
+const classClock=schoolClock({actionDay:8,actionBlockIndex:2}),sleepClock=schoolClock({actionDay:8,actionBlockIndex:12});
+assert.equal(classClock.subject,'Magia');assert.equal(classClock.area,'charms');
+const celestine=faculty.find(x=>x.name==='Celestine Arvand');assert.equal(teacherDuty(celestine,classClock).area,'charms');
+assert.equal(teacherDuty(celestine,classClock).activity,'teaching');
+assert.equal(studentDuty(base.find(x=>x.id==='student-lyra'),classClock).area,'charms');
+assert.equal(studentDuty(base.find(x=>x.id==='student-lyra'),sleepClock).area,'residence-raizalta');
+const arrival=residentCandidates(base,faculty,schoolClock());assert(arrival.some(a=>a.person.id==='student-lyra'));assert(arrival.some(a=>a.person.id==='student-cassian'));
+assert(!arrival.some(a=>['director','veyr','elowen','student'].includes(a.person.id)));
+assert.equal(validPopulationRoutes(GROUND_POPULATION_ROUTES,blocked).length,12);
+const engine=new NullEngine(),scene=new Scene(engine),sector=new TransformNode('ground',scene);let clock={actionDay:1,actionBlockIndex:2};
+const population=mountSchoolPopulation(scene,sector,{blocked,getClock:()=>clock});
+for(let t=0;t<3;t+=.05)population.update({x:0,z:-40},t);
+const before=population.snapshot();assert.equal(before.active.length,8);assert(before.active.some(x=>x.kind==='teacher'));assert(before.active.every(x=>!blocked(x.x,x.z)));assert.equal(before.batchMeshes,5);assert(before.activeBatches<=5);assert.equal(before.instances,24);
+for(let t=3;t<5;t+=.05)population.update({x:0,z:-40},t);const later=population.snapshot();assert(later.active.some(x=>{const y=before.active.find(p=>p.id===x.id);return y&&Math.hypot(x.x-y.x,x.z-y.z)>.3;}));
+population.update({x:-27.8,z:-40.5},5);const book=population.snapshot().floatingTome;assert.equal(book.enabled,true);assert.notEqual(book.y,2.40);
+clock={actionDay:8,actionBlockIndex:12};population.update({x:0,z:-40},5);const night=population.snapshot();assert(night.active.every(x=>x.kind==='teacher'));assert.equal(night.clockKey,'8:12');
+population.update({x:0,z:20},5.2);assert.equal(population.snapshot().active.length,0);population.dispose();population.dispose();assert.equal(scene.meshes.length,0);assert.equal(scene.materials.length,0);assert.equal(population.disposed,true);scene.dispose();engine.dispose();
+console.log('SCHOOL_POPULATION_STABLE_ROSTER_SCHEDULE_ROUTES_BOUNDED_POOL_PASS');

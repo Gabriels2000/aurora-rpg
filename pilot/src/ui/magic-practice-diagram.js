@@ -1,0 +1,74 @@
+// Low-cost inline SVG for the current accepted step of a classroom simulation.
+// No renderer scene, audio, external asset, or world spell state is involved.
+const svgNS="http://www.w3.org/2000/svg";
+const kinds=new Set(["focus","stance","lumen","trace","beam","ventus","motus","aqua","clarus"]);
+export function magicPracticeDiagram(doc,kind,step,total){
+  if(!kinds.has(kind))return null;
+  const svg=doc.createElementNS(svgNS,"svg");
+  const create=(tag,attrs)=>{const node=doc.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));svg.append(node);return node;};
+  const shape=(x,y,w,h,fill,stroke="#c5b27c",rx=5)=>create("rect",{x,y,width:w,height:h,rx,fill,stroke,"stroke-width":2});
+  const circle=(cx,cy,r,fill,stroke="#c5b27c")=>create("circle",{cx,cy,r,fill,stroke,"stroke-width":2});
+  const path=(d,stroke="#c6dbe3",width=3,fill="none",extra={})=>create("path",{d,fill,stroke,"stroke-width":width,"stroke-linecap":"round","stroke-linejoin":"round",...extra});
+  const active=step/Math.max(1,total);
+  svg.setAttribute("viewBox","0 0 280 90");
+  svg.setAttribute("aria-hidden","true");
+  svg.setAttribute("focusable","false");
+  svg.classList.add("magic-practice-svg");
+  shape(2,2,276,86,"#102533","#748c9b",11);
+  path("M18 71H262","#52728a",1);
+  if(kind==="focus"){
+    circle(90,43,27,"#253d4f");circle(90,43,9,step?"#edcf80":"#546779");
+    circle(190,43,27,"#253d4f","#688497");circle(190,43,9,"#445c6e","#688497");
+    if(step>0)circle(90,43,18,"none","#ecc66d");
+    if(step>1)path("M90 11V23M90 63V75M58 43H70M110 43H122","#9ed7e7",2);
+  }else if(kind==="stance"){
+    circle(140,20,8,"#d9bf8b");
+    path("M140 29V52M140 52L115 72M140 52L165 72","#d9bf8b",4);
+    path(step?"M140 34L162 42L179 35":"M140 34L151 53L166 57","#b9d8da",4);
+    path("M140 34L125 46L114 43","#b9d8da",4);
+    shape(105,73,70,4,step?"#72ab95":"#658093",step?"#72ab95":"#658093",2);
+  }else if(kind==="lumen"){
+    shape(185,25,53,36,"#273845");
+    path("M204 38H224M200 46H222M205 54H217",step>1?"#fff2b5":"#617c8b",2);
+    path("M48 55L77 43","#ac8f5b",5);
+    if(step>1){path("M78 43L186 25L186 61Z","#dfbc65",1,"#d7af5950");circle(79,43,6,"#ffdf8d","#fff1af");}
+  }else if(kind==="trace"){
+    const points=[[42,55],[95,23],[156,56],[232,24]];
+    const n=total===3?3:4;
+    const guide=points.slice(0,n).map(p=>p.join(" ")).join("L");
+    path("M"+guide,"#678295",2,"none",{"stroke-dasharray":"4 5"});
+    const segmentCount=Math.min(n-1,step);
+    if(segmentCount>0)path("M"+points.slice(0,segmentCount+1).map(p=>p.join(" ")).join("L"),"#f2d889",4);
+    for(let i=0;i<n;i++)circle(...points[i],4,i<=segmentCount&&step>0?"#ffe69e":"#3f5868");
+  }else if(kind==="beam"){
+    for(const [x,y] of [[226,22],[226,45],[226,68]])circle(x,y,9,y===45&&step>1?"#d0aa68":"#31465a");
+    path("M48 54L77 45","#ae9865",5);
+    if(step>0)path("M78 45H214",step>1?"#ffe09a":"#6b96ab",step>1?3:1,"none",step>1?{}:{"stroke-dasharray":"5 6"});
+  }else if(kind==="ventus"){
+    shape(31,55,218,16,"#293e4c","#857a57",4);
+    path("M200 52V72","#d0bc80",2);
+    const x=step>1?187:72;
+    path(`M${x} 53q14 -29 28 -24q-6 23 -28 24Zm0 0l19 -13`,"#e4cf9b",2,"#8daab5");
+    if(step>0)for(let i=0;i<3;i++)path(`M33 ${20+i*11}q65 -12 132 9`,"#91dce2",2,"none",{"stroke-dasharray":step>1?"":"4 5"});
+  }else if(kind==="motus"){
+    shape(31,48,217,23,"#334f57","#807c55",3);
+    shape(199,45,32,29,"#142f42","#8ac3a7",3);
+    const x=step>1?202:60;
+    shape(x,48,26,23,"#bd9b5b","#f1d68b",2);
+    if(step===1)path("M85 42H214M205 34L215 42L205 50","#8ed3ed",2);
+  }else if(kind==="aqua"){
+    for(const x of [82,164]){
+      path(`M${x} 22L${x+5} 72H${x+42}L${x+47} 22`,"#b5ccd9",3);
+      path(`M${x+5} 47H${x+42}`,"#ddb975",1,"none",{"stroke-dasharray":"4 4"});
+      if(active>=.5&&(x===82||active>=.75))shape(x+7,48,33,20,"#4d9dc5","#81d9e4",2);
+    }
+    if(step===1)path("M60 12Q84 16 102 31","#91dce2",2);
+  }else if(kind==="clarus"){
+    shape(47,18,76,47,"#2b4a58");shape(155,18,76,47,"#2b4a58");
+    const sharp=step>1;
+    path("M65 51L84 31L105 51",sharp?"#ccf6ff":"#688b9c",sharp?4:2,"none",sharp?{}:{"stroke-dasharray":"2 5"});
+    path("M173 51L192 31L212 51Z",sharp?"#b1cfda":"#688b9c",sharp?3:2,"none",sharp?{}:{"stroke-dasharray":"2 5"});
+    if(step>2)path("M66 74L75 80L89 68","#90d7b3",3);
+  }
+  return svg;
+}

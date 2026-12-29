@@ -1,0 +1,58 @@
+import {LESSONS} from "./lesson-content.js";
+export {LESSONS};
+const find=id=>LESSONS.find(l=>l.id===id);
+const plainRecord=v=>v!==null && typeof v==="object" && !Array.isArray(v);
+const defaultRecord=()=>({stage:0,step:0,mistakes:0});
+export const emptyLessonProgress=()=>({version:1,records:{}});
+export function isValidLessonProgress(progress){
+  if(!plainRecord(progress)||progress.version!==1||!plainRecord(progress.records))return false;
+  return Object.entries(progress.records).every(([id,r])=>{
+    const l=find(id);
+    if(!l||!plainRecord(r)||!Number.isInteger(r.stage)||r.stage<0||r.stage>l.stages.length||
+      !Number.isInteger(r.step)||r.step<0||!Number.isInteger(r.mistakes)||r.mistakes<0||r.mistakes>9999)return false;
+    const stage=l.stages[r.stage];
+    if(!(stage?.type==="sequence"?r.step<stage.order.length:r.step===0))return false;
+    // Imported and local lesson records cannot skip the prerequisite chain.
+    return l.prerequisites.every(p=>find(p)&&progress.records[p]?.stage===find(p).stages.length);
+  });
+}
+export function normalizeLessonProgress(progress){
+  if(!isValidLessonProgress(progress))return emptyLessonProgress();
+  return {version:1,records:Object.fromEntries(Object.entries(progress.records).map(([id,r])=>[id,{stage:r.stage,step:r.step,mistakes:r.mistakes}]))};
+}
+export function lessonRecord(progress,id){
+  const l=find(id);if(!l)return null;
+  const r=progress.records[id]||defaultRecord();
+  return {...r,completed:r.stage===l.stages.length};
+}
+export function completedLessons(progress){return isValidLessonProgress(progress)?LESSONS.filter(l=>lessonRecord(progress,l.id).completed):[];}
+
+export function applyLessonAction(progress,id,action){
+  if(!isValidLessonProgress(progress))return {changed:false,ok:false,progress,message:"O progresso da aula está indisponível."};
+  const l=find(id),r=l?lessonRecord(progress,id):null;
+  if(!l||!r)return {changed:false,ok:false,progress,message:"Aula ainda não disponível."};
+  if(r.completed)return {changed:false,ok:true,completed:true,progress,message:"Domínio já registrado no grimório."};
+  if(l.prerequisites.some(p=>!lessonRecord(progress,p)?.completed))return {changed:false,ok:false,progress,message:"Complete primeiro a aula anterior."};
+  const stage=l.stages[r.stage];
+  let next={stage:r.stage,step:r.step,mistakes:r.mistakes};
+  const advance=()=>{next.stage++;next.step=0;};
+  let message="",ok=true;
+  if(stage.type==="dialogue"){
+    if(action?.type!=="continue")return {changed:false,ok:false,progress,message:"Continue o diálogo do professor antes de praticar."};
+    advance();
+  }else{
+    if(action?.type!=="select")return {changed:false,ok:false,progress,message:"Escolha uma ação para continuar."};
+    const option=stage.options.find(o=>o.id===action.id);
+    if(!option)return {changed:false,ok:false,progress,message:"Ação indisponível nesta etapa."};
+    const expected=stage.type==="choice"?stage.correct:stage.order[r.step];
+    if(option.id!==expected){
+      ok=false;next.mistakes=Math.min(9999,r.mistakes+1);message=option.feedback;
+    }else{
+      message=stage.type==="choice"?option.feedback:(stage.simulation?.states[r.step+1]||"Ação correta.");
+      if(stage.type==="choice"||r.step+1===stage.order.length)advance();else next.step++;
+    }
+  }
+  const completed=next.stage===l.stages.length;
+  if(completed)message="Domínio registrado no grimório: "+l.title+".";
+  return {changed:true,ok,completed,message,progress:{version:1,records:{...progress.records,[id]:next}}};
+}

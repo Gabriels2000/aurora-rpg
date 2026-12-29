@@ -19,8 +19,8 @@ export function routePose(route,seconds){
   }
   return {x:w[0][0],z:w[0][1],yaw:0};
 }
-export function verifyLifeRoutes(blocked){
-  for(const route of castleLifeRoutes){
+export function verifyLifeRoutes(blocked,routes=castleLifeRoutes){
+  for(const route of routes){
     const w=route.waypoints;
     for(let i=0;i<w.length;i++){
       const a=w[i],b=w[(i+1)%w.length],steps=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.18));
@@ -29,8 +29,8 @@ export function verifyLifeRoutes(blocked){
   }
   return true;
 }
-export function mountCastleLife(scene,parent,{blocked}){
-  if(!verifyLifeRoutes(blocked))throw Error("Castle life route intersects a wall or obstacle");
+export function mountCastleLife(scene,parent,{blocked,routes=castleLifeRoutes}){
+  if(!verifyLifeRoutes(blocked,routes))throw Error("Castle life route intersects a wall or obstacle");
   const root=new TransformNode("Vida do térreo",scene);root.parent=parent;
   const mats=[];
   const material=(name,hex,{alpha=1,emissive=0}={})=>{
@@ -47,7 +47,7 @@ export function mountCastleLife(scene,parent,{blocked}){
   const sphere=(x,y,z,dx,dy,dz)=>at(MeshBuilder.CreateSphere("forma",{diameterX:dx,diameterY:dy,diameterZ:dz,segments:6},scene),x,y,z);
   const cylinder=(x,y,z,dt,db,h)=>at(MeshBuilder.CreateCylinder("forma",{diameterTop:dt,diameterBottom:db,height:h,tessellation:10},scene),x,y,z);
   const box=(x,y,z,w,h,d)=>at(MeshBuilder.CreateBox("forma",{width:w,height:h,depth:d},scene),x,y,z);
-  const actors=castleLifeRoutes.map((r,i)=>{
+  const actors=routes.map((r,i)=>{
     const node=new TransformNode(r.name,scene);node.parent=root;
     if(r.kind==="ghost"){
       batch(node,spectral,[cylinder(0,.65,0,.65,0,1.50),sphere(0,1.43,0,.8,.56,.57),sphere(0,1.98,0,.55,.63,.50),sphere(-.43,1.24,0,.18,.72,.19),sphere(.43,1.24,0,.18,.72,.19)],"Guardião • silhueta espectral");
