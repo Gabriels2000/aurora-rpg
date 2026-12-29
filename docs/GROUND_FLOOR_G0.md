@@ -14,6 +14,11 @@
 - A galeria acrescenta cerca de 25 m de profundidade ao térreo sem carregar qualquer outro andar.
 - Colunas, vigas, frisos e vitrais compartilham os materiais/batches já existentes; nenhuma luz dinâmica ou dependência nova.
 
+## Estado real de carregamento
+- O salão é criado sob demanda na primeira entrada e permanece retido/desabilitado ao sair.
+- Descarte real via `SectorManager` ainda NÃO implementado; nenhum outro setor deve ser carregado até existir unload/dispose verificável.
+- Portanto, o requisito de descarregar antes de carregar outro setor continua PENDENTE.
+
 ## Gate G0 — ainda pendente
 - `anchorVerified: false`
 - `assetPath: null`
