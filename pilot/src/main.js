@@ -355,7 +355,7 @@ function enforceLightBudget() {
       light.dispose();
     }
   }
-  return scene.lights.length;
+  return scene.lights.filter(light => light.isEnabled()).length;
 }
 // GLTF lights are registered while the loader is still resolving nodes.
 // Intercept them at registration time: disposing them only in the import

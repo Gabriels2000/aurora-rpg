@@ -130,7 +130,7 @@ try{
  const startup=await page.evaluate(()=>({cameraButton:Boolean(document.querySelector("#cameraRotate")),assetCredit:document.querySelector("#assetCredit")?.textContent,fps:document.querySelector("#fps")?.textContent,build:document.querySelector("#buildCommit")?.textContent,statusClass:document.querySelector("#status")?.className,audio:document.querySelectorAll("audio,button[aria-label*=som i],button[aria-label*=audio i]").length,interactVisible:getComputedStyle(document.querySelector("#touchInteract")).display!=="none",fallbackVisible:window.__auroraDebug.player.getChildMeshes().some(m=>m.name.startsWith("player-")&&m.visibility>0),activeLights:window.__auroraDebug.scene.lights.filter(light=>light.isEnabled()).length,telemetry:window.__auroraDebug.telemetry()}));
  if(!startup.fps||startup.fps.includes("—"))throw Error("FPS did not leave placeholder after first rendered frame");
  if(!startup.cameraButton||startup.assetCredit!=="Texturas: Poly Haven (CC0)")throw Error("Camera control or Poly Haven credit missing");
-  if(startup.activeLights!==3)throw Error("Runtime must use at most three active lights (sky, sun, one lantern): "+startup.activeLights);
+  if(startup.activeLights!==2)throw Error("Runtime must start with only sky + sun; one lantern may add the third light: "+startup.activeLights);
  const assetBudget=await page.evaluate(()=>window.__auroraAssetStatus?.());
  if(!assetBudget||assetBudget.courtyardTriangles<40000||assetBudget.courtyardTriangles>60000||assetBudget.courtyardDrawCalls>25||assetBudget.courtyardStaticMeshesFrozen<=0||assetBudget.courtyardStaticMaterialsFrozen<=0)throw Error("Courtyard geometry/draw-call/static-freeze budget failed: "+JSON.stringify(assetBudget));
  const visualMeta=await page.evaluate(async()=>{const r=await fetch("/assets/courtyard_meta.json");return r.json();});
@@ -298,6 +298,8 @@ try{
   await page.waitForFunction(()=>getComputedStyle(document.querySelector("#storyDialog")).display==="block",undefined,{timeout:5000});
   await page.locator("#dialogClose").click();
   await page.waitForFunction(expected=>{const s=JSON.parse(localStorage.getItem("aurora-rpg-save-v1")||"null");return s?.litLanterns?.includes(expected)},id,{timeout:5000});
+  const activeLights=await page.evaluate(()=>window.__auroraDebug.scene.lights.filter(light=>light.isEnabled()).length);
+  if(activeLights>3)throw Error("Lighting a lantern exceeded the three-light ceiling: "+activeLights);
  }
  if(await page.evaluate(()=>window.__auroraDebug.getQuestStep())!==0)throw Error("Fresh browser context did not start at first-year quest step 0");
  await interactStoryActor(0,-10.8,"portal");
