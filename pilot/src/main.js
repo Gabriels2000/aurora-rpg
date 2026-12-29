@@ -653,12 +653,12 @@ const initialAzimuth = camera.alpha;
 let cameraQuarterTurn = 0;
 cameraRotateButton?.addEventListener("click", () => {
   cameraQuarterTurn = (cameraQuarterTurn + 1) % 4;
-  runSceneTransition(() => {
-    // Clear any stale orbit inertia before applying the exact quarter-turn.
-    camera.inertialAlphaOffset = 0;
-    camera.alpha = initialAzimuth + cameraQuarterTurn * Math.PI / 2;
-    cameraRotateButton.setAttribute("aria-label", "Girar câmera; orientação " + (cameraQuarterTurn * 90) + " graus");
-  }, 140);
+  // Apply the quarter-turn synchronously: a busy render loop must not defer or
+  // swallow the camera command behind a transition timer.
+  camera.inertialAlphaOffset = 0;
+  camera.alpha = initialAzimuth + cameraQuarterTurn * Math.PI / 2;
+  cameraRotateButton.setAttribute("aria-label", "Girar câmera; orientação " + (cameraQuarterTurn * 90) + " graus");
+  runSceneTransition(null, 140);
 });
 
 const storyPanel = document.createElement("section");
