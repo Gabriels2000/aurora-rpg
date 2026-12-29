@@ -98,7 +98,7 @@ Os 41 nomes abaixo vêm de `pilot/data/world.json`. Os anos indicam a janela de 
 
 ## 5. Áreas especiais, alas residenciais e áreas secretas
 
-Os 14 espaços especiais em `world.json` são sobreposições/zonas de exploração, não 14 novos GLBs obrigatórios. Compartilhar módulos e corredores quando fizer sentido.
+Os 15 espaços especiais em `world.json` são sobreposições/zonas de exploração, não 14 novos GLBs obrigatórios. Compartilhar módulos e corredores quando fizer sentido.
 
 | Espaço | Ano / condição | Função e NPCs | Objetos / cutscene | Orçamento |
 |---|---|---|---|---|
