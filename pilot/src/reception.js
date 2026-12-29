@@ -24,28 +24,46 @@ export const errands = [
 ].map(([target,title,detail,line])=>({target,title,detail,line}));
 
 const rectangle=(minX,maxX,minZ,maxZ)=>({minX,maxX,minZ,maxZ});
-// Side offices have real partitions, with a 2.8m doorway facing the central aisle.
 const officeWalls = [-1,1].flatMap(side => [
  {x:side*4.1,z:-16.85,w:.32,d:3.7},
  {x:side*4.1,z:-23.15,w:.32,d:3.7},
  {x:side*7.1,z:-15,w:6,d:.32},
  {x:side*7.1,z:-25,w:6,d:.32}
 ]);
-
+const sideWallRuns=[[-57.1,-52.25],[-48.75,-41.25],[-37.75,-31.3]];
+const sideWallObstacles=[-1,1].flatMap(side=>sideWallRuns.map(([z0,z1])=>
+  rectangle(side*14.35-.22,side*14.35+.22,z0,z1)));
+const portalJambObstacles=[-1,1].flatMap(side=>[-50.5,-39.5].flatMap(z=>
+  [-1,1].map(offset=>rectangle(side*14.35-.25,side*14.35+.25,z+offset*1.75-.21,z+offset*1.75+.21))));
+const wingBoundaryObstacles=[-1,1].flatMap(side=>[
+  rectangle(side*30.05-.22,side*30.05+.22,-55.5,-35.0),
+  rectangle(side*22.175-8.25,side*22.175+8.25,-55.72,-55.28),
+  rectangle(side*22.175-8.25,side*22.175+8.25,-35.22,-34.78),
+  rectangle(side*27.6-1.4,side*27.6+1.4,-45.82,-44.68)
+]);
 export const plan={
-  bounds:rectangle(-16,16,-57,-8),
-  walkable:[rectangle(-13.5,13.5,-56,-12),rectangle(-2.9,2.9,-15,-8)],
+  bounds:rectangle(-31,31,-57.5,-8),
+  walkable:[
+    rectangle(-13.5,13.5,-56,-12),rectangle(-2.9,2.9,-15,-8),
+    rectangle(-29.8,-12.7,-55.2,-34.8),rectangle(12.7,29.8,-55.2,-34.8)
+  ],
   obstacles:[
     ...officeWalls.map(({x,z,w,d})=>rectangle(x-w/2,x+w/2,z-d/2,z+d/2)),
-    rectangle(-.55,.55,-17.5,-16.5), rectangle(5.3,8.7,-20.9,-19.3),
-    rectangle(-8.7,-5.3,-20.9,-19.3), 
+    rectangle(-.55,.55,-17.5,-16.5),rectangle(5.3,8.7,-20.9,-19.3),rectangle(-8.7,-5.3,-20.9,-19.3),
     ...[-1,1].flatMap(s=>[-15,-23].map(z=>rectangle(s*4.25-.48,s*4.25+.48,z-.48,z+.48))),
     ...[-1,1].map(s=>rectangle(s*7-2.6,s*7+2.6,-24,-23.5)),
-    rectangle(-14.55,-14.15,-44.5,-31.5), rectangle(14.15,14.55,-44.5,-31.5),
-    rectangle(-16,-8,-32.2,-31.8), rectangle(8,16,-32.2,-31.8),
-    rectangle(-16,16,-57.35,-56.95)
+    ...sideWallObstacles,...portalJambObstacles,...wingBoundaryObstacles,
+    rectangle(-16,-8,-32.2,-31.8),rectangle(8,16,-32.2,-31.8),rectangle(-16,16,-57.35,-56.95)
   ],
-  anchors:Object.fromEntries(stops.map(p=>[p.id,p]))
+  anchors:{
+    ...Object.fromEntries(stops.map(p=>[p.id,p])),
+    westWingCenter:{id:"westWingCenter",label:"Galeria Oeste",x:-22.175,z:-45.25,radius:2.4},
+    eastWingCenter:{id:"eastWingCenter",label:"Galeria Leste",x:22.175,z:-45.25,radius:2.4},
+    westNorthPassage:{id:"westNorthPassage",label:"Passagem Oeste Norte",x:-14.8,z:-50.5,radius:1.4},
+    westSouthPassage:{id:"westSouthPassage",label:"Passagem Oeste Sul",x:-14.8,z:-39.5,radius:1.4},
+    eastNorthPassage:{id:"eastNorthPassage",label:"Passagem Leste Norte",x:14.8,z:-50.5,radius:1.4},
+    eastSouthPassage:{id:"eastSouthPassage",label:"Passagem Leste Sul",x:14.8,z:-39.5,radius:1.4}
+  }
 };
 export function blocked(x,z) {
   const contains = (r,m)=>x>=r.minX-m && x<=r.maxX+m && z>=r.minZ-m && z<=r.maxZ+m;
@@ -176,21 +194,57 @@ export function makeHall(scene,woodTexture) {
   box(stone,0,-.10,-44.2,27.2,.20,25.8);
   box(blue,0,.012,-44.2,7.2,.035,25.8);
   for(const side of [-1,1]){
-    box(shadow,side*14.35,3.05,-44.2,.42,6.1,25.8);
-    box(brass,side*14.10,3.05,-44.2,.10,6.1,25.8);
+    for(const [z0,z1] of sideWallRuns){
+      const z=(z0+z1)/2, depth=z1-z0;
+      box(shadow,side*14.35,3.05,z,.42,6.1,depth);
+      box(brass,side*14.10,3.05,z,.10,6.1,depth);
+    }
     for(const z of [-34.5,-40.5,-46.5,-52.5]){
       cone(stone,side*11.8,2.75,z,.92,1.18,5.5,8);
       cone(brass,side*11.8,.28,z,1.5,1.5,.22,8);
       cone(brass,side*11.8,5.52,z,1.42,1.42,.20,8);
       box(shadow,side*11.8,5.72,z,1.72,.22,.48);
     }
-    // These are visible, sealed thresholds; they have no access or gameplay yet.
-    for(const z of [-39.5,-50.5]){
-      box(walnut,side*14.02,2.05,z,.16,3.9,3.1);
-      box(blue,side*13.91,2.05,z,.08,3.35,2.55);
-      box(brass,side*13.84,2.05,z,.05,3.5,2.7);
-      orb(ember,side*13.78,2.05,z,.10,.38,.38);
+    // Four real openings: two per side, with a clear 3.1m walking aperture.
+    for(const z of [-50.5,-39.5]){
+      for(const offset of [-1,1]){
+        box(stone,side*14.35,2.65,z+offset*1.75,.48,5.3,.42);
+        box(brass,side*14.35,5.35,z+offset*1.75,.58,.16,.5);
+      }
+      box(shadow,side*14.35,5.42,z,.5,.34,3.95);
+      box(brass,side*14.35,5.62,z,.55,.10,3.95);
+      box(brass,side*14.35,.045,z,.66,.09,3.05);
     }
+  }
+  // Two lateral wings extend from the gallery; each has two return passages.
+  for(const side of [-1,1]){
+    const cx=side*22.175, cz=-45.25;
+    box(stone,cx,-.10,cz,16.9,.20,21.0);
+    box(blue,cx,.012,cz,5.2,.035,20.8);
+    box(shadow,side*30.05,3.0,cz,.44,6.0,20.5);
+    box(brass,side*29.80,3.0,cz,.08,6.0,20.5);
+    for(const z of [-55.5,-35.0]){
+      box(shadow,cx,3.0,z,16.0,6.0,.44);
+      box(brass,cx,5.65,z,15.9,.12,.52);
+    }
+    for(const x of [side*16.2,side*28.15]){
+      for(const z of [-52,-45.25,-38.5]){
+        box(shadow,x,3.0,z,.42,6.0,.42);
+        box(brass,x-side*.22,3.0,z,.08,6.0,.48);
+      }
+    }
+    for(const z of [-52,-45.25,-38.5]){
+      box(shadow,cx,5.95,z,15.8,.30,.48);
+      box(brass,cx,5.72,z,15.8,.10,.56);
+    }
+    const benchX=side*27.6;
+    box(walnut,benchX,.55,cz,2.6,1.1,.85);
+    box(oak,benchX,1.15,cz,2.8,.14,1.0);
+    for(const dx of [-1,1])box(brass,benchX+dx,.28,cz,.12,.55,.78);
+    box(wine,side*18.1,2.9,-35.55,2.4,2.6,.12);
+    box(brass,side*18.1,2.9,-35.46,2.15,2.35,.08);
+    box(side<0?leaf:ice,side*18.1,2.9,-35.39,1.55,1.75,.06);
+    cone(brass,side*18.1,2.9,-35.30,.22,.46,.85,6);
   }
   for(const z of [-36,-44,-52]){
     box(shadow,0,6.05,z,23.8,.34,.52);
