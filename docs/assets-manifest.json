@@ -579,7 +579,7 @@
         "pilot/src/ui/ambient-settings.css"
       ],
       "modifications": [
-        "Seis texturas contínuas de ruído filtrado mono, sem notas ou eventos discretos; taper circular e ganhos contextuais"
+        "Seis texturas contínuas originais de ruído filtrado mono; uma textura ambiental esparsa de Corujal de 24s; sem notas, trilhas ou eventos do jogador. Transição de 1,2 s e ganhos contextuais."
       ],
       "attribution": "Nenhum recurso de terceiros ou licença externa.",
       "sectors": [
@@ -592,12 +592,76 @@
         "Torres",
         "Subsolo",
         "Claustro dos Arcos",
-        "Câmara da Cerimônia de Seleção"
+        "Câmara da Cerimônia de Seleção",
+        "Pátio das Artes Arcanas",
+        "Pátio dos Fundadores",
+        "Reserva Botânica",
+        "Lago Ornamental",
+        "Ponte de Cantaria",
+        "Mirante do Lago",
+        "Torre dos Mensageiros · Corujal"
       ],
       "status": "local-procedural",
       "externalBytes": 0,
-      "maxCachedPcmBytes": 2304000,
+      "maxCachedPcmBytes": 3840000,
       "maxSimultaneousSources": 6
+    },
+    {
+      "author": "Aurora RPG / equipe do projeto",
+      "sourceUrl": "Autoria interna; sem URL externa",
+      "license": "Autoral do projeto; nenhuma licença de terceiro",
+      "file": null,
+      "attribution": "Nenhum recurso de terceiros adicional.",
+      "status": "local-procedural",
+      "externalBytes": 0,
+      "id": "aurora:outdoor-districts-lote7",
+      "acquisition": {
+        "method": "Modelagem procedural original por setor; sem importação",
+        "auditDate": "2026-12-29",
+        "obtainedDate": "2026-12-29",
+        "evidence": "Unidade Babylon NullEngine; 7 grupos cada"
+      },
+      "sourceFiles": [
+        "pilot/src/outdoor-districts.js",
+        "pilot/src/cloister-court.js"
+      ],
+      "modifications": [
+        "Pátios das Artes Arcanas e Fundadores, geometria independente e portões com corte visual, rotas e obstáculos; reuso de silhueta local"
+      ],
+      "sectors": [
+        "Pátio das Artes Arcanas",
+        "Pátio dos Fundadores",
+        "Claustro dos Arcos"
+      ],
+      "triangles": {
+        "court-artes": 6159,
+        "court-fundadores": 5755
+      }
+    },
+    {
+      "author": "Aurora RPG / equipe do projeto",
+      "sourceUrl": "Autoria interna; sem URL externa",
+      "license": "Autoral do projeto; nenhuma licença de terceiro",
+      "file": null,
+      "attribution": "Nenhum recurso de terceiros adicional.",
+      "status": "local-procedural",
+      "externalBytes": 0,
+      "id": "aurora:mentor-ground-lote7",
+      "acquisition": {
+        "method": "Ajuste procedural pós-carregamento de malha interna existente",
+        "auditDate": "2026-12-29",
+        "obtainedDate": "2026-12-29",
+        "evidence": "Teste sobre GLB local identifica 216 triângulos do estrado, preserva 324 triângulos compartilhados; sem modificar o arquivo GLB"
+      },
+      "sourceFiles": [
+        "pilot/src/mentor-grounding.js"
+      ],
+      "modifications": [
+        "Remoção delimitada do estrado e correção visual do contato dos pés da NPC já existente; geometria restante preservada"
+      ],
+      "sectors": [
+        "Pátio da Academia"
+      ]
     }
   ],
   "recommendedSpecificResources": [

@@ -5,6 +5,7 @@ import {LEGACY_GALLERY_EDGE,GALLERY_OUTER_EDGE,GALLERY_WALK_EDGE,GALLERY_EXTENSI
 import {mountAutomaticWingDoors} from "./automatic-doors.js";
 import {PORTRAIT_PASSAGE,passageDoorRects,passageCorridor} from "./portrait-passage-state.js";
 import {mountPortraitPassage} from "./portrait-passage.js";
+import {createAmbientGovernor,createPortraitAtlasMotion,createAmbientObjects,portraitFrame} from "./enchanted-ambient.js";
 import {Color3, DynamicTexture, Mesh, MeshBuilder, StandardMaterial, TransformNode, VertexBuffer, VertexData} from "@babylonjs/core";
 
 export const stops = [
@@ -210,6 +211,9 @@ export function makeHall(scene,textures={},populationOptions={}) {
     ctx.restore();
   }
   portraitTexture.update();
+  const portraitMotion=createPortraitAtlasMotion(portraitTexture,ctx);
+  const ambient=createAmbientGovernor({scene,flush:()=>portraitMotion.flush()}),ambientObjects=createAmbientObjects(scene,root,{prefix:"Térreo encantado",governor:ambient});
+  const animatedFaces=new Set();
   const painted=finish("Pinturas originais","#ffffff",.12);painted.diffuseTexture=portraitTexture;painted.specularColor=Color3.Black();
   let serial=0;
   function part(m,x,y,z,mesh){
@@ -226,6 +230,12 @@ export function makeHall(scene,textures={},populationOptions={}) {
     const uv=plane.getVerticesData(VertexBuffer.UVKind).slice();
     for(let j=0;j<uv.length;j+=2){uv[j]=(uv[j]*.94+.03+index%2)/2;uv[j+1]=(uv[j+1]*.94+.03+1-Math.floor(index/2))/2;}
     plane.setVerticesData(VertexBuffer.UVKind,uv);
+    if(index<2&&!animatedFaces.has(index)){
+      animatedFaces.add(index);
+      ambient.register({id:"gallery-original-face-"+index,kind:"retrato",x,y,z,
+        tick:t=>portraitMotion.apply(index,portraitFrame(t,index)),reset:()=>portraitMotion.apply(index,"neutral"),
+        status:()=>({frame:portraitMotion.snapshot().frames[index]??"neutral"})});
+    }
   }
   function lantern(x,y,z){
     box(iron,x,y-.30,z,.10,.56,.10);
@@ -583,7 +593,8 @@ export function makeHall(scene,textures={},populationOptions={}) {
       box(ivory,x,.532,z-.06,.36,.012,.25).rotation.y=.12;
     }
   }
-  galleryExtensionDrawing({box,cone,orb,picture,lantern,m:{walnut,oak,stone,plaster,shadow,brass,blue,wine,leaf,ice,ivory,iron,ember}});
+  galleryExtensionDrawing({box,cone,orb,picture,lantern,ambientArmor:(x,y,z)=>ambientObjects.armor(x,y,z,{stone:stone.diffuseColor,shadow:shadow.diffuseColor,brass:brass.diffuseColor}),
+    ambientQuill:(x,y,z)=>ambientObjects.quill(x,y,z),m:{walnut,oak,stone,plaster,shadow,brass,blue,wine,leaf,ice,ivory,iron,ember}});
   for(const {x,z,w,d} of roomWalls){
     box(stone,x,.55,z,w,1.1,d);
     box(walnut,x,.17,z,w+.06,.34,d+.06);
@@ -802,6 +813,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
   return {
     root,doors,portraitPassage,
     lifeStatus:()=>castleLife.snapshot(),
+    ambientStatus:()=>({...ambient.snapshot(),portraitAtlas:portraitMotion.snapshot(),meshCount:ambientObjects.meshes.length}),
     socialActors:()=>castleLife.socialActors(),engageCitizen:(id,player)=>castleLife.engageCitizen(id,player),releaseCitizen:()=>castleLife.releaseCitizen(),
     updateView(position,camera){
       if(disposed)return;
@@ -810,6 +822,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
       doors.update(position,now);
       portraitPassage.update(now);
       castleLife.update(position,now);
+      ambient.update(position,now,scene.activeCamera);
       if(sealLit){gem.position.y=1.30+Math.sin(now*2.2)*.13;gem.rotation.y=now*.8;}
       for(const npc of livingNpcs){
         const x=position.x-npc.position.x,z=position.z-npc.position.z;
@@ -834,6 +847,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
       doors.dispose();
       portraitPassage.dispose();
       castleLife.dispose();
+      ambient.dispose();ambientObjects.dispose();
       for(const mat of shared)mat.diffuseTexture=null;
       painted.diffuseTexture=null;
       portraitTexture.dispose();

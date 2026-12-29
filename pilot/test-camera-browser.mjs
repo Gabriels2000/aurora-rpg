@@ -24,13 +24,14 @@ async function layout(page,width,height){
  }
  const boxes=await page.evaluate(()=>Object.fromEntries(Object.entries({zoom:"#cameraZoom",rotate:"#cameraRotate",graphics:"#hud>div:nth-child(2) label.chip",fps:"#fps",story:"#storyPanel",map:"#miniMapPanel",joystick:"#touch"}).map(([k,sel])=>{const r=document.querySelector(sel).getBoundingClientRect(),c=getComputedStyle(document.querySelector(sel));return[k,{l:r.left,r:r.right,t:r.top,b:r.bottom,visible:c.display!=="none"&&c.visibility!=="hidden"&&r.width>0&&r.height>0}];})));
  const o=(a,b)=>a.visible&&b.visible&&a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t;
- for(const key of ["zoom","rotate","graphics","fps"]){const b=boxes[key];assert(b.visible&&b.l>=0&&b.r<=width&&b.t>=0&&b.b<=height,`HUD clipped ${key} ${JSON.stringify(boxes)}`);}
+ for(const key of ["zoom","rotate","graphics"]){const b=boxes[key];assert(b.visible&&b.l>=0&&b.r<=width&&b.t>=0&&b.b<=height,`HUD clipped ${key} ${JSON.stringify(boxes)}`);}
  for(const key of (compact?["rotate","graphics","fps","joystick"]:["rotate","graphics","fps","story","map","joystick"]))assert(!o(boxes.zoom,boxes[key]),`Zoom overlaps ${key}: ${JSON.stringify(boxes)}`);
  assert(boxes.zoom.r-boxes.zoom.l>=44&&boxes.zoom.b-boxes.zoom.t>=36,"Zoom touch target too small");
- if(compact){assert(boxes.zoom.b-boxes.zoom.t>=44);await options.tap();}
+ if(compact){assert(boxes.zoom.b-boxes.zoom.t>=44);const fps=page.locator("#fps");await fps.scrollIntoViewIfNeeded();const r=await fps.boundingBox();assert(r&&r.x>=0&&r.y>=0&&r.x+r.width<=width+1&&r.y+r.height<=height+1,"FPS diagnostics clipped after scroll");await options.tap();}
  return boxes.zoom;
 }
-async function rotate(page){const a=await state(page);await page.locator("#cameraRotate").click();const b=await state(page);near(Math.atan2(Math.sin(b.alpha-a.alpha-Math.PI/2),Math.cos(b.alpha-a.alpha-Math.PI/2)),0,.01);near(b.zoom,a.zoom,1e-8);near(b.position.x,a.position.x,.01);near(b.position.z,a.position.z,.01);await page.waitForFunction(old=>window.__auroraDebug.frameCount>old+2,b.frame,{timeout:15000,polling:100});await waitMovementReady(page);return b;}
+async function setOptions(page,open){const d=page.locator("#technicalHud");if(await d.evaluate(e=>e.open)!==open)await page.locator("#technicalHudToggle").click();}
+async function rotate(page){await setOptions(page,true);const a=await state(page);await page.locator("#cameraRotate").click();await setOptions(page,false);const b=await state(page);near(Math.atan2(Math.sin(b.alpha-a.alpha-Math.PI/2),Math.cos(b.alpha-a.alpha-Math.PI/2)),0,.01);near(b.zoom,a.zoom,1e-8);near(b.position.x,a.position.x,.01);near(b.position.z,a.position.z,.01);await page.waitForFunction(old=>window.__auroraDebug.frameCount>old+2,b.frame,{timeout:15000,polling:100});await waitMovementReady(page);return b;}
 async function basis(page){return page.evaluate(()=>{const d=window.__auroraDebug;const f=d.camera.target.subtract(d.camera.position);f.y=0;f.normalize();return {x:f.x,z:f.z,px:d.player.position.x,pz:d.player.position.z};});}
 async function waitWalk(page,direction){await page.waitForFunction(({x,z,px,pz})=>{const d=window.__auroraDebug;return (d.player.position.x-px)*x+(d.player.position.z-pz)*z>.25;},direction,{timeout:20000,polling:70});}
 function seedHall(){if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"hall",x:0,z:-39}));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({version:1,questStep:6,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],registration:5,actionDay:1,actionBlockIndex:2}));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]}));}
@@ -40,9 +41,9 @@ try {
  await desktop.mouse.move(640,360);await desktop.mouse.wheel(0,-180);await desktop.waitForFunction(()=>window.__auroraDebug.cameraFollowStatus().zoom>1.2);
  const wheeled=await state(desktop);assert(wheeled.top<initial.top);projection(wheeled,false);unchanged(initial,wheeled);
  await desktop.keyboard.press("-");await waitZoom(desktop,wheeled.zoom/1.12);await desktop.keyboard.press("0");await waitZoom(desktop,1);
- await desktop.locator("#cameraZoom").click();await waitZoom(desktop,1.25);await desktop.locator("#cameraZoom").click();await waitZoom(desktop,.8);await desktop.locator("#cameraZoom").click();await waitZoom(desktop,1);
+ await setOptions(desktop,true);await desktop.locator("#cameraZoom").click();await waitZoom(desktop,1.25);await desktop.locator("#cameraZoom").click();await waitZoom(desktop,.8);await desktop.locator("#cameraZoom").click();await waitZoom(desktop,1);await setOptions(desktop,false);
  const beforeRotate=await state(desktop);for(let i=0;i<4;i++)await rotate(desktop);near((await state(desktop)).alpha,beforeRotate.alpha,.01);
- await desktop.locator("#cameraZoom").click();await waitZoom(desktop,1.25);await rotate(desktop);const forward=await basis(desktop);
+ await setOptions(desktop,true);await desktop.locator("#cameraZoom").click();await waitZoom(desktop,1.25);await setOptions(desktop,false);await rotate(desktop);const forward=await basis(desktop);
  await waitMovementReady(desktop);await desktop.keyboard.down("w");try{await waitWalk(desktop,forward);}finally{await desktop.keyboard.up("w");}
  assert((await state(desktop)).lag<1.5,"desktop follow lost");
  console.log("CAMERA_DESKTOP_WHEEL_KEYS_BUTTON_ROTATION_WASD_PASS",JSON.stringify({before:initial.zoom,wheel:wheeled.zoom,walked:await state(desktop)}));await desktop.close();

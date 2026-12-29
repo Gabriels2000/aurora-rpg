@@ -28,22 +28,24 @@ try{
     await page.setViewportSize({width:w,height:h});await page.waitForFunction(([w,h])=>innerWidth===w&&innerHeight===h,[w,h]);
     await page.waitForFunction(()=>!document.getElementById("technicalHud").open);
     const b=sel=>page.locator(sel).boundingBox();
-    const toggle=await b("#technicalHudToggle"),rotate=await b("#cameraRotate"),mission=await b("#storyPanel"),map=await b("#miniMapPanel");
-    for(const [name,r] of Object.entries({toggle,rotate,mission,map}))assert(r&&r.x>=0&&r.y>=0&&r.x+r.width<=w+1&&r.y+r.height<=h+1,JSON.stringify({name,r,w,h}));
-    assert(toggle.width>=44&&toggle.height>=44&&rotate.width>=44&&rotate.height>=44,JSON.stringify({toggle,rotate,w,h}));
+    const toggle=await b("#technicalHudToggle"),mission=await b("#storyPanel"),map=await b("#miniMapPanel");
+    for(const [name,r] of Object.entries({toggle,mission,map}))assert(r&&r.x>=0&&r.y>=0&&r.x+r.width<=w+1&&r.y+r.height<=h+1,JSON.stringify({name,r,w,h}));
+    assert(toggle.width>=44&&toggle.height>=44,JSON.stringify({toggle,w,h}));
+    assert.equal(await page.locator("#cameraRotate").isVisible(),false);
     assert.equal(await page.locator("#buildCommit").isVisible(),false);assert.equal(await page.locator("#fps").isVisible(),false);assert.equal(await page.locator("#cameraZoom").isVisible(),false);assert.equal(await page.locator("#quality").isVisible(),false);
     if(w<h)assert(map.y>=mission.y+mission.height+8,JSON.stringify({mission,map}));
     await screenshot("after-"+w);
     await page.locator("#technicalHudToggle").tap();
-    for(const sel of ["#fps","#cameraZoom","#quality","#mobileBuildInfo"]){const r=await b(sel);assert(r&&r.x>=0&&r.y>=0&&r.x+r.width<=w+1&&r.y+r.height<=h+1,JSON.stringify({sel,r,w,h}));}
-    const zoom=await b("#cameraZoom"),quality=await b("#quality");assert(zoom.width>=44&&zoom.height>=44&&quality.width>=44&&quality.height>=44);
+    for(const sel of ["#fps","#cameraZoom","#quality","#mobileBuildInfo"]){await page.locator(sel).scrollIntoViewIfNeeded();const r=await b(sel);assert(r&&r.x>=0&&r.y>=0&&r.x+r.width<=w+1&&r.y+r.height<=h+1,JSON.stringify({sel,r,w,h}));}
+    await page.locator("#cameraZoom").scrollIntoViewIfNeeded();
+    const zoom=await b("#cameraZoom"),quality=await b("#quality"),rotate=await b("#cameraRotate");assert(zoom.width>=44&&zoom.height>=44&&quality.width>=44&&quality.height>=44&&rotate.width>=44&&rotate.height>=44);
     await screenshot("options-"+w);
     const zoomBefore=await page.evaluate(()=>window.__auroraDebug.cameraFollowStatus().zoom);
     await page.locator("#cameraZoom").tap();await page.waitForFunction(old=>window.__auroraDebug.cameraFollowStatus().zoom!==old,zoomBefore);
     await page.locator("#quality").selectOption("high");await page.waitForFunction(()=>window.__auroraDebug.telemetry().qualityPreset==="high");
     const telemetry=await page.evaluate(()=>window.__auroraDebug.telemetry());assert(telemetry.softwareRendererDetected&&telemetry.effectiveDpr<=.25);
-    await page.locator("#quality").selectOption("auto");await page.locator("#technicalHudToggle").tap();
-    const alpha=await page.evaluate(()=>window.__auroraDebug.camera.alpha);await page.locator("#cameraRotate").tap();await page.waitForFunction(old=>Math.abs(Math.atan2(Math.sin(window.__auroraDebug.camera.alpha-old-Math.PI/2),Math.cos(window.__auroraDebug.camera.alpha-old-Math.PI/2)))<.01,alpha);
+    await page.locator("#quality").selectOption("auto");
+    const alpha=await page.evaluate(()=>window.__auroraDebug.camera.alpha);await page.locator("#cameraRotate").tap();await page.waitForFunction(old=>Math.abs(Math.atan2(Math.sin(window.__auroraDebug.camera.alpha-old-Math.PI/2),Math.cos(window.__auroraDebug.camera.alpha-old-Math.PI/2)))<.01,alpha);await page.locator("#technicalHudToggle").tap();
     console.log("MOBILE_HUD_TOUCH_VIEWPORT_PASS",JSON.stringify({w,h,telemetry:{software:telemetry.softwareRendererDetected,dpr:telemetry.effectiveDpr}}));
   }
   const after=await page.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")));

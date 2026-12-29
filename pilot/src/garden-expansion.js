@@ -72,6 +72,11 @@ export function renderGardenExpansion({materials,box,cylinder,leaf,roofBeam}){
     box(stone,x,.014,-23.1,12.75,.025,4.15);
     for(const sign of [-1,1]){
       box(stone,x+sign*5.5,.012,-12.5,1.35,.025,20.8);
+      for(let j=0;j<12;j++){
+        const z=-19.5+j*1.5;
+        box(wood,x+sign*6.14,.032,z,.13,.010,1.34);
+        if(j%3!==1)box(moss,x+sign*6.12,.040,z+.30,.16,.009,.28);
+      }
       for(let j=0;j<13;j++){
         const z=-20.5+j*1.15;
         box(iron,x+sign*5.5,.030,z,1.26,.008,.025);
@@ -128,6 +133,8 @@ export function renderGardenExpansion({materials,box,cylinder,leaf,roofBeam}){
     }
     if(p.kind==="observation-bench"){
       box(wood,p.x,.56,p.z,p.w,.16,p.d);
+      for(const z of [-.12,.12])box(iron,p.x,.642,p.z+z,p.w-.08,.009,.019);
+      for(const sign of [-1,1])box(wood,p.x+sign*(p.w/2-.1),.75,p.z,.13,.12,p.d-.12);
       for(const sign of [-1,1])box(stone,p.x+sign*.72,.24,p.z,.28,.48,p.d-.08);
       box(wood,p.x,.93,p.z-.27,p.w,.25,.11);
       for(const sign of [-1,1])box(iron,p.x+sign*.82,.75,p.z-.27,.06,.42,.08);
@@ -137,11 +144,12 @@ export function renderGardenExpansion({materials,box,cylinder,leaf,roofBeam}){
     const isCollection=p.kind==="collection-pedestal",isHerbs=p.kind==="herb-bench";
     box(wood,p.x,.35,p.z,p.w,.7,p.d);
     box(isCollection?stone:soil,p.x,.72,p.z,p.w-.12,.08,p.d-.12);
+    for(const sign of [-1,1])box(wood,p.x+sign*(p.w/2-.075),.755,p.z,.15,.11,p.d-.015);
     for(const sign of [-1,1])box(iron,p.x+sign*(p.w/2-.05),.35,p.z,.06,.68,p.d-.06);
     const count=p.kind==="label-shelf"?2:isCollection?3:5;
     for(let j=0;j<count;j++){
       const z=p.z+(j-(count-1)/2)*(p.d-.34)/Math.max(1,count-1),x=p.x+(j%2?.17:-.17);
-      cylinder(isCollection?stone:wood,x,.91,z,.37,.29,.30,8);
+      cylinder(isCollection?stone:wood,x,.91,z,.39,.29,.30,8);
       cylinder(soil,x,1.065,z,.30,.30,.024,8);
       cylinder(fern,x,1.23,z,.045,.06,.32,5);
       if(isCollection){
@@ -153,6 +161,7 @@ export function renderGardenExpansion({materials,box,cylinder,leaf,roofBeam}){
         for(let k=0;k<5;k++){const a=k*Math.PI*2/5;leaf(k%2?leafLight:fern,x+Math.sin(a)*.14,1.31,z+Math.cos(a)*.14,.35,a,.50,.27,.48,.11);}
       }
       box(stone,p.x+(.43*(j%2?1:-1)),.81,z,.18,.065,.24);
+      box(iron,p.x+(.43*(j%2?1:-1)),.847,z-.025,.10,.009,.035);
     }
   }
   // Two further bridge crossings, with waterways and guardrails matching old

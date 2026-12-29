@@ -1,3 +1,5 @@
+import {CORUJAL_ID} from "./src/corujal.js";
+import {outdoorDistricts,districtAuthorized} from "./src/outdoor-districts.js";
 import {canEnterCeremony,CEREMONY_ID} from "./src/ceremony-state.js";
 import {CLOISTER_ID,cloisterAuthorized,cloisterPlan,cloisterGate,cloisterReturn} from "./src/cloister-court.js";
 import assert from "node:assert/strict";
@@ -16,7 +18,7 @@ const admitted={...initial,questStep:6,registration:5,selectedHouse:"Aurora",spe
 const wallet={version:1,studentCoins:0,inventory:[],cutsceneCompleted:true};
 function master(story,economy,room="court"){
  const garden=!!gardenAuthorized(story,economy);
- return buildCastleMasterplan({courtyard,academicState:academicStateFromSave(story,economy),canEnterHall:story.questStep===6&&!!economy?.cutsceneCompleted,canEnterCeremony:canEnterCeremony(story),canEnterGarden:garden,canEnterCloister:cloisterAuthorized(story,economy),canEnterResidence:id=>garden&&canEnterResidence(id,story),privateWingFor:id=>canEnterPrivateWing(story.housingWing,{ownHouse:id===story.selectedHouse?.toLowerCase(),registration:story.registration,selectedWing:story.housingWing})?story.housingWing:null,currentSector:room});
+ return buildCastleMasterplan({courtyard,academicState:academicStateFromSave(story,economy),canEnterHall:story.questStep===6&&!!economy?.cutsceneCompleted,canEnterCeremony:canEnterCeremony(story),canEnterGarden:garden,canEnterCloister:cloisterAuthorized(story,economy),canEnterDistrict:id=>districtAuthorized(id,story,economy),canEnterResidence:id=>garden&&canEnterResidence(id,story),privateWingFor:id=>canEnterPrivateWing(story.housingWing,{ownHouse:id===story.selectedHouse?.toLowerCase(),registration:story.registration,selectedWing:story.housingWing})?story.housingWing:null,currentSector:room});
 }
 const start=master(initial,null);
 assert.equal(start.counts.levels,8);
@@ -26,14 +28,18 @@ assert.equal(start.counts.accessibleAcademic,0);
 assert.equal(start.counts.accessibleSectors,1);
 assert(start.edges.every(e=>!e.allowed));
 assert.equal(start.sectors.find(s=>s.id===CLOISTER_ID).status,"locked");
+assert(outdoorDistricts.every(d=>start.sectors.find(s=>s.id===d.id).status==="locked"));
+assert.equal(start.counts.sectors,23);
 const ceremonial=master({...admitted,questStep:5,registration:0,selectedHouse:null,housingWing:null},null);
 assert.equal(ceremonial.sectors.find(s=>s.id===CEREMONY_ID).status,"accessible");
 assert(ceremonial.edges.some(e=>e.from==="court"&&e.to===CEREMONY_ID&&e.allowed));
 assert(!ceremonial.edges.some(e=>e.to==="hall"&&e.allowed));
 const enrolled=master(admitted,wallet);
+assert.equal(enrolled.sectors.find(s=>s.id===CORUJAL_ID).status,"locked");
 assert.equal(enrolled.sectors.find(s=>s.id===CEREMONY_ID).status,"locked");
 assert.equal(enrolled.counts.accessibleAcademic,4);
 assert.equal(enrolled.sectors.find(s=>s.id===CLOISTER_ID).status,"locked");
+assert(outdoorDistricts.every(d=>enrolled.sectors.find(s=>s.id===d.id).status==="locked"));
 assert.equal(enrolled.edges.filter(e=>e.mode==="physical-stair"&&e.allowed).length,2);
 assert(enrolled.edges.some(e=>e.mode==="physical-stair-return"&&e.allowed));
 assert(enrolled.sectors.find(s=>s.id==="residence-aurora").rooms.filter(r=>r.wing).every(r=>(r.wing==="feminina")===(r.status==="accessible")));
@@ -46,7 +52,10 @@ for(const e of ACADEMIC_ACCESS_EVENTS){
 }
 const story={...admitted,academicAccess:access},complete=master(story,wallet,"academic-floor-6"),state=academicStateFromSave(story,wallet);
 assert.equal(complete.counts.accessibleAcademic+complete.counts.lockedAcademic,52);
+assert.equal(complete.sectors.find(s=>s.id===CORUJAL_ID).status,"accessible");assert(complete.edges.some(e=>e.from==="academic-floor-2"&&e.to===CORUJAL_ID&&e.allowed));assert.equal(complete.sectors.find(s=>s.id===CORUJAL_ID).rooms.length,3);
+assert.equal(complete.counts.sectors,23);assert.equal(complete.counts.accessibleSectors,20);
 assert(complete.counts.lockedAcademic>0);
+for(const d of outdoorDistricts){assert.equal(complete.sectors.find(s=>s.id===d.id).status,"accessible");assert.deepEqual(complete.sectors.find(s=>s.id===d.id).bounds,d.plan.bounds);assert(complete.edges.some(e=>e.from===CLOISTER_ID&&e.to===d.id&&e.allowed&&e.fromActor===d.gate.id));assert(complete.edges.some(e=>e.from===d.id&&e.to===CLOISTER_ID&&e.allowed&&e.fromActor===d.ret.id));}
 const cl=complete.sectors.find(s=>s.id===CLOISTER_ID);assert.equal(cl.status,"accessible");assert.deepEqual(cl.bounds,cloisterPlan.bounds);assert(complete.edges.some(e=>e.from==="court"&&e.to===CLOISTER_ID&&e.allowed&&e.fromActor===cloisterGate.id));assert(complete.edges.some(e=>e.from===CLOISTER_ID&&e.to==="court"&&e.allowed&&e.fromActor===cloisterReturn.id));
 assert.equal(complete.sectors.find(s=>s.id==="academic-floor-6").rooms.find(r=>r.restricted).status,"locked");
 assert.equal(complete.sectors.find(s=>s.id==="academic-basement").rooms.find(r=>r.id==="camara_da_primeira_luz").status,"locked");

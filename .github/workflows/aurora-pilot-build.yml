@@ -2,7 +2,7 @@ name: Aurora pilot build
 on:
   workflow_dispatch:
   push:
-    branches: [rebuild/blender-babylon-pilot]
+    branches: [rebuild/blender-babylon-pilot, work/aurora-lote7-final-candidate]
   pull_request:
 permissions:
   contents: read
@@ -357,6 +357,36 @@ jobs:
           run_gate test-academic-browser node test-academic-browser.mjs
           run_gate test-academic-all-routes-browser node test-academic-all-routes-browser.mjs
           run_gate test-magic-lessons-browser node test-magic-lessons-browser.mjs
+          # Lote 7: every new integrated system is a hard gate, not a visual-only artifact.
+          export AURORA_CHROMIUM_PATH="$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")"
+          export AURORA_CHROMIUM="$AURORA_CHROMIUM_PATH"
+          mkdir -p ../artifacts/review/{arrival,cloister,districts,ceremony,passage,corujal,reserve,pose,enchanted,staircase,exterior,premium}
+          run_gate lote7-arrival env AURORA_TEST_URL=http://127.0.0.1:4173/ ARRIVAL_CAPTURES=../artifacts/review/arrival node test-arrival-court-extension-browser.mjs
+          run_gate lote7-cloister env AURORA_TEST_URL=http://127.0.0.1:4173/ AURORA_CAPTURE_DIR=../artifacts/review/cloister node test-cloister-court-browser.mjs
+          run_gate lote7-districts env AURORA_TEST_URL=http://127.0.0.1:4173/ AURORA_CAPTURE_DIR=../artifacts/review/districts node test-outdoor-districts-browser.mjs
+          run_gate lote7-ceremony env AURORA_PREVIEW_URL=http://127.0.0.1:4173 AURORA_CEREMONY_ARTIFACTS=../artifacts/review/ceremony AURORA_CEREMONY_ART_DPR=1 node test-ceremony-browser.mjs
+          run_gate lote7-portrait-passage env PASSAGE_TEST_URL=http://127.0.0.1:4173 PASSAGE_SCREENSHOT_DIR=../artifacts/review/passage node test-portrait-passage-browser.mjs
+          run_gate lote7-messenger-tower env AURORA_PREVIEW_URL=http://127.0.0.1:4173 AURORA_CORUJAL_ARTIFACTS=../artifacts/review/corujal AURORA_CORUJAL_ART_DPR=1 node test-corujal-browser.mjs
+          run_gate lote7-reserve-lake env AURORA_TEST_URL=http://127.0.0.1:4173/ RESERVE_CAPTURES=../artifacts/review/reserve node test-garden-reserve-lake-browser.mjs
+          run_gate lote7-residence-pose env RESIDENCE_TEST_URL=http://127.0.0.1:4173 POSE_SCREENSHOT_DIR=../artifacts/review/pose node test-residence-pose-browser.mjs
+          run_gate lote7-enchanted env AMBIENT_TEST_URL=http://127.0.0.1:4173 AMBIENT_SCREENSHOT_DIR=../artifacts/review/enchanted node test-enchanted-ambient-browser.mjs
+          run_gate lote7-staircase env AURORA_TEST_URL=http://127.0.0.1:4173/ AURORA_STAIR_CAPTURES=../artifacts/review/staircase node test-grand-staircase-browser.mjs
+          run_gate lote7-exterior env AURORA_TEST_URL=http://127.0.0.1:4173/ AURORA_CAPTURE_DIR=../artifacts/review/exterior node test-castle-exterior-browser.mjs
+          run_gate lote7-gallery env AURORA_TEST_URL=http://127.0.0.1:4173/ node test-gallery-expansion-browser.mjs
+          run_gate lote7-atlas env AURORA_PREVIEW_URL=http://127.0.0.1:4173 AURORA_MASTER_ATLAS_SCREENSHOT=../artifacts/review/atlas-master.png node test-castle-master-atlas-browser.mjs
+          run_gate lote7-atlas-touch env AURORA_PREVIEW_URL=http://127.0.0.1:4173 node test-atlas-cartography-browser.mjs
+          run_gate lote7-premium-hud env AURORA_PREVIEW_URL=http://127.0.0.1:4173 AURORA_CAPTURE_DIR=../artifacts/review/premium node test-premium-hud-browser.mjs
+          run_gate lote7-all-authored-lessons env AURORA_LESSON_URL=http://127.0.0.1:4173 node test-all-lessons-browser.mjs
+          run_gate lote7-quick-spells-chromium env AURORA_LESSON_URL=http://127.0.0.1:4173 node test-quick-spells-browser.mjs
+          run_gate lote7-quick-spells-webkit env AURORA_LESSON_URL=http://127.0.0.1:4173 AURORA_LESSON_ENGINE=webkit node test-quick-spells-browser.mjs
+          run_gate lote7-ambient-chromium env AURORA_LESSON_URL=http://127.0.0.1:4173 node test-ambient-browser.mjs
+          run_gate lote7-ambient-webkit env AURORA_LESSON_URL=http://127.0.0.1:4173 AURORA_LESSON_ENGINE=webkit node test-ambient-browser.mjs
+          run_gate lote7-ambient-real-context env AURORA_LESSON_URL=http://127.0.0.1:4173 node test-ambient-context-browser.mjs
+          run_gate lote7-ambient-real-context-webkit env AURORA_LESSON_URL=http://127.0.0.1:4173 AURORA_LESSON_ENGINE=webkit node test-ambient-context-browser.mjs
+          run_gate lote7-field-notes env AURORA_TEST_URL=http://127.0.0.1:4173/ node test-field-notes-browser.mjs
+          run_gate lote7-garden-expanded env GARDEN_TEST_URL=http://127.0.0.1:4173 GARDEN_ARTIFACTS=../artifacts/review/reserve node test-garden-expansion-browser.mjs
+          run_gate lote7-premium-bacia env AURORA_PREVIEW_URL=http://127.0.0.1:4173 AURORA_CAPTURE_DIR=../artifacts/review/ceremony node test-premium-bacia-browser.mjs
+          run_gate lote7-lesson-plates-webkit env AURORA_LESSON_URL=http://127.0.0.1:4173 AURORA_LESSON_ENGINE=webkit node test-lesson-plates-browser.mjs
           run_gate test-grimoire-browser node test-grimoire-browser.mjs
           run_gate test-research-browser node test-research-browser.mjs
           run_gate test-rune-close-browser node test-rune-close-browser.mjs
@@ -521,3 +551,4 @@ jobs:
             artifacts/review/visual-residences/
             artifacts/aurora-sector-soak.json
           if-no-files-found: error
+

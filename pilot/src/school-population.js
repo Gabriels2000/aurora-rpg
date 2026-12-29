@@ -1,3 +1,4 @@
+import {ambientInFrustum,AMBIENT_CADENCE} from "./enchanted-ambient.js";
 import {citizenActors,socialActorNearby} from "./school-conversations.js";
 import {generatedStudentName} from "./student-names.js";
 import {Color3,Matrix,Mesh,MeshBuilder,Quaternion,StandardMaterial,TransformNode,Vector3,VertexBuffer} from "@babylonjs/core";
@@ -270,6 +271,23 @@ function createMeshPool(scene,root){
     parts.push(colored(sph(0,1.71,.243,.085,.10,.088),faceTone),
       colored(box(0,1.55,.235,.35,.065,.045),accent));
     for(const y of [1.27,1.15,1.03])parts.push(colored(sph(.035,y,.285,.045,.045,.035),accent));
+    // Subtle, original miniature features and layered robe stitching. All
+    // detail remains inside the same vertex-color instanced body batch:
+    // no per-student material, draw group, light, physics or actor state.
+    for(const side of [-1,1]){
+      parts.push(
+        colored(sph(side*.088,1.775,.248,.071,.049,.025),"#ede0c7"),
+        colored(sph(side*.088,1.775,.265,.034,.038,.018),"#342c2a"),
+        colored(box(side*.092,1.822,.244,.071,.016,.016),hair),
+        colored(sph(side*.232,1.73,.037,.075,.115,.087),faceTone),
+        colored(box(side*.165,1.13,.236,.023,.47,.018),accent),
+        colored(box(side*.171,.47,.229,.021,.19,.018),accent)
+      );
+    }
+    parts.push(colored(box(0,1.654,.242,.076,.018,.018),"#81584b"),
+      colored(box(0,1.39,.276,.11,.075,.025),accent));
+    // A modest differentiated lapel, not a new costume or accessory system.
+    if(k.startsWith("teacher"))for(const side of [-1,1])parts.push(colored(box(side*.112,1.23,.255,.042,.43,.026),accent));
     if(k.endsWith("-alt")){
       parts.push(colored(sph(0,1.91,-.225,.27,.27,.29),hair),colored(sph(-.14,1.91,.14,.21,.18,.18),hair));
     }
@@ -326,7 +344,17 @@ export function mountFloatingTome(scene,parent,{x=-27.8,z=-42,y=2.40}={}){
   const add=(w,h,d,px,py,pz,angle,hex)=>{const m=MeshBuilder.CreateBox("encadernado",{width:w,height:h,depth:d},scene);m.position.set(px,py,pz);m.rotation.z=angle;const c=Color3.FromHexString(hex),a=new Float32Array(m.getTotalVertices()*4);for(let i=0;i<a.length;i+=4){a[i]=c.r;a[i+1]=c.g;a[i+2]=c.b;a[i+3]=1;}m.setVerticesData(VertexBuffer.ColorKind,a);parts.push(m);};
   for(const sign of [-1,1]){add(.40,.055,.62,sign*.20,0,0,sign*.18,"#503d60");add(.35,.075,.56,sign*.18,.067,0,sign*.18,"#d7c8a5");for(let n=0;n<3;n++)add(.245,.005,.018,sign*.176,.112+(n%2)*.01,-.13+n*.12,sign*.18,"#8a7865");}
   const mesh=Mesh.MergeMeshes(parts,true,true);mesh.parent=root;mesh.material=mat;mesh.isPickable=false;root.position.set(x,y,z);root.setEnabled(false);
-  return {root,update(player,time){root.setEnabled(Math.hypot(x-player.x,z-player.z)<8);if(root.isEnabled()){root.position.y=y+Math.sin(time*1.35)*.16;root.rotation.y=Math.sin(time*.55)*.28;root.rotation.z=Math.sin(time*.8)*.10;}},snapshot:()=>({enabled:root.isEnabled(),y:root.position.y}),dispose(){root.dispose(false,false);mat.dispose();}};
+  let last=null,disposed=false,wasNear=false;const reduced=globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true;
+  return {root,update(player,time){
+    if(disposed)return;
+    const near=Math.hypot(x-player.x,z-player.z)<8;
+    if(!near){wasNear=false;root.setEnabled(false);root.position.y=y;root.rotation.set(0,0,0);last=time;return;}
+    const entered=!wasNear;wasNear=true;
+    if(!entered&&last!==null&&time>=last&&time-last<AMBIENT_CADENCE)return;last=time;
+    root.setEnabled(ambientInFrustum({x,y,z},scene.activeCamera));
+    if(root.isEnabled()&&!reduced){root.position.y=y+Math.sin(time*1.35)*.16;root.rotation.y=Math.sin(time*.55)*.28;root.rotation.z=Math.sin(time*.8)*.10;}
+    else{root.position.y=y;root.rotation.set(0,0,0);}
+  },snapshot:()=>({enabled:root.isEnabled(),y:root.position.y}),dispose(){if(disposed)return;disposed=true;root.dispose(false,false);mat.dispose();}};
 }
 // Optional area and custom routes permit future physical sectors. Invalid routes are discarded,
 // rather than letting citizens clip through unverified room plans or doors.

@@ -34,7 +34,7 @@ export const GALLERY_EXTENSION_ROUTES=Object.freeze([
  {id:"l7-gallery-east-common",role:"student",waypoints:[[38.5,-41],[38.5,-33],[40,-33],[40,-37],[38.5,-37]],speed:.88,phase:4}
 ]);
 export function galleryExtensionDrawing(parts){
- const {box,cone,orb,picture,lantern,m}=parts;
+ const {box,cone,orb,picture,lantern,ambientArmor,ambientQuill,m}=parts;
  const {walnut,oak,stone,plaster,shadow,brass,blue,wine,leaf,ice,ivory,iron,ember}=m;
  const roundedCup=(x,y,z)=>{
   cone(brass,x,y+.12,z,.22,.36,.24,8);cone(brass,x,y+.43,z,.56,.25,.39,8);
@@ -60,7 +60,7 @@ export function galleryExtensionDrawing(parts){
    box(walnut,x,.29,z,w,.58,d);box(stone,x,.64,z,w+.03,.12,d+.03);
    if(kind==="l7-trophy-plinth"){cone(brass,x,.91,z,.52,.70,.42,10);roundedCup(x,1.12,z);box(brass,x,.34,z+d*.51,.56,.12,.04);}
    else if(kind==="l7-statue"){cone(plaster,x,1.19,z,.51,.97,.93,8);orb(plaster,x,1.88,z,.53,.62,.50);for(const s of [-1,1])orb(stone,x+s*.31,1.51,z,.23,.60,.24).rotation.z=s*.22;}
-   else {cone(iron,x,1.19,z,.45,.86,.93,8);orb(stone,x,1.83,z,.55,.59,.52);box(shadow,x,1.89,z+.25,.34,.095,.04);for(const s of [-1,1]){orb(stone,x+s*.32,1.45,z,.24,.50,.23);box(brass,x+s*.24,1.12,z+.38,.13,.45,.06);}}
+   else {cone(iron,x,1.19,z,.45,.86,.93,8);if(ambientArmor)ambientArmor(x,1.83,z);else{orb(stone,x,1.83,z,.55,.59,.52);box(shadow,x,1.89,z+.25,.34,.095,.04);}for(const s of [-1,1]){orb(stone,x+s*.32,1.45,z,.24,.50,.23);box(brass,x+s*.24,1.12,z+.38,.13,.45,.06);}}
   }else if(kind==="l7-bench"){
    box(walnut,x,.46,z,w,.17,d);box(wine,x,.59,z,w-.16,.12,d-.12);for(const s of [-1,1])box(walnut,x+s*(w/2-.22),.19,z,.20,.38,d);
   }else if(kind==="l7-club-workbench"||kind==="l7-reading"){
@@ -68,6 +68,7 @@ export function galleryExtensionDrawing(parts){
    for(const dx of [-1,1])for(const dz of [-1,1])box(walnut,x+dx*(w/2-.20),.385,z+dz*(d/2-.20),.14,.77,.14);
    for(const [dx,c] of [[-.8,blue],[0,wine],[.8,leaf]])book(x+dx,.925,z,c);
    box(ivory,x-.3,.925,z+.55,.71,.035,.43);cone(iron,x+.53,1.02,z+.51,.15,.24,.20,8);cone(brass,x+.53,1.16,z+.51,.3,.08,.08,8);
+   if(kind==="l7-reading")ambientQuill?.(x+1.05,1.20,z+.17);
   }else if(kind==="l7-lounge"){
    box(walnut,x,.29,z,w,.58,d);box(blue,x,.64,z,w-.19,.20,d-.21);
    box(leaf,x,.92,z-d*.40,w-.12,.66,.20);

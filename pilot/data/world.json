@@ -2306,7 +2306,15 @@
           "observationTerraces": ["Pátio Botânico · observação", "Pátio da Fonte", "Mirante dos Jardins"],
           "existingBridges": 2,
           "additionalBridges": 2,
-          "bounds": { "minX": -22, "maxX": 22, "minZ": -26.1, "maxZ": 7.7 },
+          "bounds": { "minX": -22, "maxX": 22, "minZ": -62.8, "maxZ": 7.7 },
+          "preReserveBounds": { "minX": -22, "maxX": 22, "minZ": -26.1, "maxZ": 7.7 },
+          "botanicalReserveAndLake": {
+            "reserve": "Reserva Botânica · trilhas e canteiros de observação",
+            "lake": "Lago Ornamental · margens caminháveis e água inacessível",
+            "bridge": "Ponte de Cantaria · ligação física entre a reserva e o Mirante do Lago",
+            "additionalMonumentalBridge": 1,
+            "access": "mesma permissão dos Jardins; sem novos domínios ou atividades de coleta; a água é exclusivamente contemplativa"
+          },
           "access": "mesma permissão do setor existente; não libera áreas ou aulas futuras",
           "scope": "expansão física caminhável, bancadas, plantas de consulta e fonte estática; sem coleta, cultivo ou novo domínio"
         },

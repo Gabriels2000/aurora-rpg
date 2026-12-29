@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {NullEngine,Scene} from "@babylonjs/core";
 import {EXTERIOR_PROFILE,makeCastleExterior,exteriorClearsSight} from "./src/castle-exterior.js";
 const engine=new NullEngine(),scene=new Scene(engine);
-assert.equal(EXTERIOR_PROFILE.levelCount,8);assert.deepEqual(EXTERIOR_PROFILE.canonicalTowers,["Torre do Relógio","Torre Norte","Torre Sul"]);assert(EXTERIOR_PROFILE.scenicOnly);
+assert.equal(EXTERIOR_PROFILE.levelCount,8);assert.deepEqual(EXTERIOR_PROFILE.canonicalTowers,["Torre do Relógio","Torre Norte","Torre Sul"]);assert(EXTERIOR_PROFILE.scenicOnly);assert.equal(EXTERIOR_PROFILE.messengerTower.levels,3);assert(EXTERIOR_PROFILE.messengerTower.scenicOnly);assert.equal(EXTERIOR_PROFILE.messengerTower.minY,0);assert(EXTERIOR_PROFILE.messengerTower.x<-27&&EXTERIOR_PROFILE.messengerTower.z<-31);
 const court=makeCastleExterior(scene,{sector:"court"}),garden=makeCastleExterior(scene,{sector:"garden"});
 const triangles=x=>x.batches.reduce((n,m)=>n+m.getTotalIndices()/3,0);
 for(const [model,maxZ] of [[court,-12.2],[garden,-29]]){

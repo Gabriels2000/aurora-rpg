@@ -1,3 +1,4 @@
+import {districtGates} from "./outdoor-districts.js";
 // Claustro dos Arcos — first-year authorized exterior, modular scene.
 import {Color3,Mesh,MeshBuilder,PBRMaterial,TransformNode,VertexBuffer} from "@babylonjs/core";
 import {normalizeAcademicAccess} from "./academic-access.js";
@@ -28,7 +29,7 @@ const zones=[
  {id:"cloister-south",label:"Arcada do retorno",bounds:rect(-12.1,12.1,10.1,14.6),x:0,z:12},
  {id:"cloister-garden",label:"Jardim da fonte",bounds:rect(-12.1,12.1,-10.1,10.1),x:0,z:0}
 ];
-export const cloisterActors=Object.freeze([cloisterReturn,
+export const cloisterActors=Object.freeze([cloisterReturn,...districtGates,
  {id:"cloister-reading",label:"Mesa de leitura",x:-14.6,z:-4.4,radius:2.0,message:"As anotações abertas recordam a Orientação: observe a inscrição, confirme a autorização, siga os marcos. A leitura não concede domínio de magia."},
  {id:"cloister-convivio",label:"Banco de convivência",x:14.6,z:5.2,radius:2.0,message:"Estudantes usam o banco sob os arcos para rever o dia. O Claustro é um lugar de descanso e circulação, não uma sala de aula."},
  {id:"cloister-monument",label:"Fonte dos Quatro Arcos",x:0,z:-2.8,radius:2.0,message:"Quatro pequenas lâminas de água apontam para as galerias. A inscrição diz: ‘Observe antes de escolher o caminho.’"},
@@ -68,11 +69,24 @@ export function makeCloisterCourt(scene){
    box(i%3===0?"trim":"stone",mid.x+px*Math.cos(angle),y+py,mid.z-px*Math.sin(angle),length,.40,.48,0,angle,t-Math.PI/2,roofId);
   }
  }
- box("dark",0,-.32,0,36.4,.64,30.4);box("moss",0,-.02,0,36,.04,30);
+ // Separate substrate top from lawn top; both were exactly y=0 and could depth-fight into dark rectangles.
+ box("dark",0,-.35,0,36.4,.64,30.4);box("moss",0,-.02,0,36,.04,30);
  // Under archways and broad crossing promenades. Paving seams are flush.
  for(const s of [-1,1]){
   box("path",s*15.6,.015,0,4.6,.03,29.4);box("path",0,.017,s*12.65,26.8,.034,4.5);
-  box("stone",s*17.72,1.75,0,.58,3.5,29.7,0,0,0,s<0?"west":"east");box("trim",s*17.72,3.55,0,.72,.15,29.7,0,0,0,s<0?"west":"east");
+  const side=s<0?"west":"east",gateZ=8.25;
+  // Actual side gates are the only authorised sector transitions. The
+  // collision boundary remains solid, so no player can walk into empty space.
+  for(const [lo,hi] of [[-14.85,6.65],[9.85,14.85]]){
+   const mid=(lo+hi)/2,depth=hi-lo;
+   box("stone",s*17.72,1.75,mid,.58,3.5,depth,0,0,0,side);box("trim",s*17.72,3.55,mid,.72,.15,depth,0,0,0,side);
+  }
+  for(const dz of [-1.6,1.6]){box("stone",s*17.72,1.65,gateZ+dz,.76,3.30,.64,0,0,0,side);box("trim",s*17.72,3.35,gateZ+dz,.88,.15,.78,0,0,0,side);}
+  box("stone",s*17.72,3.53,gateZ,.76,.32,3.81,0,0,0,side);
+  box(s<0?"gold":"trim",s*17.38,3.77,gateZ,.14,.24,1.50,0,0,0,side);
+  for(let j=-2;j<=2;j++)box("dark",s*17.66,1.65,gateZ+j*.53,.15,2.95,.075,0,0,0,side);
+  box("gold",s*17.55,1.68,gateZ,.14,.16,2.82,0,0,0,side);
+
   if(s<0)box("stone",0,1.75,s*14.72,35.8,3.5,.56,0,0,0,"north");else for(const x of [-10,10])box("stone",x,.7,14.72,16,1.4,.56,0,0,0,"south");
  }
  // The previous south beam would visually close the gate; use a separate

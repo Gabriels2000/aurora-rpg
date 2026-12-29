@@ -13,6 +13,7 @@ export const EXTERIOR_PROFILE=Object.freeze({
   // Eight actual successive solid storeys, not eight inaccessible room claims.
   scenicOnly:true,canonicalTowers:["Torre do Relógio","Torre Norte","Torre Sul"],
   footprint:"visual-only",lod:"court-geometry / garden-distant",
+  messengerTower:Object.freeze({label:"Torre dos Mensageiros",levels:3,x:-29.3,z:-34.5,minY:0,maxY:24.2,scenicOnly:true}),
 });
 
 function createParts(scene,{sector,scale,offsetX,offsetY,offsetZ}){
@@ -46,7 +47,7 @@ function createParts(scene,{sector,scale,offsetX,offsetY,offsetZ}){
   function lancet(x,y,z,w,h,lit,rot=0){
     // Pale stone surrounds and deeply recessed warm panes. Both are
     // coplanar decorative faces offset by 1.6cm; no extra draw groups.
-    if(detail&&rot===0&&y>12)pane(x-Math.sin(rot)*.016,y,z-Math.cos(rot)*.016,w+.22,h+.27,PALETTE.pale,rot);
+    if(rot===0&&((detail&&y>12)||(!detail&&y>8)))pane(x-Math.sin(rot)*.016,y,z-Math.cos(rot)*.016,w+.22,h+.27,PALETTE.pale,rot);
     return pane(x,y,z,w,h,lit?PALETTE.glass:PALETTE.glassDim,rot,lit?luminous:opaque);
   }
   const levelH=EXTERIOR_PROFILE.levelHeight;
@@ -71,6 +72,12 @@ function createParts(scene,{sector,scale,offsetX,offsetY,offsetZ}){
       // Narrow projecting corner piers organize the front masonry into
       // repeated vertical bays in addition to its horizontal stone courses.
       if(detail&&i%2===1)for(const side of [-1,1])pane(x+side*(w/2-.35),y,z+d/2+.045,.30,levelH-.14,PALETTE.pale);
+      // The scenic distant academy formerly read as flat horizontal blocks.
+      // Main wings get slender vertical stone courses above the two genuine
+      // projecting foundation buttresses. The already capped court mesh is
+      // intentionally unaffected; no added material, light or access claim.
+      if(!detail&&depth>=14&&i>=2)for(const side of [-1,1])pane(x+side*(w/2-.42),y,front+.014,.39,levelH-.09,PALETTE.pale);
+
       // At distance, omit alternating lower panes; upper storeys remain legible.
       if(detail||i%2===0||i>=levels-2){
         for(let j=0;j<bays;j++){
@@ -86,6 +93,13 @@ function createParts(scene,{sector,scale,offsetX,offsetY,offsetZ}){
     }
     const w=widths.at(-1),d=nd(levels-1);
     pitchedRoof(x,z,w,d,levels*levelH,roofRise);
+    if(!detail&&depth>=14){
+      // Real lower corner buttresses at the two full-width storeys.
+      for(const side of [-1,1])box(x+side*(widths[0]/2-.55),levelH,z+depth/2+.07,.52,levelH*2,.20,PALETTE.pale);
+      // Shallow slate eave along the visible roof edge; original ridge and
+      // tower profiles, Corujal and all bounds remain unchanged.
+      box(x,levels*levelH+.055,z+d/2+.24,w+.44,.14,.15,PALETTE.ridge);
+    }
   }
   // Central entrance remains the already approved imported front/portal.
   // A connected, setback stone terrace underpins the expanded rear volume.
@@ -121,10 +135,28 @@ function createParts(scene,{sector,scale,offsetX,offsetY,offsetZ}){
     }
   }
   // The three canonical towers retain distinct silhouettes, not a new tower
-  // substituted for any existing named tower. Messengers is a future slice.
+  // substituted for any existing named tower. The messenger annex is separate.
   tower(0,-34.3,29.6,5.5,4.20,1,true);
   tower(-24.5,-28.2,25.8,4.65,4.05,0,false);
   tower(24.8,-28.6,26.7,4.8,3.75,2,false);
+  // Corujal: three stepped stone volumes rise from the existing west
+  // service terrace, behind (not replacing) the canonical North Tower.
+  // The 47 additional triangles stay in the existing two batches and
+  // bounds. No outdoor door, walkable floor or collision is advertised.
+  const M=EXTERIOR_PROFILE.messengerTower;
+  box(M.x,5.7,M.z,6,11.4,5.8,PALETTE.stone[1]);
+  box(M.x,14.15,M.z,5.1,5.5,5.0,PALETTE.stone[2]);
+  box(M.x,19.15,M.z,4.25,4.5,4.2,PALETTE.stone[0]);
+  // Closed triangular-prism slate gable, distinct from conical towers.
+  {
+    const w=4.4,d=4.35,base=21.4,peak=M.maxY;
+    const v=[[-w/2,base,d/2],[w/2,base,d/2],[0,peak,d/2],[-w/2,base,-d/2],[w/2,base,-d/2],[0,peak,-d/2]];
+    const positions=v.flatMap(([x,y,z])=>[ox(M.x+x),oy(y),oz(M.z+z)]),indices=[0,2,1,3,4,5],normals=[];
+    for(const [a,b] of [[0,1],[1,2],[2,0]])indices.push(a,b,b+3,a,b+3,a+3);
+    const roof=new Mesh("exterior-messenger-gable",scene),vd=new VertexData();VertexData.ComputeNormals(positions,indices,normals);vd.positions=positions;vd.indices=indices;vd.normals=normals;vd.uvs=v.flatMap(([x,y])=>[x/w+.5,(y-base)/(peak-base)]);vd.applyToMesh(roof);roof.convertToFlatShadedMesh();tint(roof,PALETTE.slate);
+  }
+  pane(M.x,19.1,M.z+2.12,1.56,2.1,PALETTE.glass,0,luminous);
+
   return {opaque,luminous};
 }
 

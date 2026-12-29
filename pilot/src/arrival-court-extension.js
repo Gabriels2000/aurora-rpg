@@ -1,3 +1,4 @@
+import {balanceArrivalSurface} from "./court-surface-calibration.js";
 // Two independently streamed physical landscape chunks. The old GLB and
 // its original 60k/25 static gate are untouched. Each chunk is independently
 // bounded, shares the already loaded CC0 moss map, adds zero lights/audio.
@@ -10,7 +11,7 @@ const chunkSpecs=Object.freeze([{id:"approach",minZ:12.3,maxZ:37.5,groundMin:17,
 function makeChunk(scene,spec,{groundTexture=null}={}){
  const root=new TransformNode("Pátio da Chegada · "+spec.id,scene),opaque=[],luminous=[];
  const mat=(name,color)=>{const m=new PBRMaterial(name,scene);m.albedoColor=Color3.FromHexString(color);m.roughness=.93;m.metallic=0;m.maxSimultaneousLights=3;return m;};
- const opaqueMat=mat("Alameda · cantaria e vegetação "+spec.id,"#9daea2"),glowMat=mat("Alameda · vidro âmbar "+spec.id,"#ffffff"),groundMat=mat("Alameda · musgo "+spec.id,"#435b51");glowMat.emissiveColor=new Color3(.36,.15,.025);groundMat.albedoTexture=groundTexture;groundMat.emissiveColor=new Color3(.006,.010,.006);
+ const opaqueMat=mat("Alameda · cantaria e vegetação "+spec.id,"#9daea2"),glowMat=mat("Alameda · vidro âmbar "+spec.id,"#ffffff"),groundMat=mat("Alameda · musgo "+spec.id,"#435b51");glowMat.emissiveColor=new Color3(.36,.15,.025);groundMat.albedoTexture=groundTexture;groundMat.emissiveColor=new Color3(.006,.010,.006);balanceArrivalSurface(groundMat,groundTexture);
  const tint=(mesh,color,target=opaque)=>{const rgb=Color3.FromHexString(color),c=new Float32Array(mesh.getTotalVertices()*4);for(let i=0;i<c.length;i+=4){c[i]=rgb.r;c[i+1]=rgb.g;c[i+2]=rgb.b;c[i+3]=1;}mesh.setVerticesData(VertexBuffer.ColorKind,c);target.push(mesh);return mesh;};
  const box=(w,h,d,x,y,z,color,target=opaque)=>{const m=MeshBuilder.CreateBox("alameda piece",{width:w,height:h,depth:d},scene);m.position.set(x,y,z);return tint(m,color,target);};
  const cyl=(h,top,bottom,x,y,z,color,n=10,target=opaque)=>{const m=MeshBuilder.CreateCylinder("alameda column",{height:h,diameterTop:top,diameterBottom:bottom,tessellation:n},scene);m.position.set(x,y,z);return tint(m,color,target);};

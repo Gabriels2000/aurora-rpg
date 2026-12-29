@@ -1,0 +1,107 @@
+/* Academia Aurora — premium interface palette, local system faces only. */
+:root{--aurora-ink:#101D2B;--aurora-teal:#17454A;--aurora-gold:#B79A60;--aurora-parchment:#E5D8B8;--aurora-text:#F4EFE3;--aurora-muted:#A8B5BA;--aurora-danger:#BC625F}
+body #hud .chip,body #storyPanel,body #miniMapPanel,body #todayPanel,body #todayToggle,body #journeyButton,body #storyDialog,body #aurora-corner-hud{
+ color:var(--aurora-text);border-color:var(--aurora-gold);background:linear-gradient(145deg,var(--aurora-ink),#0c1824);box-shadow:0 5px 14px #0005;
+}
+body #hud{z-index:34;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:nowrap;pointer-events:none}
+body #hud>.chip:first-child{flex:0 1 auto;min-width:0;max-width:calc(100vw - 104px);min-height:44px;display:flex;align-items:center;padding:8px 12px;font:700 14px/1.2 Georgia,serif;letter-spacing:.06em;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--aurora-parchment)}
+body #hud>div:nth-child(2){width:auto;flex:0 0 auto}
+body #hud #buildCommit{display:none!important}
+body #technicalHud{display:block;position:relative;pointer-events:auto}
+body #technicalHudToggle{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px 12px;cursor:pointer;list-style:none;color:var(--aurora-parchment);font-weight:700}
+body #technicalHudToggle::-webkit-details-marker{display:none}
+body #technicalHud[open] #technicalHudControls{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:absolute;top:calc(100% + 8px);right:0;width:min(310px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));max-height:calc(100dvh - 70px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;padding:12px;border:1px solid var(--aurora-gold);border-radius:12px;background:var(--aurora-ink);box-shadow:0 14px 32px #0009;white-space:normal}
+body #technicalHud:not([open]) #technicalHudControls{display:none}
+#technicalHudHeading{grid-column:1/-1;margin:0;color:var(--aurora-parchment);font:700 20px Georgia,serif}
+body #hud>div:nth-child(2) #technicalHudControls :is(#cameraRotate,#cameraZoom,label.chip){min-width:44px;min-height:44px;max-width:none;justify-content:center;font:700 12px system-ui;padding:8px;white-space:normal}
+body #hud>div:nth-child(2) #technicalHudControls label.chip,#hudComfortLabel{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--aurora-text)}
+body #hud>div:nth-child(2) #technicalHudControls select{min-height:44px;min-width:112px;max-width:100%;width:auto;font-size:12px;background:var(--aurora-teal);color:var(--aurora-text);border:1px solid var(--aurora-gold);border-radius:8px;padding:4px}
+#ambientSettingsOpen{grid-column:1/-1;min-height:44px}
+#technicalDiagnostics{grid-column:1/-1;border-top:1px solid #b79a6050;padding-top:8px;color:var(--aurora-muted);font-size:11px}
+#technicalDiagnostics h3{font:700 13px Georgia,serif;color:var(--aurora-parchment);margin:0 0 5px}
+#technicalDiagnostics p{margin:3px 0;line-height:1.4}
+body #hud #technicalDiagnostics #fps{display:block;background:none;box-shadow:none;min-height:0;min-width:0;text-align:left;padding:3px 0;border:0;color:var(--aurora-muted);font-size:11px}
+body #hud #technicalDiagnostics #assetCredit,body #technicalDiagnostics #mobileBuildInfo{display:block!important;margin:4px 0;padding:0;color:var(--aurora-muted);font-size:10px;white-space:normal;overflow-wrap:anywhere;letter-spacing:0}
+body #storyPanel{top:calc(67px + env(safe-area-inset-top));max-height:calc(100dvh - 120px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;border-radius:12px}
+body #storyPanel.is-collapsed{display:flex;min-height:52px;width:min(390px,calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)));border-radius:14px;padding:4px 6px 4px 10px;overflow:hidden}
+body #storyPanel.is-collapsed> :not(.story-mobile-bar){display:none!important}
+body #storyPanel .story-mobile-bar{display:flex;flex:1;min-width:0;gap:7px;align-items:center}
+body #storySummary{flex:1;min-width:0;font:700 12px/1.2 system-ui;color:var(--aurora-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body #storyProgressCount{color:var(--aurora-parchment);font-size:11px;flex:0 0 auto}
+body #storyPanel.is-collapsed #scheduleChip{display:block;font:700 9px/1.2 system-ui;color:var(--aurora-muted);white-space:nowrap;padding-left:5px}
+body #storyToggle{min-width:44px;min-height:44px;width:44px;height:44px;flex:0 0 44px;border:1px solid var(--aurora-gold);color:var(--aurora-parchment);background:var(--aurora-teal);border-radius:10px;font-size:18px;cursor:pointer}
+body #storyPanel:not(.is-collapsed){z-index:82;width:min(390px,calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)))}
+body #storyPanel:not(.is-collapsed) #questTitle,body #storyPanel h3{font:700 17px Georgia,serif;color:var(--aurora-parchment)}
+body #storyPanel #questDetail,body #storyPanel .diary-extra{font-size:13px;line-height:1.45;color:var(--aurora-text)}
+.diary-extra{padding:8px 0;border-top:1px solid #b79a6050;margin-top:9px}
+.diary-extra h3{margin:0 0 6px}.diary-extra p{margin:4px 0}.diary-extra ul{padding-left:20px;margin:6px 0}
+body #roomNotice{border:1px solid var(--aurora-gold);background:var(--aurora-ink);font:700 15px Georgia,serif;color:var(--aurora-parchment);box-shadow:0 4px 12px #0006}
+body #miniMapPanel{border-color:var(--aurora-gold);border-radius:11px}
+body #miniMapPanel header strong{color:var(--aurora-parchment);font:700 11px Georgia,serif}
+body #todayToggle,body #journeyButton,body #todayClose,body #closeCastleMap,body #bookClose,body #dialogClose,body #houseChoices button{min-height:44px;min-width:44px}
+body #todayPanel :is(h2,h3),body #castleMap h2,body #journey h2,body #book h2,body #narrativeDialog h2,body #lessonDialog h2{font-family:Georgia,serif;color:var(--aurora-parchment)}
+body :is(#castleMap,#journey,#book,#todayPanel,#narrativeDialog,#lessonDialog){border-color:var(--aurora-gold)!important;color:var(--aurora-text)}
+body :is(#journey,#todayPanel,#castleMap,#book){background:linear-gradient(145deg,var(--aurora-ink),#142633)}
+body #journey button{min-height:44px}
+body #saveValidity{font-size:12px;color:var(--aurora-muted);line-height:1.4}
+body #dialogSpeaker{font:700 19px Georgia,serif;color:var(--aurora-parchment);margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid #b79a6055}
+body #dialogSpeaker[hidden]{display:none}
+body #storyDialog #dialogText{font-size:14px;line-height:1.55;color:var(--aurora-text)}
+body #actions #magic:disabled{display:none}
+body #touchInteract{min-height:44px;max-width:44vw;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;background:var(--aurora-parchment);color:var(--aurora-ink);font-weight:800}
+body #aurora-corner-hud .ch-fill{background:linear-gradient(90deg,#8a4b4a,var(--aurora-danger))}
+body #aurora-corner-hud .ch-house{color:var(--aurora-parchment)}
+body #aurora-corner-hud .ch-portrait{border-color:var(--aurora-gold);background:var(--aurora-teal)}
+body.hud-comfort #storySummary{font-size:14px}body.hud-comfort #storyPanel #questDetail,body.hud-comfort #storyDialog #dialogText{font-size:16px}
+body.hud-comfort #technicalHudControls select{font-size:14px}
+/* Actual physical Bacia interaction. A player exploring the ceremony
+   room still has movement, map and backup; immersive overlay activates
+   only during the real question/choice/announcement lifecycle. */
+body.ceremony-active :is(#hud,#storyPanel,#miniMapPanel,#todayToggle,#todayPanel,#journeyButton,#touch,#touchInteract,#actions,#aurora-corner-hud,#roomNotice,#quickSpellFeedback){visibility:hidden!important}
+body.ceremony-active #storyDialog.ceremony-dialog{position:fixed;left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));max-height:calc(100dvh - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:18px;background:linear-gradient(145deg,#17454af5,#101d2bf8);border:1px solid var(--aurora-gold);box-shadow:0 20px 60px #000a;overflow:auto;overscroll-behavior:contain}
+body.ceremony-active #storyDialog :is(#dialogSpeaker,#spellResultLabel){font-family:Georgia,serif;color:var(--aurora-parchment)}
+body.ceremony-active #storyDialog :is(#houseChoices button,#ceremonyQuestionChoices button){background:var(--aurora-ink);color:var(--aurora-parchment);padding:12px;font-size:13px;border-color:var(--aurora-gold);min-height:52px;text-align:left}
+body.ceremony-active #storyDialog #dialogClose{min-height:44px}
+@media(max-width:760px) and (orientation:portrait){
+ body #hud{top:calc(6px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right))}
+ body #hud>.chip:first-child{font-size:12px;padding:8px}
+ body #storyPanel{top:calc(57px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left))}
+ body #miniMapPanel{top:calc(120px + env(safe-area-inset-top))}
+ body #todayToggle,body #journeyButton{top:calc(244px + env(safe-area-inset-top))}
+ body #todayPanel{top:calc(294px + env(safe-area-inset-top))}
+}
+@media(orientation:landscape) and (max-height:600px){
+ body #storyPanel{top:calc(58px + env(safe-area-inset-top));width:min(340px,44vw)}
+ body #storyPanel.is-collapsed{width:min(340px,44vw)}
+ body #miniMapPanel{top:calc(58px + env(safe-area-inset-top))}
+ body #todayToggle,body #journeyButton{top:calc(176px + env(safe-area-inset-top))}
+ body #storyPanel:not(.is-collapsed){width:min(500px,calc(100vw - 24px));max-height:calc(100dvh - 76px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){body #storyPanel,body #roomNotice,body #technicalHudControls{transition:none!important;animation:none!important}}
+body #todayAgenda li.is-past{opacity:.65}body #todayAgenda li.is-past span::before{content:"Horário anterior · ";color:var(--aurora-muted)}body #todayAgenda li.is-next span::before{content:"Próxima · ";color:var(--aurora-parchment);font-weight:700}
+body.story-journal-open:not(.ceremony-active) :is(#miniMapPanel,#todayToggle,#todayPanel,#journeyButton,#touch,#touchInteract,#actions){visibility:hidden}
+#technicalDiagnostics{order:10}
+body #resetProgress,body #castleMap :is(button,#atlasMinus,#atlasPlus,#atlasReset),body #narrativeDialog summary{min-height:44px}
+body #storyPanel .story-mobile-bar{cursor:pointer}
+@media(min-width:761px) and (min-height:601px){
+ body #miniMapPanel{top:calc(70px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));width:150px}
+ body #todayToggle,body #journeyButton{top:calc(244px + env(safe-area-inset-top));width:76px;min-width:76px}
+ body #todayToggle{right:calc(14px + env(safe-area-inset-right))}
+ body #journeyButton{right:calc(96px + env(safe-area-inset-right))}
+ body #todayPanel{top:calc(294px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right))}
+}
+@media(pointer:coarse) and (min-width:761px) and (min-height:601px){
+ body #touch{left:calc(16px + env(safe-area-inset-left));right:auto;bottom:calc(16px + env(safe-area-inset-bottom));width:138px;height:138px}
+ body #actions:not([hidden]){left:auto;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));transform:none}
+ body #touchInteract{left:auto;right:calc(14px + env(safe-area-inset-right));bottom:calc(74px + env(safe-area-inset-bottom))}
+ body #aurora-corner-hud{left:calc(16px + env(safe-area-inset-left));bottom:calc(164px + env(safe-area-inset-bottom));width:min(265px,35vw)}
+}
+
+body #todayToggle,body #journeyButton{white-space:nowrap;font-size:12px;line-height:1.2;padding:8px}
+body.ceremony-feedback :is(#hud,#storyPanel,#miniMapPanel,#todayToggle,#todayPanel,#journeyButton,#touch,#touchInteract,#actions,#aurora-corner-hud,#roomNotice){visibility:hidden!important}
+body.ceremony-feedback #storyDialog{top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;background:linear-gradient(145deg,#17454af5,#101d2bf8);border:1px solid var(--aurora-gold)}
+
+body :is(#quickSpellDialog,#ambientSettings){border-color:var(--aurora-gold);background:linear-gradient(145deg,var(--aurora-ink),#142633);color:var(--aurora-text)}
+body :is(#quickSpellTitle,#ambientSettingsTitle){font-family:Georgia,serif;color:var(--aurora-parchment)}
+body #quickSpellToggle{min-width:44px;min-height:44px}
+body.ceremony-feedback #quickSpellFeedback{visibility:hidden!important}

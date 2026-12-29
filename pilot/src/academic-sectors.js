@@ -1,7 +1,9 @@
+import {createAmbientGovernor,createAmbientObjects} from "./enchanted-ambient.js";
 // Original modular castle architecture. Only an authorized sector is constructed.
 // The existing ground floor remains the first of eight main levels. All positions
 // here are coordinates local to the lazily loaded sector; stairs are transitions.
 import {Color3,Mesh,MeshBuilder,RawTexture,StandardMaterial,Texture,TransformNode,VertexBuffer} from "@babylonjs/core";
+import {disciplineParts,renderDisciplineParts} from "./discipline-furnishings.js";
 const R=(id,label,kind,year=1,extra={})=>Object.freeze({id,label,kind,year,...extra});
 const F=(id,label,floor,rooms,extra={})=>Object.freeze({id,label,floor,rooms:Object.freeze(rooms),...extra});
 const ID=n=>"academic-floor-"+n;
@@ -266,6 +268,8 @@ export function academicArrivalPosition(destination,origin,state){
 export function makeAcademicSector(scene,id,state={}){
   const p=academicPlan(id,state);if(!p?.accessible)throw new Error("Setor acadêmico não autorizado: "+String(id));
   const root=new TransformNode(p.definition.label,scene),groups=new Map();
+  const ambient=createAmbientGovernor({scene,maxActive:1}),ambientObjects=createAmbientObjects(scene,root,{prefix:id+" • ambiente",governor:ambient});
+  let globeMounted=false;
   function finish(name,hex,glow=0){const m=new StandardMaterial(id+"-"+name,scene);const c=Color3.FromHexString(hex);m.diffuseColor=c;m.specularColor=new Color3(.11,.10,.09);m.specularPower=36;if(glow)m.emissiveColor=c.scale(glow);groups.set(m,[]);return m;}
   const stone=finish("cantaria","#89948f"),slate=finish("ardosia","#4b646a"),warm=finish("piso","#b0a48e"),dark=finish("sombra","#374854"),wood=finish("nogueira","#76563e"),brass=finish("latao","#aa874d"),cloth=finish("veludo","#315f6b"),ivory=finish("pergaminho","#d9c9ad"),wine=finish("vinho","#754955"),leaf=finish("folha","#59817d"),glow=finish("luz-dourada","#dbaf63",.22);
   const tones=[wine,cloth,leaf,brass,ivory];
@@ -273,7 +277,7 @@ export function makeAcademicSector(scene,id,state={}){
   // lazy sector, no browser canvas, remote download, or extra draw calls.
   const textures=[],physicalUV=new Map(),cutawayStone=[],cutawayPigment=[];
   const wovenMaterials=new Set([cloth,wine,leaf]);
-  let backdrop=false;
+  let backdrop=false,activeDetail=null;
   function surface(name,kind,materials,scale){
     const size=128,pixels=new Uint8Array(size*size*4);
     const hash=(x,y)=>{let n=Math.imul(x+41,0x45d9f3b)^Math.imul(y+73,0x119de1f3);n=Math.imul(n^(n>>>16),0x45d9f3b);return ((n^(n>>>16))>>>0)/4294967295;};
@@ -330,6 +334,7 @@ export function makeAcademicSector(scene,id,state={}){
     mesh.setVerticesData(VertexBuffer.ColorKind,rgba,false);
   }
   function collect(o,m,y,h){
+    if(activeDetail){activeDetail.parts++;activeDetail.triangles+=o.getTotalIndices()/3;}
     if(backdrop&&y+h*.5>1.50){
       if(m===stone){cutawayStone.push(o);}
       else{vertexTint(o,m);cutawayPigment.push(o);}
@@ -343,9 +348,14 @@ export function makeAcademicSector(scene,id,state={}){
   // Shallow book-spine reliefs on the rear wall are painted panels,
   // not invisible back-face boxes. Preserve their visible color and scale
   // while spending four triangles instead of twelve per book.
-  function panel(m,x,y,z,w,h){
-    const o=MeshBuilder.CreatePlane("elemento",{width:w,height:h,sideOrientation:Mesh.DOUBLESIDE},scene);
+  function panel(m,x,y,z,w,h,sideOrientation=Mesh.DOUBLESIDE){
+    const o=MeshBuilder.CreatePlane("elemento",{width:w,height:h,sideOrientation},scene);
     scaledUV(o,m,x,y,z);o.position.set(x,y,z);o.material=m;collect(o,m,y,h);return o;
+  }
+  // Painted enamel/inlay on existing furniture, four triangles per shape.
+  // It shares the exact parent material and never contributes a collider.
+  function foil(m,x,y,z,w,h,rx=0,ry=0,rz=0){
+    const o=panel(m,x,y,z,w,h);o.rotation.set(rx,ry,rz);return o;
   }
   function taper(m,x,y,z,dt,db,h,tess=8,rx=0,rz=0){
     const o=MeshBuilder.CreateCylinder("elemento",{diameterTop:dt,diameterBottom:db,height:h,tessellation:tess},scene);
@@ -490,7 +500,7 @@ export function makeAcademicSector(scene,id,state={}){
         for(const side of [-1,1])box(wood,x+side*span*.48,1.29,north+.24,.12,2.54,.36);
         for(let i=0;i<4;i++){
           const y=.22+i*.55;box(wood,x,y,north+.24,span,.09,.32);
-          for(let j=0;j<6;j++)panel(tones[(i+j)%tones.length],x+span*.83*(j/5-.5),y+.23,north+.38,span*.11,.29+.075*((i+j)%3));
+          for(let j=0;j<6;j++)panel(tones[(i+j)%tones.length],x+span*.83*(j/5-.5),y+.23,north+.38,span*.11,.29+.075*((i+j)%3),Mesh.BACKSIDE);
         }
         box(brass,x,2.56,north+.20,span,.08,.31);
       }
@@ -699,6 +709,63 @@ export function makeAcademicSector(scene,id,state={}){
   const mark=(r,kind)=>{if(r)artByRoom[r.id].add(kind);};
   const roomFor=f=>p.rooms.find(r=>contain(r,f.x,f.z));
   const propCount=new Map();
+  const disciplinePalette={stone,slate,warm,dark,wood,brass,cloth,ivory,wine,leaf,glow};
+  const detailByRoom=Object.fromEntries(p.rooms.map(r=>[r.id,{parts:0,triangles:0,compositions:[]} ]));
+  function detail(r,identity,draw){
+    const d=detailByRoom[r.id];activeDetail=d;
+    try{draw();}finally{activeDetail=null;}
+    if(!d.compositions.includes(identity))d.compositions.push(identity);mark(r,identity);
+  }
+  // Fine place settings lie on the existing tabletop, not on the bench or
+  // walking lane. Thin plane inlays buy readable silhouettes for 8 triangles.
+  function placeSetting(f,r,side,zz,plateOffset){
+    const xx=f.x+side*f.w*plateOffset;
+    detail(r,"folded-linen-and-cutlery",()=>{
+      foil(ivory,xx-side*.20,f.h+.026,zz,.11,.21,Math.PI/2,0,side*.11);
+      foil(brass,xx-side*.125,f.h+.030,zz+.24,.035,.25,Math.PI/2);
+    });
+  }
+  // Linen and service supplies are still only decorative; no inventory.
+  function supplyRack(f,r){
+    const alongZ=f.d>f.w,span=alongZ?f.d:f.w,base=alongZ?f.w:f.d;
+    const at=(u,v,y,a,b,h,m)=>box(m,f.x+(alongZ?v:u),y,f.z+(alongZ?u:v),alongZ?b:a,h,alongZ?a:b);
+    const height=f.h*1.34;at(0,0,height*.49,span,.14,height,wood);
+    for(const side of [-1,1])at(side*span*.47,0,height*.49,.09,base*.93,height,wood);
+    for(let row=0;row<4;row++){
+      const y=.12+row*(height-.2)/4;at(0,0,y,span,base*.92,.10,dark);
+      for(const side of [-1,1]){
+        const u=side*span*.26,ww=span*.39;
+        if(row%2){at(u,0,y+.26,ww,base*.66,.41,wood);at(u,0,y+.49,ww*.94,base*.68,.06,brass);}
+        else{at(u,0,y+.15,ww,base*.66,.21,wine);at(u,0,y+.29,ww*.92,base*.60,.09,ivory);}
+      }
+    }
+    at(0,0,height,span,base*.93,.11,wood);mark(r,"wooden-service-racks-and-linen");
+  }
+  // Wall-attached details sit behind the room's old navigation margin. They
+  // are low and intentionally not a new tall occluder or additional light.
+  function rearAccents(r){
+    const w=r.maxX-r.minX,z=r.minZ+.19;
+    if(["landing","observatory","clock"].includes(r.kind)){
+      detail(r,r.kind==="observatory"?"etched-celestial-wall-charts":r.kind==="clock"?"brass-mechanism-wall-plates":"carved-tower-wall-bays",()=>{
+        for(const side of [-1,1]){
+          const x=r.x+side*w*.38;
+          box(stone,x,.76,z,.82,1.42,.13);box(dark,x,.79,z+.08,.61,1.11,.045);
+          box(brass,x,1.45,z+.08,.95,.14,.21);box(warm,x,.15,z+.08,.95,.16,.19);
+          if(r.kind==="observatory"){
+            for(const a of [-.63,.63])foil(brass,x,.78,z+.116,.49,.045,0,0,a);
+            for(const [dx,dy] of [[-.15,.20],[.15,-.18],[0,.01]])foil(ivory,x+dx,.78+dy,z+.122,.08,.08,0,0,Math.PI/4);
+          }else if(r.kind==="clock"){
+            for(const dy of [-.31,.0,.31])foil(brass,x,.79+dy,z+.117,.33,.06);
+            foil(ivory,x,.79,z+.122,.06,.81);
+          }else{
+            for(const dy of [-.30,0,.30])foil(brass,x,.79+dy,z+.117,.28,.28,0,0,Math.PI/4);
+          }
+        }
+      });
+    }
+  }
+
+  function disciplineComposition(kind,f,r){const parts=disciplineParts(kind,f);renderDisciplineParts(parts,{box,cyl,taper,palette:disciplinePalette});mark(r,kind);}
   function book(x,y,z,w=.62,d=.45){
     box(wood,x,y,z,w,.11,d);box(ivory,x,y+.08,z,w*.94,.065,d*.93);
     box(dark,x,y+.13,z,.035,.035,d*.90);
@@ -743,11 +810,13 @@ export function makeAcademicSector(scene,id,state={}){
     box(brass,x,y+h*.15,z+.14,w*.72,.085,.065);
     box(ivory,x,y,z+.12,w*.25,w*.25,.06,Math.PI/4);
   }
-  function armillary(x,y,z,size){
+  function armillary(x,y,z,size,animated=false){
     cyl(dark,x,y+.08,z,size*.63,.16,8);cyl(brass,x,y+size*.35,z,.12,size*.55,8);
     cyl(brass,x,y+size*.69,z,size*.82,.10,12,Math.PI/2);
     cyl(dark,x,y+size*.69,z+.07,size*.65,.11,12,Math.PI/2);
-    cyl(glow,x,y+size*.69,z+.14,size*.20,.10,10,Math.PI/2);
+    if(animated&&!globeMounted){
+      ambientObjects.globe(x,y+size*.69,z+.14,size);globeMounted=true;
+    }else cyl(glow,x,y+size*.69,z+.14,size*.20,.10,10,Math.PI/2);
     for(const a of [-Math.PI/4,Math.PI/4])box(brass,x,y+size*.69,z+.16,size*.82,.08,.08,a);
     box(brass,x,y+size*.69,z+.17,.08,size*.82,.07);
   }
@@ -798,7 +867,8 @@ export function makeAcademicSector(scene,id,state={}){
         if(f.kind==="lab"){
           if(rid==="laboratorio_de_pocoes"){
             cauldron(x-w*.10,h,z,Math.min(d*.68,w*.42,.95));
-            bottle(x+w*.28,h,z-.30,.46,leaf);bottle(x+w*.28,h,z+.30,.38,wine);
+            if(i===0||i===2)disciplineComposition("potion-workbench",f,r);
+            else{bottle(x+w*.28,h,z-.30,.46,leaf);bottle(x+w*.28,h,z+.30,.38,wine);}
             mark(r,"potion-cauldron");
           }else{
             // Distilling column and original retort above alchemy bench.
@@ -835,7 +905,8 @@ export function makeAcademicSector(scene,id,state={}){
             for(const sx of [-1,0,1]){box(wood,x+sx*w*.22,h+.42,z,.10,.07,d*.48,0,Math.PI/8,-.15);box(glow,x+sx*w*.22,h+.49,z-.19,.15,.11,.16);}
             mark(r,"enchantment-rod-rack");
           }else{
-            for(const sx of [-1,0,1]){box(brass,x+sx*w*.22,h+.40,z,.29,.055,.35,Math.PI/4,0,-.15);box(brass,x+sx*w*.22,h+.41,z,.08,.05,.49,0,0,-.15);}
+            if(rid==="atelie_de_runas_e_artes"&&(i===0||i===2))disciplineComposition("rune-practice",f,r);
+            else for(const sx of [-1,0,1]){box(brass,x+sx*w*.22,h+.40,z,.29,.055,.35,Math.PI/4,0,-.15);box(brass,x+sx*w*.22,h+.41,z,.08,.05,.49,0,0,-.15);}
             mark(r,"engraving-table");
           }
         }else if(f.kind==="demo"){
@@ -845,18 +916,17 @@ export function makeAcademicSector(scene,id,state={}){
             for(const sx of [-1,1])box(dark,x+sx*w*.20,h+.48,z,.38,.045,.31,Math.PI/4,0,-.16);
             mark(r,"defense-theory-lectern");
           }else if(rid.includes("defesa")){
-            shield(x,h+.48,z,.90,.94,cloth);box(wood,x,h+.12,z,w*.54,.16,d*.6);mark(r,"defense-shield-display");
+            shield(x,h+.48,z,.90,.94,cloth);box(wood,x,h+.12,z,w*.54,.16,d*.6);disciplineComposition("defense-display",f,r);mark(r,"defense-shield-display");
           }else if(rid.includes("transfiguracao")){
-            taper(wood,x-w*.24,h+.33,z,.20,.46,.60,6);taper(cloth,x+w*.24,h+.33,z,.03,.50,.60,5);mark(r,"form-comparison-display");
+            disciplineComposition("transfiguration-pair",f,r);mark(r,"form-comparison-display");
           }else if(rid==="sala_de_demonstracoes"){
-            box(dark,x,h+.10,z,w*.86,.19,d*.77);
-            for(const sx of [-1,0,1]){cyl(brass,x+sx*w*.27,h+.29,z,.40,.17,8);taper(sx===0?leaf:cloth,x+sx*w*.27,h+.61,z,.04,.35,.49+.14*(1-Math.abs(sx)),5);}
+            disciplineComposition("transfiguration-forms",f,r);
             mark(r,"three-material-demonstration");
           }else if(rid==="sala_de_magia_ii"){
             for(const sx of [-1,0,1])armillary(x+sx*w*.27,h,z,.60);
             mark(r,"advanced-three-focus-array");
           }else{
-            armillary(x,h,z,Math.min(1.05,d*.86));bottle(x+w*.27,h,z,.42,cloth);mark(r,"magic-armillary");
+            armillary(x,h,z,Math.min(1.05,d*.86),id==="academic-floor-4"&&rid==="sala_de_magia_i"&&!r.locked);bottle(x+w*.27,h,z,.42,cloth);mark(r,"magic-armillary");
           }
         }else if(f.kind==="reading"){
           const archive=kind==="archive",cartography=rid.includes("cartografia"),creatures=rid.includes("criaturas");
@@ -878,11 +948,13 @@ export function makeAcademicSector(scene,id,state={}){
               for(let j=0;j<5;j++)box(dark,x,h+.38,z-d*.24+j*d*.12,w*.65,.028,.025,0,0,-.12);
               mark(r,"visual-score-archive-folios");
             }else{
-              for(const side of [-1,1]){box(wood,x+side*w*.22,h+.16,z,w*.35,.25,d*.62);box(ivory,x+side*w*.22,h+.30,z,w*.32,.055,d*.56);}
+              if(rid==="arquivo_historico"&&i===0)disciplineComposition("history-archive",f,r);
+              else for(const side of [-1,1]){box(wood,x+side*w*.22,h+.16,z,w*.35,.25,d*.62);box(ivory,x+side*w*.22,h+.30,z,w*.32,.055,d*.56);}
               mark(r,"archive-folio-table");
             }
           }else{
-            book(x,h+.04,z,Math.min(w*.48,.76),Math.min(d*.60,.57));
+            if(rid==="biblioteca_central"&&i===1)disciplineComposition("history-folio",f,r);
+            else book(x,h+.04,z,Math.min(w*.48,.76),Math.min(d*.60,.57));
             if(kind==="library"||kind==="mezzanine"){
               // Tall lamps in the central library, lower individual atlas
               // stand and reading partition in the gallery.
@@ -907,7 +979,7 @@ export function makeAcademicSector(scene,id,state={}){
           // and a visual seat inside the original static obstacle footprint.
           book(x-w*.19,h+.035,z,.52,.39);box(wine,x+w*.23,h+.05,z,.34,.10,.39);
           box(wood,x,h*.55,z+d*.34,w*.65,.11,d*.22);
-          if(rid.includes("defesa")){box(dark,x+w*.20,h+.14,z,.47,.14,.31);box(brass,x+w*.20,h+.225,z,.16,.04,.18);}
+          if(rid.includes("defesa")){if(i===0)disciplineComposition("defense-study",f,r);else{box(dark,x+w*.20,h+.14,z,.47,.14,.31);box(brass,x+w*.20,h+.225,z,.16,.04,.18);}}
           mark(r,rid.includes("defesa")?"defense-study-desk":"lesson-desk");
         }
         break;
@@ -924,7 +996,7 @@ export function makeAcademicSector(scene,id,state={}){
           for(let n=0;n<5;n++){
             const zz=z-d*.41+n*d*.205;
             box(dark,x+side*w*.39,.24,zz,.14,.43,.16);
-            cyl(ivory,x+side*w*.17,h+.037,zz,.31,.055,6);
+            cyl(ivory,x+side*w*.17,h+.037,zz,.31,.055,6);if(n%2===0)placeSetting(f,r,side,zz,.17);
           }
         }
         for(let n=0;n<5;n++){
@@ -939,6 +1011,10 @@ export function makeAcademicSector(scene,id,state={}){
           box(wood,xx,.48,zz,.78,.18,.55);box(wine,xx,.94,zz-.20,.75,.83,.12);
           box(brass,xx,1.37,zz-.20,.80,.09,.14);
           cyl(ivory,xx,h+.038,z+d*.20,.28,.055,6);
+          if(n%2===1)detail(r,"faculty-table-goblets",()=>{
+            const gz=z+d*.04; cyl(brass,xx,h+.06,gz,.15,.12,6);
+            taper(brass,xx,h+.19,gz,.19,.085,.20,6);
+          });
         }
         mark(r,"faculty-banquet-table");break;
       }
@@ -961,6 +1037,9 @@ export function makeAcademicSector(scene,id,state={}){
             box(tones[(n+level)%tones.length],xx,yy+.31,z,w*.23,.50+.08*((n+level)%2),d*.67);
           }
         }
+        detail(r,"brass-stack-catalog-labels",()=>{
+          for(const side of [-1,1])foil(brass,x,.19+2*h*.27+.39,z+side*(d*.335+.004),w*.15,.10,0,side<0?Math.PI:0);
+        });
         mark(r,"monumental-double-book-stacks");break;
       }
       case "monumental-reading":{
@@ -974,6 +1053,7 @@ export function makeAcademicSector(scene,id,state={}){
           box(cloth,x,.55,z+side*d*.38,w*.74,.06,d*.19);
         }
         cyl(brass,x,h+.10,z,.30,.17,6);cyl(brass,x,h+.40,z,.08,.54,6);taper(cloth,x,h+.71,z,.19,.42,.25,6);
+        detail(r,"ruled-open-reading-pages",()=>{for(const side of [-1,1])foil(dark,x+side*w*.24,h+.146,z+.12,w*.26,.025,Math.PI/2);});
         mark(r,"monumental-reading-table");break;
       }
       case "banquet":mark(r,"banquet-benches-and-tableware");table({...f,w:w*.67});
@@ -982,7 +1062,7 @@ export function makeAcademicSector(scene,id,state={}){
           box(wood,x+sign*w*.40,.45,z,.29,.15,d*.91);
           box(cloth,x+sign*w*.40,.535,z,.27,.07,d*.90);
           box(wood,x+sign*w*.475,.78,z,.074,.38,d*.91);
-          for(let i=0;i<6;i++){const zz=z-d*.40+i*d*.16;box(dark,x+sign*w*.40,.22,zz,.14,.43,.17);box(wood,x+sign*w*.475,.67,zz,.08,.45,.13);cyl(ivory,x+sign*w*.26,h+.045,zz,.27,.045,8);}
+          for(let i=0;i<6;i++){const zz=z-d*.40+i*d*.16;box(dark,x+sign*w*.40,.22,zz,.14,.43,.17);box(wood,x+sign*w*.475,.67,zz,.08,.45,.13);cyl(ivory,x+sign*w*.26,h+.045,zz,.27,.045,6);if(i%2===0)placeSetting(f,r,sign,zz,.26);}
         }
         for(let i=0;i<4;i++){const zz=z-d*.34+i*d*.226;cyl(brass,x,h+.09,zz,.27,.17,8);cyl(glow,x,h+.28,zz,.11,.27,6);}
         break;
@@ -1021,7 +1101,7 @@ export function makeAcademicSector(scene,id,state={}){
           }
           box(wood,x,h,z,w,.14,d);
           mark(r,kind==="minerals"?"mineral-display-cabinet":"laboratory-bottle-rack");
-        }else{shelf(f);mark(r,kind==="storage"?"storage-shelves":"bookcase");}
+        }else if(kind==="storage"){detail(r,"wooden-service-racks-and-linen",()=>supplyRack(f,r));mark(r,"storage-shelves");}else{shelf(f);mark(r,"bookcase");}
         break;
       case "board":case "rune-board":box(wood,x,h/2,z,w,h,d);box(dark,x,h*.56,z,w*.87,h*.69,d+.04);
         if(rid==="orientacao_academica"||rid==="coordenacao_academica")boardMap(x,h*.55,z+d*.6,w,h,cloth);
@@ -1049,7 +1129,7 @@ export function makeAcademicSector(scene,id,state={}){
           cyl(wine,x,1.38,z+.20,w*.66,.07,10,Math.PI/2);
           cyl(ivory,x,1.38,z+.25,w*.33,.06,10,Math.PI/2);
           cyl(dark,x,1.38,z+.29,w*.13,.045,8,Math.PI/2);
-          box(wood,x,1.03,z,w*.90,.14,.22);mark(r,"training-bullseye");
+          box(wood,x,1.03,z,w*.90,.14,.22);if(rid==="patio_de_treinamento"&&i===0)disciplineComposition("defense-target",f,r);mark(r,"training-bullseye");
         }
         break;
       }
@@ -1073,7 +1153,7 @@ export function makeAcademicSector(scene,id,state={}){
       case "telescope":{
         cyl(dark,x,.13,z,w*.92,.26,10);
         if(i===1||rid==="camara_instrumentos"){
-          armillary(x,.25,z,Math.min(w,d)*.83);mark(r,"observatory-orrery");
+          armillary(x,.25,z,Math.min(w,d)*.83,id==="academic-floor-8"&&rid==="observatorio_da_torre_norte"&&!r.locked);mark(r,"observatory-orrery");
         }else{
           for(const side of [-1,1])box(wood,x+side*w*.18,.67,z,.13,1.11,.19,-side*.35);
           box(dark,x,1.21,z,.46,.24,.45);
@@ -1103,7 +1183,15 @@ export function makeAcademicSector(scene,id,state={}){
         }
         box(wood,x,1.80,face,w*.80,.17,.22);
         cyl(dark,x,1.86,z,.58,.24,10);cyl(brass,x,2.04,z,.65,.09,10);
-        mark(r,"stone-kitchen-hearth");break;
+        detail(r,"hearth-tool-rack",()=>{
+          // Three small implements hang on the old solid fireplace panel.
+          const zz=z+d*.51+.08;
+          box(brass,x,1.56,zz,w*.57,.065,.075);
+          for(const side of [-1,0,1]){
+            const xx=x+side*w*.18;box(dark,xx,1.32,zz,.045,.41,.05);
+            foil(brass,xx,1.10,zz+.04,.088,.13,0,0,side*.14);
+          }
+        });mark(r,"stone-kitchen-hearth");break;
       }
       case "gear":{
         box(wood,x,1.44,z,w*.97,2.88,d*.86);
@@ -1114,6 +1202,9 @@ export function makeAcademicSector(scene,id,state={}){
         cyl(ivory,x,yy,z+d*.51,main*.58,.06,16,Math.PI/2);
         box(dark,x,yy+.31,z+d*.56,.10,.69,.08,-.28);box(dark,x+.24,yy,z+d*.56,.59,.10,.08,-.20);
         for(const sx of [-1,1]){cyl(brass,x+sx*w*.37,.63,z+d*.41,w*.18,.16,10,Math.PI/2);cyl(dark,x+sx*w*.37,.63,z+d*.50,w*.10,.10,8,Math.PI/2);}
+        detail(r,"engraved-clock-hour-marks",()=>{for(let j=0;j<12;j++){
+          const a=j*Math.PI/6;foil(dark,x+Math.sin(a)*main*.237,yy+Math.cos(a)*main*.237,z+d*.51+.034,.055,.14,0,0,-a);
+        }});
         mark(r,rid==="cupula_relogio"?"clock-crown-mechanism":"clock-face-and-gears");break;
       }
       case "rail":{
@@ -1146,6 +1237,7 @@ export function makeAcademicSector(scene,id,state={}){
   // attached to their existing rear wall and a flat compass mosaic. It is
   // not an actionable gate, switch, NPC, or newly invented permission.
   for(const r of p.rooms){
+    rearAccents(r);
     if(r.kind==="landing"){
       const z=r.minZ+.12,w=r.maxX-r.minX;
       const tint=r.id.includes("sul")?wine:r.id.includes("norte")?cloth:r.id.includes("relogio")?dark:leaf;
@@ -1213,6 +1305,8 @@ export function makeAcademicSector(scene,id,state={}){
     groups.set(pigment,[]);merge(pigment,cutawayPigment,true);
   }
   for(const m of groups.keys())if(!m.isDisposed)m.freeze();
+  // Ambient meshes are actual counted batches, never excluded from the gate.
+  batches.push(...ambientObjects.meshes);
   // A north-facing view uses an architectural section rather than opaque
   // tall backdrop. Camera/control state remains untouched. Normal south
   // view keeps the entire monumental shell; the low wall always remains.
@@ -1224,6 +1318,6 @@ export function makeAcademicSector(scene,id,state={}){
     for(const batch of cutawayBatches)batch.setEnabled(!hide);
   }
   const viewObserver=cutawayBatches.length?scene.onBeforeRenderObservable.add(()=>updateCutaway()):null;
-  let disposed=false;const stats={id,rooms:p.rooms.length,batches:batches.length,triangles:batches.reduce((n,m)=>n+m.getTotalIndices()/3,0),surfaceTextures:textures.length,surfaceTextureBytes:Math.ceil(textures.length*128*128*4*4/3),cutawayBatches:cutawayBatches.length,roomSetPieces:Object.fromEntries(Object.entries(artByRoom).map(([room,kinds])=>[room,[...kinds]]))};
-  return {id,root,plan:p,actors:p.actors,stats,updateView(){updateCutaway();},dispose(){if(disposed)return {disposed:true,remainingChildren:0};const rootChildrenBefore=root.getChildMeshes(false).length;disposed=true;if(viewObserver)scene.onBeforeRenderObservable.remove(viewObserver);root.dispose(false,false);for(const m of groups.keys())if(!m.isDisposed)m.dispose(false,false);groups.clear();for(const texture of textures)texture.dispose();textures.length=0;return {disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
+  let disposed=false;const stats={id,rooms:p.rooms.length,batches:batches.length,triangles:batches.reduce((n,m)=>n+m.getTotalIndices()/3,0),surfaceTextures:textures.length,surfaceTextureBytes:Math.ceil(textures.length*128*128*4*4/3),cutawayBatches:cutawayBatches.length,roomDetailCompositions:detailByRoom,roomSetPieces:Object.fromEntries(Object.entries(artByRoom).map(([room,kinds])=>[room,[...kinds]]))};
+  return {id,root,plan:p,actors:p.actors,stats,ambientStatus:()=>ambient.snapshot(),updateView(position){updateCutaway();if(position&&ambientObjects.meshes.length)ambient.update(position,performance.now()*.001,scene.activeCamera);},dispose(){if(disposed)return {disposed:true,remainingChildren:0};const rootChildrenBefore=root.getChildMeshes(false).length;disposed=true;if(viewObserver)scene.onBeforeRenderObservable.remove(viewObserver);ambient.dispose();ambientObjects.dispose();root.dispose(false,false);for(const m of groups.keys())if(!m.isDisposed)m.dispose(false,false);groups.clear();for(const texture of textures)texture.dispose();textures.length=0;return {disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
 }

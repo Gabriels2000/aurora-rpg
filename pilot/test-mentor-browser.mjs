@@ -6,7 +6,7 @@ const interact=async(id,x,z)=>{await move(id,x,z);await page.locator('#touchInte
 try{
  await page.goto(process.env.AURORA_TEST_URL||'http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__auroraAssetStatus?.().courtyardLoaded&&window.__auroraAssetStatus?.().protagonistLoaded&&!window.__auroraAssetStatus?.().fatal&&window.__auroraDebug?.frameCount>5,undefined,{timeout:90000});
- const a=await page.evaluate(()=>window.__auroraAssetStatus());assert(a.courtyardTriangles<=60000&&a.courtyardDrawCalls<=25);
+ const a=await page.evaluate(()=>window.__auroraAssetStatus());assert(a.courtyardTriangles<=60000&&a.courtyardDrawCalls<=25);assert.equal(a.mentorDaisAudit.status,"removed");assert.equal(a.mentorDaisAudit.removed,216);assert.equal(a.mentorDaisAudit.retained,324);assert.equal(a.mentorDaisAudit.partial,0);
  assert.equal(await page.evaluate(()=>window.__auroraDebug.getCollisionProbe(0,-1.5).obstacleId),'elowen');
  assert.equal(await page.evaluate(()=>window.__auroraDebug.getQuestStep()),0);
  await interact('portal',0,-10.8);assert.equal(await page.evaluate(()=>window.__auroraDebug.getQuestStep()),1);

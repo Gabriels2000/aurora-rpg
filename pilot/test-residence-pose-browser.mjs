@@ -33,7 +33,7 @@ try{
   assert(await p.locator("#touch").isHidden());
   await p.keyboard.down("w");try{await p.waitForTimeout(250);assert.deepEqual((await status(p)).position,before.position);assert.deepEqual((await status(p)).input,{right:0,down:0});}finally{await p.keyboard.up("w");}
   await snapshot(p,house+"-seated");
-  await p.locator("#cameraRotate").tap();await p.waitForFunction(a=>Math.abs(window.__auroraDebug.camera.alpha-a)>1,before.alpha);assert((await status(p)).pose.active);
+  await p.locator("#technicalHudToggle").tap();await p.locator("#cameraRotate").tap();await p.locator("#technicalHudToggle").tap();await p.waitForFunction(a=>Math.abs(window.__auroraDebug.camera.alpha-a)>1,before.alpha);assert((await status(p)).pose.active);
   await p.waitForFunction(()=>!document.getElementById("sceneTransition").classList.contains("is-active"));
   await p.locator("#dialogClose").tap();await standing(p);assert.deepEqual((await status(p)).position,before.position);assert(await p.locator("#touch").isVisible());
   await near(p,-2.8,15.30,"residence-bench");await open(p,"residence-bench");await begin(p,"sit");assert((await status(p)).pose.active.label.includes("Banco"));await p.locator("#dialogClose").tap();await standing(p);

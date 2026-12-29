@@ -1,6 +1,6 @@
 import {createAmbientEngine,AMBIENT_DEFAULT_VOLUME} from "../ambient-engine.js";
 import "./ambient-settings.css";
-const VOL_KEY="aurora-ambient-volume-v1"; // independent device preference; not story or portable save.
+const PREF_KEY="aurora-ambient-settings-v1", LEGACY_VOL_KEY="aurora-ambient-volume-v1"; // independent device preference; not story or portable save.
 export function mountAmbientSettings({getState,clearInput,doc=document}){
  const host=doc.getElementById("technicalHudControls");
  if(!host)return null;
@@ -14,16 +14,16 @@ export function mountAmbientSettings({getState,clearInput,doc=document}){
   slider.value=String(s.volume);value.textContent=s.volume+"%";
   enable.textContent=s.enabled?"Desativar ambiente":"Ativar ambiente";enable.disabled=s.failed;
   mute.disabled=!s.enabled||s.failed;mute.textContent=s.muted?"Retomar ambiente":"Silenciar";
-  status.textContent=s.failed?"Ambiente indisponível neste navegador; o jogo continua silencioso.":s.enabled?(s.muted?"Ambiente silenciado":s.contextState==="running"?"Ambiente ativo":"Ambiente pausado"):"Ambiente desligado";
+  status.textContent=s.failed?"Ambiente indisponível neste navegador; o jogo continua silencioso.":s.enabled?(s.muted?"Ambiente silenciado":s.contextState==="running"?"Ambiente ativo":"Ambiente pausado"):(s.desiredEnabled?(s.muted?"Preferência salva: ambiente silenciado. Ative a sessão para usar.":"Preferência salva: ambiente ativo. Toque para retomar."):"Ambiente desligado");
  }
- const engine=createAmbientEngine({getState,readVolume:()=>{try{const x=localStorage.getItem(VOL_KEY);return x===null?AMBIENT_DEFAULT_VOLUME:Number(x);}catch{return AMBIENT_DEFAULT_VOLUME;}},writeVolume:v=>localStorage.setItem(VOL_KEY,String(v)),onChange:render});
+ const engine=createAmbientEngine({getState,readPreferences:()=>{try{const x=localStorage.getItem(PREF_KEY);if(x!==null)return JSON.parse(x);const old=localStorage.getItem(LEGACY_VOL_KEY);return {volume:old===null?AMBIENT_DEFAULT_VOLUME:Number(old)};}catch{return {volume:AMBIENT_DEFAULT_VOLUME};}},writePreferences:p=>localStorage.setItem(PREF_KEY,JSON.stringify(p)),onChange:render});
  render(engine.status());
  button.addEventListener("click",()=>{if(doc.querySelector("dialog[open]"))return;clearInput?.();panel.showModal();});
  $("ambientSettingsClose").addEventListener("click",()=>panel.close());panel.addEventListener("close",()=>clearInput?.());
  enable.addEventListener("click",()=>{if(engine.status().enabled)engine.disable();else void engine.enableFromGesture();});
- mute.addEventListener("click",()=>{if(engine.status().muted)void engine.enableFromGesture();else engine.mute();});
+ mute.addEventListener("click",()=>{if(engine.status().muted)void engine.unmuteFromGesture();else engine.mute();});
  slider.addEventListener("input",()=>engine.setVolume(Number(slider.value)));
  doc.addEventListener("visibilitychange",engine.visibility);
- window.addEventListener("pagehide",()=>engine.disable()); // no background audio or unexpected restart.
+ window.addEventListener("pagehide",()=>engine.stopSession()); // no background audio or unexpected restart.
  return engine;
 }

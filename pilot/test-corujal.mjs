@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import {validatePortableJourney} from "./src/journey.js";
+import {NullEngine,Scene,Vector3} from "@babylonjs/core";
+import {academicPlan,academicBlocked} from "./src/academic-sectors.js";
+import {academicStateFromSave,grantAcademicAccess,emptyAcademicAccess} from "./src/academic-access.js";
+import {CORUJAL_ID,CORUJAL_LINK,corujalPlan,canEnterCorujal,corujalBlocked,corujalHeight,corujalLocation,canRestoreCorujalPosition,makeCorujal,mountCorujalPortal,owlFlightPose,OWL_FLIGHT_MS} from "./src/corujal.js";
+const story={version:1,questStep:6,registration:5,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"]},wallet={version:1,studentCoins:0,inventory:[],cutsceneCompleted:true};
+const immediate=academicStateFromSave(story,wallet);assert(!canEnterCorujal(immediate));
+const grant=grantAcademicAccess(emptyAcademicAccess(),{...story,prepared:true},{sectorId:"academic-floor-2",actorId:"academic-info-orientacao_academica"});assert(grant.changed);
+const authorized=academicStateFromSave({...story,academicAccess:grant.progress},wallet);
+assert(canEnterCorujal(authorized));assert(!canEnterCorujal({...authorized,registration:4}));assert(!canEnterCorujal({...authorized,temporaryRestrictions:[CORUJAL_ID]}));assert(canEnterCorujal({...authorized,temporaryRestrictions:["academic-floor-4"]}));
+assert(!academicBlocked("academic-floor-2",CORUJAL_LINK.x,CORUJAL_LINK.z,academicPlan("academic-floor-2",authorized)));
+const path=[[-7,7],[-2,7],[0,7],[3.4,7],[7,7],[7,3],[7,1],[7,-3],[7,-6],[7,-9]];
+let max=0,last=[-7,7];for(const next of path){for(let i=0;i<=100;i++){const t=i/100,x=last[0]+(next[0]-last[0])*t,z=last[1]+(next[1]-last[1])*t;assert(!corujalBlocked(x,z),JSON.stringify({x,z}));const h=corujalHeight(x,z);assert(h>=max-1e-7&&h<=6);max=h;}last=next;}assert.equal(max,6);
+assert.equal(corujalHeight(-7,7),0);assert.equal(corujalHeight(7,7),3);assert.equal(corujalHeight(7,-9),6);
+assert.equal(corujalLocation(7,-9).id,"corujal-perches");assert(corujalBlocked(10.15,-11.3));assert(corujalBlocked(0,0));assert(!canRestoreCorujalPosition(immediate,7,-9));assert(canRestoreCorujalPosition(authorized,7,-9));
+const backup=(s,x,z)=>({format:"Aurora.1",records:[{version:1,room:CORUJAL_ID,x,z},s,wallet,null,null]});assert(validatePortableJourney(backup({...story,academicAccess:grant.progress},7,-9)));assert.throws(()=>validatePortableJourney(backup(story,7,-9)));assert.throws(()=>validatePortableJourney(backup({...story,academicAccess:grant.progress},10.15,-11.3)));
+const engine=new NullEngine(),scene=new Scene(engine),baseMeshes=scene.meshes.length,baseMaterials=scene.materials.length,baseTextures=scene.textures.length,c=makeCorujal(scene);
+const stats=c.stats();assert.equal(stats.owls,4);assert.equal(stats.activeOwls,0);assert(stats.batches<=16&&stats.triangles<=25000,JSON.stringify(stats));c.updateView(new Vector3(7,6,-9),1000,new Vector3(7,12,-18));assert(c.stats().upperHidden);assert.equal(c.stats().activeOwls,4);assert(c.stats().owlDrawGroups<=16);assert.equal(c.stats().flyingOwls,1);const owlHead=scene.getTransformNodeByName("corujal-owl-head-0");assert(Math.abs(owlHead.rotation.y)>.05);assert.equal(scene.getTransformNodeByName("corujal-owl-0").rotation.y,Math.PI/2);
+for(const p of [{x:3.85,z:-10.4},{x:10.15,z:-12.2}])for(let i=0;i<=100;i++){const f=owlFlightPose(p,i/100);assert(Number.isFinite(f.yaw)&&Number.isFinite(f.pitch));assert(f.x>=3.85&&f.x<=10.15&&f.z>=-13.1&&f.z<=-9.9&&f.y>=7.53&&f.y<=9.25);if(i===0||i===100){assert(Math.abs(f.x-p.x)<1e-8&&Math.abs(f.z-p.z)<1e-8&&Math.abs(f.y-7.53)<1e-8);}}
+c.updateView(new Vector3(7,6,-9),1250);assert.equal(c.stats().flightPhase,"takeoff");
+c.updateView(new Vector3(7,6,-9),1000+OWL_FLIGHT_MS/2);assert.equal(c.stats().flightPhase,"flight");assert.equal(c.stats().flyingOwls,1);
+const moving=scene.getTransformNodeByName("corujal-owl-"+c.stats().flightOwl);assert(moving.position.y>8.5);
+c.updateView(new Vector3(7,6,-9),1000+OWL_FLIGHT_MS*.92);assert.equal(c.stats().flightPhase,"landing");
+c.updateView(new Vector3(7,6,-9),1000+OWL_FLIGHT_MS+20);assert.equal(c.stats().completedFlights,1);assert.equal(c.stats().flyingOwls,0);
+c.updateView(new Vector3(7,6,-9),20000);assert.equal(c.stats().completedFlights,1);assert.equal(c.stats().flyingOwls,0);
+c.updateView(new Vector3(-7,0,7),21000,new Vector3(-7,12,18));assert(!c.stats().upperHidden);assert.equal(c.stats().activeOwls,0);assert.equal(c.dispose().remainingChildren,0);assert.equal(scene.meshes.length,baseMeshes);assert.equal(scene.materials.length,baseMaterials);assert.equal(scene.textures.length,baseTextures);const quiet=makeCorujal(scene,{reducedMotion:true});quiet.updateView(new Vector3(7,6,-9),1000);assert.equal(quiet.stats().flyingOwls,0);assert.equal(quiet.stats().activeOwls,4);quiet.dispose();const portal=mountCorujalPortal(scene,null);assert(scene.meshes.length>baseMeshes);portal.dispose();assert.equal(scene.meshes.length,baseMeshes);assert.equal(scene.materials.length,baseMaterials);assert.equal(scene.textures.length,baseTextures);scene.dispose();engine.dispose();
+console.log("CORUJAL_PHYSICAL_THREE_LEVELS_GATE_OWL_LOD_AND_DISPOSAL_PASS",JSON.stringify(stats));

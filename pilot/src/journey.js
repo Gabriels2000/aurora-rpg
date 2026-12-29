@@ -1,3 +1,5 @@
+import {CORUJAL_ID,CORUJAL_LABEL,corujalPlan,canRestoreCorujalPosition} from "./corujal.js";
+import {districtById,districtAuthorized,districtBlocked} from "./outdoor-districts.js";
 import {CEREMONY_ID,CEREMONY_LABEL,isCeremonyProgressValid} from "./ceremony-state.js";
 import {ceremonyPlan,canRestoreCeremonyPosition} from "./ceremony-room.js";
 import {passageThreshold} from "./portrait-passage-state.js";
@@ -29,7 +31,7 @@ function check(data) {
   requireValid(data.records.every(r=>r===null||r?.version===1));
   const residence=typeof pos?.room==="string"&&pos.room.startsWith("residence-")?residenceById(pos.room):null;
   const academic=academicById(pos?.room),academicState=academicStateFromSave(story,wallet);
-  const bounds=pos?.room===CEREMONY_ID?ceremonyPlan.bounds:academic?academicPlan(academic.id,academicState).bounds:residence?residencePlan(residence.id,story?.housingWing).bounds:pos?.room==="garden"?gardenPlan.bounds:pos?.room===CLOISTER_ID?cloisterPlan.bounds:pos?.room==="hall"?hallPlan.bounds:pos?.room==="court"?{...legacyCourtSaveBounds,maxZ:ARRIVAL_EXTENSION_BOUNDS.maxZ}:null;
+  const bounds=pos?.room===CORUJAL_ID?corujalPlan.bounds:pos?.room===CEREMONY_ID?ceremonyPlan.bounds:academic?academicPlan(academic.id,academicState).bounds:residence?residencePlan(residence.id,story?.housingWing).bounds:pos?.room==="garden"?gardenPlan.bounds:pos?.room===CLOISTER_ID?cloisterPlan.bounds:districtById(pos?.room)?districtById(pos.room).plan.bounds:pos?.room==="hall"?hallPlan.bounds:pos?.room==="court"?{...legacyCourtSaveBounds,maxZ:ARRIVAL_EXTENSION_BOUNDS.maxZ}:null;
   requireValid(bounds&&Number.isFinite(pos?.x)&&Number.isFinite(pos.z)&&pos.x>=bounds.minX&&pos.x<=bounds.maxX&&pos.z>=bounds.minZ&&pos.z<=bounds.maxZ);
   if(pos.room==="court"&&pos.z>legacyCourtSaveBounds.maxZ)requireValid(canRestoreAddedArrivalPosition(pos.x,pos.z));
   requireValid(Number.isInteger(story?.questStep)&&story.questStep>=0&&story.questStep<=6&&typeof story.spellUnlocked==="boolean");
@@ -39,8 +41,10 @@ function check(data) {
   if(story.questStep===6)requireValid(story.selectedHouse&&story.spellUnlocked&&story.litLanterns.length===3);
   if(pos.room==="hall"||story.registration)requireValid(story.questStep===6&&wallet?.cutsceneCompleted===true);
   requireValid(isCeremonyProgressValid(story.ceremonyProgress,story));
+  if(pos.room===CORUJAL_ID)requireValid(canRestoreCorujalPosition(academicState,pos.x,pos.z));
   if(pos.room===CEREMONY_ID)requireValid(canRestoreCeremonyPosition(story,pos.x,pos.z));
   if(pos.room==="hall"&&passageThreshold(pos.x,pos.z))requireValid(story.narrativeProgress?.portraitPassage?.open===true&&!hallBlocked(pos.x,pos.z,true));
+  if(districtById(pos.room))requireValid(districtAuthorized(pos.room,story,wallet)&&!districtBlocked(pos.room,pos.x,pos.z));
   if(pos.room===CLOISTER_ID)requireValid(cloisterAuthorized(story,wallet)&&!cloisterBlocked(pos.x,pos.z));
   if(pos.room==="garden")requireValid(gardenAuthorized(story,wallet)&&!gardenBlocked(pos.x,pos.z));
   requireValid(validHousingWing(story.housingWing));
@@ -78,18 +82,20 @@ function write(data) {
 }
 function summary(data) {
   const [p,s]=data.records;
-  return (s.selectedHouse||"Sem casa")+" · "+(p.room===CEREMONY_ID?CEREMONY_LABEL:academicById(p.room)?.label??residenceById(p.room)?.name??(p.room===CLOISTER_ID?"Claustro dos Arcos":p.room==="garden"?"Jardins":p.room==="hall"?"Térreo":"Pátio"))+" · Jornada "+s.questStep+"/6 · Matrícula "+s.registration+"/5";
+  return (s.selectedHouse||"Sem casa")+" · "+(p.room===CORUJAL_ID?CORUJAL_LABEL:p.room===CEREMONY_ID?CEREMONY_LABEL:academicById(p.room)?.label??residenceById(p.room)?.name??districtById(p.room)?.label??(p.room===CLOISTER_ID?"Claustro dos Arcos":p.room==="garden"?"Jardins":p.room==="hall"?"Térreo":"Pátio"))+" · Jornada "+s.questStep+"/6 · Matrícula "+s.registration+"/5";
 }
 export function mountJourney({flush,freeze}) {
   const el=id=>document.getElementById(id);
   const modal=el("journey"),report=el("saveReport");
+  const validity=document.createElement("p");validity.id="saveValidity";validity.setAttribute("role","status");el("currentSave").after(validity);
   function refresh(){
     // A broken current save must not hide an older valid recovery.
     el("undoSave").hidden=!localStorage.getItem(recovery);
     el("currentSave").textContent="";
-    flush();
-    const current=snapshot();
+    validity.textContent="Validando a cópia local…";
+    let current;try{flush();current=snapshot();}catch(error){validity.textContent="Não foi possível validar a partida local. Verifique uma cópia ou a recuperação anterior.";throw error;}
     el("currentSave").textContent=summary(current);
+    validity.textContent="Cópia local validada · "+new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
     return current;
   }
   function restore(data){

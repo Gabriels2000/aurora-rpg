@@ -1,3 +1,6 @@
+import {GARDEN_RESERVE_BOUNDS,RESERVE_WALKABLE,RESERVE_OBSTACLES,RESERVE_WATER_AREAS,RESERVE_ACTORS,MONUMENTAL_BRIDGE,reserveLocation} from "./garden-reserve-plan.js";
+import {createBotanicalReserveController} from "./garden-reserve-render.js";
+import {disciplineParts,renderDisciplineParts} from "./discipline-furnishings.js";
 import {gardenExpansion,gardenAnnexes,gardenExpansionActors,expandedGardenLocation,renderGardenExpansion} from "./garden-expansion.js";
 // First accessible outdoor academic sector; all meshes are generated locally.
 // All walkable bridges and doors share the exact collision coordinates.
@@ -15,23 +18,25 @@ export const gardenSpawn=Object.freeze({x:0,z:5.25});
 export const gardenCourtSpawn=Object.freeze({x:9.5,z:10.1});
 export const gardenGateCollider=Object.freeze({id:"garden-gate",minX:8.2,maxX:10.8,minZ:12.0,maxZ:12.35});
 export const gardenActors=Object.freeze([gardenReturn,...greenhouses.map((g,i)=>Object.freeze({...g,z:-2.1,radius:2.1,
-  message:["Estufa de Botânica • Bancadas de observação e mudas de estudo. As atividades práticas serão orientadas pela professora Lysandra Florent.","Estufa de Ervas • Fileiras de vasos e plantas aromáticas. Aproxime-se para observar; os materiais ainda não podem ser coletados.","Estufa de Coleções • Plantas de diferentes habitats são preservadas aqui. O ingresso na estufa não libera os segredos dos anos futuros."][i]})),...gardenExpansionActors]);
+  message:["Estufa de Botânica • Bancadas de observação e mudas de estudo. As atividades práticas serão orientadas pela professora Lysandra Florent.","Estufa de Ervas • Fileiras de vasos e plantas aromáticas. Aproxime-se para observar; os materiais ainda não podem ser coletados.","Estufa de Coleções • Plantas de diferentes habitats são preservadas aqui. O ingresso na estufa não libera os segredos dos anos futuros."][i]})),...gardenExpansionActors,...RESERVE_ACTORS]);
 export function gardenAuthorized(story,wallet){
   return story?.questStep===6 && story.registration===5 && story.spellUnlocked===true &&
     ["Aurora","Brumafria","Raizalta"].includes(story.selectedHouse) &&
     Array.isArray(story.litLanterns) && story.litLanterns.length===3 && ["lantern1","lantern2","lantern3"].every(id=>story.litLanterns.includes(id)) && wallet?.cutsceneCompleted===true;
 }
 export function gardenLocation(x,z){
+  const reserve=reserveLocation(x,z);if(reserve)return reserve;
   const extension=expandedGardenLocation(x,z);if(extension)return extension;
   if(z>=2.8){const b=bridges.find(b=>Math.abs(b.x-x)<b.width/2);return b||{id:"garden-path",label:"Caminhos dos Jardins"};}
   return greenhouses.find(g=>Math.abs(g.x-x)<4.05&&z>-5.55&&z<2.4)||{id:"garden-path",label:"Caminhos dos Jardins"};
 }
 const planters=greenhouses.flatMap(({x})=>[-1,1].flatMap(side=>[-3.8,-.7].map(z=>({x:x+side*2.65,z,side}))));
 export const gardenPlan=Object.freeze({
-  bounds:gardenExpansion.bounds,
-  walkable:[...greenhouses.map(({x})=>rect(x-5.3,x+5.3,-7.2,7.2)),...bridges.map(b=>rect(b.x-b.width/2,b.x+b.width/2,b.z-b.depth/2,b.z+b.depth/2)),...gardenExpansion.walkable],
-  obstacles:[...greenhouseWalls,...planters.map(p=>rect(p.x-.62,p.x+.62,p.z-.87,p.z+.87)),...gardenExpansion.obstacles],
-  anchors:Object.fromEntries([...greenhouses,...bridges,...gardenExpansionActors,...gardenExpansion.bridges,gardenReturn].map(a=>[a.id,a]))
+  bounds:GARDEN_RESERVE_BOUNDS,
+  walkable:[...greenhouses.map(({x})=>rect(x-5.3,x+5.3,-7.2,7.2)),...bridges.map(b=>rect(b.x-b.width/2,b.x+b.width/2,b.z-b.depth/2,b.z+b.depth/2)),...gardenExpansion.walkable,...RESERVE_WALKABLE],
+  obstacles:[...greenhouseWalls,...planters.map(p=>rect(p.x-.62,p.x+.62,p.z-.87,p.z+.87)),...gardenExpansion.obstacles,...RESERVE_OBSTACLES],
+  waterAreas:RESERVE_WATER_AREAS,
+  anchors:Object.fromEntries([...greenhouses,...bridges,...gardenExpansionActors,...gardenExpansion.bridges,...RESERVE_ACTORS,MONUMENTAL_BRIDGE,gardenReturn].map(a=>[a.id,a]))
 });
 export function gardenBlocked(x,z){
   const contains=(r,m)=>x>=r.minX-m&&x<=r.maxX+m&&z>=r.minZ-m&&z<=r.maxZ+m;
@@ -77,6 +82,12 @@ export function makeGreenhouseGarden(scene){
     for(const side of [-1,1]){
       for(let j=0;j<5;j++)box(stone,x+side*(.62+j*1.04),.039,4.5,.06,.012,3.12);
       box(wood,x+side*4.83,.034,-1.5,.10,.035,8.7);
+      // Low stone course and moss tesserae sit flush with the walkway.
+      for(let j=0;j<9;j++){
+        const z=-5.6+j*1.02;
+        box(stone,x+side*4.69,.034,z,.23,.012,.86);
+        if(j%2===0)box(moss,x+side*4.69,.044,z+.22,.17,.008,.24);
+      }
       for(let j=0;j<7;j++){
         const z=-5.6+j*1.3;
         // Tiny vegetation on the platform border, outside the central route.
@@ -121,19 +132,35 @@ export function makeGreenhouseGarden(scene){
     box(wood,p.x,.35,p.z,1.24,.7,1.74);box(soil,p.x,.725,p.z,1.04,.07,1.54);
     const type=Math.round((p.x-p.side*2.65)/15)+1;
     for(const d of [-.48,0,.48]){
-      cylinder(wood,p.x,.92,p.z+d,.42,.32,.34,9);
+      cylinder(wood,p.x,.92,p.z+d,.44,.32,.34,9);
       cylinder(soil,p.x,1.095,p.z+d,.35,.35,.025,9);
       cylinder(fern,p.x,1.28,p.z+d,.055,.08,.38,6);
       if(type===0){ // fan-shaped botanical specimens
-        for(let i=0;i<5;i++){const a=i*Math.PI*2/5;leaf(fern,p.x+Math.sin(a)*.14,1.30,p.z+d+Math.cos(a)*.14,.30,a,.48,.25,.46,.09);}
+        for(let i=0;i<5;i++){const a=i*Math.PI*2/5;leaf(i%2?leafLight:fern,p.x+Math.sin(a)*.14,1.30+(i%2)*.055,p.z+d+Math.cos(a)*.14,.30,a,.48,.25,.46,.09);}
       }else if(type===1){ // upright herbal sprays
-        for(let i=0;i<5;i++){const a=i*Math.PI*2/5;leaf(fern,p.x+Math.sin(a)*.10,1.32,p.z+d+Math.cos(a)*.10,.1,a,.31,.15,.41,.09);}
+        for(let i=0;i<5;i++){const a=i*Math.PI*2/5;leaf(i%2?leafLight:fern,p.x+Math.sin(a)*.10,1.32+(i%2)*.085,p.z+d+Math.cos(a)*.10,.1,a,.31,.15,.41,.09);}
       }else{ // compact collectible blooms
-        for(let i=0;i<5;i++){const a=i*Math.PI*2/5;leaf(bloom,p.x+Math.sin(a)*.14,1.40,p.z+d+Math.cos(a)*.14,1.0,a,.55,.20,.26,.09);}
+        for(let i=0;i<5;i++){const a=i*Math.PI*2/5;leaf(i%2?petal:bloom,p.x+Math.sin(a)*.14,1.40,p.z+d+Math.cos(a)*.14,1.0,a,.55,.20,.26,.09);}
         cylinder(bloom,p.x,1.44,p.z+d,.18,.18,.11,8);
       }
     }
-    for(const side of [-1,1])box(iron,p.x+side*.56,.35,p.z,.05,.68,1.72);
+    for(const side of [-1,1]){
+      box(iron,p.x+side*.56,.35,p.z,.05,.68,1.72);
+      // All joinery and labels are within the existing solid raised-bed volume.
+      box(wood,p.x+side*.49,.735,p.z,.12,.09,1.69);
+      for(const zz of [-.65,.65])box(iron,p.x+side*.48,.56,p.z+zz,.12,.05,.10);
+    }
+    for(const d of [-.48,0,.48]){
+      box(stone,p.x+.39,1.00,p.z+d,.14,.24,.07);
+      box(leafLight,p.x+.39,1.10,p.z+d+.044,.10,.055,.012);
+    }
+    if(p.side===-1&&p.z===-3.8){
+      // Existing raised bed footprint; miniature tags and tools remain in
+      // place, never harvested or handed out by this visual detail.
+      const parts=disciplineParts("botanical-tools",{x:p.x,z:p.z,w:1.24,d:1.74,h:.76});
+      renderDisciplineParts(parts,{box,cyl:(m,x,y,z,diameter,height,tess)=>cylinder(m,x,y,z,diameter,diameter,height,tess),
+        taper:(m,x,y,z,top,bottom,height,tess)=>cylinder(m,x,y,z,top,bottom,height,tess),palette:{wood,stone,iron}});
+    }
   }
   for(const b of bridges){
     box(water,b.x,-.52,0,4.5,.04,14.4);
@@ -167,6 +194,7 @@ export function makeGreenhouseGarden(scene){
   };
   updateRoof();
   const observer=scene.onBeforeRenderObservable.add(updateRoof);
+  const reserveController=createBotanicalReserveController(scene,root);
   let disposed=false;
-  return {root,dispose(){if(disposed)return;const rootChildrenBefore=root.getChildMeshes(false).length;disposed=true;scene.onBeforeRenderObservable.remove(observer);root.dispose(false,false);for(const m of groups.keys())m.dispose(false,false);groups.clear();return{disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
+  return {root,updateReserve(position){if(!disposed)reserveController.update(position);},reserveStatus:()=>reserveController.snapshot(),dispose(){if(disposed)return;const rootChildrenBefore=root.getChildMeshes(false).length;disposed=true;reserveController.dispose();scene.onBeforeRenderObservable.remove(observer);root.dispose(false,false);for(const m of groups.keys())m.dispose(false,false);groups.clear();return{disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
 }
