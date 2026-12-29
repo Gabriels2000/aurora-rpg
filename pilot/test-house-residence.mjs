@@ -56,19 +56,22 @@ assert(!canEnterResidence("unknown",{selectedHouse:"aurora",registration:5}));
 assert(residenceBlocked("unknown",0,0));
 
 const engine=new NullEngine(),scene=new Scene(engine);
-const baseline=scene.meshes.length,baseMaterials=scene.materials.length;
+const baseline=scene.meshes.length,baseMaterials=scene.materials.length,baseTextures=scene.textures.length;
 for(const house of houseResidences){
   const sector=makeHouseResidence(scene,house.id);
   assert.equal(sector.stats.rooms,2);
   assert.equal(sector.stats.beds,4);
   assert.equal(sector.stats.chests,4);
   assert.equal(sector.stats.desks,2);
+  assert.equal(sector.stats.surfaceTextures,4);
+  assert.equal(scene.textures.length,baseTextures+4);
   assert(sector.stats.batches<=12&&sector.stats.batches>5,JSON.stringify(sector.stats));
   const triangles=sector.root.getChildMeshes().reduce((n,m)=>n+m.getTotalIndices()/3,0);
   assert(triangles<15000,"too many triangles: "+triangles);
   const audit=sector.dispose();assert.equal(audit.remainingChildren,0);
   assert.equal(scene.meshes.length,baseline);
   assert.equal(scene.materials.length,baseMaterials);
+  assert.equal(scene.textures.length,baseTextures);
   assert(sector.dispose().disposed);
   console.log("HOUSE_RESIDENCE_SECTOR_PASS",house.id,sector.stats.batches,triangles);
 }

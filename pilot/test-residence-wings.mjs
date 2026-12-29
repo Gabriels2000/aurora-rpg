@@ -53,17 +53,17 @@ for(const house of houseResidences){
     for(const a of Object.values(pr.anchors))assert(seen.has(key(Math.round(a.x/step),Math.round(a.z/step))),"unreachable "+a.id);
   }
 }
-const engine=new NullEngine(),scene=new Scene(engine),before=scene.meshes.length,materials=scene.materials.length;
+const engine=new NullEngine(),scene=new Scene(engine),before=scene.meshes.length,materials=scene.materials.length,textures=scene.textures.length;
 for(const house of houseResidences)for(const wing of residenceWings){
   const sector=makeHouseResidence(scene,house.id,wing.id);
   assert.equal(sector.stats.privateWing,wing.id);
   assert.equal(sector.stats.privateBeds,6);
   assert.equal(sector.stats.rooms,4);assert.equal(sector.stats.beds,10);
-  assert(sector.stats.batches<=12);
+  assert(sector.stats.batches<=12);assert.equal(sector.stats.surfaceTextures,4);assert.equal(scene.textures.length,textures+4);
   const tris=sector.root.getChildMeshes().reduce((n,m)=>n+m.getTotalIndices()/3,0);
   assert(tris<12000,"triangle budget exceeded "+tris);
   assert(sector.dispose().disposed);
-  assert.equal(scene.meshes.length,before);assert.equal(scene.materials.length,materials);
+  assert.equal(scene.meshes.length,before);assert.equal(scene.materials.length,materials);assert.equal(scene.textures.length,textures);
   console.log("PRIVATE_HOUSE_WING_GEOMETRY_PASS",house.id,wing.id,sector.stats.batches,tris);
 }
 scene.dispose();engine.dispose();

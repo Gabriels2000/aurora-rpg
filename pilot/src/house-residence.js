@@ -1,6 +1,7 @@
 // Three original Academy residences. Geometry and navigation share every
 // structural/furniture footprint; only the active house is instantiated.
-import {Color3, Mesh, MeshBuilder, StandardMaterial, TransformNode} from "@babylonjs/core";
+import {Color3, Mesh, MeshBuilder, StandardMaterial, TransformNode, VertexData} from "@babylonjs/core";
+import {mountResidenceSurfaces} from "./residence-surfaces.js";
 import {wingById,wingGateActors,wingGateBlockers,residenceSideWalls,privateResidenceWingPlan,
   privateWingAt,privateWingInteractions,buildPrivateResidenceWing} from "./residence-wings.js";
 
@@ -131,14 +132,33 @@ export function makeHouseResidence(scene,house,wing=null){
     accent=material("detalhes",h.accent,true),rug=material("tapete",h.rug),
     linen=material("linho","#dad1b8"),paper=material("papel","#c8ad7e"),
     dark=material("ferragens","#354044"),plant=material("folhagem","#527e55"),earth=material("ceramica","#885534");
+  const surfaces=mountResidenceSurfaces(scene,h.id);
+  surfaces.assign("stone","stone",[stone],.48);
+  surfaces.assign("wood","wood",[wood,lightwood],.65);
+  surfaces.assign("cloth","cloth",[fabric,linen],2.1);
+  surfaces.assign("rug","rug",[rug],.85);
+  // Warm emissive fabric/pane accents are carried by the existing material
+  // groups — no light source, no alpha layer, no new collision.
+  linen.emissiveColor=new Color3(.048,.038,.023);
+  accent.emissiveColor=new Color3(.035,.028,.014);
+
   function part(m,mesh,x,y,z,rx=0,ry=0,rz=0){
-    mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);mesh.material=m;groups.get(m).push(mesh);return mesh;
+    surfaces.map(mesh,m,x,y,z);mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);mesh.material=m;groups.get(m).push(mesh);return mesh;
   }
   function box(m,x,y,z,width,height,depth,ry=0,rz=0){
     return part(m,MeshBuilder.CreateBox("residence-part",{width,height,depth},scene),x,y,z,0,ry,rz);
   }
   function cylinder(m,x,y,z,diameter,height,tessellation=8,rx=0,rz=0){
     return part(m,MeshBuilder.CreateCylinder("residence-part",{diameter,height,tessellation},scene),x,y,z,rx,0,rz);
+  }
+  function cushion(m,x,y,z,w,h,d){
+    const outline=[[-.34,-.5],[.34,-.5],[.5,-.32],[.5,.32],[.34,.5],[-.34,.5],[-.5,.32],[-.5,-.32]];
+    const mesh=new Mesh("residence-rounded-cushion",scene),positions=[],uvs=[],indices=[],normals=[];
+    for(const [level,scale] of [[-.5,1],[.5,.86]])for(const [px,pz] of outline){positions.push(px*w*scale,level*h,pz*d*scale);uvs.push(px+.5,pz+.5);}
+    for(let i=0;i<8;i++){const j=(i+1)%8;indices.push(i,j,i+8,j,j+8,i+8);}
+    for(let i=1;i<7;i++){indices.push(0,i+1,i,8,8+i,9+i);}
+    VertexData.ComputeNormals(positions,indices,normals);const v=new VertexData();v.positions=positions;v.indices=indices;v.normals=normals;v.uvs=uvs;v.applyToMesh(mesh);
+    return part(m,mesh,x,y,z);
   }
   const floorInlay=(x,z,w,d)=>box(accent,x,.034,z,w,.009,d);
   // Ornament remains inside existing furniture/wall footprints or flush to floor.
@@ -159,7 +179,7 @@ export function makeHouseResidence(scene,house,wing=null){
   // Layered stone floor, warm plank surface and inlaid central runners.
   box(stone,0,-.22,-2,15.5,.42,21.7);
   box(wood,0,-.014,-2,14.88,.028,21.08);
-  for(let z=-12.4;z<8.45;z+=.55)box(lightwood,0,.002,z,14.82,.013,.027);
+
   for(const [z,d] of [[3.15,8.25],[-7.04,9.36]]){
     box(rug,0,.016,z,3.4,.022,d);box(accent,-1.54,.032,z,.075,.012,d-.12);box(accent,1.54,.032,z,.075,.012,d-.12);
   }
@@ -238,9 +258,14 @@ export function makeHouseResidence(scene,house,wing=null){
   for(const x of [-3.0,3.0]){
     box(trim,x,2.1,-12.51,1.3,1.73,.09);
     box(fabric,x,2.1,-12.44,1.12,1.54,.045);
-    box(linen,x-.30,2.45,-12.407,.36,.48,.028,0,-.12);
-    box(accent,x,2.96,-12.42,1.36,.10,.09);
-    for(const sign of [-1,1])box(trim,x+sign*.57,2.83,-12.40,.16,.56,.09,0,sign*.53);
+    for(const side of [-1,1]){
+      box(linen,x+side*.27,2.43,-12.407,.31,.40,.028,0,side*.12);
+      box(trim,x+side*.64,2.02,-12.39,.115,1.53,.10);
+      box(accent,x+side*.32,2.92,-12.38,.075,.68,.05,0,side*.77);
+      box(accent,x+side*.28,1.70,-12.37,.31,.035,.04,0,side*.67);
+    }
+    box(accent,x,3.15,-12.42,.12,.12,.10,0,Math.PI/4);
+    for(const sign of [-1,1])box(trim,x+sign*.39,2.96,-12.40,.15,.83,.09,0,sign*.77);
     box(lightwood,x,1.22,-12.38,1.45,.11,.22);
     box(accent,x,2.10,-12.37,1.1,.045,.035,0,Math.PI/4);
     box(accent,x,2.1,-12.407,.075,1.54,.025);
@@ -254,7 +279,7 @@ export function makeHouseResidence(scene,house,wing=null){
     box(linen,x,.54,z,1.65,.23,2.44);
     box(fabric,x,.69,z+.35,1.61,.13,1.62);
     box(accent,x,.765,z+1.04,1.60,.024,.12);
-    box(linen,x,.74,z-.91,1.30,.16,.46);
+    cushion(linen,x,.75,z-.91,1.30,.23,.48);
     box(wood,x,.82,z-1.22,1.79,1.14,.13);
     box(accent,x,1.37,z-1.22,1.79,.10,.13);
     for(const sign of [-1,1]){
@@ -264,6 +289,9 @@ export function makeHouseResidence(scene,house,wing=null){
     }
     box(accent,x,.768,z+.62,1.35,.012,.052);
     box(accent,x,.769,z+.39,.28,.012,.28,Math.PI/4);
+    box(lightwood,x,1.02,z-1.14,1.35,.41,.055);
+    box(accent,x,1.03,z-1.10,.31,.31,.025,0,Math.PI/4);
+
   }
   for(const c of chests){
     const{x,z}=c;
@@ -297,7 +325,8 @@ export function makeHouseResidence(scene,house,wing=null){
       box(wood,x+side*1.23,.75,z,.20,.40,.85);
       box(accent,x+side*1.23,.98,z,.19,.06,.72);
     }
-    for(const dx of [-.60,.60])box(linen,x+dx,.72,z+s.side*.25,.44,.35,.25);
+    for(const dx of [-.60,.60])cushion(linen,x+dx,.75,z+s.side*.25,.46,.40,.28);
+
   }
   for(const c of chairs){
     box(wood,c.x,.37,c.z,.78,.17,.76);
@@ -330,6 +359,13 @@ export function makeHouseResidence(scene,house,wing=null){
   for(const x of [-5.48,-3.92])box(stone,x,.61,7.35,.25,1.02,.10);
   for(let i=0;i<5;i++)box(accent,-5.12+i*.21,.33+(i%2)*.08,7.252,.15,.25+(i%2)*.10,.05,0,(i%2?1:-1)*.27);
   box(wood,-4.7,.25,7.22,1.0,.06,.05);
+  for(const sign of [-1,1]){
+    box(stone,-4.7+sign*.56,.79,7.28,.29,.19,.13,0,sign*.56);
+    box(accent,-4.7+sign*.82,.98,7.27,.13,.16,.08);
+  }
+  box(stone,-4.7,.96,7.27,.33,.19,.15);
+  box(wood,-4.7,.18,7.25,.84,.12,.09);
+
   // House-specific wall decoration uses the existing batches, no extra lights.
   if(h.theme==="sol"){
     cylinder(accent,-4.7,1.44,7.49,.32,.09,12,Math.PI/2);
@@ -348,7 +384,7 @@ export function makeHouseResidence(scene,house,wing=null){
     }
     cylinder(accent,x,.39,7.67,.57,.055,8);
   }
-  const privateStats=buildPrivateResidenceWing({box,cylinder,palette:{stone,trim,wood,lightwood,fabric,accent,rug,linen,paper,dark}, theme:h.theme},wing);
+  const privateStats=buildPrivateResidenceWing({box,cylinder,cushion,palette:{stone,trim,wood,lightwood,fabric,accent,rug,linen,paper,dark}, theme:h.theme},wing);
   for(const [m,parts] of groups){
     if(!parts.length)continue;
     const batch=Mesh.MergeMeshes(parts,true,true);
@@ -357,12 +393,12 @@ export function makeHouseResidence(scene,house,wing=null){
   }
   const privateWing=wingById(wing)?.id??null;
   const stats={house:h.id,rooms:privateWing?4:2,beds:beds.length+privateStats.beds,chests:chests.length+privateStats.chests,
-    desks:desks.length+privateStats.desks,privateWing,privateBeds:privateStats.beds,banners:3,batches:root.getChildMeshes().length};
+    desks:desks.length+privateStats.desks,privateWing,privateBeds:privateStats.beds,banners:3,batches:root.getChildMeshes().length,surfaceTextures:surfaces.count};
   let disposed=false;
   return {root,plan:residencePlan(house,wing),stats,dispose(){
     if(disposed)return{disposed:true,remainingChildren:0};
     disposed=true;const before=root.getChildMeshes().length;root.dispose(false,false);
-    for(const m of groups.keys())m.dispose(false,false);groups.clear();
+    for(const m of groups.keys())m.dispose(false,false);groups.clear();surfaces.dispose();
     return{disposed:true,rootChildrenBefore:before,remainingChildren:0};
   }};
 }

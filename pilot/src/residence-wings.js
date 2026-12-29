@@ -79,14 +79,14 @@ export function privateWingInteractions(wing){
 
 // Reuse the base residence's material batches and primitive helpers. This creates
 // no separate light, texture, physics engine or persistent NPC.
-export function buildPrivateResidenceWing({box,cylinder,palette,theme},wing){
+export function buildPrivateResidenceWing({box,cylinder,cushion=box,palette,theme},wing){
   const p=privateResidenceWingPlan(wing);
   if(!p)return {beds:0,desks:0,chests:0};
   const {stone,trim,wood,lightwood,fabric,accent,rug,linen,paper,dark}=palette;
   const at=u=>u*p.wing.side;
   box(stone,at(15.7),-.22,2.92,17.3,.42,11.55);
   box(wood,at(15.7),-.012,2.92,16.75,.028,11.08);
-  for(let z=-2.48;z<8.4;z+=.57)box(lightwood,at(15.7),.003,z,16.68,.012,.028);
+
   box(rug,at(9.55),.017,2.8,2.2,.021,10.8);
   box(rug,at(17.85),.017,3.15,11.8,.021,1.78);
   for(const z of [-2.35,7.95])box(accent,at(9.55),.033,z,2.10,.012,.06);
@@ -138,7 +138,7 @@ export function buildPrivateResidenceWing({box,cylinder,palette,theme},wing){
     box(linen,x,.53,z,1.64,.24,2.42);
     box(fabric,x,.70,z+.35*s,1.60,.12,1.62);
     box(accent,x,.77,z+1.04*s,1.60,.025,.12);
-    box(linen,x,.75,z-.92*s,1.28,.16,.46);
+    cushion(linen,x,.75,z-.92*s,1.28,.23,.47);
     box(wood,x,.82,z-1.21*s,1.78,1.12,.13);
     box(accent,x,1.36,z-1.21*s,1.78,.09,.13);
     for(const sign of [-1,1]){
@@ -148,6 +148,8 @@ export function buildPrivateResidenceWing({box,cylinder,palette,theme},wing){
     }
     box(accent,x,.767,z+.62*s,1.41,.016,.05);
     box(accent,x,.77,z+.38*s,.24,.016,.24,Math.PI/4);
+    box(lightwood,x,1.02,z-1.13*s,1.35,.41,.055);
+    box(accent,x,1.03,z-1.09*s,.31,.31,.025,0,Math.PI/4);
     const cz=z+s*1.72;
     box(wood,x,.27,cz,1.05,.54,.54);box(lightwood,x,.61,cz,1.07,.13,.55);
     for(const dx of [-.34,.34])box(accent,x+dx,.33,cz,.09,.62,.55);
