@@ -34,7 +34,7 @@ const officeWalls = [-1,1].flatMap(side => [
 
 export const plan={
   bounds:rectangle(-16,16,-57,-8),
-  walkable:[rectangle(-10,10,-31,-12),rectangle(-2.9,2.9,-15,-8),rectangle(-13.5,13.5,-56,-30)],
+  walkable:[rectangle(-13.5,13.5,-56,-12),rectangle(-2.9,2.9,-15,-8)],
   obstacles:[
     ...officeWalls.map(({x,z,w,d})=>rectangle(x-w/2,x+w/2,z-d/2,z+d/2)),
     rectangle(-.55,.55,-17.5,-16.5), rectangle(5.3,8.7,-20.9,-19.3),
@@ -153,6 +153,8 @@ export function makeHall(scene,woodTexture) {
   }
     box(shadow,-6,3,-32,8,6,.4);
   box(shadow,6,3,-32,8,6,.4);
+  box(shadow,-12,3,-32,4,6,.4);
+  box(shadow,12,3,-32,4,6,.4);
   box(shadow,0,5.72,-32,4.4,.56,.4);
   for(const x of [-2.2,2.2]){
     box(stone,x,2.75,-32,.42,5.5,.52);
