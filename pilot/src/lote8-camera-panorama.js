@@ -1,0 +1,34 @@
+// Read-only view into the existing genuine atrium shell. No photo-only
+// models, no camera-driven permission, door action or player relocation.
+import {ATRIUM_OVERVIEW,ATRIUM_LOD,ATRIUM_BOUNDS} from "./lote8-atrium.js";
+const freeze=Object.freeze;
+const EXTERIOR=freeze({
+ court:freeze({room:"court",target:freeze([0,8.5,-15]),alpha:Math.PI/2-.28,beta:1.05,minHalfHeight:33,minHalfWidth:41,title:"Academia Aurora · Vista panorâmica",button:"Vista do castelo · V"}),
+ garden:freeze({room:"garden",target:freeze([0,5.5,-14]),alpha:Math.PI/2-.28,beta:1.05,minHalfHeight:27,minHalfWidth:34,title:"Academia Aurora · Vista panorâmica",button:"Vista do castelo · V"})
+});
+const atrium=freeze({room:"hall",...ATRIUM_OVERVIEW,title:"Grande Átrio · Vista vertical",button:"Vista do Grande Átrio · V"});
+export function panoramaProfile(room,{exteriorReady=false,atriumReady=false,position}={}){
+ if(EXTERIOR[room])return exteriorReady?EXTERIOR[room]:null;
+ if(room!=="hall"||!atriumReady||!position||![position.x,position.y,position.z].every(Number.isFinite))return null;
+ // Keep the actual actor in the loaded hallway and never reveal unrelated
+ // sectors. The existing atrium geometry controls its own near/far LOD.
+ return position.z<=ATRIUM_LOD.detailsFromZ&&position.z>=ATRIUM_BOUNDS.minZ&&Math.abs(position.x)<=14.18&&position.y>=-.01&&position.y<=ATRIUM_BOUNDS.maxY?atrium:null;
+}
+export function panoramaHalfHeight(profile,aspect){
+ if(!profile)return null;
+ const a=Number.isFinite(aspect)&&aspect>.05?aspect:1;
+ return Math.max(profile.minHalfHeight,profile.minHalfWidth/a);
+}
+export function capturePanoramaPose(camera){
+ return {alpha:camera.alpha,beta:camera.beta,radius:camera.radius,mode:camera.mode,fov:camera.fov,minZ:camera.minZ,upperBetaLimit:camera.upperBetaLimit,lowerBetaLimit:camera.lowerBetaLimit,target:{x:camera.target.x,y:camera.target.y,z:camera.target.z}};
+}
+export function applyPanoramaPose(camera,profile){
+ camera.inertialAlphaOffset=0;camera.inertialBetaOffset=0;camera.inertialRadiusOffset=0;
+ camera.mode=1;camera.upperBetaLimit=Math.max(camera.upperBetaLimit??profile.beta,profile.beta);
+ camera.alpha=profile.alpha;camera.beta=profile.beta;camera.target.set(...profile.target);
+}
+export function restorePanoramaPose(camera,pose){
+ camera.inertialAlphaOffset=0;camera.inertialBetaOffset=0;camera.inertialRadiusOffset=0;
+ for(const k of ["alpha","beta","radius","mode","fov","minZ","upperBetaLimit","lowerBetaLimit"])camera[k]=pose[k];
+ camera.target.set(pose.target.x,pose.target.y,pose.target.z);
+}

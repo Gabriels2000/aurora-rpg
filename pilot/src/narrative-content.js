@@ -30,7 +30,7 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch03_glyph","A segunda leitura do medalhão","Depois de dominar Clarus e registrar Ael, use Clarus para revelar Lun no medalhão.",["lunFound"],["aelFound","clarusDone"])
     ],[
       m("y1_ch03_patrol","As regras da ronda","Conhecer as regras de circulação noturna e obter autorização de pesquisa."),
-      m("y1_ch03_notebook","O desenho do sinal","Registrar uma reprodução acadêmica do sinal no caderno.")
+      m("y1_ch03_notebook","O desenho do sinal","Depois de revelar Ael e Lun, volte ao medalhão, confira as silhuetas, copie os traços e registre a procedência sem atribuir novos poderes.",["signalNotebookDone"],["aelFound","lunFound","clarusDone","researchAuthorized"])
     ]),
     ch("y1_ch04","As vozes do castelo",[
       m("y1_ch04_guardians","Memória do Guardião Aurora","Encontre o Guardião da Casa Aurora caminhando pela Ala Leste e escute a orientação.",["ghostConsulted"],["lunFound"]),

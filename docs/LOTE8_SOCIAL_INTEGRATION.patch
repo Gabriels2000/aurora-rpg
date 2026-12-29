@@ -1,0 +1,86 @@
+--- a/pilot/src/narrative-engine.js
++++ b/pilot/src/narrative-engine.js
+@@ -1,6 +1,6 @@
+ import {validPortraitPassage,coherentPortraitPassage} from "./portrait-passage-state.js";
+ import {validFieldNotes,fieldNotesCoherent,salvageFieldNotes,fieldNotesAction,fieldNotesView} from "./field-notes.js";
+-import {validContacts,contactsCoherent,knownContacts,meetContact} from "./social-progress.js";
++import {validContacts,contactsCoherent,knownContacts,meetContact,cloneContacts,salvageContacts,contactMemoryAction} from "./social-progress.js";
+ import {PRACTICE_STATIONS,validPractice,practiceCoherent,practiceAction} from "./practice-progress.js";
+ import {FOUNDATION_LESSONS,FOUNDATION_QUESTIONS,validFoundationAssessment,foundationAssessmentCoherent,foundationAssessmentAction} from "./foundation-assessment.js";
+ import {CASTLE_REVIEW_STEPS,validCastleReview,castleReviewCoherent,castleReviewCount,castleReviewAction} from "./castle-review.js";
+@@ -36,7 +36,7 @@
+     registered:story?.arrivalDayClosed===true&&arrivalComplete({...story,prepared}),foundationMissing,foundationAssessmentReady:foundationMissing.length===0,practiceLessons:PRACTICE_STATIONS.filter(s=>ids.has(s.lesson)).map(s=>s.spell),
+     architectPage:pages(pageArchitect),guardianPage:pages(pageGuardian),
+     magicDone:ids.has("y1_magia_01"),historyDone:ids.has("y1_historia_01"),historySourceDone:ids.has("y1_historia_02"),
+-    clarusAvailable:LESSONS.some(l=>l.id==="y1_magia_10"),clarusDone:ids.has("y1_magia_10"),herbDone:ids.has("y1_herbologia_01"),herbObservationDone:ids.has("y1_herbologia_02"),runicDone:ids.has("y1_caligrafia_runica_01"),runicMeaningDone:ids.has("y1_caligrafia_runica_02"),runicProtectionDone:ids.has("y1_caligrafia_runica_03"),accessEvents:Array.isArray(story?.academicAccess?.events)?story.academicAccess.events:[],actionBlockIndex:story?.actionBlockIndex};
++    clarusAvailable:LESSONS.some(l=>l.id==="y1_magia_10"),clarusDone:ids.has("y1_magia_10"),herbDone:ids.has("y1_herbologia_01"),herbObservationDone:ids.has("y1_herbologia_02"),runicDone:ids.has("y1_caligrafia_runica_01"),runicMeaningDone:ids.has("y1_caligrafia_runica_02"),runicProtectionDone:ids.has("y1_caligrafia_runica_03"),accessEvents:Array.isArray(story?.academicAccess?.events)?story.academicAccess.events:[],actionBlockIndex:story?.actionBlockIndex,actionDay:story?.actionDay};
+ }
+ const all=(facts,keys)=>keys.every(key=>facts[key]===true);
+ export function narrativeProgressCoherent(progress,facts){
+@@ -61,15 +61,15 @@
+     // prerequisite field was damaged, discard both while retaining research.
+     p={...p};
+     if(!practiceCoherent(p.spellPractice,facts))delete p.spellPractice;
+-    if(!contactsCoherent(p.contacts,facts))delete p.contacts;
++    if(!contactsCoherent(p.contacts,facts))p.contacts=salvageContacts(p.contacts,facts);
+     p.fieldNotes=salvageFieldNotes(p.fieldNotes,p.guardian,p.research,facts);
+     if(!coherentPortraitPassage(p.portraitPassage,p,facts))delete p.portraitPassage;
+     for(const field of ["foundationAssessment","castleReview","translation","runicReview","historyInvestigation","botany"]){
+       if(narrativeProgressCoherent(p,facts))break;delete p[field];
+     }
+-    if(!narrativeProgressCoherent(p,facts))return {...emptyNarrativeProgress(),...(practiceCoherent(p.spellPractice,facts)&&p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{}),...(contactsCoherent(p.contacts,facts)&&p.contacts?{contacts:{version:1,met:[...p.contacts.met]}}:{})};
++    if(!narrativeProgressCoherent(p,facts))return {...emptyNarrativeProgress(),...(practiceCoherent(p.spellPractice,facts)&&p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{}),...(contactsCoherent(p.contacts,facts)&&p.contacts?{contacts:cloneContacts(p.contacts)}:{})};
+   }
+-  return {version:1,guardian:{accepted:p.guardian.accepted,reported:p.guardian.reported},research:normalizeResearch(p.research),...(p.botany?{botany:{version:1,evidence:[...p.botany.evidence]}}:{}),...(p.historyInvestigation?{historyInvestigation:{version:1,evidence:[...p.historyInvestigation.evidence]}}:{}),...(p.runicReview?{runicReview:{...p.runicReview}}:{}),...(p.translation?{translation:{version:1,solved:[...p.translation.solved]}}:{}),...(p.castleReview?{castleReview:{version:1,evidence:[...p.castleReview.evidence]}}:{}),...(p.foundationAssessment?{foundationAssessment:{...p.foundationAssessment,answers:[...p.foundationAssessment.answers]}}:{}),...(p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{}),...(p.contacts?{contacts:{version:1,met:[...p.contacts.met]}}:{}),...(p.fieldNotes?{fieldNotes:{version:1,catalog:p.fieldNotes.catalog,greenhouses:[...p.fieldNotes.greenhouses]}}:{}),...(p.portraitPassage?{portraitPassage:{...p.portraitPassage}}:{})};
++  return {version:1,guardian:{accepted:p.guardian.accepted,reported:p.guardian.reported},research:normalizeResearch(p.research),...(p.botany?{botany:{version:1,evidence:[...p.botany.evidence]}}:{}),...(p.historyInvestigation?{historyInvestigation:{version:1,evidence:[...p.historyInvestigation.evidence]}}:{}),...(p.runicReview?{runicReview:{...p.runicReview}}:{}),...(p.translation?{translation:{version:1,solved:[...p.translation.solved]}}:{}),...(p.castleReview?{castleReview:{version:1,evidence:[...p.castleReview.evidence]}}:{}),...(p.foundationAssessment?{foundationAssessment:{...p.foundationAssessment,answers:[...p.foundationAssessment.answers]}}:{}),...(p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{}),...(p.contacts?{contacts:cloneContacts(p.contacts)}:{}),...(p.fieldNotes?{fieldNotes:{version:1,catalog:p.fieldNotes.catalog,greenhouses:[...p.fieldNotes.greenhouses]}}:{}),...(p.portraitPassage?{portraitPassage:{...p.portraitPassage}}:{})};
+ }
+ export function narrativeView(progress,facts){
+   const p=normalizeNarrativeProgress(progress,facts);
+@@ -178,7 +178,7 @@
+ }
+ 
+ export function applyContactAction(progress,facts,action){
+- const p=normalizeNarrativeProgress(progress,facts),result=meetContact(p.contacts,facts,action);
++ const p=normalizeNarrativeProgress(progress,facts),result=action?.type==="social-answer"?contactMemoryAction(p.contacts,facts,action):meetContact(p.contacts,facts,action);
+  return {...result,progress:result.changed?{...p,contacts:result.contacts}:p};
+ }
+ 
+--- a/pilot/src/main.js
++++ b/pilot/src/main.js
+@@ -16,7 +16,8 @@
+ import "./ui/atlas-cartography.css";
+ import {grandStairHeight,grandStairLandingAvailable,grandStairReturn,stairFlightAt} from "./grand-staircase.js";
+ import {nearestVisibleClue,safeReturnTrail,createTemporusTrailHint} from "./temporus-guidance.js";
+-import {citizenGreeting,socialActorNearby} from "./school-conversations.js";
++import {citizenGreeting,citizenMemoryGreeting,socialActorNearby} from "./school-conversations.js";
++import {contactConversation} from "./social-progress.js";
+ import {PRACTICE_STATIONS} from "./practice-progress.js";
+ import {mountPracticeStations} from "./practice-stations.js";
+ import {createCastPresentation} from "./cast-presentation.js";
+@@ -1855,7 +1856,25 @@
+   if(!person){speak("O estudante ou professor se afastou. Aproxime-se para iniciar a conversa.");return true;}
+   const result=applyContactAction(narrativeProgress,getNarrativeFacts(),{type:"meet",personId:person.personId,room:activeRoom()});
+   const saved=!result.changed||saveNarrativeProgress(result.progress);
+-  speak(citizenGreeting(person)+(result.changed&&saved?" Pessoa conhecida registrada no grimório.":result.changed?" Não foi possível guardar o encontro; converse novamente depois.":""));
++  const room=activeRoom(),offer=saved?contactConversation(narrativeProgress.contacts,getNarrativeFacts(),person,room):null;
++  speak(citizenMemoryGreeting(person,offer)+(result.changed&&saved?" Pessoa conhecida registrada no grimório.":result.changed?" Não foi possível guardar o encontro; converse novamente depois.":""));
++  if(offer?.choices.length){
++    const choices=document.createElement("div");choices.id="narrativeChoices";choices.style.cssText="display:grid;gap:7px;margin:0 0 10px";
++    for(const option of offer.choices){
++      const button=document.createElement("button");button.type="button";button.dataset.socialAnswer=option.id;button.textContent=option.label;
++      button.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf;text-align:left";
++      button.addEventListener("click",()=>{
++        if(!dialogOpen||activeRoom()!==room)return;
++        const current=sector?.engageCitizen?.(person.personId,player.position);
++        if(!current){speak("O colega se afastou. Aproxime-se e tente novamente.");return;}
++        const answer=applyContactAction(narrativeProgress,getNarrativeFacts(),{type:"social-answer",actor:current,room,episode:offer.episode,choice:option.id});
++        if(answer.changed&&!saveNarrativeProgress(answer.progress)){speak("Não foi possível guardar a conversa. Tente novamente.");return;}
++        speak(answer.message||"Este momento já passou. Você pode conversar novamente quando houver algo novo.");
++      });
++      choices.append(button);
++    }
++    dialog.insertBefore(choices,document.getElementById("dialogClose"));
++  }
+   return true;
+ }
+ function residenceRestDialogue(actor){

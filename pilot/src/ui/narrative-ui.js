@@ -1,6 +1,8 @@
+import {notebookEvidenceFigure} from "../lote8-year1-mission-notebook-ui.js";
 import {YEAR1_NARRATIVE_DRAFT} from "../narrative-engine.js";
+import {mountCampaignChecklist} from "../lote8-campaign-ui.js";
 const phaseLabels=Object.freeze({complete:"Concluída",active:"Em andamento",locked:"Bloqueado",available:"Disponível",in_progress:"Em andamento",planned:"Planejada — não jogável"});
-export function mountNarrativeUI({getView,canOpen,clearInput,doc=document}){
+export function mountNarrativeUI({getView,campaignSession=null,canOpen,clearInput,doc=document}){
   const node=(tag,text,cls)=>{const e=doc.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
   const style=node("style");style.textContent=`
     #storyPanel.is-collapsed #narrativePanel{display:none!important}
@@ -29,7 +31,10 @@ export function mountNarrativeUI({getView,canOpen,clearInput,doc=document}){
   const dialog=node("dialog");dialog.id="narrativeDialog";dialog.setAttribute("aria-labelledby","narrativeHeading");
   const header=node("header"),title=node("h2","Crônicas de Aurora");title.id="narrativeHeading";
   const close=node("button","Fechar");close.type="button";close.id="narrativeClose";header.append(title,close);dialog.append(header);
+  const campaignHost=node("div");campaignHost.id="campaignChecklistHost";dialog.append(campaignHost);
   const content=node("div");content.id="narrativeContent";dialog.append(content);doc.body.append(dialog);
+  const checklist=campaignSession?mountCampaignChecklist({session:campaignSession,container:campaignHost,doc}):null;
+  campaignHost.hidden=!checklist;
   function entry(id,target,before){
     const section=node("section");section.id=id;
     if(id==="narrativeAgenda"){section.className="today-section";section.append(node("h3","CRÔNICAS DO ANO"));}
@@ -42,28 +47,49 @@ export function mountNarrativeUI({getView,canOpen,clearInput,doc=document}){
   const agenda=doc.getElementById("todayAgenda").closest(".today-section");
   const agendaInfo=entry("narrativeAgenda",agenda.parentElement,agenda);
   function refresh(){
-    const view=getView(),count=view.completedChapters;
+    const view=campaignSession?campaignSession.view():getView(),count=view.completedChapters;
     const text=(view.current?view.current.title+" · ":"")+count+" / "+YEAR1_NARRATIVE_DRAFT.chapters.length+" capítulos concluídos · "+view.runes.length+" / "+view.runeTarget+" runas";
     storyInfo.textContent=text;agendaInfo.textContent=text;
+    if(dialog.open)checklist?.refresh();
   }
-  function list(group,heading){
+  function list(group,heading,canonicalGroup=group){
     const h=node("h3",heading),ol=node("ol");
-    for(const mission of group){
-      const li=node("li");li.dataset.missionId=mission.id;li.dataset.state=mission.status;
-      li.append(node("strong",mission.title),node("span",phaseLabels[mission.status]),node("p",mission.detail));
+    for(const [index,mission] of group.entries()){
+      const canonical=canonicalGroup[index]??mission;
+      const li=node("li");
+      // Stable internal selectors report the actual legacy engine state; the
+      // displayed copy is the redacted campaign projection. Never use either
+      // attribute as a game gate. Existing tests continue checking authority.
+      li.dataset.missionId=canonical.id;li.dataset.state=canonical.status;
+      const earnedAhead=mission.concealed&&canonical.status==="complete";
+      const displayStatus=earnedAhead?"complete":mission.status;
+      li.dataset.uiState=displayStatus;
+      li.append(node("strong",earnedAhead?"Registro já conquistado":mission.title),node("span",phaseLabels[displayStatus]),
+        node("p",earnedAhead?"Evidência preservada; seu contexto aparece quando o capítulo for aberto.":mission.detail));
+      if(checklist&&mission.playable&&!mission.concealed&&["available","in_progress"].includes(mission.status)){
+        const follow=node("button","Acompanhar missão");follow.type="button";follow.dataset.campaignFocus=mission.id;
+        follow.addEventListener("click",()=>{checklist.focus(mission.id);campaignHost.scrollIntoView?.({block:"start"});});
+        li.append(follow);
+      }
       ol.append(li);
     }
     return [h,ol];
   }
   function render(){
-    const view=getView();
+    const canonical=getView(),view=campaignSession?campaignSession.view():canonical;
+    checklist?.refresh();
     content.replaceChildren(node("p","1º ano · "+YEAR1_NARRATIVE_DRAFT.arc),
-      node("p","Meta de produção: 12 capítulos, 36 missões principais e 24 opcionais. O quadro diferencia o que já é jogável do que ainda é planejamento."),
+      node("p","Meta de produção: 12 capítulos, 36 missões principais e 24 opcionais. "+(view.campaign?.counts.structured??40)+" registros com condições estruturadas e "+(view.campaign?.counts.planned??20)+" ainda planejados; isso não comprova 60 missões jogáveis."),
       node("h3","EVIDÊNCIAS RÚNICAS"),
       node("p",view.runes.length+" / "+view.runeTarget+" runas efetivamente registradas. "+view.placedRuneCount+" inscrições físicas disponíveis."));
-    content.append(node("p","Observação noturna: "+(view.nightObserved?"registrada":"pendente")+" · Primeiro selo: "+(view.firstSeal?"aberto":"fechado")));
+    // Do not reveal future outcomes in the player-facing chronicle. Evidence
+    // already discovered may always be reviewed, irrespective of chapter focus.
+    if(view.nightObserved||view.firstSeal)content.append(node("p",[
+      ...(view.nightObserved?["Observação noturna: registrada"]:[]),
+      ...(view.firstSeal?["Primeiro selo: aberto"]:[])
+    ].join(" · ")));
     for(const r of view.runes)content.append(node("p","✦ "+r.name+" · "+r.meaning+" · "+r.place));
-    if(view.fieldNotes?.length){content.append(node("h3","Anotações opcionais"));for(const note of view.fieldNotes)content.append(node("p",note.title+" · "+note.place+" — "+note.detail));}
+    if(view.fieldNotes?.length){content.append(node("h3","Anotações opcionais"));for(const note of view.fieldNotes){content.append(node("p",note.title+" · "+note.place+" — "+note.detail));const figure=notebookEvidenceFigure(note,doc);if(figure)content.append(figure);}}
     if(view.botanyNotes?.length){
       content.append(node("h3","CADERNO DE CAMPO · ECOS NAS ESTUFAS"));
       for(const note of view.botanyNotes){const p=node("p",note.title+" · "+note.place+" — "+note.detail);p.dataset.botanyNote="recorded";content.append(p);}
@@ -76,12 +102,12 @@ export function mountNarrativeUI({getView,canOpen,clearInput,doc=document}){
     if(view.translationCount)content.append(node("p","Conferência visual: "+view.translationCount+" / 10 significados rúnicos verificados."));
     if(view.castleNotes?.length){content.append(node("h3","ROTA E LIMIAR DA PRIMEIRA LUZ"));for(const note of view.castleNotes){const p=node("p",note.title+" · "+note.place+" — "+note.detail);p.dataset.castleNote="recorded";content.append(p);}}
     if(view.foundationAssessment?.answered)content.append(node("p","Avaliação parcial de fundamentos: "+view.foundationAssessment.answered+" / "+view.foundationAssessment.total+" competências verificadas. Encerramento final do ano permanece pendente."));
-    for(const chapter of view.chapters){
+    for(const [chapterIndex,chapter] of view.chapters.entries()){
       const details=node("details");details.dataset.chapterId=chapter.id;details.dataset.state=chapter.status;
       details.open=chapter.status==="active";
       const done=chapter.main.filter(m=>m.status==="complete").length;
       details.append(node("summary",chapter.title+" · "+phaseLabels[chapter.status]+" · "+done+"/3 principais"));
-      details.append(...list(chapter.main,"MISSÕES PRINCIPAIS"),...list(chapter.side,"OPCIONAIS"));
+      details.append(...list(chapter.main,"MISSÕES PRINCIPAIS",canonical.chapters[chapterIndex]?.main),...list(chapter.side,"OPCIONAIS",canonical.chapters[chapterIndex]?.side));
       content.append(details);
     }
   }

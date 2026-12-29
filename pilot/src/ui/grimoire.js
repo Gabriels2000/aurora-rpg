@@ -1,3 +1,4 @@
+import {notebookEvidenceFigure} from "../lote8-year1-mission-notebook-ui.js";
 // The grimoire is a read-only view of actual journey records. It never awards
 // a title, spell, studied recipe, discovery or lesson; future content is marked.
 import {PRACTICE_STATIONS} from "../practice-progress.js";
@@ -29,7 +30,7 @@ const cap=(n,min,max)=>Math.min(max,Math.max(min,Number.isFinite(Number(n))?Numb
 const normalize=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const houseName=h=>["Aurora","Brumafria","Raizalta"].includes(h)?h:null;
 
-export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,doc=dialog.ownerDocument}={}){
+export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpellReview,doc=dialog.ownerDocument}={}){
   const root=dialog.querySelector("#bookPages"),identity=dialog.querySelector("#grimoireIdentity");
   let state={},active="overview",query="",filter="all",searchable=[];
   function el(tag,cls,text){
@@ -68,7 +69,7 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,doc=dia
   search.addEventListener("input",()=>{query=search.value;applyFilters();});
   select.addEventListener("change",()=>{filter=select.value;applyFilters();});
 
-  function addEntry(host,{title,description="",status="registered",badge,icon="star",meta="",detail="",bars=[],action,actionLabel,locked=false}){
+  function addEntry(host,{title,description="",status="registered",badge,icon="star",meta="",detail="",bars=[],action,actionLabel,reviewId,locked=false}){
     const article=el("article","grim-card"+(locked?" grim-locked":""));article.dataset.status=status;
     const top=el("div","grim-card-top"),mark=el("div","grim-card-mark");mark.append(glyph(icon));
     const names=el("div","grim-card-title");names.append(el("h3",null,title));
@@ -82,7 +83,7 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,doc=dia
       const progress=el("progress");progress.max=Math.max(1,max);progress.value=cap(value,0,max);progress.setAttribute("aria-label",label);meter.append(progress);article.append(meter);
     }
     if(detail){const disclosure=el("details","grim-details");disclosure.append(el("summary",null,"Ler anotação"),el("p",null,detail));article.append(disclosure);}
-    if(action&&actionLabel){const b=el("button","grim-action",actionLabel);b.type="button";b.addEventListener("click",action);article.append(b);}
+    if(action&&actionLabel){const b=el("button","grim-action",actionLabel);b.type="button";if(reviewId)b.dataset.magicReview=reviewId;b.addEventListener("click",action);article.append(b);}
     host.append(article);searchable.push(article);return article;
   }
   function heading(title,sub,icon){
@@ -109,19 +110,23 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,doc=dia
     const known=provided.concat(state.spellUnlocked?["Lumen"]:[]);
     return glossary.spells.map(s=>s.uiName).filter(name=>known.includes(name));
   }
+  function reviewAction(name){
+    const spell=list(state.reviewSpells).find(s=>s?.name===name);
+    return spell&&typeof onSpellReview==="function"?{action:()=>onSpellReview(spell.id),actionLabel:"Rever em 3D",reviewId:spell.id}:{};
+  }
   function learnedSpellCards(host){
     const learned=learnedNames();
     spellsCard(host);
     for(const name of learned.filter(n=>n!=="Lumen")){
       const detail=state.spellDetails?.[name];
-      addEntry(host,{title:name,icon:"wand",status:"registered",badge:"Aprendido",description:typeof detail==="string"?detail:"Feitiço registrado pelo progresso da partida."});
+      addEntry(host,{title:name,icon:"wand",status:"registered",badge:"Aprendido",description:typeof detail==="string"?detail:"Feitiço registrado pelo progresso da partida.",...reviewAction(name)});
     }
   }
   function spellsCard(host){
     const lit=cap(state.lanternCount,0,3);
     addEntry(host,{title:learnedNames().includes("Lumen")?"Lumen":"Lumen · ainda não aprendido",icon:"wand",status:learnedNames().includes("Lumen")?"registered":"locked",badge:learnedNames().includes("Lumen")?"Aprendido":"Bloqueado",
       description:learnedNames().includes("Lumen")?"Luz dourada. Aprendido com Mestra Elowen. Use a tecla 1 ou o botão de estrela.":"Encontre Elowen e conclua sua primeira lição.",
-      meta:"Lanternas acesas · "+lit+" de 3",bars:[{label:"Primeira Luz",value:lit,max:3}],locked:!learnedNames().includes("Lumen")});
+      meta:"Lanternas acesas · "+lit+" de 3",bars:[{label:"Primeira Luz",value:lit,max:3}],locked:!learnedNames().includes("Lumen"),...(learnedNames().includes("Lumen")?reviewAction("Lumen"):{})});
   }
   function discoveryCards(host,{includeUnknown=false}={}){
     const entries=found(),total=availableDiscoveries.length;
@@ -183,7 +188,7 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,doc=dia
       const runes=list(progress.runes);host.append(el("p","grim-count",runes.length+" / "+progress.runeTarget+" runas registradas; "+progress.placedRuneCount+" inscrições físicas nesta etapa."));
       for(const r of runes)addEntry(host,{title:r.name,description:r.meaning,meta:r.place,icon:"seal",status:"registered",badge:"Runa"});
     }
-    for(const entry of list(progress.fieldNotes))addEntry(host,{title:entry.title,description:entry.detail,meta:entry.place,icon:"quill",status:"registered",badge:"Investigação opcional"});
+    for(const entry of list(progress.fieldNotes)){const card=addEntry(host,{title:entry.title,description:entry.detail,meta:entry.place,icon:"quill",status:"registered",badge:"Investigação opcional"});const figure=notebookEvidenceFigure(entry,doc);if(figure)card.append(figure);}
     for(const entry of list(progress.botanyNotes))addEntry(host,{title:entry.title,description:entry.detail,meta:entry.place,icon:"quill",status:"registered",badge:"Caderno de campo"});
     for(const entry of list(progress.historyNotes))addEntry(host,{title:entry.title,description:entry.detail,meta:entry.place,icon:"quill",status:"registered",badge:"Registro histórico"});
     if(progress.runicReviewNote)addEntry(host,{title:progress.runicReviewNote.title,description:progress.runicReviewNote.detail,meta:progress.runicReviewNote.place,icon:"seal",status:"registered",badge:"Leitura verificada"});

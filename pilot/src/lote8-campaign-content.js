@@ -1,0 +1,54 @@
+// Original Year 1 campaign projection. Existing IDs/requirements are the sole
+// authority; this module adds actionable presentation, never completion flags.
+import {YEAR1_NARRATIVE_DRAFT} from "./narrative-content.js";
+export const CAMPAIGN_YEAR=YEAR1_NARRATIVE_DRAFT;
+export const CAMPAIGN_INVENTORY=Object.freeze(CAMPAIGN_YEAR.chapters.flatMap((c,index)=>
+ ["main","side"].flatMap(kind=>c[kind].map((m,order)=>Object.freeze({id:m.id,chapter:c.id,chapterNumber:index+1,kind,order:order+1,
+  implementation:m.playable?"condition-structured":"planned",requires:m.requires,gate:m.gate})))));
+export const CAMPAIGN_COUNTS=Object.freeze({
+ chapters:CAMPAIGN_YEAR.chapters.length,main:CAMPAIGN_INVENTORY.filter(m=>m.kind==="main").length,optional:CAMPAIGN_INVENTORY.filter(m=>m.kind==="side").length,
+ structured:CAMPAIGN_INVENTORY.filter(m=>m.implementation==="condition-structured").length,planned:CAMPAIGN_INVENTORY.filter(m=>m.implementation==="planned").length,
+ structuredMain:CAMPAIGN_INVENTORY.filter(m=>m.kind==="main"&&m.implementation==="condition-structured").length,
+ structuredOptional:CAMPAIGN_INVENTORY.filter(m=>m.kind==="side"&&m.implementation==="condition-structured").length
+});
+// The first chapters are actual gates in the existing game. No new mission is
+// inferred from a heading or a proposed scene in the production script.
+export const CAMPAIGN_GUIDES=Object.freeze({
+ y1_ch01_arrival:{steps:[
+  ["portal","Chegue ao portal da Academia","court","portal"],
+  ["mentor","Converse com Mestra Elowen no pátio","court","elowen"],
+  ["notice","Consulte o mural de avisos","court","mural"]]},
+ y1_ch01_light:{steps:[
+  ["learn","Aprenda Lumen com Mestra Elowen","court","elowen"],
+  ["lantern1","Acenda a primeira lanterna com Lumen","court","lantern1"],
+  ["lantern2","Acenda a segunda lanterna com Lumen","court","lantern2"],
+  ["lantern3","Acenda a terceira lanterna com Lumen","court","lantern3"],
+  ["ceremony","Conclua a reflexão e escolha sua casa na Bacia","ceremony-selection","ceremony-basin"]]},
+ y1_ch01_registry:{steps:[
+  ["materials","Conclua o preparo dos materiais da chegada",null,null],
+  ["registry1","Fale com Seraphina na recepção","hall","veyr"],
+  ["registry2","Leia o registro na Secretaria","hall","register"],
+  ["registry3","Encontre Aldren na Diretoria","hall","director"],
+  ["registry4","Use Lumen no selo do salão","hall","seal"],
+  ["registry5","Retorne a Seraphina para confirmar matrícula","hall","veyr"],
+  ["rest","Encerre a chegada pela ação de descanso autorizada",null,null]]},
+ y1_ch01_architects:{steps:[["architectPage","Examine o baú autorizado na Ala Leste","hall",null]]},
+ y1_ch01_hidden_note:{steps:[["guardianPage","Use Lumen no relevo da Galeria de Retratos e Estátuas","hall",null]]},
+ y1_ch02_guardian_report:{steps:[
+  ["guardianAccepted","Converse com o retrato da guardiã","hall","portrait"],
+  ["magicDone","Conclua a primeira aula de Magia","academic-floor-4",null],
+  ["historyDone","Conclua a primeira aula de História","academic-floor-6",null],
+  ["guardianPage","Revele a anotação com Lumen no relevo","hall",null],
+  ["guardianReport","Compare a evidência e registre uma leitura provisória com a guardiã","hall","portrait"]]},
+ y1_ch02_elowen:{steps:[["elowenConsulted","Apresente a leitura provisória à Mestra Elowen","court","elowen"]]},
+ y1_ch02_authorization:{steps:[["researchAuthorized","Demonstre o procedimento seguro autorizado por Elowen","court","elowen"]]},
+ y1_ch02_catalog:{steps:[
+  ["architectPage","Localize a página dos primeiros arquitetos","hall",null],
+  ["guardianPage","Localize a anotação da guardiã","hall",null],
+  ["catalogDone","Catalogue as duas fontes com a guardiã","hall","portrait"]]},
+ y1_ch03_first_glyph:{steps:[
+  ["inspected","Examine o medalhão autorizado do pátio","court","research-medallion"],
+  ["aelFound","Use Lumen no medalhão examinado","court","research-medallion"]]},
+ y1_ch03_clarus:{steps:Array.from({length:10},(_,i)=>[`lesson:${String(i+1).padStart(2,"0")}`,`Conclua Magia ${String(i+1).padStart(2,"0")}`,"academic-floor-4",null])},
+ y1_ch03_glyph:{steps:[["lunFound","Use Clarus no medalhão após dominar o feitiço","court","research-medallion"]]}
+});

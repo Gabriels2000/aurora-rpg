@@ -5,6 +5,25 @@ const browser=await chromium.launch({headless:true,...(process.env.AURORA_CHROMI
 const page=await browser.newPage({viewport:{width:1280,height:720}}),errors=[],externalRequests=[];
 page.on("request",r=>{if(new URL(r.url()).origin!=="http://127.0.0.1:4173")externalRequests.push(r.url())});
 page.on("pageerror",e=>errors.push("pageerror "+e.message));page.on("console",m=>{if(m.type()==="error")errors.push("console "+m.text())});page.on("requestfailed",r=>errors.push("request "+r.url()));page.on("response",r=>{if(r.status()>=400)errors.push("HTTP "+r.status()+" "+r.url())});
+// Lantern centers are intentionally solid (see the unchanged collision
+// assertions below). Choose a real walkable approach and assert the line
+// from the capsule toward the actual pedestal, rather than teleport inside.
+async function placeAtValidLanternApproach(page,x,z){
+ const result=await page.evaluate(({x,z})=>{
+   const d=window.__auroraDebug,blocked=(x,z)=>d.getCollisionProbe(x,z).blocked;
+   for(const radius of [1.10,1.25,1.50,1.75,2.00])for(let i=0;i<16;i++){
+     const a=i*Math.PI/8,px=x+radius*Math.cos(a),pz=z+radius*Math.sin(a);
+     if(blocked(px,pz))continue;
+     const reach=Math.max(0,radius-.96),steps=Math.max(1,Math.ceil(reach/.10));let clear=true;
+     for(let j=1;j<=steps;j++){const t=reach*j/steps/radius;if(blocked(px+(x-px)*t,pz+(z-pz)*t)){clear=false;break;}}
+     if(!clear)continue;
+     d.player.position.set(px,0,pz);d.collider.position.set(px,.86,pz);d.camera.target.set(px,1.05,pz);
+     return {x:px,z:pz,blocked:blocked(px,pz),distance:Math.hypot(px-x,pz-z),clear};
+   }
+   return null;
+ },{x,z});
+ if(!result||result.blocked||!result.clear||result.distance>2.4)throw Error("No legitimate lantern approach: "+JSON.stringify({x,z,result}));
+}
 async function completeCeremonyThroughPortal(page){
  const approach=async (id,x,z)=>{
    await page.evaluate(({x,z})=>{const d=window.__auroraDebug;d.player.position.set(x,0,z);d.collider.position.set(x,.86,z);d.camera.target.set(x,1.05,z)}, {x,z});
@@ -103,10 +122,7 @@ try{
  const firstLightStarted = await page.evaluate(() => window.__auroraSchoolEvents.getState().events.year1_first_light?.status);
  if (firstLightStarted !== "active") throw new Error("Learning Lumen did not start the First Light event");
  for (const [id,x,z] of [["lantern1",-6.8,-4.7],["lantern2",6.8,-4.7],["lantern3",3.8,7.4]]) {
-   await page.evaluate(({x,z}) => {
-     const d = window.__auroraDebug;
-     d.player.position.set(x,0,z); d.collider.position.set(x,0.86,z); d.camera.target.set(x,1.05,z);
-   }, {x,z});
+   await placeAtValidLanternApproach(page,x,z);
    await page.waitForFunction(expected => window.__auroraDebug?.getNearbyLantern() === expected, id, { timeout: 10000, polling: 100 });
    await page.keyboard.press("1");
    await page.locator("#dialogClose").click();
@@ -346,7 +362,7 @@ try{
   await page.waitForFunction(()=>getComputedStyle(document.querySelector("#storyDialog")).display==="none",undefined,{timeout:5000});
  }
  async function castAtLantern(x,z,id){
-  await page.evaluate(({x,z})=>{const d=window.__auroraDebug;d.player.position.set(x,0,z);d.collider.position.set(x,0.86,z);d.camera.target.set(x,1.05,z);},{x,z});
+  await placeAtValidLanternApproach(page,x,z);
   const start=await page.evaluate(()=>window.__auroraDebug.frameCount);await frames(start+5);
   await page.waitForFunction(expected=>window.__auroraDebug.getNearbyLantern()===expected,id,{timeout:10000,polling:100});
   await page.keyboard.press("1");

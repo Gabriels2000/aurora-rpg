@@ -1,0 +1,704 @@
+Gabriel, essa imagem pode passar a ser a **referência visual oficial de qualidade gráfica do Lote 8**.
+
+O Dot deverá entender que não queremos simplesmente aumentar a quantidade de polígonos. Queremos alcançar aquele acabamento utilizando modelagem inteligente, texturas bem trabalhadas, iluminação econômica e otimização moderna.
+
+Envie a imagem junto com este comando:
+
+# ULTIMATO GRÁFICO — ACADEMIA AURORA RPG
+
+## Padrão visual de referência · Lote 8 · iPhone e iPad · R$ 0,00
+
+Dot, adote a imagem anexada como referência visual oficial para a evolução gráfica da Academia Aurora RPG.
+
+O objetivo é aproximar o jogo executável, tanto quanto tecnicamente possível, da qualidade artística, arquitetônica, tridimensional e cinematográfica apresentada na imagem, preservando a fluidez no iPhone, o orçamento adicional de R$ 0,00 e todas as funcionalidades anteriormente aprovadas.
+
+Não utilizar a imagem como fundo estático, cenário pré-renderizado ou substituição do ambiente tridimensional. Todos os elementos relevantes devem existir fisicamente dentro do jogo.
+
+## 1. Direção artística obrigatória
+
+Adotar um estilo 3D estilizado de alta qualidade, com acabamento de RPG independente premium.
+
+Características:
+
+- Arquitetura monumental.
+- Proporções coerentes.
+- Geometria limpa.
+- Personagens expressivos.
+- Materiais detalhados.
+- Texturas pintadas e cuidadosamente trabalhadas.
+- Iluminação acolhedora.
+- Sombras suaves.
+- Contraste equilibrado.
+- Cores harmoniosas.
+- Profundidade tridimensional.
+- Ambientes visualmente ricos.
+
+Não utilizar fotorrealismo pesado como requisito.
+
+## 2. Fidelidade à referência
+
+Analisar individualmente a imagem apresentada por Gabriel, identificando:
+
+- Proporções arquitetônicas.
+- Escala dos personagens.
+- Qualidade dos materiais.
+- Paleta cromática.
+- Iluminação.
+- Composição.
+- Detalhamento das escadas.
+- Profundidade das galerias.
+- Vitrais.
+- Ornamentos.
+- Mobiliário.
+- Enquadramento.
+- Interface.
+
+Transformar esses elementos em parâmetros visuais e técnicos verificáveis.
+
+A imagem é uma meta artística, não uma prova de que o desempenho necessário já é alcançável.
+
+## 3. Reconstrução do Grande Átrio
+
+Utilizar o Grande Átrio dos Oito Níveis como ambiente prioritário para comprovar o novo padrão visual.
+
+Implementar:
+
+- Escadarias monumentais fisicamente utilizáveis.
+- Galerias superiores conectadas.
+- Colunas detalhadas.
+- Abóbadas.
+- Arcos tridimensionais.
+- Corrimãos ornamentados.
+- Grandes vitrais.
+- Portas trabalhadas.
+- Estandartes originais.
+- Pisos de pedra.
+- Tapetes detalhados.
+- Iluminação arquitetônica.
+- Estantes.
+- Vegetação ornamental.
+- Personagens em atividade.
+
+Os oito níveis deverão respeitar a progressão da história e suas permissões.
+
+## 4. Qualidade arquitetônica
+
+Eliminar a aparência excessivamente simplificada das paredes e ambientes atuais.
+
+Trabalhar:
+
+- Espessura das paredes.
+- Molduras.
+- Rodapés.
+- Cornijas.
+- Frisos.
+- Relevos.
+- Nichos.
+- Encontros entre materiais.
+- Vigas.
+- Estruturas de sustentação.
+- Detalhes das extremidades.
+- Profundidade dos vãos.
+
+O castelo deve apresentar qualidade visual tanto na câmera isométrica quanto quando observado de dentro.
+
+## 5. Escadarias premium
+
+Todas as escadarias deverão apresentar acabamento equivalente ao padrão artístico da referência:
+
+- Degraus proporcionais.
+- Bordas trabalhadas.
+- Espelhos dos degraus.
+- Corrimãos completos.
+- Balaústres.
+- Pilares de apoio.
+- Patamares.
+- Tapetes quando apropriados.
+- Conexões reais entre pisos.
+
+Não utilizar teleporte para simular escadas.
+
+Preservar movimentação, colisões, altura, salvamento e retorno.
+
+## 6. Volumetria dos ambientes
+
+Construir interiores com volume arquitetônico completo.
+
+Incluir:
+
+- Paredes em altura adequada.
+- Tetos.
+- Abóbadas.
+- Vigas.
+- Galerias.
+- Janelas.
+- Estruturas superiores.
+- Elementos visíveis em profundidade.
+
+Na câmera isométrica, utilizar ocultação seletiva de telhados e paredes sem remover colisões ou alterar permissões.
+
+## 7. Paleta visual
+
+Preservar a identidade cromática da Academia Aurora.
+
+Priorizar:
+
+- Verde-petróleo.
+- Azul profundo.
+- Dourado envelhecido.
+- Pedra cinza-azulada.
+- Bege natural.
+- Madeira castanha.
+- Tons quentes de iluminação.
+- Cores canônicas das três casas.
+
+Utilizar variações específicas conforme cada disciplina e ambiente.
+
+## 8. Materiais de qualidade superior
+
+Criar uma biblioteca compartilhada de materiais para:
+
+- Pedra trabalhada.
+- Mármore.
+- Madeira encerada.
+- Madeira envelhecida.
+- Ferro.
+- Bronze.
+- Dourado.
+- Vidro.
+- Tecido.
+- Couro.
+- Cerâmica.
+- Papel.
+- Cristais.
+- Vegetação.
+
+Utilizar texturas pintadas, variações de cor, imperfeições controladas, detalhes superficiais e mapas de normais quando necessários.
+
+Evitar aparência plástica, superfícies excessivamente brilhantes ou materiais genéricos.
+
+## 9. Texturas otimizadas
+
+Utilizar principalmente texturas de 512, 1024 e 2048 pixels, conforme necessidade visual comprovada.
+
+Implementar:
+
+- Texture atlases.
+- Mipmaps.
+- Compressão compatível com Safari.
+- Reutilização de texturas.
+- Materiais parametrizados.
+- Variações por cor.
+- UVs consistentes.
+
+Não utilizar texturas 4K indiscriminadamente.
+
+Preservar a nitidez dos objetos examinados de perto.
+
+## 10. Detalhamento sem excesso de polígonos
+
+Utilizar geometria real onde ela influencia diretamente:
+
+- Silhueta.
+- Profundidade.
+- Visão próxima.
+- Colisão.
+- Interação.
+- Qualidade das animações.
+
+Representar pequenos detalhes por texturas, normal maps, vertex colors e ornamentos compartilhados.
+
+Não modelar individualmente cada pedra, tijolo, folha ou detalhe repetitivo quando isso não trouxer ganho visual perceptível.
+
+## 11. Iluminação arquitetônica premium
+
+Reproduzir a atmosfera acolhedora da imagem por técnicas econômicas:
+
+- Iluminação pré-calculada.
+- Ambient occlusion pintado ou pré-calculado.
+- Materiais emissivos.
+- Vertex colors.
+- Sombras de contato.
+- Variação de luminosidade por superfície.
+- Luz direcional controlada.
+
+Manter até três luzes ambientais/contextuais e duas adicionais exclusivamente reservadas a feitiços, condicionadas aos testes.
+
+Não criar uma luz dinâmica para cada vela, janela ou lanterna.
+
+## 12. Vitrais
+
+Criar vitrais originais com:
+
+- Molduras tridimensionais.
+- Padrões geométricos.
+- Símbolos da Academia Aurora.
+- Vidros coloridos.
+- Emissividade controlada.
+- Iluminação sugerida nas superfícies próximas.
+
+Evitar refração em tempo real, transparências excessivas e efeitos gráficos pesados.
+
+## 13. Personagem principal
+
+Refinar o protagonista para aproximá-lo do padrão visual da imagem, preservando sua identidade original.
+
+Melhorar:
+
+- Rosto.
+- Cabelo.
+- Olhos.
+- Mãos.
+- Traje.
+- Gola.
+- Cachecol.
+- Botas.
+- Proporções corporais.
+- Silhueta.
+- Animações.
+
+Manter o personagem fixo e reconhecível.
+
+## 14. Qualidade gráfica dos NPCs
+
+Professores e estudantes deverão compartilhar o mesmo padrão artístico do protagonista.
+
+Criar variedade por:
+
+- Formatos de rosto.
+- Cabelos.
+- Idades.
+- Alturas.
+- Trajes.
+- Posturas.
+- Expressões.
+- Acessórios.
+- Gestos.
+
+Utilizar esqueletos e materiais compartilhados para reduzir custos.
+
+## 15. Animações naturais
+
+Refinar todas as animações relevantes:
+
+- Caminhar.
+- Correr.
+- Parar.
+- Virar.
+- Subir escadas.
+- Descer escadas.
+- Conversar.
+- Sentar.
+- Ler.
+- Escrever.
+- Conjurar.
+- Manipular objetos.
+- Reagir.
+- Celebrar.
+
+Evitar deslizamento dos pés, movimentos robóticos e transições bruscas.
+
+## 16. Expressões faciais
+
+Implementar expressões estilizadas e econômicas para:
+
+- Alegria.
+- Preocupação.
+- Surpresa.
+- Medo.
+- Concentração.
+- Desaprovação.
+- Cansaço.
+
+Utilizar poucos morph targets ou poses faciais compartilhadas.
+
+Não recorrer a serviços externos ou sistemas pesados de animação facial.
+
+## 17. Sistema híbrido de câmeras
+
+Preservar e aprimorar:
+
+- Câmera isométrica.
+- Câmera próxima em terceira pessoa.
+- Câmera de interação.
+- Câmera cinematográfica.
+- Câmera de inspeção.
+
+A imagem apresentada por Gabriel será referência prioritária para a terceira pessoa.
+
+Todas as câmeras devem representar o mesmo ambiente tridimensional.
+
+## 18. Interface visual
+
+Aproximar a interface do padrão artístico apresentado:
+
+- Minimapa circular discreto.
+- Objetivo atual no canto superior.
+- Joystick virtual.
+- Botões contextuais.
+- Indicadores legíveis.
+- Molduras discretas.
+- Cores harmonizadas com o jogo.
+
+Preservar funcionalidades, diário, grimório, acessibilidade e áreas seguras do iPhone.
+
+Não sacrificar espaço de visualização com elementos desnecessários.
+
+## 19. Aplicação em todos os ambientes
+
+O Grande Átrio deverá servir como ambiente-modelo, mas o padrão artístico deve ser propagado progressivamente para:
+
+- Biblioteca.
+- Grande Salão.
+- Salas de aula.
+- Estufas.
+- Dormitórios.
+- Salas comunais.
+- Corujal.
+- Torre do Relógio.
+- Observatórios.
+- Pátios.
+- Jardins.
+- Corredores.
+- Subsolo.
+- Floresta Encantada.
+- Recintos dos anos posteriores.
+
+Respeitar as 52 fichas arquitetônicas e as áreas complementares já especificadas.
+
+Cada ambiente deverá continuar único.
+
+## 20. Modelagem modular
+
+Construir kits arquitetônicos reutilizáveis de alta qualidade.
+
+Utilizar módulos de paredes, pilares, arcos, escadas, vitrais, ornamentos, portas e mobiliário.
+
+Combinar módulos de maneiras diferentes para aumentar a qualidade e acelerar a produção.
+
+Não permitir que a reutilização produza ambientes visualmente repetitivos.
+
+## 21. LOD obrigatório
+
+Criar níveis de detalhe para objetos, personagens e arquitetura.
+
+- LOD 0: detalhes próximos.
+- LOD 1: distância intermediária.
+- LOD 2: distância elevada.
+- LOD 3: representação simplificada ou descarregamento quando aplicável.
+
+As mudanças deverão ocorrer sem perda evidente de qualidade no enquadramento atual.
+
+## 22. Otimização por setores
+
+Carregar somente:
+
+- Recinto atual.
+- Elementos efetivamente visíveis.
+- Setores adjacentes necessários.
+- Representações simplificadas de áreas distantes.
+
+Não manter todo o castelo em alta resolução simultaneamente na memória.
+
+## 23. Instancing
+
+Reutilizar geometria e materiais para objetos repetidos:
+
+- Colunas.
+- Livros.
+- Balaústres.
+- Degraus.
+- Luminárias.
+- Cadeiras.
+- Mesas.
+- Vasos.
+- Árvores.
+- Ornamentos.
+
+Preservar identidade lógica individual dos objetos interativos.
+
+## 24. Culling
+
+Aplicar conforme necessidade e compatibilidade:
+
+- Frustum culling.
+- Ocultação por recinto.
+- Culling por distância.
+- Visibilidade por portal.
+- Occlusion culling quando demonstrar benefício.
+
+Não renderizar geometria invisível desnecessariamente.
+
+## 25. Otimização de multidões
+
+Criar ambientes habitados sem simular todos os estudantes simultaneamente.
+
+Utilizar:
+
+- NPCs completos próximos.
+- NPCs simplificados à distância.
+- Animações compartilhadas.
+- Rotinas lógicas para personagens invisíveis.
+- Frequência adaptativa de atualização.
+- Carregamento seletivo.
+
+Preservar a sensação de Academia viva apresentada na imagem.
+
+## 26. Orçamento de recursos gráficos
+
+Manter como limites iniciais obrigatórios:
+
+- 150 draw calls.
+- 105 MiB de recursos gráficos estimados.
+- Três luzes ambientais.
+- Até duas luzes mágicas temporárias adicionais.
+
+Medir também:
+
+- Triângulos.
+- Vértices.
+- Materiais.
+- Texturas.
+- Skeletons.
+- Partículas.
+- Overdraw.
+- CPU.
+- Frame time.
+- Picos de carregamento.
+
+Não considerar apenas o peso dos arquivos GLB como indicação de desempenho.
+
+## 27. Perfis gráficos adaptativos
+
+Disponibilizar, conforme necessidade comprovada:
+
+- Perfil conservador.
+- Perfil equilibrado.
+- Perfil aprimorado.
+
+A resolução interna, distância de detalhe, partículas, sombras e atualização de NPCs poderão ser ajustadas.
+
+Preservar prioritariamente a qualidade visual próxima ao jogador.
+
+Não remover funcionalidades para melhorar desempenho.
+
+## 28. Fluidez no iPhone
+
+Buscar inicialmente:
+
+- 30 FPS sustentados.
+- 60 FPS quando houver capacidade comprovada.
+- Resposta imediata aos controles.
+- Ausência de travamentos frequentes.
+- Transições suaves.
+- Estabilidade em sessões prolongadas.
+
+Essas são metas de desempenho a validar no dispositivo real, não resultados que podem ser declarados antecipadamente.
+
+## 29. Compatibilidade com Safari
+
+Validar:
+
+- WebGL.
+- WebKit.
+- Carregamento de texturas.
+- Controles por toque.
+- Mudança de orientação.
+- Suspensão e retomada.
+- Recuperação de contexto gráfico.
+- Salvamento.
+- Consumo de recursos.
+- Estabilidade prolongada.
+
+Testes automatizados não substituem a avaliação física no iPhone.
+
+## 30. Proibição de efeitos desnecessariamente pesados
+
+Não introduzir sem autorização e prova de benefício:
+
+- Ray tracing.
+- Iluminação global dinâmica pesada.
+- Reflexos em alta resolução.
+- Renderização volumétrica.
+- Simulação complexa de tecidos.
+- Simulação de fluidos realistas.
+- Pós-processamento excessivo.
+- Milhares de partículas.
+- Sombras dinâmicas para cada objeto.
+
+Buscar soluções visuais equivalentes mais econômicas.
+
+## 31. Ferramentas gratuitas
+
+Utilizar prioritariamente:
+
+- Blender.
+- Babylon.js.
+- Python.
+- Ferramentas glTF/GLB já autorizadas.
+- Texturas procedurais.
+- Assets próprios.
+- Recursos CC0 com proveniência verificável.
+- Playwright.
+- Infraestrutura gratuita existente.
+
+Não contratar ferramentas, serviços, APIs ou infraestrutura adicional.
+
+## 32. Auditoria gráfica comparativa
+
+Produzir uma comparação entre:
+
+1. Imagem de referência apresentada por Gabriel.
+2. Versão anterior do jogo.
+3. Nova implementação executável.
+
+Capturar enquadramentos equivalentes quando possível.
+
+Avaliar:
+
+- Arquitetura.
+- Proporções.
+- Materiais.
+- Iluminação.
+- Texturas.
+- Personagens.
+- Animações.
+- Profundidade.
+- Interface.
+- Desempenho.
+
+Não substituir screenshots do jogo real por imagens geradas artificialmente.
+
+## 33. Critérios de aprovação artística
+
+Classificar cada ambiente de 0 a 5 em:
+
+- Qualidade arquitetônica.
+- Identidade visual.
+- Materiais.
+- Iluminação.
+- Personagens.
+- Animações.
+- Interatividade.
+- Cinematografia.
+- Desempenho.
+
+Exigir evidências antes de atribuir nível 5.
+
+Qualquer diferença relevante em relação à referência deverá ser explicada tecnicamente.
+
+## 34. Ambiente-modelo obrigatório
+
+Antes de aplicar o novo padrão em todos os recintos, concluir uma fatia vertical do Grande Átrio, respeitando a ordem de desenvolvimento já autorizada.
+
+Demonstrar:
+
+- Exploração isométrica.
+- Exploração em terceira pessoa.
+- Escadarias físicas.
+- Personagens animados.
+- Iluminação.
+- Vitrais.
+- Materiais.
+- Interações.
+- Salvamento.
+- Desempenho.
+
+Utilizar o resultado validado como padrão replicável.
+
+## 35. Entregáveis
+
+Entregar:
+
+- Capturas comparativas.
+- Vídeos de gameplay sem áudio.
+- Modelos Blender editáveis.
+- Arquivos GLB otimizados.
+- Inventário de materiais.
+- Relatório de geometria.
+- Relatório de desempenho.
+- Relatório de otimização.
+- Resultados de testes.
+- Comparação por ambiente.
+- Lista de limitações.
+- Evidência de custo adicional zero.
+
+## 36. Resolução de conflitos entre qualidade e desempenho
+
+Se algum elemento gráfico comprometer o desempenho:
+
+1. Otimizar geometria.
+2. Otimizar materiais.
+3. Melhorar instancing.
+4. Reduzir renderização invisível.
+5. Melhorar streaming.
+6. Ajustar LOD.
+7. Otimizar animações.
+8. Avaliar resolução adaptativa.
+9. Substituir técnicas pesadas por equivalentes visuais eficientes.
+
+Não reduzir imediatamente a qualidade artística.
+
+Se ainda existir conflito técnico relevante, apresentar comparação e solicitar decisão antes de reduzir o padrão aprovado.
+
+## 37. Preservação de todo o escopo anterior
+
+Este comando é complementar às 257 seções de especificação gráfica, arquitetônica, cinematográfica e funcional já estabelecidas.
+
+Não remover:
+
+- História.
+- Missões.
+- Aulas.
+- Feitiços.
+- Transfigurações.
+- Amizades.
+- Detenções.
+- Deveres.
+- Correspondências.
+- Exploração.
+- Progressão acadêmica.
+- Salvamento.
+- Planejamento profissional.
+
+## 38. Ordem final
+
+Concluir o hotfix do Lote 7 sem adicionar estas alterações ao seu escopo.
+
+Executar este padrão visual exclusivamente no Lote 8, reutilizando os componentes e a direção artística no Lote 9.
+
+Preservar o orçamento adicional absoluto de R$ 0,00.
+
+Não realizar deploy automático.
+
+O objetivo final é produzir uma Academia Aurora com acabamento visual tão próximo quanto possível da imagem apresentada por Gabriel, dentro de um motor tridimensional real, jogável, fluido e rigorosamente otimizado para iPhone e iPad.
+
+## **Como alcançar essa qualidade sem tornar o jogo pesado**
+
+[3D model Dungeon Starter Set - Low Poly Hand Painted VR / AR / low-poly | CGTrader](https://images.openai.com/static-rsc-4/1JFaDCQkYQZLErdy1acJNASTmjW7xKp7GzlRphcCTl-O2h8Xf4HlpVPQ7DowUvLa-Z84hN22COMzHkRQvgkNXdJ6I0AOct6DGBDhXOAhQjqbhcHqt3ip1j2bJVSFfHgpR6iMrIRKhrPowaOHn6ADV-p0l_ESbjJpGer4Vnl0EIM?purpose=inline)
+
+**Texturas detalhadas**
+
+Aparência rica sem modelar cada pequeno relevo.
+
+[Castle Kitbash 3D model | CGTrader](https://images.openai.com/static-rsc-4/wh-fC2JTQO6C_kTvuYhzN8vZ49WQ5UPSToD2y1jGcF8rGGpemGveU6CoUq_QChhnNuwJoqs61yew9jE6U9H_eILVNaTaI3YqVDhWiz67v-1-_S044QiVnflxdCkQBuTZSU4xnGDkZ3fb0tuuEtyU1I1VN_sEP9AIatpeKharc6w?purpose=inline)
+
+**Arquitetura modular**
+
+Componentes compartilhados com combinações individuais.
+
+[Polygon reduction tool - subscription edition released - Community & Industry Discussion - Epic Developer Community Forums](https://images.openai.com/static-rsc-4/fabU_t0wB6F_i33jrmpbQaGCrvI2ZArpqhPJvUBxVycE5-LcocvL5etfwWm3TilJ1bsOZSsVheXQKAADWUO2YlkDeZk0fHCC0AadoE5lgglo2vsmBUdAD8eG1FED5gqeOfkDKIxpMTebMGpcednTVV6tItTgRHQQX3sKkzn4nbg?purpose=inline)
+
+**Níveis de detalhe**
+
+Geometria complexa perto e simplificada à distância.
+
+[Low Poly Medieval Interior and Constructions](https://images.openai.com/static-rsc-4/jMwW5YNoyRTZ6Bx-6MOGD2tClAKlzDWdYuZFjoT2D6il6bUsl8LT12CrnRaU7JaE4ATkI3ICgkgylucHhWwkvfUWxBxKBNfU3ejxyhscVuLYW-uEKUNdVsAISOCFQvxbRPiicUpyvGSgwWOWlA6JW9eGzJYxZmI8KvlryMdV3BM?purpose=inline)
+
+**Iluminação pré-calculada**
+
+Atmosfera rica sem dezenas de luzes dinâmicas.
+
+**Minha recomendação:** tornar a imagem que geramos uma referência oficial de aprovação artística. Ela é ambiciosa para o motor atual, mas o Dot deve buscar atingi-la por engenharia e otimização, não por gastos adicionais.
+
+Não há como garantir antecipadamente uma reprodução visual idêntica com fluidez no iPhone. O primeiro Grande Átrio jogável, comparado à imagem e testado no dispositivo físico, será a verdadeira comprovação de que alcançamos esse padrão.

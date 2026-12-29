@@ -1,3 +1,4 @@
+import {isAtriumPortableRecordValid,isAtriumReturnValid} from "./lote8-atrium-runtime.js";
 import {CORUJAL_ID,CORUJAL_LABEL,corujalPlan,canRestoreCorujalPosition} from "./corujal.js";
 import {districtById,districtAuthorized,districtBlocked} from "./outdoor-districts.js";
 import {CEREMONY_ID,CEREMONY_LABEL,isCeremonyProgressValid} from "./ceremony-state.js";
@@ -9,6 +10,7 @@ import {validBlockMinute} from "./school-day.js";
 import {isSchoolEventSaveValid} from "./school-events.js";
 import {isValidTemporusBond} from "./temporus-quest.js";
 import {narrativeProgressCoherent,narrativeFacts} from "./narrative-engine.js";
+import {isCampaignProgressValid} from "./lote8-campaign.js";
 import {validHousingWing} from "./residence-wings.js";
 import {isValidLessonProgress} from "./lesson-engine.js";
 import {academicById,academicPlan,canRestoreAcademicPosition} from "./academic-sectors.js";
@@ -65,10 +67,12 @@ function check(data) {
     requireValid(narrativeProgressCoherent(story.narrativeProgress,narrativeFacts(story,wallet)));
   if(story.academicAccess!==undefined)requireValid(isAcademicAccessValid(story.academicAccess,{...story,prepared:wallet?.cutsceneCompleted===true,cutsceneCompleted:wallet?.cutsceneCompleted===true}));
   if(academic)requireValid(canRestoreAcademicPosition(academic.id,pos.x,pos.z,academicState));
+  requireValid(isAtriumPortableRecordValid(pos,academicState)&&isAtriumReturnValid(pos,academicState));
   requireValid(isValidTemporusBond(story,wallet));
   if(wallet)requireValid(Number.isFinite(wallet.studentCoins)&&(wallet.cutsceneCompleted===undefined||typeof wallet.cutsceneCompleted==="boolean")&&Array.isArray(wallet.inventory)&&wallet.inventory.every(item=>typeof item?.id==="string"&&Number.isInteger(item.quantity)&&item.quantity>0));
   if(hp)requireValid(Number.isFinite(hp.hp)&&Number.isFinite(hp.maxHp)&&hp.maxHp>0&&hp.hp>=0&&hp.hp<=hp.maxHp);
   if(school)requireValid(isSchoolEventSaveValid(school));
+  requireValid(isCampaignProgressValid(story.campaignProgress,story,wallet));
   return data;
 }
 export {check as validatePortableJourney};

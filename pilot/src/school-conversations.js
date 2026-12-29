@@ -37,3 +37,12 @@ export function citizenGreeting(actor){
  if(actor.personId==="student-cassian")return prefix+"Prefiro conferir os sinais antes de chegar a uma conclusão. "+(studyMessages[actor.routine]||"Podemos conversar novamente quando nos encontrarmos.");
  return prefix+(studyMessages[actor.routine]||"Estou explorando as alas de estudo que já foram autorizadas.");
 }
+
+// Dialogue remembers the last genuine decision. Keep the original greeting
+// and routine indication, and never promise a course/quest or gated access.
+export function citizenMemoryGreeting(actor,offer){
+ const base=citizenGreeting(actor);
+ if(!offer)return base;
+ const status="Vínculo: "+offer.summary.tier+(offer.summary.rivalry?" · desacordo pendente":"")+".";
+ return [base,status,offer.recall?"Lembrança da última conversa: "+offer.recall:"",offer.prompt||""].filter(Boolean).join("\n\n");
+}

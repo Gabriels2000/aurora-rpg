@@ -1,3 +1,4 @@
+import {mountLote8Atrium} from "./lote8-atrium.js";
 import {GRAND_STAIR,staircaseObstacles,staircaseLandings,stairFlightAt} from "./grand-staircase.js";
 import {mountResidenceSurfaces} from "./residence-surfaces.js";
 import {mountSchoolPopulation,GROUND_POPULATION_ROUTES} from "./school-population.js";
@@ -809,14 +810,16 @@ export function makeHall(scene,textures={},populationOptions={}) {
   const doors=mountAutomaticWingDoors(scene,root,wingRooms,{wood:walnut,trim:brass});
   const portraitPassage=mountPortraitPassage(scene,root,{wood:walnut,trim:brass,painting:painted,initialOpen:populationOptions.portraitPassageOpen===true,
     reducedMotion:globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true});
+  const atrium=mountLote8Atrium(scene,root);
   let disposed=false,sealLit=false;
   return {
-    root,doors,portraitPassage,
+    root,doors,portraitPassage,atrium,
     lifeStatus:()=>castleLife.snapshot(),
     ambientStatus:()=>({...ambient.snapshot(),portraitAtlas:portraitMotion.snapshot(),meshCount:ambientObjects.meshes.length}),
     socialActors:()=>castleLife.socialActors(),engageCitizen:(id,player)=>castleLife.engageCitizen(id,player),releaseCitizen:()=>castleLife.releaseCitizen(),
     updateView(position,camera){
       if(disposed)return;
+      atrium.updateView(position,camera);
       const dx=camera.x-position.x,dz=camera.z-position.z;
       const now=performance.now()*.001;
       doors.update(position,now);
@@ -844,6 +847,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
     dispose(){
       if(disposed)return;
       disposed=true;
+      atrium.dispose();
       doors.dispose();
       portraitPassage.dispose();
       castleLife.dispose();

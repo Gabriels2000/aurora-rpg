@@ -1,9 +1,12 @@
+import {basementCounterParts,basementHearthParts,basementRackParts,basementCrateParts,basementWallParts,renderBasementArt} from "./lote8-basement-art.js";
+import {grandHallFurniture,grandHallWindowParts,grandHallProfileData,renderGrandHallParts} from "./lote8-grand-hall.js";
+import {libraryShelfParts,libraryWritingSurface,potionStationParts,potionCabinetParts,renderLote8RoomArt} from "./lote8-room-art.js";
 import {observationDeskParts} from "./academic-observation-detail.js";
 import {createAmbientGovernor,createAmbientObjects} from "./enchanted-ambient.js";
 // Original modular castle architecture. Only an authorized sector is constructed.
 // The existing ground floor remains the first of eight main levels. All positions
 // here are coordinates local to the lazily loaded sector; stairs are transitions.
-import {Color3,Mesh,MeshBuilder,RawTexture,StandardMaterial,Texture,TransformNode,VertexBuffer} from "@babylonjs/core";
+import {Color3,Mesh,MeshBuilder,RawTexture,StandardMaterial,Texture,TransformNode,VertexBuffer,VertexData} from "@babylonjs/core";
 import {disciplineParts,renderDisciplineParts} from "./discipline-furnishings.js";
 const R=(id,label,kind,year=1,extra={})=>Object.freeze({id,label,kind,year,...extra});
 const F=(id,label,floor,rooms,extra={})=>Object.freeze({id,label,floor,rooms:Object.freeze(rooms),...extra});
@@ -358,6 +361,27 @@ export function makeAcademicSector(scene,id,state={}){
   function foil(m,x,y,z,w,h,rx=0,ry=0,rz=0){
     const o=panel(m,x,y,z,w,h);o.rotation.set(rx,ry,rz);return o;
   }
+  // Shared, merged custom primitives for the new banquet vessels and panes.
+  // All attributes present, no independent material, light or texture.
+  const banquetPalette={stone,slate,warm,dark,wood,brass,cloth,ivory,wine,leaf,glow};
+  function hallArtMesh(m,positions,indices,x,y,z,height){
+    const normals=[],uv=[];VertexData.ComputeNormals(positions,indices,normals);
+    for(let i=0;i<positions.length;i+=3)uv.push(positions[i],positions[i+2]);
+    const o=new Mesh("elemento",scene),vd=new VertexData();vd.positions=positions;vd.indices=indices;vd.normals=normals;vd.uvs=uv;vd.applyToMesh(o);
+    scaledUV(o,m,x,y,z);o.position.set(x,y,z);o.material=m;collect(o,m,y,height);return o;
+  }
+  function hallProfile(m,a){const v=grandHallProfileData(a.type,a.radius,a.h,a.tess);return hallArtMesh(m,v.positions,v.indices,a.x,a.y,a.z,a.h*2);}
+  function hallPolygon(m,a){
+    const points=a.points,cy=points.reduce((n,q)=>n+q[1],0)/points.length,cx=points.reduce((n,q)=>n+q[0],0)/points.length;
+    const positions=points.flatMap(q=>[q[0]-cx,q[1]-cy,0]),indices=[];
+    // Match Babylon BACKSIDE plane winding for +Z facing the hall.
+    const signed=points.reduce((sum,q,i)=>{const k=points[(i+1)%points.length];return sum+q[0]*k[1]-k[0]*q[1];},0);
+    for(let j=1;j<points.length-1;j++)if(signed>0)indices.push(j+1,j,0);else indices.push(0,j,j+1);
+    return hallArtMesh(m,positions,indices,cx,cy,a.z,Math.max(...points.map(q=>q[1]))-Math.min(...points.map(q=>q[1])));
+  }
+  function hallArt(parts){renderGrandHallParts(parts,{palette:banquetPalette,box,profile:hallProfile,polygon:hallPolygon,
+    face:(m,x,y,z,w,h,rx,ry)=>{const o=panel(m,x,y,z,w,h,Mesh.BACKSIDE);o.rotation.set(rx,ry,0);return o;}
+  });}
   function taper(m,x,y,z,dt,db,h,tess=8,rx=0,rz=0){
     const o=MeshBuilder.CreateCylinder("elemento",{diameterTop:dt,diameterBottom:db,height:h,tessellation:tess},scene);
     scaledUV(o,m,x,y,z);o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.material=m;collect(o,m,y,h);return o;
@@ -458,8 +482,8 @@ export function makeAcademicSector(scene,id,state={}){
       box(stone,r.x,2.95,north,w,2.9,.30);
       box(dark,r.x,4.46,north,w,.20,.34);
       box(warm,r.x,4.58,north,w,.16,.47);
-      for(const dx of [-.38,-.19,0,.19,.38]){
-        lancet(r.x+w*dx,north+.20,2.55,2.95,1.30);
+      for(const [i,dx] of [-.38,-.19,0,.19,.38].entries()){
+        hallArt(grandHallWindowParts(r.x+w*dx,north+.20,2.55,2.95,1.30,i));
       }
       for(const dx of [-.47,-.285,-.095,.095,.285,.47])buttress(r.x+w*dx,north+.14,4.50);
       // Three original house-color pennants above the ceremonial dais.
@@ -567,7 +591,9 @@ export function makeAcademicSector(scene,id,state={}){
           let lx=edge,ly=3.20;
           for(let n=1;n<=3;n++){
             const t=n/3,nx=edge+(inner-edge)*t,ny=3.20+2.5*Math.sin(t*Math.PI/2);
-            bar(stone,lx,ly,nx,ny,zz,.19,.34);lx=nx;ly=ny;
+            bar(stone,lx,ly,nx,ny,zz,.19,.34);
+            if(r.kind==="banquet")bar(brass,lx,ly-.055,nx,ny-.055,zz+.16,.045,.045);
+            lx=nx;ly=ny;
           }
         }
       }
@@ -709,6 +735,7 @@ export function makeAcademicSector(scene,id,state={}){
   const artByRoom=Object.fromEntries(p.rooms.map(r=>[r.id,new Set()]));
   const mark=(r,kind)=>{if(r)artByRoom[r.id].add(kind);};
   const roomFor=f=>p.rooms.find(r=>contain(r,f.x,f.z));
+  for(const r of p.rooms.filter(r=>r.kind==="banquet")){mark(r,"l8-leaded-five-lancet-glass");mark(r,"l8-open-vault-rib-brass-trim");}
   const propCount=new Map();
   const disciplinePalette={stone,slate,warm,dark,wood,brass,cloth,ivory,wine,leaf,glow};
   const detailByRoom=Object.fromEntries(p.rooms.map(r=>[r.id,{parts:0,triangles:0,compositions:[]} ]));
@@ -773,6 +800,18 @@ export function makeAcademicSector(scene,id,state={}){
       else if(a.shape==="cylinder")cyl(m,a.x,a.y,a.z,a.w,a.h,a.tess);
       else box(m,a.x,a.y,a.z,a.w,a.h,a.d,0,a.ry??0);
     }});
+  }
+  function basementComposition(name,parts,r,aliases=[]){
+    detail(r,name,()=>renderBasementArt(parts,{palette:disciplinePalette,box,cyl,taper}));
+    for(const label of aliases){if(!detailByRoom[r.id].compositions.includes(label))detailByRoom[r.id].compositions.push(label);mark(r,label);}
+  }
+  function lote8Composition(name,parts,r,aliases=[]){
+    detail(r,name,()=>renderLote8RoomArt(parts,{palette:disciplinePalette,box,cyl,taper,
+      face:(m,x,y,z,w,h,rx,ry)=>{const o=panel(m,x,y,z,w,h,Mesh.BACKSIDE);o.rotation.set(rx,ry,0);return o;}
+    }));
+    // A previous named detail remains physically represented by the replaced
+    // composition (e.g. brass labels among the new book faces).
+    for(const label of aliases){if(!detailByRoom[r.id].compositions.includes(label))detailByRoom[r.id].compositions.push(label);mark(r,label);}
   }
   function disciplineComposition(kind,f,r){const parts=disciplineParts(kind,f);renderDisciplineParts(parts,{box,cyl,taper,palette:disciplinePalette});mark(r,kind);}
   function book(x,y,z,w=.62,d=.45){
@@ -854,14 +893,7 @@ export function makeAcademicSector(scene,id,state={}){
           break;
         }
         if(f.kind==="counter"&&kind==="kitchen"){
-          box(stone,x,h*.48,z,w*.94,h*.90,d*.96);box(dark,x,h,z,w*.95,.14,d*.97);
-          const n=Math.max(1,Math.min(3,Math.floor(d/2)));
-          for(let j=0;j<n;j++){const zz=z-d*.34+(n===1?d*.34:j*d*.68/(n-1));
-            cyl(brass,x,h+.095,zz,w*.72,.085,10);cyl(dark,x,h+.145,zz,w*.58,.10,10);
-            if(j===0)cauldron(x,h+.20,zz,Math.min(w*.60,.92));
-            else{taper(wood,x,h+.29,zz,w*.38,w*.33,.27,8);cyl(ivory,x,h+.47,zz,w*.43,.09,8);}
-          }
-          mark(r,"cookstove-counter");break;
+          basementComposition("l8-kitchen-preparation-and-cookware",basementCounterParts(f,i),r,["cookstove-counter"]);break;
         }
         if(f.kind==="counter"&&kind==="clock"){
           table(f);box(wood,x,h+.13,z,w*.83,.22,d*.76);
@@ -869,16 +901,15 @@ export function makeAcademicSector(scene,id,state={}){
           box(dark,x,h+.34,z+.28,w*.33,.12,.13);mark(r,"clockwork-bench");break;
         }
         if(f.kind==="reading"&&kind==="library"&&(i===0||i===2)){
-          shelf({...f,kind:"shelf",h:1.80,d:d*.84});
+          lote8Composition("l8-library-dense-spines",libraryShelfParts({...f,kind:"shelf",h:1.80,d:d*.84},{variant:i}),r);
           mark(r,"interior-library-bookshelves");break;
         }
-        table(f,f.kind==="lab"?stone:wood);
+        table(f,f.kind==="lab"?dark:wood);
+        if(f.kind==="reading"&&["library","archive","mezzanine"].includes(kind))lote8Composition("l8-library-writing-inlay",libraryWritingSurface(f),r);
         if(f.kind==="lab"){
           if(rid==="laboratorio_de_pocoes"){
-            cauldron(x-w*.10,h,z,Math.min(d*.68,w*.42,.95));
-            if(i===0||i===2)disciplineComposition("potion-workbench",f,r);
-            else{bottle(x+w*.28,h,z-.30,.46,leaf);bottle(x+w*.28,h,z+.30,.38,wine);}
-            mark(r,"potion-cauldron");
+            lote8Composition("l8-potion-station-"+i,potionStationParts(f,i),r);
+            mark(r,"potion-workbench");mark(r,"potion-cauldron");
           }else{
             // Distilling column and original retort above alchemy bench.
             taper(cloth,x-w*.24,h+.25,z,.58,.76,.48,9);
@@ -995,66 +1026,21 @@ export function makeAcademicSector(scene,id,state={}){
         }
         break;
       }
-      case "house-banquet":{
-        const tone=f.house==="Aurora"?brass:f.house==="Brumafria"?cloth:leaf;
-        // Long table with clear house-colour runner and full-length backed
-        // benches, all within the new rectangle. Reused low-poly materials.
-        table({...f,w:w*.59});box(tone,x,h+.012,z,w*.34,.022,d*.94);
-        for(const side of [-1,1]){
-          box(wood,x+side*w*.39,.46,z,w*.17,.14,d*.93);
-          box(tone,x+side*w*.39,.55,z,w*.16,.06,d*.92);
-          box(wood,x+side*w*.468,.76,z,.08,.34,d*.93);
-          for(let n=0;n<5;n++){
-            const zz=z-d*.41+n*d*.205;
-            box(dark,x+side*w*.39,.24,zz,.14,.43,.16);
-            cyl(ivory,x+side*w*.17,h+.037,zz,.31,.055,6);if(n%2===0)placeSetting(f,r,side,zz,.17);
-          }
-        }
-        for(let n=0;n<5;n++){
-          const zz=z-d*.37+n*d*.185;cyl(brass,x,h+.09,zz,.27,.16,6);cyl(glow,x,h+.27,zz,.11,.24,6);
-        }
-        mark(r,"house-table-"+f.house);break;
-      }
-      case "faculty-banquet":{
-        table(f);box(wine,x,h+.015,z,w*.94,.025,d*.40);
-        for(let n=0;n<7;n++){
-          const xx=x-w*.43+n*w*.86/6,zz=z-d*.34;
-          box(wood,xx,.48,zz,.78,.18,.55);box(wine,xx,.94,zz-.20,.75,.83,.12);
-          box(brass,xx,1.37,zz-.20,.80,.09,.14);
-          cyl(ivory,xx,h+.038,z+d*.20,.28,.055,6);
-          if(n%2===1)detail(r,"faculty-table-goblets",()=>{
-            const gz=z+d*.04; cyl(brass,xx,h+.06,gz,.15,.12,6);
-            taper(brass,xx,h+.19,gz,.19,.085,.20,6);
-          });
-        }
-        mark(r,"faculty-banquet-table");break;
-      }
-      case "banquet-buffet":{
-        box(wood,x,h*.47,z,w*.96,h*.90,d*.95);box(dark,x,h,z,w,.14,d);
-        for(const sx of [-1,1])for(const sz of [-1,1])cyl(ivory,x+sx*w*.26,h+.12,z+sz*d*.26,.46,.16,8);
-        mark(r,"banquet-service-buffet");break;
+      case "house-banquet":case "faculty-banquet":case "banquet-buffet":{
+        detail(r,"l8-grand-hall-"+f.kind,()=>hallArt(grandHallFurniture(f,i)));
+        if(f.kind==="house-banquet"){
+          mark(r,"house-table-"+f.house);if(!detailByRoom[r.id].compositions.includes("folded-linen-and-cutlery"))detailByRoom[r.id].compositions.push("folded-linen-and-cutlery");mark(r,"folded-linen-and-cutlery");
+        }else if(f.kind==="faculty-banquet"){
+          mark(r,"faculty-banquet-table");if(!detailByRoom[r.id].compositions.includes("faculty-table-goblets"))detailByRoom[r.id].compositions.push("faculty-table-goblets");mark(r,"faculty-table-goblets");
+        }else mark(r,"banquet-service-buffet");
+        break;
       }
       case "monumental-stack":{
-        // Double-faced stack with broad readable spines and three tiers.
-        // 1 geometry batch per existing material (merged with room), no
-        // separate texture or active light. Its base is the actual collider.
-        box(wood,x,h*.49,z,w*.97,h*.96,.14);
-        for(const sx of [-1,1])box(wood,x+sx*w*.47,h*.49,z,.15,h*.96,d*.93);
-        box(wood,x,h,z,w,.15,d);
-        for(let level=0;level<3;level++){
-          const yy=.19+level*h*.27;box(wood,x,yy,z,w,.10,d*.94);
-          for(let n=0;n<3;n++){
-            const xx=x-w*.31+n*w*.31;
-            box(tones[(n+level)%tones.length],xx,yy+.31,z,w*.23,.50+.08*((n+level)%2),d*.67);
-          }
-        }
-        detail(r,"brass-stack-catalog-labels",()=>{
-          for(const side of [-1,1])foil(brass,x,.19+2*h*.27+.39,z+side*(d*.335+.004),w*.15,.10,0,side<0?Math.PI:0);
-        });
-        mark(r,"monumental-double-book-stacks");break;
+        lote8Composition("l8-double-faced-library-spines",libraryShelfParts(f,{double:true,variant:i}),r,["brass-stack-catalog-labels"]);
+        mark(r,"brass-stack-catalog-labels");mark(r,"monumental-double-book-stacks");break;
       }
       case "monumental-reading":{
-        table(f);
+        table(f);lote8Composition("l8-library-writing-inlay",libraryWritingSurface(f),r);
         for(const sx of [-1,1]){
           const xx=x+sx*w*.24;box(wood,xx,h+.05,z,w*.37,.10,d*.49);box(ivory,xx,h+.12,z,w*.35,.045,d*.46);
           box(dark,xx,h+.15,z,.045,.024,d*.46);
@@ -1067,16 +1053,8 @@ export function makeAcademicSector(scene,id,state={}){
         detail(r,"ruled-open-reading-pages",()=>{for(const side of [-1,1])foil(dark,x+side*w*.24,h+.146,z+.12,w*.26,.025,Math.PI/2);});
         mark(r,"monumental-reading-table");break;
       }
-      case "banquet":mark(r,"banquet-benches-and-tableware");table({...f,w:w*.67});
-        box(wine,x,h+.012,z,w*.32,.018,d*.92);
-        for(const sign of [-1,1]){
-          box(wood,x+sign*w*.40,.45,z,.29,.15,d*.91);
-          box(cloth,x+sign*w*.40,.535,z,.27,.07,d*.90);
-          box(wood,x+sign*w*.475,.78,z,.074,.38,d*.91);
-          for(let i=0;i<6;i++){const zz=z-d*.40+i*d*.16;box(dark,x+sign*w*.40,.22,zz,.14,.43,.17);box(wood,x+sign*w*.475,.67,zz,.08,.45,.13);cyl(ivory,x+sign*w*.26,h+.045,zz,.27,.045,6);if(i%2===0)placeSetting(f,r,sign,zz,.26);}
-        }
-        for(let i=0;i<4;i++){const zz=z-d*.34+i*d*.226;cyl(brass,x,h+.09,zz,.27,.17,8);cyl(glow,x,h+.28,zz,.11,.27,6);}
-        break;
+      case "banquet":
+        detail(r,"l8-grand-hall-banquet",()=>hallArt(grandHallFurniture(f,i)));mark(r,"banquet-benches-and-tableware");break;
       case "dais":box(dark,x,h/2,z,w,h,d);box(brass,x,h+.04,z,w,.08,d);for(const dx of [-w*.31,0,w*.31]){box(wood,x+dx,h+.46,z,.94,.84,.84);box(cloth,x+dx,h+.91,z-.29,.95,.90,.24);box(brass,x+dx,h+1.39,z-.29,.98,.07,.26);}break;
       case "bed":{
         box(wood,x,.17,z,w,.34,d);box(ivory,x,.43,z,w*.93,.20,d*.92);
@@ -1099,6 +1077,8 @@ export function makeAcademicSector(scene,id,state={}){
           }
           for(let j=0;j<4;j++)bottle(x-w*.35+j*w*.23,h+.03,z,.39,j%2?leaf:ivory);
           mark(r,"medicine-cabinet");
+        }else if(f.kind==="cabinet"&&rid==="laboratorio_de_pocoes"){
+          lote8Composition("l8-apothecary-cabinet",potionCabinetParts(f),r);mark(r,"laboratory-bottle-rack");
         }else if(f.kind==="cabinet"&&(kind==="lab"||kind==="minerals")){
           box(wood,x,h*.48,z-d*.36,w,h*.95,.12);
           for(const sx of [-1,1])box(wood,x+sx*w*.47,h*.48,z,.13,h*.95,d);
@@ -1112,7 +1092,7 @@ export function makeAcademicSector(scene,id,state={}){
           }
           box(wood,x,h,z,w,.14,d);
           mark(r,kind==="minerals"?"mineral-display-cabinet":"laboratory-bottle-rack");
-        }else if(kind==="storage"){detail(r,"wooden-service-racks-and-linen",()=>supplyRack(f,r));mark(r,"storage-shelves");}else{shelf(f);mark(r,"bookcase");}
+        }else if(kind==="storage"){basementComposition("l8-service-racks-barrels-and-linen",basementRackParts(f,i),r,["wooden-service-racks-and-linen"]);mark(r,"storage-shelves");}else if(["library","mezzanine"].includes(kind)&&f.kind==="shelf"){lote8Composition("l8-library-dense-spines",libraryShelfParts(f,{variant:i}),r);mark(r,"bookcase");}else{shelf(f);mark(r,"bookcase");}
         break;
       case "board":case "rune-board":box(wood,x,h/2,z,w,h,d);box(dark,x,h*.56,z,w*.87,h*.69,d+.04);
         if(rid==="orientacao_academica"||rid==="coordenacao_academica")boardMap(x,h*.55,z+d*.6,w,h,cloth);
@@ -1145,6 +1125,7 @@ export function makeAcademicSector(scene,id,state={}){
         break;
       }
       case "block":case "crate":{
+        if(kind==="storage"&&f.kind==="crate"){basementComposition("l8-storage-cargo-"+i,basementCrateParts(f,i),r,["stacked-storage-crates"]);break;}
         box(wood,x,h*.32,z,w,h*.64,d);box(dark,x,h*.62,z,w*.94,.12,d*.94);
         box(wood,x,h*.78,z,w*.79,h*.36,d*.78);
         for(const side of [-1,1])box(brass,x+side*w*.37,h*.32,z,.08,h*.50,d*.94);
@@ -1179,30 +1160,8 @@ export function makeAcademicSector(scene,id,state={}){
         break;
       }
       case "hearth":{
-        box(stone,x,h/2,z,w,h,d);
-        const face=z+d*.51;
-        box(dark,x,.83,face,w*.67,1.35,.06);
-        box(glow,x,.38,face+.05,w*.38,.28,.045);
-        for(const sx of [-1,1]){
-          box(stone,x+sx*w*.35,.62,face+.025,w*.12,1.20,.15);
-          box(wood,x+sx*w*.14,.32,face+.09,w*.26,.13,.08,sx*.17);
-          box(dark,x+sx*w*.22,.65,face+.095,.10,1.0,.055);
-        }
-        for(let j=0;j<6;j++){
-          const a=j*Math.PI/6,b=(j+1)*Math.PI/6;
-          bar(warm,x+Math.cos(a)*w*.35,1.22+Math.sin(a)*.44,x+Math.cos(b)*w*.35,1.22+Math.sin(b)*.44,face+.06,.23,.16);
-        }
-        box(wood,x,1.80,face,w*.80,.17,.22);
-        cyl(dark,x,1.86,z,.58,.24,10);cyl(brass,x,2.04,z,.65,.09,10);
-        detail(r,"hearth-tool-rack",()=>{
-          // Three small implements hang on the old solid fireplace panel.
-          const zz=z+d*.51+.08;
-          box(brass,x,1.56,zz,w*.57,.065,.075);
-          for(const side of [-1,0,1]){
-            const xx=x+side*w*.18;box(dark,xx,1.32,zz,.045,.41,.05);
-            foil(brass,xx,1.10,zz+.04,.088,.13,0,0,side*.14);
-          }
-        });mark(r,"stone-kitchen-hearth");break;
+        if(kind==="kitchen"){basementComposition("l8-arched-stone-hearth",basementHearthParts(f),r,["hearth-tool-rack","stone-kitchen-hearth"]);break;}
+        break;
       }
       case "gear":{
         box(wood,x,1.44,z,w*.97,2.88,d*.86);
@@ -1249,6 +1208,7 @@ export function makeAcademicSector(scene,id,state={}){
   // not an actionable gate, switch, NPC, or newly invented permission.
   for(const r of p.rooms){
     rearAccents(r);
+    if(id==="academic-basement"&&["kitchen","storage"].includes(r.kind))basementComposition("l8-basement-stone-arch-reliefs",basementWallParts(r),r);
     if(r.kind==="landing"){
       const z=r.minZ+.12,w=r.maxX-r.minX;
       const tint=r.id.includes("sul")?wine:r.id.includes("norte")?cloth:r.id.includes("relogio")?dark:leaf;

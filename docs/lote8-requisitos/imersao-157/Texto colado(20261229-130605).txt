@@ -1,0 +1,772 @@
+Sim, Gabriel. Acho que o Aurora precisa ir além de uma academia de magia com salas de aula e missões. Ele precisa se tornar um **RPG de vida escolar, exploração fantástica, mistérios, aventura e formação profissional**, em que o jogador realmente sinta que está estudando e vivendo naquele universo.
+
+Podemos aproveitar os conceitos gerais que tornam jogos como *Hogwarts Legacy*, *Hogwarts Mystery* e os antigos jogos de aventura mágica dos anos 2000 interessantes, mas desenvolver arquitetura, personagens, criaturas, desafios, histórias e mecânicas com identidade própria para Aurora.
+
+E eu incluiria, sim, a **Floresta Encantada, detenções, deveres de casa, regras escolares, expedições, professores fiscalizando corredores e muitas outras atividades**.
+
+A floresta seria uma nova expansão proposta, conectada à reserva botânica já planejada, e não algo que considero implementado atualmente.
+
+# **1. Estufas completamente renovadas**
+
+[Fantasy Academy Concept Art](https://images.openai.com/static-rsc-4/wFAt0X1Am3YJhFfFxDYf0i9lLOec2nyBLY1rE9gdQsJgProywgsjytJ9GzYu1w6TdSgCRrPvWdJDjX0vJlG-mTylHpa6VpGUsa2hM6dWyabfqLnJrwiw8OqCs2CW1xHTIfKW_ZYPgHcjVQepBQ_YAAVyk0PqaOg_wF7YGzc24ck?purpose=inline)
+
+[Steam Workshop::Hogwarts Legacy Greenhouse](https://images.openai.com/static-rsc-4/HyMXBrRTaLISuaYptx2ueFfY1-vWx7bC1AnZgORZaab2IceIfCHWjR2Dh1xs1iLcDAWfwXx0JVjYxFb3NPeg_SQ7lzSLgYQ54UtKkN2eN8GOFHfqvTDzw0LECcGnMMXbyN1vfc4Ac-Hb_4XI8FFFFK3ZW07HkFx37795eyxSpdk?purpose=inline)
+
+[Tudo Lindo - Kolektivo: Song Lyrics, Music Videos & Concerts](https://images.openai.com/static-rsc-4/SLK8XaxILCFHKuABu9e6PT-We9_TqWxV1mJ62b3Rwnxf994edMa3IV1Iz-OXpZkPWnJPPoRVTzToes2Ft55yLw_BU8HlOaRtH570Dru9bKpPlW_eMwauy5ZOYtWXCt-7jVXXGp0AfaJz__lr-8QYQx4ARjGQif4jvVAwlMUJtkQ?purpose=inline)
+
+[Hogwarts Herbology: The Deadly Plants That Grow in Wizarding Greenhouses - Fantasy Fragment](https://images.openai.com/static-rsc-4/sA9FO2dro6_Fx9ewWbitRRZTFCVKhXld2EI_L8t8UN-0tOPa4OM4khyZLTS4XXIRKC-Ac3rxVaz0PKugAxZndNoVdM1_RCsVlFBJdM4phsltF4UWQfgeqNuz1iP-oELUUU2umiMdDou3grgyB69xY0CIlkotQLqVNjP2Ar8eSKQ?purpose=inline)
+
+19
+
+Eu transformaria as três estufas em ambientes exuberantes e imersivos, com:
+
+- Tetos de vidro tridimensionais.
+- Arcos metálicos ornamentados.
+- Vegetação suspensa.
+- Plantas de diferentes alturas.
+- Bancadas de cultivo.
+- Ferramentas utilizáveis.
+- Sistemas de irrigação.
+- Canais de água.
+- Vasos encantados.
+- Plantas luminosas.
+- Espécies que reagem à aproximação.
+- Plantas que se movimentam durante as aulas.
+- Compartimentos de pesquisa.
+- Espécimes raros.
+- Herbários.
+- Professores trabalhando.
+- Estudantes cuidando das plantas.
+- Passagens para jardins e áreas botânicas.
+- Pequenos mistérios escondidos entre a vegetação.
+
+As estufas precisam parecer **lugares onde realmente se pratica Herbologia**, não salas preenchidas com vasos decorativos.
+
+# **2. Floresta Encantada de Aurora**
+
+[Vanaheim | Friends & Fables](https://images.openai.com/static-rsc-4/cNLiRi2QPLznKz83rbQjzPHqtzFwNTZO5bScpES9M4dgzwdV1YNkXIm1l3DSRCKDlK-O6mPon-7Ehct8mUFpxTSvgtJVqZKMyIWadBb8z8Pr2vgR7S7Z7tDDYq9roCp55YvepDAf9PDOP7ru81hOPUcOu7xA1FV7EfU5AP78g00?purpose=inline)
+
+[Fantasy Landscape With Magic Mushrooms And Wooden Bridge In The Dark Forest Photo | JPG Free Download - Pikbest](https://images.openai.com/static-rsc-4/-4Kc7fMa7iTBREbtO5KI-nGma8OBeHqZgEqDMBOFfxfu7fBATwCuKr-8LUQh3YBpkAdONbknv4dRoWBNHFpJRkvAYPP44b0Wt_5KFvZ3aADhr6-POOTMf4cNk8YF7gjtf2O3RErm9p-1_1BnQPOPrvysfh0mdUMfe0POx73lRjY?purpose=inline)
+
+[lee b artstation | Fantasy landscape, Fantasy concept art, Landscape art](https://images.openai.com/static-rsc-4/muVDL4Bm_YjkWE-koj_DJ2oxbKVc_Yfp_X-9YuXnEpVeDOv0FN-ImX_3FtGYVatxXwKTfig_dCZ2ETRb73hsvdiG0cML-u6QU6stDvc-QBLjqz70lHSM_KAM8x61ePHcW-k24meZv8gugOf6IHH9pKJuPK7f1djfM3qd0Y35RB4?purpose=inline)
+
+[Ethereal Bioluminescent Forests Midjourney Prompt | PromptBase](https://images.openai.com/static-rsc-4/QWlFZh14K-5HDxDwaO75xHs3It7O93ioYwTOZYKLg052MHYLEdRHrNT09crCH33Ihz6PDuNpmJDzzpIs8cdf3csMxo2-2ob4wzX0toUrk4N3FTGCnfump2CyznNZWcegyEx4YxVEy9rr9u_er0-FV1OEBk1oYN2t3IMK7Mi0Eic?purpose=inline)
+
+19
+
+Minha proposta seria criar a **Floresta dos Ecos**, uma região original que se expande conforme os oito anos da Academia.
+
+| Região                | Conteúdo                              |
+| --------------------- | ------------------------------------- |
+| Bosque da Academia    | Caminhadas e primeiras observações    |
+| Trilha dos Lumírios   | Plantas luminosas e estudos botânicos |
+| Clareira dos Ecos     | Fenômenos mágicos e investigações     |
+| Riacho de Vidro       | Pontes e desafios ambientais          |
+| Vale das Raízes       | Árvores ancestrais e exploração       |
+| Refúgio das Criaturas | Observação e proteção de espécies     |
+| Ruínas de Valdora     | História e arqueologia mágica         |
+| Bosque dos Espelhos   | Fenômenos de transformação            |
+| Santuário Esmeralda   | Pesquisas avançadas                   |
+| Coração da Floresta   | Grande mistério dos últimos anos      |
+
+No primeiro ano, o jogador conheceria somente as áreas supervisionadas próximas da Academia. O restante seria aberto progressivamente.
+
+# **3. Sistema disciplinar da Academia**
+
+Eu incluiria um sistema de regras escolares contextualizado e justo.
+
+| Comportamento                      | Possível consequência            |
+| ---------------------------------- | -------------------------------- |
+| Circular em horário não autorizado | Advertência                      |
+| Tentar acessar uma ala proibida    | Orientação ou advertência        |
+| Utilizar magia em alvo inadequado  | Advertência disciplinar          |
+| Perturbar uma aula deliberadamente | Conversa com professor           |
+| Danificar um objeto de estudo      | Atividade de restauração         |
+| Desrespeitar regras das estufas    | Trabalho botânico supervisionado |
+| Reincidir em infrações             | Detenção                         |
+| Demonstrar responsabilidade        | Recuperação da confiança         |
+
+As detenções seriam **atividades jogáveis**, como reorganizar livros, restaurar objetos, cuidar de plantas e auxiliar professores.
+
+Não incluiria punições que obriguem o jogador a esperar horas reais, perder progresso legítimo ou pagar para continuar.
+
+# **4. Deveres de casa e trabalhos acadêmicos**
+
+[The Enchanted Spellbook | Story.com](https://images.openai.com/static-rsc-4/1j9uwBzIxN0GxiYR-XSSQbdy1QkpOwZpiHVyJQ8D672bAzpOQp_bpvtWgR-oXpPqC4xU3ggkSwSAwzBaxzxCy95XCL-L57zluDmhehmt6cGSrTM965SPV2zPHT_vxQ0QeoNRbaHUj2-rx8IkDUL3Goeqlrt1Lc14-QYDdVH4bUA?purpose=inline)
+
+**Pesquisas bibliográficas**
+
+[Kitori Academy on Steam](https://images.openai.com/static-rsc-4/eFmANgzcPez5wtBhMkjcO_OSF19pWvwjiwJlFJlv0rP012eMYZDUPql6IVUQOYHLGg8fDvjLq7-P408LShkyt1sh7SNPOWrVCbfjzUjiwoRaHPTdctdntq147HdKdB49bflU-TadDOhPgCDn469YkYCJI4o21F5lNTkFigDxjKQ?purpose=inline)
+
+**Trabalhos de Poções**
+
+[Hogwarts Herbology: The Deadly Plants That Grow in Wizarding Greenhouses - Fantasy Fragment](https://images.openai.com/static-rsc-4/sA9FO2dro6_Fx9ewWbitRRZTFCVKhXld2EI_L8t8UN-0tOPa4OM4khyZLTS4XXIRKC-Ac3rxVaz0PKugAxZndNoVdM1_RCsVlFBJdM4phsltF4UWQfgeqNuz1iP-oELUUU2umiMdDou3grgyB69xY0CIlkotQLqVNjP2Ar8eSKQ?purpose=inline)
+
+**Herbários acadêmicos**
+
+[Spelljammer Academy On D&D Beyond For Free | TechRaptor](https://images.openai.com/static-rsc-4/ZbVECF-GzRO2btH7FIXkjkyE0IhxcoAewr5nqmgxioJD9PJzgr-a2IDunjAB0rHIH-fq3Tv6Us983oV1cqHCy5DiX9DNzbfQHezNbqIb1W1zmlQB1XOgvY2s0_xA3S-N6qFpg_I8L2dzpu83lQIoTE6a6kBIqo4HmNiZSxNAY5w?purpose=inline)
+
+**Mapas astronômicos**
+
+Cada disciplina teria trabalhos específicos, vinculados às aulas.
+
+- Trabalhos individuais.
+- Trabalhos em dupla.
+- Pesquisas em grupo.
+- Relatórios práticos.
+- Exercícios de conjuração.
+- Estudos na biblioteca.
+- Projetos de final de período.
+- Avaliações escritas.
+- Avaliações práticas.
+- Recuperação acadêmica.
+- Orientação particular com professores.
+
+# **5. Outros sistemas que acrescentaria**
+
+| Sistema                 | Funcionamento                                 |
+| ----------------------- | --------------------------------------------- |
+| Clube de duelos         | Desafios mágicos supervisionados              |
+| Clube de Astronomia     | Observações celestes                          |
+| Clube de Botânica       | Estudos de espécies raras                     |
+| Clube de Investigação   | Mistérios acadêmicos                          |
+| Pontuação das casas     | Reconhecimento pelas atividades escolares     |
+| Taça das casas          | Resultado das conquistas acadêmicas           |
+| Monitores               | Estudantes responsáveis por orientar e ajudar |
+| Secretos do castelo     | Passagens e mecanismos originais              |
+| Expedições              | Explorações supervisionadas fora da Academia  |
+| Criaturas encantadas    | Observação, cuidado e pesquisa                |
+| Enfermaria              | Recuperação contextual após atividades        |
+| Artefatos colecionáveis | Conhecimento histórico e aplicações           |
+| Conquistas              | Reconhecimento de feitos reais                |
+| Trabalhos de férias     | Atividades opcionais entre anos               |
+| Estágios                | Experiência profissional nos últimos anos     |
+| Torneios acadêmicos     | Competições originais entre estudantes        |
+
+# **Comando mestre ampliado — Academia Aurora: Imersão Total**
+
+Este é o comando que enviaria ao Dot para integrar essas ideias ao planejamento existente.
+
+# ACADEMIA AURORA RPG — ULTIMATO DE IMERSÃO, VIDA ESCOLAR, EXPLORAÇÃO E FANTASIA
+
+## 1. Objetivo geral
+
+Evoluir a Academia Aurora para um RPG escolar completo, tridimensional, monumental, explorável, habitado e verdadeiramente encantado.
+
+Integrar conceitos gerais de aventura fantástica, exploração acadêmica, aprendizado mágico, mistérios, relacionamentos, desafios ambientais e vida escolar.
+
+Criar arquitetura, personagens, criaturas, símbolos, narrativas, objetos, atividades e mecânicas com identidade original.
+
+Não reproduzir mapas, personagens, níveis, interfaces ou recursos específicos de outras franquias.
+
+## 2. Organização dos lotes
+
+Preservar o fechamento autorizado do Lote 7.
+
+Integrar ao Lote 8 as experiências relevantes para o primeiro ano.
+
+Distribuir as expansões maiores e os sistemas avançados ao longo dos outros sete anos no Lote 9.
+
+Não transformar a ampliação do planejamento em obrigação de construir simultaneamente todos os ambientes futuros.
+
+## 3. Reconstrução artística das estufas
+
+Transformar as três estufas existentes em estruturas botânicas tridimensionais de alta qualidade artística.
+
+Implementar tetos de vidro, arcos, suportes metálicos, vegetação suspensa, bancadas, vasos, equipamentos de cultivo, irrigação, canais de água, caminhos internos e integração com os jardins.
+
+Utilizar materiais translúcidos econômicos.
+
+Evitar reflexos caros, transparências excessivamente sobrepostas e simulação física pesada.
+
+Criar identidade visual e funcional diferente para cada estufa.
+
+## 4. Estufa de Ervas
+
+Especializar a primeira estufa no estudo de plantas fundamentais.
+
+Permitir estudar folhas, raízes, caules, flores, sementes, características visíveis e propriedades fictícias documentadas.
+
+Implementar atividades de rega, identificação, observação, transplante supervisionado e registro botânico, conforme o currículo.
+
+## 5. Estufa de Coleções
+
+Especializar a segunda estufa na conservação de espécies raras.
+
+Criar bancadas de comparação, vasos diferenciados, fichas botânicas, plantas exóticas, instrumentos de observação e espécimes protegidos.
+
+Não permitir coleta de espécies sem autorização acadêmica.
+
+## 6. Terceira estufa
+
+Preservar sua denominação canônica.
+
+Atribuir identidade própria, atividades específicas e espécies visualmente distintas.
+
+Caso ainda não exista especialização definida, propor seu uso para cultivo experimental e estudos supervisionados de fenômenos botânicos mágicos.
+
+## 7. Plantas encantadas
+
+Implementar espécies originais capazes de apresentar:
+
+- Movimentos contextuais.
+- Variações de luminosidade.
+- Reações a magias autorizadas.
+- Abertura e fechamento de flores.
+- Mudanças visuais após cuidados.
+- Movimentos de folhas e raízes.
+- Respostas a procedimentos acadêmicos.
+
+Utilizar animações simples, instanciamento e materiais compartilhados.
+
+Não atualizar todas as plantas simultaneamente fora da câmera.
+
+## 8. Sistema botânico
+
+Criar catálogo de espécies fictícias, com nome, aparência, localização, descrição, cuidados, propriedades acadêmicas e aplicações mágicas autorizadas.
+
+Registrar no herbário somente espécies efetivamente examinadas.
+
+Permitir que conhecimentos botânicos sejam utilizados em Poções, investigações e atividades profissionais futuras.
+
+## 9. Reserva botânica
+
+Construir progressivamente a conexão entre as estufas, os jardins, a reserva botânica e as áreas externas autorizadas.
+
+Incluir caminhos, pequenas pontes, zonas de observação, bancos, placas, árvores características e pontos de pesquisa.
+
+Preservar a expansão legítima por ano escolar.
+
+## 10. Floresta Encantada
+
+Propor a criação da Floresta dos Ecos, denominação sujeita à conciliação com o cânone oficial.
+
+Desenvolver uma região florestal monumental, dividida em setores independentes.
+
+Criar árvores antigas, raízes expostas, riachos, clareiras, formações rochosas, plantas mágicas, ruínas originais e habitats de criaturas.
+
+Não carregar a floresta inteira simultaneamente.
+
+## 11. Progressão da floresta
+
+Ano 1: bosque supervisionado e primeiros estudos externos.
+
+Ano 2: trilhas e pesquisas históricas.
+
+Ano 3: expedições botânicas e observação de criaturas.
+
+Ano 4: fenômenos mágicos e mecanismos antigos.
+
+Ano 5: áreas de transformação e fenômenos visuais.
+
+Ano 6: explorações avançadas e cartografia.
+
+Ano 7: pesquisas, estágios e missões de responsabilidade.
+
+Ano 8: acesso às regiões centrais legitimamente autorizadas e resolução dos arcos correspondentes.
+
+## 12. Expedições acadêmicas
+
+Permitir saídas organizadas por professores.
+
+Cada expedição deverá possuir preparação, equipamentos autorizados, objetivo, deslocamento físico, acontecimentos, observações e relatório de retorno.
+
+Utilizar as expedições para integrar diferentes disciplinas.
+
+## 13. Criaturas encantadas
+
+Desenvolver criaturas originais com anatomia, silhueta, comportamento, habitat e animações próprias.
+
+Evitar criaturas visualmente copiadas de outras franquias.
+
+Implementar repouso, deslocamento, observação, alimentação, curiosidade, conforto, desconforto e reação contextual ao protagonista.
+
+## 14. Estudos de criaturas
+
+Permitir observar, catalogar, acompanhar e auxiliar criaturas conforme as competências adquiridas.
+
+Utilizar distâncias de aproximação, sinais comportamentais e condições acadêmicas.
+
+Não transformar todas as criaturas em inimigos ou colecionáveis.
+
+## 15. Fenômenos mágicos naturais
+
+Incluir fenômenos originais como:
+
+- Vegetação luminosa.
+- Reflexos encantados.
+- Pedras que reagem a símbolos.
+- Pequenos globos de luz.
+- Flores que acompanham movimentos.
+- Inscrições que aparecem sob magia apropriada.
+- Árvores que revelam padrões antigos.
+
+Vincular os fenômenos às investigações quando pertinente.
+
+## 16. Código disciplinar
+
+Implementar regras escolares claras, consultáveis pelo diário.
+
+Registrar permissões, horários, condutas acadêmicas e restrições legítimas.
+
+O jogador deverá compreender o motivo de cada proibição.
+
+## 17. Circulação noturna
+
+Implementar horários internos e autorizações específicas para atividades noturnas.
+
+Professores e monitores poderão realizar rondas contextualizadas.
+
+A iluminação e a ocupação dos corredores deverão variar conforme os acontecimentos.
+
+Não utilizar o relógio real para exigir esperas obrigatórias.
+
+## 18. Advertências
+
+Criar advertências orientativas para infrações efetivamente realizadas.
+
+Distinguir erro de controle, falha do jogo e desobediência deliberada.
+
+Não punir o jogador por bugs, colisões incorretas ou dificuldades de acessibilidade.
+
+## 19. Detenções
+
+Implementar detenções educativas e jogáveis quando narrativamente apropriadas.
+
+Exemplos:
+
+- Organizar livros.
+- Auxiliar a biblioteca.
+- Restaurar instrumentos.
+- Cuidar das estufas.
+- Revisar procedimentos de segurança.
+- Ajudar na conservação de artefatos.
+- Preparar materiais acadêmicos.
+
+Cada detenção deverá apresentar professor responsável, objetivo, ações e encerramento.
+
+## 20. Recuperação da confiança
+
+Permitir que o aluno demonstre melhoria por meio de comportamento responsável.
+
+Advertências e detenções não deverão bloquear permanentemente a história.
+
+Preservar possibilidades legítimas de recuperação.
+
+Não utilizar punições humilhantes, aleatórias ou desproporcionais.
+
+## 21. Sistema de reputação acadêmica
+
+Registrar desempenho, responsabilidade, colaboração, descobertas e dedicação.
+
+Permitir diferentes interpretações por professores e colegas.
+
+Não reduzir todo o comportamento do protagonista a um único número.
+
+## 22. Deveres de casa
+
+Criar atividades complementares vinculadas às aulas efetivamente ministradas.
+
+Cada dever deverá possuir instrução, objetivo, materiais, local apropriado, método de entrega e feedback do professor.
+
+Utilizar o calendário fictício da Academia.
+
+## 23. Deveres de Magia
+
+Incluir exercícios de precisão, identificação de alvos, controle de efeitos, revisão de gestos e aplicações legítimas de feitiços aprendidos.
+
+## 24. Deveres de Poções
+
+Incluir identificação de ingredientes fictícios, organização de utensílios, interpretação de propriedades canônicas, medidas abstratas e registros de experiências.
+
+## 25. Deveres de Herbologia
+
+Incluir observação de espécies, comparação de folhas, elaboração de fichas botânicas, cuidados supervisionados e composição do herbário.
+
+## 26. Deveres de Transfiguração
+
+Incluir comparação de formas, identificação de objetos-alvo, transformações autorizadas, observação de transições e restauração da forma original.
+
+## 27. Deveres de História
+
+Incluir consultas bibliográficas, análise documental, comparação de testemunhos, cronologias e pesquisas sobre acontecimentos originais da Academia.
+
+## 28. Deveres de Astronomia
+
+Incluir identificação de constelações originais, orientação celeste, observações autorizadas e elaboração de cartas astronômicas.
+
+## 29. Deveres de Caligrafia Rúnica
+
+Incluir traçados, interpretação, comparação e aplicação supervisionada de inscrições.
+
+Não conceder domínio mágico automaticamente pela simples leitura de símbolos.
+
+## 30. Deveres de Música Arcana
+
+Utilizar padrões visuais, pulsos luminosos, sequências, formas e mecanismos de correspondência.
+
+Preservar a configuração sonora vigente do projeto, sem introduzir geração de áudio adicional.
+
+## 31. Deveres de Introdução às Criaturas
+
+Incluir fichas de observação, identificação de habitats, interpretação de comportamento e cuidados autorizados.
+
+## 32. Trabalhos em dupla
+
+Permitir atividades cooperativas com colegas.
+
+As relações poderão influenciar diálogos e sugestões, mas não deverão impedir a conclusão legítima de atividades obrigatórias.
+
+Disponibilizar alternativas individuais ou supervisionadas.
+
+## 33. Projetos acadêmicos
+
+Criar projetos progressivamente mais complexos.
+
+Primeiros anos: observação e fundamentos.
+
+Anos intermediários: pesquisa aplicada.
+
+Últimos anos: investigação, especialização, estágios e projetos de conclusão.
+
+## 34. Boletim escolar
+
+Registrar resultados por disciplina.
+
+Distinguir participação, desempenho, competência demonstrada, avaliação prática, trabalho entregue e recuperação.
+
+Não conceder aprovação automaticamente por presença.
+
+## 35. Recuperação acadêmica
+
+Permitir revisar conteúdo e repetir avaliações legítimas.
+
+Oferecer feedback contextual dos professores.
+
+Não obrigar o jogador a reiniciar um ano inteiro por um único erro.
+
+## 36. Monitoria
+
+Introduzir estudantes mais experientes que orientem novatos e auxiliem atividades.
+
+Nos anos avançados, permitir que o protagonista receba responsabilidades de monitoria conforme sua trajetória.
+
+## 37. Pontuação das casas
+
+Propor um sistema de reconhecimento coletivo que valorize desempenho acadêmico, colaboração, descobertas e responsabilidade.
+
+Preservar as três casas canônicas e suas identidades.
+
+Não criar vantagens irreversíveis de uma casa sobre as outras.
+
+## 38. Taça das casas
+
+Utilizar o desempenho acumulado para acontecimentos escolares e cerimônias.
+
+Todos os resultados deverão derivar de atividades reais e regras compreensíveis.
+
+Evitar alterar artificialmente o resultado apenas para obrigar determinada narrativa.
+
+## 39. Clubes acadêmicos
+
+Criar atividades opcionais de Astronomia, Botânica, Investigação, Runas, Alquimia e Práticas Mágicas.
+
+Cada clube deverá apresentar responsável, local, atividades e progressão.
+
+Evitar multiplicar sistemas distintos quando o motor existente puder ser reutilizado.
+
+## 40. Duelos supervisionados
+
+Implementar desafios mágicos originais adequados ao currículo e ao ano escolar.
+
+Priorizar defesa, precisão, controle, leitura do oponente e utilização responsável dos conhecimentos aprendidos.
+
+Não transformar o primeiro ano em uma sequência de combates.
+
+## 41. Torneios acadêmicos
+
+Introduzir progressivamente competições de domínio mágico, interpretação rúnica, resolução de mecanismos, botânica e investigação.
+
+Utilizar recompensas acadêmicas e narrativas coerentes.
+
+## 42. Desafios ambientais
+
+Criar obstáculos que exijam conhecimento adquirido em aula.
+
+Exemplos:
+
+- Revelar inscrições.
+- Direcionar luz.
+- Deslocar objetos leves.
+- Restaurar mecanismos.
+- Interpretar símbolos.
+- Identificar caminhos.
+- Comparar registros.
+- Organizar componentes.
+
+Não reproduzir desafios ou níveis específicos de outros jogos.
+
+## 43. Passagens secretas
+
+Criar passagens físicas com identidade própria.
+
+Cada passagem deverá possuir origem, mecanismo, condições, função narrativa e caminho de retorno.
+
+Impedir que atalhos contornem permissões obrigatórias.
+
+## 44. Objetos colecionáveis
+
+Incluir documentos, páginas históricas, cartas, diagramas, registros botânicos e artefatos originais.
+
+Cada descoberta deverá acrescentar conhecimento ou funcionalidade.
+
+Não utilizar centenas de objetos idênticos apenas para aumentar números.
+
+## 45. Relíquias e artefatos
+
+Desenvolver objetos mágicos com história, aparência, comportamento e aplicações específicas.
+
+Permitir investigação, catalogação e restauração conforme o conhecimento disponível.
+
+Não tornar toda relíquia imediatamente utilizável.
+
+## 46. Enfermaria
+
+Implementar um ambiente acadêmico de recuperação e acompanhamento.
+
+Utilizar a enfermaria em acontecimentos narrativos, acidentes fictícios de treinamento e atividades supervisionadas.
+
+Não obrigar o jogador a aguardar tempo real para se recuperar.
+
+## 47. Cozinha e Grande Salão
+
+Valorizar o cotidiano escolar por meio de refeições, encontros, conversas, ocupação dos bancos e acontecimentos especiais.
+
+Criar animações compartilhadas e econômicas.
+
+Não exigir simulação individual de alimentação para todos os alunos.
+
+## 48. Correspondências familiares
+
+Integrar cartas e mensagens relacionadas ao progresso real.
+
+Utilizar a origem familiar estabelecida do protagonista.
+
+Não alterar sua história pessoal sem aprovação canônica.
+
+## 49. Corujal funcional
+
+Permitir receber, consultar e responder correspondências previstas.
+
+Utilizar as corujas animadas, os três níveis físicos e as permissões existentes.
+
+Não simular entrega apenas por animação decorativa quando o sistema de carta for anunciado como funcional.
+
+## 50. Professores com presença real
+
+Permitir encontrar professores em seus ambientes de trabalho, salas autorizadas, corredores e atividades acadêmicas.
+
+Associar cada professor à sua disciplina, personalidade e responsabilidades.
+
+Evitar que existam somente dentro de menus de aula.
+
+## 51. Estudantes com rotinas
+
+Implementar horários internos contextualizados para aulas, biblioteca, refeições, convivência, repouso e circulação.
+
+Utilizar representação lógica barata para estudantes distantes.
+
+Renderizar e animar somente os personagens necessários ao ambiente ativo.
+
+## 52. Relações sociais profundas
+
+Integrar conversas, ajuda acadêmica, confiança, desacordos, lembranças e acontecimentos compartilhados.
+
+Permitir que personagens reconheçam escolhas e descobertas anteriores.
+
+Não conceder amizade máxima por uma única interação.
+
+## 53. Fantasmas
+
+Aprofundar os seis fantasmas previstos conforme o cânone.
+
+Criar identidade, comportamentos, relatos e interações contextuais.
+
+Preservar o Guardião da Casa Aurora e suas funções investigativas específicas.
+
+## 54. Retratos encantados
+
+Permitir que retratos reconheçam alunos, respondam a acontecimentos, ofereçam relatos e apresentem informações parcialmente confiáveis.
+
+Distinguir retratos decorativos, interativos e relevantes para missões.
+
+## 55. Torre do Relógio
+
+Aprofundar mecanismos, engrenagens, pêndulos, arquitetura vertical e fenômenos ligados aos arcos narrativos existentes.
+
+Preservar a identidade e a localização canônica de Odran Bellaforte.
+
+Não antecipar seu arco principal.
+
+## 56. Grande Átrio dos Oito Níveis
+
+Transformar o átrio em um ponto de referência arquitetônico e funcional.
+
+Integrar galerias, escadarias, mirantes, vitrais, passagens e conexões físicas.
+
+Permitir observar visualmente a escala vertical do castelo sem carregar todos os níveis integralmente.
+
+## 57. Espaços secretos e áreas interditadas
+
+Criar percepção de um mundo maior do que aquele inicialmente acessível.
+
+Utilizar portas protegidas, placas, inscrições e arquitetura visível.
+
+Não revelar conteúdo futuro nem permitir invasões por falhas de colisão.
+
+## 58. Atividades livres
+
+Permitir ao jogador explorar, descansar, sentar, estudar, conversar, rever magias, consultar livros, observar criaturas e caminhar pelos jardins sem executar obrigatoriamente uma missão.
+
+A Academia deverá continuar interessante entre capítulos.
+
+## 59. Acontecimentos espontâneos
+
+Implementar pequenos acontecimentos condicionados por localização, horário e progresso.
+
+Evitar repetições excessivas.
+
+Registrar eventos únicos quando tiverem consequência narrativa.
+
+## 60. Enciclopédia da Academia
+
+Integrar ao grimório registros de:
+
+- Espécies botânicas.
+- Criaturas.
+- Personagens.
+- Professores.
+- Fantasmas.
+- Retratos.
+- Magias.
+- Runas.
+- Artefatos.
+- História.
+- Ambientes.
+- Constelações.
+- Fenômenos.
+- Mistérios.
+
+Preencher o catálogo por descobertas efetivas.
+
+## 61. Progressão anual
+
+Cada ano deverá acrescentar conhecimentos, responsabilidades, ambientes, desafios e possibilidades de interação.
+
+As competências dos anos anteriores deverão continuar relevantes.
+
+Não descartar sistemas antigos ao introduzir novos.
+
+## 62. Transição para a vida profissional
+
+Utilizar desempenho acadêmico, interesses, especializações, estágios e experiências reais para preparar as dez carreiras previstas.
+
+Permitir que as atividades escolares tenham continuidade profissional legítima.
+
+## 63. Qualidade cinematográfica
+
+Criar cenas tridimensionais para acontecimentos importantes, primeiras descobertas, aulas especiais, aprendizados mágicos, expedições e cerimônias.
+
+Garantir que todas devolvam corretamente o controle ao jogador.
+
+## 64. Otimização das estufas e floresta
+
+Utilizar instanciamento de vegetação, materiais compartilhados, atlas, LOD, animação por vértices quando apropriada, descarte por distância e carregamento por setores.
+
+Limitar transparências, partículas e sombras dinâmicas.
+
+Preservar densidade visual sem renderizar elementos desnecessários.
+
+## 65. Otimização dos personagens
+
+Compartilhar esqueletos e animações.
+
+Utilizar níveis de detalhe.
+
+Reduzir atualização de personagens distantes.
+
+Não simular fisicamente todos os habitantes da Academia ao mesmo tempo.
+
+## 66. Otimização das interações
+
+Carregar comportamentos de objetos conforme proximidade e contexto.
+
+Utilizar sistemas de interação reutilizáveis.
+
+Evitar verificações pesadas de centenas de objetos a cada quadro.
+
+## 67. Salvamento persistente
+
+Registrar deveres, resultados acadêmicos, reputação, detenções, autorizações, relações, descobertas, correspondências, progressão dos clubes e estados narrativos.
+
+Preservar compatibilidade com partidas anteriores mediante migração validada.
+
+## 68. Acessibilidade
+
+Permitir alternativas para gestos de precisão, atividades temporizadas, leitura de inscrições e manipulação de instrumentos.
+
+Não tornar uma dificuldade de controle mobile uma infração disciplinar.
+
+## 69. Critérios de entrega
+
+Não apresentar um ambiente como habitado apenas porque contém NPCs estáticos.
+
+Não apresentar uma estufa como funcional apenas porque possui plantas.
+
+Não apresentar uma floresta como explorável apenas porque possui árvores.
+
+Não apresentar um sistema disciplinar como implementado apenas porque registra advertências.
+
+Não apresentar deveres de casa como jogáveis apenas porque existem textos no diário.
+
+Comprovar cada sistema por ações reais, persistência e testes integrados.
+
+## 70. Ordem final
+
+Integrar esta especificação ao planejamento mestre da Academia Aurora.
+
+Priorizar no Lote 8 as experiências do primeiro ano e a infraestrutura reutilizável.
+
+Distribuir as expansões avançadas pelo Lote 9 conforme a progressão acadêmica.
+
+Preservar os requisitos técnicos, artísticos e narrativos anteriores.
+
+Manter orçamento absoluto de R$ 0,00.
+
+Não realizar deploy automático.
+
+Construir uma Academia monumental, original, habitada, encantada, explorável e profundamente interativa.
+
+Buscar máxima qualidade artística e profundidade de gameplay, sem comprometer a fluidez no iPhone e no iPad.
+
+# **Minha proposta de prioridades**
+
+Para não sobrecarregar o desenvolvimento, eu organizaria a execução assim:
+
+| Funcionalidade           | Lote 8                                     | Lote 9                          |
+| ------------------------ | ------------------------------------------ | ------------------------------- |
+| Estufas imersivas        | Implementação prioritária                  | Expansão                        |
+| Deveres de casa          | Ano 1                                      | Todos os anos                   |
+| Advertências e detenções | Sistema inicial                            | Aprofundamento                  |
+| Floresta Encantada       | Bosque inicial supervisionado, se aprovado | Expansão progressiva            |
+| Criaturas                | Estudos introdutórios                      | Diversidade e missões avançadas |
+| Pontuação das casas      | Sistema inicial                            | Progressão completa             |
+| Clubes                   | Primeiras atividades                       | Expansão                        |
+| Expedições               | Introdutórias                              | Avançadas                       |
+| Monitoria                | NPCs monitores                             | Protagonista monitor            |
+| Torneios                 | Treinos e desafios                         | Competições avançadas           |
+| Carreiras                | Preparação estrutural                      | Implementação profissional      |
+
+**Eu não quero que Aurora seja simplesmente um jogo sobre lançar feitiços. Quero que seja um jogo sobre viver, aprender, explorar e crescer em um universo mágico próprio.**
+
+As imagens são referências conceituais, e os novos nomes, regiões e sistemas são propostas para integração ao cânone. Nenhuma dessas ampliações está sendo declarada como já implementada.

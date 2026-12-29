@@ -1,5 +1,7 @@
 // Optional expanded master view; no teleport, no state mutation, no render loop.
 import {buildCastleMasterplan} from "../castle-masterplan.js";
+import {mountLote8VerticalAtlas} from "./lote8-atlas.js";
+import "./lote8-atlas.css";
 const elem=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
 // Diagram: widths come from the plan bounds; heights/placement are symbolic.
 function elevation(master){
@@ -48,7 +50,7 @@ export function updateMasterAtlas(dialog,options){
   let details=dialog.querySelector("#castleMasterOverview");
   if(!details){
     details=elem("details");details.id="castleMasterOverview";
-    const summary=elem("summary","Visão geral do castelo");summary.style.cssText="padding:12px 0;cursor:pointer;color:#f0d6a1;font-weight:700";
+    const summary=elem("summary","Mapa vertical · visão geral do castelo");summary.style.cssText="padding:12px 0;cursor:pointer;color:#f0d6a1;font-weight:700";
     details.append(summary);dialog.querySelector(".atlas-tabs").after(details);
   }
   while(details.children.length>1)details.lastChild.remove();
@@ -59,7 +61,10 @@ export function updateMasterAtlas(dialog,options){
   const summary=elem("p",c.accessibleAcademic+" acessíveis agora · "+c.lockedAcademic+" selados. Térreo, casas e estufas são contabilizados separadamente.");
   summary.style.cssText="font-size:12px;margin:6px 0;color:#c1d2ce";section.append(summary);
   const hint=elem("p","Diagrama esquemático; não representa distâncias externas. Toque em um setor para consultar sua planta; não há viagem rápida.");
-  hint.style.cssText="font-size:11px;color:#d4c4a2";section.append(hint,elevation(master));
+  hint.style.cssText="font-size:11px;color:#d4c4a2";section.append(hint);
+  const vertical=mountLote8VerticalAtlas(dialog,master,{records:options.atlasDiscoveryRecords??[],selectSector:id=>dialog.querySelector("[data-map-sector='"+id+"']")?.click()});
+  section.append(vertical.section);
+  const classicElevation=elem("details");classicElevation.append(elem("summary","Elevação esquemática anterior"),elevation(master));section.append(classicElevation);
   const grid=elem("div");grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:6px";
   const floors=master.sectors.filter(s=>s.kind==="floor").sort((a,b)=>b.level-a.level);
   const groups=[["Níveis principais",floors],["Torres, mezanino e subsolo",master.sectors.filter(s=>s.kind==="annex")],["Residências e exterior",master.sectors.filter(s=>s.kind==="residence"||s.kind==="exterior"||s.kind==="ceremony")]];

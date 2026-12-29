@@ -1,0 +1,133 @@
+Gabriel, preparei um **comando executivo com 60 seções, mais de 5.400 palavras e quatro anexos técnicos**, para transformar o Aurora RPG em um jogo multiplataforma, elevar ainda mais a qualidade gráfica e preservar o orçamento de R$ 0,00.
+
+## **Comando completo para o Dot**
+
+## **Aurora RPG — Evolução Multiplataforma**
+
+60 seções · 243 linhas · 5.420 palavrasAPK + PWA + WebGPU + Otimização gráfica
+
+Aurora_Lote8_Comando_Multiplataforma_APK_PWA_60_Secoes.md
+
+## **1. Como ficará a estrutura do jogo**
+
+# **Academia Aurora RPG**
+
+Uma única base de código e um único mundo 3D
+
+↓
+
+**iPhone**
+
+PWA instalável
+
+**iPad**
+
+PWA otimizada
+
+**Android**
+
+APK + PWA
+
+**Computador**
+
+Versão Web
+
+Orçamento adicional: R$ 0,00
+
+## **2. Tudo que será implementado**
+
+| Funcionalidade                             | Incluída no comando     |
+| ------------------------------------------ | ----------------------- |
+| APK para Android                           | Sim                     |
+| PWA para iPhone e iPad                     | Sim                     |
+| Ícone próprio na tela inicial              | Sim                     |
+| Tela cheia                                 | Conforme suporte        |
+| Funcionamento offline                      | Sim                     |
+| Download de ambientes                      | Sim                     |
+| Salvamento automático                      | Sim                     |
+| Transferência de progresso entre aparelhos | Sim                     |
+| Atualizações preservando saves             | Sim                     |
+| Controles Bluetooth                        | Conforme suporte        |
+| WebGL otimizado                            | Sim                     |
+| WebGPU                                     | Condicionado aos testes |
+| Resolução adaptativa                       | Sim                     |
+| Perfis gráficos                            | Sim                     |
+| Câmeras em terceira pessoa                 | Sim                     |
+| Texturas comprimidas                       | Sim                     |
+| Gerenciamento de memória                   | Sim                     |
+| Otimização para tablets                    | Sim                     |
+
+## **3. Evolução gráfica ainda maior**
+
+[Completion Rates for Mythic+ Dungeons - Week 13 of The War Within Season 2 - GameRifts](https://images.openai.com/static-rsc-4/rDUQFbl0XggUcRtHytmK59m6pDn7KOEFYVPa-kdcRU_-NVacGRbeBgzkPPeWO-LDqGft5yKoKot1IBdbtGSpxf4gJHWRad6H4FXcY8-AQsAjdXsB496viJgU_1ZQFLyL2DCugVu_LvldCbDs4jvIVrf6v8GSbSyt_Zy6Mb7gDKs?purpose=inline)
+
+[Hades 2 Plant Guide: Every Seed And Where To Get Them - G2A News](https://images.openai.com/static-rsc-4/7CQo8qWmyivQNvbRSdyWBjmoyqTNl-vNLham2EcFoLKoMdiiVOnRPbegsxkNheMjKsb3aw35cSpjQvJ_3lL8LcUuKnl95DTLUzBSVLUDIGEz6fq4-MaDJBeUCL2M5dfrHCqfZSSX-6bShEPs-MXbS_CosHfMOIBq0cggU6XtQHo?purpose=inline)
+
+[《圖書館員：整理魔法圖書館吧！》Steam單週壓倒性好評 強迫症停不住再3072本就好 | 4Gamers](https://images.openai.com/static-rsc-4/YiVlGfLvTgIRZg28-Bsbkmg0-Z31DwM_1soN0qnvugbaU0jICT-Xw6vIsFS3O2PKQxmqRAcYX70EAjfgK5W6IsEV4aqDtJfACcnbaOv7UJGaZBJQnuBabMHe3dSHPhjHQkVGHJIxmGrc6r8M7t2RLu7DgvmeeYhk7TKeJRPc-OI?purpose=inline)
+
+[Set up a Web Server with Nginx and Deploy Your App](https://images.openai.com/static-rsc-4/AmoCxmh77lHGsGtTJf9bQT5wuQhNnwovaXutbNdNDK544p2GeQUuoDkNEMThWJF4m_MhuDAAkEppr-qCp4kO4e7I8SAYDHRHfkYQrq8aFQsfkpL_TM316UJQXjXH9-WFugbztntN4coJhhuTJlASf8d0getKNbu3MoH0iDggQZo?purpose=inline)
+
+21
+
+Referências ilustrativas de qualidade gráfica, não capturas do Aurora executável.
+
+Determinei que o Dot preserve a imagem do Grande Átrio que geramos como meta artística e utilize:
+
+- Modelagem arquitetônica modular.
+- Iluminação pré-calculada.
+- Materiais de alta qualidade.
+- Normal maps.
+- Texturas otimizadas.
+- LOD adaptativo.
+- Instancing.
+- Culling.
+- Carregamento progressivo.
+- Animações compartilhadas.
+- Redução de processamento invisível.
+- Comparação de desempenho entre WebGL e WebGPU.
+
+## **4. Perfis gráficos adaptados ao aparelho**
+
+| Configuração          | Econômico  | Equilibrado | Aprimorado      |
+| --------------------- | ---------- | ----------- | --------------- |
+| Geometria próxima     | Alta       | Alta        | Alta            |
+| Detalhes distantes    | Reduzidos  | Médios      | Altos           |
+| Texturas              | Otimizadas | Detalhadas  | Maior definição |
+| Partículas            | Limitadas  | Moderadas   | Aprimoradas     |
+| Sombras               | Econômicas | Refinadas   | Aprimoradas     |
+| Interações e história | Completas  | Completas   | Completas       |
+
+A ideia é que o jogo adapte o consumo de recursos ao aparelho, sem remover conteúdo ou comprometer desnecessariamente a beleza dos ambientes.
+
+## **5. Uma vantagem importante para você no Brasil**
+
+A documentação atual do Android prevê uma modalidade gratuita de distribuição limitada a até 20 dispositivos autorizados, destinada a desenvolvedores individuais e projetos pessoais. Isso poderá servir ao Aurora sem necessidade de publicação paga na Google Play.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://developer.android.com\&sz=32)
+
+developer.android.com
+
+
+
+Incluí essa possibilidade no comando, exigindo que o Dot respeite a verificação obrigatória do Android, sem contornar mecanismos de segurança ou realizar cadastros em seu nome sem autorização.
+
+## **6. Critérios obrigatórios de entrega**
+
+O Dot deverá apresentar:
+
+- APK efetivamente compilado.
+- PWA efetivamente instalável.
+- Testes de funcionamento offline.
+- Testes de transferência de partidas.
+- Comparativos gráficos antes e depois.
+- FPS, frame time e consumo de recursos.
+- Testes de estabilidade de 30 minutos.
+- Evidências separadas de iPhone, iPad e Android.
+- Relatório de custo adicional zero.
+- Preservação de todas as funcionalidades anteriores.
+
+**Minha decisão foi manter o Babylon.js e desenvolver as novas versões sobre o código existente**, evitando uma reconstrução dispendiosa do jogo.
+
+O comando também deixa claro que APK e WebGPU não garantem, por si só, gráficos melhores. Qualquer ganho deverá ser demonstrado por testes comparativos reais.
+
+O documento já está salvo e pronto para enviar ao Dot como complemento exclusivo do Lote 8.
