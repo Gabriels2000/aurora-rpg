@@ -358,11 +358,33 @@ try{
  });
  await page.keyboard.up("w");
  const g0 = await page.evaluate(() => ({join:window.__auroraDebug.getHallProbe(0,-32),gallery:window.__auroraDebug.getHallProbe(0,-50),exit:window.__auroraDebug.getHallProbe(0,-10.8),northWall:window.__auroraDebug.getHallProbe(0,-56.8),position:window.__auroraDebug.player.position.asArray()}));
- if(g0.join.blocked||g0.gallery.blocked||g0.exit.blocked||!g0.northWall.blocked||g0.gallery.bounds.minZ!==-57||g0.position[2]>-48)throw Error("Expanded G0 was not traversed continuously: "+JSON.stringify(g0));
+ if(g0.join.blocked||g0.gallery.blocked||g0.exit.blocked||!g0.northWall.blocked||g0.gallery.bounds.minZ!==-57.5||g0.position[2]>-48)throw Error("Expanded G0 central gallery traversal failed: "+JSON.stringify(g0));
+ const wings=await page.evaluate(()=>{
+   const probe=(x,z)=>window.__auroraDebug.getHallProbe(x,z).blocked;
+   const path=(from,to,z)=>{const step=from<to?0.25:-0.25;for(let x=from;step>0?x<=to:x>=to;x+=step)if(probe(x,z))return false;return true;};
+   return {
+     eastNorth:path(13.1,29.3,-50.5),eastSouth:path(13.1,29.3,-39.5),
+     westNorth:path(-13.1,-29.3,-50.5),westSouth:path(-13.1,-29.3,-39.5),
+     eastCenter:!probe(22.175,-45.25),westCenter:!probe(-22.175,-45.25),
+     eastDividerBlocked:probe(14.35,-45.25),westDividerBlocked:probe(-14.35,-45.25),
+     eastOuterBlocked:probe(30.5,-45.25),westOuterBlocked:probe(-30.5,-45.25),
+     bounds:window.__auroraDebug.getHallProbe(22.175,-45.25).bounds
+   };
+ });
+ if(!wings.eastNorth||!wings.eastSouth||!wings.westNorth||!wings.westSouth||
+    !wings.eastCenter||!wings.westCenter||!wings.eastDividerBlocked||!wings.westDividerBlocked||
+    !wings.eastOuterBlocked||!wings.westOuterBlocked||wings.bounds.minX!==-31||wings.bounds.maxX!==31)
+   throw Error("G0 four-passage/wings collision traversal failed: "+JSON.stringify(wings));
+ await page.evaluate(()=>{const d=window.__auroraDebug;d.player.position.set(22.175,0,-45.25);d.collider.position.set(22.175,.86,-45.25);d.camera.target.set(22.175,1.05,-45.25);if(!d.saveProgress())throw Error("Could not save east-wing position");});
+ await page.reload({waitUntil:"domcontentloaded"});
+ await page.waitForFunction(()=>window.__auroraDebug?.room==="hall"&&Math.abs(window.__auroraDebug.player.position.x-22.175)<.1&&Math.abs(window.__auroraDebug.player.position.z+45.25)<.1,undefined,{timeout:90000,polling:100});
+ await page.screenshot({path:"../artifacts/review/terreo-leste.png"});
+ await page.evaluate(()=>{const d=window.__auroraDebug;d.player.position.set(-22.175,0,-45.25);d.collider.position.set(-22.175,.86,-45.25);d.camera.target.set(-22.175,1.05,-45.25);});
+ await page.screenshot({path:"../artifacts/review/terreo-oeste.png"});
  const hallMetrics=await page.evaluate(()=>window.__auroraDebug.telemetry());
  if(!Number.isFinite(hallMetrics.fps)||!Number.isFinite(hallMetrics.drawCalls)||hallMetrics.estimatedSceneResourceMiB<=0)throw Error("G0 performance telemetry incomplete: "+JSON.stringify(hallMetrics));
-  if(hallMetrics.drawCalls>150||hallMetrics.activeLights>3||hallMetrics.estimatedSceneResourceMiB>105)throw Error("G0 runtime budget exceeded (150 draw calls / 3 lights / 105 MiB estimate): "+JSON.stringify(hallMetrics));
- console.log("GROUND_FLOOR_G0_TRAVERSAL_AND_METRICS_PASS",JSON.stringify({position:g0.position,metrics:hallMetrics}));
+ if(hallMetrics.drawCalls>150||hallMetrics.activeLights>3||hallMetrics.estimatedSceneResourceMiB>105)throw Error("G0 runtime budget exceeded (150 draw calls / 3 lights / 105 MiB estimate): "+JSON.stringify(hallMetrics));
+ console.log("GROUND_FLOOR_G0_FOUR_PASSAGES_WINGS_SAVE_RELOAD_AND_METRICS_PASS",JSON.stringify({central:g0,wings,metrics:hallMetrics}));
  await page.evaluate(()=>{const d=window.__auroraDebug;d.player.position.set(0,0,-10.8);d.collider.position.set(0,.86,-10.8);d.camera.target.set(0,1.05,-10.8);});
  await page.screenshot({path:"../artifacts/review/recepcao.png"});
  await visitStop(0,-15.7,"veyr",1);
