@@ -132,7 +132,7 @@ try{
  if(!startup.cameraButton||startup.assetCredit!=="Texturas: Poly Haven (CC0)")throw Error("Camera control or Poly Haven credit missing");
   if(startup.activeLights!==5)throw Error("Runtime must use exactly five essential lights: "+startup.activeLights);
  const assetBudget=await page.evaluate(()=>window.__auroraAssetStatus?.());
- if(!assetBudget||assetBudget.courtyardTriangles<40000||assetBudget.courtyardTriangles>60000||assetBudget.courtyardDrawCalls>25)throw Error("Courtyard geometry/draw-call budget failed: "+JSON.stringify(assetBudget));
+ if(!assetBudget||assetBudget.courtyardTriangles<40000||assetBudget.courtyardTriangles>60000||assetBudget.courtyardDrawCalls>25||assetBudget.courtyardStaticMeshesFrozen<=0||assetBudget.courtyardStaticMaterialsFrozen<=0)throw Error("Courtyard geometry/draw-call/static-freeze budget failed: "+JSON.stringify(assetBudget));
  const visualMeta=await page.evaluate(async()=>{const r=await fetch("/assets/courtyard_meta.json");return r.json();});
  if(!visualMeta.geometryBudget||visualMeta.geometryBudget.actualTriangles<40000||visualMeta.geometryBudget.actualTriangles>60000||visualMeta.geometryBudget.actualDrawGroups>25||visualMeta.bake?.ambientOcclusion!=="Cycles AO multiplied into baseColor textures")throw Error("Courtyard metadata/AO bake gate failed: "+JSON.stringify(visualMeta));
  if(!startup.build||startup.build.includes("__AURORA_BUILD_SHA__"))throw Error("Build SHA stamp was not replaced");
