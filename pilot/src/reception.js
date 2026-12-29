@@ -468,6 +468,44 @@ export function makeHall(scene,textures={},populationOptions={}) {
       orb(plaster,r.side*28.9,1.55,-36.2,.45,.50,.42);
     }
   }
+  // Mounted original exhibits add identity to the enlarged galleries without
+  // adding freestanding footprints: the wall and existing collision furniture
+  // remain exactly the same. Use already-batched colors and portrait atlas.
+  const northBack=WING_LAYOUT.north+.24;
+  function galleryPennant(x,z,mat,mark){
+    box(walnut,x,2.94,z,1.37,.11,.21);
+    box(mat,x,2.43,z+.08,1.16,.91,.075);
+    for(const dx of [-.48,.48])box(brass,x+dx,2.43,z+.13,.037,.84,.035);
+    box(brass,x,2.02,z+.13,.99,.052,.035);
+    box(brass,x,2.48,z+.16,.43,.43,.04).rotation.z=Math.PI/4;
+    box(mark,x,2.48,z+.19,.27,.27,.037).rotation.z=Math.PI/4;
+  }
+  // House identities are historic/unranked crests, not invented winners.
+  for(const [x,m,mark] of [[-31.4,blue,ivory],[-33.4,ice,shadow],[-35.4,leaf,ivory]])
+    galleryPennant(x,northBack,m,mark);
+  // Two additional originals from the existing portrait atlas, on the
+  // existing north wall; no new NPC or collectible claim.
+  picture(-33.56,2.06,-42.76,2,1.34,1.82);
+  picture(-35.26,2.06,-42.76,3,1.34,1.82);
+  for(const x of [-33.56,-35.26])box(brass,x,1.03,-42.54,.63,.085,.07);
+  // Clubs: cork-like displays with untitled parchment sheets; the actual
+  // club interactions/permissions are not changed by these visual boards.
+  for(const [x,mat] of [[32.72,leaf],[35.02,blue]]){
+    box(walnut,x,2.16,northBack,1.83,1.56,.18);
+    box(oak,x,2.17,northBack+.12,1.57,1.30,.06);
+    box(mat,x,2.72,northBack+.17,1.48,.21,.035);
+    for(const [dx,dy] of [[-.37,.12],[.36,.12],[-.25,-.37]]){
+      const card=box(ivory,x+dx,2.16+dy,northBack+.18,.53,.35,.022);card.rotation.z=dx*.16;
+      box(brass,x+dx,2.30+dy,northBack+.203,.055,.055,.025);
+    }
+  }
+  // Common lounge: two warm frames beside the old botanical panel.
+  for(const x of [27.85,32.82]){
+    box(walnut,x,2.12,-42.76,1.60,1.60,.14);
+    box(brass,x,2.12,-42.66,1.39,1.39,.045);
+    box(blue,x,2.12,-42.63,1.22,1.22,.032);
+    box(ivory,x,2.12,-42.59,.43,.43,.04).rotation.z=Math.PI/4;
+  }
   // Purposeful new space: prize cases, gallery bench, club meeting table and
   // furnished common-room sitting area. Each footprint shares plan collision.
   for(const {kind,x,z,w,d} of expandedWingFurniture){
@@ -477,6 +515,9 @@ export function makeHall(scene,textures={},populationOptions={}) {
       for(const side of [-1,1])box(brass,x+side*.32,1.84,z,.13,.30,.20);
       box(shadow,x,.72,z+d*.51,w-.30,.56,.035);
       box(brass,x,.72,z+d*.54,w-.45,.04,.025);
+      // Relief on the same display plinth: a dark cup base and tiny crest.
+      cone(shadow,x,1.34,z,.48,.54,.075,8);
+      box(brass,x,.71,z+d*.57,.25,.25,.035).rotation.z=Math.PI/4;
     }else if(kind==="gallery-bench"){
       box(walnut,x,.53,z,w,.20,d);box(wine,x,.70,z,w-.15,.17,d-.13);
       for(const side of [-1,1]){box(walnut,x+side*(w/2-.17),.23,z,.22,.46,d);box(brass,x+side*(w/2-.17),.45,z,.12,.06,d);}
@@ -490,6 +531,10 @@ export function makeHall(scene,textures={},populationOptions={}) {
       }
       box(ivory,x,.04+1.025,z,.67,.04,.45).rotation.y=.16;
       box(wine,x+.7,1.045,z,.38,.055,.48).rotation.y=-.11;
+      for(const dx of [-1.08,1.08]){
+        box(ivory,x+dx,1.045,z+.18,.45,.025,.40).rotation.y=dx*.14;
+        box(walnut,x+dx,1.078,z-.10,.035,.037,.24).rotation.y=dx*.23;
+      }
     }else if(kind==="lounge-table"){
       for(const side of [-1,1]){
         box(walnut,x,.28,z+side*(d/2-.40),w-.24,.56,.80);
@@ -499,6 +544,12 @@ export function makeHall(scene,textures={},populationOptions={}) {
       }
       box(oak,x,.42,z,1.81,.13,.56);
       for(const dx of [-.65,.65])box(walnut,x+dx,.20,z,.14,.40,.40);
+      for(const dx of [-.52,.52]){
+        cone(ivory,x+dx,.55,z+.10,.16,.13,.14,8);
+        cone(walnut,x+dx,.625,z+.10,.12,.12,.012,8);
+      }
+      box(wine,x,.506,z-.06,.43,.04,.29).rotation.y=.12;
+      box(ivory,x,.532,z-.06,.36,.012,.25).rotation.y=.12;
     }
   }
   for(const {x,z,w,d} of roomWalls){

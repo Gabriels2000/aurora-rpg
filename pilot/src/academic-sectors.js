@@ -308,6 +308,10 @@ export function makeAcademicSector(scene,id,state={}){
   }
   function box(m,x,y,z,w,h,d,rz=0,ry=0,rx=0){const o=MeshBuilder.CreateBox("elemento",{width:w,height:h,depth:d},scene);scaledUV(o,m,x,y,z);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.material=m;collect(o,m,y,h);return o;}
   function cyl(m,x,y,z,d,h,tess=8,rx=0,rz=0){const o=MeshBuilder.CreateCylinder("elemento",{diameter:d,height:h,tessellation:tess},scene);scaledUV(o,m,x,y,z);o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.material=m;collect(o,m,y,h);return o;}
+  function taper(m,x,y,z,dt,db,h,tess=8,rx=0,rz=0){
+    const o=MeshBuilder.CreateCylinder("elemento",{diameterTop:dt,diameterBottom:db,height:h,tessellation:tess},scene);
+    scaledUV(o,m,x,y,z);o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.material=m;collect(o,m,y,h);return o;
+  }
   function slab(m,r,y,h){box(m,(r.minX+r.maxX)/2,y,(r.minZ+r.maxZ)/2,r.maxX-r.minX,h,r.maxZ-r.minZ);}
   // Hall slabs and decorative mosaic border. Cutaway walls preserve the mobile 3/4 view.
   for(const r of p.walkable)slab(slate,r,-.19,.38);
@@ -591,36 +595,231 @@ export function makeAcademicSector(scene,id,state={}){
     shelfBox(0,height/2,.12,span,height,wood,-base*.39);
     for(const e of [-1,1])shelfBox(e*span*.47,height/2,base,.08,height,wood);
     shelfBox(0,height-.07,base,span,.14,wood);
-    const count=Math.max(3,Math.min(9,Math.floor(span/.27)));
+    const count=Math.max(3,Math.min(6,Math.floor(span/.36)));
     for(let i=0;i<levels;i++){
       const y=.12+i*(height-.21)/levels;shelfBox(0,y,base,span,.10,dark);
-      for(let j=0;j<count;j++)shelfBox(-span*.40+j*span*.80/(count-1),y+.24,base*.62,Math.min(.21,span*.72/count),.28+.05*((i+j)%3),tones[(i+j)%tones.length],base*.08);
+      for(let j=0;j<count;j++)shelfBox(-span*.40+j*span*.80/(count-1),y+.24,base*.62,Math.min(.34,span*.81/count),.30+.075*((i+j)%3),tones[(i+j)%tones.length],base*.08);
     }
     shelfBox(0,height+.02,base,span,.06,brass);
   }
-  for(const f of p.props){
+  const artByRoom=Object.fromEntries(p.rooms.map(r=>[r.id,new Set()]));
+  const mark=(r,kind)=>{if(r)artByRoom[r.id].add(kind);};
+  const roomFor=f=>p.rooms.find(r=>contain(r,f.x,f.z));
+  const propCount=new Map();
+  function book(x,y,z,w=.62,d=.45){
+    box(wood,x,y,z,w,.11,d);box(ivory,x,y+.08,z,w*.94,.065,d*.93);
+    box(dark,x,y+.13,z,.035,.035,d*.90);
+    for(const side of [-1,1])for(let i=0;i<2;i++)box(brass,x+side*w*.23,y+.125,z-d*.18+i*d*.27,w*.30,.018,.026);
+  }
+  function bottle(x,y,z,size,m=leaf){
+    taper(m,x,y+size*.30,z,size*.36,size*.76,size*.60,7);
+    cyl(m,x,y+size*.67,z,size*.25,size*.18,7);
+    cyl(ivory,x,y+size*.79,z,size*.31,size*.10,7);
+  }
+  function cauldron(x,y,z,dia,m=dark){
+    // Blackened pot and clear rim, fully within the tabletop/counter.
+    taper(dark,x,y+.13,z,dia*.69,dia*.52,.22,10);
+    taper(m,x,y+.35,z,dia*.88,dia*.69,.28,10);
+    taper(dark,x,y+.55,z,dia,dia*.88,.15,10);
+    cyl(brass,x,y+.635,z,dia*.99,.07,10);
+    cyl(leaf,x,y+.679,z,dia*.78,.035,10);
+    for(const side of [-1,1])box(brass,x+side*dia*.45,y+.43,z,.12,.15,.20);
+  }
+  function mapDesk(f,r,registry=false){
     const {x,z,w,d,h}=f;
+    box(wood,x,h*.47,z,w*.96,h*.86,d*.94);
+    if(registry){
+      for(const dz of [-.26,.20])for(const side of [-1,1]){box(dark,x+side*w*.24,h*.47,z+dz*d,w*.42,h*.25,d*.19);box(brass,x+side*w*.24,h*.47,z+dz*d+.10,w*.15,.045,.10);}
+      box(ivory,x-.30,h+.035,z,w*.47,.08,d*.62);book(x+w*.24,h+.05,z,w*.37,d*.55);
+      for(let i=0;i<3;i++)box(wine,x-w*.23+i*w*.14,h+.20,z-d*.29,w*.11,.36,.23);
+      mark(r,"registry-bureau");
+    }else{
+      // Large raised school map on the actual existing desk; no new route data.
+      box(dark,x,h+.12,z,w*.90,.20,d*.79,0,0,-.13);
+      box(ivory,x,h+.25,z,w*.85,.055,d*.70,0,0,-.13);
+      for(const side of [-1,1])for(const dz of [-.20,.20])box(cloth,x+side*w*.27,h+.31,z+dz*d,w*.27,.065,d*.23,0,0,-.13);
+      box(wine,x,h+.32,z,w*.12,.055,d*.53,0,0,-.13);box(brass,x,h+.32,z,w*.70,.05,.07,0,0,-.13);
+      mark(r,"academy-map-desk");
+    }
+  }
+  function shield(x,y,z,w,h,m=cloth){
+    box(dark,x,y,z,w,h,.16);
+    box(m,x,y+h*.11,z+.09,w*.88,h*.47,.075);
+    box(m,x,y-h*.22,z+.09,w*.64,h*.21,.075);
+    box(m,x,y-h*.37,z+.09,w*.38,h*.14,.075);
+    box(brass,x,y+h*.15,z+.14,w*.72,.085,.065);
+    box(ivory,x,y,z+.12,w*.25,w*.25,.06,Math.PI/4);
+  }
+  function armillary(x,y,z,size){
+    cyl(dark,x,y+.08,z,size*.63,.16,8);cyl(brass,x,y+size*.35,z,.12,size*.55,8);
+    cyl(brass,x,y+size*.69,z,size*.82,.10,12,Math.PI/2);
+    cyl(dark,x,y+size*.69,z+.07,size*.65,.11,12,Math.PI/2);
+    cyl(glow,x,y+size*.69,z+.14,size*.20,.10,10,Math.PI/2);
+    for(const a of [-Math.PI/4,Math.PI/4])box(brass,x,y+size*.69,z+.16,size*.82,.08,.08,a);
+    box(brass,x,y+size*.69,z+.17,.08,size*.82,.07);
+  }
+  function boardMap(x,y,z,w,h,m){
+    box(m,x,y,z,w*.74,h*.65,.055);
+    for(const sx of [-1,1])for(const sy of [-1,1])box(ivory,x+sx*w*.18,y+sy*h*.13,z+.039,w*.23,h*.20,.04);
+    box(brass,x,y,z+.07,w*.62,.05,.04);
+    box(brass,x,y,z+.08,.05,h*.49,.04);
+  }
+  // In each room, choose hero furniture by its existing prop index rather
+  // than by an added interaction/collider. The rest remain functional.
+  for(const f of p.props){
+    const {x,z,w,d,h}=f,r=roomFor(f),rid=r?.id??"",kind=r?.kind??"";
+    const key=rid+":"+f.kind,i=propCount.get(key)??0;propCount.set(key,i+1);
     switch(f.kind){
-      case "desk":case "reading":case "rune":case "lab":case "mineral":case "counter":case "demo":
-        table(f,f.kind==="lab"?stone:wood);
-        if(f.kind==="lab"||f.kind==="mineral")for(let i=0;i<3;i++){cyl(f.kind==="mineral"?brass:tones[i],x-w*.27+i*w*.27,h+.14,z,.19,.29,6);cyl(ivory,x-w*.27+i*w*.27,h+.31,z,.10,.08,6);}
-        else if(f.kind==="rune")for(const dx of [-w*.22,0,w*.22])box(brass,x+dx,h+.025,z,.28,.045,.28,0,Math.PI/4);
-        else{
-          box(ivory,x-w*.2,h+.025,z,.34,.045,.26);
-          box(wine,x+w*.2,h+.035,z,.32,.07,.35);
-          box(brass,x+w*.2,h+.073,z,.045,.018,.31);
-          if(f.kind==="reading"){
-            box(wood,x,h+.08,z-.26,.44,.15,.28);
-            box(ivory,x,h+.165,z-.26,.40,.035,.24);
-            box(dark,x,h+.190,z-.26,.025,.02,.23);
-          }else if(f.kind==="demo"){
-            cyl(brass,x,h+.09,z,.28,.18,8);cyl(leaf,x,h+.29,z,.19,.31,8);
-          }else{
-            box(dark,x,h+.04,z+.26,.42,.045,.065);
+      case "desk":case "reading":case "rune":case "lab":case "mineral":case "counter":case "demo":{
+        if(f.kind==="desk"&&(kind==="guidance"||kind==="staff")){
+          if(kind==="staff"){
+            table(f);book(x,h+.045,z-d*.11,.72,.47);
+            box(wood,x,.48,z+d*.37,w*.48,.16,d*.18);
+            box(wine,x,.86,z+d*.43,w*.45,.60,.10);
+            box(brass,x,1.18,z+d*.43,w*.48,.075,.11);
+            for(const sx of [-1,1])box(wood,x+sx*w*.31,h+.20,z-.21,.31,.31,.30);
+            mark(r,"faculty-writing-station");
+          }else mapDesk(f,r,rid!=="orientacao_academica"||i>1);
+          break;
+        }
+        if(f.kind==="counter"&&kind==="kitchen"){
+          box(stone,x,h*.48,z,w*.94,h*.90,d*.96);box(dark,x,h,z,w*.95,.14,d*.97);
+          const n=Math.max(1,Math.min(3,Math.floor(d/2)));
+          for(let j=0;j<n;j++){const zz=z-d*.34+(n===1?d*.34:j*d*.68/(n-1));
+            cyl(brass,x,h+.095,zz,w*.72,.085,10);cyl(dark,x,h+.145,zz,w*.58,.10,10);
+            if(j===0)cauldron(x,h+.20,zz,Math.min(w*.60,.92));
+            else{taper(wood,x,h+.29,zz,w*.38,w*.33,.27,8);cyl(ivory,x,h+.47,zz,w*.43,.09,8);}
           }
+          mark(r,"cookstove-counter");break;
+        }
+        if(f.kind==="counter"&&kind==="clock"){
+          table(f);box(wood,x,h+.13,z,w*.83,.22,d*.76);
+          for(const side of [-1,1]){cyl(brass,x+side*w*.23,h+.28,z,.43,.10,10);cyl(dark,x+side*w*.23,h+.35,z,.24,.12,8);}
+          box(dark,x,h+.34,z+.28,w*.33,.12,.13);mark(r,"clockwork-bench");break;
+        }
+        if(f.kind==="reading"&&kind==="library"&&(i===0||i===2)){
+          shelf({...f,kind:"shelf",h:1.80,d:d*.84});
+          mark(r,"interior-library-bookshelves");break;
+        }
+        table(f,f.kind==="lab"?stone:wood);
+        if(f.kind==="lab"){
+          if(rid==="laboratorio_de_pocoes"){
+            cauldron(x-w*.10,h,z,Math.min(d*.68,w*.42,.95));
+            bottle(x+w*.28,h,z-.30,.46,leaf);bottle(x+w*.28,h,z+.30,.38,wine);
+            mark(r,"potion-cauldron");
+          }else{
+            // Distilling column and original retort above alchemy bench.
+            taper(cloth,x-w*.24,h+.25,z,.58,.76,.48,9);
+            cyl(brass,x-w*.24,h+.58,z,.22,.27,8);
+            cyl(brass,x-w*.02,h+.76,z,.10,w*.46,8,0,Math.PI/2);
+            cyl(dark,x+w*.20,h+.59,z,.11,.90,8);
+            taper(leaf,x+w*.21,h+.21,z,.32,.55,.42,8);
+            bottle(x+w*.37,h,z+.35,.34,wine);mark(r,"alchemy-retort");
+          }
+        }else if(f.kind==="mineral"){
+          box(dark,x,h+.06,z,w*.85,.10,d*.78);
+          for(const side of [-1,1]){
+            const sx=x+side*w*.23,m=side<0?cloth:wine;
+            taper(m,sx,h+.23,z,.40,.29,.27,5);
+            taper(m,sx,h+.48,z,.03,.40,.26,5);
+            taper(leaf,x+side*w*.32,h+.24,z+.30,.30,.23,.23,5);
+            taper(leaf,x+side*w*.32,h+.43,z+.30,.03,.30,.17,5);
+          }
+          cyl(brass,x,h+.27,z,.43,.45,5);mark(r,"crystal-specimen-tray");
+        }else if(f.kind==="rune"){
+          const musical=rid.includes("musica"),composition=rid.includes("composicao")||rid.includes("visual_torre"),enchant=rid.includes("encantamentos");
+          box(dark,x,h+.18,z,w*.79,.24,d*.68,0,0,-.15);
+          box(musical||composition?ivory:slate,x,h+.32,z,w*.74,.10,d*.62,0,0,-.15);
+          if(musical){
+            // Visual score only; five ink rails and colored abstract tokens.
+            for(let j=0;j<5;j++)box(dark,x,h+.40,z-d*.25+j*d*.12,w*.62,.034,.021,0,0,-.15);
+            for(const sx of [-1,0,1])box(wine,x+sx*w*.20,h+.43,z+sx*d*.10,.16,.04,.16,0,Math.PI/4,-.15);
+            mark(r,"silent-visual-score-board");
+          }else if(composition){
+            for(const sx of [-1,0,1])box(tones[(sx+2+i)%tones.length],x+sx*w*.22,h+.415,z,.39,.065,.46,0,0,-.15);
+            mark(r,"visual-composition-palette");
+          }else if(enchant){
+            for(const sx of [-1,0,1]){box(wood,x+sx*w*.22,h+.42,z,.10,.07,d*.48,0,Math.PI/8,-.15);box(glow,x+sx*w*.22,h+.49,z-.19,.15,.11,.16);}
+            mark(r,"enchantment-rod-rack");
+          }else{
+            for(const sx of [-1,0,1]){box(brass,x+sx*w*.22,h+.40,z,.29,.055,.35,Math.PI/4,0,-.15);box(brass,x+sx*w*.22,h+.41,z,.08,.05,.49,0,0,-.15);}
+            mark(r,"engraving-table");
+          }
+        }else if(f.kind==="demo"){
+          if(rid.includes("defesa_teorica")){
+            box(wood,x,h+.21,z,w*.84,.34,d*.75,0,0,-.16);
+            box(ivory,x,h+.42,z,w*.72,.08,d*.64,0,0,-.16);
+            for(const sx of [-1,1])box(dark,x+sx*w*.20,h+.48,z,.38,.045,.31,Math.PI/4,0,-.16);
+            mark(r,"defense-theory-lectern");
+          }else if(rid.includes("defesa")){
+            shield(x,h+.48,z,.90,.94,cloth);box(wood,x,h+.12,z,w*.54,.16,d*.6);mark(r,"defense-shield-display");
+          }else if(rid.includes("transfiguracao")){
+            taper(wood,x-w*.24,h+.33,z,.20,.46,.60,6);taper(cloth,x+w*.24,h+.33,z,.03,.50,.60,5);mark(r,"form-comparison-display");
+          }else if(rid==="sala_de_demonstracoes"){
+            box(dark,x,h+.10,z,w*.86,.19,d*.77);
+            for(const sx of [-1,0,1]){cyl(brass,x+sx*w*.27,h+.29,z,.40,.17,8);taper(sx===0?leaf:cloth,x+sx*w*.27,h+.61,z,.04,.35,.49+.14*(1-Math.abs(sx)),5);}
+            mark(r,"three-material-demonstration");
+          }else if(rid==="sala_de_magia_ii"){
+            for(const sx of [-1,0,1])armillary(x+sx*w*.27,h,z,.60);
+            mark(r,"advanced-three-focus-array");
+          }else{
+            armillary(x,h,z,Math.min(1.05,d*.86));bottle(x+w*.27,h,z,.42,cloth);mark(r,"magic-armillary");
+          }
+        }else if(f.kind==="reading"){
+          const archive=kind==="archive",cartography=rid.includes("cartografia"),creatures=rid.includes("criaturas");
+          if(creatures){
+            taper(leaf,x,h+.28,z,.16,.60,.50,7);taper(wine,x+w*.26,h+.20,z+.20,.13,.35,.36,7);
+            box(dark,x,h+.09,z,w*.82,.15,d*.80);mark(r,"natural-history-specimens");
+          }else if(cartography){
+            box(ivory,x,h+.065,z,w*.86,.10,d*.78);box(slate,x,h+.13,z,w*.55,.05,d*.47,0,Math.PI/4);
+            cyl(brass,x,h+.16,z,.35,.08,8);mark(r,"cartography-table");
+          }else if(archive){
+            if(rid.includes("broken_seals")){
+              box(dark,x,h+.24,z,w*.87,.45,d*.79);
+              for(const sx of [-1,0,1])box(brass,x+sx*w*.25,h+.48,z,.08,.09,d*.79);
+              box(wood,x,h+.25,z+d*.40,.38,.24,.10);
+              mark(r,"sealed-record-chest");
+            }else if(rid.includes("partituras")){
+              box(wood,x,h+.14,z,w*.84,.21,d*.76,0,0,-.12);
+              box(ivory,x,h+.29,z,w*.76,.08,d*.69,0,0,-.12);
+              for(let j=0;j<5;j++)box(dark,x,h+.38,z-d*.24+j*d*.12,w*.65,.028,.025,0,0,-.12);
+              mark(r,"visual-score-archive-folios");
+            }else{
+              for(const side of [-1,1]){box(wood,x+side*w*.22,h+.16,z,w*.35,.25,d*.62);box(ivory,x+side*w*.22,h+.30,z,w*.32,.055,d*.56);}
+              mark(r,"archive-folio-table");
+            }
+          }else{
+            book(x,h+.04,z,Math.min(w*.48,.76),Math.min(d*.60,.57));
+            if(kind==="library"||kind==="mezzanine"){
+              // Tall lamps in the central library, lower individual atlas
+              // stand and reading partition in the gallery.
+              if(kind==="library"){
+                cyl(brass,x-w*.31,h+.10,z,.26,.19,8);cyl(brass,x-w*.31,h+.45,z,.09,.59,8);
+                taper(cloth,x-w*.31,h+.78,z,.19,.43,.26,8);
+                mark(r,"library-reading-atlas");
+              }else{
+                box(wood,x-w*.31,h+.32,z,.12,.61,d*.71);box(ivory,x+w*.28,h+.13,z,.51,.13,.41);
+                mark(r,"mezzanine-reading-nook");
+              }
+            }else if(rid.includes("grupo")){
+              box(ivory,x-w*.29,h+.07,z,.52,.08,.38);box(ivory,x+w*.29,h+.07,z,.52,.08,.38);
+              box(slate,x,h+.16,z+.28,w*.75,.13,d*.29);mark(r,"group-research-workboard");
+            }else{
+              box(wood,x-w*.34,h+.38,z,.11,.74,d*.78);box(wood,x+w*.32,h+.14,z,.40,.22,.32);box(ivory,x+w*.32,h+.28,z,.35,.07,.29);
+              mark(r,"silent-study-carrel");
+            }
+          }
+        }else{
+          // Ordinary lesson desks retain broad books, one colored implement,
+          // and a visual seat inside the original static obstacle footprint.
+          book(x-w*.19,h+.035,z,.52,.39);box(wine,x+w*.23,h+.05,z,.34,.10,.39);
+          box(wood,x,h*.55,z+d*.34,w*.65,.11,d*.22);
+          if(rid.includes("defesa")){box(dark,x+w*.20,h+.14,z,.47,.14,.31);box(brass,x+w*.20,h+.225,z,.16,.04,.18);}
+          mark(r,rid.includes("defesa")?"defense-study-desk":"lesson-desk");
         }
         break;
-      case "banquet":table({...f,w:w*.67});
+      }
+      case "banquet":mark(r,"banquet-benches-and-tableware");table({...f,w:w*.67});
         box(wine,x,h+.012,z,w*.32,.018,d*.92);
         for(const sign of [-1,1]){
           box(wood,x+sign*w*.40,.45,z,.29,.15,d*.91);
@@ -631,19 +830,200 @@ export function makeAcademicSector(scene,id,state={}){
         for(let i=0;i<4;i++){const zz=z-d*.34+i*d*.226;cyl(brass,x,h+.09,zz,.27,.17,8);cyl(glow,x,h+.28,zz,.11,.27,6);}
         break;
       case "dais":box(dark,x,h/2,z,w,h,d);box(brass,x,h+.04,z,w,.08,d);for(const dx of [-w*.31,0,w*.31]){box(wood,x+dx,h+.46,z,.94,.84,.84);box(cloth,x+dx,h+.91,z-.29,.95,.90,.24);box(brass,x+dx,h+1.39,z-.29,.98,.07,.26);}break;
-      case "bed":box(wood,x,.17,z,w,.34,d);box(cloth,x,.44,z,w*.91,.19,d*.87);box(ivory,x,.58,z-d*.29,w*.65,.17,d*.22);box(wood,x,.68,z-d*.46,w,.72,.14);break;
-      case "shelf":case "cabinet":shelf(f);break;
-      case "board":case "rune-board":box(wood,x,h/2,z,w,h,d);box(dark,x,h*.56,z,w*.87,h*.69,d+.04);
-        for(const dx of [-w*.25,0,w*.25]){box(f.kind==="rune-board"?brass:ivory,x+dx,h*.64,z+d*.6,.27,.27,.045,Math.PI/4);box(ivory,x+dx,h*.43,z+d*.6,w*.15,.045,.035);}
+      case "bed":{
+        box(wood,x,.17,z,w,.34,d);box(ivory,x,.43,z,w*.93,.20,d*.92);
+        box(cloth,x,.56,z+d*.12,w*.91,.13,d*.62);box(ivory,x,.60,z-d*.29,w*.65,.17,d*.22);
+        box(wood,x,.72,z-d*.46,w,.85,.14);
+        for(const side of [-1,1]){
+          box(wood,x+side*w*.45,1.17,z-d*.42,.12,2.14,.12);
+          box(cloth,x+side*w*.43,1.66,z-d*.26,.08,.80,d*.34);
+        }
+        box(wood,x,2.17,z-d*.27,w,.12,d*.35);box(leaf,x,2.07,z-d*.12,w*.93,.18,.09);
+        mark(r,"infirmary-canopy-bed");break;
+      }
+      case "shelf":case "cabinet":
+        if(f.kind==="cabinet"&&kind==="health"){
+          box(wood,x,h*.48,z,w,h*.95,d);
+          for(const sx of [-1,1]){
+            box(ivory,x+sx*w*.24,h*.67,z+d*.49,w*.42,h*.54,.055);
+            box(leaf,x+sx*w*.24,h*.67,z+d*.54,.16,.55,.045);
+            box(leaf,x+sx*w*.24,h*.67,z+d*.55,.55,.16,.04);
+          }
+          for(let j=0;j<4;j++)bottle(x-w*.35+j*w*.23,h+.03,z,.39,j%2?leaf:ivory);
+          mark(r,"medicine-cabinet");
+        }else if(f.kind==="cabinet"&&(kind==="lab"||kind==="minerals")){
+          box(wood,x,h*.48,z-d*.36,w,h*.95,.12);
+          for(const sx of [-1,1])box(wood,x+sx*w*.47,h*.48,z,.13,h*.95,d);
+          for(let row=0;row<3;row++){
+            const yy=.12+row*h*.32;box(wood,x,yy,z,w,.095,d);
+            for(let j=0;j<4;j++){
+              const xx=x-w*.35+j*w*.23;
+              if(kind==="minerals"){taper(tones[(row+j)%tones.length],xx,yy+.23,z,.035,.29,.37,5);}
+              else bottle(xx,yy+.05,z,.43+.05*((row+j)%3),tones[(row+j)%tones.length]);
+            }
+          }
+          box(wood,x,h,z,w,.14,d);
+          mark(r,kind==="minerals"?"mineral-display-cabinet":"laboratory-bottle-rack");
+        }else{shelf(f);mark(r,kind==="storage"?"storage-shelves":"bookcase");}
         break;
-      case "dummy":cyl(dark,x,.13,z,w,.26,8);cyl(wood,x,.78,z,.18,1.24,7);box(cloth,x,1.22,z,w*.76,.48,.50);cyl(ivory,x,1.59,z,.38,.3,7);break;
-      case "block":case "crate":box(wood,x,h/2,z,w,h,d);box(brass,x,h*.20,z,w+.04,.07,d+.04);box(brass,x,h*.80,z,w+.04,.07,d+.04);break;
-      case "ring":cyl(brass,x,.034,z,w,.035,24);cyl(dark,x,.056,z,w*.89,.021,24);cyl(brass,x,.071,z,w*.35,.018,12);break;
-      case "telescope":cyl(dark,x,.12,z,w,.24,10);cyl(wood,x,.70,z,.18,1.16,8);cyl(brass,x,1.5,z,.42,1.55,12,Math.PI*.32);cyl(dark,x,1.85,z-.59,.44,.17,12,Math.PI*.32);break;
-      case "hearth":box(stone,x,h/2,z,w,h,d);box(dark,x,.64,z+d*.42,w*.67,.78,.15);box(glow,x,.36,z+d*.50,w*.35,.22,.12);break;
-      case "gear":box(dark,x,.30,z,w,.6,d);cyl(brass,x,h*.62,z,w*.75,.28,16,Math.PI/2);for(let i=0;i<12;i++){const a=i*Math.PI/6;box(brass,x+Math.cos(a)*w*.37,h*.62+Math.sin(a)*w*.37,z,.29,.42,.30,a);}cyl(dark,x,h*.62,z+.18,.62,.15,12,Math.PI/2);break;
-      case "rail":box(brass,x,h*.90,z,w,.10,.14);for(let i=0;i<5;i++)box(brass,x-w*.46+i*w*.23,h*.43,z,.09,h*.86,.09);break;
-      case "pedestal":box(stone,x,h*.44,z,w*.76,h*.85,d*.75);box(brass,x,h*.90,z,w,.18,d);break;
+      case "board":case "rune-board":box(wood,x,h/2,z,w,h,d);box(dark,x,h*.56,z,w*.87,h*.69,d+.04);
+        if(rid==="orientacao_academica"||rid==="coordenacao_academica")boardMap(x,h*.55,z+d*.6,w,h,cloth);
+        else if(rid.includes("defesa")){for(const sx of [-1,0,1])shield(x+sx*w*.26,h*.61,z+d*.56,w*.18,h*.44,sx===0?wine:cloth);}
+        else if(f.kind==="rune-board"){
+          for(const sx of [-1,0,1]){box(brass,x+sx*w*.27,h*.63,z+d*.6,.45,.45,.06,Math.PI/4);box(ivory,x+sx*w*.27,h*.63,z+d*.61,.075,.71,.06);}
+        }else{
+          for(const dx of [-w*.25,0,w*.25]){box(ivory,x+dx,h*.64,z+d*.6,.35,.35,.045,Math.PI/4);box(ivory,x+dx,h*.43,z+d*.6,w*.15,.065,.035);}
+        }
+        mark(r,"subject-board");break;
+      case "dummy":{
+        cyl(dark,x,.13,z,w,.26,8);cyl(wood,x,.82,z,.18,1.40,7);
+        if(rid==="estacao_portais"){
+          box(dark,x,1.22,z,w*.76,1.14,.15);box(brass,x,1.73,z,w*.83,.14,.18);
+          for(const sx of [-1,1])box(stone,x+sx*w*.35,1.21,z,.14,1.08,.21);
+          box(dark,x,1.19,z+.14,w*.46,.71,.08);
+          mark(r,"inert-portal-apparatus");
+        }else if(kind==="practice"){
+          taper(brass,x,1.02,z,.18,w*.51,.44,6);taper(leaf,x,1.43,z,.02,w*.64,.68,5);
+          mark(r,"practice-crystal-stand");
+        }else if(kind==="arena"){
+          shield(x,1.31,z,w*.75,.91,i%2?wine:cloth);mark(r,"duel-station-shield-stand");
+        }else{
+          cyl(wood,x,1.38,z+.12,w*.81,.14,10,Math.PI/2);
+          cyl(wine,x,1.38,z+.20,w*.66,.07,10,Math.PI/2);
+          cyl(ivory,x,1.38,z+.25,w*.33,.06,10,Math.PI/2);
+          cyl(dark,x,1.38,z+.29,w*.13,.045,8,Math.PI/2);
+          box(wood,x,1.03,z,w*.90,.14,.22);mark(r,"training-bullseye");
+        }
+        break;
+      }
+      case "block":case "crate":{
+        box(wood,x,h*.32,z,w,h*.64,d);box(dark,x,h*.62,z,w*.94,.12,d*.94);
+        box(wood,x,h*.78,z,w*.79,h*.36,d*.78);
+        for(const side of [-1,1])box(brass,x+side*w*.37,h*.32,z,.08,h*.50,d*.94);
+        mark(r,f.kind==="block"?"obstacle-stack":"stacked-storage-crates");break;
+      }
+      case "ring":{
+        const tint=kind==="arena"?wine:kind==="practice"?cloth:dark;
+        cyl(brass,x,.034,z,w,.035,24);cyl(tint,x,.056,z,w*.89,.021,24);
+        cyl(brass,x,.071,z,w*.29,.018,12);
+        const n=kind==="seal"?8:kind==="observatory"?4:kind==="arena"?4:6;
+        for(let j=0;j<n;j++){
+          const a=j*Math.PI*2/n,rad=w*.31;
+          box(kind==="seal"?ivory:brass,x+Math.sin(a)*rad,.093,z+Math.cos(a)*rad,w*.075,.018,w*.20,0,a);
+        }
+        mark(r,kind==="seal"?"eightfold-seal-inlay":kind==="observatory"?"celestial-compass":"discipline-practice-inlay");break;
+      }
+      case "telescope":{
+        cyl(dark,x,.13,z,w*.92,.26,10);
+        if(i===1||rid==="camara_instrumentos"){
+          armillary(x,.25,z,Math.min(w,d)*.83);mark(r,"observatory-orrery");
+        }else{
+          for(const side of [-1,1])box(wood,x+side*w*.18,.67,z,.13,1.11,.19,-side*.35);
+          box(dark,x,1.21,z,.46,.24,.45);
+          const angle=Math.PI*.34;
+          cyl(brass,x,1.64,z,.48,1.40,12,0,-angle);
+          cyl(dark,x,1.64,z,.43,1.19,12,0,-angle);
+          cyl(brass,x+.52,1.90,z,.58,.16,12,0,-angle);
+          cyl(cloth,x+.60,1.94,z,.46,.10,12,0,-angle);
+          cyl(ivory,x-.52,1.39,z,.23,.17,8,0,-angle);
+          mark(r,"mounted-brass-telescope");
+        }
+        break;
+      }
+      case "hearth":{
+        box(stone,x,h/2,z,w,h,d);
+        const face=z+d*.51;
+        box(dark,x,.83,face,w*.67,1.35,.06);
+        box(glow,x,.38,face+.05,w*.38,.28,.045);
+        for(const sx of [-1,1]){
+          box(stone,x+sx*w*.35,.62,face+.025,w*.12,1.20,.15);
+          box(wood,x+sx*w*.14,.32,face+.09,w*.26,.13,.08,sx*.17);
+          box(dark,x+sx*w*.22,.65,face+.095,.10,1.0,.055);
+        }
+        for(let j=0;j<6;j++){
+          const a=j*Math.PI/6,b=(j+1)*Math.PI/6;
+          bar(warm,x+Math.cos(a)*w*.35,1.22+Math.sin(a)*.44,x+Math.cos(b)*w*.35,1.22+Math.sin(b)*.44,face+.06,.23,.16);
+        }
+        box(wood,x,1.80,face,w*.80,.17,.22);
+        cyl(dark,x,1.86,z,.58,.24,10);cyl(brass,x,2.04,z,.65,.09,10);
+        mark(r,"stone-kitchen-hearth");break;
+      }
+      case "gear":{
+        box(wood,x,1.44,z,w*.97,2.88,d*.86);
+        const main=w*.59,yy=1.70;
+        cyl(brass,x,yy,z+d*.36,main,.20,16,Math.PI/2);
+        for(let j=0;j<12;j++){const a=j*Math.PI/6;box(brass,x+Math.cos(a)*main*.52,yy+Math.sin(a)*main*.52,z+d*.36,.17,.31,.22,a);}
+        cyl(dark,x,yy,z+d*.47,main*.80,.08,16,Math.PI/2);
+        cyl(ivory,x,yy,z+d*.51,main*.58,.06,16,Math.PI/2);
+        box(dark,x,yy+.31,z+d*.56,.10,.69,.08,-.28);box(dark,x+.24,yy,z+d*.56,.59,.10,.08,-.20);
+        for(const sx of [-1,1]){cyl(brass,x+sx*w*.37,.63,z+d*.41,w*.18,.16,10,Math.PI/2);cyl(dark,x+sx*w*.37,.63,z+d*.50,w*.10,.10,8,Math.PI/2);}
+        mark(r,rid==="cupula_relogio"?"clock-crown-mechanism":"clock-face-and-gears");break;
+      }
+      case "rail":{
+        box(wood,x,h*.92,z,w,.14,.16);
+        for(let j=0;j<5;j++){const xx=x-w*.46+j*w*.23;box(brass,xx,h*.46,z,.10,h*.84,.09);}
+        if(kind==="landing"){box(cloth,x,h*.53,z,w*.62,h*.49,.07);box(brass,x,h*.52,z+.05,.31,.31,.035,Math.PI/4);}
+        mark(r,kind==="landing"?"tower-balustrade":"library-rail");break;
+      }
+      case "pedestal":{
+        box(dark,x,.18,z,w,.36,d);box(stone,x,.62,z,w*.78,.61,d*.78);
+        box(brass,x,.96,z,w*.92,.12,d*.89);
+        if(rid==="altar_dos_oito_selos"){
+          box(stone,x,1.12,z,w*.92,.22,d*.89);
+          // Eight inert, unlit empty seal sockets; no progress simulation.
+          for(let j=0;j<8;j++){
+            const a=j*Math.PI/4,xx=x+Math.sin(a)*w*.31,zz=z+Math.cos(a)*d*.31;
+            cyl(brass,xx,1.27,zz,.32,.08,8);cyl(dark,xx,1.32,zz,.22,.055,8);
+          }
+          box(dark,x,1.27,z,.40,.09,.40,0,Math.PI/4);mark(r,"eight-empty-seal-sockets");
+        }else{
+          taper(stone,x,1.26,z,w*.62,w*.80,.40,6);
+          cyl(brass,x,1.52,z,.72,.15,8);cyl(dark,x,1.62,z,.59,.09,8);
+          box(ivory,x,1.86,z,.38,.48,.27,Math.PI/4);mark(r,"first-light-ritual-plinth");
+        }
+        break;
+      }
+    }
+  }
+  // The empty tower/contrafort vestibules get distinctive large artwork
+  // attached to their existing rear wall and a flat compass mosaic. It is
+  // not an actionable gate, switch, NPC, or newly invented permission.
+  for(const r of p.rooms){
+    if(r.kind==="landing"){
+      const z=r.minZ+.12,w=r.maxX-r.minX;
+      const tint=r.id.includes("sul")?wine:r.id.includes("norte")?cloth:r.id.includes("relogio")?dark:leaf;
+      box(stone,r.x,1.05,z,Math.min(w*.42,5.8),2.10,.23);
+      box(tint,r.x,1.35,z+.15,Math.min(w*.26,3.9),1.22,.055);
+      if(r.id.includes("relogio")){
+        cyl(brass,r.x,1.35,z+.20,1.26,.095,12,Math.PI/2);
+        cyl(dark,r.x,1.35,z+.26,.95,.085,12,Math.PI/2);
+        box(ivory,r.x,1.55,z+.32,.07,.46,.04,-.30);box(ivory,r.x+.17,1.35,z+.32,.37,.07,.04);
+      }else if(r.id.includes("norte")||r.id.includes("fundadores")){
+        for(const a of [0,Math.PI/4,Math.PI/2,Math.PI*.75])box(brass,r.x,1.35,z+.20,1.35,.08,.045,a);
+        box(ivory,r.x,1.35,z+.25,.37,.37,.045,Math.PI/4);
+      }else if(r.id.includes("sul")||r.id.includes("protegido")){
+        for(const sx of [-1,0,1])box(brass,r.x+sx*.42,1.35,z+.20,.32,.74,.045,Math.PI/4);
+      }else{
+        box(brass,r.x,1.35,z+.20,.91,.91,.065,Math.PI/4);
+        box(ivory,r.x,1.35,z+.25,.38,.38,.045,Math.PI/4);
+      }
+      const radius=Math.min(w*.17,2.30);
+      cyl(slate,r.x,.042,r.z,radius*2,.032,16);
+      for(let j=0;j<8;j++){const a=j*Math.PI/4;box(j%2?brass:ivory,r.x+Math.sin(a)*radius*.61,.069,r.z+Math.cos(a)*radius*.61,.13,.025,radius*.56,0,a);}
+      mark(r,"tower-wayfinding-mural");
+    }else if(r.kind==="seal"){
+      const z=r.minZ+.14;
+      // A restrained monumental wall shrine behind the actual collider.
+      for(const side of [-1,1]){box(stone,r.x+side*2.18,1.22,z,.53,2.44,.26);box(warm,r.x+side*2.18,2.43,z,.73,.17,.32);}
+      box(dark,r.x,1.27,z,3.64,2.48,.16);
+      if(r.id==="altar_dos_oito_selos"){
+        for(let j=0;j<8;j++){const a=j*Math.PI/4;box(brass,r.x+Math.cos(a)*.86,1.33+Math.sin(a)*.86,z+.12,.28,.28,.05,Math.PI/4);}
+        box(dark,r.x,1.33,z+.17,.51,.51,.04,Math.PI/4);
+      }else{
+        box(ivory,r.x,1.36,z+.13,.85,.85,.055,Math.PI/4);
+        for(const a of [0,Math.PI/4,Math.PI/2,Math.PI*.75])box(brass,r.x,1.36,z+.18,1.69,.07,.045,a);
+      }
+      mark(r,"ritual-backdrop");
     }
   }
   const batches=[],cutawayBatches=[];
@@ -687,6 +1067,6 @@ export function makeAcademicSector(scene,id,state={}){
     for(const batch of cutawayBatches)batch.setEnabled(!hide);
   }
   const viewObserver=cutawayBatches.length?scene.onBeforeRenderObservable.add(()=>updateCutaway()):null;
-  let disposed=false;const stats={id,rooms:p.rooms.length,batches:batches.length,triangles:batches.reduce((n,m)=>n+m.getTotalIndices()/3,0),surfaceTextures:textures.length,surfaceTextureBytes:Math.ceil(textures.length*128*128*4*4/3),cutawayBatches:cutawayBatches.length};
+  let disposed=false;const stats={id,rooms:p.rooms.length,batches:batches.length,triangles:batches.reduce((n,m)=>n+m.getTotalIndices()/3,0),surfaceTextures:textures.length,surfaceTextureBytes:Math.ceil(textures.length*128*128*4*4/3),cutawayBatches:cutawayBatches.length,roomSetPieces:Object.fromEntries(Object.entries(artByRoom).map(([room,kinds])=>[room,[...kinds]]))};
   return {id,root,plan:p,actors:p.actors,stats,updateView(){updateCutaway();},dispose(){if(disposed)return {disposed:true,remainingChildren:0};const rootChildrenBefore=root.getChildMeshes(false).length;disposed=true;if(viewObserver)scene.onBeforeRenderObservable.remove(viewObserver);root.dispose(false,false);for(const m of groups.keys())if(!m.isDisposed)m.dispose(false,false);groups.clear();for(const texture of textures)texture.dispose();textures.length=0;return {disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
 }

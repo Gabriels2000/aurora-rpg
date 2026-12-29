@@ -1,4 +1,5 @@
 import { chromium, webkit } from "playwright";
+import {waitMovementReady} from "./movement-ready.mjs";
 const browser=await chromium.launch({headless:true,...(process.env.AURORA_CHROMIUM_PATH?{executablePath:process.env.AURORA_CHROMIUM_PATH}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--disable-background-timer-throttling","--disable-renderer-backgrounding","--disable-backgrounding-occluded-windows"]});
 const page=await browser.newPage({viewport:{width:1280,height:720}}),errors=[],externalRequests=[];
 page.on("request",r=>{if(new URL(r.url()).origin!=="http://127.0.0.1:4173")externalRequests.push(r.url())});
@@ -258,7 +259,7 @@ try{
  if(!Number.isFinite(autoDpr)||autoDpr>1.25+0.01)throw Error("Auto DPR cap exceeded: "+autoDpr+" > 1.25");
  const env=await page.evaluate(()=>({renderer:document.querySelector("#renderCanvas")?.getContext("webgl2")?.getParameter(0x1F01)||"unknown",frame:window.__auroraDebug.frameCount}));console.log("ENV",JSON.stringify(env));
  const basis=await page.evaluate(()=>{const f=window.__auroraDebug.camera.target.subtract(window.__auroraDebug.camera.position);f.y=0;f.normalize();return {forward:{x:f.x,z:f.z},right:{x:f.z,z:-f.x}}});
- const alphaBefore=await page.evaluate(()=>window.__auroraDebug.camera.alpha);await page.locator("#cameraRotate").click();await page.waitForTimeout(350);const alphaAfter=await page.evaluate(()=>window.__auroraDebug.camera.alpha);if(Math.abs(Math.atan2(Math.sin(alphaAfter-alphaBefore-Math.PI/2),Math.cos(alphaAfter-alphaBefore-Math.PI/2)))>0.01)throw Error("Camera rotate button failed to rotate exactly 90 degrees on one click: "+JSON.stringify({alphaBefore,alphaAfter}));for(let i=0;i<3;i++){await page.locator("#cameraRotate").click();await page.waitForTimeout(350);}const alphaRestored=await page.evaluate(()=>window.__auroraDebug.camera.alpha);if(Math.abs(Math.atan2(Math.sin(alphaRestored-alphaBefore),Math.cos(alphaRestored-alphaBefore)))>0.01)throw Error("Camera rotate button did not complete a full four-step cycle: "+JSON.stringify({alphaBefore,alphaRestored}));
+ const alphaBefore=await page.evaluate(()=>window.__auroraDebug.camera.alpha);await page.locator("#cameraRotate").click();await waitMovementReady(page);const alphaAfter=await page.evaluate(()=>window.__auroraDebug.camera.alpha);if(Math.abs(Math.atan2(Math.sin(alphaAfter-alphaBefore-Math.PI/2),Math.cos(alphaAfter-alphaBefore-Math.PI/2)))>0.01)throw Error("Camera rotate button failed to rotate exactly 90 degrees on one click: "+JSON.stringify({alphaBefore,alphaAfter}));for(let i=0;i<3;i++){await page.locator("#cameraRotate").click();await waitMovementReady(page);}const alphaRestored=await page.evaluate(()=>window.__auroraDebug.camera.alpha);if(Math.abs(Math.atan2(Math.sin(alphaRestored-alphaBefore),Math.cos(alphaRestored-alphaBefore)))>0.01)throw Error("Camera rotate button did not complete a full four-step cycle: "+JSON.stringify({alphaBefore,alphaRestored}));
  const expected={w:basis.forward,s:{x:-basis.forward.x,z:-basis.forward.z},ArrowUp:basis.forward,ArrowDown:{x:-basis.forward.x,z:-basis.forward.z},d:basis.right,ArrowRight:basis.right,a:{x:-basis.right.x,z:-basis.right.z},ArrowLeft:{x:-basis.right.x,z:-basis.right.z}};
  const report=[];
  for(const key of ["w","a","s","d","ArrowUp","ArrowLeft","ArrowDown","ArrowRight"]){
@@ -377,7 +378,7 @@ try{
  await arrive(0,-10.8,"portal");
  await page.keyboard.press("e");
  await page.waitForFunction(()=>window.__auroraDebug.room==="hall");
- await page.waitForTimeout(450);
+ await waitMovementReady(page);
  await page.keyboard.down("w");
  await page.waitForFunction(()=>window.__auroraDebug.player.position.z < -48,undefined,{timeout:20000,polling:50}).catch(async error=>{
    const state=await page.evaluate(()=>({position:window.__auroraDebug.player.position.asArray(),paused:window.__auroraDebug.paused,dialogOpen:window.__auroraDebug.dialogOpen,lastMovement:window.__auroraDebug.lastMovement}));
@@ -407,9 +408,10 @@ try{
     !wings.eastNorthBoundaryBlocked||!wings.westNorthBoundaryBlocked||!wings.eastSouthBoundaryBlocked||!wings.westSouthBoundaryBlocked||wings.bounds.minX!==-38||wings.bounds.maxX!==38)
    throw Error("G0 four-passage/wings collision traversal failed: "+JSON.stringify(wings));
  async function walkHallAxis(key,axis,target,greater){
+    await waitMovementReady(page);
     await page.keyboard.down(key);
     try{await page.waitForFunction(({axis,target,greater})=>{const p=window.__auroraDebug.player.position;return greater?p[axis]>target:p[axis]<target;},{axis,target,greater},{timeout:15000,polling:50});}
-    catch(error){const state=await page.evaluate(()=>({position:window.__auroraDebug.player.position.asArray(),lastMovement:window.__auroraDebug.lastMovement}));throw new Error("Keyboard traversal failed "+key+" "+axis+" "+target+": "+JSON.stringify(state)+"; "+error.message);}
+    catch(error){const state=await page.evaluate(()=>({position:window.__auroraDebug.player.position.asArray(),lastMovement:window.__auroraDebug.lastMovement,lastFrame:window.__auroraDebug.lastFrame,lastKeyEvent:window.__auroraDebug.lastKeyEvent,transition:document.querySelector("#sceneTransition")?.className,focused:document.activeElement?.id}));throw new Error("Keyboard traversal failed "+key+" "+axis+" "+target+": "+JSON.stringify(state)+"; "+error.message);}
     finally{await page.keyboard.up(key);}
   }
   await page.evaluate(()=>{const d=window.__auroraDebug;d.player.position.set(13,0,-50.5);d.collider.position.set(13,.86,-50.5);d.camera.target.set(13,1.05,-50.5);});

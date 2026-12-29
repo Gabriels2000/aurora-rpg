@@ -78,6 +78,21 @@ try{
     assert.equal(scene.textures.filter(t=>t.name.startsWith(def.id+"-surface-")).length,4);
     assert(room.stats.surfaceTextures===4&&room.stats.surfaceTextureBytes<.5*1024*1024);
     assert(scene.textures.every(t=>!t.name.includes("-surface-")||t.name.startsWith(def.id+"-")), "old academic textures leaked across sectors");
+    assert.equal(Object.keys(room.stats.roomSetPieces).length,def.rooms.length);
+    for(const r of def.rooms)assert(room.stats.roomSetPieces[r.id]?.length>0,"No subject set piece for "+r.id);
+    const expectedFocus={
+      orientacao_academica:"academy-map-desk",coordenacao_academica:"registry-bureau",enfermaria:"infirmary-canopy-bed",
+      sala_de_defesa:"defense-shield-display",sala_de_defesa_teorica:"defense-theory-lectern",
+      sala_de_magia_i:"magic-armillary",sala_de_demonstracoes:"three-material-demonstration",sala_de_magia_ii:"advanced-three-focus-array",
+      laboratorio_de_pocoes:"potion-cauldron",laboratorio_de_alquimia:"alchemy-retort",sala_de_minerais_e_cristais:"crystal-specimen-tray",
+      sala_de_estudo_silencioso:"silent-study-carrel",laboratorio_de_pesquisa_em_grupo:"group-research-workboard",broken_seals_archive_section:"sealed-record-chest",
+      biblioteca_central:"library-reading-atlas",mezanino_leitura:"mezzanine-reading-nook",atelie_de_runas_e_artes:"engraving-table",
+      sala_de_musica_arcana_visual:"silent-visual-score-board",sala_de_composicao_visual:"visual-composition-palette",
+      observatorio_da_torre_norte:"mounted-brass-telescope",cozinha_central_do_castelo:"stone-kitchen-hearth",
+      camara_da_primeira_luz:"first-light-ritual-plinth",altar_dos_oito_selos:"eight-empty-seal-sockets",vestibulo_relogio:"clock-face-and-gears",
+      base_torre_norte:"tower-wayfinding-mural",base_acesso_torre_sul:"tower-wayfinding-mural"
+    };
+    for(const r of def.rooms)if(expectedFocus[r.id])assert(room.stats.roomSetPieces[r.id].includes(expectedFocus[r.id]),"Wrong focal set piece for "+r.id);
     assert.equal(room.root.getChildMeshes(false).length,room.stats.batches);assert(room.stats.batches<=11&&room.stats.triangles<25000,JSON.stringify(room.stats));
     assert(scene.meshes.every(m=>m.name.startsWith(def.id+" • ")),"leaked meshes from another sector");
     assert(scene.meshes.every(m=>!m.isPickable&&!m.checkCollisions));metrics.push(room.stats);

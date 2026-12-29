@@ -4,7 +4,7 @@ const url=process.env.RESIDENCE_TEST_URL||"http://127.0.0.1:4198";
 const browser=await chromium.launch({headless:true,...(process.env.AURORA_CHROMIUM_PATH?{executablePath:process.env.AURORA_CHROMIUM_PATH}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader"]});
 const errors=[];
 function record(p){p.on("pageerror",e=>errors.push(e.message));p.on("console",m=>{if(m.type()==="error")errors.push(m.text())});p.on("response",r=>{if(r.status()>=400)errors.push("HTTP "+r.status()+" "+r.url())});}
-async function ready(page,room){await page.waitForFunction(r=>{const a=window.__auroraAssetStatus?.(),d=window.__auroraDebug;return a?.courtyardLoaded&&a?.protagonistLoaded&&!a.fatal&&d?.room===r&&d.frameCount>3&&!d.paused&&(r==="court"||d.getSectorStatus().loaded);},room,{timeout:90000,polling:100});}
+async function ready(page,room){await page.waitForFunction(r=>{const a=window.__auroraAssetStatus?.(),d=window.__auroraDebug;return a?.courtyardLoaded&&a?.protagonistLoaded&&!a.fatal&&d?.room===r&&d.frameCount>3&&!d.paused&&!d.dialogOpen&&document.getElementById("todayPanel").hidden&&!document.getElementById("sceneTransition").classList.contains("is-active")&&!document.querySelector("dialog[open]")&&(r==="court"||d.getSectorStatus().loaded);},room,{timeout:90000,polling:100});}
 async function teleport(page,x,z,actor){await page.evaluate(({x,z})=>{const d=window.__auroraDebug;d.player.position.set(x,0,z);d.collider.position.set(x,.86,z);d.camera.target.set(x,1.05,z);},{x,z});if(actor)await page.waitForFunction(id=>window.__auroraDebug.getNearbyActor()===id,actor,{timeout:20000,polling:50});}
 const seed=({house,registration=5,room="hall",x=0,z=-53.2})=>{
   if(localStorage.getItem("aurora-pilot-v1"))return;
@@ -30,8 +30,12 @@ try{
     await teleport(page,0,-1.0);
     const before=await page.evaluate(()=>window.__auroraDebug.player.position.z);
     const canvas=page.locator("#renderCanvas");await canvas.focus();
+    // The room loads during the fade, before the input gate reopens.
     await page.keyboard.down("w");
-    await page.waitForFunction(old=>window.__auroraDebug.player.position.z<old-1.4,before,{timeout:20000,polling:100});await page.keyboard.up("w");
+    try{
+      await page.waitForFunction(()=>window.__auroraDebug.input.down<0,null,{timeout:5000});
+      await page.waitForFunction(old=>window.__auroraDebug.player.position.z<old-1.4,before,{timeout:20000,polling:100});
+    }finally{await page.keyboard.up("w");}
     assert((await page.evaluate(()=>window.__auroraDebug.player.position.z))<-2.18);
     await page.waitForFunction(h=>document.getElementById("miniMapCoords").textContent==="Dormitório "+h,house);
     await page.locator("#miniMapPanel").tap();await page.locator('[data-map-sector="'+room+'"]').waitFor({state:"visible"});

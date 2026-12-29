@@ -36,6 +36,31 @@ async function journal(page){
   assert.equal(await journal.locator('[data-chapter-id="y1_ch03"]').getAttribute("data-state"),"locked");
   return journal;
 }
+async function assertResearchBoundary(journal,reported){
+  // The Elowen consultation is now genuinely implemented, not planned.
+  // It becomes available only after the verified portrait report. It must
+  // not be completed by the report or unlock its downstream safety gate.
+  for(const [id,state] of [
+    ["y1_ch02_elowen",reported?"available":"locked"],
+    ["y1_ch02_authorization","locked"],
+    ["y1_ch03_first_glyph","locked"],
+    ["y1_ch03_glyph","locked"],
+    ["y1_ch04_night","locked"],
+    ["y1_ch11_seal","locked"],
+    ["y1_ch02_catalog","planned"]
+  ])assert.equal(await journal.locator('[data-mission-id="'+id+'"]').getAttribute("data-state"),state,id);
+}
+function assertNoResearchAdvance(story){
+  const research=story.narrativeProgress?.research;
+  assert.equal(research?.consulted??false,false);
+  assert.equal(research?.authorized??false,false);
+  assert.equal(research?.inspected??false,false);
+  assert.equal(research?.ghostConsulted??false,false);
+  assert.deepEqual(research?.runes??[],[]);
+  assert.equal(research?.reviewed??false,false);
+  assert.equal(research?.night??null,null);
+  assert.equal(research?.seal??false,false);
+}
 const lessonTap=(p,id)=>p.locator("#lessonDialog [data-lesson-action='"+id+"']").tap();
 async function completeLesson(page,lesson){
   await page.locator("#lessonDialog [data-lesson-id='"+lesson.id+"']").tap();
@@ -61,6 +86,7 @@ try{
   await page.goto(url,{waitUntil:"domcontentloaded"});await ready(page,"hall");
   let j=await journal(page);
   assert.equal(await j.locator('[data-mission-id="y1_ch02_guardian_report"]').getAttribute("data-state"),"available");
+  await assertResearchBoundary(j,false);assertNoResearchAdvance(await snapshot(page));
   await page.locator("#narrativeClose").tap();await page.locator("#todayClose").tap();
   await arrive(page,"portrait",-26.6,-37.6);await page.locator("#touchInteract").tap();
   assert((await page.locator("#dialogText").innerText()).includes("Uma anotação à luz"));
@@ -71,7 +97,10 @@ try{
   await page.locator("#dialogClose").tap();
   // Complete both prerequisite lessons through actual teacher dialogue and actions.
   await page.locator("#todayToggle").tap();await page.locator("#lessonOpen").tap();
-  for(const lesson of LESSONS)await completeLesson(page,lesson);
+  const prerequisiteIds=["y1_magia_01","y1_historia_01"];
+  const prerequisites=LESSONS.filter(lesson=>prerequisiteIds.includes(lesson.id));
+  assert.equal(prerequisites.length,prerequisiteIds.length,"Both real prerequisite lessons must exist");
+  for(const lesson of prerequisites)await completeLesson(page,lesson);
   await page.locator("#lessonDialog .lesson-close").first().tap();await page.locator("#todayClose").tap();
   // Actually reveal the existing annotation using the mobile Lumen interaction.
   await arrive(page,"discovery-guardian-seal",-27.6,-36.2);await page.locator("#touchInteract").tap();
@@ -82,20 +111,25 @@ try{
   await page.locator('[data-narrative-answer="definitive"]').tap();
   assert((await page.locator("#dialogText").innerText()).includes("não comprova"));
   assert.equal((await snapshot(page)).narrativeProgress.guardian.reported,false);
+  assertNoResearchAdvance(await snapshot(page));
   await page.locator('[data-narrative-answer="provisional"]').tap();
   assert((await page.locator("#dialogText").innerText()).includes("Missão concluída"));
   await page.locator("#dialogClose").tap();
   const after=await snapshot(page);
   assert.deepEqual(after.narrativeProgress.guardian,{accepted:true,reported:true});
+  assertNoResearchAdvance(after);
+  assert.deepEqual(Object.keys(after.lessonProgress.records).sort(),[...prerequisiteIds].sort());
   assert.equal(after.actionDay,2);
   j=await journal(page);
   assert.equal(await j.locator('[data-mission-id="y1_ch02_guardian_report"]').getAttribute("data-state"),"complete");
-  assert.equal(await j.locator('[data-mission-id="y1_ch02_elowen"]').getAttribute("data-state"),"planned");
+  await assertResearchBoundary(j,true);
   await page.locator("#narrativeClose").tap();await page.locator("#todayClose").tap();
   await page.locator("#compass").tap();assert((await page.locator("#bookPages").innerText()).includes("leitura provisória contextualizada"));
   await page.locator("#bookClose").tap();
   await page.reload({waitUntil:"domcontentloaded"});await ready(page,"hall");
   assert.deepEqual((await snapshot(page)).narrativeProgress,after.narrativeProgress);
+  j=await journal(page);await assertResearchBoundary(j,true);
+  await page.locator("#narrativeClose").tap();await page.locator("#todayClose").tap();
   await page.locator("#journeyButton").tap();
   const [download]=await Promise.all([page.waitForEvent("download"),page.locator("#exportSave").tap()]);
   const file=await download.path();
@@ -107,6 +141,10 @@ try{
     await Promise.all([target.waitForEvent("domcontentloaded"),target.locator("#saveFile").setInputFiles(file)]);
     await ready(target,"hall");
     assert.deepEqual((await snapshot(target)).narrativeProgress,after.narrativeProgress);
+    assertNoResearchAdvance(await snapshot(target));
+    await target.locator("#todayToggle").click();await target.locator("#narrativeAgenda button").click();
+    await assertResearchBoundary(target.locator("#narrativeDialog"),true);
+    await target.locator("#narrativeClose").click();await target.locator("#todayClose").click();
     await arrive(target,"portrait",-26.6,-37.6);await target.keyboard.press("e");
     assert((await target.locator("#dialogText").innerText()).includes("já está registrada"));
     assert.deepEqual((await snapshot(target)).narrativeProgress,after.narrativeProgress);

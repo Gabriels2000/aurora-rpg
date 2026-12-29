@@ -10,10 +10,32 @@ const browser=useWebKit?await webkit.launch({headless:true}):await chromium.laun
 const desktop=await browser.newContext({viewport:{width:1280,height:720},acceptDownloads:true});
 const errors=[],external=[];
 function inspect(p){p.on("pageerror",e=>errors.push(e.message));p.on("console",m=>{if(m.type()==="error")errors.push(m.text());});p.on("request",r=>{if(!r.url().startsWith(url+"/")&&!r.url().startsWith("blob:"))external.push(r.url());});}
-async function ready(p,room){await p.waitForFunction(r=>{const a=window.__auroraAssetStatus?.(),d=window.__auroraDebug;return a?.courtyardLoaded&&a?.protagonistLoaded&&a?.metadataLoaded&&!a?.fatal&&d?.room===r&&d.frameCount>3&&(!r.startsWith("academic-")||d.getSectorStatus().activeSectorId===r);},room,{timeout:90000,polling:100});}
+// The selected sector becomes visible at the first transition timeout, but
+// real movement remains intentionally gated until the second timeout clears
+// the overlay. Await both the live gameplay guard and a subsequent frame.
+async function inputReady(p){
+  await p.waitForFunction(()=>{const d=window.__auroraDebug;return d&&!d.paused&&!d.dialogOpen&&document.getElementById("todayPanel")?.hidden&&!document.getElementById("sceneTransition")?.classList.contains("is-active")&&!document.querySelector("dialog[open]");},undefined,{timeout:30000,polling:50});
+  const frame=await p.evaluate(()=>window.__auroraDebug.frameCount);
+  await p.waitForFunction(frame=>{const d=window.__auroraDebug;return d.frameCount>frame&&!d.paused&&!d.dialogOpen&&document.getElementById("todayPanel")?.hidden&&!document.getElementById("sceneTransition")?.classList.contains("is-active")&&!document.querySelector("dialog[open]");},frame,{timeout:30000,polling:50});
+}
+async function ready(p,room){
+  await p.waitForFunction(r=>{const a=window.__auroraAssetStatus?.(),d=window.__auroraDebug;return a?.courtyardLoaded&&a?.protagonistLoaded&&a?.metadataLoaded&&!a?.fatal&&d?.room===r&&d.frameCount>3&&(!r.startsWith("academic-")||d.getSectorStatus().activeSectorId===r);},room,{timeout:90000,polling:100});
+  await inputReady(p);
+}
 async function moveTo(p,id,x,z){await p.evaluate(({x,z})=>{const d=window.__auroraDebug;d.player.position.set(x,0,z);d.collider.position.set(x,.86,z);d.camera.target.set(x,2.25,z);},{x,z});if(id)await p.waitForFunction(id=>window.__auroraDebug.getNearbyActor()===id,id,{timeout:30000,polling:100});}
 async function text(p,text){await p.waitForFunction(t=>document.querySelector("#dialogText").textContent.includes(t),text,{timeout:30000,polling:100});}
-async function walk(p,key,axis,target,greater){await p.keyboard.down(key);try{await p.waitForFunction(({axis,target,greater})=>{const v=window.__auroraDebug.player.position[axis];return greater?v>target:v<target;},{axis,target,greater},{timeout:30000,polling:50});}finally{await p.keyboard.up(key);}}
+async function walk(p,key,axis,target,greater){
+  await inputReady(p);
+  const start=await p.evaluate(axis=>window.__auroraDebug.player.position[axis],axis);
+  assert(greater?start<target:start>target,"Movement target must not already be satisfied before keydown");
+  await p.keyboard.down(key);
+  try{
+    // Distinguish rejected input from a genuine walk/collision failure;
+    // never reposition or retry the key to mask a gameplay regression.
+    await p.waitForFunction(key=>{const v=window.__auroraDebug?.input;return key==="d"?v?.right===1:key==="a"?v?.right===-1:key==="w"?v?.down===-1:v?.down===1;},key,{timeout:5000,polling:50});
+    await p.waitForFunction(({axis,target,greater})=>{const v=window.__auroraDebug.player.position[axis];return greater?v>target:v<target;},{axis,target,greater},{timeout:30000,polling:50});
+  }finally{await p.keyboard.up(key);}
+}
 async function stairs(p,dest){await moveTo(p,"academic-stairs",0,6.7);await p.keyboard.press("e");await p.locator(`[data-academic-sector="${dest}"]`).click();await ready(p,dest);}
 const page=await desktop.newPage();inspect(page);
 try{

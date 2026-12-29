@@ -197,6 +197,153 @@ export function makeCourtyardFacade(scene) {
       box(.33,.57,.08,x,y,z+1.43,colors.glass,luminous);
     }
   }
+  // Original architectural pieces have an independent safety boundary. The
+  // terrain finish merges into the same opaque batch without hiding its bounds.
+  function bounds(mesh){
+    mesh.computeWorldMatrix(true);
+    const b=mesh.getBoundingInfo().boundingBox;
+    return {minX:b.minimumWorld.x,maxX:b.maximumWorld.x,minY:b.minimumWorld.y,maxY:b.maximumWorld.y,minZ:b.minimumWorld.z,maxZ:b.maximumWorld.z};
+  }
+  const facadeZMax={opaque:Math.max(...opaque.map(m=>bounds(m).maxZ)),luminous:Math.max(...luminous.map(m=>bounds(m).maxZ))};
+  if(facadeZMax.opaque>=-12.2||facadeZMax.luminous>=-12.2)throw Error("Courtyard architecture clearance");
+  const terrainBounds=[];
+  // Baked ground is a 42×34m slab, top plane y=.012. Only flush color relief
+  // (<.026m) may be over the walkable lawn. Any upright element belongs
+  // strictly outside the original full walkable rectangle (not just inset).
+  function terrain(mesh,kind){
+    const b=bounds(mesh);
+    const clear=b.maxX<=-12.05||b.minX>=12.05||b.maxZ<=-12.05||b.minZ>=13.05;
+    if(kind==="edge"&&!clear)throw Error("Courtyard edge overlaps walkable rectangle");
+    if(kind==="moss"&&b.maxY>.026)throw Error("Courtyard lawn relief is not flush");
+    if(kind==="base"&&b.maxY>-.02)throw Error("Courtyard foundation above terrain");
+    terrainBounds.push({kind,...b});
+    return mesh;
+  }
+  const hash=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v);};
+  function customTerrain(name,positions,indices,uv,color,kind,vertexColors=null){
+    const mesh=new Mesh(name,scene),normals=[];
+    // Mesh is double-sided for low open relief; opposite render indices
+    // must not cancel each other during normal accumulation.
+    const seen=new Set(),normalIndices=[];
+    for(let i=0;i<indices.length;i+=3){
+      const tri=indices.slice(i,i+3),key=[...tri].sort((a,b)=>a-b).join(",");
+      if(!seen.has(key)){seen.add(key);normalIndices.push(...tri);}
+    }
+    VertexData.ComputeNormals(positions,normalIndices,normals);
+    if(name.includes("moss coloration")||name.includes("ground leaf"))
+      for(let i=0;i<normals.length;i+=3){normals[i]=0;normals[i+1]=1;normals[i+2]=0;}
+    mesh.setVerticesData(VertexBuffer.PositionKind,positions);
+    mesh.setVerticesData(VertexBuffer.NormalKind,normals);
+    mesh.setVerticesData(VertexBuffer.UVKind,uv);
+    mesh.setIndices(indices);
+    tint(mesh,color);
+    if(vertexColors)mesh.setVerticesData(VertexBuffer.ColorKind,vertexColors);
+    return terrain(mesh,kind);
+  }
+  // A beveled earth/stone cut beneath the existing ground visually anchors
+  // the little landscape. The ragged corners remain below the baked slab.
+  const footprint=(w,d,c)=>[[-w+c,-d],[w-c,-d],[w,-d+c],[w,d-c],[w-c,d],[-w+c,d],[-w,d-c],[-w,-d+c]];
+  {
+    const pos=[],uv=[],idx=[],vc=[];
+    const layers=[[20.94,16.94,.18,-.34,"#10170e"],[20.86,16.86,.22,-.51,"#0b1009"],[20.61,16.61,.32,-.78,"#080b07"]];
+    for(const [w,d,c,y,color] of layers)for(const [x,z] of footprint(w,d,c)){
+      pos.push(x,y,z);uv.push((x+21)/42,(z+17)/34);const rgb=Color3.FromHexString(color);vc.push(rgb.r,rgb.g,rgb.b,1);
+    }
+    for(let k=0;k<layers.length-1;k++)for(let i=0;i<8;i++){
+      const j=(i+1)%8,a=k*8+i,b=k*8+j;idx.push(a,b,a+8,b,b+8,a+8,a,a+8,b,b,a+8,b+8);
+    }
+    customTerrain("courtyard cut earth",pos,idx,uv,"#1d211a","base",vc);
+  }
+  // Irregular ashlar fragments: faceted, not rigid box planters. Staggered
+  // broken runs leave the original gate, path, and existing objects alone.
+  const stones=["#19251c","#20291e","#2b3024","#1e2b21","#273024"];
+  function roughStone(x,z,w,d,h,n){
+    const pos=[],uv=[],idx=[],vc=[],sides=6;
+    const color=Color3.FromHexString(stones[n%stones.length]);
+    for(let layer=0;layer<3;layer++)for(let j=0;j<sides;j++){
+      const a=2*Math.PI*j/sides,rad=(.89+.2*hash(n*17+j))*(layer===0?.82:layer===1?1:.85);
+      const px=x+Math.cos(a)*w/2*rad,pz=z+Math.sin(a)*d/2*rad;
+      pos.push(px,layer===0?.024:layer===1?h*.49:h*(.82+.18*hash(n+j+17)),pz);
+      uv.push((px-x+w/2)/w,(pz-z+d/2)/d);
+      const f=layer===0?.65:layer===1?.88:1.04;vc.push(color.r*f,color.g*f,color.b*f,1);
+    }
+    for(let layer=0;layer<2;layer++)for(let j=0;j<sides;j++){
+      const k=(j+1)%sides,a=layer*sides+j,b=layer*sides+k;
+      idx.push(a,b,a+sides,b,b+sides,a+sides,a,a+sides,b,b,a+sides,b+sides);
+    }
+    for(let j=1;j<sides-1;j++)idx.push(2*sides,2*sides+j,2*sides+j+1,2*sides,2*sides+j+1,2*sides+j);
+    return customTerrain("court weathered edging",pos,idx,uv,stones[n%stones.length],"edge",vc);
+  }
+  for(const side of [-1,1]){
+    for(let i=0;i<16;i++){
+      if(i%5===3||i===14)continue;
+      const n=i+(side>0?29:0),z=-10.35+i*1.43;
+      roughStone(side*(12.87+.14*hash(n)),z,.76+.12*hash(n+1),1.29+.20*hash(n+2),.17+.11*hash(n+3),n);
+      if(i%3===1)roughStone(side*(13.44+.10*hash(n+4)),z+.25,.57,.53,.13,n+71);
+    }
+  }
+  // Front broken boundary, with a generous open visual approach in the
+  // center and around the existing Gardens gate on the right-hand side.
+  for(let i=0;i<12;i++){
+    const x=-11.1+i*1.55;
+    if(Math.abs(x)<2.75||x>6.65)continue;
+    roughStone(x,13.66+.12*hash(i+101),1.14+.20*hash(i+111),.53,.17+.09*hash(i+121),i+101);
+  }
+  // Small flat mottled moss patches add local color to the otherwise broad
+  // grass, never placed over the central paver path, gate, or tall furniture.
+  const mossLight=["#0b1807","#0e1b0a","#0d1708","#101909"],mossEdge="#0d120b";
+  function mossPatch(x,z,w,d,n,kind="moss",y=.024){
+    const pos=[x,y,z],uv=[.5,.5],idx=[],vc=[];
+    const middle=Color3.FromHexString(mossLight[n%mossLight.length]),edge=Color3.FromHexString(mossEdge),sides=8;
+    vc.push(middle.r,middle.g,middle.b,1);
+    for(let i=0;i<sides;i++){
+      const a=i*Math.PI*2/sides,rad=.76+.24*hash(n*13+i);
+      const xx=x+Math.cos(a)*w/2*rad,zz=z+Math.sin(a)*d/2*rad;
+      pos.push(xx,y,zz);uv.push((xx-x+w/2)/w,(zz-z+d/2)/d);vc.push(edge.r,edge.g,edge.b,1);
+    }
+    for(let i=1;i<=sides;i++){const j=i===sides?1:i+1;idx.push(0,i,j,0,j,i);}
+    customTerrain("courtyard moss coloration",pos,idx,uv,mossEdge,kind,vc);
+  }
+  for(const side of [-1,1])for(let i=0;i<10;i++){
+    // One scattered patch per broad lawn area; no new paths.
+    const n=150+i+(side>0?30:0),z=-9.7+i*2.32+.45*hash(150+i);
+    const x=side*(5.25+4.8*hash(n));
+    if(side>0&&z>9)continue; // keep Gardens entry visibly clear
+    mossPatch(x,z,1.45+1.10*hash(n+1),.83+.90*hash(n+2),n);
+  }
+  // Clumps of low leaves and roots at the foot of the old perimeter trees.
+  // Each blade is an angular double-sided leaf, all one opaque batch.
+  for(const side of [-1,1])for(let i=0;i<5;i++)
+    mossPatch(side*13.18,-9.2+i*4.85,1.75,3.2,410+i+(side>0?5:0),"edge");
+  const leafColors=["#071906","#0b1e09","#122709","#17260c"];
+  function tuft(x,z,n,scale=1){
+    const positions=[],uv=[],idx=[],vc=[];
+    for(let i=0;i<6;i++){
+      const angle=(i/6)*Math.PI*2+.5*hash(n+i),len=(.27+.31*hash(n*7+i))*scale,width=.09*scale;
+      const dx=Math.cos(angle),dz=Math.sin(angle),px=-dz,pz=dx;
+      const base=positions.length/3,verts=[
+        [x+px*width*.3,.025,z+pz*width*.3],
+        [x-px*width*.3,.025,z-pz*width*.3],
+        [x+dx*len*.40+px*width,.15*scale,z+dz*len*.40+pz*width],
+        [x+dx*len*.40-px*width,.15*scale,z+dz*len*.40-pz*width],
+        [x+dx*len,.24*scale,z+dz*len]
+      ];
+      const rgb=Color3.FromHexString(leafColors[(n+i)%leafColors.length]);
+      for(const [xx,yy,zz] of verts){positions.push(xx,yy,zz);uv.push(.5,.5);vc.push(rgb.r,rgb.g,rgb.b,1);}
+      idx.push(base,base+1,base+2,base+1,base+3,base+2,base+2,base+3,base+4,base,base+2,base+1,base+1,base+2,base+3,base+2,base+4,base+3);
+    }
+    return customTerrain("courtyard fern-like ground leaf",positions,idx,uv,leafColors[n%leafColors.length],"edge",vc);
+  }
+  for(const side of [-1,1])for(let i=0;i<9;i++){
+    const n=220+i+(side>0?31:0),x=side*(14.3+1.25*hash(n)),z=-10.3+i*2.85;
+    mossPatch(x,z,1.45,1.55,n,"edge");
+    roughStone(x+side*.44,z-.36,.72,.65,.25,n);
+    for(let j=0;j<3;j++)tuft(x+side*(j-1)*.43,z+.35+.16*hash(n+j),n+j*5,.75+.34*hash(n+j+4));
+  }
+  for(const x of [-10.8,-7.5,-5.0,4.5,6.15]){
+    const n=Math.round((x+12)*17)+340;tuft(x,14.65,n,.95);tuft(x+.45,14.76,n+3,.70);
+    roughStone(x-.35,14.46,.74,.57,.23,n);
+  }
   function batch(name,parts,emissive=false){
     const m=Mesh.MergeMeshes(parts,true,true);
     m.name=name;
@@ -205,6 +352,7 @@ export function makeCourtyardFacade(scene) {
     mat.maxSimultaneousLights=3;
     if (emissive)mat.emissiveColor=new Color3(.65,.22,.055);
     m.material=mat;m.isPickable=false;m.checkCollisions=false;
+    m.metadata={facadeZMax:emissive?facadeZMax.luminous:facadeZMax.opaque,terrainBounds:emissive?[]:terrainBounds};
     return m;
   }
   return [batch("Aurora First Light | exterior masonry and cedar",opaque),batch("Aurora First Light | lancet amber panes",luminous,true)];

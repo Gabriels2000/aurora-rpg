@@ -8,7 +8,7 @@ page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()
 const get=()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem("aurora-rpg-save-v1"));return {day:s.actionDay,block:s.actionBlockIndex,minute:s.actionMinute??0};});
 async function ready(){await page.goto(url,{waitUntil:"domcontentloaded"});await page.waitForFunction(()=>window.__auroraAssetStatus?.().metadataLoaded&&window.__auroraAssetStatus?.().protagonistLoaded&&window.__auroraDebug?.frameCount>5&&document.querySelector("#scheduleChip")?.textContent.includes("Dia 1"));}
 try{
- await ready();assert.deepEqual(await get(),{day:1,block:2,minute:0});
+ await ready();await page.waitForFunction(()=>window.__auroraDebug?.saveStory()===true&&!!localStorage.getItem("aurora-rpg-save-v1"),undefined,{timeout:30000,polling:100});assert.deepEqual(await get(),{day:1,block:2,minute:0});
  await page.evaluate(()=>{const real=Date.now;Date.now=()=>real()+24*60*60*1000*700;});
  await page.waitForTimeout(1500);assert.deepEqual(await get(),{day:1,block:2,minute:0});
  // Use measured, actual physical travel instead of fixed wall time. On a

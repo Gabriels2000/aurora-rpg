@@ -2,6 +2,7 @@
 // The full existing smoke still gates rotation cycle, facing, WebKit, collision and safe-area.
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
+import {waitMovementReady} from "./movement-ready.mjs";
 import {cameraHalfHeight,CAMERA_ZOOM_MIN,CAMERA_ZOOM_MAX} from "./src/camera-controls.js";
 const url=process.env.CAMERA_TEST_URL||"http://127.0.0.1:4205";
 const browser=await chromium.launch({headless:true,...(process.env.AURORA_CHROMIUM_PATH?{executablePath:process.env.AURORA_CHROMIUM_PATH}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--disable-background-timer-throttling","--disable-renderer-backgrounding","--disable-backgrounding-occluded-windows"]});
@@ -21,7 +22,7 @@ async function layout(page,width,height){
  assert(boxes.zoom.r-boxes.zoom.l>=44&&boxes.zoom.b-boxes.zoom.t>=36,"Zoom touch target too small");
  return boxes.zoom;
 }
-async function rotate(page){const a=await state(page);await page.locator("#cameraRotate").click();const b=await state(page);near(Math.atan2(Math.sin(b.alpha-a.alpha-Math.PI/2),Math.cos(b.alpha-a.alpha-Math.PI/2)),0,.01);near(b.zoom,a.zoom,1e-8);near(b.position.x,a.position.x,.01);near(b.position.z,a.position.z,.01);await page.waitForFunction(old=>window.__auroraDebug.frameCount>old+2,b.frame,{timeout:15000,polling:100});return b;}
+async function rotate(page){const a=await state(page);await page.locator("#cameraRotate").click();const b=await state(page);near(Math.atan2(Math.sin(b.alpha-a.alpha-Math.PI/2),Math.cos(b.alpha-a.alpha-Math.PI/2)),0,.01);near(b.zoom,a.zoom,1e-8);near(b.position.x,a.position.x,.01);near(b.position.z,a.position.z,.01);await page.waitForFunction(old=>window.__auroraDebug.frameCount>old+2,b.frame,{timeout:15000,polling:100});await waitMovementReady(page);return b;}
 async function basis(page){return page.evaluate(()=>{const d=window.__auroraDebug;const f=d.camera.target.subtract(d.camera.position);f.y=0;f.normalize();return {x:f.x,z:f.z,px:d.player.position.x,pz:d.player.position.z};});}
 async function waitWalk(page,direction){await page.waitForFunction(({x,z,px,pz})=>{const d=window.__auroraDebug;return (d.player.position.x-px)*x+(d.player.position.z-pz)*z>.25;},direction,{timeout:20000,polling:70});}
 function seedHall(){if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"hall",x:0,z:-39}));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({version:1,questStep:6,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],registration:5,actionDay:1,actionBlockIndex:2}));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]}));}
@@ -34,7 +35,7 @@ try {
  await desktop.locator("#cameraZoom").click();await waitZoom(desktop,1.25);await desktop.locator("#cameraZoom").click();await waitZoom(desktop,.8);await desktop.locator("#cameraZoom").click();await waitZoom(desktop,1);
  const beforeRotate=await state(desktop);for(let i=0;i<4;i++)await rotate(desktop);near((await state(desktop)).alpha,beforeRotate.alpha,.01);
  await desktop.locator("#cameraZoom").click();await waitZoom(desktop,1.25);await rotate(desktop);const forward=await basis(desktop);
- await desktop.keyboard.down("w");try{await waitWalk(desktop,forward);}finally{await desktop.keyboard.up("w");}
+ await waitMovementReady(desktop);await desktop.keyboard.down("w");try{await waitWalk(desktop,forward);}finally{await desktop.keyboard.up("w");}
  assert((await state(desktop)).lag<1.5,"desktop follow lost");
  console.log("CAMERA_DESKTOP_WHEEL_KEYS_BUTTON_ROTATION_WASD_PASS",JSON.stringify({before:initial.zoom,wheel:wheeled.zoom,walked:await state(desktop)}));await desktop.close();
  const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
@@ -50,7 +51,7 @@ try {
  await mobile.locator("#cameraZoom").tap();await waitZoom(mobile,1);await mobile.locator("#cameraZoom").tap();await waitZoom(mobile,1.25);
  await rotate(mobile);const beforeStick=await state(mobile),dir=await basis(mobile);
  const r=await mobile.locator("#touch").boundingBox(),sx=r.x+r.width/2,sy=r.y+r.height/2;
- await dispatch("touchStart",[{x:sx,y:sy,id:1}]);
+ await waitMovementReady(mobile);await dispatch("touchStart",[{x:sx,y:sy,id:1}]);
  try{await dispatch("touchStart",[{x:sx,y:sy,id:1},{x:220,y:400,id:2}]);await dispatch("touchMove",[{x:sx,y:sy-r.width*.31,id:1},{x:255,y:400,id:2}]);await waitWalk(mobile,dir);near((await state(mobile)).zoom,beforeStick.zoom,.001);
  }finally{await dispatch("touchEnd",[]);}
  await mobile.waitForFunction(()=>window.__auroraDebug.input.down===0&&window.__auroraDebug.input.right===0);
