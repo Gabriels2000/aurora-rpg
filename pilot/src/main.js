@@ -1906,7 +1906,7 @@ function completePortalArrival(){
   if(!portal||Math.hypot(player.position.x-portal.x,player.position.z-portal.z)>portal.radius)return false;
   questStep=1;
   advanceScheduleBlock();
-  completeSchoolEventObjective("year1_arrival_ceremony","arrive_at_portal");
+  completeSchoolEventObjective("year1_arrival_ceremony", "arrive_at_portal");
   saveStory();saveProgress();updateStoryUI();
   return true;
 }
