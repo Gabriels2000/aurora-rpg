@@ -1,3 +1,4 @@
+import {createSoleContactTable} from "./audit-citizen-contact.js";
 import {ambientInFrustum,AMBIENT_CADENCE} from "./enchanted-ambient.js";
 import {citizenActors,socialActorNearby} from "./school-conversations.js";
 import {generatedStudentName} from "./student-names.js";
@@ -265,7 +266,7 @@ function createMeshPool(scene,root){
     mesh.thinInstanceSetBuffer("matrix",new Float32Array(capacity*16),16,false);mesh.thinInstanceCount=0;mesh.setEnabled(false);return mesh;
   };
   const body=Object.fromEntries(Object.entries(PALETTES).map(([k,[robe,faceTone,hair,accent]])=>{
-    const parts=[colored(cyl(0,.87,0,.56,.86,1.13),robe),colored(sph(0,1.34,0,.81,.46,.49),robe),colored(sph(0,1.73,.015,.47,.57,.48),faceTone),colored(sph(0,1.97,-.03,.52,.29,.54),hair),colored(sph(0,1.75,-.16,.51,.41,.24),hair),colored(sph(-.09,1.77,.239,.048,.05,.035),hair),colored(sph(.09,1.77,.239,.048,.05,.035),hair),colored(box(0,1.40,.25,.075,.35,.03),accent),colored(box(0,.32,.22,.4,.05,.03),accent)];
+    const parts=[colored(cyl(0,.87,0,.56,.86,1.13),robe),colored(sph(0,1.34,0,.81,.46,.49),robe),colored(sph(0,1.73,.015,.47,.57,.48),faceTone),colored(sph(0,1.97,-.03,.52,.29,.54),hair),colored(sph(0,1.75,-.16,.51,.41,.24),hair),colored(box(0,1.40,.25,.075,.35,.03),accent),colored(box(0,.32,.22,.4,.05,.03),accent)];
     // Rounded nose, collar and three original uniform clasps. The alternate
     // hairstyle changes the silhouette while preserving the house colors.
     parts.push(colored(sph(0,1.71,.243,.085,.10,.088),faceTone),
@@ -295,6 +296,7 @@ function createMeshPool(scene,root){
   }));
   const boots=prepare("População • botas animadas",[colored(cyl(0,-.13,0,.19,.23,.34),"#293139"),colored(box(0,-.30,.055,.24,.16,.34),"#293139")],CAP*2);
   // Shared instanced sleeves/hands let every citizen gesture without adding individual rigs.
+  const soleHeight=createSoleContactTable(boots.getVerticesData(VertexBuffer.PositionKind));
   const arms=prepare("População • braços e gestos",[colored(sph(0,-.25,0,.19,.51,.20),"#34404b"),colored(sph(0,-.49,.02,.18,.18,.17),"#c8a682")],CAP*2);
   const props={
     book:prepare("População • livros abertos",[colored(box(-.13,0,0,.26,.045,.34),"#796048"),colored(box(.13,0,0,.26,.045,.34),"#796048"),colored(box(-.12,.03,0,.23,.027,.31),"#e2d5b3"),colored(box(.12,.03,0,.23,.027,.31),"#e2d5b3"),colored(box(0,.038,0,.016,.016,.31),"#b39870")],CAP),
@@ -320,7 +322,9 @@ function createMeshPool(scene,root){
       // Lift body on a step, but keep feet grounded on the same route surface.
       put(body[key],counts[key]++,a.x,bob*size,a.z,a.yaw,g.bodyPitch+.022*Math.sin(a.stride)*a.gait,size,.027*Math.sin(a.stride)*a.gait);
       for(const j of [0,1]){const side=j?1:-1,leg=world(.19*side,0),shoulder=world(.38*side,0);
-        put(boots,i*2+j,leg.x,.38*size,leg.z,a.yaw,Math.sin(a.stride+j*Math.PI)*.32*a.gait,size);
+        const footPitch=Math.sin(a.stride+j*Math.PI)*.32*a.gait;
+        const lift=Math.max(0,Math.sin(a.stride+j*Math.PI))*.095*a.gait;
+        put(boots,i*2+j,leg.x,(soleHeight(footPitch)+lift)*size,leg.z,a.yaw,footPitch,size);
         const pitch=Math.sin(a.stride+j*Math.PI+Math.PI)*.25*a.gait+(j?g.rightPitch:g.leftPitch)*(1-a.gait);
         put(arms,i*2+j,shoulder.x,(1.34+bob)*size,shoulder.z,a.yaw,pitch,size,j?g.rightRoll:g.leftRoll);
       }

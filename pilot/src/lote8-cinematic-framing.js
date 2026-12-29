@@ -7,5 +7,5 @@ export function magicReviewComposition(blend,aspect,reducedMotion=false){
  // Wide view -> closer inspection of the target -> wide view. A short,
  // smooth arc, modest pan and no abrupt field-of-view change.
  return {alpha:Math.PI/2-.30+.14*b,beta:1.06-.06*b,radius:6,
-  targetX:.03+.16*b,targetY:.76+.06*b,halfHeight:Math.max(1.52-.17*b,(1.58+.16*b)/a)};
+  targetX:-.04+.10*b,targetY:.78+.06*b,halfHeight:Math.max(1.58-.13*b,(1.63+.11*b)/a)};
 }

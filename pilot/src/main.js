@@ -1,3 +1,5 @@
+import {mountLanternGlass} from "./audit-lantern-glass.js";
+import {citizenBodyBlocksStep} from "./audit-citizen-contact.js";
 import {resolveRenderPolicy,QUALITY_DPR} from "./audit-render-policy.js";
 import {contextualActor,registrationNeedsLumen} from "./audit-interactions.js";
 import {nextSectorEdge,findGuidePath,paintGuidePath,clearGuideSegment} from "./mission-guidance.js";
@@ -504,6 +506,7 @@ let narrativeProgress=emptyNarrativeProgress(),narrativeUI=null;
 let campaignProgress=emptyCampaignProgress();
 let spellUnlocked = false;
 let litLanterns = [];
+let lanternGlass=null;
 let selectedHouse = null;
 const sectorManager = new SectorManager();
 let atriumSurfaceId=null,atriumReturn=false;
@@ -1109,6 +1112,8 @@ let nearbyActor = null;
 let dialogOpen = false;
 let afterCourtyardCutsceneStarted = false;
 function updateStoryUI() {
+  lanternGlass?.sync(litLanterns);
+  for(const target of lanternTargets){target.lit=litLanterns.includes(target.id);}
   const step = objective();
   document.getElementById("questTitle").textContent = step.title;
   document.getElementById("questDetail").textContent =
@@ -2644,6 +2649,9 @@ let courtyardMeta = null;
 const miniMapCanvas = document.getElementById("miniMapCanvas");
 const miniMapContext = miniMapCanvas?.getContext("2d") || null;
 let miniMapRenderCount = 0;
+const miniMapBase=document.createElement("canvas");
+const miniMapBaseContext=miniMapBase.getContext("2d");
+let miniMapBaseKey="",miniMapBaseBuilds=0;
 const mapDialog=document.getElementById("castleMap"),atlasCanvas=document.getElementById("atlasCanvas");
 let atlasSector="court",atlasZoom=1,atlasPan={x:0,y:0},atlasLogical={w:1,h:1},atlasDiscoveryRecords=[];
 let guidedSector=null,guideMaster=null,guideMasterKey="",guideCache=null;
@@ -2845,17 +2853,22 @@ function renderMiniMap() {
   const sx = Math.min((width-pad*2)/(bounds.maxX-bounds.minX),(height-pad*2)/(bounds.maxZ-bounds.minZ)),sz=sx;
   const offsetX=(width-(bounds.maxX-bounds.minX)*sx)/2,offsetY=(height-(bounds.maxZ-bounds.minZ)*sz)/2;
   const point = (x,z) => ({ x: offsetX + (bounds.maxX - x) * sx, y: offsetY + (z - bounds.minZ) * sz });
-  const rect = area => {
-    const topLeft = point(area.minX, area.maxZ), bottomRight = point(area.maxX, area.minZ);
-    ctx.fillRect(topLeft.x, topLeft.y, bottomRight.x - topLeft.x, bottomRight.y - topLeft.y);
-  };
+  // Static plan is rasterized once per actual geometry/permission change.
+  // Moving arrow, objective and path remain live on the original canvas.
+  const baseKey=JSON.stringify([activeRoom(),width,height,map.bounds,map.walkable,map.obstacles,map.waterAreas,(map.rooms??[]).map(r=>[r.id,r.locked,r.minX,r.maxX,r.minZ,r.maxZ])]);
+  const bctx=miniMapBaseContext;
+  if(bctx&&baseKey!==miniMapBaseKey){
+    miniMapBase.width=width;miniMapBase.height=height;miniMapBaseKey=baseKey;miniMapBaseBuilds++;
+    const rect=area=>{const tl=point(area.minX,area.maxZ),br=point(area.maxX,area.minZ);bctx.fillRect(tl.x,tl.y,br.x-tl.x,br.y-tl.y);};
+    bctx.fillStyle="#0b1926";bctx.fillRect(0,0,width,height);
+    bctx.strokeStyle="#91aab455";bctx.lineWidth=1;bctx.strokeRect(pad,pad,width-pad*2,height-pad*2);
+    bctx.fillStyle="#527b6b66";(map.walkable||[]).forEach(rect);
+    bctx.fillStyle="#53636c";(map.obstacles||[]).forEach(rect);
+    if(map.waterAreas){bctx.fillStyle="#477f8e";map.waterAreas.forEach(rect);}
+    if(academicId)paintLockedAtlasVeil(bctx,map.rooms,r=>{const p=point(r.maxX,r.minZ);return [p.x,p.y,(r.maxX-r.minX)*sx,(r.maxZ-r.minZ)*sz];},{mini:true});
+  }
   ctx.clearRect(0,0,width,height);
-  ctx.fillStyle = "#0b1926"; ctx.fillRect(0,0,width,height);
-  ctx.strokeStyle = "#91aab455"; ctx.lineWidth = 1; ctx.strokeRect(pad,pad,width-pad*2,height-pad*2);
-  ctx.fillStyle = "#527b6b66"; (map.walkable || []).forEach(rect);
-  ctx.fillStyle = "#53636c"; (map.obstacles || []).forEach(rect);
-  if(map.waterAreas){ctx.fillStyle="#477f8e";map.waterAreas.forEach(rect);}
-  if(academicId)paintLockedAtlasVeil(ctx,map.rooms,r=>{const p=point(r.maxX,r.minZ);return [p.x,p.y,(r.maxX-r.minX)*sx,(r.maxZ-r.minZ)*sz];},{mini:true});
+  if(bctx)ctx.drawImage(miniMapBase,0,0);
   const destination=activeGuideTarget(map),path=guidePath(map,destination);
   paintGuidePath(ctx,path,point);updateWorldGuide(path);
   if(destination){const p=point(destination.x,destination.z);ctx.beginPath();ctx.arc(p.x,p.y,4.5,0,Math.PI*2);ctx.fillStyle="#efbd6c";ctx.fill();}
@@ -2875,7 +2888,7 @@ function renderMiniMap() {
   ctx.fillStyle = "#d8e5e8"; ctx.font = "bold 8px system-ui"; ctx.fillText("N",width-13,9);
   miniMapRenderCount++;
 }
-window.__auroraMiniMapStatus = () => ({ ready: Boolean(miniMapContext && courtyardMeta), renderCount: miniMapRenderCount,
+window.__auroraMiniMapStatus = () => ({ ready: Boolean(miniMapContext && courtyardMeta), renderCount: miniMapRenderCount, baseBuilds:miniMapBaseBuilds,
   anchorCount: Object.keys(courtyardMeta?.anchors || {}).length, player: { x: player.position.x, z: player.position.z } });
 fetch("/assets/courtyard_meta.json").then(response => {
   if (!response.ok) throw new Error("courtyard_meta.json HTTP " + response.status);
@@ -3032,8 +3045,10 @@ scene.onBeforeRenderObservable.add(() => {
       const second=atriumRuntimeStep(afterX,tryX,nextZ,state,isMovementBlocked);
       const afterZ=second.ok?second:afterX;blockedZ=!second.ok;tryZ=afterZ.z;atriumSurfaceId=afterZ.surfaceId??null;
     }else{
-      blockedX=blocksStep(player.position.x,player.position.z,nextX,player.position.z);tryX=blockedX?player.position.x:nextX;
-      blockedZ=blocksStep(tryX,player.position.z,tryX,nextZ);tryZ=blockedZ?player.position.z:nextZ;
+      const citizens=hasLocalSector()?populationSocialActors():[];
+      const from={x:player.position.x,z:player.position.z};
+      blockedX=blocksStep(from.x,from.z,nextX,from.z)||citizenBodyBlocksStep(from,{x:nextX,z:from.z},citizens);tryX=blockedX?from.x:nextX;
+      blockedZ=blocksStep(tryX,from.z,tryX,nextZ)||citizenBodyBlocksStep({x:tryX,z:from.z},{x:tryX,z:nextZ},citizens);tryZ=blockedZ?from.z:nextZ;
     }
     lastMovementDebug = {
       dt, paused: pauseMovement, keys: [...keys],
@@ -3216,7 +3231,7 @@ let courtyardSurfaceCalibration=[];
 let courtyardDrawCalls = 0;
 let courtyardStaticMeshesFrozen = 0;
 let courtyardStaticMaterialsFrozen = 0;
-window.__auroraAssetStatus = () => ({ courtyardLoaded, protagonistLoaded, metadataLoaded: Boolean(courtyardMeta), fatal: hasFatalError, colliderIds: courtyardMeta?.obstacles?.map(item => item.id) || [], courtyardTriangles, courtyardDrawCalls, courtyardStaticMeshesFrozen, courtyardStaticMaterialsFrozen, mentorDaisAudit, courtyardSurfaceCalibration });
+window.__auroraAssetStatus = () => ({ courtyardLoaded, protagonistLoaded, metadataLoaded: Boolean(courtyardMeta), fatal: hasFatalError, colliderIds: courtyardMeta?.obstacles?.map(item => item.id) || [], courtyardTriangles, courtyardDrawCalls, courtyardStaticMeshesFrozen, courtyardStaticMaterialsFrozen, mentorDaisAudit, courtyardSurfaceCalibration, lanternGlass:lanternGlass?.stats()??null });
 window.__auroraHasFatalError = () => hasFatalError;
 let protagonistWalkGroup = null;
 let protagonistIdleGroup = null;
@@ -3409,6 +3424,9 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
       const calibration=calibrateCourtyardSurface(material);
       if(calibration)courtyardSurfaceCalibration.push(calibration);
     });
+    const glass=result.meshes.find(m=>m.material?.name==="Amber window glass");
+    lanternGlass=mountLanternGlass(glass,scene,litLanterns);
+    console.info("AURORA_COURTYARD_LANTERN_GLASS",lanternGlass?.stats()??"unverified");
     console.info("AURORA_COURTYARD_SURFACE_CALIBRATION",JSON.stringify(courtyardSurfaceCalibration));
     // Details on the approach side of the baked teacher. Keep her original
     // silhouette and interaction anchor. Merge matching pieces into static batches.
