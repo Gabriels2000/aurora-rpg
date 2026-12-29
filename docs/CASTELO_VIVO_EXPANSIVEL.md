@@ -1,6 +1,6 @@
 # Castelo Vivo e Expansível — Plano oficial de produção
 
-**Versão:** 1.0.0  
+**Versão:** 1.2.0  
 **Status:** regra canônica aprovada; planejamento completo; implementação 3D por vertical slices.  
 **Branch de produção de código:** `rebuild/blender-babylon-pilot`.  
 **Escopo atual:** 1º ano, uma área jogável por vez. Nenhuma das áreas listadas abaixo, exceto o Pátio da Academia já existente, deve ser tratada como implementada.
@@ -226,3 +226,135 @@ Se um critério falhar, a ala não está pronta. Reverter o commit específico d
 - Portas seladas e cutscene genérica de abertura: NÃO IMPLEMENTADO.
 - Diário completo e descoberta de alas: NÃO IMPLEMENTADO.
 - Teste físico em iPhone Safari e Intel UHD 620: NÃO MEDIDO.
+
+## 11. Inventário canônico e limite do catálogo
+
+O inventário canônico contém **41 áreas acadêmicas**. A expansão abaixo acrescenta **26 microáreas arquitetônicas complementares**, integradas às áreas-mãe; elas não inflacionam o contador de áreas acadêmicas nem exigem 26 novos GLBs. Cada microárea tem função própria, desbloqueio progressivo, objetos-chave e carregamento sob demanda.
+
+## 12. Microáreas complementares — Ano 1 e Ano 2
+
+- **Antecâmara das Chaves:** recepção; painel de permissões, fechaduras rúnicas e livro de autorizações.
+- **Claustro dos Arcos:** ligação do Pátio; circulação, encontros e atalhos descobertos.
+- **Ponte Coberta do Pátio:** ligação protegida entre setores; parapeitos, colunas e placas de orientação.
+- **Galeria dos Brasões:** salão de cerimônias; história das três casas e consulta de feitos.
+- **Sala dos Mapas de Orientação:** recepção; mapa mural e rotas já descobertas.
+- **Corredor dos Retratos Iniciais:** galerias; conversas, pistas e senha individual.
+- **Terraço do Relógio:** torre; observação celeste e inscrições de manutenção.
+- **Sala de Cartografia Celeste:** observatório; mapas de constelações ensinadas.
+- **Câmara de Instrumentos Astronômicos:** observatório; calibração e comparação de observações.
+
+Essas áreas permanecem **PLANNED** até existir geometria, colisão, interação, save, mapa e validação no jogo. Não são declaradas jogáveis por constarem no cânone.
+
+## 13. Microáreas complementares — Ano 3 e Ano 4
+
+- **Galeria de Preparação de Expedições:** armários de campo, mapa de rota e conferência de autorização.
+- **Depósito de Conservação:** armazenamento protegido de amostras catalogadas.
+- **Sala de Catalogação de Relíquias:** procedência, estado e contexto de objetos históricos.
+- **Passagem dos Contrafortes:** rota subterrânea, portas de manutenção e marcas arquitetônicas.
+- **Oficina de Restauração Arcana:** bancada de precisão e reparo supervisionado de inscrições.
+- **Galeria de Mapas Históricos:** plantas antigas, comparação arquitetônica e pistas de alterações.
+
+## 14. Microáreas complementares — Ano 5 e Ano 6
+
+- **Sala do Conselho Acadêmico:** atas, decisões e audiências autorizadas.
+- **Câmara Diplomática:** delegações, credenciais e missões institucionais.
+- **Arquivo de Tratados:** pesquisa de acordos e consequências políticas.
+- **Estação de Portais Selados:** estudo de destinos e validação de autorização; sem teleporte livre.
+- **Sala de Cartografia de Rotas:** planejamento entre regiões já descobertas.
+
+## 15. Microáreas complementares — Ano 7 e Ano 8
+
+- **Câmara de Mediação:** conflitos estudantis, acordos e consequências persistentes.
+- **Sala de Audiências:** processos formais e decisões proporcionais.
+- **Ateliê de Projeto Final:** pesquisa e apresentação de especialização.
+- **Galeria do Legado:** consulta a marcos e consequências históricas conquistadas.
+- **Mirante dos Fundadores:** leitura final da história institucional.
+- **Cúpula Interna do Relógio:** mecanismo arquitetônico, passarelas protegidas e conclusão da rota da torre.
+
+## 16. Expansão das três alas residenciais
+
+Cada ala residencial ganha uma estrutura funcional equivalente, com identidade visual própria sem oferecer personalização de dormitório:
+
+- **Casa Aurora — Ala Leste:** vestíbulo do brasão, salão comunal, corredor dos dormitórios, sala de estudos, mural de avisos e terraço protegido.
+- **Casa Brumafria — Ala Oeste:** vestíbulo do brasão, salão comunal, corredor dos dormitórios, sala de estratégia, arquivo de feitos e galeria de inverno interior (sem sistema de clima).
+- **Casa Raizalta — Ala Sul:** vestíbulo do brasão, salão comunal, corredor dos dormitórios, sala de estudos naturais, arquivo de expedições e varanda interna.
+
+Só a ala correspondente à casa escolhida é carregada como espaço jogável no primeiro ano. As outras duas aparecem como portas e brasões visíveis, sem instanciar seus interiores. Camas, mesas, baús funcionais, bancos e quadros são módulos compartilhados; não existe editor de decoração.
+
+## 17. Torres, subsolo e circulação vertical
+
+- **Torre Norte:** base de acesso, escada helicoidal modular, patamar de observação, sala de cartografia, câmara de instrumentos e observatório superior.
+- **Torre Sul:** base, ateliê visual, sala de composição silenciosa, arquivo de partituras visuais e mirante protegido. Nenhum áudio ou reprodução sonora.
+- **Torre do Relógio:** vestíbulo, escada de manutenção, terraço, cúpula interna e mirante dos fundadores.
+- **Subsolo:** depósitos, corredores de serviço, contrafortes, estação de portais selados, arquivos protegidos e passagens autorizadas.
+- **Escadarias:** patamares nomeados, corrimãos contínuos, portas de acesso e transições de andar; não usar queda invisível nem bloqueio sem sinalização.
+
+## 18. Catálogo de 26 itens funcionais
+
+Os itens são ferramentas, documentos e permissões usados em aulas, missões ou pesquisa. Não são drops aleatórios nem colecionáveis pesados. O inventário deve guardar apenas itens necessários a uma função ou marco.
+
+1. Chave de Latão — abre fechadura comum autorizada.
+2. Permissão Selada — comprova autorização de acesso.
+3. Mapa Dobrável de Aurora — registra rotas descobertas.
+4. Atlas de Aurora — consulta setores revelados.
+5. Registro das Casas — consulta pontuação legítima.
+6. Senha de Retrato — responde a um retrato específico.
+7. Carta Celeste — apoia observação ensinada.
+8. Caderno de Campo — registra observações autorizadas.
+9. Lente de Observação — examina inscrições e espécimes.
+10. Kit de Campo — confere equipamento de missão.
+11. Autorização de Expedição — libera uma expedição específica.
+12. Frasco de Amostra — transporta amostra identificada.
+13. Etiqueta de Catalogação — liga amostra a sua origem.
+14. Ficha de Relíquia — registra procedência e estado.
+15. Giz Rúnico — marca exercícios supervisionados.
+16. Kit de Restauração — apoia reparos autorizados.
+17. Planta Histórica — compara arquitetura antiga e atual.
+18. Convocação Oficial — abre encontro institucional.
+19. Credencial Diplomática — identifica delegação autorizada.
+20. Dossiê de Tratado — reúne fontes de missão política.
+21. Passe de Rota — autoriza destino validado.
+22. Atlas de Rotas — planeja trajetos descobertos.
+23. Termo de Acordo — registra mediação e consequências.
+24. Registro de Audiência — acompanha decisão formal.
+25. Dossiê de Projeto Final — organiza especialização.
+26. Registro do Legado — consolida marcos finais.
+
+## 19. Objetos de cenário e interação
+
+**Recepção e circulação:** balcão, livro de registro, sinos visuais sem som, placas, mapas, bancos, lanternas estáticas, fechaduras rúnicas e quadros de avisos.
+
+**Salas de aula:** carteiras, quadro, giz, estantes baixas, alvos de treino, suportes de demonstração, armários de material e mesas de avaliação.
+
+**Biblioteca e arquivos:** estantes modulares, escadas móveis apenas decorativas e não físicas, mesas de leitura, fichários, gavetas, púlpitos, livros identificados por assunto e balcão de empréstimo.
+
+**Poções e ciências:** bancadas, balanças, suportes de frascos, almofarizes, pinças, etiquetas, armários de segurança e recipientes identificados. A interação é didática e limitada ao currículo.
+
+**Estufas e observação:** vasos de espécimes estudados, placas botânicas, regadores de aula, bancadas, lentes, caixas de amostras e instrumentos de medição. Não adicionar sistema de jardinagem livre.
+
+**Treino e defesa:** alvos, bonecos de treino estáticos, barreiras, marcadores de percurso, armários de proteção e placas de regras. Sem combate completo nesta expansão.
+
+## 20. Relíquias, documentos e segredos
+
+Relíquias não são coletáveis por quantidade. Cada uma tem contexto, origem, função narrativa e condição de acesso. O jogador pode examinar inscrições, comparar documentos e devolver objetos ao local correto. As cinco Magias Restritas continuam no Acervo protegido e não são antecipadas. Segredos só aparecem no mapa depois da descoberta; pistas podem ser visíveis antes, sem revelar a solução.
+
+## 21. Regras de implementação, carregamento e desempenho
+
+- Cada microárea compartilha o setor-pai e seus materiais; não cria um GLB obrigatório por cômodo.
+- Carregar somente o setor atual e vizinhos imediatos necessários à navegação; descarregar ao sair.
+- Instanciar objetos repetidos; atlas local 512px; geometria estática congelada quando possível.
+- Limites de luzes e draw calls seguem o orçamento do piloto; sem partículas globais, sombras dinâmicas amplas ou pós-processamento pesado.
+- Nenhum objeto novo pode elevar o GLB do Pátio acima de 3 MB ou o protagonista acima de 1,5 MB.
+- Não introduzir CDN, áudio, API, serviço pago ou dependência externa em runtime.
+- A expansão documental não autoriza modelagem em massa: um setor jogável por vertical slice, começando pela estabilização do Pátio/G0.
+
+## 22. Estado da expansão e critérios de honestidade
+
+- Catálogo principal: 41 áreas acadêmicas, planejadas por progressão.
+- Complementos: 26 microáreas arquitetônicas planejadas e vinculadas a áreas-mãe.
+- Alas residenciais: três estruturas funcionais descritas; somente a casa escolhida deve ser instanciada no primeiro ano.
+- Itens funcionais: 26 entradas canônicas planejadas; nenhum item é considerado implementado sem aquisição, uso, persistência e teste.
+- Objetos de cenário: catálogo de props funcionais e estáticos; nenhum prop listado equivale a asset 3D produzido.
+- Status de todas as microáreas e itens novos: **PLANNED / NÃO IMPLEMENTADO** até evidência de jogo.
+- A próxima fatia continua sendo a estabilização e aprovação do G0; não expandir para novas salas antes de CI verde e validação de performance.
+
