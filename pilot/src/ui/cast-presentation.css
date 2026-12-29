@@ -11,3 +11,9 @@
 #storyDialog .spell-result-label[hidden]{display:none}
 #storyDialog #dialogClose{min-height:44px}
 @media(max-height:460px){#storyDialog{max-height:70vh}}
+#storyDialog[data-tone="ventus"]{border-color:#9fe6c9}
+#storyDialog[data-tone="motus"]{border-color:#c9b1f6}
+#storyDialog[data-tone="aqua"]{border-color:#86d8f6}
+#storyDialog[data-tone="ventus"] .spell-result-label{color:#c2f2dc}
+#storyDialog[data-tone="motus"] .spell-result-label{color:#e1cfff}
+#storyDialog[data-tone="aqua"] .spell-result-label{color:#b1edff}

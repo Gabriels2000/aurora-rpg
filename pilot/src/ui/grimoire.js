@@ -1,5 +1,6 @@
 // The grimoire is a read-only view of actual journey records. It never awards
 // a title, spell, studied recipe, discovery or lesson; future content is marked.
+import {PRACTICE_STATIONS} from "../practice-progress.js";
 import {LESSONS, lessonRecord, normalizeLessonProgress} from "../lesson-engine.js";
 import {discoveries as availableDiscoveries} from "../exploration.js";
 import glossary from "../../data/year1/glossary.json";
@@ -211,8 +212,16 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,doc=dia
   function spells(){
     heading("Feitiços","Luz, intenção e domínio. Só os feitiços aprendidos entram no seu registro.","wand");
     learnedSpellCards(panel);
+    const practice=PRACTICE_STATIONS.filter(s=>!learnedNames().includes(s.name));
+    if(practice.length){
+      const targets=section("Aplicações supervisionadas");
+      for(const s of practice){
+        const mastered=lessonRecord(normalizeLessonProgress(state.lessonProgress),s.lesson)?.completed===true;
+        addEntry(targets,{title:s.name,description:mastered?"Aula dominada. Demonstre a aplicação no alvo físico da sala de prática autorizada para registrar o feitiço.":"Conclua a aula canônica e demonstre a aplicação supervisionada; nenhum domínio foi concedido.",status:mastered?"available":"locked",badge:mastered?"Prática disponível":"Aula pendente",icon:"wand",locked:!mastered});
+      }
+    }
     const planned=section("Currículo previsto — indisponível");
-    for(const spell of glossary.spells.filter(s=>s.uiName!=="Lumen"&&!learnedNames().includes(s.uiName)))addEntry(planned,{title:spell.uiName,description:"Previsto no currículo do primeiro ano; ainda não implementado nem aprendido.",status:"planned",icon:"lock",locked:true});
+    for(const spell of glossary.spells.filter(s=>s.uiName!=="Lumen"&&!learnedNames().includes(s.uiName)&&!PRACTICE_STATIONS.some(p=>p.name===s.uiName)))addEntry(planned,{title:spell.uiName,description:"Previsto no currículo do primeiro ano; ainda não implementado nem aprendido.",status:"planned",icon:"lock",locked:true});
   }
   function potions(){
     heading("Caderno de poções","Receitas aparecem somente após estudo ou experimento confirmado.","flask");

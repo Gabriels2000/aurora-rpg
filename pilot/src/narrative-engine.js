@@ -1,3 +1,4 @@
+import {PRACTICE_STATIONS,validPractice,practiceCoherent,practiceAction} from "./practice-progress.js";
 import {FOUNDATION_LESSONS,FOUNDATION_QUESTIONS,validFoundationAssessment,foundationAssessmentCoherent,foundationAssessmentAction} from "./foundation-assessment.js";
 import {CASTLE_REVIEW_STEPS,validCastleReview,castleReviewCoherent,castleReviewCount,castleReviewAction} from "./castle-review.js";
 import {validTranslation,translationCoherent,translationCount,translationAction} from "./rune-translation.js";
@@ -16,7 +17,7 @@ export function emptyNarrativeProgress(){return {version:1,guardian:{accepted:fa
 export function isValidNarrativeProgress(p){
   return !!p&&p.version===1&&typeof p.guardian?.accepted==="boolean"&&
     typeof p.guardian.reported==="boolean"&&(!p.guardian.reported||p.guardian.accepted)&&
-    (p.research===undefined||validResearch(p.research))&&validBotany(p.botany)&&validHistoryInvestigation(p.historyInvestigation)&&validRunicReview(p.runicReview)&&validTranslation(p.translation)&&validCastleReview(p.castleReview)&&validFoundationAssessment(p.foundationAssessment);
+    (p.research===undefined||validResearch(p.research))&&validBotany(p.botany)&&validHistoryInvestigation(p.historyInvestigation)&&validRunicReview(p.runicReview)&&validTranslation(p.translation)&&validCastleReview(p.castleReview)&&validFoundationAssessment(p.foundationAssessment)&&validPractice(p.spellPractice);
 }
 export function narrativeFacts(story,wallet){
   const items=Array.isArray(wallet?.inventory)?wallet.inventory:[];
@@ -29,7 +30,7 @@ export function narrativeFacts(story,wallet){
     ["Aurora","Brumafria","Raizalta"].includes(story.selectedHouse)&&
     Array.isArray(story.litLanterns)&&story.litLanterns.length===3&&validLanterns.every(id=>story.litLanterns.includes(id));
   return {intro,light,
-    registered:story?.arrivalDayClosed===true&&arrivalComplete({...story,prepared}),foundationMissing,foundationAssessmentReady:foundationMissing.length===0,
+    registered:story?.arrivalDayClosed===true&&arrivalComplete({...story,prepared}),foundationMissing,foundationAssessmentReady:foundationMissing.length===0,practiceLessons:PRACTICE_STATIONS.filter(s=>ids.has(s.lesson)).map(s=>s.spell),
     architectPage:pages(pageArchitect),guardianPage:pages(pageGuardian),
     magicDone:ids.has("y1_magia_01"),historyDone:ids.has("y1_historia_01"),historySourceDone:ids.has("y1_historia_02"),
     clarusAvailable:LESSONS.some(l=>l.id==="y1_magia_10"),clarusDone:ids.has("y1_magia_10"),herbDone:ids.has("y1_herbologia_01"),herbObservationDone:ids.has("y1_herbologia_02"),runicDone:ids.has("y1_caligrafia_runica_01"),runicMeaningDone:ids.has("y1_caligrafia_runica_02"),runicProtectionDone:ids.has("y1_caligrafia_runica_03"),accessEvents:Array.isArray(story?.academicAccess?.events)?story.academicAccess.events:[],actionBlockIndex:story?.actionBlockIndex};
@@ -44,7 +45,8 @@ export function narrativeProgressCoherent(progress,facts){
     runicReviewCoherent(progress.runicReview,progress.historyInvestigation,progress.research??emptyResearch(),facts)&&
     translationCoherent(progress.translation,progress.runicReview,progress.research??emptyResearch(),facts)&&
     castleReviewCoherent(progress.castleReview,progress.translation,progress.research??emptyResearch(),facts)&&
-    foundationAssessmentCoherent(progress.foundationAssessment,progress.castleReview,progress.research??emptyResearch(),facts);
+    foundationAssessmentCoherent(progress.foundationAssessment,progress.castleReview,progress.research??emptyResearch(),facts)&&
+    practiceCoherent(progress.spellPractice,facts);
 }
 export function normalizeNarrativeProgress(p,facts){
   // Portable imports are strictly checked before writing. Local recovery may
@@ -55,12 +57,13 @@ export function normalizeNarrativeProgress(p,facts){
     // First discard the latest dependent optional record alone. If its
     // prerequisite field was damaged, discard both while retaining research.
     p={...p};
+    if(!practiceCoherent(p.spellPractice,facts))delete p.spellPractice;
     for(const field of ["foundationAssessment","castleReview","translation","runicReview","historyInvestigation","botany"]){
-      delete p[field];if(narrativeProgressCoherent(p,facts))break;
+      if(narrativeProgressCoherent(p,facts))break;delete p[field];
     }
-    if(!narrativeProgressCoherent(p,facts))return emptyNarrativeProgress();
+    if(!narrativeProgressCoherent(p,facts))return {...emptyNarrativeProgress(),...(practiceCoherent(p.spellPractice,facts)&&p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{})};
   }
-  return {version:1,guardian:{accepted:p.guardian.accepted,reported:p.guardian.reported},research:normalizeResearch(p.research),...(p.botany?{botany:{version:1,evidence:[...p.botany.evidence]}}:{}),...(p.historyInvestigation?{historyInvestigation:{version:1,evidence:[...p.historyInvestigation.evidence]}}:{}),...(p.runicReview?{runicReview:{...p.runicReview}}:{}),...(p.translation?{translation:{version:1,solved:[...p.translation.solved]}}:{}),...(p.castleReview?{castleReview:{version:1,evidence:[...p.castleReview.evidence]}}:{}),...(p.foundationAssessment?{foundationAssessment:{...p.foundationAssessment,answers:[...p.foundationAssessment.answers]}}:{})};
+  return {version:1,guardian:{accepted:p.guardian.accepted,reported:p.guardian.reported},research:normalizeResearch(p.research),...(p.botany?{botany:{version:1,evidence:[...p.botany.evidence]}}:{}),...(p.historyInvestigation?{historyInvestigation:{version:1,evidence:[...p.historyInvestigation.evidence]}}:{}),...(p.runicReview?{runicReview:{...p.runicReview}}:{}),...(p.translation?{translation:{version:1,solved:[...p.translation.solved]}}:{}),...(p.castleReview?{castleReview:{version:1,evidence:[...p.castleReview.evidence]}}:{}),...(p.foundationAssessment?{foundationAssessment:{...p.foundationAssessment,answers:[...p.foundationAssessment.answers]}}:{}),...(p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{})};
 }
 export function narrativeView(progress,facts){
   const p=normalizeNarrativeProgress(progress,facts);
@@ -159,4 +162,10 @@ export function applyFoundationAssessmentAction(progress,facts,action){
   const p=normalizeNarrativeProgress(progress,facts);
   const result=foundationAssessmentAction(p.foundationAssessment,p.castleReview,p.research,facts,action);
   return {...result,progress:result.changed?{...p,foundationAssessment:result.assessment}:p};
+}
+
+export function applyPracticeAction(progress,facts,action){
+  const p=normalizeNarrativeProgress(progress,facts);
+  const result=practiceAction(p.spellPractice,facts,action);
+  return {...result,progress:result.changed?{...p,spellPractice:result.practice}:p};
 }
