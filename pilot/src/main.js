@@ -68,6 +68,7 @@ function probeSoftwareRenderer() {
 const softwareRendererHint = probeSoftwareRenderer();
 let softwareRendererDetected = softwareRendererHint;
 let autoQualityDowngraded = false;
+let emergencyRenderScale = false;
 function qualityLabel(mode) {
   const selected = mode === "auto" ? (softwareRendererDetected || autoQualityDowngraded ? "low" : "balanced") : mode;
   return selected === "low" ? "Baixa" : (selected === "high" ? "Alta" : "Equilibrada");
@@ -94,13 +95,13 @@ try {
   setFatalError(error, "Falha ao inicializar WebGL / Babylon Engine");
   throw error;
 }
-const DPR_CAPS = Object.freeze({ low: 1.0, balanced: 1.25, high: 1.5 });
+const DPR_CAPS = Object.freeze({ low: 0.65, balanced: 1.0, high: 1.25 });
 function applyRenderScale(mode) {
   // Mobile GPU headroom is limited: step down render scale before frame pacing collapses.
   const mobileCaps = { low: 0.78, balanced: 0.92, high: 1.05 };
   const mobileCap = mobileCaps[mode] || mobileCaps.balanced;
   const desktopCap = DPR_CAPS[mode] || DPR_CAPS.balanced;
-  const maxDpr = softwareRendererDetected ? 0.25 : (isMobile ? mobileCap : desktopCap);
+  const maxDpr = softwareRendererDetected ? 0.25 : (emergencyRenderScale ? 0.4 : (isMobile ? mobileCap : desktopCap));
   const effectiveDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
   engine.setHardwareScalingLevel(1 / effectiveDpr);
 }
@@ -1320,6 +1321,7 @@ function visualFront() {
 let fpsFrames = 0;
 let fpsElapsed = 0;
 let lowFpsSamples = 0;
+let criticalFpsSamples = 0;
 let recoveryFpsSamples = 0;
 let frameCount = 0;
 let lastFrameAt = performance.now();
@@ -1458,7 +1460,16 @@ scene.onBeforeRenderObservable.add(() => {
     // longer stable window. Explicit user quality choices are never overridden.
     if (pendingQuality === "auto" && !softwareRendererDetected) {
       lowFpsSamples = sampledFps < (isTouchDevice ? 30 : 48) ? lowFpsSamples + 1 : 0;
+      criticalFpsSamples = sampledFps < 15 ? criticalFpsSamples + 1 : 0;
       recoveryFpsSamples = sampledFps > (isTouchDevice ? 40 : 56) ? recoveryFpsSamples + 1 : 0;
+      if (!emergencyRenderScale && criticalFpsSamples >= 2) {
+        emergencyRenderScale = true;
+        autoQualityDowngraded = true;
+        lowFpsSamples = 0;
+        criticalFpsSamples = 0;
+        recoveryFpsSamples = 0;
+        setQuality("auto");
+      }
       if (!autoQualityDowngraded && lowFpsSamples >= 3) {
         autoQualityDowngraded = true;
         lowFpsSamples = 0;
@@ -1466,6 +1477,7 @@ scene.onBeforeRenderObservable.add(() => {
         setQuality("auto");
       } else if (autoQualityDowngraded && recoveryFpsSamples >= 12) {
         autoQualityDowngraded = false;
+        emergencyRenderScale = false;
         lowFpsSamples = 0;
         recoveryFpsSamples = 0;
         setQuality("auto");
@@ -1755,7 +1767,7 @@ function setQuality(mode) {
   const particleScale = preset === "low" ? 0.35 : (preset === "balanced" ? 0.65 : 1);
   autumnLeaves.emitRate = Math.round(8 * particleScale);
   warmFireflies.emitRate = Math.max(1, Math.round(2 * particleScale));
-  if (softwareRendererDetected && preset === "low") {
+  if (preset === "low" && (softwareRendererDetected || emergencyRenderScale)) {
     // Keep the software fallback interactive: avoid particle draw overhead and
     // post-processing passes while preserving the same meshes, materials and rig.
     autumnLeaves.stop();
