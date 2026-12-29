@@ -357,6 +357,9 @@ try{
  await page.keyboard.up("w");
  const g0 = await page.evaluate(() => ({join:window.__auroraDebug.getHallProbe(0,-32),gallery:window.__auroraDebug.getHallProbe(0,-50),exit:window.__auroraDebug.getHallProbe(0,-10.8),northWall:window.__auroraDebug.getHallProbe(0,-56.8),position:window.__auroraDebug.player.position.asArray()}));
  if(g0.join.blocked||g0.gallery.blocked||g0.exit.blocked||!g0.northWall.blocked||g0.gallery.bounds.minZ!==-57||g0.position[2]>-48)throw Error("Expanded G0 was not traversed continuously: "+JSON.stringify(g0));
+ const hallMetrics=await page.evaluate(()=>window.__auroraDebug.telemetry());
+ if(!Number.isFinite(hallMetrics.fps)||!Number.isFinite(hallMetrics.drawCalls)||hallMetrics.estimatedSceneResourceMiB<=0)throw Error("G0 performance telemetry incomplete: "+JSON.stringify(hallMetrics));
+ console.log("GROUND_FLOOR_G0_TRAVERSAL_AND_METRICS_PASS",JSON.stringify({position:g0.position,metrics:hallMetrics}));
  await page.evaluate(()=>{const d=window.__auroraDebug;d.player.position.set(0,0,-10.8);d.collider.position.set(0,.86,-10.8);d.camera.target.set(0,1.05,-10.8);});
  await page.screenshot({path:"../artifacts/review/recepcao.png"});
  await visitStop(0,-15.7,"veyr",1);
@@ -374,9 +377,8 @@ try{
  await page.waitForFunction(()=>{const s=window.__auroraDebug.getSectorStatus();return !s.loaded&&s.disposedCount===1&&s.childMeshes===0;});
  const disposed=await page.evaluate(()=>window.__auroraDebug.getSectorStatus());
  if(disposed.loaded||disposed.activeSectorId!==null||disposed.unloadCount!==1||disposed.childMeshes!==0||disposed.lastDisposal?.id!=="ground-floor-main"||!disposed.lastDisposal?.disposed||disposed.lastDisposal.rootChildrenBefore<=0||disposed.lastDisposal.remainingChildren!==0)throw Error("Ground-floor sector was not fully disposed on exit: "+JSON.stringify(disposed));
- const metrics=await page.evaluate(()=>window.__auroraDebug.telemetry());
- if(!Number.isFinite(metrics.fps)||!Number.isFinite(metrics.drawCalls)||metrics.estimatedSceneResourceMiB<=0)throw Error("Scene performance telemetry incomplete: "+JSON.stringify(metrics));
- console.log("GROUND_FLOOR_REGISTRATION_RESTORE_AND_DISPOSE_PASS",JSON.stringify({disposed,metrics}));
+ const courtMetrics=await page.evaluate(()=>window.__auroraDebug.telemetry());
+ console.log("GROUND_FLOOR_REGISTRATION_RESTORE_AND_DISPOSE_PASS",JSON.stringify({disposed,courtMetrics}));
  await page.locator("#journeyButton").click();
  const [download]=await Promise.all([page.waitForEvent("download",{timeout:10000}),page.locator("#exportSave").click()]);
  await page.locator("#journey form button").click();

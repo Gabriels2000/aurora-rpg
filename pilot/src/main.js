@@ -1127,7 +1127,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
     }
     return {
       fps:engine.getFps(),frameTimeMedianMs:percentile(.5),frameTimeP95Ms:percentile(.95),frameSamples:samples.length,
-      drawCalls:engine._drawCalls?.current??null,activeTriangles:Math.round(scene.getActiveIndices()/3),activeMeshes:scene.getActiveMeshes().length,
+      drawCalls:engine._drawCalls?.current??null,activeTriangles:Math.round(scene.getActiveIndices()/3),activeMeshes:scene.getActiveMeshes().length,activeLights:scene.lights.filter(light=>light.isEnabled()).length,
       estimatedGeometryMiB:+(estimatedGeometryBytes/1048576).toFixed(2),estimatedTextureMiB:+(estimatedTextureBytes/1048576).toFixed(2),
       estimatedSceneResourceMiB:+((estimatedGeometryBytes+estimatedTextureBytes)/1048576).toFixed(2),
       vramMeasurement:"estimate only; browser does not expose physical GPU VRAM",
