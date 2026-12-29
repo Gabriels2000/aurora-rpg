@@ -350,7 +350,10 @@ try{
  await page.waitForFunction(()=>window.__auroraDebug.room==="hall");
  await page.waitForTimeout(450);
  await page.keyboard.down("w");
- await page.waitForFunction(()=>window.__auroraDebug.player.position.z < -48,undefined,{timeout:20000,polling:50});
+ await page.waitForFunction(()=>window.__auroraDebug.player.position.z < -48,undefined,{timeout:20000,polling:50}).catch(async error=>{
+   const state=await page.evaluate(()=>({position:window.__auroraDebug.player.position.asArray(),paused:window.__auroraDebug.paused,dialogOpen:window.__auroraDebug.dialogOpen,lastMovement:window.__auroraDebug.lastMovement}));
+   throw new Error("G0 corridor traversal timed out: "+JSON.stringify(state)+"; "+error.message);
+ });
  await page.keyboard.up("w");
  const g0 = await page.evaluate(() => ({join:window.__auroraDebug.getHallProbe(0,-32),gallery:window.__auroraDebug.getHallProbe(0,-50),exit:window.__auroraDebug.getHallProbe(0,-10.8),northWall:window.__auroraDebug.getHallProbe(0,-56.8),position:window.__auroraDebug.player.position.asArray()}));
  if(g0.join.blocked||g0.gallery.blocked||g0.exit.blocked||!g0.northWall.blocked||g0.gallery.bounds.minZ!==-57||g0.position[2]>-48)throw Error("Expanded G0 was not traversed continuously: "+JSON.stringify(g0));

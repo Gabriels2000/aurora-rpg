@@ -42,7 +42,7 @@ export const plan={
     ...[-1,1].flatMap(s=>[-15,-23].map(z=>rectangle(s*4.25-.48,s*4.25+.48,z-.48,z+.48))),
     ...[-1,1].map(s=>rectangle(s*7-2.6,s*7+2.6,-24,-23.5)),
     rectangle(-14.55,-14.15,-44.5,-31.5), rectangle(14.15,14.55,-44.5,-31.5),
-    rectangle(-16,-2.35,-32.2,-31.8), rectangle(2.35,16,-32.2,-31.8),
+    rectangle(-16,-8,-32.2,-31.8), rectangle(8,16,-32.2,-31.8),
     rectangle(-16,16,-57.35,-56.95)
   ],
   anchors:Object.fromEntries(stops.map(p=>[p.id,p]))
@@ -144,24 +144,21 @@ export function makeHall(scene,woodTexture) {
     box(brass,0,.025,z+.14,6.2,.014,.035);
   }
   // Recessed window surrounds and stone pilasters.
-  for(let i=-4;i<=4;i++){
-    if(i===0)continue;
+  for(const i of [-4,4]){
     const x=i*2.12;
     for(const dx of [-.78,.78])box(stone,x+dx,3.65,-31.49,.16,3.2,.18);
     box(stone,x,2.12,-31.47,1.72,.17,.32);
     box(brass,x,5.18,-31.46,1.64,.09,.15);
   }
-    box(shadow,-6,3,-32,8,6,.4);
-  box(shadow,6,3,-32,8,6,.4);
-  box(shadow,-12,3,-32,4,6,.4);
-  box(shadow,12,3,-32,4,6,.4);
-  box(shadow,0,5.72,-32,4.4,.56,.4);
-  for(const x of [-2.2,2.2]){
+    // A wide central arch keeps the diagonal camera-forward path clear.
+  box(shadow,-11,3,-32,6,6,.4);
+  box(shadow,11,3,-32,6,6,.4);
+  box(shadow,0,5.72,-32,16,.56,.4);
+  for(const x of [-8.2,8.2]){
     box(stone,x,2.75,-32,.42,5.5,.52);
     box(brass,x,5.55,-32,.62,.14,.62);
   }
-  for(let i=-4;i<=4;i++){
-    if(i===0)continue;
+  for(const i of [-4,4]){
     const x=i*2.12;
     box(ember,x,3.65,-31.75,1.35,2.94,.08);
     for(const y of [2.43,4.16])box(brass,x,y,-31.67,1.45,.08,.08);
@@ -169,7 +166,7 @@ export function makeHall(scene,woodTexture) {
     cone(brass,x,5.36,-31.72,.01,1.8,.53,4);
   }
   for(let i=0;i<8;i++)box(i%2?stone:oak,0,.13+i*.24,-30-i*.25,5,.26,.31);
-  for(const [x,m] of [[-5,ice],[0,brass],[5,leaf]]){
+  for(const [x,m] of [[-10,ice],[10,leaf]]){
     box(m,x,3.78,-31.42,1.6,3.85,.09);
     box(ivory,x,3.45,-31.32,.7,.7,.1).rotation.z=Math.PI/4;
     box(m,x,3.45,-31.24,.44,.44,.1).rotation.z=Math.PI/4;
