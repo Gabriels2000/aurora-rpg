@@ -107,7 +107,7 @@ function applyRenderScale(mode) {
   const mobileCaps = { low: 0.78, balanced: 0.92, high: 1.05 };
   const mobileCap = mobileCaps[mode] || mobileCaps.balanced;
   const desktopCap = DPR_CAPS[mode] || DPR_CAPS.balanced;
-  const maxDpr = softwareRendererDetected ? 0.25 : (emergencyRenderScale ? 0.3 : (integratedGpuDetected && mode === "low" ? 0.45 : (isMobile ? mobileCap : desktopCap)));
+  const maxDpr = softwareRendererDetected ? (emergencyRenderScale ? 0.15 : 0.25) : (emergencyRenderScale ? 0.3 : (integratedGpuDetected && mode === "low" ? 0.45 : (isMobile ? mobileCap : desktopCap)));
   const effectiveDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
   engine.setHardwareScalingLevel(1 / effectiveDpr);
 }
@@ -1473,7 +1473,7 @@ scene.onBeforeRenderObservable.add(() => {
     // Auto mode protects weaker integrated GPUs with hysteresis: lower render
     // scale/shadows only after sustained slow frames, restore only after a
     // longer stable window. Explicit user quality choices are never overridden.
-    if (pendingQuality === "auto" && !softwareRendererDetected) {
+    if (pendingQuality === "auto") {
       lowFpsSamples = sampledFps < (isTouchDevice ? 30 : 48) ? lowFpsSamples + 1 : 0;
       criticalFpsSamples = sampledFps < 15 ? criticalFpsSamples + 1 : 0;
       recoveryFpsSamples = sampledFps > (isTouchDevice ? 40 : 56) ? recoveryFpsSamples + 1 : 0;
