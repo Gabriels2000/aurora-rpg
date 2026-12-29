@@ -24,3 +24,6 @@
 #cameraNearNote{margin:0;color:#c2d2d4;font-size:11px;line-height:1.4}
 body.camera-near-mode canvas#renderCanvas{cursor:grab}
 body.camera-near-mode canvas#renderCanvas:active{cursor:grabbing}
+
+#cameraLookUp{grid-column:1/-1;min-height:44px;cursor:pointer;color:#f2d89f;border:1px solid #d8bd8050}
+#cameraLookUp[hidden]{display:none!important}

@@ -18,10 +18,10 @@ try{
  const map=page.locator("#castleMap"),overview=page.locator("#castleMasterOverview");
  await map.waitFor({state:"visible"});const mapIds=await map.locator("[data-map-sector]").evaluateAll(nodes=>nodes.map(n=>n.dataset.mapSector));
  assert.equal(mapIds.length,24);assert.equal(new Set(mapIds).size,23);assert.equal(mapIds.filter(id=>id==="hall").length,2);
- await overview.locator("summary").tap();assert.equal(await overview.locator("[data-master-sector]").count(),23);
- for(const id of ["court-artes","court-fundadores","ceremony-selection","messenger-tower"])assert.match(await overview.locator('[data-master-sector="'+id+'"]').innerText(),/Selado/);
- assert.match(await overview.innerText(),/52 recintos acadêmicos/);
- assert.match(await overview.innerText(),/4 acessíveis agora · 48 selados/);
+ await overview.locator(":scope > summary").tap();assert.equal(await overview.locator("[data-master-sector]").count(),23);
+ for(const id of ["court-artes","court-fundadores","messenger-tower"])assert.match(await overview.locator('[data-master-sector="'+id+'"]').innerText(),/Selado/);
+ assert.match(await overview.locator('[data-master-sector="ceremony-selection"]').innerText(),/Cerimônia concluída/);assert.match(await overview.innerText(),/52 recintos acadêmicos/);
+ assert.match(await overview.innerText(),/4 de 52 recintos acadêmicos acessíveis agora/);
  assert.match(await overview.locator('[data-master-sector="hall"]').innerText(),/Você está aqui/);
  assert.match(await overview.locator('[data-master-sector="academic-floor-8"]').innerText(),/Selado/);
  assert.match(await overview.locator('[data-master-sector="residence-brumafria"]').innerText(),/Selado/);
@@ -30,9 +30,9 @@ try{
  await overview.locator('[data-master-sector="academic-floor-8"]').tap();assert.equal(await page.locator('[data-map-sector="academic-floor-8"]').getAttribute("aria-pressed"),"true");
  assert.match(await page.locator("#atlasLegend").innerText(),/selado/i);
  assert.equal(await page.evaluate(()=>window.__auroraDebug.room),"hall");
- await overview.locator("summary").tap();
+ await overview.locator(":scope > summary").tap();
  await overview.locator('[data-master-sector="academic-floor-2"]').tap();assert.equal(await page.locator('[data-map-sector="academic-floor-2"]').getAttribute("aria-pressed"),"true");
- assert.equal(await page.locator('[data-map-sector="academic-floor-2"] small').innerText(),"Aberto");
+ assert.equal(await page.locator('#atlasSectorPicker').inputValue(),'academic-floor-2');assert.match(await page.locator('#atlasSectorPicker option:checked').textContent(),/Aberto/);assert.equal((await page.locator('[data-map-sector="academic-floor-2"] small').textContent()).trim(),"Aberto");
  await page.locator("#atlasPlus").tap();await page.locator("#atlasReset").tap();
  await page.locator("#closeCastleMap").tap();assert.equal(await page.evaluate(()=>window.__auroraDebug.room),"hall");
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);

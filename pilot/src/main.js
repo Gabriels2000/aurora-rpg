@@ -43,6 +43,7 @@ import {createTemporusFollower} from "./temporus-follower.js";
 import {TEMPORUS_ENCOUNTER,temporusEligible,restoreTemporusBond,canBondTemporus,findNearbyCharacter,createTemporusSniffHint} from "./temporus-quest.js";
 import { cameraHalfHeight, mountCameraControls, mountLote8CameraMenu } from "./camera-controls.js";
 import { makeLote8Camera, nearCameraZone } from "./lote8-camera.js";
+import {ATRIUM_NEAR_PROFILE,atriumGroundNearZone} from "./lote8-atrium-near.js";
 import {panoramaProfile,panoramaHalfHeight,capturePanoramaPose,applyPanoramaPose,restorePanoramaPose} from "./lote8-camera-panorama.js";
 import "./ui/camera-controls.css";
 import "./ui/technical-hud.css";
@@ -2435,7 +2436,7 @@ progressRestoreComplete = true;
 const cameraModeAllowed=()=>!panoramaMode&&!pauseMovement&&!dialogOpen&&!restoring&&!transitionBusy&&!document.querySelector("dialog[open],#aurora-after-courtyard");
 hybridCamera=makeLote8Camera({
  camera,getPlayer:()=>({x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.rotation.y}),getRoom:activeRoom,
- getZone:(room,p)=>nearCameraZone(room,p,localPlan()??courtyardMeta),isBlocked:isMovementBlocked,
+ getZone:(room,p)=>nearCameraZone(room,p,localPlan()??courtyardMeta),getNearProfile:(room,p)=>room==="hall"&&atriumGroundNearZone(p,localPlan(),hall?.atrium?.nearReady()===true)?ATRIUM_NEAR_PROFILE:null,isBlocked:isMovementBlocked,
  storage:localStorage,onClassicProjection:setOrtho,clearInput:clearDirectionalInput,
  reducedMotion:()=>window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true,
  allow:()=>cameraModeAllowed()&&!document.getElementById("technicalHud")?.open,recoverObstructed:true,
@@ -2659,16 +2660,16 @@ let guidedSector=null,guideMaster=null,guideMasterKey="",guideCache=null;
 const guideIdentity=Matrix.Identity(),worldGuide=document.getElementById("worldGuide");
 const guideButton=document.getElementById("atlasGuideSector"),clearGuideButton=document.getElementById("atlasClearGuide");
 function liveGuideMaster(){
- const key=[Boolean(courtyardMeta),activeRoom(),questStep,registration,selectedHouse,actionDay,spellUnlocked,JSON.stringify(getAcademicState())].join("|");
+ const key=[Boolean(courtyardMeta),activeRoom(),atriumSurfaceId,atriumReturn,questStep,registration,selectedHouse,actionDay,spellUnlocked,JSON.stringify(getAcademicState())].join("|");
  if(!guideMaster||key!==guideMasterKey){
-  guideMaster=buildCastleMasterplan({courtyard:courtyardMeta,academicState:getAcademicState(),canEnterHall:canEnter(),canEnterCeremony:canVisitCeremony(),canEnterGarden:canVisitGarden(),canEnterCloister:canVisitCloister(),canEnterDistrict:canVisitDistrict,canEnterResidence:canVisitResidence,privateWingFor,currentSector:activeRoom()});guideMasterKey=key;
+  guideMaster=buildCastleMasterplan({courtyard:courtyardMeta,academicState:getAcademicState(),canEnterHall:canEnter(),canEnterCeremony:canVisitCeremony(),canEnterGarden:canVisitGarden(),canEnterCloister:canVisitCloister(),canEnterDistrict:canVisitDistrict,canEnterResidence:canVisitResidence,privateWingFor,currentSector:activeRoom(),atriumSurfaceId,atriumReturn,currentPosition:player.position});guideMasterKey=key;
  }
  return guideMaster;
 }
 function activeGuideTarget(map){
  if(guidedSector&&guidedSector!==activeRoom()){
   const master=liveGuideMaster(),edge=nextSectorEdge(master,activeRoom(),guidedSector);
-  if(edge)return {...edge.fromAnchor,id:edge.fromActor??edge.to,label:master.sectors.find(s=>s.id===edge.to)?.label??edge.to,manual:true,mode:edge.mode};
+  if(edge){const a=edge.mode==="atrium-physical-route"&&!atriumSurfaceId?{x:7.7,z:-48.4,radius:.55}:edge.fromAnchor;return {...a,id:edge.fromActor??edge.to,label:master.sectors.find(s=>s.id===edge.to)?.label??edge.to,manual:true,mode:edge.mode};}
   return null;
  }
  if(guidedSector===activeRoom()){guidedSector=null;guideCache=null;}
@@ -2775,7 +2776,8 @@ function drawAtlas(){
   paintAtlasCompass(ctx,w);
 }
 function selectAtlasSector(id){
-  atlasSector=id;atlasZoom=1;atlasPan={x:0,y:0};atlasCartography.setActive(id);syncLote8VerticalAtlas(mapDialog,id);
+  atlasSector=id;atlasZoom=1;atlasPan={x:0,y:0};atlasCartography.setActive(id);
+  const current=currentAreaLocation().label,shown=liveGuideMaster().sectors.find(s=>s.id===id)?.label??id;document.getElementById("castleMapLocation").textContent="Você está em: "+current;document.getElementById("atlasSelectedSector").textContent=(id===activeRoom()?"Planta atual · ":"Consultando · ")+shown;syncLote8VerticalAtlas(mapDialog,id);
   for(const btn of mapDialog.querySelectorAll("[data-map-sector]"))btn.setAttribute("aria-pressed",String(btn.dataset.mapSector===id));
   for(const node of mapDialog.querySelectorAll("[data-academic-state]"))node.textContent=canVisitAcademic(node.dataset.academicState)?"Aberto":"Selado";
   document.getElementById("atlasLegend").textContent=id===CORUJAL_ID&&!canVisitCorujal()?"Torre dos Mensageiros selada: conclua a Orientação Acadêmica.":id===CEREMONY_ID&&!canVisitCeremony()?(questStep===6?"Cerimônia concluída: não precisa repetir.":"Câmara selada: domine Lumen e acenda as três lanternas."):academicById(id)&&!canVisitAcademic(id)?"Setor ainda selado: siga a orientação acadêmica e a narrativa.":residenceById(id)&&!canVisitResidence(id)?"Residência bloqueada: é necessário autorização da casa.":districtById(id)&&!canVisitDistrict(id)?"Pátio selado: "+districtLockReason(id):id===CLOISTER_ID&&!canVisitCloister()?"Claustro selado: conclua a matrícula, Lumen e a Orientação Acadêmica do segundo nível.":id==="garden"&&!canVisitGarden()?"Jardins fechados: conclua a matrícula e Lumen. Acesso ainda bloqueado pelo portão no pátio.":id==="hall"&&!canEnter()?"Térreo selado: conclua o prólogo e a cerimônia.":"Seta verde: você • círculo dourado: objetivo • traços escuros: paredes e obstáculos. Use a pinça para aproximar ou consulte Todos os locais.";
@@ -2815,7 +2817,7 @@ function openAtlas(){
   clearDirectionalInput();
   document.getElementById("castleMapLocation").textContent="Você está em: "+currentAreaLocation().label;
   atlasDiscoveryRecords=recordedAtlasDiscoveries({items:readDiscoveryItems(localStorage),portraitPassage:narrativeProgress.portraitPassage,fieldNotes:narrativeProgress.fieldNotes});
-  const master=updateMasterAtlas(mapDialog,{ceremonyCompleted:questStep===6,atlasDiscoveryRecords,courtyard:courtyardMeta,academicState:getAcademicState(),canEnterHall:canEnter(),canEnterCeremony:canVisitCeremony(),canEnterGarden:canVisitGarden(),canEnterCloister:canVisitCloister(),canEnterDistrict:canVisitDistrict,canEnterResidence:canVisitResidence,privateWingFor,currentSector:activeRoom()});
+  const master=updateMasterAtlas(mapDialog,{ceremonyCompleted:questStep===6,atlasDiscoveryRecords,courtyard:courtyardMeta,academicState:getAcademicState(),canEnterHall:canEnter(),canEnterCeremony:canVisitCeremony(),canEnterGarden:canVisitGarden(),canEnterCloister:canVisitCloister(),canEnterDistrict:canVisitDistrict,canEnterResidence:canVisitResidence,privateWingFor,currentSector:activeRoom(),atriumSurfaceId,atriumReturn,currentPosition:player.position});
   atlasCartography.setInventory(master);guideMaster=master;guideMasterKey="";
   const panoramaButton=document.getElementById("castleVistaButton"),profile=getPanoramaProfile();panoramaButton.hidden=!profile||!todayPanel.hidden;if(profile)panoramaButton.textContent=profile.button;
   mapDialog.showModal();selectAtlasSector(activeRoom());requestAnimationFrame(drawAtlas);

@@ -30,8 +30,8 @@ export const ATRIUM_WING_SHELL_LEVELS=F(Array.from({length:7},(_,i)=>{
   west:F(side.filter((_,j)=>j%2===0).map(r=>F({id:r.id,kind:r.kind,label:r.label}))),east:F(side.filter((_,j)=>j%2===1).map(r=>F({id:r.id,kind:r.kind,label:r.label}))) });
 }));
 export const ATRIUM_WING_CONTRACT=F({scenicOnly:true,accessibleRooms:0,actualGroundFootprint:footprint,source:'academicPlan deterministic side assignments; no global room coordinate claim',addedRoutes:0,nearTriangleBudget:14000,farTriangleBudget:8500});
-function segmentHitsBox(camera,player,bounds){
- const from=[camera.x,camera.y,camera.z],to=[player.x,(player.y??0)+1.05,player.z],lo=[bounds.minX,bounds.minY,bounds.minZ],hi=[bounds.maxX,bounds.maxY,bounds.maxZ];let loT=0,hiT=1;
+function segmentHitsBox(camera,player,bounds,bodyHeight=1.05){
+ const from=[camera.x,camera.y,camera.z],to=[player.x,(player.y??0)+bodyHeight,player.z],lo=[bounds.minX,bounds.minY,bounds.minZ],hi=[bounds.maxX,bounds.maxY,bounds.maxZ];let loT=0,hiT=1;
  for(let i=0;i<3;i++){const d=to[i]-from[i];if(Math.abs(d)<1e-7){if(from[i]<lo[i]||from[i]>hi[i])return false;continue;}let a=(lo[i]-from[i])/d,b=(hi[i]-from[i])/d;if(a>b)[a,b]=[b,a];loT=Math.max(loT,a);hiT=Math.min(hiT,b);if(loT>hiT)return false;}return hiT>0&&loT<1;
 }
 export function atriumWingVisibility(player,camera){
@@ -39,7 +39,10 @@ export function atriumWingVisibility(player,camera){
  const lod=player.z<=-46&&Math.abs(player.x)<=28?'near':'far';
  // Camera-sightline cutaway can hide individual near wings over the live
  // ground floor. Test per stacked volume rather than the full tall AABB.
- const clear=side=>!ATRIUM_WING_SHELL_LEVELS.some(l=>segmentHitsBox(camera,player,{minX:side<0?-l.outer:l.inner,maxX:side<0?-l.inner:l.outer,minY:l.y-.26,maxY:l.top,minZ:l.minZ,maxZ:l.maxZ}));
+ // At upper landings the actual pitched roofs extend above the floor-shell
+ // bounding boxes. Sweep head, torso and feet including real roof eaves.
+ const upper=(player.y??0)>2.85,margin=upper?.35:0;
+ const clear=side=>!ATRIUM_WING_SHELL_LEVELS.some(l=>{const box={minX:(side<0?-l.outer:l.inner)-margin,maxX:(side<0?-l.inner:l.outer)+margin,minY:l.y-.26,maxY:l.top+(upper?(l.level===8?3.12:.78):0),minZ:l.minZ-margin,maxZ:l.maxZ+margin};return (upper?[.25,1.05,1.8]:[1.05]).some(y=>segmentHitsBox(camera,player,box,y));});
  return F({west:clear(-1),east:clear(1),lod});
 }
 function arch(s,x,y,z,w,h,theme,detail){

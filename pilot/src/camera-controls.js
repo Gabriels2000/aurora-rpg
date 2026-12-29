@@ -107,20 +107,21 @@ export function mountLote8CameraMenu({controller,canvas,doc=document,win=window,
  if(!host)return {refresh(){},dispose(){}};
  const button=doc.createElement("button");button.id="cameraNearMode";button.type="button";button.className="chip";
  const reset=doc.createElement("button");reset.id="cameraNearReset";reset.type="button";reset.className="chip";reset.textContent="Recentralizar";
+ const up=doc.createElement("button");up.id="cameraLookUp";up.type="button";up.className="chip";up.textContent="Olhar para cima (U)";
  const label=doc.createElement("label");label.id="cameraSensitivityLabel";label.textContent="Sensibilidade";
  const select=doc.createElement("select");select.id="cameraLookSensitivity";select.setAttribute("aria-label","Sensibilidade de orientação");
  for(const [value,name] of [[.65,"Suave"],[1,"Normal"],[1.7,"Rápida"]]){const o=doc.createElement("option");o.value=String(value);o.textContent=name;select.append(o);}
  label.append(select);
  const note=doc.createElement("p");note.id="cameraNearNote";note.setAttribute("aria-live","polite");
  const anchor=doc.getElementById("cameraZoom");
- if(anchor){anchor.after(button,reset,label,note);}else host.append(button,reset,label,note);
+ if(anchor){anchor.after(button,reset,up,label,note);}else host.append(button,reset,up,label,note);
  let lastSignature="";
  function refresh(){
-  const s=controller.snapshot(),near=s.mode==="near",signature=[near,s.available,s.reason,s.owner,s.transition,s.sensitivity].join("|");
+  const s=controller.snapshot(),near=s.mode==="near",signature=[near,s.available,s.reason,s.owner,s.transition,s.sensitivity,s.lookUpAvailable].join("|");
   if(signature===lastSignature)return;lastSignature=signature;
   button.textContent=near?"Voltar à câmera clássica":"Terceira pessoa";
   button.disabled=!near&&!s.available;button.setAttribute("aria-pressed",String(near));button.setAttribute("title",near?"Voltar à câmera clássica (C)":"Terceira pessoa (C)");
-  reset.hidden=!near;label.hidden=!near;
+  reset.hidden=!near;up.hidden=!near||!s.lookUpAvailable;label.hidden=!near;
   select.value=String(s.sensitivity);
   note.textContent=near?"Arraste o cenário para olhar · R recentraliza":s.available?(s.reason==="blocked-no-safe-near-pose"?"Sem espaço seguro para aproximar. Afaste-se da parede.":"Toque para explorar atrás do personagem; arraste para olhar."):"Terceira pessoa indisponível neste ponto. Avance até uma área livre.";
   doc.body.classList.toggle("camera-near-mode",near);
@@ -138,14 +139,16 @@ export function mountLote8CameraMenu({controller,canvas,doc=document,win=window,
   controller.recenter();refreshZoom({resetNear:true});refresh();
   canvas.focus?.({preventScroll:true});
  }
+ function lookUp(){if(panel?.open)panel.open=false;if(!allow())return;controller.lookUp?.();refresh();canvas.focus?.({preventScroll:true});}
  function change(){controller.setSensitivity(Number(select.value));refresh();}
  function keyboard(e){const t=e.target;if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||t?.isContentEditable||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t?.tagName??"")||!allow())return;
   if(e.key.toLowerCase()==="c"){e.preventDefault();toggle();}
   else if(e.key.toLowerCase()==="r"&&controller.near){e.preventDefault();center();}
+  else if(e.key.toLowerCase()==="u"&&controller.near&&controller.snapshot().lookUpAvailable){e.preventDefault();lookUp();}
  }
  const onPanel=()=>refresh();
- button.addEventListener("click",toggle);reset.addEventListener("click",center);select.addEventListener("change",change);
+ button.addEventListener("click",toggle);reset.addEventListener("click",center);up.addEventListener("click",lookUp);select.addEventListener("change",change);
  win.addEventListener("keydown",keyboard);panel?.addEventListener("toggle",onPanel);
  refresh();
- return {refresh,dispose(){win.removeEventListener("keydown",keyboard);panel?.removeEventListener("toggle",onPanel);button.remove();reset.remove();label.remove();note.remove();doc.body.classList.remove("camera-near-mode");}};
+ return {refresh,dispose(){win.removeEventListener("keydown",keyboard);panel?.removeEventListener("toggle",onPanel);button.remove();reset.remove();up.remove();label.remove();note.remove();doc.body.classList.remove("camera-near-mode");}};
 }

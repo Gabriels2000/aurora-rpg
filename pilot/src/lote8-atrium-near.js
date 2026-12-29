@@ -2,7 +2,7 @@
 // an action/door, changes collision, or treats an elevated gallery as a floor.
 // Coordinates are from actual reception and Atrium shell; leave generous space
 // before both ground stairs, rear galleries, front wall and any side wings.
-export const ATRIUM_NEAR_PROFILE=Object.freeze({id:'atrium-ground',player:Object.freeze({minX:-2.2,maxX:2.2,minZ:-48.5,maxZ:-44,minY:-.04,maxY:.04}),camera:Object.freeze({minX:-4.90,maxX:4.90,minZ:-53,maxZ:-40.2,minY:.35,maxY:3.60}),minBeta:1.03,maxBeta:1.95,pivot:1.20,raisedPivot:2.05,raiseFrom:1.43});
+export const ATRIUM_NEAR_PROFILE=Object.freeze({id:'atrium-ground',player:Object.freeze({minX:-2.2,maxX:2.2,minZ:-48.5,maxZ:-44,minY:-.04,maxY:.04}),camera:Object.freeze({minX:-4.90,maxX:4.90,minZ:-53,maxZ:-40.2,minY:.35,maxY:3.60}),minBeta:1.03,maxBeta:2.32,pivot:1.20,raisedPivot:3.05,raiseFrom:1.43});
 const finite=p=>!!p&&[p.x,p.y,p.z].every(Number.isFinite);
 const within=(p,b)=>finite(p)&&p.x>=b.minX&&p.x<=b.maxX&&p.z>=b.minZ&&p.z<=b.maxZ&&p.y>=b.minY&&p.y<=b.maxY;
 export function atriumGroundNearZone(p,plan,ready=false){

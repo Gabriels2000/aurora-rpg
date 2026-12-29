@@ -1,3 +1,4 @@
+import {citizenClearance} from "./lote8-population-clearance.js";
 import {createNpcBodyParts,createNpcArmParts,createNpcBootParts,npcPropPose} from "./lote8-npc-art.js";
 import {createSoleContactTable} from "./audit-citizen-contact.js";
 import {ambientInFrustum,AMBIENT_CADENCE} from "./enchanted-ambient.js";
@@ -371,7 +372,10 @@ export function mountSchoolPopulation(scene,parent,{blocked,area="ground",getClo
           updated={x:engaged.x,z:engaged.z,yaw:a.yaw,moving:false,distance,gait:a.gait,stride:a.stride??0};routine="converse";
         }
       }
-      if(!updated)updated=citizenMotion({state:a,route:a.route,sample:a.sample,player,dt,clock:time,blocked,idle});
+      if(!updated){
+        updated=citizenMotion({state:a,route:a.route,sample:a.sample,player,dt:a.clearance?.active&&!idle?0:dt,clock:time,blocked,idle});
+        updated=citizenClearance(a,updated,player,{blocked,camera:scene.activeCamera,reserved:nearby,dt});
+      }
       const gestureTime=time+a.phase,gesture=routineGesture(routine,gestureTime);
       if(updated.distance<18)nearby.push({...updated,person:a.person,duty:a.duty,route:a.route,routine,gesture,gestureTime});
 
@@ -385,5 +389,5 @@ export function mountSchoolPopulation(scene,parent,{blocked,area="ground",getClo
     engaged={id,x:candidate.x,z:candidate.z};return candidate;
   }
   function releaseCitizen(){engaged=null;}
-  return {root,update,socialActors,engageCitizen,releaseCitizen,snapshot:()=>({students:students.length,faculty:faculty.length,engaged:engaged?.id??null,active:active.map(a=>({id:a.person.id,name:a.person.name,kind:a.person.kind,house:a.person.house,year:a.person.year??null,appearance:bodyKey(a.person),heightScale:citizenScale(a.person),x:a.x,z:a.z,yaw:a.yaw,moving:a.moving,gait:a.gait,routine:a.routine,subject:a.duty.subject??null,area:a.duty.area,roomId:a.route.roomId??null,heldProp:a.gesture.prop,gesture:{leftPitch:a.gesture.leftPitch,rightPitch:a.gesture.rightPitch}})),routes:candidates.length,clockKey,ghost:ghost?.snapshot()||[],floatingTome:tome?.snapshot()??null,...pool.stats()}),dispose(){if(disposed)return;disposed=true;engaged=null;ghost?.dispose();tome?.dispose();pool.dispose();root.dispose(false,false);},get disposed(){return disposed;}};
+  return {root,update,socialActors,engageCitizen,releaseCitizen,snapshot:()=>({students:students.length,faculty:faculty.length,engaged:engaged?.id??null,active:active.map(a=>({id:a.person.id,name:a.person.name,kind:a.person.kind,house:a.person.house,year:a.person.year??null,appearance:bodyKey(a.person),heightScale:citizenScale(a.person),x:a.x,z:a.z,yaw:a.yaw,moving:a.moving,gait:a.gait,clearance:a.clearance??null,routine:a.routine,subject:a.duty.subject??null,area:a.duty.area,roomId:a.route.roomId??null,heldProp:a.gesture.prop,gesture:{leftPitch:a.gesture.leftPitch,rightPitch:a.gesture.rightPitch}})),routes:candidates.length,clockKey,ghost:ghost?.snapshot()||[],floatingTome:tome?.snapshot()??null,...pool.stats()}),dispose(){if(disposed)return;disposed=true;engaged=null;ghost?.dispose();tome?.dispose();pool.dispose();root.dispose(false,false);},get disposed(){return disposed;}};
 }

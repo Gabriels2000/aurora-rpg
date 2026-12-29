@@ -5,7 +5,7 @@ import {greenhouses} from "../greenhouse-garden.js";
 import {PORTRAIT_PASSAGE} from "../portrait-passage-state.js";
 const access=s=>s?.status==="accessible";
 const byId=(master,id)=>master?.sectors?.find(s=>s.id===id);
-const MODE_LABEL=Object.freeze({"physical-stair":"Escada física","physical-stair-return":"Escada física de retorno","stairs-menu":"Menu de escadaria","orientation-door":"Porta de orientação","room-link":"Passagem da sala","ceremony-portal":"Portal da cerimônia",portal:"Portal",gate:"Portão",return:"Retorno"});
+const MODE_LABEL=Object.freeze({"physical-stair":"Escada física","atrium-physical-route":"Escadaria física do Átrio","atrium-physical-return":"Retorno físico do Átrio","physical-stair-return":"Escada física de retorno","stairs-menu":"Menu de escadaria","orientation-door":"Porta de orientação","room-link":"Passagem da sala","ceremony-portal":"Portal da cerimônia",portal:"Portal",gate:"Portão",return:"Retorno"});
 const compactLabel=s=>String(s.label).replace(/^\d+º nível\s*·\s*/,"");
 const knownModes=Object.keys(MODE_LABEL);
 export function recordedAtlasDiscoveries({items=[],portraitPassage,fieldNotes}={}){
@@ -36,9 +36,9 @@ export function buildVerticalAtlasModel(master,selected=master?.currentSector,re
   if(e.from!==selection.id||e.allowed!==true||!access(byId(master,e.to))||!knownModes.includes(e.mode))continue;
   const old=routes.find(r=>r.to===e.to&&r.mode===e.mode);
   if(old){old.count++;continue;}
-  routes.push({to:e.to,label:byId(master,e.to).label,mode:e.mode,kind:MODE_LABEL[e.mode],count:1});
+  routes.push({to:e.to,label:byId(master,e.to).label,mode:e.mode,kind:MODE_LABEL[e.mode],count:1,height:Number.isFinite(e.fromHeight)?e.fromHeight:Number.isFinite(e.toHeight)?e.toHeight:null,condition:e.condition??null});
  }
- return {current:current?format(current):null,selection:selection?format(selection):null,floors,basement,annexes,grounds,routes,counts:{levels:floors.length,annexes:basement.length+annexes.length,authorized:source.filter(access).length,total:source.length,discoveries:[...recordSet.values()].flat().length}};
+ return {current:current?format(current):null,currentPatamar:master?.currentPatamar??null,selection:selection?format(selection):null,floors,basement,annexes,grounds,routes,counts:{levels:floors.length,annexes:basement.length+annexes.length,authorized:source.filter(access).length,total:source.length,discoveries:[...recordSet.values()].flat().length}};
 }
 export function lockedAtlasRects(rooms=[]){
  return (Array.isArray(rooms)?rooms:[]).filter(r=>(r.locked===true||r.status==="locked")&&[r.minX,r.maxX,r.minZ,r.maxZ].every(Number.isFinite)&&r.maxX>r.minX&&r.maxZ>r.minZ).map(r=>({minX:r.minX,maxX:r.maxX,minZ:r.minZ,maxZ:r.maxZ}));
@@ -97,7 +97,7 @@ export function mountLote8VerticalAtlas(dialog,master,{records=[],selectSector}=
  section.append(status,figure,grounds,selectedPane,legend);
  function sync(){
   model=buildVerticalAtlasModel(master,selection,records);
-  status.textContent=(model.current?"Você está em "+model.current.label+" · ":"")+model.counts.levels+" níveis · "+model.counts.authorized+"/"+model.counts.total+" setores autorizados";
+  status.textContent=(model.current?"Você está em "+model.current.label+" · ":"")+model.counts.levels+" níveis · "+model.counts.authorized+"/"+model.counts.total+" setores autorizados"+(model.currentPatamar?" · "+model.currentPatamar.label+" · "+model.currentPatamar.height.toFixed(2).replace(".",",")+" m":"");
   const all=[...model.floors,...model.basement,...model.annexes,...model.grounds];
   for(const {id,button} of activeButtons){
    const s=all.find(x=>x.id===id);if(!s)continue;
@@ -111,7 +111,7 @@ export function mountLote8VerticalAtlas(dialog,master,{records=[],selectSector}=
   selectedState.textContent=s.allowed?"Planta disponível para consulta; a viagem é feita no jogo.":"Setor selado. A geometria interna e seus registros não são revelados.";
   routeList.replaceChildren();foundList.replaceChildren();
   const row=(list,value)=>list.append(make("li",null,value));
-  if(model.routes.length)for(const r of model.routes)row(routeList,r.kind+" → "+r.label+(r.count>1?" ("+r.count+" acessos)":""));
+  if(model.routes.length)for(const r of model.routes)row(routeList,r.kind+" → "+r.label+(r.count>1?" ("+r.count+" acessos)":"")+(r.height!==null?" · "+r.height.toFixed(2).replace(".",",")+" m":"")+(r.condition?" · "+r.condition:""));
   else row(routeList,s.allowed?"Nenhuma conexão autorizada registrada a partir daqui.":"Conexões ocultas enquanto selado.");
   if(s.discoveries.length)for(const d of s.discoveries)row(foundList,"◆ "+d.label+" · "+d.type);
   else row(foundList,s.allowed?"Nenhum registro de descoberta nesta planta.":"Registros ocultos enquanto selado.");

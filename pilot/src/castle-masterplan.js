@@ -1,3 +1,4 @@
+import {ATRIUM_RUNTIME_DOORS,ATRIUM_RUNTIME_RETURNS,atriumReturnTarget,canUseAtriumSurface,atriumFirstHeight,atriumFirstLocation} from "./lote8-atrium-runtime.js";
 import {BOTANICAL_RESERVE,MONUMENTAL_BRIDGE,LAKE_LOOKOUT} from "./garden-reserve-plan.js";
 import {CORUJAL_ID,CORUJAL_LABEL,CORUJAL_PARENT,CORUJAL_LINK,corujalPlan,canEnterCorujal} from "./corujal.js";
 import {outdoorDistricts} from "./outdoor-districts.js";
@@ -34,13 +35,13 @@ function sector(id,label,kind,plan,allowed,rooms,extra={}){
 }
 // The caller supplies the *same live* access predicates/wing used by main and
 // the same normalized academic state used by collision, not an atlas save.
-export function buildCastleMasterplan({courtyard,academicState,canEnterHall,canEnterCeremony=false,canEnterGarden,canEnterCloister,canEnterDistrict,canEnterResidence,privateWingFor,currentSector}){
+export function buildCastleMasterplan({courtyard,academicState,canEnterHall,canEnterCeremony=false,canEnterGarden,canEnterCloister,canEnterDistrict,canEnterResidence,privateWingFor,currentSector,atriumSurfaceId=null,atriumReturn=false,currentPosition=null}){
   const sectors=[],edges=[],index=new Map();
   const add=s=>{sectors.push(s);index.set(s.id,s);return s;};
   const accessible=id=>index.get(id)?.status==="accessible";
-  const route=(from,to,fromActor,toActor,mode,roomAllowed=true)=>{
+  const route=(from,to,fromActor,toActor,mode,roomAllowed=true,extra={})=>{
     if(!fromActor||!toActor||!index.has(from)||!index.has(to))return;
-    edges.push({from,to,mode,fromAnchor:center(fromActor),toAnchor:center(toActor),fromActor:fromActor.id??null,toActor:toActor.id??null,allowed:accessible(from)&&accessible(to)&&roomAllowed});
+    edges.push({from,to,mode,fromAnchor:center(fromActor),toAnchor:center(toActor),fromActor:fromActor.id??null,toActor:toActor.id??null,allowed:accessible(from)&&accessible(to)&&roomAllowed,...extra});
   };
   add(sector("court","Pátio da Academia","exterior",courtyard,true,[],{entry:center(courtyard?.anchors?.spawn)}));
   const ceremonyAllowed=canEnterCeremony===true;
@@ -96,13 +97,29 @@ export function buildCastleMasterplan({courtyard,academicState,canEnterHall,canE
   // Both physical grand-stair flights now reach the same floor-2 sector.
   // The optional menu is independently preserved.
   for(const landing of staircaseLandings)route("hall","academic-floor-2",landing,plans.get("academic-floor-2").entry,"physical-stair");
+  // Physical edges come exclusively from mounted runtime door/return exports.
+  // The same actual collision/continuity and canonical gate validates a door
+  // and its return. A valid menu-only authorization cannot extend the spine.
+  const atriumDoors=new Map(ATRIUM_RUNTIME_DOORS.map(door=>[door.destination,door]));
+  for(const door of atriumDoors.values()){
+    const anchor=ATRIUM_RUNTIME_RETURNS[door.destination];
+    if(!anchor||anchor.surfaceId!==door.surfaceId||!Number.isFinite(anchor.y))continue;
+    route("hall",door.destination,door,plans.get(door.destination)?.entry,"atrium-physical-route",!!atriumReturnTarget(door.destination,academicState),{fromHeight:anchor.y,condition:"Ponte leste e escadaria física; porta no patamar"});
+  }
+
   const direct=academicSectors.filter(d=>!d.parent);
   for(const d of direct)route("hall",d.id,hallPlan.anchors["grand-stairs"],plans.get(d.id).entry,"stairs-menu");
   for(const d of academicSectors){
     const p=plans.get(d.id),stairs=p.actors.find(a=>a.kind==="stairs"),ret=p.actors.find(a=>a.kind==="return");
     route(d.id,"hall",stairs,hallPlan.anchors["grand-stairs"],"stairs-menu");
     for(const target of direct)if(target.id!==d.id)route(d.id,target.id,stairs,plans.get(target.id).entry,"stairs-menu");
-    if(ret?.destination=== "hall")route(d.id,"hall",ret,d.id==="academic-floor-2"?{id:"grand-stair-west-landing",...grandStairReturn}:hallPlan.anchors["grand-stairs"],d.id==="academic-floor-2"?"physical-stair-return":"return");
+    if(ret?.destination==="hall"){
+      // An elevated return exists ONLY for the live journey that entered
+      // through this very door, not a menu visit or another sector's path.
+      const door=atriumDoors.get(d.id),physicalReturn=door&&currentSector===d.id&&atriumReturn===true?atriumReturnTarget(d.id,academicState):null;
+      if(physicalReturn)route(d.id,"hall",ret,{id:door.id,...physicalReturn},"atrium-physical-return",true,{toHeight:physicalReturn.y,condition:"Retorno à galeria pela entrada física utilizada"});
+      else route(d.id,"hall",ret,d.id==="academic-floor-2"?{id:"grand-stair-west-landing",...grandStairReturn}:hallPlan.anchors["grand-stairs"],d.id==="academic-floor-2"?"physical-stair-return":"return");
+    }
     else if(ret?.destination){
       const parent=plans.get(ret.destination),link=parent?.actors.find(a=>a.kind==="link"&&a.destination===d.id);
       route(d.id,ret.destination,ret,link??parent?.entry,"return");
@@ -115,5 +132,8 @@ export function buildCastleMasterplan({courtyard,academicState,canEnterHall,canE
   }
   const academic=sectors.filter(s=>s.academic).flatMap(s=>s.rooms);
   const accessibleAcademic=academic.filter(r=>r.status==="accessible").length;
-  return {sectors,edges,currentSector,counts:{levels:sectors.filter(s=>s.kind==="floor").length,academicRooms:academic.length,accessibleAcademic,lockedAcademic:academic.length-accessibleAcademic,accessibleSectors:sectors.filter(s=>s.status==="accessible").length,sectors:sectors.length}};
+  const height=currentSector==="hall"&&currentPosition&&canUseAtriumSurface(atriumSurfaceId,academicState)?atriumFirstHeight(atriumSurfaceId,currentPosition.x,currentPosition.z):null;
+  const location=Number.isFinite(height)?atriumFirstLocation(atriumSurfaceId):null;
+  const currentPatamar=location?{surfaceId:atriumSurfaceId,label:location.label,height}:null;
+  return {sectors,edges,currentSector,currentPatamar,counts:{levels:sectors.filter(s=>s.kind==="floor").length,academicRooms:academic.length,accessibleAcademic,lockedAcademic:academic.length-accessibleAcademic,accessibleSectors:sectors.filter(s=>s.status==="accessible").length,sectors:sectors.length}};
 }
