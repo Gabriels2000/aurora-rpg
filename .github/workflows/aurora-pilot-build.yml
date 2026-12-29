@@ -2,7 +2,7 @@ name: Aurora pilot build
 on:
   workflow_dispatch:
   push:
-    branches: [rebuild/blender-babylon-pilot, work/aurora-lote7-final-candidate]
+    branches: [rebuild/blender-babylon-pilot, work/aurora-lote7-final-candidate, work/aurora-lote7-usability-hotfix]
   pull_request:
 permissions:
   contents: read
