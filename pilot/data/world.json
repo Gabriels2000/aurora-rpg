@@ -546,7 +546,7 @@
     ]
   },
   "castleExpansion": {
-    "version": "1.0.0",
+    "version": "1.2.0",
     "canonicalRule": "O castelo se expande por domínio, selo, arco narrativo, descoberta, permissão ou escolha com consequência; nunca por calendário isolado.",
     "progressionYears": 8,
     "academicAreaPlanCount": 41,
@@ -2740,7 +2740,858 @@
       "licença de cada asset registrada",
       "nenhuma regressão visual ou de desempenho"
     ],
-    "physicalHardwareStatus": "NÃO MEDIDO até execução em aparelho real"
+    "physicalHardwareStatus": "NÃO MEDIDO até execução em aparelho real",
+    "supplementalModules": [
+      {
+        "id": "antecamara_das_chaves",
+        "name": "Antecâmara das Chaves",
+        "floor": 1,
+        "year": 1,
+        "parentArea": "Recepção principal",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 1; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "triagem de permissões e leitura de pistas das portas seladas",
+        "keyProps": [
+          "painel de chaves",
+          "fechadura rúnica",
+          "livro de autorizações"
+        ],
+        "itemRefs": [
+          "chave_de_latão",
+          "permissao_selada"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "claustro_dos_arcos",
+        "name": "Claustro dos Arcos",
+        "floor": 1,
+        "year": 1,
+        "parentArea": "Pátio da Academia",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 1; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "rota de circulação, encontro e descoberta de atalhos visíveis",
+        "keyProps": [
+          "arcos de pedra",
+          "marcos direcionais",
+          "banco de passagem"
+        ],
+        "itemRefs": [
+          "mapa_dobrável"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "ponte_coberta",
+        "name": "Ponte Coberta do Pátio",
+        "floor": 1,
+        "year": 1,
+        "parentArea": "Pátio da Academia",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 1; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "travessia entre setores com vista para o jardim inferior",
+        "keyProps": [
+          "parapeitos",
+          "colunas",
+          "placas de orientação"
+        ],
+        "itemRefs": [
+          "mapa_dobrável"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "galeria_dos_brasoes",
+        "name": "Galeria dos Brasões",
+        "floor": 1,
+        "year": 1,
+        "parentArea": "Salão de cerimônias",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 1; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "apresentação histórica das três casas e consulta de feitos",
+        "keyProps": [
+          "três brasões",
+          "placas históricas",
+          "livro de registro"
+        ],
+        "itemRefs": [
+          "registro_das_casas"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "sala_dos_mapas",
+        "name": "Sala dos Mapas de Orientação",
+        "floor": 1,
+        "year": 1,
+        "parentArea": "Recepção principal",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 1; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "consultar rotas já descobertas e avisos institucionais",
+        "keyProps": [
+          "mapa mural",
+          "mesa de consulta",
+          "quadro de avisos"
+        ],
+        "itemRefs": [
+          "atlas_de_aurora"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "corredor_dos_retratos",
+        "name": "Corredor dos Retratos Iniciais",
+        "floor": 1,
+        "year": 2,
+        "parentArea": "Galerias de Retratos e Estátuas Interativas",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 2; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "diálogos curtos, pistas e senha de passagem",
+        "keyProps": [
+          "molduras",
+          "pedestais",
+          "placa de regras"
+        ],
+        "itemRefs": [
+          "senha_de_retrato"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "terraco_do_relogio",
+        "name": "Terraço do Relógio",
+        "floor": 8,
+        "year": 2,
+        "parentArea": "Torre do Relógio",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 2; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "observar marcos do céu e ler inscrições de manutenção",
+        "keyProps": [
+          "mostrador externo",
+          "luneta fixa",
+          "marcos celestes"
+        ],
+        "itemRefs": [
+          "carta_celeste"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "cartografia_celeste",
+        "name": "Sala de Cartografia Celeste",
+        "floor": 8,
+        "year": 2,
+        "parentArea": "Observatório da Torre Norte",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 2; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "montar mapas de constelações ensinadas e registrar observações",
+        "keyProps": [
+          "mesa celeste",
+          "mapas dobráveis",
+          "régua angular"
+        ],
+        "itemRefs": [
+          "carta_celeste",
+          "caderno_de_campo"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "camara_instrumentos",
+        "name": "Câmara de Instrumentos Astronômicos",
+        "floor": 8,
+        "year": 2,
+        "parentArea": "Observatório da Torre Norte",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 2; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "calibrar instrumentos e comparar observações",
+        "keyProps": [
+          "astrolábio",
+          "luneta",
+          "tripé de observação"
+        ],
+        "itemRefs": [
+          "lente_de_observacao"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "preparacao_expedicoes",
+        "name": "Galeria de Preparação de Expedições",
+        "floor": 5,
+        "year": 3,
+        "parentArea": "Jardins e Estufas Externas",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 3; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "preparar missão de campo e conferir autorização/equipamentos",
+        "keyProps": [
+          "armário de campo",
+          "mapa de rota",
+          "bancada"
+        ],
+        "itemRefs": [
+          "kit_de_campo",
+          "autorizacao_de_expedicao"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "deposito_conservacao",
+        "name": "Depósito de Conservação",
+        "floor": 5,
+        "year": 3,
+        "parentArea": "Laboratório de Alquimia",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 3; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "guardar amostras e materiais catalogados com segurança",
+        "keyProps": [
+          "armários fechados",
+          "bandejas",
+          "etiquetas"
+        ],
+        "itemRefs": [
+          "frasco_de_amostra",
+          "etiqueta_de_catalogacao"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "catalogacao_reliquias",
+        "name": "Sala de Catalogação de Relíquias",
+        "floor": 6,
+        "year": 3,
+        "parentArea": "Arquivo Histórico",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 3; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "registrar procedência, estado e contexto de objetos históricos",
+        "keyProps": [
+          "mesa de catalogação",
+          "lupa",
+          "suportes"
+        ],
+        "itemRefs": [
+          "ficha_de_reliquia",
+          "lente_de_observacao"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "passagem_contrafortes",
+        "name": "Passagem dos Contrafortes",
+        "floor": 0,
+        "year": 4,
+        "parentArea": "Subsolo autorizado",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 4; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "rota subterrânea com travas físicas e leitura de marcas arquitetônicas",
+        "keyProps": [
+          "arcos de sustentação",
+          "portas de manutenção",
+          "marcos de segurança"
+        ],
+        "itemRefs": [
+          "chave_de_latão"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "restauracao_arcana",
+        "name": "Oficina de Restauração Arcana",
+        "floor": 4,
+        "year": 4,
+        "parentArea": "Ateliê de Runas e Artes",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 4; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "restaurar inscrições e objetos históricos sob supervisão",
+        "keyProps": [
+          "bancada de precisão",
+          "suportes",
+          "painel de runas"
+        ],
+        "itemRefs": [
+          "giz_runico",
+          "kit_de_restauracao"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "mapas_historicos",
+        "name": "Galeria de Mapas Históricos",
+        "floor": 6,
+        "year": 4,
+        "parentArea": "Arquivo Histórico",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 4; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "comparar plantas antigas e descobrir alterações arquitetônicas",
+        "keyProps": [
+          "mapas em gavetas",
+          "mesa iluminada",
+          "índice histórico"
+        ],
+        "itemRefs": [
+          "planta_historica",
+          "ficha_de_reliquia"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "sala_conselho",
+        "name": "Sala do Conselho Acadêmico",
+        "floor": 2,
+        "year": 5,
+        "parentArea": "Orientação Acadêmica",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 5; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "consultar decisões institucionais e participar de audiência autorizada",
+        "keyProps": [
+          "mesa de conselho",
+          "assentos",
+          "livro de atas"
+        ],
+        "itemRefs": [
+          "convocacao_oficial"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "camara_diplomatica",
+        "name": "Câmara Diplomática",
+        "floor": 2,
+        "year": 5,
+        "parentArea": "Diretoria",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 5; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "receber delegações e resolver missões institucionais",
+        "keyProps": [
+          "mesa de tratados",
+          "estandartes",
+          "arquivo de credenciais"
+        ],
+        "itemRefs": [
+          "credencial_diplomatica"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "arquivo_tratados",
+        "name": "Arquivo de Tratados",
+        "floor": 6,
+        "year": 5,
+        "parentArea": "Biblioteca Central",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 5; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "pesquisar acordos e consequências políticas com permissão",
+        "keyProps": [
+          "estantes compactas",
+          "gavetas de documentos",
+          "mesa de leitura"
+        ],
+        "itemRefs": [
+          "dossie_de_tratado"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "estacao_portais",
+        "name": "Estação de Portais Selados",
+        "floor": 0,
+        "year": 6,
+        "parentArea": "Subsolo autorizado",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 6; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "estudar rotas de transporte e validar destino antes de qualquer travessia",
+        "keyProps": [
+          "marcos de destino",
+          "painel de autorização",
+          "anel de contenção"
+        ],
+        "itemRefs": [
+          "passe_de_rota"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "cartografia_rotas",
+        "name": "Sala de Cartografia de Rotas",
+        "floor": 8,
+        "year": 6,
+        "parentArea": "Observatório da Torre Norte",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 6; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "planejar deslocamentos entre regiões já conhecidas",
+        "keyProps": [
+          "mapa de rotas",
+          "régua de escala",
+          "mesa de planejamento"
+        ],
+        "itemRefs": [
+          "atlas_de_rotas"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "camara_mediacao",
+        "name": "Câmara de Mediação",
+        "floor": 2,
+        "year": 7,
+        "parentArea": "Orientação Acadêmica",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 7; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "resolver conflitos entre estudantes com registro de consequências",
+        "keyProps": [
+          "mesa circular",
+          "livro de acordos",
+          "assentos"
+        ],
+        "itemRefs": [
+          "termo_de_acordo"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "sala_audiencias",
+        "name": "Sala de Audiências",
+        "floor": 2,
+        "year": 7,
+        "parentArea": "Diretoria",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 7; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "acompanhar processos formais e decisões proporcionais",
+        "keyProps": [
+          "bancada",
+          "livro de registro",
+          "documentos lacrados"
+        ],
+        "itemRefs": [
+          "convocacao_oficial",
+          "registro_de_audiencia"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "atelie_projeto_final",
+        "name": "Ateliê de Projeto Final",
+        "floor": 7,
+        "year": 8,
+        "parentArea": "Ateliê de Runas e Artes",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 8; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "desenvolver e apresentar projeto de especialização",
+        "keyProps": [
+          "bancadas modulares",
+          "painel de apresentação",
+          "arquivo de projeto"
+        ],
+        "itemRefs": [
+          "dossie_de_projeto"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "galeria_legado",
+        "name": "Galeria do Legado",
+        "floor": 6,
+        "year": 8,
+        "parentArea": "Biblioteca Central",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 8; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "consultar consequências e marcos históricos conquistados",
+        "keyProps": [
+          "painel cronológico",
+          "livro de legado",
+          "vitrines de contexto"
+        ],
+        "itemRefs": [
+          "registro_de_legado"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "mirante_fundadores",
+        "name": "Mirante dos Fundadores",
+        "floor": 8,
+        "year": 8,
+        "parentArea": "Torre do Relógio",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 8; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "contemplar a Academia e concluir a leitura do legado institucional",
+        "keyProps": [
+          "marcos dos fundadores",
+          "luneta fixa",
+          "placa histórica"
+        ],
+        "itemRefs": [
+          "registro_de_legado"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "cupula_relogio",
+        "name": "Cúpula Interna do Relógio",
+        "floor": 8,
+        "year": 8,
+        "parentArea": "Torre do Relógio",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 8; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "investigar o mecanismo arquitetônico e concluir a rota da torre",
+        "keyProps": [
+          "engrenagens estáticas",
+          "passarelas protegidas",
+          "painel de manutenção"
+        ],
+        "itemRefs": [
+          "planta_historica"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      }
+    ],
+    "functionalItemCatalog": [
+      {
+        "id": "chave_de_latão",
+        "name": "Chave de Latão",
+        "category": "acesso",
+        "yearAvailable": 1,
+        "function": "abre uma fechadura comum após autorização; não substitui selo narrativo",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "permissao_selada",
+        "name": "Permissão Selada",
+        "category": "documento",
+        "yearAvailable": 1,
+        "function": "comprova autorização institucional para uma porta ou arquivo",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "mapa_dobrável",
+        "name": "Mapa Dobrável de Aurora",
+        "category": "navegação",
+        "yearAvailable": 1,
+        "function": "registra somente rotas descobertas pelo jogador",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "atlas_de_aurora",
+        "name": "Atlas de Aurora",
+        "category": "navegação",
+        "yearAvailable": 1,
+        "function": "consulta de setores já revelados e marcos confirmados",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "registro_das_casas",
+        "name": "Registro das Casas",
+        "category": "documento",
+        "yearAvailable": 1,
+        "function": "consulta de feitos e pontuação legítima das três casas",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "senha_de_retrato",
+        "name": "Senha de Retrato",
+        "category": "acesso",
+        "yearAvailable": 2,
+        "function": "responde a um retrato específico após pista e diálogo",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "carta_celeste",
+        "name": "Carta Celeste",
+        "category": "estudo",
+        "yearAvailable": 2,
+        "function": "apoia observação de constelações ensinadas",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "caderno_de_campo",
+        "name": "Caderno de Campo",
+        "category": "estudo",
+        "yearAvailable": 2,
+        "function": "registra observações autorizadas em aula ou expedição",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "lente_de_observacao",
+        "name": "Lente de Observação",
+        "category": "ferramenta",
+        "yearAvailable": 2,
+        "function": "permite examinar inscrições, espécimes e detalhes de pesquisa",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "kit_de_campo",
+        "name": "Kit de Campo",
+        "category": "ferramenta",
+        "yearAvailable": 3,
+        "function": "confere equipamento de segurança para missão de campo",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "autorizacao_de_expedicao",
+        "name": "Autorização de Expedição",
+        "category": "documento",
+        "yearAvailable": 3,
+        "function": "libera participação em expedição específica",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "frasco_de_amostra",
+        "name": "Frasco de Amostra",
+        "category": "ferramenta",
+        "yearAvailable": 3,
+        "function": "transporta uma amostra de laboratório identificada",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "etiqueta_de_catalogacao",
+        "name": "Etiqueta de Catalogação",
+        "category": "documento",
+        "yearAvailable": 3,
+        "function": "vincula amostra a registro de origem e contexto",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "ficha_de_reliquia",
+        "name": "Ficha de Relíquia",
+        "category": "documento",
+        "yearAvailable": 3,
+        "function": "registra procedência, estado e histórico de relíquia",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "giz_runico",
+        "name": "Giz Rúnico",
+        "category": "ferramenta",
+        "yearAvailable": 4,
+        "function": "marca traços temporários em exercícios supervisionados",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "kit_de_restauracao",
+        "name": "Kit de Restauração",
+        "category": "ferramenta",
+        "yearAvailable": 4,
+        "function": "apoia reparo de inscrições e objetos sob supervisão",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "planta_historica",
+        "name": "Planta Histórica",
+        "category": "documento",
+        "yearAvailable": 4,
+        "function": "compara arquitetura atual com registros antigos",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "convocacao_oficial",
+        "name": "Convocação Oficial",
+        "category": "documento",
+        "yearAvailable": 5,
+        "function": "abre uma audiência ou encontro institucional específico",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "credencial_diplomatica",
+        "name": "Credencial Diplomática",
+        "category": "acesso",
+        "yearAvailable": 5,
+        "function": "identifica delegação autorizada em missão política",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "dossie_de_tratado",
+        "name": "Dossiê de Tratado",
+        "category": "documento",
+        "yearAvailable": 5,
+        "function": "reúne fontes verificadas para uma missão diplomática",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "passe_de_rota",
+        "name": "Passe de Rota",
+        "category": "acesso",
+        "yearAvailable": 6,
+        "function": "autoriza apenas o destino de transporte previamente validado",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "atlas_de_rotas",
+        "name": "Atlas de Rotas",
+        "category": "navegação",
+        "yearAvailable": 6,
+        "function": "planeja rotas entre destinos já descobertos",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "termo_de_acordo",
+        "name": "Termo de Acordo",
+        "category": "documento",
+        "yearAvailable": 7,
+        "function": "registra acordo de mediação e consequências",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "registro_de_audiencia",
+        "name": "Registro de Audiência",
+        "category": "documento",
+        "yearAvailable": 7,
+        "function": "acompanha decisão formal e sua justificativa",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "dossie_de_projeto",
+        "name": "Dossiê de Projeto Final",
+        "category": "documento",
+        "yearAvailable": 8,
+        "function": "organiza pesquisa e apresentação de especialização",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "registro_de_legado",
+        "name": "Registro do Legado",
+        "category": "documento",
+        "yearAvailable": 8,
+        "function": "consolida marcos e escolhas finais confirmados",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      }
+    ],
+    "supplementalModuleCount": 26,
+    "functionalItemCount": 26,
+    "productionFence": {
+      "oneSupplementalModulePerSlice": true,
+      "loadParentSectorOnly": true,
+      "allSupplementalModulesAtOnceForbidden": true
+    }
   },
   "canonicalScopeExclusions": {
     "prohibited": [
@@ -2957,5 +3808,267 @@
       "status": "NÃO IMPLEMENTADO"
     }
   ],
-  "eventsPlayableStatus": "PARTIALLY_IMPLEMENTED"
+  "eventsPlayableStatus": "PARTIALLY_IMPLEMENTED",
+  "functionalItemCatalog": [
+    {
+      "id": "chave_de_latão",
+      "name": "Chave de Latão",
+      "category": "acesso",
+      "yearAvailable": 1,
+      "function": "abre uma fechadura comum após autorização; não substitui selo narrativo",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "permissao_selada",
+      "name": "Permissão Selada",
+      "category": "documento",
+      "yearAvailable": 1,
+      "function": "comprova autorização institucional para uma porta ou arquivo",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "mapa_dobrável",
+      "name": "Mapa Dobrável de Aurora",
+      "category": "navegação",
+      "yearAvailable": 1,
+      "function": "registra somente rotas descobertas pelo jogador",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "atlas_de_aurora",
+      "name": "Atlas de Aurora",
+      "category": "navegação",
+      "yearAvailable": 1,
+      "function": "consulta de setores já revelados e marcos confirmados",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "registro_das_casas",
+      "name": "Registro das Casas",
+      "category": "documento",
+      "yearAvailable": 1,
+      "function": "consulta de feitos e pontuação legítima das três casas",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "senha_de_retrato",
+      "name": "Senha de Retrato",
+      "category": "acesso",
+      "yearAvailable": 2,
+      "function": "responde a um retrato específico após pista e diálogo",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "carta_celeste",
+      "name": "Carta Celeste",
+      "category": "estudo",
+      "yearAvailable": 2,
+      "function": "apoia observação de constelações ensinadas",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "caderno_de_campo",
+      "name": "Caderno de Campo",
+      "category": "estudo",
+      "yearAvailable": 2,
+      "function": "registra observações autorizadas em aula ou expedição",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "lente_de_observacao",
+      "name": "Lente de Observação",
+      "category": "ferramenta",
+      "yearAvailable": 2,
+      "function": "permite examinar inscrições, espécimes e detalhes de pesquisa",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "kit_de_campo",
+      "name": "Kit de Campo",
+      "category": "ferramenta",
+      "yearAvailable": 3,
+      "function": "confere equipamento de segurança para missão de campo",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "autorizacao_de_expedicao",
+      "name": "Autorização de Expedição",
+      "category": "documento",
+      "yearAvailable": 3,
+      "function": "libera participação em expedição específica",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "frasco_de_amostra",
+      "name": "Frasco de Amostra",
+      "category": "ferramenta",
+      "yearAvailable": 3,
+      "function": "transporta uma amostra de laboratório identificada",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "etiqueta_de_catalogacao",
+      "name": "Etiqueta de Catalogação",
+      "category": "documento",
+      "yearAvailable": 3,
+      "function": "vincula amostra a registro de origem e contexto",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "ficha_de_reliquia",
+      "name": "Ficha de Relíquia",
+      "category": "documento",
+      "yearAvailable": 3,
+      "function": "registra procedência, estado e histórico de relíquia",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "giz_runico",
+      "name": "Giz Rúnico",
+      "category": "ferramenta",
+      "yearAvailable": 4,
+      "function": "marca traços temporários em exercícios supervisionados",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "kit_de_restauracao",
+      "name": "Kit de Restauração",
+      "category": "ferramenta",
+      "yearAvailable": 4,
+      "function": "apoia reparo de inscrições e objetos sob supervisão",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "planta_historica",
+      "name": "Planta Histórica",
+      "category": "documento",
+      "yearAvailable": 4,
+      "function": "compara arquitetura atual com registros antigos",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "convocacao_oficial",
+      "name": "Convocação Oficial",
+      "category": "documento",
+      "yearAvailable": 5,
+      "function": "abre uma audiência ou encontro institucional específico",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "credencial_diplomatica",
+      "name": "Credencial Diplomática",
+      "category": "acesso",
+      "yearAvailable": 5,
+      "function": "identifica delegação autorizada em missão política",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "dossie_de_tratado",
+      "name": "Dossiê de Tratado",
+      "category": "documento",
+      "yearAvailable": 5,
+      "function": "reúne fontes verificadas para uma missão diplomática",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "passe_de_rota",
+      "name": "Passe de Rota",
+      "category": "acesso",
+      "yearAvailable": 6,
+      "function": "autoriza apenas o destino de transporte previamente validado",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "atlas_de_rotas",
+      "name": "Atlas de Rotas",
+      "category": "navegação",
+      "yearAvailable": 6,
+      "function": "planeja rotas entre destinos já descobertos",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "termo_de_acordo",
+      "name": "Termo de Acordo",
+      "category": "documento",
+      "yearAvailable": 7,
+      "function": "registra acordo de mediação e consequências",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "registro_de_audiencia",
+      "name": "Registro de Audiência",
+      "category": "documento",
+      "yearAvailable": 7,
+      "function": "acompanha decisão formal e sua justificativa",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "dossie_de_projeto",
+      "name": "Dossiê de Projeto Final",
+      "category": "documento",
+      "yearAvailable": 8,
+      "function": "organiza pesquisa e apresentação de especialização",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    },
+    {
+      "id": "registro_de_legado",
+      "name": "Registro do Legado",
+      "category": "documento",
+      "yearAvailable": 8,
+      "function": "consolida marcos e escolhas finais confirmados",
+      "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+      "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+      "status": "PLANNED"
+    }
+  ]
 }
