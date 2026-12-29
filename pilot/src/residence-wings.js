@@ -79,7 +79,7 @@ export function privateWingInteractions(wing){
 
 // Reuse the base residence's material batches and primitive helpers. This creates
 // no separate light, texture, physics engine or persistent NPC.
-export function buildPrivateResidenceWing({box,cylinder,palette},wing){
+export function buildPrivateResidenceWing({box,cylinder,palette,theme},wing){
   const p=privateResidenceWingPlan(wing);
   if(!p)return {beds:0,desks:0,chests:0};
   const {stone,trim,wood,lightwood,fabric,accent,rug,linen,paper,dark}=palette;
@@ -89,11 +89,26 @@ export function buildPrivateResidenceWing({box,cylinder,palette},wing){
   for(let z=-2.48;z<8.4;z+=.57)box(lightwood,at(15.7),.003,z,16.68,.012,.028);
   box(rug,at(9.55),.017,2.8,2.2,.021,10.8);
   box(rug,at(17.85),.017,3.15,11.8,.021,1.78);
+  for(const z of [-2.35,7.95])box(accent,at(9.55),.033,z,2.10,.012,.06);
+  for(const u of [8.56,10.54])box(accent,at(u),.033,2.8,.06,.012,10.5);
+  for(const z of [2.34,3.96])box(accent,at(17.85),.033,z,11.6,.012,.055);
+  for(const u of [13.5,17.85,22.4]){
+    if(theme==="sol"){cylinder(accent,at(u),.036,3.15,.30,.012,8);for(let i=0;i<6;i++){const a=i*Math.PI/3;box(accent,at(u)+Math.sin(a)*.29,.036,3.15+Math.cos(a)*.29,.055,.012,.20,a);}}
+    else if(theme==="cristal"){box(accent,at(u),.036,3.15,.41,.012,.41,Math.PI/4);box(rug,at(u),.044,3.15,.30,.010,.30,Math.PI/4);}
+    else {box(accent,at(u),.036,3.15,.06,.012,.60);for(const side of [-1,1])box(accent,at(u)+side*.12,.036,3.15,.07,.012,.38,side*.65);}
+  }
   for(const a of p.walls){
     box(stone,at(a.u),a.height/2,a.z,a.width,a.height,a.depth);
     box(trim,at(a.u),.11,a.z,a.width+.045,.22,a.depth+.045);
     box(accent,at(a.u),a.height-.045,a.z,a.width+.04,.09,a.depth+.04);
   }
+  // Back wall architectural rhythm and contrast; front remains a cutaway.
+  for(const u of [12.2,15.8,20.0,23.65]){
+    box(trim,at(u),1.55,-2.68,.19,2.85,.06);
+    box(accent,at(u),2.99,-2.62,.29,.09,.16);
+    box(stone,at(u),.27,-2.61,.28,.35,.17);
+  }
+  for(const y of [.50,2.88,3.02])box(trim,at(17.95),y,-2.68,11.8,.04,.035);
   for(const u of [11.65]){
     for(const d of [-1,1]){
       box(wood,at(u),1.27,gateZ+d*gateHalf,.40,2.54,.21);
@@ -112,7 +127,9 @@ export function buildPrivateResidenceWing({box,cylinder,palette},wing){
     box(fabric,at(u),1.98,-2.64,.92,1.45,.045);
     box(accent,at(u),2.73,-2.63,1.10,.10,.075);
     box(accent,at(u),1.23,-2.61,.91,.09,.06);
-    cylinder(accent,at(u),2.0,-2.59,.31,.035,8,Math.PI/2);
+    if(theme==="sol")cylinder(accent,at(u),2.0,-2.59,.31,.035,12,Math.PI/2);
+    else if(theme==="cristal")box(accent,at(u),2.0,-2.59,.31,.31,.035,0,Math.PI/4);
+    else {box(accent,at(u),2.0,-2.59,.07,.43,.035,0,-.45);for(const side of [-1,1])box(accent,at(u)+side*.1,2.0,-2.57,.20,.075,.03,0,side*.46);}
   }
   for(const b of p.beds){
     const x=at(b.u),z=b.z,s=b.direction;
@@ -124,15 +141,27 @@ export function buildPrivateResidenceWing({box,cylinder,palette},wing){
     box(linen,x,.75,z-.92*s,1.28,.16,.46);
     box(wood,x,.82,z-1.21*s,1.78,1.12,.13);
     box(accent,x,1.36,z-1.21*s,1.78,.09,.13);
+    for(const sign of [-1,1]){
+      box(wood,x+sign*.75,1.20,z-1.21*s,.12,.65,.12);
+      cylinder(accent,x+sign*.75,1.57,z-1.21*s,.18,.12,6);
+      box(fabric,x+sign*.73,.61,z+.35*s,.10,.12,1.44);
+    }
+    box(accent,x,.767,z+.62*s,1.41,.016,.05);
+    box(accent,x,.77,z+.38*s,.24,.016,.24,Math.PI/4);
     const cz=z+s*1.72;
     box(wood,x,.27,cz,1.05,.54,.54);box(lightwood,x,.61,cz,1.07,.13,.55);
     for(const dx of [-.34,.34])box(accent,x+dx,.33,cz,.09,.62,.55);
     box(dark,x,.33,cz+s*.285,.17,.14,.03);
+    box(accent,x,.33,cz+s*.304,.065,.085,.015);
+    for(const sign of [-1,1])box(trim,x+sign*.44,.30,cz+s*.27,.08,.38,.03);
     const dx=at(b.u+1.35),chairZ=z+s*.94;
     box(lightwood,dx,.77,z,.71,.13,1.12);
     for(const i of [-.26,.26])for(const j of [-.47,.47])box(wood,dx+i,.35,z+j,.10,.70,.10);
     box(paper,dx,.855,z-.13*s,.44,.035,.52);
     box(fabric,dx,.86,z+.27*s,.33,.08,.29);
+    box(linen,dx,.88,z-.13*s,.40,.016,.45);
+    box(dark,dx,.894,z-.13*s,.015,.012,.42);
+    cylinder(dark,dx+.22,.9,z-.37*s,.09,.12,8);
     box(wood,dx,.44,chairZ,.62,.13,.60);
     for(const i of [-.25,.25])for(const j of [-.23,.23])box(wood,dx+i,.22,chairZ+j,.08,.44,.08);
     box(lightwood,dx,.72,chairZ+s*.25,.62,.52,.09);

@@ -1,3 +1,6 @@
+import {createCastPresentation} from "./cast-presentation.js";
+import {RESEARCH_RUNES} from "./research-data.js";
+import "./ui/cast-presentation.css";
 import { makeCourtyardFacade } from "./courtyard-facade.js";
 import {createTemporusFollower} from "./temporus-follower.js";
 import {TEMPORUS_ENCOUNTER,temporusEligible,restoreTemporusBond,canBondTemporus,findNearbyCharacter,createTemporusSniffHint} from "./temporus-quest.js";
@@ -838,11 +841,12 @@ function renderTodayPanel() {
 }
 todayToggle?.addEventListener("click", () => {
   todayPanel.hidden = !todayPanel.hidden;
+  clearDirectionalInput();
   if(!todayPanel.hidden)renderTodayPanel();
   todayToggle.setAttribute("aria-expanded", String(!todayPanel.hidden));
 });
 document.getElementById("todayClose")?.addEventListener("click", () => {
-  todayPanel.hidden = true; todayToggle?.setAttribute("aria-expanded", "false");
+  todayPanel.hidden = true;clearDirectionalInput(); todayToggle?.setAttribute("aria-expanded", "false");
 });
 function advanceScheduleBlock() {
   if (!actionSchedule || pauseMovement || restoring) return;
@@ -888,6 +892,7 @@ function setStoryCollapsed(collapsed) {
   // nor the compact toggle may hide this choice before the player selects.
   const choosingHouse = questStep === 5 && !selectedHouse;
   collapsed = collapsed && !choosingHouse;
+  if(!collapsed&&!todayPanel.hidden){todayPanel.hidden=true;todayToggle.setAttribute("aria-expanded","false");clearDirectionalInput();}
   storyPanel.classList.toggle("is-collapsed",collapsed);
   storyToggle.textContent = collapsed ? "＋" : "−";
   storyToggle.setAttribute("aria-expanded", String(!collapsed));
@@ -904,7 +909,7 @@ const dialog = document.createElement("div");
 dialog.id = "storyDialog";
 dialog.setAttribute("role", "dialog");
 dialog.setAttribute("aria-live", "polite");
-dialog.innerHTML = '<p id="dialogText"></p><button id="dialogClose" type="button">Continuar</button>';
+dialog.innerHTML = '<p class="spell-result-label" id="spellResultLabel" hidden></p><p id="dialogText" aria-live="polite"></p><button id="dialogClose" type="button">Continuar</button>';
 document.body.appendChild(dialog);
 const touchInteract = document.createElement("button");
 touchInteract.id = "touchInteract";
@@ -1047,14 +1052,15 @@ function closeDialog() {
   if(!dialogOpen)return;
   dialogOpen = false;
   dialog.style.display = "none";
+  dialog.removeAttribute("data-tone");document.getElementById("spellResultLabel").hidden=true;
   if (questStep === 6 && selectedHouse && !afterCourtyardCutsceneStarted) {
     startAfterCourtyardCutscene();
     return;
   }
 }
 let nearbyLantern = null;
-let lumenFx=null,lumenHand=null,lumenFxStarted=-Infinity,lumenLearning=false,lumenPlayCount=0,clarusPlayCount=0;
-function playLumen(learning=false,variant="lumen"){
+let lumenFx=null,lumenHand=null,lumenLearning=false,lumenPlayCount=0,clarusPlayCount=0;
+function playLumen(learning=false,variant="lumen",target=null){
   protagonistWalkGroup?.stop();
   protagonistIdleGroup?.stop();
   if(protagonistCastGroup){
@@ -1064,43 +1070,23 @@ function playLumen(learning=false,variant="lumen"){
       if(!protagonistCastGroup.isPlaying)protagonistIdleGroup?.start(true);
     });
   }
-  if(!lumenFx){
-    const root=new TransformNode("lumen-visual",scene), gold=material("lumen-amber","#f0b658");
-    gold.unlit=true;gold.emissiveColor=new Color3(.72,.40,.12);gold.albedoColor=new Color3(.9,.67,.30);
-    const core=MeshBuilder.CreateSphere("lumen-core",{diameter:.26,segments:8},scene);
-    core.parent=root;core.material=gold;core.isPickable=false;
-    const runes=Array.from({length:6},(_,i)=>{
-      const shard=MeshBuilder.CreateSphere("lumen-spark-"+i,{diameter:.075,segments:4},scene);
-      shard.parent=root;shard.material=gold;shard.isPickable=false;return shard;
-    });
-    lumenFx={root,core,runes,material:gold};
-  }
-  const cold=variant==="clarus";
-  lumenFx.material.emissiveColor=cold?new Color3(.38,.76,.95):new Color3(.72,.40,.12);
-  lumenFx.material.albedoColor=cold?new Color3(.65,.9,1):new Color3(.9,.67,.30);
-  lumenLearning=learning;lumenFxStarted=performance.now();
-  if(cold)clarusPlayCount++;else lumenPlayCount++;
-  lumenFx.root.setEnabled(true);
-  if(learning){
-    const notice=document.getElementById("spellLearnedNotice");
-    notice.hidden=false;
-  }
+  if(!lumenFx)lumenFx=createCastPresentation(scene,{reducedMotion:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true});
+  lumenLearning=learning;
+  if(variant==="clarus")clarusPlayCount++;else lumenPlayCount++;
+  lumenFx.play(performance.now(),{spell:variant,learning,target});
+  if(learning)document.getElementById("spellLearnedNotice").hidden=false;
 }
 function updateLumen(now){
   if(!lumenFx||!lumenFx.root.isEnabled())return;
-  const elapsed=Math.max(0,(now-lumenFxStarted)/1000), duration=lumenLearning?2.5:1.15;
-  if(elapsed>=duration){lumenFx.root.setEnabled(false);document.getElementById("spellLearnedNotice").hidden=true;return;}
-  const hand=lumenHand?.getAbsolutePosition?.();
-  if(hand)lumenFx.root.position.copyFrom(hand);
-  else lumenFx.root.position.set(player.position.x+Math.cos(player.rotation.y)*.43,1.4,player.position.z+.27);
-  lumenFx.root.position.y+=.12+Math.sin(elapsed*3)*.04;
-  const envelope=Math.max(.04,Math.min(1,elapsed*5,(duration-elapsed)*4));
-  lumenFx.core.scaling.setAll(envelope*(1+.15*Math.sin(elapsed*9)));
-  lumenFx.runes.forEach((spark,i)=>{
-    const a=i*Math.PI/3+elapsed*3,r=.26+Math.sin(Math.PI*elapsed/duration)*.20;
-    spark.position.set(Math.cos(a)*r,Math.sin(a*1.5)*.09,Math.sin(a)*r);
-    spark.scaling.setAll(envelope);
-  });
+  const hand=lumenHand?.getAbsolutePosition?.()??new Vector3(player.position.x+Math.sin(player.rotation.y)*.43,1.4,player.position.z+Math.cos(player.rotation.y)*.43);
+  if(!lumenFx.update(now,hand))document.getElementById("spellLearnedNotice").hidden=true;
+}
+function researchCastTarget(action,result){
+  const rune=RESEARCH_RUNES.find(r=>r.id===result.rune);
+  if(rune)return {x:rune.x,y:rune.y+.06,z:rune.z};
+  if(action.actor==="research-medallion")return {x:0,y:.38,z:-8.4};
+  if(action.actor==="research-seal")return {x:0,y:.10,z:-35};
+  return null;
 }
 let lastHallDisposal=null, lastGardenDisposal=null, lastResidenceDisposal=null,lastAcademicDisposal=null;
 let exteriorLights=null, currentHallLocation=null, roomNoticeUntil=0;
@@ -1152,6 +1138,7 @@ function applyResearchNight(){
   selectNightLantern();
 }
 function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnabled=null) {
+  lumenFx?.stop();document.getElementById("spellLearnedNotice").hidden=true;
   const academicDestination=academicById(academicEnabled);
   if(academic&&academic.id!==academicDestination?.id){lastAcademicDisposal=sectorManager.unload();academic=null;}
   const destination=residenceById(residenceEnabled),privateWing=privateWingFor(destination?.id);
@@ -1234,11 +1221,14 @@ function changeRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEn
     saveProgress();
   });
 }
-function speak(text) {
+function speak(text,tone=null,label=null) {
   document.getElementById("residenceChoices")?.remove();
   document.getElementById("temporusChoices")?.remove();
   document.getElementById("narrativeChoices")?.remove();
   dialogOpen = true;
+  const resultLabel=document.getElementById("spellResultLabel");
+  if(tone)dialog.dataset.tone=tone;else dialog.removeAttribute("data-tone");
+  resultLabel.hidden=!label;resultLabel.textContent=label||"";
   document.getElementById("dialogText").textContent = text;
   dialog.style.display = "block";
 }
@@ -1395,8 +1385,9 @@ function researchDialogue(action){
     const id=academicId;lastAcademicDisposal=sectorManager.unload();academic=null;
     showRoom(false,false,null,id);
   }
-  if(result.cast)playLumen(false,result.cast);
-  speak(result.message);
+  if(result.cast)playLumen(false,result.cast,researchCastTarget(action,result));
+  speak(result.message,result.sealOpened?"success":result.cast??(action.type==="cast"?"blocked":null),
+    result.sealOpened?"Primeiro selo conquistado":result.cast?(result.rune?"Runa registrada":result.cast==="clarus"?"Clarus · observação":"Lumen · observação"):action.type==="cast"?"Conjuração não aplicada":null);
   if(result.prompt){
     const choices=document.createElement("div");choices.id="narrativeChoices";
     choices.style.cssText="display:grid;gap:7px;margin:0 0 10px";
@@ -1424,7 +1415,7 @@ function visit(useLight = false) {
     const result=hall.exploration.interact(id,useLight);
     if(result.status==="collected"){
       narrativeUI?.refresh();
-      if(useLight)playLumen();
+      if(useLight)playLumen(false,"lumen",nearbyActor?{x:nearbyActor.x,y:.25,z:nearbyActor.z}:null);
       return speak("Descoberta registrada no grimório! "+discovery.item.name+" • "+discovery.item.detail);
     }
     if(result.status==="claimed")return speak("Você já registrou esta descoberta no grimório.");
@@ -1438,7 +1429,7 @@ function visit(useLight = false) {
     return speak((nearbyActor ? nearbyActor.label + " • " : "") + goal.detail);
   if (id === "seal" && !useLight) return speak("O disco tem um encaixe vazio. Use Lumen aqui para recuperar sua matrícula.");
   if (useLight) {
-    playLumen();
+    playLumen(false,"lumen",nearbyActor?{x:nearbyActor.x,y:.25,z:nearbyActor.z}:null);
   }
   registration++;
   if (!pauseMovement) advanceScheduleBlock();
@@ -1453,7 +1444,7 @@ function castLume() {
   if (residenceHouse) {playLumen();return speak("Lumen • A luz ilumina a residência.");}
   if (gardenActive) { playLumen(); return speak("Lumen • Luz para observar as plantas. Os experimentos serão ensinados nas aulas."); }
   if (inside) return visit(true);
-  if (questStep !== 4) return speak("Lumen • As três lanternas já estão acesas. Procure o selo no térreo.");
+  if (questStep !== 4) {playLumen();return speak("Lumen • A luz aquece a ponta da varinha. Nenhuma inscrição autorizada está ao alcance.","lumen","Lumen · luz");}
   if (!nearbyLantern) {
     document.getElementById("dialogText").textContent = "Lumen! A luz surge na ponta dos seus dedos, mas você precisa se aproximar de uma das lanternas apagadas.";
     dialogOpen = true;
@@ -1461,7 +1452,7 @@ function castLume() {
     return;
   }
   if (!nearbyLantern.lit) {
-    playLumen();
+    playLumen(false,"lumen",{x:nearbyLantern.x,y:2.55,z:nearbyLantern.z});
     nearbyLantern.lit = true;
     nearbyLantern.glowLight.intensity = 0.85;
     // G0 permits at most three active lights: sky, sun and the focused lantern.
@@ -1481,9 +1472,9 @@ function castLume() {
 }
 function castClarus(){
   if(dialogOpen||pauseMovement||lessonUI?.dialog.open||narrativeUI?.dialog.open)return;
-  if(!clarusMastered())return speak("Clarus ainda não foi dominado. Conclua a décima aula canônica de Magia e as anteriores.");
+  if(!clarusMastered())return speak("Clarus ainda não foi dominado. Conclua a décima aula canônica de Magia e as anteriores.","blocked","Feitiço ainda bloqueado");
   if(researchDialogue({type:"cast",actor:nearbyActor?.id,spell:"clarus"}))return;
-  playLumen(false,"clarus");speak("Clarus • A luz azul-clara torna visíveis detalhes finos. Procure uma inscrição autorizada.");
+  playLumen(false,"clarus");speak("Clarus • A luz azul-clara torna visíveis detalhes finos. Procure uma inscrição autorizada.","clarus","Clarus · nitidez");
 }
 function interact() {
   if (dialogOpen || pauseMovement || lessonUI?.dialog.open || narrativeUI?.dialog.open) return;
@@ -1677,12 +1668,12 @@ function resetJoystick(){
 }
 let lastMovementDebug = {dt:0,paused:pauseMovement,keys:[],input:{right:0,down:0},forward:{x:-Math.SQRT1_2,z:Math.SQRT1_2},right:{x:Math.SQRT1_2,z:Math.SQRT1_2},desired:null,blocked:null,position:{x:player.position.x,z:player.position.z}};
 let lastFrameDebug = {frameCount:0,dt:0,rawDt:0,paused:pauseMovement,dialogOpen:false,visibilityState:document.visibilityState,focused:document.hasFocus(),input:{right:0,down:0},position:{x:player.position.x,z:player.position.z}};
-window.addEventListener("keydown",event=>{const target=event.target;const editing=target instanceof HTMLElement&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));if(editing)return;const key=normalizeMovementKey(event);lastKeyEvent={type:"keydown",code:event.code,key:event.key,normalized:key,repeat:event.repeat,at:performance.now()};if(movementKeys.includes(key)||key===" ")event.preventDefault();keys.add(key);},{capture:true});
+window.addEventListener("keydown",event=>{const target=event.target;const editing=target instanceof HTMLElement&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));if(editing)return;const key=normalizeMovementKey(event);lastKeyEvent={type:"keydown",code:event.code,key:event.key,normalized:key,repeat:event.repeat,at:performance.now()};if(movementKeys.includes(key)||key===" ")event.preventDefault();if(movementKeys.includes(key)&&(pauseMovement||dialogOpen||!todayPanel.hidden||transitionBusy||document.querySelector("dialog[open]")))return;keys.add(key);},{capture:true});
 window.addEventListener("keyup",event=>{const key=normalizeMovementKey(event);lastKeyEvent={type:"keyup",code:event.code,key:event.key,normalized:key,repeat:event.repeat,at:performance.now()};keys.delete(key);},{capture:true});
 const clearDirectionalInput=()=>{keys.clear();resetJoystick();};
 window.addEventListener("blur",clearDirectionalInput);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)clearDirectionalInput();});
-joystickElement?.addEventListener("pointerdown",event=>{if(event.pointerType==="mouse"&&event.button!==0)return;event.preventDefault();if(joystickPointerId!==null)return;const rect=joystickElement.getBoundingClientRect();joystickCenter={x:rect.left+rect.width/2,y:rect.top+rect.height/2};joystickRadius=Math.max(1,Math.min(rect.width,rect.height)*.38);joystickPointerId=event.pointerId;joystickElement.classList.add("is-active");try{joystickElement.setPointerCapture(event.pointerId);}catch{}updateJoystick(event.clientX,event.clientY);lastPointerEvent={type:"pointerdown",pointerId:event.pointerId,pointerType:event.pointerType,at:performance.now()};},{passive:false});
+joystickElement?.addEventListener("pointerdown",event=>{if(event.pointerType==="mouse"&&event.button!==0)return;event.preventDefault();if(joystickPointerId!==null||pauseMovement||dialogOpen||!todayPanel.hidden||transitionBusy||document.querySelector("dialog[open]"))return;const rect=joystickElement.getBoundingClientRect();joystickCenter={x:rect.left+rect.width/2,y:rect.top+rect.height/2};joystickRadius=Math.max(1,Math.min(rect.width,rect.height)*.38);joystickPointerId=event.pointerId;joystickElement.classList.add("is-active");try{joystickElement.setPointerCapture(event.pointerId);}catch{}updateJoystick(event.clientX,event.clientY);lastPointerEvent={type:"pointerdown",pointerId:event.pointerId,pointerType:event.pointerType,at:performance.now()};},{passive:false});
 joystickElement?.addEventListener("pointermove",event=>{if(event.pointerId!==joystickPointerId)return;event.preventDefault();updateJoystick(event.clientX,event.clientY);},{passive:false});
 function releaseJoystickPointer(event){if(event.pointerId!==joystickPointerId)return;lastPointerEvent={type:event.type,pointerId:event.pointerId,pointerType:event.pointerType,at:performance.now()};resetJoystick();}
 joystickElement?.addEventListener("pointerup",releaseJoystickPointer);
@@ -1790,6 +1781,7 @@ window.__auroraDebug = { player, collider, camera, keys, scene, saveProgress, sa
   get registration() { return registration; },
   getLumenVisual(){return {plays:lumenPlayCount,learning:lumenLearning,visible:!!lumenFx?.root.isEnabled()};},
   getClarusVisual(){return {plays:clarusPlayCount,mastered:clarusMastered()};},
+  getCastPresentation(){return lumenFx?.status()??null;},
   get lastMovement() { return lastMovementDebug; },
   get lastFrame() { return lastFrameDebug; },
   get dialogOpen() { return dialogOpen; },
@@ -1852,6 +1844,18 @@ document.addEventListener("visibilitychange", () => {
   else { saveProgress(); saveStory(); }
 });
 window.addEventListener("beforeunload", () => { saveProgress(); saveStory(); });
+// Babylon owns WebGL restoration; preserve the save and input state before
+// recovery or a manual reload if the browser cannot restore the context.
+engine.onContextLostObservable.add(()=>{
+  clearDirectionalInput();const saved=saveStory();
+  if(!hasFatalError){setStatus(saved?"Conexão gráfica interrompida. Sua jornada foi preservada neste navegador. Aguarde a recuperação ou recarregue a página.":"Conexão gráfica interrompida. Não foi possível confirmar o último salvamento; aguarde a recuperação.");
+    statusElement?.classList.add("is-error");statusElement?.setAttribute("role","alert");}
+});
+engine.onContextRestoredObservable.add(()=>{
+  clearDirectionalInput();
+  if(!hasFatalError){statusElement?.classList.remove("is-error");statusElement?.setAttribute("role","status");setStatus("Contexto gráfico restaurado. Continue explorando.");}
+});
+
 // A wall-clock autosave remains reliable even when the render loop is throttled.
 window.setInterval(() => { saveStory(); }, 1000);
 
@@ -2068,6 +2072,7 @@ scene.onBeforeRenderObservable.add(() => {
     if (frameTimeSamples.length > 600) frameTimeSamples.shift();
   }
   lastTime = now;
+  if((pauseMovement||dialogOpen||!todayPanel.hidden||transitionBusy||document.querySelector("dialog[open]"))&&(keys.size||joystickPointerId!==null))clearDirectionalInput();
   const keyboardRight=Number(keys.has("d")||keys.has("arrowright"))-Number(keys.has("a")||keys.has("arrowleft"));
   const keyboardDown=Number(keys.has("s")||keys.has("arrowdown"))-Number(keys.has("w")||keys.has("arrowup"));
   const combinedX=keyboardRight+joystickVector.x, combinedY=keyboardDown+joystickVector.y, combinedLength=Math.hypot(combinedX,combinedY);
@@ -2086,7 +2091,7 @@ scene.onBeforeRenderObservable.add(() => {
   const movement = right.scale(inputRight).add(forward.scale(-inputDown));
   let x = movement.x, z = movement.z;
   const length = Math.hypot(x, z);
-  if (!pauseMovement && !dialogOpen && !(book.open || document.getElementById("journey").open || document.getElementById("castleMap").open || lessonUI?.dialog.open || narrativeUI?.dialog.open) && length > 0) {
+  if (!pauseMovement && !dialogOpen && todayPanel.hidden && !transitionBusy && !(book.open || document.getElementById("journey").open || document.getElementById("castleMap").open || lessonUI?.dialog.open || narrativeUI?.dialog.open) && length > 0) {
 
     // Analog deflection controls speed; digital diagonal input stays normalized.
     if(length>1){x/=length;z/=length;}

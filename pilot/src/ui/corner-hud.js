@@ -36,6 +36,9 @@ function injectStyles(doc) {
     #${ROOT_ID} .ch-fill{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#9c3d46,#e46f69);transition:width .18s ease}
     #${ROOT_ID} .ch-hp-value{min-width:48px;text-align:right;font:700 10px/1 ui-monospace,monospace;color:#f4e5d0;font-variant-numeric:tabular-nums}
     #${ROOT_ID} .ch-crest{width:42px;height:48px;flex:0 0 42px;display:grid;place-items:center;clip-path:polygon(50% 0,94% 14%,88% 72%,50% 100%,12% 72%,6% 14%);background:linear-gradient(145deg,#d6b878,#765d35);color:#172638;font:700 18px/1 Georgia,serif;text-shadow:0 1px #fff8}
+    #${ROOT_ID}[data-house="aurora"] .ch-crest{background:linear-gradient(145deg,#dfc488,#9b743e);color:#11474c}
+    #${ROOT_ID}[data-house="brumafria"] .ch-crest{background:linear-gradient(145deg,#d4e5ed,#7795bc);color:#153b62}
+    #${ROOT_ID}[data-house="raizalta"] .ch-crest{background:linear-gradient(145deg,#c3d99f,#6a9b64);color:#1d4c32}
     #${ROOT_ID}[data-hp-state="low"] .ch-fill{background:linear-gradient(90deg,#8f2938,#e34b55)}
     #${ROOT_ID}[data-hp-state="mid"] .ch-fill{background:linear-gradient(90deg,#a66d2e,#e8b85d)}
     @media(max-width:600px){#${ROOT_ID}{left:calc(8px + env(safe-area-inset-left));bottom:calc(148px + env(safe-area-inset-bottom));min-height:62px;padding:7px 9px;gap:8px;width:min(265px,calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)));border-radius:13px;backdrop-filter:none;box-shadow:0 5px 16px #0006}#${ROOT_ID} .ch-portrait{width:44px;height:44px;flex-basis:44px}#${ROOT_ID} .ch-crest{width:34px;height:40px;flex-basis:34px}#${ROOT_ID} .ch-main{min-width:0;overflow:visible}#${ROOT_ID} .ch-name-row{flex-wrap:wrap;gap:2px 6px}#${ROOT_ID} .ch-name,#${ROOT_ID} .ch-house{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.2}#${ROOT_ID} .ch-name{font-size:12px}#${ROOT_ID} .ch-house{font-size:10px}}
@@ -85,6 +88,7 @@ export function mountCornerHud({ root = document.body, getState = () => ({}), in
     const houseName = String(state.house || "Academia Aurora");
     name.textContent = characterName;
     house.textContent = houseName;
+    host.dataset.house=houseName.toLowerCase().replace(/^casa /,"");
     fill.style.width = percent + "%";
     value.textContent = Math.round(hp) + "/" + Math.round(maxHp);
     track.setAttribute("aria-valuemax", String(Math.round(maxHp)));

@@ -12,6 +12,7 @@ import {residenceById,residencePlan,residenceBlocked,canEnterResidence} from "./
 // A portable save contains only this game's records. Keep a separate recovery copy.
 const keys=["aurora-pilot-v1","aurora-rpg-save-v1","aurora-rpg-economy-v1","aurora-rpg-vitals-v1","aurora.schoolEvents.v1"];
 const recovery="aurora.beforeImport.v1";
+const invalidRecovery="aurora.beforeImport.invalid.v1";
 const format="Aurora.1";
 const legacyCourtSaveBounds=Object.freeze({minX:-18,maxX:18,minZ:-33,maxZ:15.5});
 function requireValid(ok) {
@@ -60,6 +61,8 @@ export {check as validatePortableJourney};
 function snapshot() {
   return check({format,records:keys.map(k=>JSON.parse(localStorage.getItem(k)||"null"))});
 }
+function rawRecords(){return keys.map(k=>localStorage.getItem(k));}
+function restoreRaw(records){keys.forEach((key,i)=>records[i]===null?localStorage.removeItem(key):localStorage.setItem(key,records[i]));}
 function write(data) {
   keys.forEach((key,i)=>data.records[i]===null?localStorage.removeItem(key):localStorage.setItem(key,JSON.stringify(data.records[i])));
 }
@@ -71,20 +74,28 @@ export function mountJourney({flush,freeze}) {
   const el=id=>document.getElementById(id);
   const modal=el("journey"),report=el("saveReport");
   function refresh(){
+    // A broken current save must not hide an older valid recovery.
+    el("undoSave").hidden=!localStorage.getItem(recovery);
+    el("currentSave").textContent="";
     flush();
     const current=snapshot();
     el("currentSave").textContent=summary(current);
-    el("undoSave").hidden=!localStorage.getItem(recovery);
     return current;
   }
   function restore(data){
     check(data);
-    const current=refresh();
-    if(!window.confirm("Carregar esta partida?\n"+summary(data)+"\nA partida atual ficará guardada em Restaurar anterior."))return;
-    localStorage.setItem(recovery,JSON.stringify(current));
+    const original=rawRecords();
+    let current=null,rollback=original;
+    try{current=refresh();rollback=rawRecords();}catch{}
+    const message=current?"A partida atual ficará guardada em Restaurar anterior.":"A partida local está incompleta. Os dados originais serão preservados separadamente antes de carregar esta cópia válida.";
+    if(!window.confirm("Carregar esta partida?\n"+summary(data)+"\n"+message))return;
+    // Never replace an older valid recovery copy with corrupt data. If this
+    // preservation fails (quota/storage disabled), stop before writing the save.
+    if(current)localStorage.setItem(recovery,JSON.stringify(current));
+    else localStorage.setItem(invalidRecovery,JSON.stringify({format,raw:original}));
     freeze(true);
     try {write(data);requireValid(JSON.stringify(snapshot().records)===JSON.stringify(data.records));}
-    catch(err){freeze(false);write(current);throw err;}
+    catch(err){try{restoreRaw(rollback);}finally{freeze(false);}throw err;}
     location.reload();
   }
   function attempt(action){

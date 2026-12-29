@@ -31,3 +31,5 @@ source and local GLBs are available. A static screenshot cannot validate
 motion smoothness or actual hardware FPS. Never report SwiftShader FPS as
 physical mobile FPS. The existing telemetry drawCalls is average-since-start,
 not a maximum instantaneous value; estimatedSceneResourceMiB is an estimate.
+
+For the final art audit use AURORA_VISUAL_DPR=.9 consistently for the candidate and matching baseline source (1152×648 internal pixels on desktop). AURORA_VISUAL_RESIDENCES=1 adds nine actual house views (three communal areas and six private wings), separate from the core/supplement manifests. Do not infer hardware FPS from the forced high-resolution software renderer; performance gates run separately at the real runtime profile. The earlier controlled .65 captures remain evidence of the earlier integration candidate, not the final SHA.

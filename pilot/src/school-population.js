@@ -142,9 +142,9 @@ export function dailyRoutine(person,duty,route,time){
 }
 export function routineGesture(routine,time,phase=0){
   const t=time+phase;
-  if(routine==="read")return {leftPitch:-.92,rightPitch:-.92-.08*Math.sin(t*1.4),leftRoll:-.12,rightRoll:.12,bodyPitch:.045,prop:"book"};
-  if(routine==="converse")return {leftPitch:-.32-.30*Math.sin(t*2.1),rightPitch:-.54-.28*Math.sin(t*1.65+1.4),leftRoll:-.18,rightRoll:.3,bodyPitch:.018*Math.sin(t*1.2),prop:null};
-  if(routine==="eat")return {leftPitch:-.86,rightPitch:-.85-.98*(.5+.5*Math.sin(t*1.75)),leftRoll:-.1,rightRoll:.15,bodyPitch:.035,prop:"food"};
+  if(routine==="read")return {leftPitch:-.92,rightPitch:-.92-.12*Math.sin(t*1.4)-.12*Math.pow(Math.max(0,Math.sin(t*.75)),8),leftRoll:-.12,rightRoll:.12,bodyPitch:.045,prop:"book"};
+  if(routine==="converse")return {leftPitch:-.32-.30*Math.sin(t*2.1),rightPitch:-.54-.28*Math.sin(t*1.65+1.4),leftRoll:-.18,rightRoll:.3,bodyPitch:.025*Math.sin(t*1.2),prop:null};
+  if(routine==="eat")return {leftPitch:-.86,rightPitch:-.85-.98*Math.pow(.5+.5*Math.sin(t*1.55),2),leftRoll:-.1,rightRoll:.15,bodyPitch:.035,prop:"food"};
   if(routine==="demonstrate"||routine==="orient")return {leftPitch:-.18,rightPitch:-1.18-.40*Math.sin(t*1.45),leftRoll:-.08,rightRoll:.24+.18*Math.sin(t),bodyPitch:.02,prop:"pointer"};
   return {leftPitch:0,rightPitch:0,leftRoll:0,rightRoll:0,bodyPitch:0,prop:null};
 }
@@ -160,6 +160,37 @@ export function residentCandidates(students,faculty,time,area="ground"){
   return result;
 }
 const CAP=MAX_VISIBLE_CITIZENS;
+const angleDelta=(to,from)=>Math.atan2(Math.sin(to-from),Math.cos(to-from));
+const smooth=(from,to,dt,rate)=>from+(to-from)*(1-Math.exp(-rate*dt));
+// Rest poses retain the exact validated anchor and paths retain their exact
+// sampled line segments, including while accelerating or stopping.
+export function citizenMotion({state,route,sample,player,dt,clock,blocked,idle}){
+  const pose=idle?route.idle:sample(state.walk),distance=Math.hypot(player.x-pose.x,player.z-pose.z);
+  const ahead=idle?pose:sample(state.walk+Math.min(.24,dt+.12));
+  const approaching=Math.hypot(ahead.x-player.x,ahead.z-player.z)<distance;
+  const yieldToPlayer=!idle&&((distance<1.10&&approaching)||(distance<.92));
+  const pace=.92+.08*Math.sin(clock*.51+state.phase);
+  const speedTarget=idle||yieldToPlayer?0:pace;
+  state.pace=smooth(state.pace??speedTarget,speedTarget,dt,7);
+  // Predictive stop cannot overshoot the yielding zone or an authored obstacle.
+  const walkNext=state.walk+(yieldToPlayer||idle?0:dt*state.pace);
+  const candidate=idle?pose:sample(walkNext);
+  const clear=!blocked(candidate.x,candidate.z);
+  if(clear){
+    state.walk=walkNext;
+  }
+  const updated=idle?pose:sample(state.walk);
+  const moving=!idle&&!yieldToPlayer&&clear&&state.pace>.08;
+  let facing=updated.yaw;
+  if(!idle&&yieldToPlayer&&distance>.2)facing=Math.atan2(player.x-pose.x,player.z-pose.z);
+  // Do not interrupt the face-to-face conversation or classroom lecture pose.
+  if(idle&&distance<1.25&&distance>.2&&route.behavior==='read')
+    facing+=Math.max(-.5,Math.min(.5,angleDelta(Math.atan2(player.x-pose.x,player.z-pose.z),facing)));
+  state.yaw=state.yaw===undefined?facing:state.yaw+angleDelta(facing,state.yaw)*(1-Math.exp(-dt*9));
+  state.gait=smooth(state.gait??0,moving?state.pace:0,dt,11);
+  state.stride=(state.stride??0)+dt*route.speed*(moving?state.pace:0)*6.0;
+  return {...updated,yaw:state.yaw,moving,distance,gait:state.gait,stride:state.stride};
+}
 const PALETTES={Aurora:["#a57839","#d4aa70","#332925","#dcc18a"],Brumafria:["#345c78","#ddb38b","#283642","#b7cfda"],Raizalta:["#39765e","#bd865e","#493329","#d5ba7b"],teacher:["#543749","#cda38b","#76716d","#c9a877"]};
 function createMeshPool(scene,root){
   const mat=new StandardMaterial("População • cores por vértice",scene);mat.diffuseColor=Color3.White();mat.specularColor=Color3.Black();
@@ -199,17 +230,19 @@ function createMeshPool(scene,root){
     for(const [i,a] of actors.entries()){
       const key=a.person.kind==="teacher"?"teacher":a.person.house,size=key==="teacher"?1.16:1,g=a.gesture;
       const world=(lx,lz)=>({x:a.x+(Math.cos(a.yaw)*lx+Math.sin(a.yaw)*lz)*size,z:a.z+(-Math.sin(a.yaw)*lx+Math.cos(a.yaw)*lz)*size});
-      put(body[key],counts[key]++,a.x,0,a.z,a.yaw,g.bodyPitch,size);
+      const bob=.026*(1-Math.cos(2*a.stride))*a.gait+.008*Math.sin(a.gestureTime*2.2)*(1-a.gait);
+      // Lift body on a step, but keep feet grounded on the same route surface.
+      put(body[key],counts[key]++,a.x,bob*size,a.z,a.yaw,g.bodyPitch+.022*Math.sin(a.stride)*a.gait,size,.027*Math.sin(a.stride)*a.gait);
       for(const j of [0,1]){const side=j?1:-1,leg=world(.19*side,0),shoulder=world(.38*side,0);
-        put(boots,i*2+j,leg.x,.38*size,leg.z,a.yaw,a.moving?Math.sin(a.walk*7.1+j*Math.PI)*.30:0,size);
-        const pitch=a.moving?Math.sin(a.walk*7.1+j*Math.PI+Math.PI)*.22:j?g.rightPitch:g.leftPitch;
-        put(arms,i*2+j,shoulder.x,1.34*size,shoulder.z,a.yaw,pitch,size,j?g.rightRoll:g.leftRoll);
+        put(boots,i*2+j,leg.x,.38*size,leg.z,a.yaw,Math.sin(a.stride+j*Math.PI)*.32*a.gait,size);
+        const pitch=Math.sin(a.stride+j*Math.PI+Math.PI)*.25*a.gait+(j?g.rightPitch:g.leftPitch)*(1-a.gait);
+        put(arms,i*2+j,shoulder.x,(1.34+bob)*size,shoulder.z,a.yaw,pitch,size,j?g.rightRoll:g.leftRoll);
       }
       if(g.prop){
         let lx=0,lz=.42,y=1.05,pitch=.18,roll=0;
         if(g.prop==="food"){lx=.34;lz=.24-.20*Math.sin(g.rightPitch);y=1.34-.49*Math.cos(g.rightPitch);pitch=-.15* Math.sin(a.gestureTime);}
         if(g.prop==="pointer"){lx=.42;lz=.48;y=1.34-.42*Math.cos(g.rightPitch);pitch=-1.1;roll=.13;}
-        const local=world(lx,lz);put(props[g.prop],propCounts[g.prop]++,local.x,y*size,local.z,a.yaw,pitch,size,roll);
+        const local=world(lx,lz);put(props[g.prop],propCounts[g.prop]++,local.x,(y+bob)*size,local.z,a.yaw,pitch,size,roll);
       }
     }
     for(const m of batches)if(m.isEnabled())m.thinInstanceBufferUpdated("matrix");
@@ -248,19 +281,18 @@ export function mountSchoolPopulation(scene,parent,{blocked,area="ground",getClo
       // Reserve requested teacher/student slots before generic circulation draws from the list.
       const assigned=new Map();
       const priority=r=>r.preferredId?2:r.role?1:0;
-      for(const route of [...candidates].sort((a,b)=>priority(b)-priority(a))){const list=peopleByArea.get(route.area||area)||[];let i=route.preferredId?list.findIndex(x=>x.person.id===route.preferredId):-1;if(i<0)i=route.role?list.findIndex(x=>x.person.kind===route.role):0;if(i<0)continue;const chosen=list.splice(i,1)[0];if(chosen)assigned.set(route.id,{route,sample:compileRouteSampler(route),person:chosen.person,duty:chosen.duty,walk:0});}
+      for(const route of [...candidates].sort((a,b)=>priority(b)-priority(a))){const list=peopleByArea.get(route.area||area)||[];let i=route.preferredId?list.findIndex(x=>x.person.id===route.preferredId):-1;if(i<0)i=route.role?list.findIndex(x=>x.person.kind===route.role):0;if(i<0)continue;const chosen=list.splice(i,1)[0];if(chosen)assigned.set(route.id,{route,sample:compileRouteSampler(route),person:chosen.person,duty:chosen.duty,walk:0,phase:(hash(chosen.person.id)%628)/100});}
       byRoute=candidates.map(route=>assigned.get(route.id)).filter(Boolean);
       for(const a of byRoute){a.routine=dailyRoutine(a.person,a.duty,a.route,current);if(a.routine==="converse"&&byRoute.filter(other=>other.route.pair===a.route.pair).length<2)a.routine="read";}
     }
     const nearby=[];
     for(const a of byRoute){
       const idle=!['walk','walk-to-lesson','patrol'].includes(a.routine)&&a.route.idle;
-      const pose=idle?a.route.idle:a.sample(a.walk),distance=Math.hypot(player.x-pose.x,player.z-pose.z),moving=!idle&&distance>1.05;
-      if(moving)a.walk+=dt;
-      const updated=idle?pose:a.sample(a.walk),gestureTime=time+(hash(a.person.id)%13)*.3,gesture=routineGesture(a.routine,gestureTime);
-      if(distance<18)nearby.push({...updated,person:a.person,duty:a.duty,route:a.route,routine:a.routine,gesture,gestureTime,walk:a.walk,moving,distance});
+      const updated=citizenMotion({state:a,route:a.route,sample:a.sample,player,dt,clock:time,blocked,idle}),gestureTime=time+a.phase,gesture=routineGesture(a.routine,gestureTime);
+      if(updated.distance<18)nearby.push({...updated,person:a.person,duty:a.duty,route:a.route,routine:a.routine,gesture,gestureTime});
+
     }
     active=nearby.sort((a,b)=>a.distance-b.distance).slice(0,CAP);pool.render(active);ghost?.update(player,now);tome?.update(player,time);
   }
-  return {root,update,snapshot:()=>({students:students.length,faculty:faculty.length,active:active.map(a=>({id:a.person.id,name:a.person.name,kind:a.person.kind,house:a.person.house,x:a.x,z:a.z,yaw:a.yaw,moving:a.moving,routine:a.routine,subject:a.duty.subject??null,area:a.duty.area,roomId:a.route.roomId??null,heldProp:a.gesture.prop,gesture:{leftPitch:a.gesture.leftPitch,rightPitch:a.gesture.rightPitch}})),routes:candidates.length,clockKey,ghost:ghost?.snapshot()||[],floatingTome:tome?.snapshot()??null,...pool.stats()}),dispose(){if(disposed)return;disposed=true;ghost?.dispose();tome?.dispose();pool.dispose();root.dispose(false,false);},get disposed(){return disposed;}};
+  return {root,update,snapshot:()=>({students:students.length,faculty:faculty.length,active:active.map(a=>({id:a.person.id,name:a.person.name,kind:a.person.kind,house:a.person.house,x:a.x,z:a.z,yaw:a.yaw,moving:a.moving,gait:a.gait,routine:a.routine,subject:a.duty.subject??null,area:a.duty.area,roomId:a.route.roomId??null,heldProp:a.gesture.prop,gesture:{leftPitch:a.gesture.leftPitch,rightPitch:a.gesture.rightPitch}})),routes:candidates.length,clockKey,ghost:ghost?.snapshot()||[],floatingTome:tome?.snapshot()??null,...pool.stats()}),dispose(){if(disposed)return;disposed=true;ghost?.dispose();tome?.dispose();pool.dispose();root.dispose(false,false);},get disposed(){return disposed;}};
 }

@@ -338,6 +338,8 @@ jobs:
           npm run test:browser
           RESIDENCE_TEST_URL=http://127.0.0.1:4173 node test-residence-browser.mjs
           RESIDENCE_TEST_URL=http://127.0.0.1:4173 node test-residence-wings-browser.mjs
+          RESIDENCE_TEST_URL=http://127.0.0.1:4173 node test-residence-wings-touch.mjs
+          GARDEN_TEST_URL=http://127.0.0.1:4173 node test-garden-polish-touch.mjs
           AURORA_TEST_URL=http://127.0.0.1:4173/ node test-expanded-rooms-browser.mjs
           CAMERA_TEST_URL=http://127.0.0.1:4173 node test-camera-browser.mjs
           node test-lesson-browser.mjs
@@ -345,17 +347,21 @@ jobs:
           node test-school-population-browser.mjs
           node test-school-daily-life-browser.mjs
           node test-academic-browser.mjs
+          node test-academic-all-routes-browser.mjs
           node test-magic-lessons-browser.mjs
           node test-grimoire-browser.mjs
           node test-research-browser.mjs
           node test-rune-close-browser.mjs
           node test-journey-recovery-browser.mjs
+          node test-undo-recovery-browser.mjs
+          node test-offline-context-browser.mjs
           node test-internal-clock-browser.mjs
           AURORA_SOAK_SECONDS=60 node test-sector-soak.mjs
           node test-temporus-browser.mjs
           AURORA_CAPTURE_DIR=../artifacts/review node test-courtyard-facade-browser.mjs
-          AURORA_CAPTURE_DIR=../artifacts/review/visual-audit node visual-regression.mjs
-          AURORA_CAPTURE_DIR=../artifacts/review/visual-audit-supplements AURORA_VISUAL_SUPPLEMENT=1 node visual-regression.mjs
+          AURORA_VISUAL_DPR=.9 AURORA_CAPTURE_DIR=../artifacts/review/visual-audit node visual-regression.mjs
+          AURORA_VISUAL_DPR=.9 AURORA_CAPTURE_DIR=../artifacts/review/visual-audit-supplements AURORA_VISUAL_SUPPLEMENT=1 node visual-regression.mjs
+          AURORA_VISUAL_DPR=.9 AURORA_CAPTURE_DIR=../artifacts/review/visual-residences AURORA_VISUAL_RESIDENCES=1 node visual-regression.mjs
           for shot in aurora-protagonist-walking aurora-protagonist-south aurora-arrival aurora-browser-smoke aurora-browser-smoke-mobile aurora-browser-smoke-landscape review/estufas aurora-year1-events aurora-g0-east-wing aurora-g0-west-wing review/terreo-leste review/terreo-oeste; do
             test -s "../artifacts/$shot.png" || { echo "::error::Missing $shot"; exit 1; }
           done
@@ -500,5 +506,6 @@ jobs:
             artifacts/review/*.png
             artifacts/review/visual-audit/
             artifacts/review/visual-audit-supplements/
+            artifacts/review/visual-residences/
             artifacts/aurora-sector-soak.json
           if-no-files-found: error

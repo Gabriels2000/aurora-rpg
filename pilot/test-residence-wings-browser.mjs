@@ -23,7 +23,7 @@ try{
     await teleport(page,sign*6.78,5.75,"residence-wing-"+wing);
     await page.locator("#touchInteract").tap();await page.locator("[data-housing-wing]").first().waitFor({state:"visible"});
     await page.locator("#dialogClose").tap();
-    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")).housingWing),null);
+    assert.equal(await page.evaluate(()=>{const d=window.__auroraDebug;d.saveStory();return JSON.parse(localStorage.getItem("aurora-rpg-save-v1")).housingWing;}),null);
     await page.locator("#touchInteract").tap();await page.locator('[data-housing-wing="'+wing+'"]').tap();
     await page.waitForFunction(w=>window.__auroraDebug.getResidenceProbe(0,0).housingWing===w,wing);
     await page.waitForFunction(()=>document.querySelector("#dialogText").textContent.includes("porta desta ala foi aberta"));

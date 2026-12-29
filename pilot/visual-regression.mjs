@@ -13,6 +13,7 @@ const shared=baseline!=="candidate";
 const legacyLive=baseline==="33a2f90";
 const mobileOnly=process.env.AURORA_VISUAL_MOBILE_ONLY==="1";
 const supplement=process.env.AURORA_VISUAL_SUPPLEMENT==="1";
+const residenceAudit=process.env.AURORA_VISUAL_RESIDENCES==="1";
 const dpr=Number(process.env.AURORA_VISUAL_DPR||".65");
 assert(dpr>=.25&&dpr<=1);
 await mkdir(out,{recursive:true});
@@ -75,7 +76,16 @@ async function capture(page,id,room,{x,z,alpha=Math.PI/2-.16,beta=.94,half=10,ta
 }
 async function withRoom(room,x,z,callback,opts){let {page,context}=await open(room,x,z,opts);try{await callback(page);}finally{await context.close();}}
 try {
- if(supplement){
+ if(residenceAudit){
+  assert(!shared,"private wing captures exist only in the candidate");
+  for(const house of ["Aurora","Brumafria","Raizalta"]){
+   const room="residence-"+house.toLowerCase();
+   await withRoom(room,0,-6.75,p=>capture(p,house+"-common",room,{x:0,z:-6.75,half:10.5,targetY:2.2,beta:1.08}),{storyOverride:{selectedHouse:house}});
+   for(const [wing,sign] of [["feminina",-1],["masculina",1]]){
+    await withRoom(room,sign*15.4,3.15,p=>capture(p,house+"-"+wing,room,{x:sign*15.4,z:3.15,lookX:sign*16.7,lookZ:3.15,half:10.5,targetY:2.0,beta:1.08}),{storyOverride:{selectedHouse:house,housingWing:wing}});
+   }
+  }
+ } else if(supplement){
   assert(!shared,"supplements only exist in the candidate");
   await withRoom("residence-aurora",15.4,3.15,p=>capture(p,"18-private-dormitory","residence-aurora",{x:15.4,z:3.15,lookX:16.7,lookZ:3.15,half:10.5,targetY:2.0,beta:1.08}),{storyOverride:{housingWing:"masculina"}});
   await withRoom("academic-floor-4",-12.15,-8.6,async p=>{

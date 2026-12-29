@@ -21,6 +21,15 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
     #lessonDialog .lesson-teacher{color:#e2c181;font-weight:800;text-align:left}
     #lessonDialog .lesson-phase{font-size:11px;letter-spacing:.05em;font-weight:700;color:#a9d0d6}
     #lessonDialog .lesson-feedback{min-height:24px;color:#ffdfa3}
+    #lessonDialog .lesson-feedback[data-tone="success"]{color:#b9ead0;border-left:3px solid #81c9ac;padding-left:9px}
+    #lessonDialog .lesson-feedback[data-tone="blocked"]{color:#ffd5a5;border-left:3px solid #e8ae79;padding-left:9px}
+    #lessonDialog .lesson-stage-track{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:7px 0 12px}
+    #lessonDialog .lesson-stage-track span{height:5px;background:#456072;border-radius:4px}
+    #lessonDialog .lesson-stage-track span[data-state="done"]{background:#84c7b0}
+    #lessonDialog .lesson-stage-track span[data-state="current"]{background:#eec375}
+    #lessonDialog .lesson-mastery{padding:12px;border:1px solid #84c7b0;border-radius:12px;background:#23483d;line-height:1.5;color:#e2f5e9}
+    #lessonDialog .lesson-choice[data-guided="true"]{border-color:#e9c278;background:#334d50}
+    #lessonDialog .lesson-practice-count{font-size:11px;color:#c6e1df;text-align:center;margin:2px 0 4px}
     #lessonDialog .lesson-field{position:relative;display:grid;place-items:center;margin:10px 0;height:68px;border-radius:14px;background:radial-gradient(ellipse,#527c8755,#101b29);border:1px solid #9fbece55}
     #lessonDialog .lesson-field:before{content:"";width:44px;height:44px;position:absolute;border-radius:50%;border:2px solid #c8b48b;box-shadow:inset 0 0 0 8px #7fb6c329}
     #lessonDialog .lesson-field span{z-index:1;color:#ffe1a6;font-weight:800;font-size:18px}
@@ -59,7 +68,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
   const close=element("button","Fechar","lesson-close");close.type="button";close.setAttribute("aria-label","Fechar caderno de aulas");
   header.append(title,close);dialog.append(header);
   const body=element("div");body.id="lessonBody";dialog.append(body);doc.body.append(dialog);
-  let active=null,feedback="";
+  let active=null,feedback="",feedbackTone=null;
   const prerequisitesMet=lesson=>lesson.prerequisites.every(id=>lessonRecord(getProgress(),id)?.completed);
   function refresh(){
     const count=completedLessons(getProgress()).length;
@@ -73,11 +82,13 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
   function perform(action){
     const outcome=applyLessonAction(getProgress(),active,action);
     if(outcome.changed && !saveProgress(outcome.progress)){
-      feedback="Não foi possível guardar esta etapa. Confira o armazenamento e tente novamente.";
+      feedback="Não foi possível guardar esta etapa. Confira o armazenamento e tente novamente.";feedbackTone="blocked";
       render();return;
     }
-    feedback=outcome.message;
+    feedback=outcome.message;feedbackTone=outcome.ok?"success":"blocked";
+    const wasKeyboard=doc.activeElement?.matches?.("#lessonDialog button:focus-visible");
     refresh();render();
+    if(wasKeyboard)body.querySelector(".lesson-actions button:not(:disabled)")?.focus({preventScroll:true});
   }
   function render(){
     body.replaceChildren();
@@ -87,7 +98,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
       for(const lesson of LESSONS){
         const record=lessonRecord(getProgress(),lesson.id),locked=!prerequisitesMet(lesson);
         const b=control(lesson.discipline+" · "+lesson.title+" — "+(record.completed?"Concluída":locked?"Bloqueada: conclua a aula anterior":record.stage?"Continuar":"Começar"),
-          ()=>{active=lesson.id;feedback="";render();},undefined,lesson.id);
+          ()=>{active=lesson.id;feedback="";feedbackTone=null;render();},undefined,lesson.id);
         b.dataset.lessonId=lesson.id;
         b.disabled=locked;
         list.append(b);
@@ -95,11 +106,14 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
       body.append(list);return;
     }
     const lesson=LESSONS.find(l=>l.id===active),record=lessonRecord(getProgress(),active);
-    body.append(control("← Voltar às aulas",()=>{active=null;feedback="";render();},"lesson-close","back"));
+    body.append(control("← Voltar às aulas",()=>{active=null;feedback="";feedbackTone=null;render();},"lesson-close","back"));
     body.append(element("h3",lesson.discipline+" · "+lesson.title),element("p",lesson.teacher,"lesson-teacher"));
+    const track=element("div",undefined,"lesson-stage-track");track.setAttribute("role","progressbar");track.setAttribute("aria-label","Etapas da aula");track.setAttribute("aria-valuenow",String(record.stage));track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax",String(lesson.stages.length));
+    for(let i=0;i<lesson.stages.length;i++){const dot=element("span");dot.dataset.state=i<record.stage?"done":i===record.stage?"current":"pending";track.append(dot);}
+    body.append(track);
     if(record.completed){
       body.append(element("p",lesson.stages.length+"/"+lesson.stages.length+" · Domínio registrado no grimório.","lesson-phase"),
-        element("p","Você concluiu a prática acompanhada, o exercício individual, o feedback e a aplicação final."));
+        element("p","Prática acompanhada, exercício individual, feedback e aplicação final concluídos. A conquista está registrada no Grimório.","lesson-mastery"));
       return;
     }
     const stage=lesson.stages[record.stage];
@@ -115,6 +129,13 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
       sim.append(element("p",stage.simulation.states[record.step]||"Aguardando ação"));
       body.append(sim);
     }
+    const runic=lesson.id==="y1_caligrafia_runica_01"&&stage.type==="sequence";
+    if(runic){
+      const sim=element("section",undefined,"lesson-simulation");sim.setAttribute("aria-label","Traçado rúnico de Ael");sim.dataset.simulationStep=String(record.step);
+      sim.append(element("strong",record.stage===7?"Fragmento observado · não altere a inscrição":"Quadro rúnico · Ael"));
+      sim.append(magicPracticeDiagram(doc,record.stage===7?"rune-evidence":"rune",record.step,stage.order.length));
+      sim.append(element("p",record.step+" / "+stage.order.length+" ações corretas","lesson-practice-count"));body.append(sim);
+    }
     if(stage.board){
       const board=stage.board,state=board.states[record.step]??board.states[0];
       const field=element("div",undefined,"lesson-workbench");field.dataset.kind=board.kind;field.dataset.step=String(record.step);
@@ -125,21 +146,21 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
       copy.append(element("strong",board.label),element("p",state));
       if(stage.type==="sequence")copy.append(element("span",record.step+" / "+stage.order.length+" ações corretas","lab-count"));
       field.append(artwork,copy);field.setAttribute("aria-label",board.label+" — "+state);body.append(field);
-    }else if(stage.type==="sequence"){
+    }else if(stage.type==="sequence"&&!stage.simulation&&!runic){
       const field=element("div",undefined,"lesson-field");
       field.append(element("span",record.step+" / "+stage.order.length));field.setAttribute("aria-label","Etapas práticas concluídas");
       body.append(field);
     }
     if(stage.type==="sequence"&&stage.guided)body.append(element("p","Professor: "+stage.options.find(o=>o.id===stage.order[record.step]).label+"."));
-    const message=element("p",feedback,"lesson-feedback");message.id="lessonFeedback";message.setAttribute("role","status");message.setAttribute("aria-live","polite");body.append(message);
+    const message=element("p",feedback,"lesson-feedback");message.id="lessonFeedback";if(feedbackTone)message.dataset.tone=feedbackTone;message.setAttribute("role","status");message.setAttribute("aria-live","polite");body.append(message);
     const actions=element("div",undefined,"lesson-actions");
     if(stage.type==="dialogue")actions.append(control("Continuar",()=>perform({type:"continue"}),undefined,"continue"));
-    else for(const option of stage.options) actions.append(control(option.label,()=>perform({type:"select",id:option.id}),"lesson-choice",option.id));
+    else for(const option of stage.options){const choice=control(option.label,()=>perform({type:"select",id:option.id}),"lesson-choice",option.id);if(stage.guided&&stage.order?.[record.step]===option.id)choice.dataset.guided="true";actions.append(choice);}
     body.append(actions);
   }
   function open(id=null){
     if(!available()||!canOpen())return false;
-    clearInput();const requested=LESSONS.find(l=>l.id===id);active=requested&&prerequisitesMet(requested)?id:null;feedback="";render();dialog.showModal();return true;
+    clearInput();const requested=LESSONS.find(l=>l.id===id);active=requested&&prerequisitesMet(requested)?id:null;feedback="";feedbackTone=null;render();dialog.showModal();return true;
   }
   button.addEventListener("click",()=>open());
   close.addEventListener("click",()=>dialog.close());

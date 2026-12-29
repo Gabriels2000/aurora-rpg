@@ -61,14 +61,20 @@ try{
   await page.keyboard.press("1");assert((await page.locator("#dialogText").innerText()).includes("Examine"));await close(page);
   await tapInteract(page);assert((await page.locator("#dialogText").innerText()).includes("dois traços"));await close(page);
   await page.waitForFunction(()=>document.querySelector("#touchInteract")?.textContent.includes("LUMEN"));
-  await tapInteract(page);assert((await page.locator("#dialogText").innerText()).includes("Runa Ael"));await close(page);
+  await tapInteract(page);
+  const warm=await page.evaluate(()=>window.__auroraDebug.getCastPresentation());assert.equal(warm.variant,"lumen");assert.equal(warm.target.x,-.48);assert.equal(warm.target.z,-8.4);
+  assert((await page.locator("#dialogText").innerText()).includes("Runa Ael"));assert.equal(await page.locator("#storyDialog").getAttribute("data-tone"),"lumen");
+  if(process.env.AURORA_MAGIC_SHOTS)await page.screenshot({path:process.env.AURORA_MAGIC_SHOTS+"/lumen-rune.png"});await close(page);
   await page.keyboard.press("1");assert((await page.locator("#dialogText").innerText()).includes("já registrado"));await close(page);
-  await page.keyboard.press("2");assert((await page.locator("#dialogText").innerText()).includes("ainda não foi dominado"));await close(page);
+  await page.keyboard.press("2");assert((await page.locator("#dialogText").innerText()).includes("ainda não foi dominado"));assert.equal(await page.locator("#storyDialog").getAttribute("data-tone"),"blocked");await close(page);
   assert.deepEqual((await snapshot(page)).narrativeProgress.research.runes,["ael"]);
   if(clarus){
     await completeClarus(page);
     await page.waitForFunction(()=>document.querySelector("#touchInteract")?.textContent.includes("CLARUS"));
-    await tapInteract(page);assert((await page.locator("#dialogText").innerText()).includes("Runa Lun"));await close(page);
+    await tapInteract(page);
+    const cold=await page.evaluate(()=>window.__auroraDebug.getCastPresentation());assert.equal(cold.variant,"clarus");assert.equal(cold.target.x,.48);assert.equal(cold.target.z,-8.4);
+    assert((await page.locator("#dialogText").innerText()).includes("Runa Lun"));assert.equal(await page.locator("#storyDialog").getAttribute("data-tone"),"clarus");
+    if(process.env.AURORA_MAGIC_SHOTS)await page.screenshot({path:process.env.AURORA_MAGIC_SHOTS+"/clarus-rune.png"});await close(page);
     assert(await page.evaluate(()=>window.__auroraDebug.getClarusVisual().plays===1));
     await arrive(page,"portal",0,-10.8);await tapInteract(page);await ready(page,"hall");
     // Approach the visible moving ghost, not an invisible actor or static marker.

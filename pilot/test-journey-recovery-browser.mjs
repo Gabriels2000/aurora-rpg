@@ -60,6 +60,18 @@ try{
    await p.waitForFunction(()=>document.getElementById("saveReport").textContent.includes("incompatível"));
    await p.locator("#journey form button").tap();
    const after=await snapshot(p);expectPos(after,"academic-floor-4",0,5.9);assert.deepEqual(after.story.academicAccess,access);
+   // A malformed local wallet must not prevent restoring a known valid portable
+   // file, or overwrite a previous valid recovery copy.
+   const valid={format:"Aurora.1",records:[{version:1,room:"academic-floor-4",x:0,z:5.9},after.story,wallet,null,null]};
+   await p.locator("#journeyButton").tap();
+   await p.evaluate(valid=>{localStorage.setItem("aurora.beforeImport.v1",JSON.stringify(valid));localStorage.setItem("aurora-rpg-economy-v1","{broken");},valid);
+   p.on("dialog",d=>d.accept());
+   await Promise.all([p.waitForEvent("domcontentloaded"),p.locator("#saveFile").setInputFiles({name:"recover-valid.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(valid))})]);
+   await p.waitForFunction(()=>window.__auroraDebug?.room==="academic-floor-4"&&window.__auroraAssetStatus?.().metadataLoaded);
+   const preserved=await p.evaluate(()=>({raw:JSON.parse(localStorage.getItem("aurora.beforeImport.invalid.v1")).raw[2],previous:JSON.parse(localStorage.getItem("aurora.beforeImport.v1")),wallet:JSON.parse(localStorage.getItem("aurora-rpg-economy-v1"))}));
+   assert.equal(preserved.raw,"{broken");assert.deepEqual(preserved.previous,valid);assert.deepEqual(preserved.wallet,wallet);
+   console.log("VALID_IMPORT_RECOVERS_CORRUPT_LOCAL_WITH_RAW_AND_PREVIOUS_BACKUP_PASS");
+
  });
  await caseRun("wrong private wing",{room:"residence-aurora",x:-14.3,z:2.02},enrolled,{room:"residence-aurora",x:0,z:6},async(p,s)=>assert.equal(s.story.housingWing,"masculina"));
  await caseRun("wrong house unauthorized",{room:"residence-brumafria",x:14.3,z:2.02},enrolled,{room:"court",x:0,z:10});

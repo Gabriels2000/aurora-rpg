@@ -35,8 +35,12 @@ try{
  await stairs("academic-floor-8");const aer=RESEARCH_RUNES.find(r=>r.id==="aer");await arrive(p,aer.actor,aer.x,aer.z);await tap();await msg("fundamento acadêmico");await close();assert(!(await snap(p)).narrativeProgress.research.runes.includes("aer"));
  await stairs("academic-floor-7");await arrive(p,"academic-info-atelie_de_runas_e_artes",-12.15,-8.6);await tap();console.log("Runic interaction",await p.locator("#dialogText").innerText());await p.locator("#lessonDialog").waitFor({state:"visible"});
  const runeLesson=LESSONS.find(l=>l.id==="y1_caligrafia_runica_01");
- for(const s of runeLesson.stages){for(const id of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order)await p.locator('[data-lesson-action="'+id+'"]').tap();}
- assert((await snap(p)).lessonProgress.records[runeLesson.id].stage===runeLesson.stages.length);
+ for(const [i,s] of runeLesson.stages.entries()){
+    if(s.type==="sequence"){assert(await p.locator(".magic-practice-svg").isVisible());assert.equal(await p.locator(".lesson-stage-track").getAttribute("aria-valuenow"),String(i));}
+    if(i===3){await p.locator('[data-lesson-action="cross"]').tap();assert.equal(await p.locator("#lessonFeedback").getAttribute("data-tone"),"blocked");}
+    for(const id of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order)await p.locator('[data-lesson-action="'+id+'"]').tap();
+  }
+ assert((await snap(p)).lessonProgress.records[runeLesson.id].stage===runeLesson.stages.length);assert(await p.locator(".lesson-mastery").isVisible());
  await p.locator("#lessonDialog .lesson-close").first().tap();
  await stairs("academic-floor-8");await collect(aer);
  await arrive(p,"academic-return",-2.25,5.6);await tap();await ready(p,"hall");

@@ -72,8 +72,10 @@ export function createTemporusFollower(scene,{cameraCullDistance=DEFAULT_CAMERA_
   if(activeByScene.has(scene))throw new Error("Apenas um Coelho Temporus pode existir nesta cena.");
   const root=new TransformNode(TEMPORUS_ID,scene);
   const model=buildRabbit(scene,root);
-  let enabled=false,positioned=false,culled=true,disposed=false,hopClock=0,idleClock=0,disposeObserver=null;
+  let enabled=false,positioned=false,culled=true,disposed=false,hopClock=0,idleClock=0,motionBlend=0,disposeObserver=null;
   root.setEnabled(false);
+  function resetPose(){hopClock=0;idleClock=0;motionBlend=0;model.root.position.y=0;model.root.rotation.set(0,0,0);model.root.scaling.set(1,1,1);}
+  function facePlayer(player,elapsed){if(dist(root.position,player)>.18){const facing=Math.atan2(player.x-root.position.x,player.z-root.position.z);root.rotation.y+=angleDelta(facing,root.rotation.y)*(1-Math.exp(-elapsed*4.5));}}
   function visible(){return enabled&&positioned&&!culled&&!disposed;}
   function applyVisibility(){if(!disposed&&root.isEnabled()!==visible())root.setEnabled(visible());}
   function isSafe(x,z,isBlocked){
@@ -99,7 +101,7 @@ export function createTemporusFollower(scene,{cameraCullDistance=DEFAULT_CAMERA_
   }
   function reset({playerPosition,playerYaw=0,isBlocked}={}){
     if(disposed)return false;
-    positioned=false;culled=true;hopClock=0;idleClock=0;model.root.position.y=0;model.root.rotation.x=0;
+    positioned=false;culled=true;resetPose();
     if(validPoint(playerPosition)&&Number.isFinite(playerYaw)){
       const candidate=chooseFollowTarget(playerPosition,playerYaw,isBlocked);
       if(candidate){
@@ -111,11 +113,14 @@ export function createTemporusFollower(scene,{cameraCullDistance=DEFAULT_CAMERA_
   }
   function placeEncounter({position,isBlocked}={}){
     if(disposed||!validPoint(position)||!isSafe(position.x,position.z,isBlocked))return false;
-    root.position.set(position.x,position.y??0,position.z);root.rotation.y=.45;positioned=true;culled=false;hopClock=0;idleClock=0;applyVisibility();return true;
+    root.position.set(position.x,position.y??0,position.z);root.rotation.y=.45;positioned=true;culled=false;resetPose();applyVisibility();return true;
   }
   function updateEncounter({dt,playerPosition,cameraPosition}={}){
     if(disposed||!enabled||!positioned||!validPoint(playerPosition))return false;
-    idleClock+=clamp(Number.isFinite(dt)?dt:0,0,.05);model.root.scaling.y=1+.012*Math.sin(idleClock*3);
+    const elapsed=clamp(Number.isFinite(dt)?dt:0,0,.05);idleClock+=elapsed;
+    if(dist(root.position,playerPosition)<3)facePlayer(playerPosition,elapsed);
+    model.root.scaling.y=1+.012*Math.sin(idleClock*3);
+    model.root.rotation.x=.018*Math.sin(idleClock*2.4);
     const cameraFar=validPoint(cameraPosition)&&Math.hypot(root.position.x-cameraPosition.x,root.position.y-(cameraPosition.y??0),root.position.z-cameraPosition.z)>cameraCullDistance;
     culled=cameraFar||dist(root.position,playerPosition)>10;applyVisibility();return visible();
   }
@@ -150,19 +155,22 @@ export function createTemporusFollower(scene,{cameraCullDistance=DEFAULT_CAMERA_
     root.position.y=playerPosition.y??0;
     if(moved>1e-5){
       hopClock+=elapsed*(3.0+Math.min(2,moved/Math.max(.001,elapsed)*.25));
-      model.root.position.y=.17*Math.abs(Math.sin(Math.PI*hopClock));
+      motionBlend+=(1-motionBlend)*(1-Math.exp(-elapsed*14));
+      model.root.position.y=.17*Math.abs(Math.sin(Math.PI*hopClock))*motionBlend;
       model.root.rotation.x=.10*Math.sin(2*Math.PI*hopClock);
     }else{
-      idleClock+=elapsed;hopClock=0;
+      idleClock+=elapsed;motionBlend*=Math.exp(-elapsed*12);if(motionBlend<.05)hopClock=0;
+      if(dist(root.position,playerPosition)<3)facePlayer(playerPosition,elapsed);
       model.root.position.y*=Math.max(0,1-elapsed*22);
       model.root.rotation.x*=Math.max(0,1-elapsed*20);
     }
-    model.root.scaling.y=1+(moved>1e-5?-.025*Math.cos(2*Math.PI*hopClock):.008*Math.sin(idleClock*3));
+    model.root.scaling.y=1-.025*Math.cos(2*Math.PI*hopClock)*motionBlend+.008*Math.sin(idleClock*3)*(1-motionBlend);
+    model.root.scaling.z=1+.017*Math.cos(2*Math.PI*hopClock)*motionBlend;
     const cameraFar=validPoint(cameraPosition)&&Math.hypot(root.position.x-cameraPosition.x,root.position.y-(cameraPosition.y??0),root.position.z-cameraPosition.z)>cameraCullDistance;
     culled=cameraFar||dist(root.position,playerPosition)>CULL_PLAYER_DISTANCE;
     applyVisibility();return visible();
   }
-  function getStatus(){return {id:TEMPORUS_ID,enabled,positioned,culled,visible:visible(),disposed,position:{x:root.position.x,y:root.position.y,z:root.position.z},batches:disposed?0:model.batches.length,triangles:disposed?0:model.batches.reduce((n,m)=>n+(m.getTotalIndices?.()??0)/3,0)};}
+  function getStatus(){return {id:TEMPORUS_ID,enabled,positioned,culled,visible:visible(),disposed,position:{x:root.position.x,y:root.position.y,z:root.position.z},animation:{yaw:root.rotation.y,hop:model.root.position.y,blend:motionBlend},batches:disposed?0:model.batches.length,triangles:disposed?0:model.batches.reduce((n,m)=>n+(m.getTotalIndices?.()??0)/3,0)};}
   function dispose(){
     if(disposed)return {disposed:true,remainingChildren:0};
     const rootChildrenBefore=root.getChildMeshes(false).length;

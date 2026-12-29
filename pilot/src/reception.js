@@ -1,6 +1,6 @@
 import {mountSchoolPopulation} from "./school-population.js";
 import {mountAutomaticWingDoors} from "./automatic-doors.js";
-import {Color3, DynamicTexture, Mesh, MeshBuilder, StandardMaterial, TransformNode, VertexBuffer} from "@babylonjs/core";
+import {Color3, DynamicTexture, Mesh, MeshBuilder, StandardMaterial, TransformNode, VertexBuffer, VertexData} from "@babylonjs/core";
 
 export const stops = [
   ["veyr","Seraphina Veyr",0,-17],
@@ -507,26 +507,83 @@ export function makeHall(scene,textures={},populationOptions={}) {
     box(brass,x,1.10,z,w+.08,.075,d+.08);
     upperWall({x,z,w,d});
   }
-  // A closed monumental north arch visually terminates the G0 gallery.
+  // Monumental original Aurora north terminus: masonry reveals, pointed
+  // lancets, a central star rosette and a continuous cornice. All relief is
+  // confined to the existing solid end wall and existing material batches.
+  // No new collision geometry, lights, textures, or independently drawn props.
   box(stone,0,3.0,-56.95,27.8,6.0,.45);
-  for(const x of [-10,-5,0,5,10]){
-    box(ice,x,3.05,-56.68,3.8,4.5,.08);
-    box(brass,x,5.38,-56.60,4.05,.12,.12);
-    box(brass,x, .78,-56.60,4.05,.12,.12);
-    // Original stained-glass traceries and recessed stone surrounds in the same
-    // static material batches. Keep all details against the solid end wall.
-    for(const edge of [-1,1]){
-      box(shadow,x+edge*1.87,3.05,-56.58,.18,4.48,.13);
-      box(stone,x+edge*2.02,3.05,-56.57,.19,4.62,.19);
-      box(brass,x+edge*.62,3.05,-56.56,.055,4.42,.12);
-    }
-    for(const y of [1.9,3.05,4.2])box(brass,x,y,-56.55,3.72,.045,.12);
-    for(const dx of [-.9,0,.9]){
-      box(blue,x+dx,3.05,-56.53,.55,.55,.035).rotation.z=Math.PI/4;
-      box(ice,x+dx,3.05,-56.505,.39,.39,.025).rotation.z=Math.PI/4;
-    }
+  function wallBeam(mat,a,b,thickness=.12,depth=.12,z=-56.45){
+    const dx=b[0]-a[0],dy=b[1]-a[1];
+    return box(mat,(a[0]+b[0])/2,(a[1]+b[1])/2,z,thickness,Math.hypot(dx,dy)+thickness*.3,depth)
+      .rotation.z=-Math.atan2(dx,dy);
   }
-  flag(0,-56.49,wine);
+  function wallShape(mat,points,z,depth=.055){
+    // Convex extrusion, UV/normal attributes match the existing merged kit.
+    const pos=[],idx=[],uv=[],n=points.length;
+    const minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0]));
+    const minY=Math.min(...points.map(p=>p[1])),maxY=Math.max(...points.map(p=>p[1]));
+    for(const d of [-depth/2,depth/2])for(const [x,y] of points){
+      pos.push(x,y,z+d);uv.push((x-minX)/Math.max(.01,maxX-minX),(y-minY)/Math.max(.01,maxY-minY));
+    }
+    for(let i=1;i<n-1;i++)idx.push(0,i+1,i,n,n+i,n+i+1);
+    for(let i=0;i<n;i++){const j=(i+1)%n;idx.push(i,j,n+i,j,n+j,n+i);}
+    const shape=new Mesh("north-relief",scene),normals=[];
+    VertexData.ComputeNormals(pos,idx,normals);
+    shape.setVerticesData(VertexBuffer.PositionKind,pos);shape.setVerticesData(VertexBuffer.NormalKind,normals);
+    shape.setVerticesData(VertexBuffer.UVKind,uv);shape.setIndices(idx);
+    return part(mat,0,0,0,shape);
+  }
+  const lancet=(x,y,w,h)=>[[x-w/2,y],[x+w/2,y],[x+w/2,y+h*.67],[x+w*.35,y+h*.84],[x,y+h],[x-w*.35,y+h*.84],[x-w/2,y+h*.67]];
+  for(const x of [-11.25,-4.35,4.35,11.25]){
+    const outer=lancet(x,.71,2.78,4.85),inner=lancet(x,.92,2.30,4.31);
+    wallShape(shadow,outer,-56.58,.20);
+    wallShape(ice,inner,-56.435,.09);
+    for(let i=0;i<outer.length;i++){
+      const a=outer[i],b=outer[(i+1)%outer.length];
+      wallBeam(i===0?plaster:stone,a,b,.19,.21,-56.39);
+    }
+    for(let i=0;i<inner.length;i++)wallBeam(brass,inner[i],inner[(i+1)%inner.length],.055,.085,-56.35);
+    wallBeam(shadow,[x,1],[x,5.19],.078,.10,-56.32);
+    for(const y of [1.65,2.75,3.82])wallBeam(shadow,[x-1.12,y],[x+1.12,y],.065,.09,-56.32);
+    // Amber and teal lozenges read as stained glass within the cool panes.
+    for(const [dx,y,mat] of [[-.49,2.2,blue],[.49,2.2,blue],[0,3.3,ember],[0,4.35,blue]]){
+      box(brass,x+dx,y,-56.30,.51,.51,.035).rotation.z=Math.PI/4;
+      box(mat,x+dx,y,-56.27,.38,.38,.025).rotation.z=Math.PI/4;
+    }
+    box(plaster,x,.69,-56.51,3.01,.14,.32);
+  }
+  // Shadowed pillars and relief capitals divide the north wall into bays.
+  for(const x of [-13.1,-9.35,-6.16,-2.55,2.55,6.16,9.35,13.1]){
+    box(shadow,x,3.0,-56.60,.47,5.90,.24);
+    box(plaster,x,3.02,-56.42,.20,5.16,.23);
+    for(const y of [.38,5.52])box(stone,x,y,-56.34,.68,.22,.43);
+    box(brass,x,5.65,-56.29,.68,.09,.41);
+  }
+  box(shadow,0,5.88,-56.56,27.8,.22,.44);
+  box(plaster,0,5.78,-56.29,27.9,.13,.16);
+  box(brass,0,5.65,-56.27,27.7,.065,.15);
+  // An eight-spoke First Light rose, sculpted against the end wall.
+  const roseY=4.27,roseR=1.32;
+  const circle=(r,n=20)=>Array.from({length:n},(_,i)=>[Math.cos(i*Math.PI*2/n)*r,roseY+Math.sin(i*Math.PI*2/n)*r]);
+  wallShape(shadow,circle(roseR+.12),-56.46,.20);
+  wallShape(blue,circle(roseR-.10),-56.32,.07);
+  const roseRing=circle(roseR);
+  for(let i=0;i<roseRing.length;i++)wallBeam(plaster,roseRing[i],roseRing[(i+1)%roseRing.length],.14,.17,-56.30);
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4,dx=Math.cos(a),dy=Math.sin(a);
+    wallBeam(brass,[dx*.34,roseY+dy*.34],[dx*1.14,roseY+dy*1.14],.08,.085,-56.20);
+    const petal=box(i%2?ice:ember,dx*.80,roseY+dy*.80,-56.24,.39,.39,.042);
+    petal.rotation.z=a+Math.PI/4;
+  }
+  box(brass,0,roseY,-56.14,.65,.65,.09).rotation.z=Math.PI/4;
+  box(ember,0,roseY,-56.08,.39,.39,.08).rotation.z=Math.PI/4;
+  // The central door receives a carved, stepped pointed surround, while the
+  // existing interaction actor and its visible approach remain untouched.
+  const central=lancet(0,.10,3.1,3.00);
+  for(let i=0;i<central.length;i++)wallBeam(stone,central[i],central[(i+1)%central.length],.26,.24,-56.15);
+  const inner=lancet(0,.19,2.69,2.64);
+  for(let i=0;i<inner.length;i++)wallBeam(brass,inner[i],inner[(i+1)%inner.length],.07,.11,-56.03);
+
   // Twin grand stair flights with raised landings, cut-stone treads and iron
   // balustrades. They are visually present but sealed, not walkable slopes.
   for(const side of [-1,1]){
@@ -537,6 +594,12 @@ export function makeHall(scene,textures={},populationOptions={}) {
       box(stone,cx,h/2,z,4.46,h,.44);
       box(plaster,cx,h+.035,z+.085,4.58,.07,.27);
       box(mortar,cx,h+.076,z+.195,4.48,.018,.028);
+      box(blue,cx,h+.068,z,2.24,.024,.41);
+      box(blue,cx,h-rise/2+.008,z+.226,2.24,rise-.012,.018);
+      for(const e of [-1,1]){
+        box(brass,cx+e*1.04,h+.084,z,.034,.015,.41);
+        box(brass,cx+e*1.04,h-rise/2+.005,z+.241,.034,rise-.015,.012);
+      }
       for(const edge of [-1,1]){
         const px=cx+edge*2.37;
         box(shadow,px,h/2,z,.24,h,.44);
@@ -554,6 +617,12 @@ export function makeHall(scene,textures={},populationOptions={}) {
     box(walnut,cx,4.15,-56.57,2.65,2.7,.16);
     box(brass,cx,4.15,-56.46,.075,2.7,.045);
     for(const dx of [-1.38,1.38])box(plaster,cx+dx,4.14,-56.47,.18,2.8,.18);
+    const landing=lancet(cx,2.79,3.00,3.00);
+    for(let i=1;i<landing.length-1;i++)wallBeam(stone,landing[i],landing[i+1],.22,.23,-56.41);
+    for(const dx of [-1.48,1.48]){
+      box(shadow,cx+dx,4.08,-56.41,.30,2.55,.22);
+      box(brass,cx+dx,3.06,-56.26,.34,.10,.26);
+    }
     lantern(cx-1.7,4.05,-56.25);lantern(cx+1.7,4.05,-56.25);
   }
   // Central approach to the staircase remains clear at x=0.

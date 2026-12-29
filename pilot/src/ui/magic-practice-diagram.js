@@ -1,7 +1,7 @@
 // Low-cost inline SVG for the current accepted step of a classroom simulation.
 // No renderer scene, audio, external asset, or world spell state is involved.
 const svgNS="http://www.w3.org/2000/svg";
-const kinds=new Set(["focus","stance","lumen","trace","beam","ventus","motus","aqua","clarus"]);
+const kinds=new Set(["focus","stance","lumen","trace","beam","ventus","motus","aqua","clarus","rune","rune-evidence"]);
 export function magicPracticeDiagram(doc,kind,step,total){
   if(!kinds.has(kind))return null;
   const svg=doc.createElementNS(svgNS,"svg");
@@ -63,6 +63,13 @@ export function magicPracticeDiagram(doc,kind,step,total){
       if(active>=.5&&(x===82||active>=.75))shape(x+7,48,33,20,"#4d9dc5","#81d9e4",2);
     }
     if(step===1)path("M60 12Q84 16 102 31","#91dce2",2);
+  }else if(kind==="rune"||kind==="rune-evidence"){
+    shape(75,8,130,70,"#263a46","#b7a573",8);
+    const stroke="#f9db93",guide="#627f8d",evidence=kind==="rune-evidence";
+    const lines=["M102 60L140 21","M140 21L178 60","M117 45H163"];
+    lines.forEach((d,i)=>path(d,(evidence?i<2:step>=i+2)?stroke:guide,(evidence?i<2:step>=i+2)?4:2,"none",(evidence?i<2:step>=i+2)?{}:{"stroke-dasharray":"4 6"}));
+    if(step>0)path("M86 72H194","#9acbb1",2);
+    if(evidence&&step>=2)circle(140,45,30,"none","#9adce9");
   }else if(kind==="clarus"){
     shape(47,18,76,47,"#2b4a58");shape(155,18,76,47,"#2b4a58");
     const sharp=step>1;

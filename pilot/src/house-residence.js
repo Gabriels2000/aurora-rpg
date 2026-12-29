@@ -140,7 +140,22 @@ export function makeHouseResidence(scene,house,wing=null){
   function cylinder(m,x,y,z,diameter,height,tessellation=8,rx=0,rz=0){
     return part(m,MeshBuilder.CreateCylinder("residence-part",{diameter,height,tessellation},scene),x,y,z,rx,0,rz);
   }
-  const beam=(x,z,width,depth,height=.18)=>box(lightwood,x,height/2,z,width,height,depth);
+  const floorInlay=(x,z,w,d)=>box(accent,x,.034,z,w,.009,d);
+  // Ornament remains inside existing furniture/wall footprints or flush to floor.
+  // Three house motifs are deliberately distinct rather than recolored copies.
+  function motif(x,z,r){
+    if(h.theme==="sol"){
+      cylinder(accent,x,.039,z,r*.46,.009,8);
+      for(let i=0;i<6;i++){const a=i*Math.PI/3;box(accent,x+Math.sin(a)*r*.55,.039,z+Math.cos(a)*r*.55,.075,.012,r*.38,a);}
+    }else if(h.theme==="cristal"){
+      box(accent,x,.039,z,r*.70,.012,r*.70,Math.PI/4);
+      box(rug,x,.047,z,r*.49,.009,r*.49,Math.PI/4);
+      floorInlay(x,z,r*.055,r*.82);
+    }else{
+      floorInlay(x,z,.055,r*1.2);
+      for(let i=0;i<4;i++)for(const sign of [-1,1])box(accent,x+sign*r*.19,.04,z-r*.35+i*r*.21,.09,.011,r*.43,sign*.77);
+    }
+  }
   // Layered stone floor, warm plank surface and inlaid central runners.
   box(stone,0,-.22,-2,15.5,.42,21.7);
   box(wood,0,-.014,-2,14.88,.028,21.08);
@@ -148,10 +163,31 @@ export function makeHouseResidence(scene,house,wing=null){
   for(const [z,d] of [[3.15,8.25],[-7.04,9.36]]){
     box(rug,0,.016,z,3.4,.022,d);box(accent,-1.54,.032,z,.075,.012,d-.12);box(accent,1.54,.032,z,.075,.012,d-.12);
   }
+  for(const z of [-10.1,-4.1,.15,5.78])motif(0,z,.68);
+  for(const side of [-1,1]){
+    for(const z of [-7.1,3.15]){
+      floorInlay(side*3.65,z,.06,9.2);
+      for(const dz of [-4.5,4.5])floorInlay(side*3.65,z+dz,1.2,.06);
+    }
+  }
   for(const w of wallRuns){
     box(stone,w.x,w.height/2,w.z,w.width,w.height,w.depth);
     box(trim,w.x,.11,w.z,w.width+.05,.22,w.depth+.05);
     box(accent,w.x,w.height-.05,w.z,w.width+.06,.10,w.depth+.04);
+  }
+  // The tall rear elevation is a ribbed academy wall, with base courses,
+  // carved pilasters and a cornice. Side/front walls remain camera cutaways.
+  for(const x of [-7,-4.4,-1.5,1.5,4.4,7]){
+    box(trim,x,1.68,-12.49,.24,2.92,.08);
+    box(stone,x,.24,-12.42,.40,.32,.10);
+    box(accent,x,2.96,-12.43,.35,.10,.12);
+  }
+  for(const y of [.45,1.04,2.86,3.12])box(trim,0,y,-12.53,14.92,.045,.03);
+  for(const side of [-1,1]){
+    for(let z=-11.9;z<4;z+=2.25){
+      box(trim,side*7.48,.63,z,.15,1.07,.17);
+      box(stone,side*7.38,.15,z,.21,.25,.28);
+    }
   }
   // Closed wing doors coincide with collision gates; only assigned wing opens.
   for(const a of wingGateActors){
@@ -202,6 +238,11 @@ export function makeHouseResidence(scene,house,wing=null){
   for(const x of [-3.0,3.0]){
     box(trim,x,2.1,-12.51,1.3,1.73,.09);
     box(fabric,x,2.1,-12.44,1.12,1.54,.045);
+    box(linen,x-.30,2.45,-12.407,.36,.48,.028,0,-.12);
+    box(accent,x,2.96,-12.42,1.36,.10,.09);
+    for(const sign of [-1,1])box(trim,x+sign*.57,2.83,-12.40,.16,.56,.09,0,sign*.53);
+    box(lightwood,x,1.22,-12.38,1.45,.11,.22);
+    box(accent,x,2.10,-12.37,1.1,.045,.035,0,Math.PI/4);
     box(accent,x,2.1,-12.407,.075,1.54,.025);
     box(accent,x,2.11,-12.407,1.12,.075,.025);
   }
@@ -216,12 +257,21 @@ export function makeHouseResidence(scene,house,wing=null){
     box(linen,x,.74,z-.91,1.30,.16,.46);
     box(wood,x,.82,z-1.22,1.79,1.14,.13);
     box(accent,x,1.37,z-1.22,1.79,.10,.13);
+    for(const sign of [-1,1]){
+      box(wood,x+sign*.76,1.18,z-1.22,.13,.69,.13);
+      cylinder(accent,x+sign*.76,1.57,z-1.22,.18,.12,6);
+      box(fabric,x+sign*.72,.60,z+.35,.12,.14,1.48);
+    }
+    box(accent,x,.768,z+.62,1.35,.012,.052);
+    box(accent,x,.769,z+.39,.28,.012,.28,Math.PI/4);
   }
   for(const c of chests){
     const{x,z}=c;
     box(wood,x,.28,z,1.08,.56,.53);box(lightwood,x,.62,z,1.12,.13,.56);
     for(const dx of [-.34,.34])box(accent,x+dx,.32,z,.11,.63,.57);
     box(dark,x,.35,z+.283,.18,.16,.045);
+    for(const sign of [-1,1])box(trim,x+sign*.46,.30,z+.265,.095,.42,.035);
+    box(accent,x,.16,z+.265,.83,.045,.035);
     box(accent,x,.35,z+.317,.065,.085,.02);
   }
   // Desks, chairs, books and ink pots.
@@ -259,6 +309,10 @@ export function makeHouseResidence(scene,house,wing=null){
     box(lightwood,x,.78,z,w,.13,d);
     for(const dx of [-w/2+.13,w/2-.13])for(const dz of [-d/2+.13,d/2-.13])box(wood,x+dx,.35,z+dz,.11,.69,.11);
     box(paper,x-.29,.86,z,.35,.04,.23);
+    box(linen,x-.29,.89,z,.30,.018,.20);
+    box(dark,x-.29,.904,z,.015,.011,.18);
+    cylinder(earth,x+.58,.94,z,.16,.20,8);
+    cylinder(accent,x+.58,1.055,z,.17,.035,8);
     box(fabric,x+.25,.865,z,.29,.07,.23);
   }
   for(const b of bookcases){
@@ -273,12 +327,28 @@ export function makeHouseResidence(scene,house,wing=null){
   box(dark,-4.7,.35,7.31,1.25,.65,.09);
   box(lightwood,-4.7,1.12,7.65,2.04,.16,.71);
   box(accent,-4.7,.27,7.26,.70,.08,.08);
+  for(const x of [-5.48,-3.92])box(stone,x,.61,7.35,.25,1.02,.10);
+  for(let i=0;i<5;i++)box(accent,-5.12+i*.21,.33+(i%2)*.08,7.252,.15,.25+(i%2)*.10,.05,0,(i%2?1:-1)*.27);
+  box(wood,-4.7,.25,7.22,1.0,.06,.05);
+  // House-specific wall decoration uses the existing batches, no extra lights.
+  if(h.theme==="sol"){
+    cylinder(accent,-4.7,1.44,7.49,.32,.09,12,Math.PI/2);
+  }else if(h.theme==="cristal"){
+    box(accent,-4.7,1.44,7.49,.32,.32,.08,0,Math.PI/4);
+  }else{
+    for(const sign of [-1,1])box(plant,-4.7+sign*.16,1.42,7.48,.34,.14,.08,0,sign*.55);
+  }
   for(const x of [-6.62,6.62]){
     cylinder(earth,x,.22,7.67,.54,.44);
     cylinder(plant,x,.55,7.67,.2,.46);
-    for(const side of [-1,1])box(plant,x+side*.18,.65,7.67,.36,.06,.18,0,side*.44);
+    for(const side of [-1,1]){
+      box(plant,x+side*.18,.65,7.67,.36,.06,.18,0,side*.44);
+      box(plant,x+side*.14,.82,7.67,.28,.07,.12,0,-side*.58);
+      box(plant,x,.71,7.67+side*.15,.16,.08,.32,side*.45);
+    }
+    cylinder(accent,x,.39,7.67,.57,.055,8);
   }
-  const privateStats=buildPrivateResidenceWing({box,cylinder,palette:{stone,trim,wood,lightwood,fabric,accent,rug,linen,paper,dark}},wing);
+  const privateStats=buildPrivateResidenceWing({box,cylinder,palette:{stone,trim,wood,lightwood,fabric,accent,rug,linen,paper,dark}, theme:h.theme},wing);
   for(const [m,parts] of groups){
     if(!parts.length)continue;
     const batch=Mesh.MergeMeshes(parts,true,true);

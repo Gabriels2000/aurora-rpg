@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {NullEngine,Scene} from "@babylonjs/core";
+import {ArcRotateCamera,NullEngine,Scene,Vector3} from "@babylonjs/core";
 import {academicSectors,academicById,academicPlan,academicArrivalPosition,academicBlocked,academicLocation,academicActors,academicRouteChoices,canAccessAcademicSector,canAccessAcademicRoom,canRestoreAcademicPosition,makeAcademicSector} from "./src/academic-sectors.js";
 import {SectorManager} from "./src/sector-manager.js";
 const base={questStep:6,registration:5,spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],selectedHouse:"Aurora",prepared:true,year:1,masteredYear:0,permissions:[]};
@@ -49,6 +49,10 @@ for(const def of academicSectors.filter(s=>s.parent)){
   assert.equal(academicArrivalPosition(def.parent,def.id,base),null);
 }
 const engine=new NullEngine(),scene=new Scene(engine),manager=new SectorManager(),metrics=[];
+const cutawayCamera=new ArcRotateCamera("academic-cutaway-test",Math.PI/2,1,22,Vector3.Zero(),scene);
+scene.activeCamera=cutawayCamera;
+const initialObservers=scene.onBeforeRenderObservable.observers.length;
+
 try{
   assert.throws(()=>makeAcademicSector(scene,"academic-floor-8",base),/não autorizado/);
   for(const def of academicSectors){
@@ -58,10 +62,26 @@ try{
       else{assert(!academicBlocked(def.id,r.x,r.z,layout),"fixture blocks interaction: "+msg);assert(access.reachable(r.x,r.z),"room not traversable: "+msg);assert.equal(academicLocation(def.id,r.x,r.z,layout).id,r.id);}
     }
     const room=manager.load(def.id,()=>makeAcademicSector(scene,def.id,all));
+    // Babylon Observable.remove defers physical array removal to the next tick.
+    await new Promise(resolve=>setTimeout(resolve,0));
+    const expectedCutaway=["academic-floor-2","academic-floor-6","academic-library-mezzanine"].includes(def.id)?2:0;
+    assert.equal(room.stats.cutawayBatches,expectedCutaway);
+    assert.equal(scene.onBeforeRenderObservable.observers.length,initialObservers+(expectedCutaway?1:0),"cutaway observer leaked or missing");
+    if(expectedCutaway){
+      const upper=room.root.getChildMeshes(false).filter(m=>m.name.endsWith(" • corte"));
+      assert.equal(upper.length,2);
+      cutawayCamera.setPosition(new Vector3(0,12,-20));room.updateView();
+      assert(upper.every(m=>!m.isEnabled()),"north-facing monumental shell must cut away");
+      cutawayCamera.setPosition(new Vector3(0,12,20));room.updateView();
+      assert(upper.every(m=>m.isEnabled()),"south-facing monumental shell must restore");
+    }
+    assert.equal(scene.textures.filter(t=>t.name.startsWith(def.id+"-surface-")).length,4);
+    assert(room.stats.surfaceTextures===4&&room.stats.surfaceTextureBytes<.5*1024*1024);
+    assert(scene.textures.every(t=>!t.name.includes("-surface-")||t.name.startsWith(def.id+"-")), "old academic textures leaked across sectors");
     assert.equal(room.root.getChildMeshes(false).length,room.stats.batches);assert(room.stats.batches<=11&&room.stats.triangles<25000,JSON.stringify(room.stats));
     assert(scene.meshes.every(m=>m.name.startsWith(def.id+" • ")),"leaked meshes from another sector");
     assert(scene.meshes.every(m=>!m.isPickable&&!m.checkCollisions));metrics.push(room.stats);
   }
-  const dispose=manager.unload();assert(dispose.disposed&&dispose.remainingChildren===0);assert.equal(scene.meshes.length,0);assert.equal(scene.materials.filter(m=>m.name.startsWith("academic-")).length,0);
+  const dispose=manager.unload();await new Promise(resolve=>setTimeout(resolve,0));assert(dispose.disposed&&dispose.remainingChildren===0);assert.equal(scene.meshes.length,0);assert.equal(scene.materials.filter(m=>m.name.startsWith("academic-")).length,0);assert.equal(scene.textures.filter(t=>t.name.includes("-surface-")).length,0);assert.equal(scene.onBeforeRenderObservable.observers.length,initialObservers);
 }finally{scene.dispose();engine.dispose();}
 console.log("ACADEMIC_EIGHT_LEVEL_SECTORS_GATES_REACHABILITY_GEOMETRY_DISPOSAL_PASS",JSON.stringify({sectorCount:academicSectors.length,roomCount:metrics.reduce((n,m)=>n+m.rooms,0),metrics,firstFloorOpen:p.rooms.filter(r=>!r.locked).map(r=>r.label)}));

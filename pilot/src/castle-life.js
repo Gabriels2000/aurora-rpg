@@ -52,7 +52,7 @@ export function mountCastleLife(scene,parent,{blocked,routes=castleLifeRoutes}){
     if(r.kind==="ghost"){
       batch(node,spectral,[cylinder(0,.65,0,.65,0,1.50),sphere(0,1.43,0,.8,.56,.57),sphere(0,1.98,0,.55,.63,.50),sphere(-.43,1.24,0,.18,.72,.19),sphere(.43,1.24,0,.18,.72,.19)],"Guardião • silhueta espectral");
       batch(node,spectralAccent,[sphere(-.10,1.57,.31,.12,.12,.07),sphere(.10,1.57,.31,.12,.12,.07),cylinder(0,1.63,0,.55,.58,.09)],"Guardião • luz suave");
-      return {route:r,node,legs:[],clock:0};
+      return {route:r,node,legs:[],clock:0,visualClock:0,yaw:null};
     }
     batch(node,cloth[i],[cylinder(0,.87,0,.56,.86,1.13),sphere(0,1.34,0,.81,.46,.49),sphere(-.43,1.09,0,.19,.62,.20),sphere(.43,1.09,0,.19,.62,.20)],r.name+" • uniforme");
     batch(node,faceTone[i],[sphere(0,1.73,.015,.47,.57,.48),sphere(-.43,.79,.045,.18,.18,.17),sphere(.43,.79,.045,.18,.18,.17)],r.name+" • rosto e mãos");
@@ -62,7 +62,7 @@ export function mountCastleLife(scene,parent,{blocked,routes=castleLifeRoutes}){
       const pivot=new TransformNode(r.name+" • perna",scene);pivot.position.set(sign*.19,.38,0);pivot.parent=node;
       batch(pivot,boot,[cylinder(0,-.13,0,.19,.23,.34),box(0,-.30,.055,.24,.16,.34)],r.name+" • bota");return pivot;
     });
-    return {route:r,node,legs,clock:0};
+    return {route:r,node,legs,clock:0,visualClock:0,yaw:null};
   });
   let previousTime=null,disposed=false;
   function update(player,now){
@@ -73,9 +73,13 @@ export function mountCastleLife(scene,parent,{blocked,routes=castleLifeRoutes}){
       // Wait rather than walk into the player; actors are visual and never trap circulation.
       const moving=distance>.95;
       if(moving)a.clock+=delta;
+      a.visualClock+=delta;
       const pose=routePose(a.route,a.clock);
-      a.node.position.set(pose.x,a.route.kind==="ghost"?.38+Math.sin(a.clock*1.7)*.14:0,pose.z);
-      a.node.rotation.y=pose.yaw;
+      a.node.position.set(pose.x,a.route.kind==="ghost"?.38+Math.sin(a.visualClock*1.7)*.14:0,pose.z);
+      const facing=!moving&&distance>.15?Math.atan2(player.x-pose.x,player.z-pose.z):pose.yaw;
+      a.yaw=a.yaw===null?facing:a.yaw+Math.atan2(Math.sin(facing-a.yaw),Math.cos(facing-a.yaw))*(1-Math.exp(-delta*8));
+      a.node.rotation.y=a.yaw;
+      a.node.rotation.z=a.route.kind==="ghost"?.025*Math.sin(a.visualClock*1.4):0;
       a.node.setEnabled(distance<DISTANCE);
       for(const [i,leg] of a.legs.entries())leg.rotation.x=moving?Math.sin(a.clock*7.1+i*Math.PI)*.30:0;
     }
