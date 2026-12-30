@@ -14,10 +14,25 @@ export const offices=[-1,1].map(side=>{
     for(const x of [18.7,21.3])add("chair",x,-20.35,.84,.86);
     add("chair",20,-23.92,1.1,.9);
     add("relic",24.5,-17.5,1,1);
+    // Reading nook in the west bay: two armchairs and a side table, clear
+    // of the x=14.85 entry route and the desk approach.
+    add("chair",15.75,-21.4,.9,.9);
+    add("chair",15.75,-23.6,.9,.9);
+    add("desk",16.95,-22.5,1.05,1.05);
+    // Meeting pair along the south wall, clear of the z=-17.05 route.
+    add("chair",17.6,-15.35,.84,.86);
+    add("chair",19.1,-15.35,.84,.86);
+    add("desk",18.35,-15.35,.62,.62);
   }else{
     add("counter",18.7,-20.3,6.4,1.25);
     add("desk",22.6,-23.4,3,1.36);
     for(const x of [17,20,23])add("bench",x,-15.45,2.14,.79);
+    // Archive stacks on the east wall and a waiting pair in the west bay.
+    add("files",25.0,-21.8,1.6,.8);
+    add("files",25.0,-24.2,1.6,.8);
+    add("chair",15.75,-22.6,.84,.86);
+    add("chair",15.75,-23.9,.84,.86);
+    add("desk",16.55,-23.25,.62,.62);
   }
   for(const x of [15.8,18.6,21.4,24.2])add(director?"library":"files",x,-25.23,2.7,.8);
   const walls=[
@@ -64,8 +79,9 @@ export function drawOffices({box,cone,orb,picture,stone,oak,brass,walnut,shadow,
           const y=.44+i*.58;
           box(oak,x,y-.25,z+.38,w,.065,.16);
           if(kind==="files"){
-            for(const dx of [-.62,.62]){
-              box(oak,x+dx,y,z+.42,1.15,.44,.09);
+            const drawerW=Math.min(1.15,w*.44),drawerX=Math.min(.62,w*.25);
+            for(const dx of [-drawerX,drawerX]){
+              box(oak,x+dx,y,z+.42,drawerW,.44,.09);
               box(ivory,x+dx,y+.05,z+.48,.41,.12,.035);
               box(brass,x+dx,y-.10,z+.5,.21,.06,.085);
             }
@@ -131,6 +147,32 @@ export function drawOffices({box,cone,orb,picture,stone,oak,brass,walnut,shadow,
       box(oak,x,3.53,-25.34,1.48,.13,.37);
       box(brass,x,5.34,-25.30,.27,.27,.08).rotation.z=Math.PI/4;
     }
+    // Instanced expansion detail, merged into the existing material
+    // batches (no new draw calls, no new collision): wainscot stiles along
+    // the south wall, rug diamonds, threshold cue and paired sconces.
+    for(let x=14.6;x<=25.4;x+=1.35){
+      box(walnut,side*x,.78,-14.33,.16,1.56,.14);
+      box(brass,side*x,1.60,-14.33,.20,.07,.17);
+      box(cloth,side*(x+.675),.78,-14.36,.95,1.30,.07);
+    }
+    for(let x=15.6;x<=24.4;x+=1.6)for(const z of [-23.2,-16.8])
+      box(brass,side*x,.034,z,.30,.012,.30).rotation.y=Math.PI/4;
+    // Entrance feedback: ember diamonds flanking the bay on both faces.
+    for(const face of [12.95,14.35])for(const z of [officeBay.min+.25,officeBay.max-.25]){
+      box(brass,side*face,.030,z,.34,.014,.34).rotation.y=Math.PI/4;
+      box(ember,side*face,.042,z,.20,.014,.20).rotation.y=Math.PI/4;
+    }
+    for(const x of [16.4,20,23.6]){
+      box(brass,side*x,2.55,-14.32,.10,.42,.12);
+      cone(ember,side*x,2.92,-14.48,.24,.36,.42,8);
+    }
+    // Framed plaques on the east wall between the side bays.
+    for(const z of [-22.9,-20,-17.1]){
+      box(walnut,side*25.80,3.1,z,.14,1.45,1.10);
+      box(brass,side*25.71,3.1,z,.06,1.28,.93);
+      box(cloth,side*25.67,3.1,z,.05,1.10,.76);
+      box(ember,side*25.63,3.1,z,.04,.34,.34).rotation.x=Math.PI/4;
+    }
   }
 }
 
@@ -159,16 +201,26 @@ export function officeRoofs({scene,root,Mesh,MeshBuilder,upperWall,walnut}){
       for(const sign of [-1,1])beam(20+sign*5.25,height-1.27,z,2.64,.29,.29,-sign*.79);
     }
     for(const x of [16,20,24])beam(x,height-.24,-20,.27,.26,12);
+    // Coffered ceiling grid, instanced into the same merged roof mesh.
+    for(let z=-24.9;z<=-15.1;z+=1.63)beam(20,height-.52,z,12.55,.20,.18);
+    for(const x of [14.6,17.8,22.2,25.4])beam(x,height-.52,-20,.18,.20,11.6);
+    for(const x of [16.2,20,23.8])for(const z of [-23.3,-20,-16.7])
+      beam(x,height-.78,z,.42,.30,.42);
     const mesh=Mesh.MergeMeshes(parts,true,true);
     mesh.parent=root;mesh.material=walnut;mesh.isPickable=false;
     mesh.name=director?"Diretoria • tesouras de cedro":"Secretaria • forro de madeira";
     mesh.setEnabled(false);
     return {mesh,side};
   });
+  // Hysteresis bounds tied to the office/passage footprint: the old
+  // x*side>5 test kept the roof (and its passage slab) hanging over the
+  // reception desks after leaving the room, with no exit threshold.
+  const shown=roofs.map(()=>false);
   return (position,camera,near)=>{
-    for(const {mesh,side} of roofs){
-      const show=near&&camera.y<6.8&&position.x*side>5&&position.z>-32;
-      if(mesh.isEnabled()!==show)mesh.setEnabled(show);
-    }
+    roofs.forEach(({mesh,side},i)=>{
+      const inside=position.x*side>(shown[i]?8.4:9.2)&&position.z>-27.5&&position.z<-12.5;
+      const show=near&&camera.y<7.4&&inside;
+      if(shown[i]!==show){shown[i]=show;mesh.setEnabled(show);}
+    });
   };
 }

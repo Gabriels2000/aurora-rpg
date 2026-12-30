@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {NullEngine,Scene,StandardMaterial,TransformNode} from "@babylonjs/core";
-import {AUTO_DOOR,newDoorState,advanceDoor,doorBlocks,mountAutomaticWingDoors} from "./src/automatic-doors.js";
+import {AUTO_DOOR,newDoorState,advanceDoor,doorBlocks,doorStatus,mountAutomaticWingDoors} from "./src/automatic-doors.js";
 import {wingRooms,blocked} from "./src/reception.js";
 const door={x:23.85,z:-50.5,side:1},far={x:17,z:-50.5},near={x:21.5,z:-50.5},threshold={x:23.85,z:-50.5},past={x:30,z:-50.5};
 let state=newDoorState();
@@ -20,7 +20,7 @@ const engine=new NullEngine(),scene=new Scene(engine),root=new TransformNode("te
 const wood=new StandardMaterial("wood",scene),trim=new StandardMaterial("trim",scene);
 const doors=mountAutomaticWingDoors(scene,root,wingRooms,{wood,trim});
 assert.equal(doors.snapshot().length,4);
-const before=scene.meshes.length;assert.equal(before,16,"door mesh budget");
+const before=scene.meshes.length;assert.equal(before,17,"door mesh budget: 16 leaves + 1 merged cue");
 doors.update(near,1);doors.update(near,1.1);doors.update(near,1.2);doors.update(near,1.3);
 assert(doors.snapshot().find(x=>x.id==="door-clubs").fraction>=AUTO_DOOR.clearFraction);
 assert(!doors.blocked(threshold.x,threshold.z,near));
@@ -29,4 +29,10 @@ assert.equal(doors.snapshot().find(x=>x.id==="door-clubs").fraction,0);
 doors.dispose();assert.equal(scene.meshes.length,0,"door meshes leaked");
 assert(scene.materials.includes(wood)&&scene.materials.includes(trim),"shared materials disposed");
 engine.dispose();
+// Aperture edges stay passable once clear: no invisible leaf collider.
+assert(!doorBlocks(door,{fraction:1,requested:true},{x:23.85,z:-49.3},near),"open leaf traps aperture edge");
+assert.equal(doorStatus({fraction:0,requested:false}),"fechada");
+assert.equal(doorStatus({fraction:.3,requested:true}),"abrindo");
+assert.equal(doorStatus({fraction:1,requested:true}),"aberta");
+assert.equal(doorStatus({fraction:1,requested:true},false),"selada");
 console.log("G0_AUTOMATIC_DOORS_HYSTERESIS_PERMISSION_COLLISION_AND_DISPOSAL_PASS");

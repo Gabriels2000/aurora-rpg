@@ -2,7 +2,9 @@
 // handles proximity and the moving leaf. No timers, audio or physics engine.
 import {Mesh, MeshBuilder, TransformNode} from "@babylonjs/core";
 
-export const AUTO_DOOR=Object.freeze({openDistance:2.9,closeDistance:4.2,speed:4.2,halfWidth:1.45,leafLength:1.40,clearFraction:.88});
+// Open early and clear sooner: at the 5.6u/s walk speed the leaf must be
+// passable before the player reaches the threshold, never a wait with no cue.
+export const AUTO_DOOR=Object.freeze({openDistance:3.6,closeDistance:4.6,speed:5.2,halfWidth:1.45,leafLength:1.40,clearFraction:.72});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const distance=(door,p)=>Math.hypot(p.x-door.x,p.z-door.z);
 const threshold=(door,p)=>Math.abs(p.x-door.x)<.55&&Math.abs(p.z-door.z)<AUTO_DOOR.halfWidth+.34;
@@ -21,26 +23,19 @@ export function advanceDoor(door,state,player,allowed,dt){
   if(!permitted&&state.fraction>0&&threshold(door,player))fraction=1;
   return {fraction,requested};
 }
-function pointSegmentDistance(p,a,b){
-  const dx=b.x-a.x,dz=b.z-a.z,n=dx*dx+dz*dz;
-  const q=n?clamp(((p.x-a.x)*dx+(p.z-a.z)*dz)/n,0,1):0;
-  return Math.hypot(p.x-a.x-q*dx,p.z-a.z-q*dz);
-}
-function hitsLeaf(door,state,p){
-  const angle=state.fraction*Math.PI/2;
-  return [-1,1].some(sign=>{
-    const a={x:door.x,z:door.z+sign*AUTO_DOOR.halfWidth};
-    const b={x:a.x+door.side*AUTO_DOOR.leafLength*Math.sin(angle),z:a.z-sign*AUTO_DOOR.leafLength*Math.cos(angle)};
-    return pointSegmentDistance(p,a,b)<.41;
-  });
-}
 export function doorBlocks(door,state,next,current={x:Infinity,z:Infinity},allowed=true){
   if(!allowed)return threshold(door,next)&&!threshold(door,current);
   if(state.fraction<AUTO_DOOR.clearFraction)
     return threshold(door,next)&&!threshold(door,current);
-  // A player found in the sweep after reloading or turning can move out.
-  // Never freeze a player already alongside the open leaf.
-  return hitsLeaf(door,state,next)&&!hitsLeaf(door,state,current);
+  // Once clear, the leaf rests against the jamb wall that already carries
+  // its own collider. A second invisible leaf collider narrowed the usable
+  // aperture edges and trapped wall-hugging entries with no visible cause.
+  return false;
+}
+export function doorStatus(state,allowed=true){
+  if(!allowed)return "selada";
+  if(state.fraction>=AUTO_DOOR.clearFraction)return "aberta";
+  return state.requested?"abrindo":"fechada";
 }
 
 export function mountAutomaticWingDoors(scene,parent,rooms,{wood,trim,authorize=d=>!d.permission}={}){
@@ -71,6 +66,20 @@ export function mountAutomaticWingDoors(scene,parent,rooms,{wood,trim,authorize=
     });
     return {door,leaves,state:newDoorState()};
   });
+  // One static merged cue for every doorway: floor inlay strips on both
+  // faces of the threshold and a brass diamond over the aperture, so an
+  // entrance reads as an entrance before the leaf starts moving.
+  const cues=[];
+  for(const {door} of entries){
+    for(const face of [-1,1]){
+      const strip=MeshBuilder.CreateBox("soleira",{width:.20,height:.035,depth:AUTO_DOOR.halfWidth*2},scene);
+      strip.position.set(door.x+face*.78,.018,door.z);cues.push(strip);
+      const diamond=MeshBuilder.CreateBox("sinal da porta",{width:.07,height:.34,depth:.34},scene);
+      diamond.position.set(door.x+face*.34,3.02,door.z);diamond.rotation.x=Math.PI/4;cues.push(diamond);
+    }
+  }
+  const cueBatch=Mesh.MergeMeshes(cues,true,true);
+  cueBatch.name="Portas • soleiras e sinais";cueBatch.material=trim;cueBatch.parent=root;cueBatch.isPickable=false;
   let previous=null,disposed=false;
   function update(player,now){
     if(disposed)return;
@@ -84,6 +93,6 @@ export function mountAutomaticWingDoors(scene,parent,rooms,{wood,trim,authorize=
     if(disposed)return false;
     const next={x,z};
     return entries.some(e=>doorBlocks(e.door,e.state,next,current,authorize(e.door)));
-  },snapshot:()=>entries.map(e=>({id:e.door.id,x:e.door.x,z:e.door.z,permission:e.door.permission,...e.state})),
+  },snapshot:()=>entries.map(e=>({id:e.door.id,label:e.door.label,x:e.door.x,z:e.door.z,permission:e.door.permission,...e.state,status:doorStatus(e.state,authorize(e.door)),clear:e.state.fraction>=AUTO_DOOR.clearFraction})),
   dispose(){if(disposed)return;disposed=true;root.dispose(false,false);}};
 }

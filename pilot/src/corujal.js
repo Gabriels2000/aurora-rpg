@@ -71,12 +71,12 @@ function surfaceTexture(scene,kind){
  texture.wrapU=texture.wrapV=Texture.WRAP_ADDRESSMODE;texture.uScale=texture.vScale=2;return texture;
 }
 export function makeCorujal(scene,{reducedMotion=false}={}){
- const root=new TransformNode(CORUJAL_ID,scene),materials=[],textures=[],buckets=new Map(),cutawayBuckets=new Map();
- const mat=(name,hex,em=0)=>{const m=new StandardMaterial(CORUJAL_ID+"-"+name,scene);m.diffuseColor=Color3.FromHexString(hex);m.specularColor=new Color3(.09,.09,.08);if(em)m.emissiveColor=m.diffuseColor.scale(em);materials.push(m);buckets.set(m,[]);cutawayBuckets.set(m,[]);return m;};
+ const root=new TransformNode(CORUJAL_ID,scene),materials=[],textures=[],buckets=new Map(),cutawayBuckets=new Map(),ceilingBuckets=new Map();
+ const mat=(name,hex,em=0)=>{const m=new StandardMaterial(CORUJAL_ID+"-"+name,scene);m.diffuseColor=Color3.FromHexString(hex);m.specularColor=new Color3(.09,.09,.08);if(em)m.emissiveColor=m.diffuseColor.scale(em);materials.push(m);buckets.set(m,[]);cutawayBuckets.set(m,[]);ceilingBuckets.set(m,[]);return m;};
  const stone=mat("stone","#6D8186"),edge=mat("trim","#B7A07B"),wood=mat("oak","#775940"),dark=mat("slate","#344956"),brass=mat("brass","#B9954A"),glass=mat("glass","#8DC3CE",.14),white=mat("ivory","#E6D9BF"),brown=mat("plumage","#8B7058"),eye=mat("eye","#222D38"),straw=mat("straw","#C6A568"),lamp=mat("amber-lantern","#FFD091",.38);
  for(const [m,kind] of [[wood,"wood"],[stone,"stone"]]){const t=surfaceTexture(scene,kind);m.diffuseTexture=t;textures.push(t);}
 
- function part(m,x,y,z,w,h,d,ry=0,cutaway=false){const b=MeshBuilder.CreateBox("corujal-piece",{width:w,height:h,depth:d},scene);b.position.set(x,y,z);b.rotation.y=ry;b.material=m;(cutaway?cutawayBuckets:buckets).get(m).push(b);return b;}
+ function part(m,x,y,z,w,h,d,ry=0,cutaway=false){const b=MeshBuilder.CreateBox("corujal-piece",{width:w,height:h,depth:d},scene);b.position.set(x,y,z);b.rotation.y=ry;b.material=m;(cutaway==="ceiling"?ceilingBuckets:cutaway?cutawayBuckets:buckets).get(m).push(b);return b;}
  function round(m,x,y,z,dt,db,h,n=10,upper=false){const b=MeshBuilder.CreateCylinder("corujal-round",{diameterTop:dt,diameterBottom:db,height:h,tessellation:n},scene);b.position.set(x,y,z);b.material=m;(upper?cutawayBuckets:buckets).get(m).push(b);return b;}
  function rim(m,x,y,z,d,thickness,n=10,upper=false){const b=MeshBuilder.CreateTorus("corujal-rim",{diameter:d,thickness,tessellation:n},scene);b.position.set(x,y,z);b.material=m;(upper?cutawayBuckets:buckets).get(m).push(b);return b;}
  function slant(m,x,y,z,w,h,d,rz,upper=false){const b=part(m,x,y,z,w,h,d,0,upper);b.rotation.z=rz;return b;}
@@ -143,8 +143,21 @@ export function makeCorujal(scene,{reducedMotion=false}={}){
  for(const x of [3.28,5.78,8.22,10.72]){part(wood,x,9.98,-12.75,.28,.31,2.26,0,true);part(brass,x,9.96,-11.72,.35,.16,.24,0,true);}
  for(const x of [3.75,10.25]){part(dark,x,8.42,-13.49,.24,.34,.24,0,true);part(lamp,x,8.68,-13.43,.31,.38,.30,0,true);part(brass,x,8.91,-13.43,.36,.10,.34,0,true);}
 
- const batches=[],cutaway=[];
- for(const [group,isUpper] of [[buckets,false],[cutawayBuckets,true]])for(const [m,items] of group){if(!items.length)continue;const b=Mesh.MergeMeshes(items,true,true);b.name=CORUJAL_ID+"-"+m.name+(isUpper?"-cutaway":"");b.material=m;b.parent=root;b.freezeWorldMatrix();b.isPickable=false;batches.push(b);if(isUpper)cutaway.push(b);}
+ // Near view only: one ceiling slab with beams and corner posts over each
+ // landing, clear of both stair flights and the owls' flight arc. Classic
+ // view keeps the open tower section.
+ for(const [r,floor] of [[level1,0],[level2,3],[level3,6]]){
+   const cx=(r.minX+r.maxX)/2,cz=(r.minZ+r.maxZ)/2,w=r.maxX-r.minX,d=r.maxZ-r.minZ,top=floor+4.62;
+   part(dark,cx,top,cz,w+.24,.26,d+.24,0,"ceiling");
+   for(let z=r.minZ+1.6;z<r.maxZ;z+=3.2)part(wood,cx,top-.30,z,w,.34,.30,0,"ceiling");
+   part(brass,cx,top-.52,cz,.44,.16,.44,Math.PI/4,"ceiling");
+   for(const x of [r.minX+.38,r.maxX-.38])for(const z of [r.minZ+.38,r.maxZ-.38]){
+     part(stone,x,(floor+1.35+top)/2,z,.34,top-floor-1.35,.34,0,"ceiling");
+     part(edge,x,floor+1.48,z,.5,.16,.5,0,"ceiling");
+   }
+ }
+ const batches=[],cutaway=[],ceiling=[];
+ for(const [group,isUpper] of [[buckets,false],[cutawayBuckets,true],[ceilingBuckets,"ceiling"]])for(const [m,items] of group){if(!items.length)continue;const b=Mesh.MergeMeshes(items,true,true);b.name=CORUJAL_ID+"-"+m.name+(isUpper==="ceiling"?"-ceiling":isUpper?"-cutaway":"");b.material=m;b.parent=root;b.freezeWorldMatrix();b.isPickable=false;if(isUpper==="ceiling"){b.setEnabled(false);ceiling.push(b);}else{batches.push(b);if(isUpper)cutaway.push(b);}}
  // Four original low-poly perched owls. All animated only when nearby;
  // distant owls are hidden instead of incurring animated/draw overhead.
  const owls=[],owlTint=mat("owl-vertex-color","#FFFFFF");
@@ -183,7 +196,7 @@ export function makeCorujal(scene,{reducedMotion=false}={}){
    }
    node.setEnabled(false);owls.push({node,head,wings,x,z,i});
  }
- let closeOwls=0,disposed=false,upperHidden=false,activeFlight=null,armed=true,completedFlights=0,flightPhase="perched",lastTime=0;
+ let closeOwls=0,disposed=false,upperHidden=false,ceilingVisible=false,activeFlight=null,armed=true,completedFlights=0,flightPhase="perched",lastTime=0;
  let encounterStage=0,encounterEnabled=false,observationLanded=false,upperNow=false;
  const observationMark=MeshBuilder.CreateDisc('corujalume-observation-marker',{radius:.28,tessellation:12},scene);observationMark.parent=root;observationMark.rotation.x=Math.PI/2;observationMark.material=brass;observationMark.isPickable=false;observationMark.setEnabled(false);
  function refreshEncounter(stage,enabled){encounterStage=stage;encounterEnabled=enabled;}
@@ -192,8 +205,10 @@ export function makeCorujal(scene,{reducedMotion=false}={}){
  const encounterStatus=()=>({enabled:encounterEnabled,stage:encounterStage,landed:observationLanded,canStart:encounterEnabled&&encounterStage===1&&upperNow&&!activeFlight,owl:{visible:upperNow&&owls[0].node.isEnabled(),perched:activeFlight?.owl!==owls[0]},proxy:true});
 
  function resetOwl(owl){owl.node.position.set(owl.x,7.53,owl.z);owl.node.rotation.y=owl.x<7?Math.PI/2:-Math.PI/2;owl.node.rotation.x=0;for(const w of owl.wings)w.node.rotation.z=0;}
- function updateView(position,now=0,cameraPosition=null){
+ function updateView(position,now=0,cameraPosition=null,options={}){
    if(disposed)return;if(Number.isFinite(now))lastTime=now;
+   const near=options===true||options?.nearMode===true;
+   if(near!==ceilingVisible){ceilingVisible=near;for(const m of ceiling)m.setEnabled(near);}
    const hide=!!cameraPosition&&cameraPosition.z<position.z-.7;if(hide!==upperHidden){upperHidden=hide;for(const m of cutaway)m.setEnabled(!hide);}
    const upper=position.y>5.7;upperNow=upper;const mark=CORUJALUME_MARKS[encounterStage];observationMark.setEnabled(!!mark&&encounterEnabled&&upper);if(mark)observationMark.position.set(mark.x,6.052,mark.z);
    if(!upper){if(activeFlight){resetOwl(activeFlight.owl);activeFlight=null;}if(position.y<3.8)armed=true;flightPhase="perched";}
@@ -215,7 +230,7 @@ export function makeCorujal(scene,{reducedMotion=false}={}){
      }else if(!reducedMotion){for(const w of owl.wings)w.node.rotation.z=w.side*.028*Math.sin(lastTime*.0017+owl.i);}
    }
  }
- const stats=()=>({room:CORUJAL_ID,batches:batches.length,owlDrawGroups:owls.reduce((n,o)=>n+o.node.getChildMeshes(false).length,0),triangles:root.getChildMeshes(false).reduce((n,m)=>n+m.getTotalIndices()/3,0),owls:owls.length,activeOwls:closeOwls,upperHidden,levels:3,flyingOwls:activeFlight?1:0,flightOwl:activeFlight?.owl.i??null,flightPhase,completedFlights,textureBytes:textures.length*128*128*4*4/3});
+ const stats=()=>({room:CORUJAL_ID,batches:batches.length,owlDrawGroups:owls.reduce((n,o)=>n+o.node.getChildMeshes(false).length,0),triangles:root.getChildMeshes(false).reduce((n,m)=>n+m.getTotalIndices()/3,0),owls:owls.length,activeOwls:closeOwls,upperHidden,ceilingVisible,levels:3,flyingOwls:activeFlight?1:0,flightOwl:activeFlight?.owl.i??null,flightPhase,completedFlights,textureBytes:textures.length*128*128*4*4/3});
  return {id:CORUJAL_ID,root,plan:corujalPlan,actors,updateView,stats,refreshEncounter,requestObservationFlight,encounterStatus,get encounterActors(){const a=CORUJALUME_MARKS[encounterStage];return a&&encounterEnabled&&upperNow?[a]:[];},dispose(){if(disposed)return {disposed:true,remainingChildren:0};disposed=true;const rootChildrenBefore=root.getChildMeshes(false).length;root.dispose(false,false);for(const m of materials)m.dispose(false,false);for(const t of textures)t.dispose();return {disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
 }
 

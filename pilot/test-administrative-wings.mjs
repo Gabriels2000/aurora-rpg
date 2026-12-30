@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {blocked,plan,stops,hallLocation} from "./src/reception.js";
-import {offices} from "./src/administrative-wings.js";
+import {offices,officeRoofs} from "./src/administrative-wings.js";
+import {NullEngine,Scene,Mesh,MeshBuilder,StandardMaterial,TransformNode} from "@babylonjs/core";
 import {validatePortableJourney} from "./src/journey.js";
 const base={version:1,questStep:6,registration:5,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],actionDay:2,actionBlockIndex:0,arrivalDayClosed:true};
 const wallet={version:1,studentCoins:8,cutsceneCompleted:true,inventory:[{id:"aurora_page_guardian_secret",name:"Anotação da guardiã",quantity:1}]};
@@ -24,3 +25,20 @@ for(const o of offices){
   assert(blocked(13.64*s,-22));
 }
 console.log("OFFICE_BAYS_DESKS_PERIMETER_AND_SAVE_PASS");
+// Roof exit bug: office roofs show inside, hide back at the reception desks.
+const engine=new NullEngine(),scene=new Scene(engine),root=new TransformNode("t",scene);
+const walnut=new StandardMaterial("w",scene);
+const updateRoofs=officeRoofs({scene,root,Mesh,MeshBuilder,upperWall:()=>{},walnut});
+const roofMeshes=scene.meshes.filter(m=>m.name.includes("tesouras")||m.name.includes("forro"));
+assert.equal(roofMeshes.length,2);
+assert(!roofMeshes.some(m=>m.isEnabled()),"roofs start hidden");
+updateRoofs({x:20,z:-20},{y:3},true);
+assert(roofMeshes.find(m=>m.name.includes("tesouras")).isEnabled(),"director roof inside");
+updateRoofs({x:7,z:-18},{y:3},true);
+assert(!roofMeshes.some(m=>m.isEnabled()),"roof left hanging over reception after exit");
+updateRoofs({x:-20,z:-20},{y:3},false);
+assert(!roofMeshes.some(m=>m.isEnabled()),"classic view keeps roofs hidden");
+updateRoofs({x:-20,z:-20},{y:3},true);
+assert(roofMeshes.find(m=>m.name.includes("forro")).isEnabled(),"registry roof inside");
+scene.dispose();engine.dispose();
+console.log("OFFICE_ROOF_EXIT_HYSTERESIS_PASS");

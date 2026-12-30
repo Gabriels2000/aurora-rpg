@@ -1162,7 +1162,8 @@ function renderTodayPanel() {
   todayClasses.replaceChildren(...(dayPlan?.lessons || []).map((name,index) => {
     const item=document.createElement("li"),scheduled=schoolClock({actionDay,actionBlockIndex:[2,4,6][index]}),site=arrivalDayClosed?YEAR1_TEACHING_SITES.find(s=>s.subject===scheduled.subject):null;
     const permitted=site&&(site.sector==="garden"?canVisitGarden():canAccessAcademicRoom(site.sector,site.room,getAcademicState()));
-    item.textContent=site?site.subject+" · "+site.teacher+" · "+site.label+(site.introductory?" (estação introdutória do Ano 1)":"")+(permitted?"":" · acesso requer autorização"):name;
+    const label=document.createElement("span");label.textContent=site?site.subject+" · "+site.teacher+" · "+site.label+(site.introductory?" (estação introdutória do Ano 1)":"")+(permitted?"":" · acesso requer autorização"):name;item.append(label);
+    if(site){const go=document.createElement("button");go.type="button";go.className="today-go-class";go.textContent=permitted?"Ir para a sala":"Ver rota";go.setAttribute("aria-label","Acompanhar aula de "+site.subject+" em "+site.label);go.addEventListener("click",()=>{guidedSector=site.sector;guideCache=null;todayPanel.hidden=true;todayToggle.setAttribute("aria-expanded","false");clearDirectionalInput();setStatus("Aula acompanhada: "+site.subject+" · siga a orientação até "+site.label+".");renderMiniMap();});item.append(go);}
     return item;
   }));
   const blocks = actionSchedule.schoolWeek.dailyBlocks || [];
@@ -3534,15 +3535,18 @@ const codeMap = Object.freeze({KeyW:"w",KeyA:"a",KeyS:"s",KeyD:"d",ArrowUp:"arro
 const normalizeMovementKey = event => codeMap[event.code] || event.key.toLowerCase();
 let lastKeyEvent = null, lastPointerEvent = null;
 const joystickElement = document.getElementById("touch"), joystickKnob = document.getElementById("joystickKnob");
-const joystickVector = {x:0,y:0}, JOYSTICK_DEAD_ZONE = 0.16;
-let joystickPointerId = null, joystickCenter = {x:0,y:0}, joystickRadius = 1;
+const joystickVector = {x:0,y:0}, JOYSTICK_DEAD_ZONE = 0.18;
+let joystickPointerId = null, joystickCenter = {x:0,y:0}, joystickOrigin = {x:0,y:0}, joystickRadius = 1;
 function updateJoystick(clientX,clientY) {
- const dx=clientX-joystickCenter.x, dy=clientY-joystickCenter.y, distance=Math.hypot(dx,dy);
+ // Floating origin: wherever the thumb lands is neutral, so a tablet corner
+ // touch never starts at high magnitude. Origin follows beyond the radius.
+ let dx=clientX-joystickOrigin.x, dy=clientY-joystickOrigin.y, distance=Math.hypot(dx,dy);
+ if(distance>joystickRadius){const excess=distance-joystickRadius;joystickOrigin.x+=dx/distance*excess;joystickOrigin.y+=dy/distance*excess;dx=clientX-joystickOrigin.x;dy=clientY-joystickOrigin.y;distance=joystickRadius;}
  const clamped=Math.min(1,distance/joystickRadius);
- const dead=clamped<=JOYSTICK_DEAD_ZONE?0:(clamped-JOYSTICK_DEAD_ZONE)/(1-JOYSTICK_DEAD_ZONE);
+ const dead=clamped<=JOYSTICK_DEAD_ZONE?0:Math.pow((clamped-JOYSTICK_DEAD_ZONE)/(1-JOYSTICK_DEAD_ZONE),1.3);
  const scale=distance>0?dead/distance:0;
  joystickVector.x=dx*scale; joystickVector.y=dy*scale;
- if(joystickKnob){const limit=joystickRadius*.68, k=distance>limit?limit/distance:.68;joystickKnob.style.transform="translate("+dx*k+"px,"+dy*k+"px)";}
+ if(joystickKnob){const vx=clientX-joystickCenter.x,vy=clientY-joystickCenter.y,vd=Math.hypot(vx,vy),limit=joystickRadius*.68,k=vd>limit?limit/vd:1;joystickKnob.style.transform="translate("+vx*k+"px,"+vy*k+"px)";}
 }
 function resetJoystick(){
  const pointerId=joystickPointerId;
@@ -3562,14 +3566,33 @@ window.addEventListener("keyup",event=>{const key=normalizeMovementKey(event);la
 const clearDirectionalInput=()=>{keys.clear();resetJoystick();};
 window.addEventListener("blur",clearDirectionalInput);
 document.addEventListener("visibilitychange",()=>{if(document.hidden){arrivalLumenLessonUI.cancel();magicReviewRuntime?.skip();clearDirectionalInput();}});
-window.addEventListener("pagehide",()=>{arrivalLumenLessonUI.cancel();magicReviewRuntime?.skip();});
-joystickElement?.addEventListener("pointerdown",event=>{if(event.pointerType==="mouse"&&event.button!==0)return;event.preventDefault();if(joystickPointerId!==null||movementBlockedByUI())return;const rect=joystickElement.getBoundingClientRect();joystickCenter={x:rect.left+rect.width/2,y:rect.top+rect.height/2};joystickRadius=Math.max(1,Math.min(rect.width,rect.height)*.38);joystickPointerId=event.pointerId;joystickElement.classList.add("is-active");try{joystickElement.setPointerCapture(event.pointerId);}catch{}updateJoystick(event.clientX,event.clientY);lastPointerEvent={type:"pointerdown",pointerId:event.pointerId,pointerType:event.pointerType,at:performance.now()};},{passive:false});
+window.addEventListener("pagehide",()=>{arrivalLumenLessonUI.cancel();magicReviewRuntime?.skip();clearDirectionalInput();});
+window.addEventListener("resize",()=>{if(joystickPointerId!==null)resetJoystick();});
+joystickElement?.addEventListener("pointerdown",event=>{if(event.pointerType==="mouse"&&event.button!==0)return;event.preventDefault();if(joystickPointerId!==null||movementBlockedByUI())return;const rect=joystickElement.getBoundingClientRect();joystickCenter={x:rect.left+rect.width/2,y:rect.top+rect.height/2};joystickRadius=Math.max(1,Math.min(rect.width,rect.height)*.38);joystickOrigin={x:event.clientX,y:event.clientY};joystickPointerId=event.pointerId;joystickElement.classList.add("is-active");try{joystickElement.setPointerCapture(event.pointerId);}catch{}updateJoystick(event.clientX,event.clientY);lastPointerEvent={type:"pointerdown",pointerId:event.pointerId,pointerType:event.pointerType,at:performance.now()};},{passive:false});
 joystickElement?.addEventListener("pointermove",event=>{if(event.pointerId!==joystickPointerId)return;event.preventDefault();updateJoystick(event.clientX,event.clientY);},{passive:false});
 function releaseJoystickPointer(event){if(event.pointerId!==joystickPointerId)return;lastPointerEvent={type:event.type,pointerId:event.pointerId,pointerType:event.pointerType,at:performance.now()};resetJoystick();}
 joystickElement?.addEventListener("pointerup",releaseJoystickPointer);
 joystickElement?.addEventListener("pointercancel",releaseJoystickPointer);
 joystickElement?.addEventListener("lostpointercapture",releaseJoystickPointer);
 joystickElement?.addEventListener("contextmenu",event=>event.preventDefault());
+// Whole-screen touch movement: drag anywhere on the scene (not only the
+// left analog) drives the same floating-origin vector. Short taps stay taps
+// for interaction; a second finger cancels movement for pinch zoom.
+let canvasTouchId=null,canvasTouchStart=null;
+canvas.addEventListener("pointerdown",event=>{
+ if(event.pointerType!=="touch"||movementBlockedByUI())return;
+ if(canvasTouchId!==null){canvasTouchId=null;canvasTouchStart=null;resetJoystick();return;}
+ canvasTouchId=event.pointerId;canvasTouchStart={x:event.clientX,y:event.clientY};
+ joystickCenter={x:event.clientX,y:event.clientY};joystickOrigin={x:event.clientX,y:event.clientY};
+ joystickRadius=64;joystickPointerId=event.pointerId;
+},{passive:true});
+canvas.addEventListener("pointermove",event=>{
+ if(event.pointerId!==canvasTouchId||!canvasTouchStart)return;
+ if(Math.hypot(event.clientX-canvasTouchStart.x,event.clientY-canvasTouchStart.y)<10)return;
+ event.preventDefault();updateJoystick(event.clientX,event.clientY);
+},{passive:false});
+const releaseCanvasTouch=event=>{if(event.pointerId!==canvasTouchId)return;canvasTouchId=null;canvasTouchStart=null;resetJoystick();};
+for(const type of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(type,releaseCanvasTouch);
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null"); } catch {}
 if (saved && saved.version === 1 && Number.isFinite(saved.x) && Number.isFinite(saved.z)) {
@@ -4399,8 +4422,8 @@ scene.onBeforeRenderObservable.add(() => {
     hall?.updateView(player.position,camera.position,{nearMode:hybridCamera?.near===true});hall?.castleMagic?.update(now);hall?.clubCoop?.update(now,player.position);
     lanternLights[0].position.set(player.position.x,4.1+player.position.y,player.position.z-1.8);
     updateHallLocation(now);
-  } else if(corujalActive){corujal?.updateView(player.position,now,camera.position);lanternLights[0].position.set(player.position.x,4.1+player.position.y,player.position.z-1.8);updateHallLocation(now);}
-  else if(ceremonyActive){ceremony?.updateView(camera,now);lanternLights[0].position.set(player.position.x,4.1,player.position.z-1.8);updateHallLocation(now);}
+  } else if(corujalActive){corujal?.updateView(player.position,now,camera.position,{nearMode:hybridCamera?.near===true});lanternLights[0].position.set(player.position.x,4.1+player.position.y,player.position.z-1.8);updateHallLocation(now);}
+  else if(ceremonyActive){ceremony?.updateView(camera,now,{nearMode:hybridCamera?.near===true});lanternLights[0].position.set(player.position.x,4.1,player.position.z-1.8);updateHallLocation(now);}
   else if(academicId||residenceHouse){academic?.updateView(player.position,camera.position);if(academic?.forbiddenLibrary)applyForbiddenLighting(inForbidden(academic.forbiddenLibrary.layout,player.position.x,player.position.z));if(frameCount%8===0&&academic?.forbiddenLibrary)updateForbiddenPatrol();if(academic?.trainingPulse?.isActive())academic.trainingPulse.update(player.position,dt,trainingPulseAuthorized(),movementBlockedByUI());if(academic?.bookTrial?.isActive())academic.bookTrial.update(player.position,dt,bookTrialLiveAuthorized(),movementBlockedByUI());if(academic?.wingTrial?.isActive())academic.wingTrial.update(player.position,dt,wingTrialLiveAuthorized(),movementBlockedByUI());residence?.updateView?.(player.position,camera.position);residence?.updateCanopy?.(hybridCamera?.near===true);lanternLights[0].position.set(player.position.x,4.1+player.position.y,player.position.z-1.8);updateHallLocation(now);}
   else if(districtId){district?.updateView(player.position,camera.position);updateHallLocation(now);}
   else if(cloisterActive){cloister?.updateView(player.position,camera.position);updateHallLocation(now);}

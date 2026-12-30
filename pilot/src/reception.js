@@ -1,4 +1,4 @@
-import {galleryCanopy} from "./interior-canopies.js";
+import {galleryCanopy,receptionCanopy} from "./interior-canopies.js";
 import {offices,officeBay,drawOffices,officeRoofs} from "./administrative-wings.js";
 import {facultyMealActive,applyFacultyFixedVisibility} from "./lote8-faculty-banquet.js";
 import {CONTRADICTION_FRAMES} from "./lote8-year1-mission-portraits.js";
@@ -872,6 +872,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
   livingPerson(26.1,-37.4,blue,shadow);
   drawOffices({box,cone,orb,picture,stone,oak,brass,walnut,shadow,blue,leaf,wine,ivory,ember,ice});
   const canopy=galleryCanopy(scene,root,WING_LAYOUT,wingRooms,roomWalls);
+  const receptionRoof=receptionCanopy(scene,root);
   const updateOfficeRoofs=officeRoofs({scene,root,Mesh,MeshBuilder,upperWall,walnut});
   for(const [m,items] of groups){
     if(!items.length)continue;
@@ -903,6 +904,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
       atrium.updateView(position,camera,options);
       updateOfficeRoofs(position,camera,options.nearMode===true);
       canopy.update(position,options.nearMode===true);
+      receptionRoof.update(position,options.nearMode===true);
       const dx=camera.x-position.x,dz=camera.z-position.z;
       const now=performance.now()*.001;
       housePortals.update(now-housePortalTime);housePortalTime=now;housePortals.updateView(position,camera,options);
@@ -934,6 +936,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
       if(disposed)return;
       disposed=true;
       canopy.dispose();
+      receptionRoof.dispose();
       atrium.dispose();
       housePortals.dispose();
       doors.dispose();

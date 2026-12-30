@@ -23,6 +23,17 @@ export async function drawGesture(page,svg,points,{touch=true}={}){
 }
 export async function tapLessonAction(page,id){
  const card=page.locator("#lessonDialog .gesture-card");
+ if(await card.count()&&await card.getAttribute("data-action")!==id){
+  // Gesture stages expose only the current stroke, never out-of-order option
+  // buttons. A wrong answer is therefore a real reversed trace submitted
+  // through the same board, which must record a mistake without advancing.
+  const key=await card.getAttribute("data-gesture");
+  const pattern=GESTURE_PATTERNS[key];
+  await drawGesture(page,card.locator(".gesture-board"),traceSample(pattern).slice().reverse());
+  await card.locator("button[data-lesson-action]").tap();
+  await page.locator("#lessonFeedback").waitFor({state:"visible",timeout:15000});
+  return;
+ }
  if(await card.count()&&await card.getAttribute("data-action")===id){
   const key=await card.getAttribute("data-gesture");
   const pattern=GESTURE_PATTERNS[key];
