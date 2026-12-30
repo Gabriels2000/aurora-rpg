@@ -41,3 +41,15 @@ export function classroomDesk(scene,pose){
  desk.material.specularColor=Color3.Black();desk.material.maxSimultaneousLights=3;
  return ()=>desk.dispose(false,true);
 }
+
+export function nextMeeting(subject,day,block,clock){
+ for(let offset=0;offset<=7;offset++){
+  for(const index of [2,4,6]){
+   if(!offset&&index<block)continue;
+   const at=clock({actionDay:day+offset,actionBlockIndex:index});
+   if(at.arrival||at.subject!==subject)continue;
+   return !offset&&index===block?"Agora":(offset===0?"Hoje":offset===1?"Amanhã":"Dia "+(day+offset))+" · "+at.time;
+  }
+ }
+ return "Consulte a agenda";
+}

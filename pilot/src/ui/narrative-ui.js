@@ -37,7 +37,7 @@ export function mountNarrativeUI({getView,campaignSession=null,onFocus,canOpen,c
   const close=node("button","Fechar");close.type="button";close.id="narrativeClose";header.append(title,close);dialog.append(header);
   const campaignHost=node("div");campaignHost.id="campaignChecklistHost";dialog.append(campaignHost);
   const content=node("div");content.id="narrativeContent";dialog.append(content);doc.body.append(dialog);
-  const checklist=campaignSession?mountCampaignChecklist({session:campaignSession,container:campaignHost,doc}):null;
+  const checklist=campaignSession?mountCampaignChecklist({session:campaignSession,container:campaignHost,onChange:()=>{onFocus?.();syncFocus();},doc}):null;
   campaignHost.hidden=!checklist;
   function entry(id,target,before){
     const section=node("section");section.id=id;
@@ -57,6 +57,13 @@ export function mountNarrativeUI({getView,campaignSession=null,onFocus,canOpen,c
     if(dialog.open)checklist?.refresh();
   }
   const followButtons=[];
+  function syncFocus(){
+    const id=campaignSession?.view().campaign.focus?.id;
+    for(const b of followButtons){
+      const selected=b.dataset.campaignFocus===id;
+      b.setAttribute("aria-pressed",String(selected));b.textContent=selected?"Acompanhando":"Acompanhar missão";
+    }
+  }
   function list(group,heading,canonicalGroup=group){
     const h=node("h3",heading),ol=node("ol");
     for(const [index,mission] of group.entries()){
@@ -76,10 +83,7 @@ export function mountNarrativeUI({getView,campaignSession=null,onFocus,canOpen,c
         follow.addEventListener("click",()=>{const result=checklist.focus(mission.id);
           if(result.ok){
             onFocus?.();
-            for(const b of followButtons){
-              const selected=b===follow;b.setAttribute("aria-pressed",String(selected));
-              b.textContent=selected?"Acompanhando":"Acompanhar missão";
-            }
+            syncFocus();
           }
           campaignHost.scrollIntoView?.({block:"start"});});
         followButtons.push(follow);li.append(follow);
@@ -125,7 +129,7 @@ export function mountNarrativeUI({getView,campaignSession=null,onFocus,canOpen,c
       details.append(...list(chapter.main,"MISSÕES PRINCIPAIS",canonical.chapters[chapterIndex]?.main),...list(chapter.side,"OPCIONAIS",canonical.chapters[chapterIndex]?.side));
       content.append(details);
     }
-    content.append(toggle,records);
+    content.append(toggle,records);syncFocus();
   }
   function open(){
     if(!canOpen())return;

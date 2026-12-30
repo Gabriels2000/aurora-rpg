@@ -1,4 +1,5 @@
-import {classroomDesk,deskPose} from "./classroom-desk.js";
+import {attachReplicaBench} from "./runic-replicas.js";
+import {classroomDesk,deskPose,nextMeeting} from "./classroom-desk.js";
 import {estimateMeshGeometryBytes} from "./geometry-telemetry.js";
 import {FORBIDDEN_SECTOR,FORBIDDEN_ROOM,FORBIDDEN_GHOST,FORBIDDEN_IDS,eligibleForbidden,forbiddenNote,forbiddenAction,forbiddenHeight,inForbidden,detectedByPatrol,mountForbiddenLibrary} from "./forbidden-library.js";
 import {DETENTION_ROOM,DETENTION_SECTOR,DETENTION_SUPERVISOR,DETENTION_SUPERVISOR_POINT,emptyDetention,restoreDetention,detentionCoherent,detentionView,detentionSummary,currentDetention,assignDetentionRecord,detentionAction,detentionTaskActor} from "./detention.js";
@@ -1710,6 +1711,7 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
       sector.dispose=()=>{population.dispose();return dispose();};
     }
     refreshArchiveWorld(sector);
+    attachReplicaBench(scene,sector);
     if(sector.plan.forbidden){
       const forbidden=mountForbiddenLibrary(scene,sector.root,sector.plan.forbidden,narrativeProgress.forbiddenLibrary);sector.forbiddenLibrary=forbidden;
       const update=sector.updateView?.bind(sector),dispose=sector.dispose.bind(sector);
@@ -2954,7 +2956,7 @@ function socialDialogue(actor){
       button.addEventListener("click",()=>{
         const confirmed=dialogOpen&&teaching();if(!confirmed||confirmed.subject!==site.subject)return speak("A aula presencial não está disponível neste local e horário. Consulte a agenda ou o caderno de estudo.");
         const teacher=sector.engageCitizen(person.personId,player.position);
-        if(!teacher||currentAreaLocation().id!==confirmed.room)return setStatus("Entre na sala e aproxime-se do professor.");
+        if(!teacher||currentAreaLocation().id!==confirmed.room){closeDialog();setStatus("Entre na sala e aproxime-se do professor.");return;}
         const pose=deskPose(player.position,teacher,isMovementBlocked);
         if(!pose){closeDialog();setStatus("Dê um passo para o lado para abrir a carteira.");return;}
         closeDialog();
@@ -3134,6 +3136,25 @@ function interact() {
   if(socialDialogue(nearbyActor))return;
   if(academicId){
     const actor=nearbyActor;
+    if(actor?.kind==="replica-bench"&&academic?.replicas){
+      const stand=academic.replicas;
+      const allowed=()=>academic?.replicas===stand&&currentAreaLocation().id===actor.roomId&&
+        canAccessAcademicRoom(academicId,actor.roomId,getAcademicState())&&Math.hypot(player.position.x-actor.x,player.position.z-actor.z)<=actor.radius;
+      if(!allowed())return;
+      const show=()=>{
+        const [,label,action,hint]=stand.entry;
+        speak(hint,null,"Réplica de estudo · "+label);
+        const group=document.createElement("div");group.id="narrativeChoices";
+        for(const [text,run] of [[action,()=>{document.getElementById("dialogText").textContent=stand.advance()??hint;}],
+          ["Próxima peça",()=>{stand.step();show();}]]){
+          const b=document.createElement("button");b.type="button";b.textContent=text;
+          b.style.cssText="min-height:44px;margin:4px;border-radius:9px;background:#21384a;color:#ffdfa0;border:1px solid #c5a467;padding:8px";
+          b.onclick=()=>{if(dialogOpen&&allowed())run();};group.append(b);
+        }
+        dialog.insertBefore(group,document.getElementById("dialogClose"));
+      };
+      show();return;
+    }
     if(actor?.kind==="scale-form"&&academicId==="academic-floor-4"){if(!canReviewForm(quickSpellState()))return speak("Conclua a primeira prática de Transfiguração com Thorne antes de rever a forma.");academic.fundamental.trigger("form",performance.now());return;}
     if(actor?.kind==="rune-correction"&&runeCorrectionDialogue(actor))return;
     if(actor&&historyReviewDialogue(actor.id))return;
@@ -3523,7 +3544,7 @@ function startClassRoute(site){
   todayPanel.hidden=true;todayToggle.setAttribute("aria-expanded","false");
   clearDirectionalInput();renderMiniMap();
   const scheduled=schoolClock({actionDay,actionBlockIndex}).subject===site.subject;
-  setStatus(site.label+" · "+(scheduled?"Fale com "+site.teacher+" e sente-se.":"Confira o horário de "+site.subject+" em Hoje."));
+  setStatus(site.label+" · "+(scheduled?"Fale com "+site.teacher+" e sente-se.":nextMeeting(site.subject,actionDay,actionBlockIndex,schoolClock)+" · "+site.teacher));
 }
 let seatedClass=null;
 function finishClass(){
@@ -3543,7 +3564,7 @@ lessonUI=mountLessonUI({
   attending,onLeave:finishClass,
   routeForLesson:lesson=>{
     const site=YEAR1_TEACHING_SITES.find(s=>s.subject===lesson.discipline&&s.teacher===lesson.teacher);
-    return site?{label:site.label,start:()=>startClassRoute(site)}:null;
+    return site?{label:site.label+" · "+nextMeeting(site.subject,actionDay,actionBlockIndex,schoolClock),start:()=>startClassRoute(site)}:null;
   },
   getProgress:()=>lessonProgress,saveProgress:saveLessonProgress,
   available:()=>arrivalDayClosed&&arrivalComplete(getDayState()),
@@ -4978,10 +4999,7 @@ let lessonDialogEl = null;
 const renderFrame = () => {
   if (document.hidden || engine.isDisposed) return;
   lessonDialogEl ??= document.getElementById("lessonDialog");
-  if (lessonDialogEl?.open){
-    if(seatedClass&&!seatedClass.drawn){scene.render();seatedClass.drawn=true;}
-    return;
-  }
+  if(lessonDialogEl?.open&&(!seatedClass||lessonDialogEl.classList.contains("gesture-active")))return;
   try { scene.render(); }
   catch (error) { window.__auroraRenderError = String(error?.stack || error); setFatalError(error, "Falha durante a renderização do cenário"); }
 };
