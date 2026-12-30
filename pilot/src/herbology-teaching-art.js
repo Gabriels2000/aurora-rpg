@@ -33,6 +33,14 @@ export function herbologyTeachingArt(p){
   pot(-.45,"round");plaque(-.45,"drop");pot(.45,"serrated");plaque(.45,"spiral");
  }else if(side===1&&p.z===-3.8){
   for(const [dz,symbol] of [[-.45,"G"],[.45,"S"]]){b("stone",0,.93,dz,.98,.07,.73);for(const sx of [-1,1])b("wood",sx*.45,1.00,dz,.07,.12,.70);for(const sz of [-1,1])b("wood",0,1.00,dz+sz*.33,.90,.12,.06);plaque(dz,symbol);}
+  // Miniature flower exhibits on the existing trays: six radial petals on
+  // the complete model and three on the incomplete. No new solid footprint.
+  for(const [dz,complete] of [[-.45,true],[.45,false]]){
+   c("wood",0,1.05,dz,.24,.27,.14,10);c("fern",0,1.21,dz,.045,.06,.21,6);
+   c("bloom",0,1.36,dz,.12,.13,.065,10);
+   for(let i=0;i<(complete?6:3);i++){const a=i*Math.PI/3;leaf("petal",Math.sin(a)*.135,1.36,dz+Math.cos(a)*.135,.135,.29,.035,Math.PI/2,a,0);}
+   if(complete){b("stone",side*-.24,1.03,dz,.19,.055,.23);for(let i=0;i<5;i++){const a=i*Math.PI*2/5;b("bloom",-side*.24+Math.sin(a)*.028,1.069,dz+Math.cos(a)*.028,.025,.012,.088,0,a);}}
+  }
  }else if(side===-1){
   pot(-.45,"serrated"); // deliberately no identifying tag, opaque root zone
   b("iron",0,.92,.44,.90,.05,.64);for(const sx of [-1,1])b("stone",sx*.20,.97,.44,.39,.04,.57);
@@ -47,6 +55,12 @@ export function herbologyTeachingArt(p){
   b("fern",0,1.00,.02,.065,.07,.56);
   for(const [dx,dz,ry] of [[-.18,.34,-.8],[.18,.34,.8],[0,.59,0]])leaf("leafLight",dx,1.02,dz,.22,.34,.052,Math.PI/2,ry,0);
   for(const [dz,symbol] of [[-.60,"I"],[0,"II"],[.60,"III"]])plaque(dz,symbol);
+  // Small engraved six-petal reference plate, beside the anatomical relief.
+  b("stone",side*.35,1.008,.40,.25,.028,.30);
+  b("stone",side*.35,1.008,.66,.20,.028,.17);for(let i=0;i<5;i++){const a=i*Math.PI*2/5;b("bloom",side*.35+Math.sin(a)*.022,1.032,.66+Math.cos(a)*.022,.02,.012,.072,0,a);}
+  c("bloom",side*.35,1.032,.40,.035,.035,.017,8);
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;leaf("petal",side*.35+Math.sin(a)*.059,1.032,.40+Math.cos(a)*.059,.048,.105,.012,Math.PI/2,a,0);}
+
  }
  return out;
 }

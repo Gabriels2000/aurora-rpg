@@ -4,7 +4,8 @@ import {LESSONS,emptyLessonProgress,isValidLessonProgress,normalizeLessonProgres
 import {applyLessonAction} from "./test-lesson-gesture-actions.mjs";
 const canon=JSON.parse(readFileSync(new URL("./data/year1/lessons.json",import.meta.url),"utf8"));
 assert.equal(canon.lessons.length,280);
-assert.equal(LESSONS.length,55);
+assert.equal(LESSONS.length,57);
+assert(LESSONS.some(l=>l.id==="y1_pocoes_09"&&l.title==="Infusão Calmante de Lavanda Lunar")&&LESSONS.some(l=>l.id==="y1_pocoes_10"&&l.title==="Poção de Brilho Suave"));
 assert(LESSONS.some(l=>l.id==="y1_pocoes_07"&&l.title==="Mistura e consistência")&&LESSONS.some(l=>l.id==="y1_pocoes_08"&&l.title==="Temperatura e tempo"));
 assert(LESSONS.some(l=>l.id==="y1_pocoes_05"&&l.title==="Margarida Solar e propriedades")&&LESSONS.some(l=>l.id==="y1_pocoes_06"&&l.title==="Ordem de adição"));
 for(const id of ["y1_pocoes_02","y1_transfiguracao_02","y1_historia_02","y1_herbologia_02","y1_caligrafia_runica_02","y1_astronomia_01","y1_musica_arcana_01","y1_criaturas_intro_01","y1_caligrafia_runica_03","y1_pocoes_03","y1_transfiguracao_03","y1_historia_03","y1_herbologia_03","y1_astronomia_02","y1_musica_arcana_02","y1_criaturas_intro_02","y1_caligrafia_runica_04"])assert(LESSONS.some(l=>l.id===id));

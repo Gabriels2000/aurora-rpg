@@ -1,5 +1,6 @@
+import {facultySeatAssignments,staffMealDuty} from "./lote8-faculty-banquet.js";
 import {CLUB_COOP_ROUTE} from "./club-coop-layout.js";
-import {SERVICE_PALETTES,SERVICE_TEAM_COUNTS,serviceAssignments} from "./service-staff.js";
+import {SERVICE_PALETTES,SERVICE_TEAM_COUNTS,SERVICE_STAFF,serviceAssignments} from "./service-staff.js";
 import {citizenClearance} from "./lote8-population-clearance.js";
 import {createNpcBodyParts,createNpcArmParts,createNpcBootParts,npcPropPose} from "./lote8-npc-art.js";
 import {createSoleContactTable} from "./audit-citizen-contact.js";
@@ -67,7 +68,7 @@ export function schoolClock(clock={},data=scheduleData){
   const weekday=(day-1)%7,lessonIndex=[2,4,6].indexOf(block);
   const rawSubject=weekday<5&&lessonIndex>=0?data.schoolWeek.weeklyGrid[weekday]?.lessons[lessonIndex]:null;
   const subject=electiveSubject[rawSubject]||rawSubject||null;
-  return {day,block,weekday,subject,area:subjectArea[subject]||"academic",time:data.schoolWeek.dailyBlocks[block]?.start||"08:00",arrival:day===1};
+  return {day,block,weekday,subject,area:subjectArea[subject]||"academic",time:data.schoolWeek.dailyBlocks[block]?.start||"08:00",arrival:day===1,registered:clock?.registered===true};
 }
 export function studentDuty(person,time){
   if(person.fixed)return {area:"ground",activity:"fixed"};
@@ -334,21 +335,21 @@ function createMeshPool(scene,root,serviceOnlyKeys=null){
     for(const [key,m] of Object.entries(props)){count(m,propCounts[key]);propCounts[key]=0;}
     count(boots,limbCount);count(arms,limbCount);
     for(const [i,a] of actors.entries()){
-      const key=bodyKey(a.person),size=citizenScale(a.person),g=a.gesture;
+      const key=bodyKey(a.person),size=citizenScale(a.person),g=a.gesture,lower=a.seated?.30:0;
       const world=(lx,lz)=>({x:a.x+(Math.cos(a.yaw)*lx+Math.sin(a.yaw)*lz)*size,z:a.z+(-Math.sin(a.yaw)*lx+Math.cos(a.yaw)*lz)*size});
       const bob=.026*(1-Math.cos(2*a.stride))*a.gait+.008*Math.sin(a.gestureTime*2.2)*(1-a.gait);
       // Lift body on a step, but keep feet grounded on the same route surface.
-      put(body.get(key).mesh,counts[key]++,a.x,bob*size,a.z,a.yaw,g.bodyPitch+.022*Math.sin(a.stride)*a.gait,size,.027*Math.sin(a.stride)*a.gait);
-      for(const j of [0,1]){const side=j?1:-1,leg=world(.19*side,0),shoulder=world(.33*side,0);
+      put(body.get(key).mesh,counts[key]++,a.x,(bob-lower)*size,a.z,a.yaw,g.bodyPitch+.022*Math.sin(a.stride)*a.gait,size,.027*Math.sin(a.stride)*a.gait);
+      for(const j of [0,1]){const side=j?1:-1,leg=world(.19*side,a.seated?.31:0),shoulder=world(.33*side,0);
         const footPitch=Math.sin(a.stride+j*Math.PI)*.32*a.gait;
         const lift=Math.max(0,Math.sin(a.stride+j*Math.PI))*.095*a.gait;
         put(boots,i*2+j,leg.x,(soleHeight(footPitch)+lift)*size,leg.z,a.yaw,footPitch,size);
         const pitch=Math.sin(a.stride+j*Math.PI+Math.PI)*.25*a.gait+(j?g.rightPitch:g.leftPitch)*(1-a.gait);
-        put(arms,i*2+j,shoulder.x,(1.34+bob)*size,shoulder.z,a.yaw,pitch,size,j?g.rightRoll:g.leftRoll);
+        put(arms,i*2+j,shoulder.x,(1.34+bob-lower)*size,shoulder.z,a.yaw,pitch,size,j?g.rightRoll:g.leftRoll);
       }
       if(g.prop){
         const pose=npcPropPose(g,bob);
-        if(pose){const local=world(pose.x,pose.z);put(props[g.prop],propCounts[g.prop]++,local.x,pose.y*size,local.z,a.yaw,pose.pitch,size,pose.roll);}
+        if(pose){const local=world(pose.x,pose.z);put(props[g.prop],propCounts[g.prop]++,local.x,(pose.y-lower)*size,local.z,a.yaw,pose.pitch,size,pose.roll);}
       }
     }
     for(const m of batches)if(m.isEnabled())m.thinInstanceBufferUpdated("matrix");
@@ -376,26 +377,42 @@ export function mountFloatingTome(scene,parent,{x=-27.8,z=-42,y=2.40}={}){
     else{root.position.y=y;root.rotation.set(0,0,0);}
   },snapshot:()=>({enabled:root.isEnabled(),y:root.position.y}),dispose(){if(disposed)return;disposed=true;root.dispose(false,false);mat.dispose();}};
 }
+// A single instanced low-detail seated silhouette batch for distant
+// faculty. Never render a seat twice or expose LOD silhouettes as actors.
+function createFacultySeatLOD(scene,root){
+ const material=new StandardMaterial("Mesa docente · silhuetas distantes",scene);material.diffuseColor=Color3.White();material.specularColor=Color3.Black();
+ const tint=(m,hex)=>{const c=Color3.FromHexString(hex),v=new Float32Array(m.getTotalVertices()*4);for(let i=0;i<v.length;i+=4){v[i]=c.r;v[i+1]=c.g;v[i+2]=c.b;v[i+3]=1;}m.setVerticesData(VertexBuffer.ColorKind,v);return m;};
+ const body=MeshBuilder.CreateBox("silhueta docente",{width:.44,height:.39,depth:.28},scene);body.position.y=.79;
+ const head=MeshBuilder.CreatePolyhedron("cabeça distante",{type:1,size:.15},scene);head.position.y=1.12;
+ const mesh=Mesh.MergeMeshes([tint(body,"#674354"),tint(head,"#bc9675")],true,true);mesh.name="Mesa docente · LOD distante";mesh.material=material;mesh.parent=root;mesh.isPickable=false;mesh.alwaysSelectAsActiveMesh=true;
+ const capacity=40,buffer=new Float32Array(capacity*16),matrix=Matrix.Identity(),q=Quaternion.Identity(),scale=Vector3.One(),position=Vector3.Zero();mesh.thinInstanceSetBuffer("matrix",buffer,16,false);mesh.thinInstanceCount=0;mesh.setEnabled(false);
+ let key="",ids=[];
+ return {render(occupants,active,player){const detailed=new Set(active.map(a=>a.person.id)),visible=occupants.filter(a=>!detailed.has(a.person.id)&&Math.hypot(a.seat.x-player.x,a.seat.z-player.z)<30).slice(0,capacity),next=visible.map(a=>a.person.id).join("|");if(next===key)return;key=next;ids=visible.map(a=>a.person.id);
+  mesh.thinInstanceCount=visible.length;mesh.setEnabled(visible.length>0);for(let i=0;i<visible.length;i++){const {seat}=visible[i];position.set(seat.x,0,seat.z);Quaternion.RotationYawPitchRollToRef(seat.yaw,0,0,q);Matrix.ComposeToRef(scale,q,position,matrix);mesh.thinInstanceSetMatrixAt(i,matrix,false);}if(visible.length)mesh.thinInstanceBufferUpdated("matrix");},
+  snapshot:()=>({ids:[...ids],count:ids.length,batches:ids.length?1:0,trianglesPerPerson:mesh.getTotalIndices()/3}),dispose(){mesh.dispose();material.dispose();}};
+}
 // Optional area and custom routes permit future physical sectors. Invalid routes are discarded,
 // rather than letting citizens clip through unverified room plans or doors.
-export function mountSchoolPopulation(scene,parent,{blocked,area="ground",getClock=()=>({}),routes=GROUND_POPULATION_ROUTES,studentsPerYear=DEFAULT_STUDENTS_PER_YEAR,includeGhost=area==="ground",includeFloatingTome=area==="ground",excludedIds=[],serviceRoutes=[],getClubPartner=()=>null}={}){
+export function mountSchoolPopulation(scene,parent,{blocked,area="ground",getClock=()=>({}),routes=GROUND_POPULATION_ROUTES,studentsPerYear=DEFAULT_STUDENTS_PER_YEAR,includeGhost=area==="ground",includeFloatingTome=area==="ground",excludedIds=[],serviceRoutes=[],facultyFixture=null,getClubPartner=()=>null}={}){
   if(typeof blocked!=="function")throw Error("Population sector requires the actual collision function");
   const candidates=validPopulationRoutes(routes,blocked),validServices=validPopulationRoutes(serviceRoutes,blocked),students=createStudentRoster(studentsPerYear),faculty=createFacultyRoster();
   const root=new TransformNode("População da Academia • "+area,scene);root.parent=parent;
+  const facultySeats=facultyFixture?facultySeatAssignments(facultyFixture,faculty,SERVICE_STAFF):[],facultyLOD=facultySeats.length?createFacultySeatLOD(scene,root):null;
   const serviceKeys=[...new Set(serviceAssignments(validServices,{block:0}).map(a=>a.person.appearance))];
   const staffOnly=candidates.length>0&&candidates.every(r=>r.role==="teacher");
   const pool=createMeshPool(scene,root,staffOnly?[...serviceKeys,"teacher","teacher-alt"]:!candidates.length&&serviceKeys.length?serviceKeys:null),excluded=new Set(excludedIds);
   const ghostRoutes=includeGhost?validPopulationRoutes(castleLifeRoutes.filter(r=>r.kind==="ghost"),blocked):[];
   const ghost=ghostRoutes.length?mountCastleLife(scene,root,{blocked,routes:ghostRoutes}):null;
   const tome=includeFloatingTome&&!blocked(-27.8,-42)?mountFloatingTome(scene,root):null;
-  let byRoute=[],clockKey="",time=0,previous=null,active=[],disposed=false,engaged=null;
+  let byRoute=[],seatOccupants=[],clockKey="",registeredKey=null,time=0,previous=null,active=[],disposed=false,engaged=null;
   function update(player,now){
     if(disposed)return;
     const dt=previous===null?0:Math.max(0,Math.min(.1,now-previous));previous=now;time+=dt;
     const current=schoolClock(getClock()),key=`${current.day}:${current.block}`;
-    if(key!==clockKey){
-      clockKey=key;engaged=null;const peopleByArea=new Map();
-      for(const route of candidates){const routeArea=route.area||area;if(!peopleByArea.has(routeArea))peopleByArea.set(routeArea,residentCandidates(students,faculty,current,routeArea).filter(p=>!excluded.has(p.person.id)));}
+    if(key!==clockKey||registeredKey!==current.registered){
+      clockKey=key;registeredKey=current.registered;engaged=null;const peopleByArea=new Map();
+      seatOccupants=facultySeats.filter(a=>a.person&&staffMealDuty(a.person,current,current.registered));const seatedIds=new Set(seatOccupants.map(a=>a.person.id));
+      for(const route of candidates){const routeArea=route.area||area;if(!peopleByArea.has(routeArea))peopleByArea.set(routeArea,residentCandidates(students,faculty,current,routeArea).filter(p=>!excluded.has(p.person.id)&&!seatedIds.has(p.person.id)));}
       // Reserve requested teacher/student slots before generic circulation draws from the list.
       const assigned=new Map();
       const clubPartner=getClubPartner(),preferred=r=>r.id===CLUB_COOP_ROUTE&&clubPartner?clubPartner:r.preferredId;
@@ -403,7 +420,7 @@ export function mountSchoolPopulation(scene,parent,{blocked,area="ground",getClo
       for(const route of [...candidates].sort((a,b)=>priority(b)-priority(a))){const list=peopleByArea.get(route.area||area)||[];const wanted=preferred(route);let i=wanted?list.findIndex(x=>x.person.id===wanted):-1;if(route.teachingSubject&&(i<0||list[i].duty.activity!=="teaching"||list[i].duty.subject!==route.teachingSubject))continue;if(i<0&&route.preferredYear)i=list.findIndex(x=>x.person.kind==="student"&&x.person.year===route.preferredYear);if(i<0)i=route.role?list.findIndex(x=>x.person.kind===route.role):0;if(i<0)continue;const chosen=list.splice(i,1)[0];if(chosen)assigned.set(route.id,{route,sample:compileRouteSampler(route),person:chosen.person,duty:chosen.duty,walk:0,phase:(hash(chosen.person.id)%628)/100});}
       byRoute=candidates.map(route=>assigned.get(route.id)).filter(Boolean);
       for(const a of byRoute){a.routine=dailyRoutine(a.person,a.duty,a.route,current);if(a.routine==="converse"&&byRoute.filter(other=>other.route.pair===a.route.pair).length<2)a.routine="read";}
-      byRoute.push(...serviceAssignments(validServices,current).map(a=>({...a,sample:compileRouteSampler(a.route),walk:0,phase:(hash(a.person.id)%628)/100})));
+      byRoute.push(...serviceAssignments(validServices,current).filter(a=>!seatedIds.has(a.person.id)).map(a=>({...a,sample:compileRouteSampler(a.route),walk:0,phase:(hash(a.person.id)%628)/100})));
     }
     const nearby=[];
     for(const a of byRoute){
@@ -427,14 +444,17 @@ export function mountSchoolPopulation(scene,parent,{blocked,area="ground",getClo
       if(updated.distance<18)nearby.push({...updated,person:a.person,duty:a.duty,route:a.route,routine,gesture,gestureTime});
 
     }
-    active=nearby.sort((a,b)=>Number(b.duty.activity==="teaching")-Number(a.duty.activity==="teaching")||a.distance-b.distance).slice(0,CAP);pool.render(active);ghost?.update(player,now);tome?.update(player,time);
+    // Chair anchors are occupied inside the physical furniture collider;
+    // never send these seated actors through a walking route or clearance.
+    for(const {seat,person} of seatOccupants){const distance=Math.hypot(player.x-seat.x,player.z-seat.z);if(distance<18){const gestureTime=time+(hash(person.id)%628)/100;nearby.push({x:seat.x,z:seat.z,yaw:seat.yaw,distance,moving:false,gait:0,stride:0,person,duty:{area:"banquet",activity:"meal"},route:{roomId:"grande_salao_e_refeitorio"},routine:"eat",gesture:routineGesture("eat",gestureTime),gestureTime,seated:true,seatId:seat.id,honor:!!seat.honor});}}
+    active=nearby.sort((a,b)=>Number(b.duty.activity==="teaching")-Number(a.duty.activity==="teaching")||Number(!!b.honor&&b.distance<12)-Number(!!a.honor&&a.distance<12)||a.distance-b.distance).slice(0,CAP);pool.render(active);facultyLOD?.render(seatOccupants,active,player);ghost?.update(player,now);tome?.update(player,time);
   }
-  function socialActors(){return citizenActors(active);}
+  function socialActors(){return citizenActors(active.filter(a=>!a.seated));}
   function engageCitizen(id,player){
     const candidate=socialActorNearby(socialActors().filter(x=>x.personId===id),player,blocked);
     if(!candidate)return null;
     engaged={id,x:candidate.x,z:candidate.z};return candidate;
   }
   function releaseCitizen(){engaged=null;}
-  return {root,update,socialActors,engageCitizen,releaseCitizen,snapshot:()=>({students:students.length,faculty:faculty.length,serviceStaff:SERVICE_TEAM_COUNTS.services,team:SERVICE_TEAM_COUNTS.team,engaged:engaged?.id??null,active:active.map(a=>({id:a.person.id,name:a.person.name,kind:a.person.kind,role:a.person.role??null,house:a.person.house,year:a.person.year??null,appearance:bodyKey(a.person),heightScale:citizenScale(a.person),x:a.x,z:a.z,yaw:a.yaw,moving:a.moving,gait:a.gait,clearance:a.clearance??null,routine:a.routine,subject:a.duty.subject??null,area:a.duty.area,roomId:a.route.roomId??null,heldProp:a.gesture.prop,gesture:{leftPitch:a.gesture.leftPitch,rightPitch:a.gesture.rightPitch}})),routes:candidates.length,clockKey,ghost:ghost?.snapshot()||[],floatingTome:tome?.snapshot()??null,...pool.stats()}),dispose(){if(disposed)return;disposed=true;engaged=null;ghost?.dispose();tome?.dispose();pool.dispose();root.dispose(false,false);},get disposed(){return disposed;}};
+  return {root,update,socialActors,engageCitizen,releaseCitizen,snapshot:()=>({students:students.length,faculty:faculty.length,serviceStaff:SERVICE_TEAM_COUNTS.services,team:SERVICE_TEAM_COUNTS.team,engaged:engaged?.id??null,active:active.map(a=>({id:a.person.id,name:a.person.name,kind:a.person.kind,role:a.person.role??null,house:a.person.house,year:a.person.year??null,appearance:bodyKey(a.person),heightScale:citizenScale(a.person),x:a.x,z:a.z,yaw:a.yaw,moving:a.moving,gait:a.gait,clearance:a.clearance??null,routine:a.routine,subject:a.duty.subject??null,area:a.duty.area,roomId:a.route.roomId??null,seated:a.seated===true,seatId:a.seatId??null,heldProp:a.gesture.prop,gesture:{leftPitch:a.gesture.leftPitch,rightPitch:a.gesture.rightPitch}})),routes:candidates.length,facultyLOD:facultyLOD?.snapshot()??null,facultySeats:facultySeats.map(a=>({id:a.seat.id,personId:a.person?.id??null,name:a.person?.name??null,reserved:!!a.person,category:a.category,scheduled:seatOccupants.includes(a),x:a.seat.x,z:a.seat.z,honor:a.seat.honor})),clockKey,ghost:ghost?.snapshot()||[],floatingTome:tome?.snapshot()??null,...pool.stats()}),dispose(){if(disposed)return;disposed=true;engaged=null;ghost?.dispose();tome?.dispose();pool.dispose();facultyLOD?.dispose();root.dispose(false,false);},get disposed(){return disposed;}};
 }

@@ -1,3 +1,4 @@
+import {staffMealDuty} from "./lote8-faculty-banquet.js";
 import catalog from "../data/service-staff.json" with {type:"json"};
 import {verifyLifeRoutes} from "./castle-life.js";
 const F=Object.freeze;
@@ -22,7 +23,7 @@ export function serviceRoutesFor({sector,plan=null,blocked,authorized=false}={})
 }
 export function serviceAssignments(routes,clock){
  return routes.flatMap(route=>{
-  const person=serviceStaffById(route.serviceId);if(!person)return [];
+  const person=serviceStaffById(route.serviceId);if(!person||staffMealDuty(person,clock,clock.registered===true))return [];
   const block=clock.block,nurse=person.role==="Enfermeira";
   const walking=nurse?(person.id==="staff-ivena-salgueiral"?block%2===1:block%2===0):block!==0&&block!==5&&block!==10&&block<11;
   return [{route,person,duty:{area:person.roomId,activity:walking?"round":"service-desk"},routine:walking?"walk":"read"}];

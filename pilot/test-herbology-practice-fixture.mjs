@@ -8,7 +8,7 @@ export const herbologyLab=herbologyLayout(greenhousePlanters,gardenBlocked);
 export function completeHerbologyFixture(progress,id){
  for(let n=0;n<15;n++){
   const v=herbologyPracticeView(progress,id);if(v.done)return progress;assert(v.ready);const actor=herbologyLab.actors.find(a=>a.id===v.next);
-  const action=actor.id===A.record?{type:"submit",answer:v.index===0?"suspend":"unknown"}:{type:"interact"};
+  const action=[A.record,A.foliageRecord,A.lilyRecord].includes(actor.id)?{type:"submit",answer:["suspend","unknown","compare","observe"][v.index]}:{type:"interact"};
   const result=applyHerbologyAction(progress,{registered:true,events:herbologyAccess.events,actorId:actor.id,room:"garden",position:actor,layout:herbologyLab,isBlocked:gardenBlocked,...action});assert(result.ok&&result.changed,result.message);progress=result.progress;
  }
  throw Error("Incomplete herbology fixture.");

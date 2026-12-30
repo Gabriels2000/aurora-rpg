@@ -123,7 +123,7 @@ try{
   // Canonical continuation: complete the exact required prerequisite and
   // progress each follow-on through the real touch interface, including a
   // wrong answer, a persistent mid-exercise reload and a portable transfer.
-  const newIds=["y1_caligrafia_runica_01","y1_caligrafia_runica_02","y1_caligrafia_runica_03","y1_musica_arcana_01","y1_criaturas_intro_01","y1_musica_arcana_02","y1_criaturas_intro_02","y1_caligrafia_runica_04"];
+  const newIds=["y1_caligrafia_runica_01","y1_caligrafia_runica_02","y1_caligrafia_runica_03","y1_criaturas_intro_01","y1_criaturas_intro_02","y1_caligrafia_runica_04"];
   for(const id of newIds){
     const lesson=LESSONS.find(l=>l.id===id);
     await tap(page,"back");

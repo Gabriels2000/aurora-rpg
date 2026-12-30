@@ -1,3 +1,4 @@
+import {facultyArc} from "./lote8-faculty-banquet.js";
 import {MAINTENANCE_ROOM} from "./maintenance-license.js";
 import {mountPotionLabEnvelope} from "./potion-lab-envelope.js";
 import {mountBasementEnvelope} from "./lote8-basement-envelope.js";
@@ -164,7 +165,7 @@ function monumentalFixtures(room){
     // Three canon houses, with a clear central promenade and side aisles.
     for(const [house,x] of [["Aurora",-12.8],["Brumafria",-5.0],["Raizalta",10.5]])
       add("house-banquet",x,old-16.0,3.0,18.5,.87,{house});
-    add("faculty-banquet",0,north+3.5,17.8,2.15,.90);
+    add("faculty-banquet",0,north+4.7,30.8,6.0,.90,{facultyCrescent:true});
     // The old four tables remain as common ceremonial/visitor seating.
     for(const x of [-16.5,15.7])add("banquet-buffet",x,old-28.5,3.0,3.4,.86);
   }else if(room.kind==="library"){
@@ -227,7 +228,7 @@ export function academicPlan(id,state={}){
       actor("academic-door-"+r.id,r.label,side*(hallHalf-1.2),room.z,{kind:"door",roomId:r.id,locked:room.locked,message:academicLockReason(id,r.id,state)||("Entrada de "+r.label)});
     }
     const roomProps=[...furnishings(legacyRoom),...monumentalFixtures(room)];props.push(...roomProps);
-    for(const p of roomProps)if(p.solid)obstacles.push({...boxRect(p.x,p.z,p.w,p.d),id:p.kind+"-"+r.id});
+    for(const p of roomProps)if(p.solid){if(p.facultyCrescent){for(const seg of facultyArc(p).segments)obstacles.push({...rect(seg.minX,seg.maxX,seg.minZ,seg.maxZ),id:p.kind+"-"+r.id});}else obstacles.push({...boxRect(p.x,p.z,p.w,p.d),id:p.kind+"-"+r.id});}
     if(!room.locked){
       // Every room has an explicit interaction anchor on the clear central axis.
       actor("academic-info-"+r.id,r.label,room.x,room.z,{kind:"info",roomId:r.id,message:r.id===MAINTENANCE_ROOM?"Entrada de manutenção • Confira as placas de serviço e os guardas da passagem. Sua licença permite apenas esta sala; Terraço, Cúpula e Mirante continuam interditados.":MESSAGE[room.kind],radius:1.9});
@@ -389,7 +390,7 @@ export function makeAcademicSector(scene,id,state={}){
     for(let j=1;j<points.length-1;j++)if(signed>0)indices.push(j+1,j,0);else indices.push(0,j,j+1);
     return hallArtMesh(m,positions,indices,cx,cy,a.z,Math.max(...points.map(q=>q[1]))-Math.min(...points.map(q=>q[1])));
   }
-  function hallArt(parts){renderGrandHallParts(parts,{palette:banquetPalette,box,profile:hallProfile,polygon:hallPolygon,
+  function hallArt(parts){renderGrandHallParts(parts,{palette:banquetPalette,box,profile:hallProfile,polygon:hallPolygon,mesh:(m,a)=>hallArtMesh(m,a.positions,a.indices,a.x,a.y,a.z,a.h),
     face:(m,x,y,z,w,h,rx,ry)=>{const o=panel(m,x,y,z,w,h,Mesh.BACKSIDE);o.rotation.set(rx,ry,0);return o;}
   });}
   function taper(m,x,y,z,dt,db,h,tess=8,rx=0,rz=0){
@@ -1005,6 +1006,13 @@ export function makeAcademicSector(scene,id,state={}){
           }
           cyl(brass,x,h+.27,z,.43,.45,5);mark(r,"crystal-specimen-tray");
         }else if(f.kind==="rune"){
+          // Bellamy's temporary silent study station is one existing non-hero
+          // desk, not the closed second-year Music Arcana room.
+          if(id==="academic-floor-7"&&rid==="atelie_de_runas_e_artes"&&i===1&&!r.locked){
+            box(dark,x,h+.04,z-.19,2.29,.08,.88);
+            for(let j=0;j<4;j++){const xx=x+(j-1.5)*.56;box(wood,xx,h+.055,z+.40,.50,.11,.40);box(brass,xx,h+.117,z+.40,.48,.022,.38);}
+            mark(r,"temporary-visual-rhythm-board");mark(r,"engraving-table");break;
+          }
           const musical=rid.includes("musica"),composition=rid.includes("composicao")||rid.includes("visual_torre"),enchant=rid.includes("encantamentos");
           box(dark,x,h+.18,z,w*.79,.24,d*.68,0,0,-.15);
           box(musical||composition?ivory:slate,x,h+.32,z,w*.74,.10,d*.62,0,0,-.15);
