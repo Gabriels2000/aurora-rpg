@@ -1,3 +1,4 @@
+import {playPracticeChallenge} from "./test-practice-challenge-actions.mjs";
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
@@ -38,6 +39,7 @@ try{
   const live=await open(mastered,'academic-floor-4',station.approachX,station.z);
   try{const p=live.p;await near(p,station.id);await camera(p);if(station.spell==='aqua')await evidence(p,'03-aqua-antes');
   const before=await p.evaluate(()=>window.__auroraDebug.getPracticeStatus());await p.locator('#touchInteract').click();
+  await playPracticeChallenge(p,station.spell,{touch:false});
   const castState=await p.evaluate(()=>({dialog:document.querySelector('#dialogText')?.textContent,fx:window.__auroraDebug.getCastPresentation(),practice:window.__auroraDebug.getPracticeStatus(),nearby:window.__auroraDebug.getNearbyActor()}));
   assert(castState.dialog.includes('Aplicação ambiental registrada'),JSON.stringify(castState));console.log('CAST',station.spell,JSON.stringify(castState));
   // Catch actual in-game effect state, render native frame; no artificial advancement.

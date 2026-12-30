@@ -1,3 +1,4 @@
+import {earnedPracticeReceipt} from "./test-practice-challenge-actions.mjs";
 import assert from "node:assert/strict";
 import {NullEngine,Scene,PointLight,Vector3,TransformNode} from "@babylonjs/core";
 import {LESSONS} from "./src/lesson-engine.js";
@@ -34,7 +35,7 @@ const stations=mountPracticeStations(scene,practiceRoot,{rooms:[{id:"sala_de_pra
 const stationMeshes=scene.meshes.length;
 const actualPracticeState={...state,spellPractice:undefined},facts={registered:true,accessEvents:["orientation-first-year"],practiceLessons:["ventus","motus","aqua"]};
 for(const station of PRACTICE_STATIONS){
- const spell=station.spell,plan=planLote8Magic({spell,state:actualPracticeState,kind:"practice",room:"academic-floor-4",origin:practiceActor(station),actor:practiceActor(station),authority:practiceAction(undefined,facts,{actor:station.id,room:"academic-floor-4",type:"cast",spell}),isBlocked:()=>false});
+ const spell=station.spell,plan=planLote8Magic({spell,state:actualPracticeState,kind:"practice",room:"academic-floor-4",origin:practiceActor(station),actor:practiceActor(station),authority:practiceAction(undefined,facts,{actor:station.id,room:"academic-floor-4",type:"cast",spell,challengeReceipt:earnedPracticeReceipt(spell)}),isBlocked:()=>false});
  assert(plan.ok,plan.message);assert(!fx.playAuthorized(0,plan),"new practice requires commit");assert(fx.playAuthorized(0,plan,{committed:true}));
  const source=new Vector3(station.approachX,1.1,station.z+.1);
  stations.cast(spell,0);const before=stations.snapshot().find(s=>s.id===station.id);

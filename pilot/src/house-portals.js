@@ -8,6 +8,11 @@ export const HOUSE_PORTALS=F(houseResidences.map(h=>F({id:`house-portal-${h.id}`
 export const housePortalByHouse=id=>HOUSE_PORTALS.find(p=>p.house===id)??null;
 export const housePortalById=id=>HOUSE_PORTALS.find(p=>p.id===id)??null;
 export function housePortalAvailable(id,position,state,blocked){const a=housePortalById(id);if(!a||typeof blocked!=='function'||!Number.isFinite(position?.x)||!Number.isFinite(position?.z)||Math.abs(position.y??0)>.12||blocked(position.x,position.z)||Math.hypot(position.x-a.x,position.z-a.z)>a.radius)return {ok:false,reason:'approach'};return canEnterResidence(a.house,state)?{ok:true,portal:a}:{ok:false,reason:'permission',portal:a};}
+// Existing reception east boundary: x=13.5 walkable limit, x=10.1 existing
+// visual office wall, z=-32..-12 floor. All new enclosing wall faces live on
+// or beyond the old boundary. Ceiling is high enough to preserve camera and
+// door clearance. No additional path, transport, collision or permission.
+export const RAIZALTA_VESTIBULE=F({xMin:10.1,xMax:13.74,zMin:-31.85,zMax:-11.92,roofY:4.24,outerFace:13.64,innerFace:10.27});
 export function mountHousePortals(scene,parent){
  const root=new TransformNode('Aurora • três entradas das casas',scene);root.parent=parent;const mat=new StandardMaterial('Aurora • portas artesanais compartilhadas',scene);mat.diffuseColor=Color3.White();mat.specularColor=new Color3(.10,.10,.10);mat.emissiveColor=new Color3(.045,.045,.045);
  const doors=new Map();let disposed=false;
@@ -15,7 +20,7 @@ export function mountHousePortals(scene,parent){
  function box(arr,hex,x,y,z,w,h,d,rz=0){const m=MeshBuilder.CreateBox('house trim',{width:w,height:h,depth:d},scene);m.position.set(x,y,z);m.rotation.z=rz;arr.push(tint(m,hex));}
  function gem(arr,hex,x,y,z,w,h,d,rz=Math.PI/4){box(arr,hex,x,y,z,w,h,d,rz);}
  function batch(parts,node,name){const m=Mesh.MergeMeshes(parts,true,true);m.name=name;m.parent=node;m.material=mat;m.isPickable=false;m.checkCollisions=false;return m;}
- for(const a of HOUSE_PORTALS){const h=houseResidences.find(h=>h.id===a.house),node=new TransformNode(a.label,scene);node.parent=root;node.position.set(a.wallX,0,a.wallZ);node.rotation.y=a.yaw;const stat=[],leaves=[];
+ for(const a of HOUSE_PORTALS){const h=houseResidences.find(h=>h.id===a.house),node=new TransformNode(a.label,scene);node.parent=root;node.position.set(a.wallX,0,a.wallZ);node.rotation.y=a.yaw;if(a.house==='brumafria')node.scaling.y=.74;const stat=[],leaves=[];
   const stone=h.stone,metal=h.accent,wood=h.wood;
   // Ground-level approach mosaic remains visible in the classic camera, even
   // when an upper gallery partially hides a door facade. Purely visual: no
@@ -33,12 +38,26 @@ export function mountHousePortals(scene,parent){
   box(stat,'#172632',0,1.48,.06,2.42,2.96,.12);box(stat,wood,0,.11,.14,2.70,.19,.28);box(stat,stone,0,3.10,.09,2.75,.24,.26);
   for(const side of [-1,1]){box(stat,stone,side*1.28,1.53,.08,.32,3.06,.30);box(stat,metal,side*1.12,1.47,.24,.08,2.84,.08);box(stat,wood,side*1.31,.16,.16,.5,.30,.44);box(stat,metal,side*1.31,2.93,.16,.52,.17,.4);}
   // Distinct original crown silhouettes: sunburst, frost crystal, leaf-and-root.
+  // Shallow stone jamb field and relief return on the old solid wall.
+  // They do not project into the centre of the walkable passage.
+  if(a.house!=='raizalta'){
+   for(const side of [-1,1]){
+    box(stat,'#7d8682',side*1.52,1.55,.035,.16,3.02,.16);
+    box(stat,'#baa17d',side*1.52,.17,.08,.23,.23,.16);
+    for(const y of [.80,1.55,2.30])box(stat,'#52606b',side*1.52,y,.10,.16,.045,.06);
+   }
+  }
   const cy=3.42;
   if(h.theme==='sol'){
    for(let i=0;i<9;i++){const t=Math.PI*i/8;box(stat,metal,Math.cos(t)*1.0,3.05+Math.sin(t)*.68,.10,.31,.18,.20,-t);}
    gem(stat,metal,0,cy,.26,.48,.48,.13);for(let i=0;i<8;i++){const t=i*Math.PI/4;box(stat,metal,Math.cos(t)*.39,cy+Math.sin(t)*.39,.27,.18,.065,.09,t);}
   }else if(h.theme==='cristal'){
-   for(const side of [-1,1])box(stat,stone,side*.62,3.41,.1,1.30,.21,.28,-side*.55);gem(stat,metal,0,cy+.08,.29,.58,.58,.16);gem(stat,'#81b5d3',0,cy+.08,.38,.30,.30,.075);
+   // Brumafria sits below the real scenic west-gallery slab (underside
+   // 2.44m). Its lintel is recessed, not a tall crown piercing the balcony.
+   // The two detailed crystal crests on the leaves remain the primary motif.
+   box(stat,stone,0,3.05,.16,2.16,.17,.13);
+   for(const side of [-1,1]){gem(stat,metal,side*.80,3.12,.27,.14,.14,.09);box(stat,metal,side*.42,3.12,.25,.61,.045,.08);}
+   gem(stat,metal,0,3.10,.30,.25,.25,.12);gem(stat,'#81b5d3',0,3.10,.38,.13,.13,.075);
   }else{
    for(const side of [-1,1]){box(stat,wood,side*.64,3.32,.22,1.26,.16,.26,-side*.50);gem(stat,h.primary,side*.36,cy+.05,.31,.38,.21,.12,side*.68);gem(stat,metal,side*.68,cy-.22,.27,.27,.13,.10,side*.55);}
    box(stat,metal,0,cy-.11,.28,.08,.70,.11);gem(stat,h.primary,0,cy+.31,.34,.26,.45,.13,.10);
@@ -67,9 +86,102 @@ export function mountHousePortals(scene,parent){
    batch(parts,n,'Casa '+a.house+' • folha móvel '+side);leaves.push({node:n,side});}
   doors.set(a.house,{node,leaves,progress:0,opening:false});
  }
+ // A previously open cutaway of the east reception corridor left black
+ // void outside its existing floor and an undecorated office wall. Close
+ // that exact corridor, not an invented hallway, with batched cantaria,
+ // dado panelling and a coffered ceiling. Classic cutaway is ray-selective.
+ const v=RAIZALTA_VESTIBULE,low=[],outside=[],inside=[],cover=[],span=v.zMax-v.zMin,mid=(v.zMin+v.zMax)/2,corridorWidth=v.xMax-v.xMin;
+ const shell=new TransformNode('Raizalta • vestíbulo junto à recepção',scene);shell.parent=root;
+ // Outer wall is just outside the real walkable edge; end cap is outside
+ // the floor at the end of the same corridor.
+ box(low,'#7b8581',v.xMax,.46,mid,.20,.92,span);
+ box(low,'#7b8581',13.62,-.025,mid,.24,.06,span);
+ box(low,'#544438',v.xMax-.11,.17,mid,.065,.27,span);
+ box(low,'#b39d73',v.xMax-.15,.88,mid,.13,.10,span);
+ box(low,'#7b8581',(v.xMin+v.xMax)/2,.46,v.zMax,corridorWidth,.92,.17);
+ box(low,'#544438',(v.xMin+v.xMax)/2,.17,v.zMax-.10,corridorWidth,.27,.065);
+ // Dress the existing solid southern arch wall rather than leaving a dark
+ // blue plane behind the green door. The cladding sits behind all door
+ // leaves and jambs, within the old wall silhouette.
+ const portalWallZ=-31.71;
+ box(low,'#929b96',(v.xMin+v.xMax)/2,2.12,portalWallZ,corridorWidth,4.24,.13);
+ box(low,'#c4b18c',(v.xMin+v.xMax)/2,4.05,portalWallZ+.10,corridorWidth,.18,.12);
+ for(const x of [v.xMin+.17,v.xMax-.17]){
+  box(low,'#7d8980',x,2.07,portalWallZ+.105,.19,3.91,.11);
+  box(low,'#b29b72',x,.19,portalWallZ+.16,.30,.26,.15);
+  box(low,'#b29b72',x,3.96,portalWallZ+.16,.30,.19,.15);
+ }
+ // A few masonry-joint cuts are visible alongside the main pilasters.
+ for(const y of [.50,1.15,1.80,2.45,3.10,3.75]){
+  for(const x of [v.xMin+.30,v.xMax-.30])box(low,'#64706c',x,y,portalWallZ+.107,.25,.035,.035);
+ }
+ // High surfaces preserve a realistic ceiling in the actual third-person
+ // view while they are omitted only if the classic camera ray intersects.
+ const upperH=v.roofY-.92;
+ box(outside,'#929b96',v.xMax,.92+upperH/2,mid,.20,upperH,span);
+ box(outside,'#929b96',(v.xMin+v.xMax)/2,.92+upperH/2,v.zMax,corridorWidth,upperH,.17);
+ box(outside,'#c4b18c',v.xMax-.14,3.97,mid,.16,.18,span);
+ box(outside,'#c4b18c',(v.xMin+v.xMax)/2,3.97,v.zMax-.12,corridorWidth,.18,.12);
+ // Recessed wall fields with inset panels and restrained relief. Each field
+ // belongs to the same corridor wall; no false doors or rooms are implied.
+ for(let i=0;i<6;i++){
+  const z=v.zMin+(i+.5)*span/6;
+  box(outside,'#646f6d',v.xMax-.111,2.18,z,.026,2.38,2.67);
+  box(outside,'#9ca59b',v.xMax-.143,2.18,z,.033,2.19,2.48);
+  box(outside,'#bbac88',v.xMax-.18,3.29,z,.07,.075,2.56);
+  box(outside,'#bbac88',v.xMax-.18,1.05,z,.07,.075,2.56);
+  for(const dz of [-1.24,1.24])box(outside,'#bbac88',v.xMax-.175,2.18,z+dz,.065,2.30,.07);
+  // Wainscot pilasters fit the real wall footprint, outside traversable X.
+  box(low,'#78634b',v.xMax-.12,.49,z,.05,.61,2.48);
+  for(const dz of [-1.30,1.30])box(low,'#b3a078',v.xMax-.15,.51,z+dz,.065,.67,.08);
+ }
+ // The inward-facing finish is attached to the existing 2.20m office wall.
+ // It adds no freestanding footprint inside the navigable strip.
+ box(low,'#705b45',v.xMin+.19,.49,mid,.045,.87,span);
+ box(low,'#ad9368',v.xMin+.23,.98,mid,.075,.095,span);
+ box(inside,'#929b96',v.xMin,3.22,mid,.34,2.04,span);
+ box(inside,'#c4b18c',v.xMin+.22,3.97,mid,.10,.18,span);
+ for(let i=0;i<6;i++){
+  const z=v.zMin+(i+.5)*span/6;
+  box(inside,'#a4aaa0',v.xMin+.189,2.40,z,.038,2.44,2.55);
+  box(inside,'#c4b18c',v.xMin+.23,3.62,z,.07,.075,2.64);
+  box(inside,'#c4b18c',v.xMin+.23,1.19,z,.07,.075,2.64);
+  for(const dz of [-1.31,1.31])box(inside,'#c4b18c',v.xMin+.23,2.40,z+dz,.075,2.44,.08);
+  if(i%2===0){
+   box(inside,'#5b4634',v.xMin+.255,2.26,z,.10,.93,.67);
+   box(inside,'#8eaa87',v.xMin+.316,2.26,z,.025,.78,.52);
+   const crest=MeshBuilder.CreateBox('Vestibule leaf relief',{width:.037,height:.35,depth:.35},scene);crest.position.set(v.xMin+.34,2.26,z);crest.rotation.x=Math.PI/4;inside.push(tint(crest,'#d8b377'));
+  }
+ }
+ // Real ceiling boards, ribs, and coffers span from one wall to the other.
+ // All sections share one vertex-colour material, no extra texture or light.
+ const xmid=(v.xMin+v.xMax)/2;
+ box(cover,'#806951',xmid,v.roofY,mid,corridorWidth,.16,span);
+ for(let i=0;i<7;i++){
+  const z=v.zMin+i*span/6;
+  box(cover,'#5b4634',xmid,v.roofY-.18,z,3.48,.20,.16);
+  box(cover,'#b19a6f',xmid,v.roofY-.29,z,3.44,.045,.13);
+  if(i<6)box(cover,'#ae9770',xmid,v.roofY-.095,z+span/12,2.70,.05,span/6-.27);
+ }
+ for(const x of [v.xMin+.31,v.xMax-.29])box(cover,'#5b4634',x,v.roofY-.13,mid,.17,.16,span);
+ const lowShell=batch(low,shell,'Raizalta • base e lambris do vestíbulo'),outerShell=batch(outside,shell,'Raizalta • cantaria exterior'),innerShell=batch(inside,shell,'Raizalta • painéis da recepção'),ceilShell=batch(cover,shell,'Raizalta • teto de vigas');
+ // Segment of the actual camera-to-player ray (player centre, not feet).
+ function rayAt(axis,value,p,c){const den=c[axis]-p[axis];if(Math.abs(den)<.001)return null;const t=(value-p[axis])/den;if(t<=0||t>=1)return null;const py=(p.y??0)+1.0;return {x:p.x+(c.x-p.x)*t,z:p.z+(c.z-p.z)*t,y:py+(c.y-py)*t};}
+ function updateView(p,c,{nearMode=false}={}){
+  if(disposed||!p||!c)return;
+  const local=p.x>=v.xMin-.35&&p.x<=v.xMax+.1&&p.z>=v.zMin-.1&&p.z<=v.zMax+.1;
+  const inSpan=r=>r&&r.z>=v.zMin-.18&&r.z<=v.zMax+.18&&r.y>=.90&&r.y<=v.roofY+.10;
+  const outHit=inSpan(rayAt('x',v.xMax,p,c)),inHit=inSpan(rayAt('x',v.xMin,p,c));
+  const end=rayAt('z',v.zMax,p,c),endHit=!!end&&end.x>=v.xMin&&end.x<=v.xMax&&end.y<=v.roofY;
+  const py=(p.y??0)+1.0,t=(v.roofY-py)/(c.y-py||.0001),roofHit=t>0&&t<1&&(p.x+(c.x-p.x)*t)>=v.xMin-.15&&(p.x+(c.x-p.x)*t)<=v.xMax+.15&&(p.z+(c.z-p.z)*t)>=v.zMin&&(p.z+(c.z-p.z)*t)<=v.zMax;
+  // A real near camera inside the alcove needs the whole room. The normal
+  // classic camera uses selective cutaway without removing the floor.
+  const visibility=[[outerShell,!(outHit||endHit)||(nearMode&&local&&c.x<=v.xMax&&c.z<=v.zMax)],[innerShell,!inHit||(nearMode&&local&&c.x>=v.xMin)],[ceilShell,!roofHit||(nearMode&&local&&c.y<v.roofY)]];
+  for(const [mesh,visible] of visibility)if(mesh.isEnabled()!==visible)mesh.setEnabled(visible);
+ }
  function open(house){const d=doors.get(house);if(!d||disposed)return false;d.opening=true;return true;}
  function update(dt){for(const d of doors.values()){if(!d.opening||d.progress>=1)continue;d.progress=Math.min(1,d.progress+Math.max(0,Math.min(.1,dt))*3.5);const smooth=d.progress*d.progress*(3-2*d.progress);for(const l of d.leaves)l.node.position.x=l.side*(.54+.70*smooth);}}
- return {root,open,update,snapshot:()=>({doors:[...doors.entries()].map(([house,d])=>({house,progress:d.progress,opening:d.opening,visible:d.node.isEnabled()})),lights:0,batches:root.getChildMeshes().length}),dispose(){if(disposed)return;disposed=true;root.dispose(false,false);mat.dispose();}};
+ return {root,open,update,updateView,snapshot:()=>({alcove:{outer:outerShell.isEnabled(),inner:innerShell.isEnabled(),ceiling:ceilShell.isEnabled(),base:lowShell.isEnabled(),brumafriaHeightScale:.74},doors:[...doors.entries()].map(([house,d])=>({house,progress:d.progress,opening:d.opening,visible:d.node.isEnabled()})),lights:0,batches:root.getChildMeshes().length}),dispose(){if(disposed)return;disposed=true;root.dispose(false,false);mat.dispose();}};
 }
 
 // The entrance symbols are independent from the collision-avoiding labels:

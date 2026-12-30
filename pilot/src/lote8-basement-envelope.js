@@ -2,16 +2,23 @@
 // portals and room spans come from the existing collision plan. The shell is
 // visual: no new walk mesh, physical obstacle, light, texture or authorization.
 import {Color3,Mesh,MeshBuilder,StandardMaterial,TransformNode,VertexBuffer} from "@babylonjs/core";
-const CORRIDOR_SPRING=3.60,ROOM_SPRING=3.85,UNDERGROUND_APEX=5.64;
+const CORRIDOR_SPRING=3.60,ROOM_SPRING=4.45,UNDERGROUND_APEX=5.64;
 const palette={
  stone:"#8B9190",stoneDark:"#687779",stoneWarm:"#A9A18D",
  vault:"#778588",vaultShade:"#677779",rib:"#AEAB9A",ribShadow:"#758181",
  cap:"#B5AD97",iron:"#4A5756",brass:"#AA8950",amber:"#D9BA7B",wood:"#795E45"
 };
 function nearInside(plan,camera){
- if(camera?.mode!==0||!camera.position||!camera.target||camera.position.y>3.42||camera.position.y<.2)return false;
+ if(camera?.mode!==0||!camera.position||!camera.target||camera.position.y<.2)return false;
  const inPlan=q=>plan.walkable.some(r=>q.x>=r.minX-.10&&q.x<=r.maxX+.10&&q.z>=r.minZ-.10&&q.z<=r.maxZ+.10)&&!plan.rooms.some(r=>r.locked&&q.x>=r.minX+.18&&q.x<=r.maxX-.18&&q.z>=r.minZ+.18&&q.z<=r.maxZ-.18);
- return inPlan(camera.position)&&inPlan(camera.target);
+ if(!inPlan(camera.position)||!inPlan(camera.target))return false;
+ // Preserve the interior while users tilt/zoom within its real available
+ // headroom. A camera temporarily outside the roof gets the established
+ // cutaway, not a blocked or black screen.
+ const cameraRoom=plan.rooms.find(r=>!r.locked&&camera.position.x>=r.minX+.10&&camera.position.x<=r.maxX-.10&&camera.position.z>=r.minZ+.10&&camera.position.z<=r.maxZ-.10);
+ const span=Math.min(1,Math.abs(camera.position.x)/3.9);
+ const roof=cameraRoom?ROOM_SPRING:CORRIDOR_SPRING+(UNDERGROUND_APEX-CORRIDOR_SPRING)*Math.sqrt(1-span*span);
+ return camera.position.y<roof-.23;
 }
 function colorMesh(mesh,color){
  const c=Color3.FromHexString(palette[color]),rgba=new Float32Array(mesh.getTotalVertices()*4);
@@ -57,6 +64,21 @@ export function mountBasementEnvelope(scene,parent,plan,ashlarTexture){
    // the canonical sector is kept in front of this backing.
    detail("cap",door.x,3.66,door.z,.43,.12,door.width+.16);
    if(door.locked)detail("wood",door.x,2.745,door.z,.24,.23,door.width);
+ }
+ // The original stair vestibule is wider than the central hall and its
+ // visible walls ended earlier than the actual walkable rectangle. Close that
+ // exterior void at the existing navigable limit, never inside the floor.
+ const vestibuleStart=plan.walls.filter(w=>Math.abs(w.x)===X&&w.z>-.6&&w.z<0).reduce((z,w)=>Math.max(z,w.z+w.d*.5),1.0);
+ const vestibuleDepth=z1-vestibuleStart,vestibuleZ=(z1+vestibuleStart)*.5;
+ for(const side of [-1,1]){
+  const edge=side*hall.maxX;
+  stone("stone",edge+side*.17,ROOM_SPRING*.5,vestibuleZ,.34,ROOM_SPRING,vestibuleDepth+.08);
+  detail("stoneWarm",edge+side*.12,1.56,vestibuleZ,.22,.12,vestibuleDepth);
+  detail("cap",edge+side*.12,3.61,vestibuleZ,.22,.105,vestibuleDepth);
+  stone("vault",side*(X+hall.maxX)*.5,CORRIDOR_SPRING+.06,vestibuleZ,hall.maxX-X+.25,.17,vestibuleDepth+.17);
+  stone("stone",side*(X+hall.maxX)*.5,ROOM_SPRING*.5,z1,hall.maxX-X+.22,ROOM_SPRING,.32);
+  // Pilaster at the change of corridor width binds both wall systems.
+  detail("rib",side*(X+.07),1.79,vestibuleStart,.29,3.58,.34);
  }
  // True faceted barrel vault; repeated transverse ribs connect to spring
  // mouldings, rather than plates suspended over the scene.

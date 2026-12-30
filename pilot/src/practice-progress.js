@@ -1,3 +1,4 @@
+import {verifiedPracticeChallenge} from "./practice-challenge.js";
 // Pure supervised practice rules. No renderer or real-time dependencies.
 const spec=(id,name,lesson,x,z,approachX,color)=>Object.freeze({id:"practice-"+id,spell:id,label:name+" · alvo supervisionado",name,lesson,x,z,radius:1.35,approachX,color});
 export const PRACTICE_STATIONS=Object.freeze([
@@ -27,8 +28,9 @@ export function practiceAction(record,facts,action){
  const respond=(message,extra={})=>({handled:true,changed:false,practice:record,message,...extra});
  if(!facts.accessEvents?.includes("orientation-first-year"))return respond("Obtenha a autorização da sala supervisionada.");
  if(!facts.practiceLessons?.includes(station.spell))return respond("Domine a aula canônica de "+station.name+" antes de praticar neste alvo.");
- if(action.type==="interact")return respond(station.name+" • Use a conjuração contextual no alvo didático.");
+ if(action.type==="interact")return respond(station.name+" • Use a conjuração contextual no alvo didático. A primeira aplicação exige um desafio de controle.");
  if(action.type!=="cast"||action.spell!==station.spell)return respond("Este alvo foi preparado para "+station.name+".");
  if(record?.completed.includes(station.spell))return respond(descriptions[station.spell]+" Prática repetida; domínio já registrado.",{cast:station.spell,station});
+ if(!verifiedPracticeChallenge(action.challengeReceipt,station.spell))return respond("Demonstre mira e controle da força antes de aplicar o feitiço.",{challengeRequired:true,station});
  return {...respond(descriptions[station.spell]+" Aplicação ambiental registrada no grimório.",{cast:station.spell,station}),changed:true,practice:{version:1,completed:[...(record?.completed||[]),station.spell]}};
 }

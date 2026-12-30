@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {NullEngine,Scene,TransformNode} from "@babylonjs/core";
-import {HOUSE_PORTALS,housePortalByHouse,housePortalAvailable,mountHousePortals,housePortalAtlasEntries,paintHousePortalPins} from "./src/house-portals.js";
+import {HOUSE_PORTALS,housePortalByHouse,housePortalAvailable,mountHousePortals,housePortalAtlasEntries,paintHousePortalPins,RAIZALTA_VESTIBULE} from "./src/house-portals.js";
 import {blocked,plan} from "./src/reception.js";
 import {buildCastleMasterplan} from "./src/castle-masterplan.js";
 import {academicStateFromSave} from "./src/academic-access.js";
@@ -37,8 +37,18 @@ for(const own of HOUSE_PORTALS){
 }
 const engine=new NullEngine(),scene=new Scene(engine),parent=new TransformNode("test-parent",scene);
 const before=scene.meshes.length,matBefore=scene.materials.length;const mounted=mountHousePortals(scene,parent);
-assert.equal(mounted.snapshot().batches,9);assert.equal(scene.lights.length,0);
+assert.equal(mounted.snapshot().batches,13);assert.equal(scene.lights.length,0);
+const brumaMeshes=mounted.root.getChildMeshes().filter(m=>m.name.startsWith("Casa brumafria"));
+assert.equal(brumaMeshes.length,3);
+for(const mesh of brumaMeshes){mesh.computeWorldMatrix(true);assert(mesh.getBoundingInfo().boundingBox.maximumWorld.y<2.445,mesh.name+":"+mesh.getBoundingInfo().boundingBox.maximumWorld.y);}
 assert(mounted.snapshot().doors.every(d=>d.visible&&d.progress===0));
+assert(RAIZALTA_VESTIBULE.outerFace>=13.5);
+assert(blocked(RAIZALTA_VESTIBULE.outerFace,-27.4));
+assert(!blocked(11.7,-27.4));
+mounted.updateView({x:11.7,y:0,z:-27.4},{x:12.0,y:2.7,z:-23.8},{nearMode:true});
+assert(mounted.snapshot().alcove.outer&&mounted.snapshot().alcove.inner&&mounted.snapshot().alcove.ceiling);
+mounted.updateView({x:11.7,y:0,z:-27.4},{x:20,y:9,z:-23.8},{nearMode:false});
+assert(!mounted.snapshot().alcove.outer||!mounted.snapshot().alcove.ceiling);
 assert(mounted.open("aurora"));for(let i=0;i<10;i++)mounted.update(.1);
 assert.equal(mounted.snapshot().doors.find(d=>d.house==="aurora").progress,1);
 assert(mounted.snapshot().doors.filter(d=>d.house!=="aurora").every(d=>d.progress===0));

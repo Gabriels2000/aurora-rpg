@@ -233,7 +233,7 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
       const targets=section("Aplicações supervisionadas");
       for(const s of practice){
         const mastered=lessonRecord(normalizeLessonProgress(state.lessonProgress),s.lesson)?.completed===true;
-        addEntry(targets,{title:s.name,description:mastered?"Aula dominada. Demonstre a aplicação no alvo físico da sala de prática autorizada para registrar o feitiço.":"Conclua a aula canônica e demonstre a aplicação supervisionada; nenhum domínio foi concedido.",status:mastered?"available":"locked",badge:mastered?"Prática disponível":"Aula pendente",icon:"wand",locked:!mastered});
+        addEntry(targets,{title:s.name,description:mastered?"Aula dominada. Conclua o desafio de mira e controle e aplique o feitiço no alvo físico autorizado para registrá-lo.":"Conclua a aula canônica e demonstre a aplicação supervisionada; nenhum domínio foi concedido.",status:mastered?"available":"locked",badge:mastered?"Prática disponível":"Aula pendente",icon:"wand",locked:!mastered});
       }
     }
     const planned=section("Currículo previsto — indisponível");

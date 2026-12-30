@@ -24,15 +24,21 @@ for(const z of [3,-5,-17,-30,-40]){
 for(const [x,z,dx] of [[0,-12,1],[0,-26,-1],[0,-20.8,1],[0,-35,-1]]){
  const side=hits([x,3.40,z],[dx,0,0]);assert(side.length&&side[0].distance<4.1,"incomplete wall or header at "+z);
 }
+for(const side of [-1,1]){
+ const vestibule=hits([0,2.0,4.7],[side,0,0]);assert(vestibule.length&&vestibule[0].distance>=p.walkable[0].maxX-.05&&vestibule[0].distance<5,"vestibule border unclosed");
+ const corner=hits([side*4.35,2.0,4.7],[0,0,1]);assert(corner.length&&corner[0].distance<4,"rear vestibule gap");
+}
 for(const r of p.rooms){
- const up=hits([r.x,2,r.z],[0,1,0]);assert(up.length&&up[0].distance>1.4&&up[0].distance<2.2, "roof gap "+r.id);
+ const up=hits([r.x,2,r.z],[0,1,0]);assert(up.length&&up[0].distance>2.0&&up[0].distance<2.8, "roof gap "+r.id);
 }
 assert.equal(state().lockedCovered,4);assert.equal(state().coveredRooms,6);
 assert.deepEqual(trailActors(p,academicBlocked,academicLocation),oldActors);
 assert.deepEqual(trailAtlas({version:1,visits:[...TRAIL_STEPS],safePoint:"trail-landing"},p,academicBlocked,academicLocation).path,oldPath);
 for(const r of p.rooms.filter(r=>r.locked)){assert(academicBlocked(p.id,p.doors.find(d=>d.roomId===r.id).x,p.doors.find(d=>d.roomId===r.id).z,p));}
 position(0,12,15,0,1.4,0,1);assert(!state().active&&meshes.every(m=>!m.isEnabled()),"ortho keeps established cutaway");
-position(0,5,3,0,1.4,0);assert(!state().active,"transitional camera cannot be roof-obstructed");
+position(0,4.1,3,0,1.4,0);assert(state().active,"ordinary downward tilt should retain corridor interior");
+position(12.15,4.1,-6.25,11,1.4,-8.6);assert(state().active,"ordinary downward tilt should retain room interior");
+position(0,6.2,3,0,1.4,0);assert(!state().active,"transitional camera cannot be roof-obstructed");
 position(12.15,2.2,-20,0,1.4,-21);assert(!state().active,"camera cannot expose protected room interior");
 position(0,2.4,3,0,1.4,0);assert(state().active);
 const stats=sector.stats;assert(stats.batches<=11&&stats.triangles<25000);assert.equal(stats.surfaceTextures,4);

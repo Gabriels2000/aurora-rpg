@@ -1,3 +1,4 @@
+import {castleMagicTarget} from "./castle-magic-progress.js";
 // Pure preflight for the five already implemented spell IDs. It is a
 // presentation guard, NEVER a new authority or progress/permission engine.
 // The caller still computes and commits the existing canonical action.
@@ -49,7 +50,7 @@ export function planLote8Magic({spell,state={},mode="live",kind="free",room,orig
  if(mode!=="live")return fail("mode","Modo de conjuração inválido.");
  if(available!=="learned"&&!(kind==="practice"&&available==="practice_pending"))return fail("locked","Aprenda e demonstre este feitiço primeiro.");
  if(kind==="free"){
-  return spell==="lumen"||spell==="clarus"?success({spell,mode,kind,message:"Luz na varinha; nenhum objeto foi alterado."}):fail("target","Este feitiço exige o alvo supervisionado correspondente.");
+  return spell==="lumen"||spell==="clarus"?success({spell,mode,kind,message:"Luz na varinha; nenhum objeto foi alterado."}):fail("target","Este feitiço exige um objeto compatível: observe um mecanismo no castelo ou o alvo supervisionado.");
  }
  if(!actor||!finitePoint(actor))return fail("missing","Aproxime-se do alvo autorizado.");
  let anchor,destination,radius,requiresCommit=false;
@@ -58,6 +59,11 @@ export function planLote8Magic({spell,state={},mode="live",kind="free",room,orig
   if(room!=="academic-floor-4"||!s||s.spell!==spell||!sameAnchor(actor,practiceActor(s))||!authority?.handled||authority.cast!==spell||authority.station?.id!==s.id)
    return fail("target","Este alvo não está autorizado para essa aplicação supervisionada.");
   anchor=practiceActor(s);destination=point(s,2.06);radius=s.radius;requiresCommit=authority.changed===true;
+ }else if(kind==="castle-target"){
+  const t=castleMagicTarget(actor.id);
+  if(!t||t.room!==room||t.spell!==spell||!sameAnchor(actor,t)||!authority?.handled||authority.cast!==spell||authority.target?.id!==t.id||authority.changed!==true||!Number.isFinite(origin?.y)||Math.abs(origin.y)>.25)return fail("target","Este objeto não está autorizado para essa aplicação.");
+  if(!near(origin,t,t.radius)||!clearMagicLine(origin,t,isBlocked,{endpointAllowance:0}))return fail("approach","Aproxime-se pelo corredor autorizado, sem obstáculos.");
+  anchor=t;destination=t.target;radius=t.radius;requiresCommit=true;
  }else if(kind==="research"){
   const a=byId(RESEARCH_ACTORS,actor.id),r=authority?.rune?byId(RESEARCH_RUNES,authority.rune):null;
   if(!a||a.room!==room||!sameAnchor(actor,a)||!authority?.handled||authority.cast!==spell)return fail("target","A pesquisa não autorizou este efeito.");
@@ -80,7 +86,7 @@ export function planLote8Magic({spell,state={},mode="live",kind="free",room,orig
  // Supervised support half-size .425 + player capsule .34 (diagonal .941);
  // lantern3 has half-size .45 + capsule. Only these authored target types
  // get the bounded terminal support exclusion; unrelated targets do not.
- if(!clearMagicLine(origin,destination,isBlocked,{endpointAllowance:kind==="practice"||kind==="arrival-lantern"?.96:.55}))return fail("obstacle","Um obstáculo bloqueia o trajeto da magia.");
+ if(!clearMagicLine(origin,destination,isBlocked,{endpointAllowance:kind==="practice"||kind==="arrival-lantern"||kind==="castle-target"?.96:.55}))return fail("obstacle","Um obstáculo bloqueia o trajeto da magia.");
  return success({spell,mode,kind,room,actorId:actor.id,target:destination,requiresCommit,message:"Trajeto livre e alvo correspondente. A resolução permanece no motor existente."});
 }
 // To display an effect that represents a new saved achievement, the original

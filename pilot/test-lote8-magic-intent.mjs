@@ -1,3 +1,4 @@
+import {earnedPracticeReceipt} from "./test-practice-challenge-actions.mjs";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {gardenBlocked} from "./src/greenhouse-garden.js";
@@ -28,7 +29,8 @@ const geometry=(x,z)=>academicBlocked("academic-floor-4",x,z,physicalPlan);
 for(const s of PRACTICE_STATIONS){
  const action={type:"cast",room:"academic-floor-4",actor:s.id,spell:s.spell};
  const facts={registered:true,accessEvents:["orientation-first-year"],practiceLessons:LOTE8_MAGIC_IDS};
- const outcome=practiceAction(undefined,facts,action);assert.equal(outcome.cast,s.spell);assert(outcome.changed);
+ const pending=practiceAction(undefined,facts,action);assert(pending.challengeRequired&&!pending.changed&&!pending.cast);
+ const outcome=practiceAction(undefined,facts,{...action,challengeReceipt:earnedPracticeReceipt(s.spell)});assert.equal(outcome.cast,s.spell);assert(outcome.changed);
  const origin={x:s.approachX,z:s.z};
  const actualActor=practiceActor(s);
  const args={spell:s.spell,state:baseState,kind:"practice",room:"academic-floor-4",origin,actor:actualActor,authority:outcome,isBlocked:geometry};

@@ -1,0 +1,61 @@
+// Original environmental applications of three already mastered first-year
+// spells. Observation only: no new abilities, currencies, keys or permissions.
+const F=Object.freeze;
+function target(id,spell,name,label,room,place,x,z,tx,ty,tz,yaw,detail,clue,response){
+ return F({id,spell,name,label,room,place,x,z,radius:1.18,approach:true,kind:"castle-magic",
+   target:F({x:tx,y:ty,z:tz}),yaw,detail,clue,response});
+}
+export const CASTLE_MAGIC_TARGETS=F([
+ target("castle-ventus-vane","ventus","Ventus","Mostrador dos ventos","hall","Galeria de Clubes",
+  30.85,-55.8,31.78,1.48,-55.8,-Math.PI/2,
+  "O ar girou o mostrador e elevou a lâmina que ocultava sua marca de montagem. O artesão deixou um símbolo de três correntes convergentes.",
+  "Uma pequena roda de pás está ligada a uma cobertura articulada. O eixo responde ao ar, não à força sobre a lâmina.",
+  "A corrente de ar gira as pás. O mostrador eleva a cobertura e revela uma marca de montagem."),
+ target("castle-motus-plaque","motus","Motus","Placa sobre trilho","hall","Galeria da Taça das Casas",
+  -31.4,-57.8,-31.4,1.04,-58.48,0,
+  "Um deslocamento leve fez a placa deslizar no trilho. Sob ela havia uma marca de encaixe, usada para reposicionar a peça durante a manutenção.",
+  "A placa é leve e está presa a um trilho curto. Não é uma porta nem uma fechadura: há um pequeno espaço vazio à direita.",
+  "A placa desliza pelo trilho até a marca de parada. Uma gravação de encaixe aparece."),
+ target("castle-aqua-gauge","aqua","Aqua Minor","Recipiente de aferição","garden","Pátio da Fonte",
+  -2.40,-22.6,-3.02,.75,-22.6,Math.PI/2,
+  "A pequena quantidade de água elevou a boia até a marca do recipiente. O desenho registra a posição de referência dos instrumentos do pátio.",
+  "Junto à fonte há um pequeno recipiente vazio com uma boia e uma marca de referência. Não é necessário alterar a fonte inteira.",
+  "O recipiente recebe água. A boia sobe e alinha seu símbolo à marca de aferição.")
+]);
+export const castleMagicTarget=id=>CASTLE_MAGIC_TARGETS.find(t=>t.id===id)??null;
+export function validCastleMagic(record){
+ return record===undefined||!!record&&typeof record==="object"&&!Array.isArray(record)&&Object.keys(record).length===2&&record.version===1&&
+ Array.isArray(record.completed)&&record.completed.length>0&&record.completed.length<=CASTLE_MAGIC_TARGETS.length&&new Set(record.completed).size===record.completed.length&&record.completed.every(id=>!!castleMagicTarget(id));
+}
+const mastered=(spell,practice,facts)=>facts?.registered===true&&facts?.light===true&&facts.accessEvents?.includes("orientation-first-year")===true&&facts.practiceLessons?.includes(spell)===true&&practice?.completed?.includes(spell)===true;
+export function castleMagicCoherent(record,practice,facts){
+ return validCastleMagic(record)&&(record===undefined||record.completed.every(id=>mastered(castleMagicTarget(id).spell,practice,facts)));
+}
+export function salvageCastleMagic(record,practice,facts){
+ const completed=record?.version===1&&Array.isArray(record.completed)?[...new Set(record.completed)].filter(id=>{
+  const t=castleMagicTarget(id);return t&&mastered(t.spell,practice,facts);
+ }):[];
+ return completed.length?{version:1,completed}:undefined;
+}
+export const castleMagicNotes=record=>validCastleMagic(record)?CASTLE_MAGIC_TARGETS.filter(t=>record?.completed.includes(t.id)).map(t=>({title:t.label,place:t.place,detail:t.detail})):[];
+export const castleMagicAtlasRecords=record=>validCastleMagic(record)?CASTLE_MAGIC_TARGETS.filter(t=>record?.completed.includes(t.id)).map(t=>({id:t.id,sector:t.room,label:t.label,x:t.x,z:t.z,type:"Aplicação mágica registrada"})):[];
+// Output is computed transactionally. Caller must independently preflight
+// reachability and line of sight against the live sector before saving.
+export function castleMagicAction(record,practice,facts,action){
+ const t=castleMagicTarget(action?.actor);
+ if(!t||t.room!==action.room)return {handled:false,changed:false,record,message:""};
+ const respond=(message,extra={})=>({handled:true,changed:false,record,message,...extra});
+ if(!castleMagicCoherent(record,practice,facts))return respond("O registro de observações precisa ser recuperado.");
+ if(!facts?.registered||!facts.light)return respond("Observe este objeto após concluir a chegada à Academia.");
+ const p=action.position;
+ if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.z)||!Number.isFinite(p.y)||Math.abs(p.y)>.25||Math.hypot(p.x-t.x,p.z-t.z)>t.radius+.08)return respond("Aproxime-se do objeto pelo corredor autorizado.");
+ if(action.type==="interact"){
+  if(record?.completed.includes(t.id))return respond(t.detail+" Observação já registrada no grimório.");
+  return respond(t.clue+(mastered(t.spell,practice,facts)?" Use "+t.name+" no suporte.":" Aprenda e demonstre o feitiço correspondente antes de tentar."));
+ }
+ if(action.type!=="cast")return respond("Observe o objeto e escolha o feitiço apropriado.");
+ if(action.spell!==t.spell)return respond("Este efeito não corresponde à função do objeto. "+t.clue);
+ if(!mastered(t.spell,practice,facts))return respond(t.name+" ainda não foi dominado. Conclua sua aula e a aplicação supervisionada.");
+ if(record?.completed.includes(t.id))return respond(t.detail+" Observação já registrada; nenhuma recompensa adicional.",{target:t});
+ return {handled:true,changed:true,record:{version:1,completed:[...(record?.completed??[]),t.id]},message:t.response+" Observação registrada no grimório e no atlas.",cast:t.spell,target:t};
+}

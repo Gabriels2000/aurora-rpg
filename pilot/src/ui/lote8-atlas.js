@@ -1,3 +1,4 @@
+import {castleMagicAtlasRecords} from "../castle-magic-progress.js";
 // Lightweight, read-only architectural atlas. No extra render camera,
 // world mutation, travel, permissions, persistent save schema or asset.
 import {discoveries} from "../exploration.js";
@@ -8,8 +9,8 @@ const byId=(master,id)=>master?.sectors?.find(s=>s.id===id);
 const MODE_LABEL=Object.freeze({"house-portal":"Entrada da comunal","house-portal-return":"Retorno pela comunal","physical-stair":"Escada física","atrium-physical-route":"Escadaria física do Átrio","atrium-physical-return":"Retorno físico do Átrio","physical-stair-return":"Escada física de retorno","stairs-menu":"Menu de escadaria","orientation-door":"Porta de orientação","room-link":"Passagem da sala","ceremony-portal":"Portal da cerimônia",portal:"Portal",gate:"Portão",return:"Retorno"});
 const compactLabel=s=>String(s.label).replace(/^\d+º nível\s*·\s*/,"");
 const knownModes=Object.keys(MODE_LABEL);
-export function recordedAtlasDiscoveries({items=[],portraitPassage,fieldNotes}={}){
- const found=[];
+export function recordedAtlasDiscoveries({items=[],portraitPassage,fieldNotes,castleMagic}={}){
+ const found=[...castleMagicAtlasRecords(castleMagic)];
  const ids=new Set((Array.isArray(items)?items:[]).map(x=>x?.id));
  for(const d of discoveries)if(ids.has(d.id))found.push({id:d.id,sector:"hall",label:d.item.name,x:d.x,z:d.z,type:"Registro encontrado"});
  if(portraitPassage?.version===1&&portraitPassage.discovered===true&&typeof portraitPassage.open==="boolean")found.push({id:PORTRAIT_PASSAGE.id,sector:"hall",label:PORTRAIT_PASSAGE.label,x:PORTRAIT_PASSAGE.x,z:(PORTRAIT_PASSAGE.portraitZ+PORTRAIT_PASSAGE.trophyZ)/2,type:portraitPassage.open?"Passagem descoberta · aberta":"Passagem descoberta · fechada"});

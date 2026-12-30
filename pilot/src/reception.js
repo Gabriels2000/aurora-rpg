@@ -825,7 +825,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
       atrium.updateView(position,camera,options);
       const dx=camera.x-position.x,dz=camera.z-position.z;
       const now=performance.now()*.001;
-      housePortals.update(now-housePortalTime);housePortalTime=now;
+      housePortals.update(now-housePortalTime);housePortalTime=now;housePortals.updateView(position,camera,options);
       doors.update(position,now);
       portraitPassage.update(now);
       castleLife.update(position,now);

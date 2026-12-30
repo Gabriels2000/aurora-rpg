@@ -1,3 +1,4 @@
+import {earnedPracticeReceipt} from "./test-practice-challenge-actions.mjs";
 import assert from "node:assert/strict";
 import {validatePortableJourney} from "./src/journey.js";
 import {LESSONS,emptyLessonProgress} from "./src/lesson-engine.js";
@@ -242,7 +243,8 @@ for(const s of PRACTICE_STATIONS){
  assert(!applyPracticeAction(practice,narrativeFacts(base,wallet),action).changed);
  assert(!applyPracticeAction(practice,examFacts,{...action,room:"court"}).handled);
  assert(!applyPracticeAction(practice,examFacts,{...action,spell:"lumen"}).changed);
- const result=applyPracticeAction(practice,examFacts,action);assert(result.changed&&result.cast===s.spell);practice=result.progress;
+ const pending=applyPracticeAction(practice,examFacts,action);assert(pending.challengeRequired&&!pending.changed&&!pending.cast);
+ const result=applyPracticeAction(practice,examFacts,{...action,challengeReceipt:earnedPracticeReceipt(s.spell)});assert(result.changed&&result.cast===s.spell);practice=result.progress;
  assert(!applyPracticeAction(practice,examFacts,action).changed);assert.deepEqual(practice.research,exam.research);
  accepts("supervised spell "+s.spell,backup(pos("academic-floor-4",s.approachX,s.z),{...assessedStory,narrativeProgress:practice},twoPages));
 }

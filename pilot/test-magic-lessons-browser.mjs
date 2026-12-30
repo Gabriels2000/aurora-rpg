@@ -1,3 +1,4 @@
+import {playPracticeChallenge} from "./test-practice-challenge-actions.mjs";
 import {tapLessonAction} from "./lesson-test-actions.mjs";
 // Real UI actions only after the arrival fixture; no seeded lesson progress.
 import assert from "node:assert/strict";
@@ -84,7 +85,7 @@ try{
  for(const station of PRACTICE_STATIONS){
    await near(p,station.id,station.approachX,station.z);
    assert((await p.locator("#touchInteract").innerText()).includes(station.name.toUpperCase()));
-   await touch(p);await msg(p,"Aplicação ambiental registrada");
+   await touch(p);await playPracticeChallenge(p,station.spell);await msg(p,"Aplicação ambiental registrada");
    assert.equal((await p.evaluate(()=>window.__auroraDebug.getCastPresentation())).variant,station.spell);
    await p.waitForFunction(id=>window.__auroraDebug.getPracticeStatus().some(s=>s.id===id&&s.done&&s.casts===1),station.id,{timeout:15000,polling:100});
    const angle=await p.evaluate(s=>{const p=window.__auroraDebug.player;const target=Math.atan2(s.x-p.position.x,s.z-p.position.z);return Math.abs(Math.atan2(Math.sin(target-p.rotation.y),Math.cos(target-p.rotation.y)));},station);
@@ -104,7 +105,7 @@ try{
  assert.deepEqual(await p.evaluate(()=>window.__auroraDebug.getPracticeStatus()),[]);
  await p.reload({waitUntil:"domcontentloaded"});await ready(p,"hall");assert.deepEqual((await story(p)).narrativeProgress.spellPractice,practice);
  await p.locator("#compass").tap();const book=await p.locator("#bookPages").innerText();
- assert(book.includes("Corrente de ar; aplicação demonstrada")&&book.includes("Deslocamento leve; aplicação demonstrada")&&book.includes("Água em pequena escala; aplicação demonstrada"));
+ assert(book.includes("Corrente de ar; após a prática")&&book.includes("Deslocamento leve; procure peças móveis")&&book.includes("Água em pequena escala; examine recipientes"));
  await p.locator("#bookClose").tap();await p.locator("#journeyButton").tap();
  console.log("VENTUS_MOTUS_AQUA_REAL_TOUCH_TARGETS_VISUAL_RESPONSE_REPEAT_RESOURCE_GATE_PASS",JSON.stringify({drawCalls:perf.drawCalls,lights:perf.activeLights,estimateMiB:perf.estimatedSceneResourceMiB}));
  const [download]=await Promise.all([p.waitForEvent("download"),p.locator("#exportSave").tap()]);
