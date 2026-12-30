@@ -44,8 +44,18 @@ export function vaultGeometry(plan){
     for(const sign of [-1,1])block(sign*3.23,5.19,z,1.66,.2,.23,oak,-sign*.8);
   }
   for(const r of plan.rooms){
-    if(r.locked||dedicated.has(r.id)||openAir.test(r.id))continue;
-    const w=r.maxX-r.minX,d=r.maxZ-r.minZ,x=r.x,z=(r.minZ+r.maxZ)/2;
+    if(r.locked||dedicated.has(r.id))continue;
+    if(openAir.test(r.id)){
+      if(r.kind==="training"){
+        for(const offset of [-.32,-.16,0,.16,.32]){
+          const px=(r.minX+r.maxX)/2+offset*(r.maxX-r.minX);
+          fanlight({pos,norm,colors,idx},px,4.43,r.minZ+.26,1.18,["377f90","a14056","f5ba76"]);
+          block(px,3.04,r.minZ+.25,2.88,.15,.45,gold);
+        }
+      }
+      continue;
+    }
+    const w=r.maxX-r.minX,d=r.maxZ-r.minZ,x=(r.maxX+r.minX)/2,z=(r.minZ+r.maxZ)/2;
     const library=["library","archive","mezzanine"].includes(r.kind);
     const banquet=r.kind==="banquet",celestial=["observatory","clock","runes"].includes(r.kind);
     const high=r.monumental?10.6:top;

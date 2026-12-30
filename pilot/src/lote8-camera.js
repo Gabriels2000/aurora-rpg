@@ -123,7 +123,7 @@ export function makeLote8Camera({camera,getPlayer,getZone,isBlocked,getRoom,stor
   camera.alpha=a;camera.beta=b;camera.radius=distance;
   const pose=nearPose(p,a,b,distance,nearProfile);camera.target.set(pose.target.x,pose.target.y,pose.target.z);// Preserve vertical context as the collision sweep retracts the boom.
   const aspect=Math.abs(camera.getEngine?.().getAspectRatio?.(camera)||saved.aspect);
-  const span=2.32+.24*clamp(1-aspect,0,1);
+  const span=2.87+.24*clamp(1-aspect,0,1);
   const framing=clamp(2*Math.atan(span/distance),NEAR_CAMERA.fov,1.68);
   camera.fov=nearProfile===ATRIUM_NEAR_PROFILE?lerp(framing,Math.max(framing,1.18),clamp((b-1.43)/.89,0,1)):framing;
   const entering=transition?.kind==="enter",exiting=transition?.kind==="exit";

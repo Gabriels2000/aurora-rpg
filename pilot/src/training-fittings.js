@@ -6,12 +6,12 @@ export function trainingFittings(r,props,{box,cyl,taper,foil,shield,palette}){
  const arena=r.kind==="arena";
  const trim=arena?wine:cloth;
  const wall=minZ+.205;
- const span=maxX-minX;
+ const span=2*(maxX-x);
  // Inlaid perimeter, marked lanes and radiating brass distance marks.
  for(const sign of [-1,1]){
    for(const [width,y,tone] of [[.44,.038,trim],[.028,.042,brass]]){
      const inset=width>.1?.84:.675;
-     foil(tone,x,y,sign<0?minZ+inset:maxZ-inset,span-1.22,width,Math.PI/2);
+     foil(tone,(minX+maxX)/2,y,sign<0?minZ+inset:maxZ-inset,maxX-minX-1.22,width,Math.PI/2);
      foil(tone,sign<0?minX+inset:maxX-inset,y,z,width,maxZ-minZ-1.22,Math.PI/2);
    }
    for(const end of [-1,1]){
@@ -85,6 +85,49 @@ export function trainingFittings(r,props,{box,cyl,taper,foil,shield,palette}){
      for(const y of [.74,2.63])box(brass,u,y,wall+.11,.62,.053,.045);
      box(ivory,u,1.82,wall+.127,.31,.31,.035,.785);
      box(dark,u,1.82,wall+.15,.19,.19,.028,.785);
+   }
+ }
+}
+
+// The safety aisle between the two work rows stays unobstructed.
+export function workshopStations(r){
+ const x=r.minX+3.05;
+ return [
+  [x,r.z-3.8,"optics","Examinar o visor","As duas lentes têm diâmetros diferentes. A maior enquadra o alvo inteiro. A menor isola a marca central."],
+  [x+4.1,r.z-3.8,"plates","Comparar escudos","As placas de treino guardam marcas de impactos excêntricos. Observe como as bordas se deformam mais que o centro reforçado."],
+  [x,r.z+3.8,"case","Inspecionar o estojo","As travas de latão fecham em sentidos opostos para que o estojo não se abra durante o transporte."],
+  [x+4.1,r.z+3.8,"records","Ler o registro de treino","Três tentativas foram desenhadas no papel. As duas primeiras caíram à esquerda. Na última, o estudante alinhou os pés antes de erguer a mão."]
+ ].map(([x,z,key,label,message])=>({kind:"training-bench",key,label,message,x,z,w:3.1,d:1.52,h:.91,solid:true}));
+}
+export function trainingBench(f,{box,cyl,shield,palette}){
+ const {x,z,key}=f,{wood,brass,dark,ivory,cloth,wine,glow}=palette;
+ box(wood,x,.86,z,3.1,.14,1.52);
+ box(brass,x,.775,z,3.04,.047,1.49);
+ for(const s of [-1,1]){
+   for(const t of [-1,1])box(wood,x+s*1.32,.39,z+t*.58,.185,.78,.185);
+   box(wood,x+s*1.32,.23,z,.18,.16,1.34);
+   box(dark,x+s*1.32,.13,z+.58,.21,.15,.22);
+ }
+ box(wood,x,.29,z,2.68,.12,.16);
+ box(cloth,x,.938,z,2.72,.015,1.24);
+ for(let i=0;i<3;i++){
+   const u=x+(i-1)*.86;
+   if(key==="plates"){
+     box(wood,u,1.26,z,.08,.66,.12);
+     shield(u,1.43,z+.14,.7,.82,[wine,cloth,dark][i]);
+   }else if(key==="optics"){
+     cyl(brass,u,1.25,z,.11,.63,8);
+     cyl(dark,u,1.55,z,u===x?.61:.43,.23,12,Math.PI/2);
+     cyl(glow,u,1.55,z+.127,u===x?.47:.30,.035,12,Math.PI/2);
+   }else if(key==="case"){
+     box(wood,u,1.22,z,.74,.52,.82);
+     for(const s of [-1,1])box(brass,u+s*.22,1.22,z,.063,.55,.85);
+     box(dark,u,1.26,z+.42,.20,.14,.05);
+   }else{
+     box(ivory,u,.978,z,.73,.056,.97);
+     for(let j=0;j<4;j++)box(dark,u,1.011,z+.08*j,.53,.008,.022);
+     cyl(wine,u,1.024,z-.22,.24,.035,10);
+     cyl(brass,u+(2-i)*.035,1.051,z-.22,.068,.029,8);
    }
  }
 }

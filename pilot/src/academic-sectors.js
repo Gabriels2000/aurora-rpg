@@ -1,4 +1,4 @@
-import {trainingFittings} from "./training-fittings.js";
+import {trainingFittings,trainingBench,workshopStations} from "./training-fittings.js";
 import studyModels from "./defense-cast.json" with {type:"json"};
 import {mountAcademicVaults} from "./academic-vaults.js";
 import {MAINTENANCE_ROOM} from "./maintenance-license.js";
@@ -211,9 +211,11 @@ export function academicPlan(id,state={}){
     const a=wide?-half:side<0?-half:hallHalf,b=wide?half:side<0?-hallHalf:half;
     const extended=wide&&MONUMENTAL_ROOMS.has(r.id),legacyMinZ=extended?maxZ-legacyWideDepth:minZ;
     const legacyRoom={...r,side,wide,minX:a,maxX:b,minZ:legacyMinZ,maxZ,x:(a+b)/2,z:(legacyMinZ+maxZ)/2,locked:!canAccessAcademicRoom(id,r.id,state)};
-    const room=extended?{...legacyRoom,minZ,monumental:Object.freeze({minZ,legacyMinZ,legacyMaxZ:maxZ,areaRatio:(maxZ-minZ)/(maxZ-legacyMinZ),centerZ:(minZ+maxZ)/2})}:legacyRoom;
+    const room=extended?{...legacyRoom,minZ,monumental:Object.freeze({minZ,legacyMinZ,legacyMaxZ:maxZ,areaRatio:(maxZ-minZ)/(maxZ-legacyMinZ),centerZ:(minZ+maxZ)/2})}:{...legacyRoom};
+    const workshop=r.id==="patio_de_treinamento";
+    if(workshop)room.minX-=10;
     rooms.push(room);
-    walkable.push(rect(a-(wide?0:side>0?.85:0),b+(wide?0:side<0?.85:0),minZ,maxZ+(wide?.85:0)));
+    walkable.push(rect(room.minX-(wide?0:side>0?.85:0),b+(wide?0:side<0?.85:0),minZ,maxZ+(wide?.85:0)));
     const doorWidth=wide?5.6:3.05;
     if(wide){
       const doorZ=maxZ,wallZ=(minZ+maxZ)/2;addWall(-half,wallZ,.34,maxZ-minZ);addWall(half,wallZ,.34,maxZ-minZ);addWall(0,minZ,2*half+.34,.34);
@@ -222,16 +224,20 @@ export function academicPlan(id,state={}){
       if(room.locked)obstacles.push({...boxRect(0,doorZ,doorWidth,.42),id:"locked-"+r.id});
       actor("academic-door-"+r.id,r.label,0,doorZ+1.25,{kind:"door",roomId:r.id,locked:room.locked,message:academicLockReason(id,r.id,state)||("Entrada de "+r.label)});
     }else{
-      const doorX=side*hallHalf;const outer=side*half;addWall(outer,room.z,.34,maxZ-minZ);
+      const doorX=side*hallHalf;const outer=workshop?room.minX:side*half;addWall(outer,room.z,.34,maxZ-minZ);
       addWall(room.x,minZ,half-hallHalf+.34,.34);addWall(room.x,maxZ,half-hallHalf+.34,.34);
+      if(workshop)for(const zz of [minZ,maxZ])addWall(a-5,zz,10,.34);
       const len=(maxZ-minZ-doorWidth)/2;addWall(doorX,minZ+len/2,.36,len);addWall(doorX,maxZ-len/2,.36,len);
       doors.push({roomId:r.id,locked:room.locked,axis:"x",x:doorX,z:room.z,width:doorWidth});
       if(room.locked)obstacles.push({...boxRect(doorX,room.z,.42,doorWidth),id:"locked-"+r.id});
       actor("academic-door-"+r.id,r.label,side*(hallHalf-1.2),room.z,{kind:"door",roomId:r.id,locked:room.locked,message:academicLockReason(id,r.id,state)||("Entrada de "+r.label)});
     }
-    const roomProps=[...furnishings(legacyRoom),...monumentalFixtures(room)];props.push(...roomProps);
+    const roomProps=[...furnishings(legacyRoom),...monumentalFixtures(room),...(workshop?workshopStations(room):[])];props.push(...roomProps);
     for(const p of roomProps)if(p.solid)obstacles.push({...boxRect(p.x,p.z,p.w,p.d),id:p.kind+"-"+r.id});
     if(!room.locked){
+      for(const f of roomProps.filter(p=>p.kind==="training-bench")){
+        actor("observe-"+f.key,f.label,f.x,f.z+Math.sign(room.z-f.z)*1.52,{kind:"observation",roomId:r.id,message:f.message,radius:1.14});
+      }
       // Every room has an explicit interaction anchor on the clear central axis.
       actor("academic-info-"+r.id,r.label,room.x,room.z,{kind:"info",roomId:r.id,message:r.id===MAINTENANCE_ROOM?"Entrada de manutenção • Confira as placas de serviço e os guardas da passagem. Sua licença permite apenas esta sala; Terraço, Cúpula e Mirante continuam interditados.":MESSAGE[room.kind],radius:1.9});
       if(r.link)actor("academic-link-"+r.link,"Escadaria · "+academicById(r.link).label,room.x,room.z+2.4,{kind:"link",destination:r.link,radius:1.45});
@@ -246,7 +252,7 @@ export function academicPlan(id,state={}){
   }
   if(wideRoom)addRoom(wideRoom,0,north,corridorEnd,true);
   else addWall(0,corridorEnd-.05,2*hallHalf+.34,.34);
-  const bounds=rect(-half-.6,half+.6,north-.6,8.15);
+  const bounds=rect(Math.min(-half,...rooms.map(r=>r.minX))-.6,half+.6,north-.6,8.15);
   const result={id,definition:def,accessible:available,bounds,walkable,obstacles,walls,doors,rooms,props,anchors,actors,entry};
   // One authoritative immutable plan per set of permissions; render and collision share it.
   for(const items of [walkable,obstacles,walls,doors,rooms,props,actors]){items.forEach(Object.freeze);Object.freeze(items);}
@@ -962,6 +968,7 @@ export function makeAcademicSector(scene,id,state={}){
     const {x,z,w,d,h}=f,r=roomFor(f),rid=r?.id??"",kind=r?.kind??"";
     const key=rid+":"+f.kind,i=propCount.get(key)??0;propCount.set(key,i+1);
     switch(f.kind){
+      case "training-bench":trainingBench(f,{box,cyl,shield,palette:disciplinePalette});break;
       case "desk":case "reading":case "rune":case "lab":case "mineral":case "counter":case "demo":{
         if(f.kind==="desk"&&(kind==="guidance"||kind==="staff")){
           if(kind==="staff"){
