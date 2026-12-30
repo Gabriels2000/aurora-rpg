@@ -1,3 +1,4 @@
+import {estimateMeshGeometryBytes} from "./geometry-telemetry.js";
 import {FORBIDDEN_SECTOR,FORBIDDEN_ROOM,FORBIDDEN_GHOST,FORBIDDEN_IDS,eligibleForbidden,forbiddenNote,forbiddenAction,forbiddenHeight,inForbidden,detectedByPatrol,mountForbiddenLibrary} from "./forbidden-library.js";
 import {DETENTION_ROOM,DETENTION_SECTOR,DETENTION_SUPERVISOR,DETENTION_SUPERVISOR_POINT,emptyDetention,restoreDetention,detentionCoherent,detentionView,detentionSummary,currentDetention,assignDetentionRecord,detentionAction,detentionTaskActor} from "./detention.js";
 import {mountDetentionWorld} from "./detention-world.js";
@@ -3700,12 +3701,7 @@ window.__auroraDebug = {
     let estimatedGeometryBytes=0, estimatedTextureBytes=0;
     for(const mesh of scene.meshes){
       if(!mesh.isEnabled())continue;
-      for(const kind of mesh.getVerticesDataKinds?.()||[]){
-        const data=mesh.getVerticesData(kind);
-        if(data?.byteLength)estimatedGeometryBytes+=data.byteLength;
-      }
-      const indices=mesh.getIndices?.();
-      if(indices?.byteLength)estimatedGeometryBytes+=indices.byteLength;
+      estimatedGeometryBytes+=estimateMeshGeometryBytes(mesh);
     }
     for(const texture of scene.textures){
       const size=texture.getSize?.();

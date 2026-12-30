@@ -70,7 +70,17 @@ async function inspectRelic(d){
   return !!a?.visible&&JSON.stringify([a.position,a.rotation,a.accent])!==JSON.stringify([position,rotation,accent]);
  },before,{timeout:15000});
  const state=(await saved()).narrativeProgress.forbiddenLibrary;
+ await shot(d.id+"-classic");
  await nearCamera();await shot(d.id+"-third-person");
+ // Use the public touch-look control to frame the relic beside Gabriel
+ // instead of hiding the artifact directly behind his head.
+ const cdp=await context.newCDPSession(page);
+ try{
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:420,y:245,id:1}]});
+  for(let i=1;i<=8;i++)await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:420+i*12,y:245-i*18,id:1}]});
+ }finally{await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await cdp.detach();}
+ await page.waitForFunction(()=>{const c=window.__auroraDebug.getCameraModeStatus();return c.mode==="near"&&!c.transition&&c.beta<1.18;},null,{timeout:15000});
+ await shot(d.id+"-detail");
  await page.locator("#technicalHudToggle").tap();await page.locator("#cameraNearMode").tap();
  await page.waitForFunction(()=>{const c=window.__auroraDebug.getCameraModeStatus();return c.mode==="classic"&&!c.transition;},null,{timeout:30000});
  await page.waitForFunction(id=>window.__auroraDebug.getNearbyActor()===id,d.id,{timeout:15000});
