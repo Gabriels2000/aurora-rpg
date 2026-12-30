@@ -3967,7 +3967,7 @@ function guidePath(map,target){
 }
 function updateWorldGuide(path){
  // Cheap HTML marker for a validated nearby segment; no second camera, mesh or light.
- if(!guidedSector||!path||path.length<2||Math.hypot(path[1].x-player.position.x,path[1].z-player.position.z)<1.5||pauseMovement||panoramaMode||dialogOpen||restoring||transitionBusy||document.querySelector("dialog[open],#aurora-after-courtyard")||document.getElementById("technicalHud")?.open){
+ if(!path||path.length<2||pauseMovement||panoramaMode||dialogOpen||restoring||transitionBusy||document.querySelector("dialog[open],#aurora-after-courtyard")||document.getElementById("technicalHud")?.open){
   setUiHidden(worldGuide,true);return;
  }
  const pos=path[1],w=engine.getRenderWidth(),h=engine.getRenderHeight();
@@ -3985,7 +3985,7 @@ guideButton.addEventListener("click",()=>{
  const master=liveGuideMaster();if(!nextSectorEdge(master,activeRoom(),atlasSector))return;
  guidedSector=atlasSector;guideCache=null;syncGuideButtons();mapDialog.close();renderMiniMap();
 });
-clearGuideButton.addEventListener("click",()=>{guidedSector=null;guideCache=null;syncGuideButtons();updateWorldGuide(null);drawAtlas();});
+clearGuideButton.addEventListener("click",()=>{guidedSector=null;guideCache=null;syncGuideButtons();drawAtlas();});
 const atlasCartography=mountAtlasCartography(mapDialog,{selectSector:selectAtlasSector,canvas:atlasCanvas});
 const atlasLabels={
   [CORUJAL_ID]:corujalPlan.rooms.map(r=>[r.label,r.x,r.z,r.bounds.maxX-r.bounds.minX]),
@@ -4915,8 +4915,16 @@ window.addEventListener("resize", resizeRenderer, { passive: true });
 window.addEventListener("orientationchange", resizeRenderer, { passive: true });
 window.visualViewport?.addEventListener("resize", resizeRenderer, { passive: true });
 
+// The lesson dialog is a full modal: rendering the 3D scene behind its
+// backdrop only burns GPU/CPU (on software WebGL it starves the very taps
+// and traces the lesson needs). Freeze the canvas while it is open; the
+// scene resumes untouched on close. Other dialogs that show the world
+// (practice, demos) keep rendering.
+let lessonDialogEl = null;
 const renderFrame = () => {
   if (document.hidden || engine.isDisposed) return;
+  lessonDialogEl ??= document.getElementById("lessonDialog");
+  if (lessonDialogEl?.open) return;
   try { scene.render(); }
   catch (error) { window.__auroraRenderError = String(error?.stack || error); setFatalError(error, "Falha durante a renderização do cenário"); }
 };
