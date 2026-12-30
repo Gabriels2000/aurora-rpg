@@ -25,7 +25,7 @@ const state={questStep:6,registration:5,selectedHouse:"Aurora",spellUnlocked:tru
 const plan=academicPlan("academic-floor-4",state);
 for(const reducedMotion of [false,true]){
  const parent=new TransformNode("practice-test",scene),station=mountPracticeStations(scene,parent,plan,{reducedMotion});
- assert.equal(station.actors.length,4);assert(station.actors.every(a=>!academicBlocked(plan.id,a.x,a.z,plan)));
+ assert.equal(station.actors.length,8);assert(station.actors.every(a=>!academicBlocked(plan.id,a.x,a.z,plan)));
  for(const s of PRACTICE_STATIONS)assert(academicBlocked(plan.id,s.x,s.z,plan),"Station must reuse an existing solid stand");
  const before=station.snapshot();
  for(const s of PRACTICE_STATIONS){station.cast(s.spell,0);station.update(SUPERVISED_RESPONSE_DELAY_MS-1);if(!reducedMotion)assert(!station.snapshot().find(r=>r.id===s.id).done);station.update(SUPERVISED_RESPONSE_DELAY_MS+1100);}

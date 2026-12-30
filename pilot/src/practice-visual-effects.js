@@ -2,8 +2,8 @@
 // anchor supplied by gameplay and terminates at the authorized world target.
 // No lights, audio, texture, automatic rewards or physics are added.
 import {Color3,Mesh,MeshBuilder,StandardMaterial,TransformNode,Vector3,VertexBuffer,VertexData} from "@babylonjs/core";
-const SPELLS=new Set(["ventus","motus","aqua","flamma_minor"]),SEGMENTS=16,SIDES=6,STRANDS=3;
-const palette={ventus:"#7fe9c0",motus:"#bd86ff",aqua:"#35d0ff",flamma_minor:"#ff984e"};
+const SPELLS=new Set(["ventus","motus","aqua","flamma_minor","aeris_levitas","sphaera","custodia_minor","refectio_minor"]),SEGMENTS=16,SIDES=6,STRANDS=3;
+const palette={ventus:"#7fe9c0",motus:"#bd86ff",aqua:"#35d0ff",flamma_minor:"#ff984e",aeris_levitas:"#a9f3ce",sphaera:"#eea9ca",custodia_minor:"#68b8f3",refectio_minor:"#f1dca0"};
 const clamp=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
 export const SUPERVISED_CAST_SECONDS=2.6;
@@ -61,7 +61,7 @@ export function makePracticeVisual(scene){
    // narrow authorized approach; alpha fades rather than clearing depth.
    for(let strand=0;strand<STRANDS;strand++)for(let i=0;i<=SEGMENTS;i++){
     const u=(i/SEGMENTS)*reach,center=tip.add(delta.scale(u));
-    center.y+=Math.sin(Math.PI*u)*(spell==="aqua"?.28:spell==="ventus"?.14:spell==="flamma_minor"?.18:.08);
+    center.y+=Math.sin(Math.PI*u)*(spell==="aqua"?.28:spell==="ventus"?.14:spell==="aeris_levitas"?.37:spell==="flamma_minor"?.18:.08);
     const wave=Math.sin(Math.PI*u),turn=2*Math.PI*(u*(spell==="ventus"?1.35:spell==="aqua"?.65:.18)+strand/STRANDS-t*(spell==="ventus"?.65:.25));
     const off=spread*wave;
     center.addInPlace(side.scale(Math.cos(turn)*off)).addInPlace(up.scale(Math.sin(turn)*off));
@@ -73,7 +73,7 @@ export function makePracticeVisual(scene){
    trail.updateVerticesData(VertexBuffer.PositionKind,positions,true,false);trail.updateVerticesData(VertexBuffer.NormalKind,normals,false,false);
   }
   head.copyFrom(tip).addInPlace(delta.scale(reach));
-  head.y+=Math.sin(Math.PI*reach)*(spell==="aqua"?.28:spell==="ventus"?.14:spell==="flamma_minor"?.18:.08);
+  head.y+=Math.sin(Math.PI*reach)*(spell==="aqua"?.28:spell==="ventus"?.14:spell==="aeris_levitas"?.37:spell==="flamma_minor"?.18:.08);
   state={active:true,wandVisible:true,trailVisible:trail.isEnabled(),source:xyz(startPoint),tip:xyz(tip),head:xyz(head),target:xyz(target),phase:phase.phase,alpha};
   return true;
  }

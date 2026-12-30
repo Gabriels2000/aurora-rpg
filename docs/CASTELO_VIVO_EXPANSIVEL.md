@@ -84,12 +84,12 @@ Os 41 nomes abaixo vêm de `pilot/data/world.json`. Os anos indicam a janela de 
 | 28 | Grande Salão e Refeitório | 1 | Primeira rotina escolar após chegada | Refeições como interação, encontros e eventos | equipe de cozinha A DEFINIR; estudantes | Lustres e mesas revelados; 1,0–1,8 MB |
 | 29 | Salão de Convivência | 1 | Seleção de casa e primeiro período livre | Conversa, descanso, amizade e atividades sociais | estudantes/monitores A DEFINIR | Brasão da casa acende; social 1,0–1,8 MB |
 | 30 | Galeria de Clubes | 2 | Descobrir interesses e receber convite de clube | Inscrição, reuniões, projetos e missões de clube | líderes de clube A DEFINIR | Placas de clubes revelam; 0,7–1,4 MB |
-| 31 | Enfermaria | 1 | Orientação de segurança e acesso autorizado | Recuperação de condição de jogo e orientação de bem-estar | responsável da enfermaria A DEFINIR | Símbolo de cuidado; 0,3–0,8 MB |
+| 31 | Enfermaria | 1 | Orientação de segurança e acesso autorizado | Recuperação de condição de jogo e orientação de bem-estar | Ivena Salgueiral e Noemi Alvarenga (enfermeiras) | Símbolo de cuidado; 0,3–0,8 MB |
 | 32 | Orientação Acadêmica | 1 | Primeiro registro escolar | Consultar notas, recuperação, apoio e plano de estudos | orientador A DEFINIR | Livro de registros; 0,3–0,8 MB |
 | 33 | Pátio da Academia | 1 | Abertura inicial do jogo | Exploração, encontro com Elowen, mural, lanternas e portal | Elowen; estudantes | Já existe; GLB atual 2,47 MB; não remodelar sem comparação |
 | 34 | Jardins e Estufas Externas | 1 (jardim); estufas por aula | Primeira aula de Herbologia e descoberta do acesso | Cultivo, coleta, criaturas pequenas e descanso | docente de Herbologia; Guardião de Raizalta como pista | Folhagem abre caminho; externa 0,8–1,6 MB |
 | 35 | Escadarias e Galerias | 1 | Descoberta conforme deslocamento entre aulas | Navegação vertical, retratos, atalhos e portas seladas | monitores; retratos A DEFINIR | Runas de orientação; modular 0,7–1,4 MB por trecho |
-| 36 | Subsolo autorizado | 1 (acesso inicial restrito); expansões posteriores | Permissão explícita após missão e segurança | Serviço, manutenção, pistas e passagem para Câmara | zelador A DEFINIR; Guardião do Arquivo | Tranca de autorização; 0,7–1,4 MB |
+| 36 | Subsolo autorizado | 1 (acesso inicial restrito); expansões posteriores | Permissão explícita após missão e segurança | Serviço, manutenção, pistas e passagem para Câmara | Breno Fendral (zelador); Guardião do Arquivo | Tranca de autorização; 0,7–1,4 MB |
 | 37 | Câmara da Primeira Luz | 1 (primeiro compartimento) | Concluir fundamentos demonstrados e conquistar primeiro selo | Hub pessoal, alvo rúnico, caldeirão, canteiros e refúgio seguro | Diretor/mentor em momentos definidos; colega convidado opcional | Cerimônia do primeiro selo; especial 0,6–1,3 MB |
 | 38 | Cozinha Central do Castelo | 1 | Primeira tarefa de serviço/convite da equipe de cozinha | Preparar/entregar itens, serviço, ingredientes e encontros | equipe de cozinha A DEFINIR | Panelas/fornos revelados; 0,7–1,4 MB |
 | 39 | Galeria da Taça das Casas | 1 (visita guiada); taça anual após evento | Cerimônia de casa e primeira pontuação legítima | Consultar pontuação, troféus e histórico da Taça | chefes de casa e monitores | Taça recebe luz; 0,7–1,4 MB |
@@ -102,7 +102,7 @@ Os 15 espaços especiais em `world.json` são sobreposições/zonas de exploraç
 
 | Espaço | Ano / condição | Função e NPCs | Objetos / cutscene | Orçamento |
 |---|---|---|---|---|
-| Subsolo: depósitos, arquivos restritos e manutenção | 1–8; permissões específicas | serviço e pistas; zelador A DEFINIR, Guardião do Arquivo | portas com runa de permissão, prateleiras; cutscene por seção | 0,7–1,4 MB por módulo |
+| Subsolo: depósitos, arquivos restritos e manutenção | 1–8; permissões específicas | serviço e pistas; Breno Fendral (zelador), Guardião do Arquivo | portas com runa de permissão, prateleiras; cutscene por seção | 0,7–1,4 MB por módulo |
 | Torre Norte / observatório | 1 guiado; acesso livre conforme Astronomia | aula, céu, mapa; docente de Astronomia | telescópio, mapas; cúpula abre | 0,8–1,6 MB |
 | Torre Sul / artes e estudos rítmicos | 2; eletiva visual | Música Arcana silenciosa, arte; docente da eletiva | padrões visuais, instrumentos como objetos visuais sem som | 0,7–1,4 MB |
 | Pátio | 1 | tutorial e encontro; Elowen | mural, três lanternas, portal, medallhão | já implementado; manter <3 MB |

@@ -5,7 +5,7 @@ import {makePracticeVisual,supportsPracticeVisual,SUPERVISED_CAST_SECONDS} from 
 import {createCastPresentation} from "./cast-presentation.js";
 import {DEFAULT_MAGIC_LIGHT_CAP,EXPERIMENTAL_MAGIC_LIGHT_CAP,clearMagicLightPool} from "./magic-light-experiment.js";
 import {LOTE8_MAGIC_IDS,canPresentLote8Magic} from "./lote8-magic-intent.js";
-const colors={lumen:"#ffcf76",clarus:"#79dfff",ventus:"#9de0c6",motus:"#c3a3ff",aqua:"#78c8e7",flamma_minor:"#f0a05b"};
+const colors={lumen:"#ffcf76",clarus:"#79dfff",ventus:"#9de0c6",motus:"#c3a3ff",aqua:"#78c8e7",flamma_minor:"#f0a05b",aeris_levitas:"#b1efd6",sphaera:"#eea9ca",custodia_minor:"#68b8f3",refectio_minor:"#f1dca0"};
 const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
 export const LOTE8_LIGHT_CAP=DEFAULT_MAGIC_LIGHT_CAP;
@@ -39,7 +39,11 @@ export function createLote8CastPresentation(scene,{reducedMotion=false,getQualit
  const bracket=merge("Lote8-Motus-direction",[-1,1].map(side=>{const m=MeshBuilder.CreateBox("marker",{width:.075,height:.08,depth:.40},scene);m.position.set(side*.24,0,0);return m;}));
  const droplets=merge("Lote8-Aqua-droplets",Array.from({length:5},(_,i)=>{const m=MeshBuilder.CreateSphere("droplet",{diameter:.105,segments:5},scene),a=i*Math.PI*2/5;m.position.set(Math.sin(a)*.23,.10+(i%2)*.14,Math.cos(a)*.23);m.scaling.y=1.45;return m;}));
  const flamma=merge("Lote8-Flamma-indicator-rings",[.37,.51].map((d,i)=>{const m=makeRing(d,.024,14);m.position.y=i*.08;return m;}));
- const effects={lumen:halo,clarus:aperture,ventus:wind,motus:bracket,aqua:droplets,flamma_minor:flamma};
+ const aeris=merge("Lote8-Aeris-level-rings",Array.from({length:3},(_,i)=>{const m=makeRing(.46-i*.06,.019,14);m.position.y=i*.16;return m;}));
+ const sphaera=merge("Lote8-Sphaera-stable-contour",[0,Math.PI/2].map(a=>{const m=makeRing(.48,.023,18);m.rotation.x=a;return m;}));
+ const custodia=merge("Lote8-Custodia-protective-arc",[.49,.60].map((d,i)=>{const m=makeRing(d,.023,18);m.rotation.x=Math.PI/2;m.rotation.y=i*.6;return m;}));
+ const refectio=merge("Lote8-Refectio-assembly-rings",Array.from({length:3},(_,i)=>{const m=makeRing(.26+i*.12,.019,14);m.rotation.z=i*.72;m.position.y=i*.10;return m;}));
+ const effects={lumen:halo,clarus:aperture,ventus:wind,motus:bracket,aqua:droplets,flamma_minor:flamma,aeris_levitas:aeris,sphaera:sphaera,custodia_minor:custodia,refectio_minor:refectio};
  root.setEnabled(false);
  let current=null,start=0,duration=1.6,target=null,supervised=false,phase={phase:"idle",envelope:0,progress:0},disposed=false;
  const clearLights=()=>clearMagicLightPool(lightPool);

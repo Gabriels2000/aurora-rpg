@@ -1,7 +1,7 @@
 // Low-cost inline SVG for the current accepted step of a classroom simulation.
 // No renderer scene, audio, external asset, or world spell state is involved.
 const svgNS="http://www.w3.org/2000/svg";
-const kinds=new Set(["focus","stance","lumen","trace","beam","ventus","motus","aqua","flamma_minor","clarus","rune","rune-evidence","sky-navigation","visual-rhythm-a","visual-rhythm-b","creature-observation","vor"]);
+const kinds=new Set(["focus","stance","lumen","trace","beam","ventus","motus","aqua","flamma_minor","aeris_levitas","sphaera","custodia_minor","refectio_minor","clarus","rune","rune-evidence","sky-navigation","visual-rhythm-a","visual-rhythm-b","creature-observation","vor"]);
 export function magicPracticeDiagram(doc,kind,step,total,gesturePattern=null){
   if(!kinds.has(kind))return null;
   const svg=doc.createElementNS(svgNS,"svg");
@@ -74,6 +74,16 @@ export function magicPracticeDiagram(doc,kind,step,total,gesturePattern=null){
     if(step>=3)shape(151,37,33,10,"#f0a05b","#e9c48c",2);
     path("M100 41L130 41","#e9b477",step>1?3:1);
     if(step>=4)path("M240 63L248 70L261 56","#90d7b3",3);
+  }else if(kind==="aeris_levitas"){
+    shape(96,67,88,8,"#826d4a","#e5cb93");path("M86 64V14H194V64","#a1b8bf",3);path("M94 26H186","#b1efd6",2,"none",{"stroke-dasharray":"5 4"});
+    const y=step===3?26:60;shape(128,y-7,24,9,"#b1efd6","#eef7db");if(step===3)path("M109 53V31M104 37L109 28L114 37","#b1efd6",2);if(step>=4)path("M200 57L211 64L224 51","#90d7b3",3);
+  }else if(kind==="sphaera"){
+    circle(140,42,30,"none","#d6c2aa");const el=doc.createElementNS("http://www.w3.org/2000/svg","ellipse");el.setAttribute("cx","140");el.setAttribute("cy","42");el.setAttribute("rx",step>=3?"28":"17");el.setAttribute("ry",step>=3?"28":"34");el.setAttribute("fill","#eea9ca");el.setAttribute("stroke","#f9deea");svg.append(el);if(step>=4)path("M185 60L194 68L210 52","#90d7b3",3);
+  }else if(kind==="custodia_minor"){
+    shape(166,24,52,43,"#596d83","#d8bb84");path("M145 18Q112 42 145 72",step>=2?"#68b8f3":"#8da2b0",step>=2?5:2);const xx=step===3?119:54;circle(xx,44,8,"#ffe0a4");if(step>=3)path("M99 33L111 44L99 55","#68b8f3",3);if(step>=4)path("M229 57L238 65L252 51","#90d7b3",3);
+  }else if(kind==="refectio_minor"){
+    circle(140,43,32,"none","#d6bd87");const offset=step>=3?0:18;
+    for(let i=0;i<3;i++){const a=i*2*Math.PI/3,dx=Math.cos(a)*offset,dy=Math.sin(a)*offset;const x=140+dx,y=43+dy,b=a+2*Math.PI/3;path("M"+x+" "+y+"L"+(x+25*Math.cos(a))+" "+(y+25*Math.sin(a))+"A25 25 0 0 1 "+(x+25*Math.cos(b))+" "+(y+25*Math.sin(b))+"Z","#fff1c5",2,"#c7a76c");}if(step>=4)path("M187 62L197 70L211 55","#90d7b3",3);
   }else if(kind==="sky-navigation"){
     shape(35,8,210,70,"#1a3444","#9db6be",6);
     // Printed practice chart, not live sky data or a real-world clock.

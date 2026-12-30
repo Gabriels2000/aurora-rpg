@@ -73,16 +73,16 @@ try{
  await p.locator("#lessonDialog header button").tap();await p.locator("#todayClose").tap();await p.locator("#compass").tap();
  assert((await p.locator("#bookPages").innerText()).includes("Clarus: nitidez e observação"));
  await p.locator('[data-grim-tab="spells"]').tap();
- for(const station of PRACTICE_STATIONS){
+ for(const station of PRACTICE_STATIONS.filter(s=>!["aeris_levitas","sphaera","custodia_minor","refectio_minor"].includes(s.spell))){
   const entry=p.locator('.grim-card[data-status="available"]').filter({hasText:station.name});
   assert.equal(await entry.count(),1);assert((await entry.innerText()).includes("Prática disponível"));
  }
  await p.locator("#bookClose").tap();
  await stairs(p,"academic-floor-4",true);
  const before=await p.evaluate(()=>window.__auroraDebug.getPracticeStatus());
- assert.equal(before.length,4);
+ assert.equal(before.length,8);
  const capture=process.env.AURORA_PRACTICE_CAPTURE_DIR;if(capture)await mkdir(capture,{recursive:true});
- for(const station of PRACTICE_STATIONS){
+ for(const station of PRACTICE_STATIONS.filter(s=>!["aeris_levitas","sphaera","custodia_minor","refectio_minor"].includes(s.spell))){
    await near(p,station.id,station.approachX,station.z);
    assert((await p.locator("#touchInteract").innerText()).includes(station.name.toUpperCase()));
    await touch(p);await playPracticeChallenge(p,station.spell);await msg(p,"Aplicação ambiental registrada");

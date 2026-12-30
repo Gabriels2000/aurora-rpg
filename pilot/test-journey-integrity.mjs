@@ -1,5 +1,7 @@
+import {MAINTENANCE_SECTOR,MAINTENANCE_ROOM,MAINTENANCE_ISSUER,maintenanceLicenseAction,maintenanceLicenseEligible} from "./src/maintenance-license.js";
 import {earnedPracticeReceipt} from "./test-practice-challenge-actions.mjs";
 import assert from "node:assert/strict";
+import {writeFileSync} from "node:fs";
 import {validatePortableJourney} from "./src/journey.js";
 import {LESSONS,emptyLessonProgress} from "./src/lesson-engine.js";
 import {applyLessonAction} from "./test-lesson-gesture-actions.mjs";
@@ -206,6 +208,39 @@ assert.equal(narrativeView(route,runicFacts).current.id,"y1_ch12");assert.equal(
 const badRoute={...route,castleReview:{version:1,evidence:["report-confirmed"]}};
 rejects("castle route skipped",backup(pos("court",0,10),{...runicStory,narrativeProgress:badRoute},twoPages));
 assert.deepEqual(normalizeNarrativeProgress(badRoute,runicFacts),translated);
+// Dedicated Year 1 service license after actual first-seal/review chain.
+const issuerState=academicStateFromSave({...runicStory,narrativeProgress:route},twoPages),issuer=academicPlan(MAINTENANCE_ISSUER.room,issuerState).anchors[MAINTENANCE_ISSUER.actor];
+assert(Math.hypot(issuer.x-MAINTENANCE_ISSUER.x,issuer.z-MAINTENANCE_ISSUER.z)<1e-8&&issuer.radius===MAINTENANCE_ISSUER.radius);
+const action={room:MAINTENANCE_ISSUER.room,actor:MAINTENANCE_ISSUER.actor,position:{x:issuer.x,z:issuer.z},type:"answer",choice:"accept-maintenance-license"};
+if(process.env.AURORA_MAINTENANCE_FIXTURE){const fixture=backup(pos(MAINTENANCE_ISSUER.room,issuer.x,issuer.z),{...runicStory,narrativeProgress:route},twoPages);assert.deepEqual(validatePortableJourney(fixture),fixture);writeFileSync(process.env.AURORA_MAINTENANCE_FIXTURE,JSON.stringify(fixture));}
+assert(!maintenanceLicenseEligible(translated,runicFacts));assert(!maintenanceLicenseAction(translated,runicFacts,action).changed);
+assert(!maintenanceLicenseAction({...route,research:{...route.research,seal:false}},runicFacts,action).changed);
+assert(!maintenanceLicenseAction(route,{...runicFacts,accessEvents:[]},action).changed);
+assert(!maintenanceLicenseAction(route,runicFacts,{...action,position:{x:0,z:5.9}}).changed);
+assert(!maintenanceLicenseAction(route,runicFacts,{...action,room:"court"}).changed);
+assert(!maintenanceLicenseAction(route,runicFacts,{...action,choice:"force"}).changed);
+assert(maintenanceLicenseAction(route,runicFacts,{...action,type:"interact"}).prompt);
+const issued=maintenanceLicenseAction(route,runicFacts,action);assert(issued.changed);
+const licensed={...route,maintenanceLicense:issued.record},licensedStory={...runicStory,narrativeProgress:licensed};
+assert(!maintenanceLicenseAction(licensed,runicFacts,action).changed);
+assert.deepEqual(normalizeNarrativeProgress(licensed,runicFacts),licensed);
+assert.deepEqual(normalizeNarrativeProgress({...translated,maintenanceLicense:issued.record},runicFacts),translated);
+const openState=academicStateFromSave(licensedStory,twoPages),lockedState=academicStateFromSave({...runicStory,narrativeProgress:route},twoPages),lockedPlan=academicPlan(MAINTENANCE_SECTOR,lockedState),openPlan=academicPlan(MAINTENANCE_SECTOR,openState);
+const gate=lockedPlan.doors.find(d=>d.roomId===MAINTENANCE_ROOM),dest=openPlan.rooms.find(r=>r.id===MAINTENANCE_ROOM);assert(gate.locked);assert(!openPlan.doors.find(d=>d.roomId===MAINTENANCE_ROOM).locked);
+assert(academicBlocked(MAINTENANCE_SECTOR,gate.x,gate.z,lockedPlan));assert(!academicBlocked(MAINTENANCE_SECTOR,gate.x,gate.z,openPlan));
+for(const r of openPlan.rooms.filter(r=>r.id!==MAINTENANCE_ROOM))assert.equal(r.locked,lockedPlan.rooms.find(q=>q.id===r.id).locked);
+assert(academicPlan("academic-floor-6",openState).rooms.find(r=>r.id==="broken_seals_archive_section").locked);
+assert(academicPlan(MAINTENANCE_SECTOR,{...openState,temporaryRestrictions:[MAINTENANCE_ROOM]}).rooms.find(r=>r.id===MAINTENANCE_ROOM).locked);
+assert(academicPlan(MAINTENANCE_SECTOR,{...lockedState,permanentPermissions:[...lockedState.permanentPermissions,MAINTENANCE_ROOM]}).rooms.find(r=>r.id===MAINTENANCE_ROOM).locked);
+// Sample a real physical corridor → threshold → room → corridor path, no teleport/menu inside the sector.
+const waypoints=[[0,openPlan.entry.z],[0,gate.z],[dest.x,gate.z],[0,gate.z],[0,openPlan.entry.z]];let steps=0;
+for(let i=1;i<waypoints.length;i++){const a=waypoints[i-1],b=waypoints[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.10);for(let j=0;j<=n;j++){assert(!academicBlocked(MAINTENANCE_SECTOR,a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n,openPlan),`maintenance route ${i}/${j}`);steps++;}}
+assert(steps>100);assert(canRestoreAcademicPosition(MAINTENANCE_SECTOR,dest.x,dest.z,openState));assert(!canRestoreAcademicPosition(MAINTENANCE_SECTOR,dest.x,dest.z,lockedState));
+accepts("licensed maintenance room legitimate restore",backup(pos(MAINTENANCE_SECTOR,dest.x,dest.z),licensedStory,twoPages));
+rejects("maintenance restore before license",backup(pos(MAINTENANCE_SECTOR,dest.x,dest.z),{...runicStory,narrativeProgress:route},twoPages));
+rejects("maintenance forged license before completed review",backup(pos(MAINTENANCE_SECTOR,dest.x,dest.z),{...runicStory,narrativeProgress:{...translated,maintenanceLicense:issued.record}},twoPages));
+rejects("maintenance forged licence issuer",backup(pos(MAINTENANCE_SECTOR,dest.x,dest.z),{...licensedStory,narrativeProgress:{...licensed,maintenanceLicense:{version:1,issuedBy:"player"}}},twoPages));
+console.log("MAINTENANCE_LICENSE_REAL_ROUTE_SAVE_UNRELATED_GATES_PASS",JSON.stringify({steps,sector:MAINTENANCE_SECTOR,room:MAINTENANCE_ROOM,gate:{x:gate.x,z:gate.z},center:{x:dest.x,z:dest.z}}));
 const examAction=(type,extra={})=>({room:"academic-floor-2",actor:"academic-info-coordenacao_academica",type,...extra});
 assert(!applyFoundationAssessmentAction(route,runicFacts,examAction("interact")).changed);
 assert(applyFoundationAssessmentAction(route,runicFacts,examAction("interact")).message.includes("Poções"));
@@ -238,7 +273,7 @@ const badAssessment={...exam,foundationAssessment:{...exam.foundationAssessment,
 rejects("partial exam skipped ordered prerequisites",backup(pos("academic-floor-2",0,5.9),{...assessedStory,narrativeProgress:badAssessment},twoPages));
 assert.deepEqual(normalizeNarrativeProgress(badAssessment,examFacts),route);
 let practice=exam;
-for(const s of PRACTICE_STATIONS){
+for(const s of PRACTICE_STATIONS.filter(s=>!["aeris_levitas","sphaera","custodia_minor","refectio_minor"].includes(s.spell))){
  const action={type:"cast",actor:s.id,room:"academic-floor-4",spell:s.spell};
  assert(!applyPracticeAction(practice,narrativeFacts(base,wallet),action).changed);
  assert(!applyPracticeAction(practice,examFacts,{...action,room:"court"}).handled);

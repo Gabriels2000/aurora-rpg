@@ -1,10 +1,11 @@
+import {SERVICE_PALETTES,SERVICE_TEAM_COUNTS,serviceAssignments} from "./service-staff.js";
 import {citizenClearance} from "./lote8-population-clearance.js";
 import {createNpcBodyParts,createNpcArmParts,createNpcBootParts,npcPropPose} from "./lote8-npc-art.js";
 import {createSoleContactTable} from "./audit-citizen-contact.js";
 import {ambientInFrustum,AMBIENT_CADENCE} from "./enchanted-ambient.js";
 import {citizenActors,socialActorNearby} from "./school-conversations.js";
 import {generatedStudentName} from "./student-names.js";
-import {Color3,Matrix,Mesh,MeshBuilder,Quaternion,StandardMaterial,TransformNode,Vector3,VertexBuffer} from "@babylonjs/core";
+import {Color3,Matrix,Mesh,MeshBuilder,Quaternion,StandardMaterial,TransformNode,Vector3,VertexBuffer,VertexData} from "@babylonjs/core";
 import facultyData from "../data/faculty.json" with {type:"json"};
 import scheduleData from "../data/schedule.json" with {type:"json"};
 import {mountCastleLife,castleLifeRoutes,verifyLifeRoutes} from "./castle-life.js";
@@ -239,11 +240,12 @@ export function citizenMotion({state,route,sample,player,dt,clock,blocked,idle})
   state.stride=(state.stride??0)+dt*route.speed*(moving?state.pace:0)*6.0;
   return {...updated,yaw:state.yaw,moving,distance,gait:state.gait,stride:state.stride};
 }
-const PALETTES={Aurora:["#a57839","#d4aa70","#332925","#dcc18a"],"Aurora-alt":["#a57839","#a87555","#aa794b","#dcc18a"],
+const PALETTES={...SERVICE_PALETTES,Aurora:["#a57839","#d4aa70","#332925","#dcc18a"],"Aurora-alt":["#a57839","#a87555","#aa794b","#dcc18a"],
  Brumafria:["#345c78","#ddb38b","#283642","#b7cfda"],"Brumafria-alt":["#345c78","#bd9578","#633f37","#b7cfda"],
  Raizalta:["#39765e","#bd865e","#493329","#d5ba7b"],"Raizalta-alt":["#39765e","#e3bd96","#836449","#d5ba7b"],
  teacher:["#543749","#cda38b","#76716d","#c9a877"],"teacher-alt":["#543749","#92664e","#413637","#c9a877"]};
 const bodyKey=person=>{
+ if(person.kind==="service")return person.appearance;
  const key=person.kind==="teacher"?"teacher":person.house;
  // Use independent higher bits so adjacent roster IDs do not accidentally
  // make an entire selected routine look like identical twins.
@@ -252,23 +254,37 @@ const bodyKey=person=>{
 export function citizenScale(person){
  if(["student-lyra","student-cassian"].includes(person.id))return 1;
  const variation=((hash("height:"+person.id)>>>8)%100)/99;
- if(person.kind==="teacher")return 1.11+variation*.05;
+ if(person.kind==="teacher"||person.kind==="service")return 1.11+variation*.05;
  const year=Math.max(1,Math.min(8,person.year??1));
  return .91+(year-1)*.024+variation*.045;
 }
-function createMeshPool(scene,root){
+function createMeshPool(scene,root,serviceOnlyKeys=null){
   const mat=new StandardMaterial("População • cores por vértice",scene);mat.diffuseColor=Color3.White();mat.specularColor=Color3.Black();
   const at=(m,x,y,z)=>{m.position.set(x,y,z);return m;};
   const sph=(x,y,z,dx,dy,dz)=>at(MeshBuilder.CreateSphere("forma",{diameterX:dx,diameterY:dy,diameterZ:dz,segments:6},scene),x,y,z);
   const cyl=(x,y,z,dt,db,h)=>at(MeshBuilder.CreateCylinder("forma",{diameterTop:dt,diameterBottom:db,height:h,tessellation:8},scene),x,y,z);
   const box=(x,y,z,w,h,d)=>at(MeshBuilder.CreateBox("forma",{width:w,height:h,depth:d},scene),x,y,z);
   const colored=(mesh,hex)=>{const c=Color3.FromHexString(hex),a=new Float32Array(mesh.getTotalVertices()*4);for(let i=0;i<a.length;i+=4){a[i]=c.r;a[i+1]=c.g;a[i+2]=c.b;a[i+3]=1;}mesh.setVerticesData(VertexBuffer.ColorKind,a);return mesh;};
+  const instanceMatrices=new WeakMap();
   const prepare=(name,parts,capacity)=>{
     const mesh=Mesh.MergeMeshes(parts,true,true);mesh.name=name;mesh.material=mat;mesh.parent=root;mesh.isPickable=false;mesh.alwaysSelectAsActiveMesh=true;
-    mesh.thinInstanceSetBuffer("matrix",new Float32Array(capacity*16),16,false);mesh.thinInstanceCount=0;mesh.setEnabled(false);return mesh;
+    mesh.thinInstanceSetBuffer("matrix",new Float32Array(capacity*16),16,false);instanceMatrices.set(mesh,Array.from({length:capacity},()=>Matrix.Identity()));mesh.thinInstanceCount=0;mesh.setEnabled(false);return mesh;
   };
   // Recovered artisanal silhouettes; retain the same instanced batch budget.
-  const body=Object.fromEntries(Object.entries(PALETTES).map(([key,palette])=>[key,prepare("População • "+key,createNpcBodyParts(scene,key,palette),CAP)]));
+  const normalKeys=["Aurora","Aurora-alt","Brumafria","Brumafria-alt","Raizalta","Raizalta-alt","teacher","teacher-alt"];
+  const slots=(serviceOnlyKeys?.length?serviceOnlyKeys:normalKeys).map(key=>({key,mesh:prepare("População • "+key,createNpcBodyParts(scene,key,PALETTES[key]),CAP)}));
+  const body=new Map(slots.map(s=>[s.key,s])),templates=new Map();
+  let rebinds=0;
+  function bindBodies(actors){
+    const needed=new Set(actors.map(a=>bodyKey(a.person)));
+    for(const key of needed){if(body.has(key))continue;
+      const slot=slots.find(s=>!needed.has(s.key));if(!slot)throw Error("Service population exceeded body cap");
+      if(!templates.has(slot.key))templates.set(slot.key,VertexData.ExtractFromMesh(slot.mesh,false,true));body.delete(slot.key);
+      let data=templates.get(key);if(!data){const m=Mesh.MergeMeshes(createNpcBodyParts(scene,key,PALETTES[key]),true,true);data=VertexData.ExtractFromMesh(m,false,true);templates.set(key,data);m.dispose(false,false);}
+      slot.mesh.thinInstanceCount=0;slot.mesh.setEnabled(false);data.applyToMesh(slot.mesh);slot.mesh.thinInstanceRefreshBoundingInfo(true);
+      slot.key=key;slot.mesh.name="População • "+key;body.set(key,slot);rebinds++;
+    }
+  }
   const boots=prepare("População • botas animadas",createNpcBootParts(scene),CAP*2);
   // Preserve the audit's actual-mesh contact correction for the new boots.
   const soleHeight=createSoleContactTable(boots.getVerticesData(VertexBuffer.PositionKind));
@@ -278,16 +294,17 @@ function createMeshPool(scene,root){
     food:prepare("População • pão das refeições",[colored(sph(0,.055,0,.24,.15,.20),"#b7884c"),colored(box(0,.124,0,.12,.012,.035),"#e2c68e")],CAP),
     pointer:prepare("População • ponteiros docentes",[colored(cyl(0,.16,0,.035,.075,.35),"#95705a"),colored(sph(0,.35,0,.055,.06,.055),"#c4aa70")],CAP)
   };
-  const batches=[...Object.values(body),boots,arms,...Object.values(props)];
-  const matrix=Matrix.Identity(),q=Quaternion.Identity(),scale=Vector3.One(),pos=Vector3.Zero();
+  const batches=[...slots.map(s=>s.mesh),boots,arms,...Object.values(props)];
+  const q=Quaternion.Identity(),scale=Vector3.One(),pos=Vector3.Zero();
   const put=(mesh,index,x,y,z,yaw,pitch,size,roll=0)=>{
-    scale.set(size,size,size);pos.set(x,y,z);Quaternion.RotationYawPitchRollToRef(yaw,pitch,roll,q);Matrix.ComposeToRef(scale,q,pos,matrix);mesh.thinInstanceSetMatrixAt(index,matrix,false);
+    scale.set(size,size,size);pos.set(x,y,z);Quaternion.RotationYawPitchRollToRef(yaw,pitch,roll,q);const matrix=instanceMatrices.get(mesh)[index];Matrix.ComposeToRef(scale,q,pos,matrix);mesh.thinInstanceSetMatrixAt(index,matrix,false);
   };
   const count=(m,n)=>{m.thinInstanceCount=n;m.setEnabled(n>0);};
   return {render(actors){
-    const counts=Object.fromEntries(Object.keys(body).map(k=>[k,0])),propCounts={book:0,food:0,pointer:0},limbCount=actors.length*2;
+    bindBodies(actors);
+    const counts=Object.fromEntries(slots.map(s=>[s.key,0])),propCounts={book:0,food:0,pointer:0},limbCount=actors.length*2;
     for(const a of actors){const key=bodyKey(a.person);counts[key]++;if(a.gesture.prop)propCounts[a.gesture.prop]++;}
-    for(const [key,m] of Object.entries(body)){count(m,counts[key]);counts[key]=0;}
+    for(const {key,mesh} of slots){count(mesh,counts[key]);counts[key]=0;}
     for(const [key,m] of Object.entries(props)){count(m,propCounts[key]);propCounts[key]=0;}
     count(boots,limbCount);count(arms,limbCount);
     for(const [i,a] of actors.entries()){
@@ -295,7 +312,7 @@ function createMeshPool(scene,root){
       const world=(lx,lz)=>({x:a.x+(Math.cos(a.yaw)*lx+Math.sin(a.yaw)*lz)*size,z:a.z+(-Math.sin(a.yaw)*lx+Math.cos(a.yaw)*lz)*size});
       const bob=.026*(1-Math.cos(2*a.stride))*a.gait+.008*Math.sin(a.gestureTime*2.2)*(1-a.gait);
       // Lift body on a step, but keep feet grounded on the same route surface.
-      put(body[key],counts[key]++,a.x,bob*size,a.z,a.yaw,g.bodyPitch+.022*Math.sin(a.stride)*a.gait,size,.027*Math.sin(a.stride)*a.gait);
+      put(body.get(key).mesh,counts[key]++,a.x,bob*size,a.z,a.yaw,g.bodyPitch+.022*Math.sin(a.stride)*a.gait,size,.027*Math.sin(a.stride)*a.gait);
       for(const j of [0,1]){const side=j?1:-1,leg=world(.19*side,0),shoulder=world(.33*side,0);
         const footPitch=Math.sin(a.stride+j*Math.PI)*.32*a.gait;
         const lift=Math.max(0,Math.sin(a.stride+j*Math.PI))*.095*a.gait;
@@ -309,7 +326,7 @@ function createMeshPool(scene,root){
       }
     }
     for(const m of batches)if(m.isEnabled())m.thinInstanceBufferUpdated("matrix");
-  },stats:()=>({batchMeshes:batches.length,activeBatches:batches.filter(m=>m.isEnabled()).length,instances:batches.reduce((sum,m)=>sum+m.thinInstanceCount,0),armInstances:arms.thinInstanceCount,propInstances:Object.values(props).reduce((sum,m)=>sum+m.thinInstanceCount,0)}),dispose(){for(const m of batches)m.dispose(false,false);mat.dispose();}};
+  },stats:()=>({batchMeshes:batches.length,serviceTemplateRebinds:rebinds,activeBatches:batches.filter(m=>m.isEnabled()).length,instances:batches.reduce((sum,m)=>sum+m.thinInstanceCount,0),armInstances:arms.thinInstanceCount,propInstances:Object.values(props).reduce((sum,m)=>sum+m.thinInstanceCount,0)}),dispose(){for(const m of batches)m.dispose(false,false);templates.clear();body.clear();mat.dispose();}};
 
 }
 // Lightweight floating tome in the portrait gallery, high enough to leave navigation unobstructed.
@@ -335,11 +352,12 @@ export function mountFloatingTome(scene,parent,{x=-27.8,z=-42,y=2.40}={}){
 }
 // Optional area and custom routes permit future physical sectors. Invalid routes are discarded,
 // rather than letting citizens clip through unverified room plans or doors.
-export function mountSchoolPopulation(scene,parent,{blocked,area="ground",getClock=()=>({}),routes=GROUND_POPULATION_ROUTES,studentsPerYear=DEFAULT_STUDENTS_PER_YEAR,includeGhost=area==="ground",includeFloatingTome=area==="ground",excludedIds=[]}={}){
+export function mountSchoolPopulation(scene,parent,{blocked,area="ground",getClock=()=>({}),routes=GROUND_POPULATION_ROUTES,studentsPerYear=DEFAULT_STUDENTS_PER_YEAR,includeGhost=area==="ground",includeFloatingTome=area==="ground",excludedIds=[],serviceRoutes=[]}={}){
   if(typeof blocked!=="function")throw Error("Population sector requires the actual collision function");
-  const candidates=validPopulationRoutes(routes,blocked),students=createStudentRoster(studentsPerYear),faculty=createFacultyRoster();
+  const candidates=validPopulationRoutes(routes,blocked),validServices=validPopulationRoutes(serviceRoutes,blocked),students=createStudentRoster(studentsPerYear),faculty=createFacultyRoster();
   const root=new TransformNode("População da Academia • "+area,scene);root.parent=parent;
-  const pool=createMeshPool(scene,root),excluded=new Set(excludedIds);
+  const serviceKeys=[...new Set(serviceAssignments(validServices,{block:0}).map(a=>a.person.appearance))];
+  const pool=createMeshPool(scene,root,!candidates.length&&serviceKeys.length?serviceKeys:null),excluded=new Set(excludedIds);
   const ghostRoutes=includeGhost?validPopulationRoutes(castleLifeRoutes.filter(r=>r.kind==="ghost"),blocked):[];
   const ghost=ghostRoutes.length?mountCastleLife(scene,root,{blocked,routes:ghostRoutes}):null;
   const tome=includeFloatingTome&&!blocked(-27.8,-42)?mountFloatingTome(scene,root):null;
@@ -357,6 +375,7 @@ export function mountSchoolPopulation(scene,parent,{blocked,area="ground",getClo
       for(const route of [...candidates].sort((a,b)=>priority(b)-priority(a))){const list=peopleByArea.get(route.area||area)||[];let i=route.preferredId?list.findIndex(x=>x.person.id===route.preferredId):-1;if(i<0)i=route.role?list.findIndex(x=>x.person.kind===route.role):0;if(i<0)continue;const chosen=list.splice(i,1)[0];if(chosen)assigned.set(route.id,{route,sample:compileRouteSampler(route),person:chosen.person,duty:chosen.duty,walk:0,phase:(hash(chosen.person.id)%628)/100});}
       byRoute=candidates.map(route=>assigned.get(route.id)).filter(Boolean);
       for(const a of byRoute){a.routine=dailyRoutine(a.person,a.duty,a.route,current);if(a.routine==="converse"&&byRoute.filter(other=>other.route.pair===a.route.pair).length<2)a.routine="read";}
+      byRoute.push(...serviceAssignments(validServices,current).map(a=>({...a,sample:compileRouteSampler(a.route),walk:0,phase:(hash(a.person.id)%628)/100})));
     }
     const nearby=[];
     for(const a of byRoute){
@@ -389,5 +408,5 @@ export function mountSchoolPopulation(scene,parent,{blocked,area="ground",getClo
     engaged={id,x:candidate.x,z:candidate.z};return candidate;
   }
   function releaseCitizen(){engaged=null;}
-  return {root,update,socialActors,engageCitizen,releaseCitizen,snapshot:()=>({students:students.length,faculty:faculty.length,engaged:engaged?.id??null,active:active.map(a=>({id:a.person.id,name:a.person.name,kind:a.person.kind,house:a.person.house,year:a.person.year??null,appearance:bodyKey(a.person),heightScale:citizenScale(a.person),x:a.x,z:a.z,yaw:a.yaw,moving:a.moving,gait:a.gait,clearance:a.clearance??null,routine:a.routine,subject:a.duty.subject??null,area:a.duty.area,roomId:a.route.roomId??null,heldProp:a.gesture.prop,gesture:{leftPitch:a.gesture.leftPitch,rightPitch:a.gesture.rightPitch}})),routes:candidates.length,clockKey,ghost:ghost?.snapshot()||[],floatingTome:tome?.snapshot()??null,...pool.stats()}),dispose(){if(disposed)return;disposed=true;engaged=null;ghost?.dispose();tome?.dispose();pool.dispose();root.dispose(false,false);},get disposed(){return disposed;}};
+  return {root,update,socialActors,engageCitizen,releaseCitizen,snapshot:()=>({students:students.length,faculty:faculty.length,serviceStaff:SERVICE_TEAM_COUNTS.services,team:SERVICE_TEAM_COUNTS.team,engaged:engaged?.id??null,active:active.map(a=>({id:a.person.id,name:a.person.name,kind:a.person.kind,role:a.person.role??null,house:a.person.house,year:a.person.year??null,appearance:bodyKey(a.person),heightScale:citizenScale(a.person),x:a.x,z:a.z,yaw:a.yaw,moving:a.moving,gait:a.gait,clearance:a.clearance??null,routine:a.routine,subject:a.duty.subject??null,area:a.duty.area,roomId:a.route.roomId??null,heldProp:a.gesture.prop,gesture:{leftPitch:a.gesture.leftPitch,rightPitch:a.gesture.rightPitch}})),routes:candidates.length,clockKey,ghost:ghost?.snapshot()||[],floatingTome:tome?.snapshot()??null,...pool.stats()}),dispose(){if(disposed)return;disposed=true;engaged=null;ghost?.dispose();tome?.dispose();pool.dispose();root.dispose(false,false);},get disposed(){return disposed;}};
 }

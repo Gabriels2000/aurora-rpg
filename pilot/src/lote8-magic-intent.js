@@ -7,7 +7,7 @@ import {PRACTICE_STATIONS,practiceActor} from "./practice-progress.js";
 import {RESEARCH_ACTORS,RESEARCH_RUNES} from "./research-data.js";
 import {discoveries} from "./exploration.js";
 import {stops,errands} from "./reception.js";
-export const LOTE8_MAGIC_IDS=Object.freeze(["lumen","clarus","ventus","motus","aqua","flamma_minor"]);
+export const LOTE8_MAGIC_IDS=Object.freeze(["lumen","clarus","ventus","motus","aqua","flamma_minor","aeris_levitas","sphaera","custodia_minor","refectio_minor"]);
 const finitePoint=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
 const point=(p,y)=>Object.freeze({x:p.x,y:Number.isFinite(p.y)?p.y:y,z:p.z});
 const fail=(reason,message)=>Object.freeze({ok:false,reason,message});

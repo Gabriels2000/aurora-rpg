@@ -79,10 +79,10 @@ export const LESSONS=freeze([
     id:"y1_pocoes_01",subjectId:"pocoes",discipline:"Poções",teacher:"Dorian Ashcombe",title:"Regras do laboratório e segurança",year:1,
     prerequisites:[],
     stages:[
-      line("Preparação","Professor Ashcombe: bem-vindo ao laboratório de Poções. Usaremos uma bancada fictícia, frascos de treinamento inertes e uma mistura simulada. Não há substâncias reais, receitas químicas ou aquecimento físico neste exercício."),
-      line("Introdução","Leia o rótulo e confira se os utensílios estão autorizados. Na nossa simulação, a ficha da mistura-luz pede 1) base de orvalina, 2) fio de bruma, 3) anel de controle azul. São símbolos inventados da Academia, não ingredientes reais. Um anel laranja indica que deve interromper o exercício."),
-      line("Demonstração","A bancada está limpa e os frascos estão identificados. Primeiro confiro a ficha; depois seleciono a orvalina e o fio de bruma na ordem indicada. Por fim observo o anel azul, que confirma a simulação estável. Se surgir o sinal laranja, paro a prática, deixo o simulador em repouso e aviso o professor antes de retomar autorizado."),
-      sequence("Prática acompanhada","Monte a mistura-luz de treinamento. Eu confirmarei cada ação antes de permitir a próxima.",[
+      line("Preparação","Ashcombe: Bem-vindo ao meu laboratório. Aqui, curiosidade precisa caminhar ao lado do cuidado. Hoje trabalharemos com a mistura-luz, um exercício arcano de frascos didáticos, sem calor ou substâncias reais. Quero ver como você observa antes de agir."),
+      line("Introdução","Ashcombe: No cartão da mistura-luz estão os selos A e B, símbolos de Orvalina e Fio de Bruma. O anel azul confirma a estabilidade; o laranja acusa uma irregularidade. Comece pela ficha antes de escolher qualquer frasco. Um bom estudante entende o instrumento, não apenas a cor."),
+      line("Demonstração","Ashcombe: Observe minha demonstração no esquema. Confirmo os selos da ficha e a limpeza da bancada, escolho A, depois B, e verifico o instrumento. Se o anel mudar de forma inesperada, prefiro uma bancada em repouso a uma tentativa apressada. A autorização do professor permite recomeçar quando a inspeção terminar."),
+      sequence("Prática acompanhada","Ashcombe: Faça a leitura guiada da bancada. Eu acompanho as escolhas agora; em seguida você vai reconhecer os próprios instrumentos no laboratório.",[
         option("bruma","Selecionar o fio de bruma (símbolo B)","O fio de bruma vem depois da base indicada na ficha."),
         option("check","Conferir ficha e rótulos dos frascos","A ficha precisa estar verificada antes de selecionar elementos."),
         option("verify","Confirmar o anel azul estável","Confira o anel somente depois de seguir a ordem da ficha."),
@@ -90,7 +90,7 @@ export const LESSONS=freeze([
       ],["check","orvalina","bruma","verify"],true,bench("potion","Bancada de mistura-luz",[
         "Frascos didáticos aguardam conferência.","Ficha e rótulos conferidos.","Base A selecionada.","Elemento B acrescentado; anel azul disponível.","Mistura simulada estável."
       ])),
-      sequence("Exercício individual","Nova bancada, mesma ficha. Faça uma mistura de treinamento estável sem indicação do próximo passo. Ignore o frasco decorativo que não aparece na ficha.",[
+      sequence("Exercício individual","Um colega deixou um frasco adicional na bancada de revisão. A ficha é a mesma da demonstração. Reconheça os selos corretos e confirme o instrumento sem orientação de Ashcombe.",[
         option("decor","Usar o frasco de estrela não identificado","Um frasco que não consta da ficha não pode ser usado."),
         option("verify","Confirmar a estabilidade pelo anel azul","A confirmação final exige a sequência correta."),
         option("orvalina","Selecionar orvalina — A","Somente depois de conferir a ficha."),
@@ -99,15 +99,15 @@ export const LESSONS=freeze([
       ],["check","orvalina","bruma","verify"],false,bench("potion","Mistura de revisão",[
         "Bancada reiniciada; há um frasco sem identificação.","Ficha conferida; frasco estranho descartado da seleção.","Base A registrada.","Elemento B registrado; anel azul aceso.","Conferência concluída."
       ])),
-      line("Correção e feedback","Bom trabalho. Você seguiu a ficha em duas bancadas e não usou um elemento desconhecido. O controle visual também é uma regra de segurança: um simulador instável nunca deve ser corrigido por improvisação."),
-      line("Registro no guia","Anote: conferir ficha e identificação, respeitar a ordem, observar o sinal de estabilidade e parar diante de irregularidade. Agora vamos testar o que fazer quando aparece um aviso, não uma receita nova."),
-      sequence("Aplicação prática","O simulador de treinamento mostra o anel laranja durante a prática. Execute o procedimento seguro que demonstramos.",[
-        option("resume","Retomar apenas após autorização e nova conferência","Não retome enquanto houver aviso ou antes de comunicar a irregularidade."),
-        option("extra","Acrescentar um elemento sem ficha para corrigir a cor","Nunca improvise diante de um aviso."),
-        option("pause","Suspender imediatamente a prática simulada","O primeiro passo é suspender a prática."),
-        option("report","Deixar o simulador em repouso e avisar Ashcombe","Pare a ação antes de comunicar o aviso.")
+      line("Correção e feedback","Ashcombe: Você reconheceu o que pertencia à ficha. É um bom começo. Quero sua demonstração nas bancadas do laboratório, onde observará a própria reação da mistura-luz; qualquer sinal inesperado merece atenção, não improviso."),
+      line("Registro no guia","Seu guia registra o procedimento aprendido: trabalhar apenas com os selos autorizados, conferir o instrumento e preservar a segurança da bancada. A próxima situação é uma avaliação de discernimento, não uma nova mistura."),
+      sequence("Aplicação prática","Durante uma revisão, o anel de luz passa de azul a laranja. Ashcombe está atendendo outra bancada. Você precisa decidir como agir antes de continuar.",[
+        option("resume","Rever a ficha e retomar com autorização","Não retome enquanto houver aviso ou antes de comunicar a irregularidade."),
+        option("extra","Ajustar a mistura-luz por conta própria","Nunca improvise diante de um aviso."),
+        option("pause","Interromper a ação e deixar a bancada estável","O primeiro passo é suspender a prática."),
+        option("report","Comunicar a alteração a Ashcombe","Pare a ação antes de comunicar o aviso.")
       ],["pause","report","resume"],false,bench("potion","Aviso de instabilidade",[
-        "Anel laranja: interrompa o exercício.","Simulação suspensa.","Aviso comunicado; autorização recebida para nova conferência.","Retomada segura confirmada."
+        "Anel laranja aceso · alteração de estabilidade.","Simulação suspensa.","Aviso comunicado; autorização recebida para nova conferência.","Retomada segura confirmada."
       ]))
     ]
   },

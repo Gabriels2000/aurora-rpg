@@ -21,7 +21,7 @@ assert.equal(scene.lights.length,4);assert.equal(count(),2);
 const hand=new Vector3(0,1.4,0),target={x:1,y:.2,z:1};
 assert.equal(lote8MagicPhase(.1).phase,"gather");assert.equal(lote8MagicPhase(.45).phase,"release");assert.equal(lote8MagicPhase(.9).phase,"response");assert.equal(lote8MagicPhase(.9,1.6,false).phase,"sustain");assert.equal(lote8MagicPhase(1.4).phase,"dissipate");assert.equal(lote8MagicPhase(1.6).phase,"idle");
 const meshCounts=[];
-for(const spell of LOTE8_MAGIC_IDS){
+for(const spell of LOTE8_MAGIC_IDS.filter(s=>!["aeris_levitas","sphaera","custodia_minor","refectio_minor"].includes(s))){
  const p=planLote8Magic({spell,state,mode:"review"});assert(fx.playAuthorized(0,p,{target}));
  for(const [t,phase] of [[120,"gather"],[450,"release"],[900,"response"],[1400,"dissipate"]]){
   assert(fx.update(t,hand));const s=fx.status();assert.equal(s.phase,phase);assert.equal(s.variant,spell);assert.equal(s.supplementalMeshes.length,1);assert(s.pooledLightsEnabled<=1);assert(count()<=3);
@@ -34,7 +34,7 @@ const practiceRoot=new TransformNode("practice-test",scene);
 const stations=mountPracticeStations(scene,practiceRoot,{rooms:[{id:"sala_de_pratica_supervisionada",locked:false}]});
 const stationMeshes=scene.meshes.length;
 const actualPracticeState={...state,spellPractice:undefined},facts={registered:true,accessEvents:["orientation-first-year"],practiceLessons:["ventus","motus","aqua","flamma_minor"]};
-for(const station of PRACTICE_STATIONS){
+for(const station of PRACTICE_STATIONS.filter(s=>!["aeris_levitas","sphaera","custodia_minor","refectio_minor"].includes(s.spell))){
  const spell=station.spell,plan=planLote8Magic({spell,state:actualPracticeState,kind:"practice",room:"academic-floor-4",origin:practiceActor(station),actor:practiceActor(station),authority:practiceAction(undefined,facts,{actor:station.id,room:"academic-floor-4",type:"cast",spell,challengeReceipt:earnedPracticeReceipt(spell)}),isBlocked:()=>false});
  assert(plan.ok,plan.message);assert(!fx.playAuthorized(0,plan),"new practice requires commit");assert(fx.playAuthorized(0,plan,{committed:true}));
  const source=new Vector3(station.approachX,1.1,station.z+.1);
@@ -60,7 +60,7 @@ const demo=createLote8MagicReview(scene,{anchor:{x:3,y:0,z:-2},reducedMotion:tru
 assert.equal(scene.lights.length,2,"read-only stage uses no light pool");
 assert(!demo.start("clarus",{spellUnlocked:true},0).ok);
 const demoTriangles=[],demoMeshes=[];
-for(const spell of LOTE8_MAGIC_IDS){assert(demo.start(spell,state,0).ok);assert(demo.update(1350));const s=demo.status();assert(s.stageEnabled&&s.active===spell);assert.equal(s.presentation.variant,spell);assert.equal(s.presentation.pooledLightsEnabled,0);
+for(const spell of LOTE8_MAGIC_IDS.filter(s=>!["aeris_levitas","sphaera","custodia_minor","refectio_minor"].includes(s))){assert(demo.start(spell,state,0).ok);assert(demo.update(1350));const s=demo.status();assert(s.stageEnabled&&s.active===spell);assert.equal(s.presentation.variant,spell);assert.equal(s.presentation.pooledLightsEnabled,0);
  const visible=scene.meshes.filter(m=>m.isEnabled());demoTriangles.push(visible.reduce((n,m)=>n+m.getTotalIndices()/3,0));demoMeshes.push(visible.length);
  if(spell==="ventus")assert(s.response.spinner>0);if(spell==="motus")assert(s.response.slider>0);if(spell==="aqua")assert(s.response.water>.5);if(spell==="flamma_minor")assert(s.response.flammaIndicator>.5);
  if(spell==="lumen"){assert(s.response.lumenLight>0);assert(demo.update(3100));assert(demo.status().response.lumenLight>.95);assert(!demo.update(5300));assert(!demo.status().stageEnabled);}else assert(demo.skip());assert(!demo.status().stageEnabled);assert.equal(count(),2);

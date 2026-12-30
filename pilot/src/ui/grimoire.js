@@ -1,3 +1,4 @@
+import {transfigurationPracticeView,TRANSFIG_EXERCISES} from "../transfiguration-practice.js";
 import {defensePracticeView} from "../defense-practice.js";
 import {potionPracticeView} from "../potion-lab.js";
 import {notebookEvidenceFigure} from "../lote8-year1-mission-notebook-ui.js";
@@ -254,6 +255,13 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
     heading("Vida acadêmica","Aulas do primeiro ano registráveis nesta versão. O domínio exige cumprir as práticas e requisitos.","book");
     if(state.registration===5&&!state.arrivalDayClosed)addEntry(panel,{title:"Próximo passo: encerrar a chegada",description:"Sua matrícula está confirmada. Abra a agenda Hoje e encerre o dia para desbloquear as práticas do primeiro ano.",status:"available",icon:"sun",action:onArrivalAgenda,actionLabel:"Abrir agenda Hoje"});
     const n=lessons().filter(x=>x.record.completed).length;
+    const tr=transfigurationPracticeView(normalizeLessonProgress(state.lessonProgress));
+    const forms=section("Transfiguração · prática física independente dos feitiços");
+    note(forms,tr.completed+" / 4 exercícios supervisionados. Sala de Demonstrações · 4º nível. A forma muda e retorna sem transformar matéria; nenhum novo feitiço é concedido.");
+    for(const [i,ex] of TRANSFIG_EXERCISES.entries()){
+      const done=tr.steps[i]===ex.actions.length,active=i===tr.index&&tr.ready;
+      addEntry(forms,{title:ex.title+" · bancada",description:done?"Forma original e matéria restauradas; prática verificada.":active?tr.objective:i===tr.index?tr.objective:"Aguardando a prática anterior e a introdução da aula canônica.",status:done?"registered":active?"available":"planned",badge:done?"Verificada":active?"Prática disponível":"Pendente",icon:"book",locked:!active&&!done});
+    }
     stats([["Aulas concluídas",n+" / "+LESSONS.length,"book"]]);
     const defense=defensePracticeView(normalizeLessonProgress(state.lessonProgress));
     addEntry(panel,{title:"Defesa · prática com Voss",description:defense.step+" / "+defense.total+" etapas. "+defense.objective+" Sala de Defesa, terceiro nível. Técnicas didáticas sem desbloqueio de feitiço.",badge:defense.done?"Verificada":defense.ready?"Prática disponível":"Introdução pendente",status:defense.done?"registered":defense.ready?"available":"planned",icon:"book",locked:!defense.ready});

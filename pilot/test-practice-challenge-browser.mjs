@@ -27,7 +27,7 @@ async function open(station){
 }
 async function ready(p,station){await p.waitForFunction(id=>{const d=window.__auroraDebug,a=window.__auroraAssetStatus?.();return d?.room==="academic-floor-4"&&a?.courtyardLoaded&&a?.protagonistLoaded&&!a.fatal&&!d.paused&&!document.getElementById("sceneTransition").classList.contains("is-active")&&d.getNearbyActor()===id},station.id,{timeout:90000});}
 try{
- for(const station of PRACTICE_STATIONS){
+ for(const station of PRACTICE_STATIONS.filter(s=>!["aeris_levitas","sphaera","custodia_minor","refectio_minor"].includes(s.spell))){
   const {ctx,p}=await open(station);
   try{
    const before=await status(p,station.id);

@@ -15,7 +15,7 @@ const mastery=n=>({version:1,records:Object.fromEntries(LESSONS.filter(l=>/^y1_m
 export const baseState={spellUnlocked:true,registered:true,accessEvents:["orientation-first-year"],lessonProgress:mastery(11)};
 const demonstrated={...baseState,spellPractice:{version:1,completed:["ventus","motus","aqua","flamma_minor"]}};
 const blocked=()=>false;
-assert.equal(LOTE8_MAGIC_IDS.length,6);assert.equal(new Set(LOTE8_MAGIC_IDS).size,6);
+assert.equal(LOTE8_MAGIC_IDS.length,10);assert.equal(new Set(LOTE8_MAGIC_IDS).size,10);
 assert(planLote8Magic({spell:"lumen",state:{spellUnlocked:true}}).ok);
 assert(!planLote8Magic({spell:"clarus",state:{...baseState,lessonProgress:mastery(9)}}).ok);
 assert.equal(planLote8Magic({spell:"ventus",state:baseState}).reason,"locked");
@@ -26,7 +26,7 @@ const grant=grantAcademicAccess(emptyAcademicAccess(),base,{sectorId:"academic-f
 const academic=academicStateFromSave({...base,academicAccess:grant.progress},{cutsceneCompleted:true});
 const physicalPlan=academicPlan("academic-floor-4",academic);
 const geometry=(x,z)=>academicBlocked("academic-floor-4",x,z,physicalPlan);
-for(const s of PRACTICE_STATIONS){
+for(const s of PRACTICE_STATIONS.filter(s=>!["aeris_levitas","sphaera","custodia_minor","refectio_minor"].includes(s.spell))){
  const action={type:"cast",room:"academic-floor-4",actor:s.id,spell:s.spell};
  const facts={registered:true,accessEvents:["orientation-first-year"],practiceLessons:LOTE8_MAGIC_IDS};
  const pending=practiceAction(undefined,facts,action);assert(pending.challengeRequired&&!pending.changed&&!pending.cast);
@@ -83,7 +83,7 @@ for(const a of RESEARCH_ACTORS){
 }
 assert.equal(realRuneLines,11);
 const before=JSON.stringify(demonstrated);
-for(const spell of LOTE8_MAGIC_IDS){const p=planLote8Magic({spell,state:demonstrated,mode:"review"});assert(p.ok&&p.visualOnly&&!p.requiresCommit);}
+for(const spell of LOTE8_MAGIC_IDS.filter(s=>!["aeris_levitas","sphaera","custodia_minor","refectio_minor"].includes(s))){const p=planLote8Magic({spell,state:demonstrated,mode:"review"});assert(p.ok&&p.visualOnly&&!p.requiresCommit);}
 assert(!planLote8Magic({spell:"ventus",state:baseState,mode:"review"}).ok);
 assert.equal(JSON.stringify(demonstrated),before);
 console.log("LOTE8_MAGIC_SIX_CANONICAL_INTENTS_AUTHORITY_PREVIEW_OBSTACLE_REAL_STATION_COMMIT_REVIEW_NO_MUTATION_PASS");

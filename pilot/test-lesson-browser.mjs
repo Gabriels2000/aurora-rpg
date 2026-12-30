@@ -105,10 +105,8 @@ try{
   await tap(page,"living");await stage(page,4);
   for(const id of ["identify","model","apply","restore"])await tap(page,id);
   await stage(page,5);await tap(page,"continue");await stage(page,6);await tap(page,"continue");
-  await stage(page,7);await tap(page,"force");await stage(page,7);
-  for(const id of ["stop","undo","report"])await tap(page,id);
-  assert((await page.locator("#lessonBody").innerText()).includes("8/8 · Domínio"));
-  console.log("TRANSFIGURATION_REVERSIBLE_PATTERNS_AND_LIMITS_PASS");
+  await stage(page,7);assert(await page.locator("[data-physical-requirement=transfiguration]").isVisible());
+  console.log("TRANSFIGURATION_REVERSIBLE_THEORY_AND_PHYSICAL_GATE_PASS");
 
   // Herbologia: identify a model from two cues, match its care instructions,
   // and stop safely when the label is missing. No real harvesting is implied.
@@ -128,7 +126,7 @@ try{
   // Canonical continuation: complete the exact required prerequisite and
   // progress each follow-on through the real touch interface, including a
   // wrong answer, a persistent mid-exercise reload and a portable transfer.
-  const newIds=["y1_pocoes_02","y1_transfiguracao_02","y1_historia_02","y1_herbologia_02","y1_caligrafia_runica_01","y1_caligrafia_runica_02","y1_caligrafia_runica_03","y1_astronomia_01","y1_musica_arcana_01","y1_criaturas_intro_01","y1_pocoes_03","y1_transfiguracao_03","y1_historia_03","y1_herbologia_03","y1_astronomia_02","y1_musica_arcana_02","y1_criaturas_intro_02","y1_caligrafia_runica_04"];
+  const newIds=["y1_pocoes_02","y1_historia_02","y1_herbologia_02","y1_caligrafia_runica_01","y1_caligrafia_runica_02","y1_caligrafia_runica_03","y1_astronomia_01","y1_musica_arcana_01","y1_criaturas_intro_01","y1_pocoes_03","y1_historia_03","y1_herbologia_03","y1_astronomia_02","y1_musica_arcana_02","y1_criaturas_intro_02","y1_caligrafia_runica_04"];
   for(const id of newIds){
     const lesson=LESSONS.find(l=>l.id===id);
     await tap(page,"back");
@@ -162,13 +160,13 @@ try{
   assert.equal(after.actionDay,2);assert.equal(after.actionBlockIndex,0);
   assert.equal(after.lessonProgress.records.y1_magia_01.stage,8);
   assert.equal(after.lessonProgress.records.y1_historia_01.stage,8);
-  for(const id of ["y1_pocoes_01","y1_transfiguracao_01","y1_herbologia_01"]){
+  for(const id of ["y1_pocoes_01","y1_herbologia_01"]){
     assert.equal(after.lessonProgress.records[id].stage,8);assert(after.lessonProgress.records[id].mistakes>=1);
   }
   await page.locator("#lessonDialog .lesson-close").first().tap();await page.locator("#todayClose").tap();
   await page.locator("#compass").tap();
   const journal=await page.locator("#bookPages").innerText();
-  for(const topic of ["A segurança no uso da magia","Como estudar fontes mágicas","Regras do laboratório e segurança","Limites e responsabilidade","Regras de segurança na estufa"])assert(journal.includes(topic));
+  for(const topic of ["A segurança no uso da magia","Como estudar fontes mágicas","Regras do laboratório e segurança","Regras de segurança na estufa"])assert(journal.includes(topic));
   await page.locator("#bookClose").tap();await page.locator("#journeyButton").tap();
   const [download]=await Promise.all([page.waitForEvent("download"),page.locator("#exportSave").tap()]);
   const file=await download.path();
@@ -182,7 +180,7 @@ try{
     await ready(target,"hall");
     assert.deepEqual((await snapshot(target)).lessonProgress,after.lessonProgress);
     await target.locator("#todayToggle").click();
-    assert((await target.locator("#lessonSummary").innerText()).includes("23 / "+LESSONS.length));
+    assert((await target.locator("#lessonSummary").innerText()).includes("20 / "+LESSONS.length));
     await target.locator("#lessonOpen").click();
     const list=await target.locator("#lessonBody").innerText();
     assert(list.includes("Concluída")&&list.includes("Magia")&&list.includes("História")&&list.includes("Poções")&&list.includes("Transfiguração")&&list.includes("Herbologia"));

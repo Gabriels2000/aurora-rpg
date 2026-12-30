@@ -20,9 +20,9 @@
     "Aulas de ensino são 28 por disciplina/ano (14 por semestre); competências são 10 metas distintas, não 28 desbloqueios.",
     "Cada semestre futuro apresenta cinco competências em dois encontros efetivos cada (dez encontros): demonstração e prática acompanhada; execução individual e feedback; quatro encontros de oficina, cooperação, recuperação e projeto.",
     "O calendário curricular original não sofre mudança. A grade física e capacidade de oferta precisarão ser reconciliadas sem espera real.",
-    "O Ano 1 mantém os 280 IDs e títulos existentes. Dissipatio Minor e três poções adicionais são propostas a conciliar em aulas existentes sem renomear títulos ou conceder domínio artificialmente.",
+    "O Ano 1 mantém os 280 IDs e títulos existentes. Refectio Minor integra Magia 15; Dissipatio Minor é planejado em Defesa 10, e três poções adicionais permanecem propostas a conciliar em aulas existentes sem renomear títulos ou conceder domínio artificialmente.",
     "A partir do 5º ano as obrigatórias ganham módulos avançados (não novas obrigatórias ou aumento de carga); a prática não verbal é progressiva conforme cânone e não automática.",
-    "A lista Magia contém 80 feitiços comuns planejados (9 nomes canônicos no 1º ano mais 1 proposta e 70 novos nomes propostos), sem contar transfigurações, poções, defesas, eletivas ou magias restritas.",
+    "A lista Magia contém 80 feitiços comuns planejados (10 nomes aprovados no 1º ano e 70 novos nomes propostos), sem contar transfigurações, poções, defesas, eletivas ou magias restritas.",
     "Cada domínio deve resultar de prática real e desbloqueios legítimos; avaliação não cobre conteúdo não ensinado.",
     "Música Arcana e Música e Harmonia são somente visuais, sem música/voz/SFX; ambiência contextual opcional é independente.",
     "Ano 2–8 são planejamento após Lote 8; módulo curricular não muda estado de save, portas, grimório, NPCs ou conteúdo jogável."
@@ -227,19 +227,16 @@
             {
               "id": "plan_y1_magia_c10",
               "kind": "feitiço",
-              "title": "Dissipatio Minor",
-              "status": "proposta_requer_conciliacao",
-              "spellName": "Dissipatio Minor",
-              "environmentApplication": "dissipar eco didático",
+              "title": "Refectio Minor",
+              "status": "planejado_aprovado",
+              "spellName": "Refectio Minor",
+              "environmentApplication": "reconstruir pequeno objeto inanimado autorizado por encaixe de fragmentos",
               "learnedOnlyAfter": "demonstração, treino guiado, execução individual, feedback e aplicação validada",
-              "scope": "objetos compatíveis e locais autorizados; nunca substitui permissões",
+              "scope": "somente objeto didático autorizado; nunca portas, selos, criaturas, personagens ou mecanismos restritos",
               "year1LessonRefs": [
-                "y1_magia_18",
-                "y1_magia_19",
-                "y1_magia_23",
-                "y1_magia_26"
+                "y1_magia_15"
               ],
-              "year1RefMeaning": "janelas sugeridas de integração; não são ensino nem concessão atual"
+              "year1RefMeaning": "aula canônica existente; domínio somente após prática física e verificação"
             }
           ],
           "lessonPlan": [
@@ -1744,10 +1741,11 @@
               "kind": "defesa/contramedida",
               "title": "Dissipação de eco simples",
               "status": "planejado",
-              "application": "reconhecer efeito em alvo didático; escolher proteção proporcional e validar recuperação sem ataque",
+              "application": "Dissipar ecos místicos leves em alvos didáticos, preservando as marcas protegidas. Exige Defesa 09 e a prática real da aula 10; sem efeitos em pessoas, selos ou áreas restritas.",
               "year1LessonRefs": [
                 "y1_defesa_mistica_10"
-              ]
+              ],
+              "spellName": "Dissipatio Minor"
             },
             {
               "id": "plan_y1_defesa_mistica_c07",

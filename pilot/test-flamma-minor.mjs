@@ -17,7 +17,7 @@ const canon=JSON.parse(readFileSync("data/year1/lessons.json","utf8")).lessons.f
 assert.equal(lesson.title,canon.activity.topic);assert.equal(lesson.teacher,canon.teacher);assert.deepEqual(lesson.prerequisites,canon.prerequisites);
 assert(!rawAction(emptyLessonProgress(),lesson.id,{type:"continue"}).changed);
 let progress=emptyLessonProgress();
-for(const l of LESSONS.filter(l=>l.subjectId==="magia"&&l.id!==lesson.id))for(const stage of l.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){
+for(const l of LESSONS.filter(l=>l.subjectId==="magia"&&Number(l.id.split("_").at(-1))<11))for(const stage of l.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){
  const result=applyLessonAction(progress,l.id,{type:stage.type==="dialogue"?"continue":"select",id});assert(result.ok);progress=result.progress;
 }
 const state=()=>({spellUnlocked:true,registered:true,accessEvents:["orientation-first-year"],lessonProgress:progress});

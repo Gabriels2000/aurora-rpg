@@ -40,7 +40,7 @@ function partsKit(scene){
  return {parts,ell,box,pipe,shape};
 }
 export function createNpcBodyParts(scene,key,palette){
- const [robe,complexion,hair,accent]=palette,alt=key.endsWith("-alt"),teacher=key.startsWith("teacher");
+ const [robe,complexion,hair,accent]=palette,alt=key.endsWith("-alt"),teacher=key.startsWith("teacher")||key.startsWith("service-"),service=key.startsWith("service-");
  const {parts,ell,box,pipe,shape}=partsKit(scene);
  const dark=shade(robe,.66),light=shade(robe,1.12),faceDark=shade(complexion,.78),faceLight=shade(complexion,1.07),hairLight=shade(hair,1.27);
  // Long but not cylindrical uniform: finished hem, waist, chest and sloping
@@ -64,6 +64,12 @@ export function createNpcBodyParts(scene,key,palette){
   pipe([[-.23,1.10,.13],[0,1.10,.191],[.23,1.10,.13]],[.009,.009,.009],accent);
  }
  // Anatomical loft instead of a separate spherical token face.
+ if(service){
+  if(key.startsWith("service-nurse")){
+   box(.18,1.24,.222,.11,.09,.022,accent);
+   box(.18,1.24,.237,.054,.016,.006,robe);box(.18,1.24,.237,.016,.054,.006,robe);
+  }else{box(.17,.96,.198,.16,.14,.032,dark,.06);box(.17,1.02,.22,.15,.027,.02,accent,.06);}
+ }
  const jaw=teacher?.154:alt?.163:.149,wide=alt?.223:.213;
  shape("face",[[1.55,.071,.082,.011],[1.60,jaw*.77,.128,.015],[1.69,jaw,.163,.013],[1.80,wide,.196],[1.92,wide*.95,.19],[2.02,.152,.15],[2.075,.045,.05]],16,complexion,
   {warp:(a,j)=>[0,0,Math.cos(a)>.55&&j===2?.012:0]});

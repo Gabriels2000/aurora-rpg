@@ -47,8 +47,12 @@ for (const [i,y] of plan.years.entries()) {
 }
 assert.equal(competencies,800); assert.equal(lessons,2240); assert.equal(refs.size,280); assert.equal(catalog.lessonCount,280);
 assert.equal(spells.size,80); assert.equal(potionNames.size,80);
-for(const s of glossary.spells) assert(spells.has(s.name));
-assert(spells.has('Dissipatio Minor')); for(const s of glossary.potions) assert(potionNames.has(s));
+for(const s of glossary.spells.filter(s=>!s.discipline||s.discipline==='Magia')) assert(spells.has(s.name));
+assert(spells.has('Refectio Minor')); assert(!spells.has('Dissipatio Minor'));
+const defense10=plan.years[0].subjects.find(s=>s.subjectId==='defesa_mistica').competencies.find(c=>c.spellName==='Dissipatio Minor');
+assert(defense10?.year1LessonRefs.includes('y1_defesa_mistica_10'));
+assert.equal(glossary.spells.find(s=>s.name==='Dissipatio Minor').status,'PLANNED_NOT_IMPLEMENTED');
+for(const s of glossary.potions) assert(potionNames.has(s));
 const cap=plan.year8ElectiveCapstoneProposal;
 assert.equal(cap.visitingFaculty.length,4); assert.equal(cap.competencies.length,10); assert.equal(cap.lessonPlan.length,28); assert.equal(cap.assessments.length,1); assert.equal(cap.assessments[0].semester,2); assert.equal(cap.assessments[0].type,'duelo_final_supervisionado'); assert.equal(cap.assessments[0].phases.length,5); assert.equal(cap.intermediateChallenges.courses.length,4);
 for(const v of cap.visitingFaculty) assert.equal(cap.lessonPlan.filter(l=>l.visitingTeacherId===v.id).length,7);

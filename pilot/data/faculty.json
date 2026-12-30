@@ -243,7 +243,10 @@
     "perYear": 24,
     "perHousePerYear": 8
   },
-  "staffRosterStatus": "36 pessoas nomeadas no elenco docente/direção/monitoria; 1 vaga de equipe permanece sem nome para não inventar personagem.",
+  "staffRosterStatus": "Histórico: 36 pessoas nomeadas no elenco docente/direção/monitoria e uma vaga sem nome. Catálogo vigente: quatro profissionais de serviço separados, totalizando 40 integrantes de equipe nomeados.",
+  "serviceStaffCatalog": "service-staff.json",
+  "currentNamedTeamCount": 40,
+  "currentTotalPopulation": 232,
   "visitingSpecialists": [
     {
       "name": "Aurelia Veymont",

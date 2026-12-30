@@ -1,5 +1,6 @@
 // One read-only original 3D practice diorama. All props are presentational;
 // no actors, inventory rewards, save writes, collision volumes, or permissions.
+import {createRepairFragments} from "./repair-fragments.js";
 import {Color3,Mesh,MeshBuilder,StandardMaterial,TransformNode,Vector3,VertexBuffer} from "@babylonjs/core";
 import {planLote8Magic} from "./lote8-magic-intent.js";
 import {createLote8CastPresentation} from "./lote8-magic-effects.js";
@@ -79,6 +80,16 @@ export function createLote8MagicReview(scene,{anchor={x:0,y:0,z:0},reducedMotion
  box("Limite visual",flamma,trim,.015,.188,0,.025,.035,.195);
  const amber=mat("indicador âmbar fictício","#f0a05b",.58);
  const flammaGauge=box("Resposta âmbar",flamma,amber,-.20,.193,0,.01,.035,.12);
+ const aeris=target("aeris_levitas");box("Aeris · base didática",aeris,stone,0,.05,0,.43,.10,.36);
+ for(const x of [-.24,.24])box("Aeris · coluna do aro",aeris,trim,x,.30,0,.035,.52,.035);
+ ring("Aeris · aro limite",aeris,trim,0,.55,0,.51,.035);
+ const mint=mat("Aeris ficha","#b1efd6",.28),aerisToken=cyl("Aeris · ficha inanimada",aeris,mint,0,.15,0,.21,.07,8);
+ const sphaera=target("sphaera");box("Sphaera · base",sphaera,stone,0,.05,0,.45,.10,.35);ring("Sphaera · aro de forma",sphaera,trim,0,.36,0,.54,.035).rotation.x=Math.PI/2;
+ const pink=mat("Sphaera modelo","#eea9ca",.25),shape=bind(MeshBuilder.CreateSphere("Sphaera · modelo esférico",{diameter:.36,segments:10},scene),sphaera,pink,0,.36,0);
+ const custodia=target("custodia_minor");box("Custodia · placa",custodia,stone,0,.22,0,.32,.35,.08);
+ const shieldMaterial=mat("Custodia película","#68b8f3",.48);shieldMaterial.alpha=.55;const shield=bind(MeshBuilder.CreateSphere("Custodia · película",{diameter:.49,segments:10},scene),custodia,shieldMaterial,0,.23,0);shield.scaling.set(1,1.2,.40);
+ const shock=bind(MeshBuilder.CreateSphere("Custodia · perturbação fictícia",{diameter:.115,segments:6},scene),custodia,warm,0,.23,.42);
+ const refectio=target("refectio_minor");cyl("Bandeja didática",refectio,stone,0,.04,0,.64,.08);ring("Contorno de referência",refectio,trim,0,.10,0,.53,.033);const repairMat=mat("Refectio · disco","#f1dca0",.24);const repair=createRepairFragments(scene,refectio,repairMat,{centerY:.18,markMaterial:stone});
  // Stand-alone review defaults to emissive only; sharing game presentation
  // is optional and must happen only when no live cast is running.
  const fx=presentation??createLote8CastPresentation(scene,{reducedMotion,useLightPool:false});
@@ -86,7 +97,7 @@ export function createLote8MagicReview(scene,{anchor={x:0,y:0,z:0},reducedMotion
  let active=null,startTime=0,ended=false,disposed=false,lumenLight=0,wandGesture=0;
  root.setEnabled(false);
  function reset(){
-  spinner.rotation.y=0;slider.position.x=-.25;fill.scaling.y=.03;fill.position.y=.08;flammaGauge.scaling.x=.01;flammaGauge.position.x=-.20;crystal.scaling.setAll(1);crystal.rotation.y=0;clarity.visibility=.30;warm.emissiveColor.set(.04,.025,.012);litMaterial.alpha=0;wand.rotation.z=0;wand.position.y=.83;lumenLight=0;wandGesture=0;
+  spinner.rotation.y=0;slider.position.x=-.25;fill.scaling.y=.03;fill.position.y=.08;repair.update(0);shield.visibility=0;shock.visibility=0;shock.position.z=.42;shape.scaling.set(.58,1.42,.82);aerisToken.position.y=.15;flammaGauge.scaling.x=.01;flammaGauge.position.x=-.20;crystal.scaling.setAll(1);crystal.rotation.y=0;clarity.visibility=.30;warm.emissiveColor.set(.04,.025,.012);litMaterial.alpha=0;wand.rotation.z=0;wand.position.y=.83;lumenLight=0;wandGesture=0;
  }
  function end(reason){
   const was=active;if(!was)return false;
@@ -122,6 +133,10 @@ export function createLote8MagicReview(scene,{anchor={x:0,y:0,z:0},reducedMotion
   else if(active==="ventus")spinner.rotation.y=(reducedMotion?Math.PI/2:t*6)*amount;
   else if(active==="motus")slider.position.x=-.25+.5*amount;
   else if(active==="aqua"){fill.scaling.y=.03+.92*amount;fill.position.y=.08+.15*amount;}
+  else if(active==="refectio_minor"){repair.update(amount);}
+  else if(active==="custodia_minor"){const p=clamp((t-.65)/1.3);shield.visibility=p>0&&p<1?1:0;shock.visibility=shield.visibility;shock.position.z=p<.5?.42-.28*(p*2):.14+.28*((p-.5)*2);}
+  else if(active==="sphaera")shape.scaling.set(.58+.42*amount,1.42-.42*amount,.82+.18*amount);
+  else if(active==="aeris_levitas")aerisToken.position.y=.15+.37*Math.sin(Math.PI*clamp((t-.60)/1.65));
   else if(active==="flamma_minor"){flammaGauge.scaling.x=Math.max(.01,20*amount);flammaGauge.position.x=-.20+.10*amount;}
   const gesture=reducedMotion?0:.24*Math.sin(Math.PI*clamp(t/2.5));
   wand.rotation.z=gesture;
@@ -129,7 +144,7 @@ export function createLote8MagicReview(scene,{anchor={x:0,y:0,z:0},reducedMotion
   if(!fx.update(now,hand)){end("complete");return false;}
   return true;
  }
- const status=()=>({active,ended,presentation:fx.status(),stageEnabled:root.isEnabled(),response:{spinner:spinner.rotation.y,slider:slider.position.x,water:fill.scaling.y,flammaIndicator:flammaGauge.scaling.x/20,lumenLight,wandGesture,demonstratorVisible:body.isEnabled(),armPitch:wand.rotation.z}});
+ const status=()=>({active,ended,presentation:fx.status(),stageEnabled:root.isEnabled(),response:{spinner:spinner.rotation.y,slider:slider.position.x,water:fill.scaling.y,flammaIndicator:flammaGauge.scaling.x/20,aerisHeight:aerisToken.position.y-.15,sphaeraProportion:shape.scaling.x/shape.scaling.y,custodiaShield:shield.visibility,refectioGap:repair.gap(),custodiaPulseZ:shock.position.z,lumenLight,wandGesture,demonstratorVisible:body.isEnabled(),armPitch:wand.rotation.z}});
  function dispose(){if(disposed)return;end("dispose");disposed=true;if(!presentation)fx.dispose();root.dispose(false,false);for(const m of materials)m.dispose(false,false);}
  return {root,start,update,skip:()=>end("skipped"),stop:()=>end("closed"),status,dispose,anchor:Object.freeze({...anchor})};
 }

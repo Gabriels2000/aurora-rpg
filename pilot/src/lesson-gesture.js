@@ -7,19 +7,35 @@ const define=(id,action,labels,waypoints,guide,curve=null)=>Object.freeze({
 const curve=(a,b,c,steps=24)=>Array.from({length:steps+1},(_,i)=>{
  const t=i/steps,u=1-t;return [u*u*a[0]+2*u*t*b[0]+t*t*c[0],u*u*a[1]+2*u*t*b[1]+t*t*c[1]];
 });
+const refectioPoints=[[.18,.25],[.18,.70],[.42,.70],[.42,.36],[.67,.36],[.67,.70],[.85,.70]];
+const custodiaPoints=[[.50,.82],[.22,.58],[.22,.25],[.50,.13],[.78,.25],[.78,.58],[.50,.82]];
+const sphaeraPoints=[[.17,.53],[.29,.24],[.50,.15],[.72,.25],[.85,.53],[.70,.78],[.51,.87],[.28,.77],[.17,.53]];
+const aerisPoints=[[.18,.70],[.37,.49],[.47,.18],[.58,.49],[.83,.70]];
 const flammaPoints=[[.16,.72],[.41,.25],[.61,.62],[.83,.40]];
 export const GESTURE_PATTERNS=Object.freeze({
  stairs:define("stairs","finish",["A","B","C"],[[.26,.18],[.26,.76],[.81,.76]],true),
  arc:define("arc","inspect",["D","E","F"],[[.16,.69],[.50,.31],[.84,.69]],false,curve([.16,.69],[.50,-.07],[.84,.69])),
  turns:define("turns","compare",["G","H","I","J"],[[.13,.68],[.36,.23],[.61,.66],[.86,.20]],false),
  "flamma-guide":define("flamma-guide","apply",["A","B","C","D"],flammaPoints,true),
- "flamma-solo":define("flamma-solo","apply",["A","B","C","D"],flammaPoints,false)
+ "flamma-solo":define("flamma-solo","apply",["A","B","C","D"],flammaPoints,false),
+ "aeris-guide":define("aeris-guide","apply",["A","B","C","D","E"],aerisPoints,true),
+ "aeris-solo":define("aeris-solo","apply",["A","B","C","D","E"],aerisPoints,false),
+ "sphaera-guide":define("sphaera-guide","apply",["1","2","3","4","5","6","7","8","1"],sphaeraPoints,true),
+ "sphaera-solo":define("sphaera-solo","apply",["1","2","3","4","5","6","7","8","1"],sphaeraPoints,false),
+ "custodia-guide":define("custodia-guide","apply",["A","B","C","D","E","F","A"],custodiaPoints,true),
+ "custodia-solo":define("custodia-solo","apply",["A","B","C","D","E","F","A"],custodiaPoints,false),
+ "refectio-guide":define("refectio-guide","apply",["A","B","C","D","E","F","G"],refectioPoints,true),
+ "refectio-solo":define("refectio-solo","apply",["A","B","C","D","E","F","G"],refectioPoints,false)
 });
 const byStage=Object.freeze({3:GESTURE_PATTERNS.stairs,4:GESTURE_PATTERNS.arc,7:GESTURE_PATTERNS.turns});
 // One consistent original wand gesture for Flamma, with guide removed in
 // the two independent repetitions. No physical heating recipe is taught.
 const flammaStages=Object.freeze({3:GESTURE_PATTERNS["flamma-guide"],4:GESTURE_PATTERNS["flamma-solo"],7:GESTURE_PATTERNS["flamma-solo"]});
-export const gesturePatternForStage=(lessonId,stage)=>lessonId==="y1_magia_05"?byStage[stage]:lessonId==="y1_magia_11"?flammaStages[stage]:null;
+const aerisStages=Object.freeze({3:GESTURE_PATTERNS["aeris-guide"],4:GESTURE_PATTERNS["aeris-solo"],7:GESTURE_PATTERNS["aeris-solo"]});
+const sphaeraStages=Object.freeze({3:GESTURE_PATTERNS["sphaera-guide"],4:GESTURE_PATTERNS["sphaera-solo"],7:GESTURE_PATTERNS["sphaera-solo"]});
+const custodiaStages=Object.freeze({3:GESTURE_PATTERNS["custodia-guide"],4:GESTURE_PATTERNS["custodia-solo"],7:GESTURE_PATTERNS["custodia-solo"]});
+const refectioStages=Object.freeze({3:GESTURE_PATTERNS["refectio-guide"],4:GESTURE_PATTERNS["refectio-solo"],7:GESTURE_PATTERNS["refectio-solo"]});
+export const gesturePatternForStage=(lessonId,stage)=>lessonId==="y1_magia_05"?byStage[stage]:lessonId==="y1_magia_11"?flammaStages[stage]:lessonId==="y1_magia_12"?aerisStages[stage]:lessonId==="y1_magia_13"?sphaeraStages[stage]:lessonId==="y1_magia_14"?custodiaStages[stage]:lessonId==="y1_magia_15"?refectioStages[stage]:null;
 export function lessonGesture(lessonId,stage,step,expected){
  const pattern=gesturePatternForStage(lessonId,stage);
  return pattern&&pattern.action===expected?pattern:null;

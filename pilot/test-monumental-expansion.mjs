@@ -25,7 +25,14 @@ for(const old of fixture.sectors){
   assert(Math.abs(e.areaRatio-3)<1e-9);assert.equal(room.maxX-room.minX,before.maxX-before.minX);
   assert(Math.abs((room.maxZ-room.minZ)-(before.maxZ-before.minZ)*3)<1e-8);
   assert.equal(e.legacyMinZ,before.minZ);assert.equal(room.z,before.z);assert.equal(room.x,before.x);
-  assert.deepEqual(p.doors,old.doors);assert.deepEqual(p.actors,old.actors);assert.deepEqual(p.anchors,old.anchors);assert.deepEqual(p.entry,old.entry);
+  assert.deepEqual(p.doors,old.doors);
+  // Only the formerly inactive infirmary sign changes its explanatory copy;
+  // the legacy actor ID, coordinate, radius and every unrelated actor stay exact.
+  const expectedActors=old.actors.map(a=>a.id==="academic-info-enfermaria"?{...a,message:"Enfermaria • Leitos e materiais de apoio. Converse com Ivena Salgueiral ou Noemi Alvarenga para recuperar os pontos de vida do jogo."}:a);
+  assert.deepEqual(p.actors,expectedActors);
+  const expectedAnchors={...old.anchors};
+  if(expectedAnchors["academic-info-enfermaria"])expectedAnchors["academic-info-enfermaria"]={...expectedAnchors["academic-info-enfermaria"],message:expectedActors.find(a=>a.id==="academic-info-enfermaria").message};
+  assert.deepEqual(p.anchors,expectedAnchors);assert.deepEqual(p.entry,old.entry);
   assert.deepEqual(p.props.filter(f=>!f.extension),old.props);
   for(const r of old.rooms.filter(r=>r.id!==room.id))assert.deepEqual(p.rooms.find(s=>s.id===r.id),r);
   // Every previously valid sampled legacy save coordinate must remain valid

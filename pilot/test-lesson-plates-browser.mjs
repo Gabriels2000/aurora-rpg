@@ -1,3 +1,4 @@
+import {transfigurationAcademicAccess} from "./test-transfiguration-lab-fixture.mjs";
 import {potionAcademicAccess} from "./test-potion-lab-fixture.mjs";
 import {tapLessonAction} from "./lesson-test-actions.mjs";
 import assert from "node:assert/strict";import {chromium,webkit} from "playwright";
@@ -17,7 +18,7 @@ const tap=(p,id)=>tapLessonAction(p,id);
 const open=async(p,id)=>{await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();await tap(p,id);};
 try{
  const p=await ctx.newPage();p.on("pageerror",e=>errors.push(e.message));
- await p.addInitScript(({prior,access})=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"hall",x:0,z:-15.7}));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({version:1,questStep:6,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],registration:5,actionDay:2,actionBlockIndex:0,arrivalDayClosed:true,lessonProgress:prior,academicAccess:access}));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]}));},{prior,access:potionAcademicAccess});
+ await p.addInitScript(({prior,access})=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"hall",x:0,z:-15.7}));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({version:1,questStep:6,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],registration:5,actionDay:2,actionBlockIndex:0,arrivalDayClosed:true,lessonProgress:prior,academicAccess:access}));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]}));},{prior,access:transfigurationAcademicAccess(potionAcademicAccess)});
  await p.goto(url,{waitUntil:"domcontentloaded"});await ready(p);
  await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();
  assert.equal(await p.locator("[data-lesson-id]").count(),LESSONS.length);
@@ -32,6 +33,7 @@ try{
   if(first){await open(p,l.id);first=false;}else{await tap(p,"back");await tap(p,l.id);}
   for(const [n,s] of l.stages.entries()){
    await p.waitForFunction(n=>document.querySelector("#lessonBody [data-stage]")?.dataset.stage===String(n),n);
+   if(l.id==="y1_transfiguracao_04"&&n===7){assert(await p.locator("[data-physical-requirement=transfiguration]").isVisible());break;}
    if(s.type==="dialogue"){await tap(p,"continue");continue;}
    const plate=p.locator('.lesson-plate[data-plate-kind="'+s.plate.kind+'"]');
    assert(await plate.locator("svg.lesson-plate-svg").isVisible());assert.equal(await p.locator(".lesson-choice[data-visual=true] .lesson-option-art").count(),s.options.length);
@@ -48,6 +50,7 @@ try{
     }
    }
   }
+  if(l.id==="y1_transfiguracao_04"){assert.equal((await snapshot(p)).lessonProgress.records[l.id].stage,7);continue;}
   assert.equal((await snapshot(p)).lessonProgress.records[l.id].stage,8);assert((await p.locator("#lessonBody").innerText()).includes("8/8 · Domínio"));console.log("YEAR1_REAL_VISUAL_LESSON_MASTERY_PASS",l.id);
  }
  assert.equal(Object.keys((await snapshot(p)).lessonProgress.records).length,LESSONS.length-1);

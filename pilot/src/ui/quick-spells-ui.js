@@ -13,7 +13,7 @@ export function mountQuickSpells({getState,cast,canOpen,clearInput,doc=document}
  title.id="quickSpellTitle";title.textContent="Feitiços aprendidos";close.type="button";close.textContent="×";close.setAttribute("aria-label","Fechar seletor");close.id="quickSpellClose";header.append(title,close);dialog.append(header);
  const status=doc.createElement("p");status.id="quickSpellStatus";status.setAttribute("aria-live","polite");dialog.append(status);
  const list=doc.createElement("div");list.id="quickSpellList";dialog.append(list);
- const note=doc.createElement("p");note.className="quick-spell-note";note.textContent="Escolha sem conjurar. 1–6 são atalhos; as aplicações supervisionadas precisam do alvo correto.";dialog.append(note);doc.body.append(dialog);
+ const note=doc.createElement("p");note.className="quick-spell-note";note.textContent="Escolha sem conjurar. 1–9 e 0 são atalhos; as aplicações supervisionadas precisam do alvo correto.";dialog.append(note);doc.body.append(dialog);
  const toast=doc.createElement("div");toast.id="quickSpellFeedback";toast.setAttribute("role","status");toast.setAttribute("aria-live","polite");toast.hidden=true;doc.body.append(toast);
  let learned=[],active=null,signature=null,feedbackUntil=null;
  function feedback(text,tone="notice"){

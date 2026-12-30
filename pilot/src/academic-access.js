@@ -1,3 +1,4 @@
+import {hasMaintenanceLicense} from "./maintenance-license.js";
 import {narrativeFacts,narrativeProgressCoherent} from "./narrative-engine.js";
 // Permanent Year 1 academic circulation permissions, granted only through the
 // implemented orientation interactions after admission. No calendar unlocks,
@@ -50,7 +51,8 @@ export function academicStateFromSave(story,wallet){
   const state={...story,prepared:wallet?.cutsceneCompleted===true,cutsceneCompleted:wallet?.cutsceneCompleted===true};
   const academicAccess=normalizeAcademicAccess(story?.academicAccess,state);
   const verifiedStory={...story,academicAccess};
-  return academicStateFor(academicAccess,{...state,firstSealEarned:story?.narrativeProgress?.research?.seal===true&&narrativeProgressCoherent(story.narrativeProgress,narrativeFacts(verifiedStory,wallet))});
+  const coherent=!!story?.narrativeProgress&&narrativeProgressCoherent(story.narrativeProgress,narrativeFacts(verifiedStory,wallet));
+  return academicStateFor(academicAccess,{...state,firstSealEarned:story?.narrativeProgress?.research?.seal===true&&coherent,maintenanceLicensed:coherent&&hasMaintenanceLicense(story.narrativeProgress?.maintenanceLicense)});
 }
 export function grantAcademicAccess(progress,state,{sectorId,actorId}={}){
   const current=normalizeAcademicAccess(progress,state);

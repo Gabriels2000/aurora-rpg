@@ -35,7 +35,7 @@ try{
  await p.keyboard.press('c');await p.waitForFunction(()=>window.__auroraDebug.getCameraModeStatus().mode==='classic',null,{timeout:15000});await evidence(p,'02-sala-magia-depois-camera-classica');
  }finally{await first.ctx.close()}
  // A lawful checkpoint made by executing every actual lesson-engine action. The cast itself uses only gameplay UI.
- for(const station of PRACTICE_STATIONS){
+ for(const station of PRACTICE_STATIONS.filter(s=>!["aeris_levitas","sphaera","custodia_minor","refectio_minor"].includes(s.spell))){
   const live=await open(mastered,'academic-floor-4',station.approachX,station.z);
   try{const p=live.p;await near(p,station.id);await camera(p);if(station.spell==='aqua')await evidence(p,'03-aqua-antes');
   const before=await p.evaluate(()=>window.__auroraDebug.getPracticeStatus());await p.locator('#touchInteract').click();

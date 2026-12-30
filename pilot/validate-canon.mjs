@@ -8,6 +8,7 @@ const curriculum = read("curriculum.json");
 const schoolEvents = read("school-events-year1.json");
 const story = read("story.json");
 const faculty = read("faculty.json");
+const serviceStaff = read("service-staff.json");
 const houses = read("houses.json");
 const schedule = read("schedule.json");
 const world = read("world.json");
@@ -171,6 +172,21 @@ assert.equal(world.population.total, 229);
 assert.equal(faculty.staffCount, 37);
 assert.equal(faculty.studentCount, 192);
 assert.equal(faculty.totalPopulation, 229);
+// Historical population fields are preserved; current team is additive and
+// separately reconciled, not 40 professors or a silent overwrite of 37.
+assert.equal(serviceStaff.staff.length,4);
+assert.equal(new Set(serviceStaff.staff.map(p=>p.id)).size,4);
+assert.equal(new Set(serviceStaff.staff.map(p=>p.name)).size,4);
+assert.equal(serviceStaff.historicalStaffSlots,faculty.staffCount);
+assert.equal(serviceStaff.historicalNamedFacultyLeadershipMonitors,36);
+assert.equal(serviceStaff.currentNamedTeamCount,36+serviceStaff.staff.length);
+assert.equal(serviceStaff.currentTotalPopulation,faculty.studentCount+serviceStaff.currentNamedTeamCount);
+assert.equal(faculty.currentNamedTeamCount,serviceStaff.currentNamedTeamCount);
+assert.equal(faculty.currentTotalPopulation,serviceStaff.currentTotalPopulation);
+assert.equal(world.population.currentNamedStaff,serviceStaff.currentNamedTeamCount);
+assert.equal(world.population.serviceStaff,serviceStaff.staff.length);
+assert.equal(world.population.currentTotal,serviceStaff.currentTotalPopulation);
+
 assert.equal(faculty.electiveTeachers.filter(t=>t.year===1).length, 4, "all four first-year elective teachers");
 assert.equal(faculty.elowen.officialRole, "Monitora veterana da Casa Aurora e assistente de Celestine Arvand");
 
@@ -290,9 +306,13 @@ assert.equal(lessons.lessons.filter(l=>l.subjectId==="musica_arcana").length, 28
 assert.equal(systems.actionBlockTime, true);
 assert.equal(systems.pausedTimeAdvances, false);
 assert.equal(dialogue.audio, false);
-assert.equal(glossary.spells.length, 10);
-assert.equal(new Set(glossary.spells.map(s=>s.name)).size,10);
+assert.equal(glossary.spells.length, 11);
+assert.equal(glossary.spells.filter(s=>!s.discipline||s.discipline==="Magia").length,10,"ten Magia spells distinct from planned Defense");
+assert.equal(new Set(glossary.spells.map(s=>s.name)).size,11);
 assert.equal(glossary.spells.find(s=>s.name==="Dissipatio Minor")?.status,"PLANNED_NOT_IMPLEMENTED");
+assert.equal(glossary.spells.find(s=>s.name==="Dissipatio Minor")?.lessonRef,"y1_defesa_mistica_10");
+assert.equal(glossary.spells.find(s=>s.name==="Refectio Minor")?.lessonRef,"y1_magia_15");
+assert.equal(glossary.spells.find(s=>s.name==="Refectio Minor")?.status,"SUPERVISED_RUNTIME");
 assert.equal(glossary.potions.length, 7);
 assert.equal(glossary.constellations.length, 3);
 assert.equal(glossary.creatures.length, 5);
@@ -329,5 +349,5 @@ console.log("AURORA_CANON_VALIDATION_PASS", JSON.stringify({
   extraElectives: curriculum.additionalElectives.length,
   year1Lessons: lessons.lessons.length, floors: world.floors.length,
   academicAreas: world.academicAreas.length, students: world.population.students,
-  staff: world.population.staff, totalPopulation: world.population.total
+  staff: world.population.staff, totalPopulation: world.population.total, serviceStaff:serviceStaff.staff.length, currentNamedTeam:serviceStaff.currentNamedTeamCount, currentTotalPopulation:serviceStaff.currentTotalPopulation
 }));

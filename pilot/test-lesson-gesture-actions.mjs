@@ -1,6 +1,7 @@
 // Test helper: replay geometric samples through the real evaluator, rather
 // than granting the expected action or editing a lesson record.
 import {LESSONS,applyLessonAction as actualAction,lessonRecord,lessonPhysicalRequirement} from "./src/lesson-engine.js";
+import {completeTransfigurationFixture} from "./test-transfiguration-lab-fixture.mjs";
 import {completePotionLabFixture} from "./test-potion-lab-fixture.mjs";
 import {lessonGesture} from "./src/lesson-gesture.js";
 import {DEFENSE_LESSON_ID,DEFENSE_SECTOR,DEFENSE_PATTERNS,defenseRequiredStep,defensePracticeLayout,applyDefensePracticeAction,defensePracticeView} from "./src/defense-practice.js";
@@ -41,7 +42,7 @@ export function traceSample(pattern){
  return [...dense,pattern.points.at(-1).slice()];
 }
 export function applyLessonAction(progress,id,action){
- if(lessonPhysicalRequirement(progress,id)&&action?.type==="select")progress=completePotionLabFixture(progress);
+ const physical=lessonPhysicalRequirement(progress,id);if(physical&&action?.type==="select")progress=physical.kind==="transfiguration"?completeTransfigurationFixture(progress,id):completePotionLabFixture(progress);
  const r=lessonRecord(progress,id),s=LESSONS.find(l=>l.id===id)?.stages[r?.stage];
  if(id===DEFENSE_LESSON_ID&&s?.type==="choice"&&action?.type==="select"&&action.id===s.correct&&defenseRequiredStep(r.stage)>0)progress=completeDefensePractice(progress,defenseRequiredStep(r.stage));
  const pattern=lessonGesture(id,r?.stage,r?.step,s?.order?.[r?.step]);

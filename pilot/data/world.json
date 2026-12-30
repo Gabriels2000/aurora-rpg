@@ -249,6 +249,9 @@
     "students": 192,
     "staff": 37,
     "total": 229,
+    "currentNamedStaff": 40,
+    "serviceStaff": 4,
+    "currentTotal": 232,
     "studentsPerYear": 24,
     "studentsPerHousePerYear": 8
   },

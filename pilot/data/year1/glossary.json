@@ -51,9 +51,20 @@
       "internalClip": null,
       "uiName": "Dissipatio Minor",
       "status": "PLANNED_NOT_IMPLEMENTED",
-      "lessonRef": "y1_magia_15",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "lessonRef": "y1_defesa_mistica_10",
       "function": "Dissipar manifestações místicas leves e autorizadas em alvos didáticos. Não rompe selos, não neutraliza magias restritas, não interfere em personagens.",
       "source": "Nome latino original proposto após autorização de Gabriel para criação de feitiços; domínio exige desafio e aplicação reais."
+    },
+    {
+      "name": "Refectio Minor",
+      "internalClip": null,
+      "uiName": "Refectio Minor",
+      "discipline": "Magia",
+      "lessonRef": "y1_magia_15",
+      "status": "SUPERVISED_RUNTIME",
+      "function": "Restaurar gradualmente pequenos objetos inanimados autorizados por alinhamento de fragmentos. Não repara portas, selos, personagens, criaturas ou mecanismos restritos.",
+      "source": "Nome e função aprovados por Gabriel; demonstração supervisionada exige aula, desafio físico e aplicação legítima."
     }
   ],
   "potions": [

@@ -4,6 +4,7 @@ import {lessonGestureBoard,LESSON_GESTURE_CSS} from "./lesson-gesture-board.js";
 import {isIndependentStage,assessmentOptions} from "../lesson-assessment.js";
 import {lessonPlate,lessonOptionArt} from "./lesson-plates.js";
 import {magicPracticeDiagram} from "./magic-practice-diagram.js";
+import {TRANSFIG_EXERCISES,transfigurationPracticeView} from "../transfiguration-practice.js";
 import {POTION_LESSON_ID,potionPracticeView} from "../potion-lab.js";
 import { LESSONS, applyLessonAction, lessonRecord, completedLessons, lessonPhysicalRequirement } from "../lesson-engine.js";
 export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearInput,doc=document}) {
@@ -167,12 +168,14 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
     const stage=lesson.stages[record.stage];
     const phase=element("p",(record.stage+1)+"/"+lesson.stages.length+" · "+stage.phase,"lesson-phase");phase.dataset.stage=String(record.stage);
     body.append(phase);
+    const transfigIndex=TRANSFIG_EXERCISES.findIndex(ex=>ex.lesson===lesson.id);
     const physical=lessonPhysicalRequirement(getProgress(),lesson.id);
     if(physical){
-      const requirement=element("section",undefined,"lesson-workbench");requirement.style.display="block";requirement.dataset.physicalRequirement="potion";
-      requirement.append(element("strong","Prática física obrigatória"),element("p","Laboratório de Poções · 5º nível. Se não tiver acesso, conclua a orientação na Estufa de Botânica."),element("p",physical.step+" / "+physical.total+" ações verificadas · "+physical.objective),control("Voltar à exploração · ir ao laboratório",()=>dialog.close(),"lesson-close","potion-lab-return"));body.append(requirement);return;
+      const requirement=element("section",undefined,"lesson-workbench");requirement.style.display="block";requirement.dataset.physicalRequirement=physical.kind;requirement.dataset.stage=String(record.stage);
+      requirement.append(element("strong","Prática física obrigatória"),element("p",physical.kind==="transfiguration"?"Sala de Demonstrações · 4º nível. Se não tiver acesso, conclua a Orientação Acadêmica.":"Laboratório de Poções · 5º nível. Se não tiver acesso, conclua a orientação na Estufa de Botânica."),element("p",physical.step+" / "+physical.total+" ações verificadas · "+physical.objective),control("Voltar à exploração · ir ao laboratório",()=>dialog.close(),"lesson-close",physical.kind==="transfiguration"?"transfiguration-lab-return":"potion-lab-return"));body.append(requirement);return;
     }
     body.append(element("p",stage.text));
+    if(transfigIndex>=0&&record.stage>=3&&transfigurationPracticeView(getProgress()).steps[transfigIndex]<TRANSFIG_EXERCISES[transfigIndex].actions.length)body.append(element("p","A aplicação final exige transformar, restaurar e verificar a ficha na Sala de Demonstrações (4º nível).","lesson-phase"));
     if(lesson.id===POTION_LESSON_ID&&record.stage>=3&&!potionPracticeView(getProgress()).done)body.append(element("p","Para a aplicação final será necessário verificar a mistura-luz na bancada física do Laboratório de Poções (5º nível).","lesson-phase"));
     const independent=isIndependentStage(stage);
     if(independent){
