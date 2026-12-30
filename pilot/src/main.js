@@ -975,7 +975,9 @@ function runSceneTransition(change, duration = 220) {
 }
 window.__auroraTransition = runSceneTransition;
 const cameraRotateButton = document.getElementById("cameraRotate");
-const initialAzimuth = camera.alpha;
+const exteriorAzimuth = camera.alpha;
+// The atrium wings need a shallower horizontal angle for their cutaway.
+const classicAzimuth = () => (interiorCamera ? Math.PI/2-.16 : exteriorAzimuth) + cameraQuarterTurn*Math.PI/2;
 let cameraQuarterTurn = 0;
 cameraRotateButton?.addEventListener("click", () => {
   if(hybridCamera?.near){hybridCamera.recenter();cameraGestureControls.refresh({resetNear:true});return;}
@@ -983,7 +985,7 @@ cameraRotateButton?.addEventListener("click", () => {
   // Apply the quarter-turn synchronously: a busy render loop must not defer or
   // swallow the camera command behind a transition timer.
   camera.inertialAlphaOffset = 0;
-  camera.alpha = initialAzimuth + cameraQuarterTurn * Math.PI / 2;
+  camera.alpha = classicAzimuth();
   cameraRotateButton.setAttribute("aria-label", "Girar câmera; orientação " + (cameraQuarterTurn * 90) + " graus");
   runSceneTransition(null, 140);
 });
@@ -1617,6 +1619,7 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
   residenceHouse = destination?.id??null;
   academicId=academicDestination?.id??null;
   interiorCamera=isInteriorSector();
+  camera.alpha=classicAzimuth();
   camera.upperBetaLimit=interiorCamera?1.23:1.08;
   camera.beta=interiorCamera?1.16:.94;
   setOrtho();

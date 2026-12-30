@@ -80,11 +80,18 @@ export function vaultGeometry(plan){
 
 export function mountAcademicVaults(scene,parent,plan){
   if(plan.id==="academic-basement")return null;
+  const custom=plan.rooms.filter(r=>dedicated.has(r.id)&&!r.locked);
+  const inside=(r,p)=>p&&p.x>r.minX+.05&&p.x<r.maxX-.05&&p.z>r.minZ+.05&&p.z<r.maxZ-.05;
   let mesh=null;
   return {
     update(camera){
-      const active=camera?.mode===Camera.PERSPECTIVE_CAMERA&&camera.radius<=5.8;
-      if(active&&!mesh){
+      const active=camera?.mode===Camera.PERSPECTIVE_CAMERA&&camera.radius<=5.8&&
+        !custom.some(r=>inside(r,camera.target)&&inside(r,camera.position));
+      if(!active){
+        if(mesh){mesh.dispose(false,true);mesh=null;}
+        return;
+      }
+      if(!mesh){
         mesh=new Mesh(plan.id+" • abóbadas e cornijas",scene);
         vaultGeometry(plan).applyToMesh(mesh);
         mesh.parent=parent;
@@ -94,7 +101,7 @@ export function mountAcademicVaults(scene,parent,plan){
         mat.maxSimultaneousLights=3;
         mesh.material=mat;
       }
-      if(mesh&&mesh.isEnabled(false)!==active)mesh.setEnabled(active);
+
     },
     dispose(){mesh?.dispose(false,true);}
   };
