@@ -15,7 +15,7 @@ function fixture({pending=false,chosen=false,prepared=false,room="ceremony",fail
  if(prepared)records.set("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCoins:4,inventory:[],cutsceneCompleted:true}));
  const ctx={console,Date,performance:{now:()=>0},localStorage:{getItem:k=>records.get(k)??null,removeItem:k=>records.delete(k),setItem:(k,v)=>{if((failWallet&&k.includes('economy'))||(failStory&&k.includes('rpg-save')))throw Error('quota');records.set(k,v)}},
  document:{body:{classList:{add(){},contains:()=>state.journal}},getElementById:()=>({open:state.technical}),querySelector:()=>state.modal?{}:null},
- window:{},hybridCamera:null,pauseMovement:false,dialogOpen:!chosen,restoring:false,transitionBusy:false,progressRestoreComplete:true,
+ window:{},playerVitals:{hp:100,maxHp:100},healthRecoveryPhase:"idle",hybridCamera:null,pauseMovement:false,dialogOpen:!chosen,restoring:false,transitionBusy:false,progressRestoreComplete:true,
  selectedHouse:chosen?'Aurora':null,questStep:chosen?6:5,registration:0,spellUnlocked:true,litLanterns:['lantern1','lantern2','lantern3'],prepared,postCeremonyArrivalPending:pending,ceremonyActive:room==='ceremony',inside:room==='hall',ceremonyProgress:{answers:['explore','experiment','knowledge']},ceremonyPlan:{courtReturn:{x:0,z:-9}},nearbyActor:{id:'ceremony-basin'},ceremony:{announce:()=>events.push('announcement')},
  dialog:{style:{}},canChooseCeremonyHouse:()=>!ctx.selectedHouse,ceremonyState:()=>({}),clearCeremonyChoices(){},clearDirectionalInput(){},completeSchoolEventObjective:()=>events.push('choice'),updateCornerHud(){},advanceScheduleBlock(){},updateStoryUI(){},
  speak:()=>{ctx.dialogOpen=true;events.push('dialogue')},cornerHud:{setVisible(){}},setStatus(){},afterCourtyardCutsceneStarted:false,hasLocalSector:()=>ctx.inside||ctx.ceremonyActive,
@@ -72,6 +72,7 @@ const house={id:'Aurora',name:'Casa Aurora',head:'Professor',values:'Curiosidade
  const {ctx,state}=fixture({chosen:true,room:'court'});state.journal=true;
  assert.equal(ctx.movementBlockedByUI(),false);
  for(const key of ['pauseMovement','dialogOpen','restoring','transitionBusy']){ctx[key]=true;assert.equal(ctx.movementBlockedByUI(),true,key);ctx[key]=false}
+ ctx.playerVitals.recovery={version:1,source:"legacy"};assert.equal(ctx.movementBlockedByUI(),true);delete ctx.playerVitals.recovery;ctx.healthRecoveryPhase="explanation";assert.equal(ctx.movementBlockedByUI(),true);ctx.healthRecoveryPhase="idle";assert.equal(ctx.movementBlockedByUI(),false);
  state.technical=true;assert.equal(ctx.movementBlockedByUI(),true);state.technical=false;
  state.modal=true;assert.equal(ctx.movementBlockedByUI(),true);
  console.log('PASS journal is nonmodal for movement; genuine modals still block');

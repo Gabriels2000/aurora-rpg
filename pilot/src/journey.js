@@ -1,3 +1,4 @@
+import {validPortableRecovery} from "./lote8-health-recovery.js";
 import {transfigurationPracticeAuthorized} from "./transfiguration-practice.js";
 import {defensePracticeAuthorized} from "./defense-practice.js";
 import {potionPracticeAuthorized} from "./potion-lab.js";
@@ -83,7 +84,7 @@ function check(data) {
   requireValid(isAtriumPortableRecordValid(pos,academicState)&&isAtriumReturnValid(pos,academicState));
   requireValid(isValidTemporusBond(story,wallet));
   if(wallet)requireValid(Number.isFinite(wallet.studentCoins)&&(wallet.cutsceneCompleted===undefined||typeof wallet.cutsceneCompleted==="boolean")&&Array.isArray(wallet.inventory)&&wallet.inventory.every(item=>typeof item?.id==="string"&&Number.isInteger(item.quantity)&&item.quantity>0));
-  if(hp)requireValid(Number.isFinite(hp.hp)&&Number.isFinite(hp.maxHp)&&hp.maxHp>0&&hp.hp>=0&&hp.hp<=hp.maxHp);
+  if(hp)requireValid(Number.isFinite(hp.hp)&&Number.isFinite(hp.maxHp)&&hp.maxHp>0&&hp.hp>=0&&hp.hp<=hp.maxHp&&validPortableRecovery(hp));
   if(school)requireValid(isSchoolEventSaveValid(school));
   requireValid(isCampaignProgressValid(story.campaignProgress,story,wallet));
   return data;

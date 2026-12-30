@@ -1,3 +1,6 @@
+import {trainingPulseLayout,mountTrainingPulse,PULSE_ACTOR} from "./lote8-training-pulse.js";
+import {normalizePlayerVitals,applyDamageToVitals,applyHealToVitals,applyCommittedGameplayDamage,recoveryDestination,finalizeRecovery} from "./lote8-health-recovery.js";
+import {mountHealthRecoveryOverlay} from "./ui/lote8-health-recovery.js";
 import {maintenanceLicenseEligible,maintenanceLicenseAction,hasMaintenanceLicense} from "./maintenance-license.js";
 import {serviceRoutesFor,serviceStaffById,serviceGreeting,serviceTreatment} from "./service-staff.js";
 import {herbariumActors,herbariumAction} from "./lote8-year1-mission-herbarium.js";
@@ -725,16 +728,10 @@ try {
   }
 } catch {}
 
-let playerVitals = { hp: 100, maxHp: 100 };
-try {
-  const savedVitals = JSON.parse(localStorage.getItem("aurora-rpg-vitals-v1") || "null");
-  if (savedVitals && savedVitals.version === 1) {
-    const savedMaxHp = Number(savedVitals.maxHp);
-    const savedHp = Number(savedVitals.hp);
-    playerVitals.maxHp = Number.isFinite(savedMaxHp) ? Math.max(1, Math.min(1000, Math.floor(savedMaxHp))) : 100;
-    playerVitals.hp = Number.isFinite(savedHp) ? Math.max(0, Math.min(playerVitals.maxHp, Math.floor(savedHp))) : playerVitals.maxHp;
-  }
-} catch {}
+let playerVitals=normalizePlayerVitals(null);
+try{playerVitals=normalizePlayerVitals(JSON.parse(localStorage.getItem("aurora-rpg-vitals-v1")||"null"));}catch{}
+const healthRecoveryOverlay=mountHealthRecoveryOverlay();
+let healthRecoveryPhase="idle",healthRecoveryDeadline=0,healthRecoveryTarget=null;
 const cornerHud = mountCornerHud({
   getState: () => ({
     name: "Estudante",
@@ -753,17 +750,59 @@ function updateCornerHud() {
     houseInitial: selectedHouse ? selectedHouse.slice(0, 1) : "A"
   });
 }
-function savePlayerVitals() {
-  try { localStorage.setItem("aurora-rpg-vitals-v1", JSON.stringify({ version: 1, ...playerVitals, updatedAt: Date.now() })); } catch {}
+function savePlayerVitals(next=playerVitals) {
+  try{localStorage.setItem("aurora-rpg-vitals-v1",JSON.stringify({version:1,...next,updatedAt:Date.now()}));return true;}catch{return false;}
 }
-window.__auroraPlayerVitals = {
-  get: () => ({ ...playerVitals }),
-  damage: amount => { playerVitals.hp = Math.max(0, playerVitals.hp - Math.max(0, Number(amount) || 0)); savePlayerVitals(); updateCornerHud(); return playerVitals.hp; },
-  heal: amount => { playerVitals.hp = Math.min(playerVitals.maxHp, playerVitals.hp + Math.max(0, Number(amount) || 0)); savePlayerVitals(); updateCornerHud(); return playerVitals.hp; },
-  reset: () => { playerVitals.hp = playerVitals.maxHp; savePlayerVitals(); updateCornerHud(); return playerVitals.hp; }
-};
+function commitPlayerVitals(next){if(!savePlayerVitals(next))return false;playerVitals={...next};updateCornerHud();return true;}
+function damagePlayerDiagnostic(amount){
+  // Existing diagnostic API remains for test harnesses. Real future damage
+  // is consumed separately only from an authoritative accepted-hit receipt.
+  if(restoring||transitionBusy||pauseMovement&&!playerVitals.recovery||!progressRestoreComplete)return playerVitals.hp;
+  const result=applyDamageToVitals(playerVitals,Number(amount),"diagnostic");if(result.changed)commitPlayerVitals(result.vitals);return playerVitals.hp;
+}
+function damagePlayerFromGameplay(receipt){return applyCommittedGameplayDamage(playerVitals,receipt,commitPlayerVitals);}
+function healPlayer(amount){const result=applyHealToVitals(playerVitals,Number(amount));if(result.changed)commitPlayerVitals(result.vitals);return playerVitals.hp;}
+window.__auroraPlayerVitals={get:()=>({...playerVitals}),damage:damagePlayerDiagnostic,heal:healPlayer,reset:()=>healPlayer(playerVitals.maxHp),recoveryStatus:()=>({phase:healthRecoveryPhase,pending:playerVitals.recovery??null,target:healthRecoveryTarget,overlay:healthRecoveryOverlay.status()})};
 savePlayerVitals();
 
+// One recovery step in the main render loop, no independent RAF/timers.
+function updateHealthRecovery(now){
+  if(healthRecoveryPhase==="explanation")return true;
+  if(!playerVitals.recovery)return false;
+  if(healthRecoveryPhase==="idle"){
+    // Do not call closeDialog, which can advance the arrival flow.
+    clearDirectionalInput();releaseResidencePose();arrivalLumenLessonUI.cancel();magicReviewRuntime?.skip();
+    document.querySelectorAll("dialog[open]").forEach(d=>d.close());dialogOpen=false;dialog.style.display="none";document.getElementById("narrativeChoices")?.remove();
+    academic?.releaseCitizen?.();hall?.releaseCitizen?.();residence?.releaseCitizen?.();cloister?.releaseCitizen?.();district?.releaseCitizen?.();garden?.releaseCitizen?.();
+    pauseMovement=true;healthRecoveryOverlay.show("Seus pontos de vida chegaram a zero. Preparando um local seguro para retomar a jornada.");healthRecoveryPhase="waiting";
+  }
+  if(healthRecoveryPhase==="waiting"){
+    if(!progressRestoreComplete||!courtyardLoaded||!protagonistLoaded||!courtyardMeta||restoring||transitionBusy)return true;
+    healthRecoveryPhase="fade";healthRecoveryDeadline=now+(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?0:320);
+  }
+  if(healthRecoveryPhase!=="fade"||now<healthRecoveryDeadline)return true;
+  healthRecoveryPhase="committing";
+  const allowed=registration===5&&canVisitAcademic("academic-floor-2"),plan=allowed?academicPlan("academic-floor-2",getAcademicState()):null;
+  const target=recoveryDestination({infirmaryAuthorized:allowed,plan,academicBlocked,academicLocation,courtPlan:courtyardMeta});
+  const result=finalizeRecovery(playerVitals,{placeAndSave:()=>{
+    if(!target||target.kind==="infirmary"&&(!canVisitAcademic(target.room)||registration!==5))return false;
+    atriumSurfaceId=null;atriumReturn=false;residencePortalReturn=null;
+    showRoom(false,false,null,target.kind==="infirmary"?target.room:null);
+    if(activeRoom()!==target.room||isMovementBlocked(target.x,target.z))return false;
+    player.position.set(target.x,0,target.z);collider.position.set(target.x,.86,target.z);camera.target.set(target.x,1.84,target.z);clearDirectionalInput();
+    renderMiniMap();updateHallLocation(now,true);
+    return saveProgress()===true;
+  },persist:commitPlayerVitals});
+  if(!result.ok){
+    healthRecoveryPhase="error";healthRecoveryOverlay.show("Não foi possível confirmar a recuperação. Seu progresso foi preservado; tente salvar novamente.",()=>{healthRecoveryPhase="waiting";healthRecoveryOverlay.show("Preparando a recuperação novamente…");});return true;
+  }
+  healthRecoveryTarget=target;healthRecoveryPhase="explanation";
+  healthRecoveryOverlay.show(target.kind==="infirmary"?"Você retomou a jornada ao lado de um leito da Enfermaria. Seus pontos de vida foram recuperados. Suas missões, itens e permissões permanecem como estavam.":"Você retomou a jornada no ponto seguro do Pátio. A Enfermaria ainda não está autorizada; seus pontos de vida foram recuperados sem abrir novas áreas.",()=>{
+    healthRecoveryPhase="idle";healthRecoveryOverlay.hide();pauseMovement=false;clearDirectionalInput();
+    if(postCeremonyArrivalPending)startAfterCourtyardCutscene();
+  },{complete:true});
+  return true;
+}
 const storySteps = [
   { title: "Chegue ao portal", detail: "Caminhe até as portas da Academia à sua frente. Ao chegar, a missão avançará; E/toque permite examinar o portal.", target: "portal" },
   { title: "Conheça a Mestra Elowen", detail: "Siga o caminho de volta até Mestra Elowen. Aproxime-se e pressione E ou toque em Conversar.", target: "elowen" },
@@ -1525,6 +1564,9 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
       sector.dispose=()=>{practice.dispose();return dispose();};
     }
     if(sector.id==="academic-floor-3"){
+      const pulseLayout=trainingPulseLayout(sector.plan,(x,z)=>academicBlocked(sector.id,x,z,sector.plan));
+      const pulse=mountTrainingPulse(scene,sector.root,pulseLayout,{blocked:(x,z)=>academicBlocked(sector.id,x,z,sector.plan),onStatus:setStatus,onHit:receipt=>damagePlayerFromGameplay(receipt).changed===true});
+      if(pulse){sector.trainingPulse=pulse;sector.actors=[...sector.actors,...pulse.actors];const disposePulse=sector.dispose.bind(sector);sector.dispose=()=>{pulse.dispose();return disposePulse();};}
       const defense=mountDefensePractice(scene,sector.root,sector.plan,{reducedMotion:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true});
       if(defense){sector.defensePractice=defense;sector.actors=[...sector.actors,...defense.actors];defense.refresh(lessonProgress);
         const update=sector.updateView?.bind(sector),dispose=sector.dispose.bind(sector);
@@ -2037,9 +2079,9 @@ function premiumPanelOpen(){return document.body.classList.contains("story-journ
 // remain open during walking, but never authorizes spells or interactions.
 // The mission journal is a companion, not a modal for locomotion. Keep actual
 // dialogues, settings, transitions and native modals blocking world movement.
-function movementBlockedByUI(){return hybridCamera?.transitionBusy||pauseMovement||dialogOpen||restoring||transitionBusy||document.getElementById("technicalHud")?.open===true||Boolean(document.querySelector("dialog[open]"));}
+function movementBlockedByUI(){return !!playerVitals.recovery||healthRecoveryPhase==="explanation"||hybridCamera?.transitionBusy||pauseMovement||dialogOpen||restoring||transitionBusy||document.getElementById("technicalHud")?.open===true||Boolean(document.querySelector("dialog[open]"));}
 
-function canCastSpell(){return !dialogOpen&&!pauseMovement&&!transitionBusy&&!restoring&&todayPanel.hidden&&!document.getElementById("technicalHud")?.open&&!document.querySelector("dialog[open]");}
+function canCastSpell(){return !playerVitals.recovery&&healthRecoveryPhase!=="explanation"&&!dialogOpen&&!pauseMovement&&!transitionBusy&&!restoring&&todayPanel.hidden&&!document.getElementById("technicalHud")?.open&&!document.querySelector("dialog[open]");}
 function freeWandCast(spell,message){
   if(lumenFx?.status().active){quickSpellUI?.feedback("Aguarde o gesto anterior terminar.","blocked");return false;}
   const intent=magicIntent(spell,"free",null);if(!intent.ok){quickSpellUI?.feedback(intent.message,"blocked");return false;}
@@ -2207,6 +2249,19 @@ function ghostDialogue(actor){
   if(result.changed&&!saveNarrativeProgress({...narrativeProgress,ghostObservations:result.observations})){speak("Não foi possível registrar o relato. Tente novamente.");return true;}
   speak((result.message||"O relato não está disponível nesta etapa.")+(result.changed?" Relato observado registrado.":""));return true;
 }
+function trainingPulseAuthorized(){return academicId==="academic-floor-3"&&canVisitAcademic(academicId)&&arrivalDayClosed&&arrivalComplete(getDayState())&&academicAccess.events.includes("defense-orientation");}
+function trainingPulseDialogue(actor){
+ if(actor?.id!==PULSE_ACTOR||!academic?.trainingPulse)return false;
+ const pulse=academic.trainingPulse,active=pulse.snapshot().active;
+ if(!trainingPulseAuthorized()){speak("Treino voluntário disponível após a orientação autorizada de Defesa.");return true;}
+ speak(active?"O treino está em andamento. Você pode encerrá-lo sem penalidade antes da colisão.":"Treino de esquiva voluntário. Entre no centro do aro e, ao aviso, caminhe para fora antes da expansão. Se o pulso visível atingir o personagem, perde 8 HP. Não é prova, duelo, missão ou requisito de progressão.");
+ const choice=document.createElement("div"),button=document.createElement("button");choice.id="narrativeChoices";button.type="button";button.id=active?"cancelTrainingPulse":"startTrainingPulse";button.textContent=active?"Encerrar treino":"Iniciar treino (risco de 8 HP)";button.style.cssText="min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid #d9b677;background:#18344a;color:#ffe8bf";
+ button.addEventListener("click",()=>{if(!dialogOpen||!trainingPulseAuthorized()||academic?.trainingPulse!==pulse)return;
+  if(active){pulse.cancel();closeDialog();return;}
+  if(!pulse.start(player.position,true)){speak("Aproxime-se do ponto de treino autorizado.");return;}
+  closeDialog();
+ });choice.append(button);dialog.insertBefore(choice,document.getElementById("dialogClose"));return true;
+}
 function staffSector(){return gardenActive?garden:academicId?academic:null;}
 function serviceStaffDialogue(actor){
   const staff=serviceStaffById(actor?.personId);if(!staff||actor.kind!=="service")return false;
@@ -2216,7 +2271,7 @@ function serviceStaffDialogue(actor){
   if(staff.role!=="Enfermeira")return true;
   const choice=document.createElement("div"),button=document.createElement("button");choice.id="narrativeChoices";button.type="button";button.id="serviceRecoverHP";button.textContent="Recuperar pontos de vida";button.style.cssText="min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid #d9b677;background:#18344a;color:#ffe8bf";
   button.addEventListener("click",()=>{
-    if(!dialogOpen||!authorized())return;
+    if(!dialogOpen||!authorized()||playerVitals.recovery)return;
     const current=sector.engageCitizen(staff.id,player.position),result=serviceTreatment({actor:current,room,vitals:playerVitals,authorized:!!current});
     if(!result.ok||!result.changed){speak(result.message);return;}
     try{localStorage.setItem("aurora-rpg-vitals-v1",JSON.stringify({version:1,...result.vitals,updatedAt:Date.now()}));}catch{speak("Não foi possível salvar a recuperação. Tente novamente.");return;}
@@ -2318,7 +2373,7 @@ function completePortalArrival(){
   return true;
 }
 function interact() {
-  if (dialogOpen || pauseMovement || restoring || transitionBusy || hybridCamera?.transitionBusy || !todayPanel.hidden || document.getElementById("technicalHud")?.open || document.querySelector("dialog[open]")) return;
+  if (playerVitals.recovery||healthRecoveryPhase==="explanation"||dialogOpen || pauseMovement || restoring || transitionBusy || hybridCamera?.transitionBusy || !todayPanel.hidden || document.getElementById("technicalHud")?.open || document.querySelector("dialog[open]")) return;
   if(inside&&atriumSurfaceId){
     const state=getAcademicState(),door=atriumDoorAvailable(atriumSurfaceId,player.position.x,player.position.z,state);
     if(door&&nearbyActor?.id===door.id)return changeRoom(false,false,null,door.destination,atriumReturnTarget(door.destination,state));
@@ -2335,6 +2390,7 @@ function interact() {
   }
   if(castleMagicDialogue("interact"))return;
   if(ghostDialogue(nearbyActor))return;
+  if(trainingPulseDialogue(nearbyActor))return;
   if(serviceStaffDialogue(nearbyActor))return;
   if(socialDialogue(nearbyActor))return;
   if(academicId){
@@ -2885,6 +2941,7 @@ window.__auroraDebug = {
   getPracticeStatus(){return academic?.practice?.snapshot()??[];},
   getPotionLabStatus(){return academic?.potionLab?.snapshot()??null;},
   getDefensePracticeStatus(){return academic?.defensePractice?.snapshot()??null;},
+  getTrainingPulseStatus(){return academic?.trainingPulse?.snapshot()??null;},
   getSectorStatus() { return {...sectorManager.getStatus(),loaded:!!(hall||garden||residence||academic||cloister||ceremony||district||corujal),childMeshes:(hall||garden||residence||academic||cloister||ceremony||district||corujal)?.root.getChildMeshes(false).length??0,lastDisposal:corujalActive?lastCorujalDisposal:ceremonyActive?lastCeremonyDisposal:districtId?lastDistrictDisposal:cloisterActive?lastCloisterDisposal:academicId?lastAcademicDisposal:residenceHouse?lastResidenceDisposal:gardenActive?lastGardenDisposal:lastHallDisposal,lastGardenDisposal,lastResidenceDisposal,lastAcademicDisposal,lastCeremonyDisposal,lastCloisterDisposal,lastDistrictDisposal,lastCorujalDisposal}; },
   getGardenGatewayStatus(){return {...(gardenGateway?.status()??{state:"unloaded",progress:0,hinges:[]}),authorized:canVisitGarden(),visible:!!gardenGateway?.root.isEnabled()};},
  getCollisionProbe(x, z) {
@@ -3296,6 +3353,7 @@ scene.onBeforeRenderObservable.add(() => {
     frameTimeSamples.push(rawDt * 1000);
   }
   lastTime = now;
+  if(updateHealthRecovery(now))return;
   if(movementBlockedByUI()&&(keys.size||joystickPointerId!==null))clearDirectionalInput();
   const keyboardRight=Number(keys.has("d")||keys.has("arrowright"))-Number(keys.has("a")||keys.has("arrowleft"));
   const keyboardDown=Number(keys.has("s")||keys.has("arrowdown"))-Number(keys.has("w")||keys.has("arrowup"));
@@ -3432,7 +3490,7 @@ scene.onBeforeRenderObservable.add(() => {
     updateHallLocation(now);
   } else if(corujalActive){corujal?.updateView(player.position,now,camera.position);lanternLights[0].position.set(player.position.x,4.1+player.position.y,player.position.z-1.8);updateHallLocation(now);}
   else if(ceremonyActive){ceremony?.updateView(camera,now);lanternLights[0].position.set(player.position.x,4.1,player.position.z-1.8);updateHallLocation(now);}
-  else if(academicId||residenceHouse){academic?.updateView(player.position,camera.position);residence?.updateView?.(player.position,camera.position);lanternLights[0].position.set(player.position.x,4.1+player.position.y,player.position.z-1.8);updateHallLocation(now);}
+  else if(academicId||residenceHouse){academic?.updateView(player.position,camera.position);if(academic?.trainingPulse?.isActive())academic.trainingPulse.update(player.position,dt,trainingPulseAuthorized(),movementBlockedByUI());residence?.updateView?.(player.position,camera.position);lanternLights[0].position.set(player.position.x,4.1+player.position.y,player.position.z-1.8);updateHallLocation(now);}
   else if(districtId){district?.updateView(player.position,camera.position);updateHallLocation(now);}
   else if(cloisterActive){cloister?.updateView(player.position,camera.position);updateHallLocation(now);}
   else if(gardenActive){garden?.updateReserve?.(player.position);garden?.castleMagic?.update(now);garden?.updateServices?.(player.position,now);updateHallLocation(now);}
@@ -3762,7 +3820,7 @@ preflightGlb("/assets/aurora_academy_courtyard.glb").then(() => SceneLoader.Impo
     arrivalExtension.update(!hasLocalSector(),player.position.z);
     courtyardLoaded = true;
     refreshAssetStatus();
-    if(postCeremonyArrivalPending)startAfterCourtyardCutscene();
+    if(postCeremonyArrivalPending&&!playerVitals.recovery)startAfterCourtyardCutscene();
   })
   .catch(error => reportGlbFailure(error, "/assets/aurora_academy_courtyard.glb", "Falha ao carregar o cenário GLB (aurora_academy_courtyard.glb)"));
 
