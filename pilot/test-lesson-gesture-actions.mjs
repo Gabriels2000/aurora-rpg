@@ -1,3 +1,4 @@
+import {createPracticeChallenge} from "./src/practice-challenge.js";
 import {completeCreatureStudyFixture} from "./test-creature-study-fixture.mjs";
 import {DEFENSE_CONTINUATION_IDS,DEFENSE_IDENTIFY,DEFENSE_CLARUS,defenseContinuationRequiredStep,defenseContinuationLayout,defenseContinuationView,applyDefenseContinuationAction} from "./src/defense-continuation.js";
 // Test helper: replay geometric samples through the real evaluator, rather
@@ -49,6 +50,9 @@ function completeDefenseContinuation(progress,id,required){
   if(id===DEFENSE_IDENTIFY)result=applyDefenseContinuationAction(progress,{...common,type:"classify",answer:["source","manifestation","effect"][view.step]});
   if(actor.spell)result=applyDefenseContinuationAction(progress,{...common,type:"cast",spell:actor.spell});
   if(result.gestureRequired)result=applyDefenseContinuationAction(progress,{...common,type:"gesture",points:traceSample(result.pattern)});
+  if(result.intensityRequired){const c=createPracticeChallenge(result.station.spell),cfg=c.config;c.aimAt((cfg.aim.min+cfg.aim.max)/2);if(!c.confirmAim().ok)throw Error("Intensity aim fixture");c.beginCharge();while(c.snapshot().charge<(cfg.charge.min+cfg.charge.max)/2)c.advance(20);const receipt=c.releaseCharge().receipt;
+   result=applyDefenseContinuationAction(progress,{...common,type:"intensity",challengeReceipt:receipt});}
+
   if(!result.ok||!result.changed)throw Error("Physical Defense continuation fixture rejected: "+result.message);
   progress=result.progress;
  }

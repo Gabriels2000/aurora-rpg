@@ -13,15 +13,16 @@ export const TRANSFIG_EXERCISES=Object.freeze([
  define(1,"Limites e responsabilidade","a","square","circle",A.circle,"madeira"),
  define(2,"Forma, matéria e observação","b","triangle","diamond",A.diamond,"pedra"),
  define(3,"Atenção ao objeto-alvo","b","square","diamond",A.diamond,"pedra"),
- define(4,"Correspondência de símbolos","b","square","diamond",A.diamond,"pedra",true)
+ define(4,"Correspondência de símbolos","b","square","diamond",A.diamond,"pedra",true),
+ Object.freeze({...define(5,"Estabilidade da intenção","a","square","circle",A.circle,"madeira"),stableStep:5,actions:Object.freeze([A.card,A.a,A.circle,A.a,A.reverse,A.a,A.card]),restoreStep:6})
 ]);
 const labels={square:"quadrado",circle:"círculo",triangle:"triângulo",diamond:"losango"};
 const ready=(records,id)=>Number.isInteger(records?.[id]?.stage)&&records[id].stage>=3;
 export function validTransfigurationPractice(record,records={}){
  if(record===undefined)return true;
- if(!record||typeof record!=="object"||Array.isArray(record)||Object.keys(record).length!==2||record.version!==1||!Array.isArray(record.steps)||record.steps.length!==4)return false;
+ if(!record||typeof record!=="object"||Array.isArray(record)||Object.keys(record).length!==2||record.version!==1||!Array.isArray(record.steps)||![4,5].includes(record.steps.length))return false;
  let started=false;
- for(let i=0;i<4;i++){
+ for(let i=0;i<record.steps.length;i++){
   const n=record.steps[i],d=TRANSFIG_EXERCISES[i];
   if(!Number.isInteger(n)||n<0||n>d.actions.length||(n>0&&(!ready(records,d.lesson)||i>0&&record.steps[i-1]!==TRANSFIG_EXERCISES[i-1].actions.length)))return false;
   if(n>0)started=true;
@@ -31,7 +32,7 @@ export function validTransfigurationPractice(record,records={}){
 export const transfigurationPracticeAuthorized=(progress,events)=>validTransfigurationPractice(progress?.transfigurationPractice,progress?.records)&&(progress?.transfigurationPractice===undefined||events?.includes("orientation-first-year")===true);
 export function transfigurationPracticeView(progress){
  const record=validTransfigurationPractice(progress?.transfigurationPractice,progress?.records)?progress?.transfigurationPractice:undefined;
- const steps=record?.steps??[0,0,0,0];
+ const steps=[...(record?.steps??[]),...Array(TRANSFIG_EXERCISES.length-(record?.steps.length??0)).fill(0)];
  const idx=TRANSFIG_EXERCISES.findIndex((d,i)=>steps[i]<d.actions.length),done=idx<0;
  const spec=done?TRANSFIG_EXERCISES.at(-1):TRANSFIG_EXERCISES[idx],step=done?spec.actions.length:steps[idx],lessonReady=!done&&ready(progress?.records,spec.lesson);
  // A new physical training plate is prepared only after the folio is read.
@@ -40,13 +41,14 @@ export function transfigurationPracticeView(progress){
  if(!done&&step>=spec.applyStep&&step<spec.restoreStep)shapes={...shapes,[spec.target]:spec.destination};
  const next=done?null:spec.actions[step],targetLetter=spec.target.toUpperCase(),modelLabel=labels[spec.destination]+" "+targetLetter;
  let objective;
- if(done)objective="Quatro exercícios físicos foram verificados. Nenhum novo feitiço foi concedido.";
+ if(done)objective="Cinco exercícios físicos foram verificados. Nenhum novo feitiço foi concedido.";
  else if(!lessonReady)objective="Conclua as três primeiras etapas de "+spec.title+" antes de manipular as fichas.";
  else if(step===0)objective="Leia a autorização de Thorne na ficha da bancada de demonstração.";
  else if(step===1)objective="Examine a ficha "+targetLetter+" ("+labels[spec.original]+" · "+spec.material+").";
  else if(step===2)objective="Localize o cartão de modelo "+modelLabel+" na mesa de estudo.";
  else if(spec.reverse&&step===3)objective="Confirme o marcador de reversão B, na lateral da mesa de demonstração.";
  else if(step===spec.applyStep-1)objective="Aplique somente à ficha "+targetLetter+". Observe a transformação gradual.";
+ else if(spec.stableStep&&step===spec.stableStep-1)objective="Confirme no marcador de retorno que a alteração terminou e permanece estável."; 
  else if(step===spec.restoreStep-1)objective="Restaure a ficha "+targetLetter+" à forma original.";
  else objective="Registre a forma e a matéria conservadas na ficha de autorização.";
  return {ready:lessonReady,done,completed:steps.filter((s,i)=>s===TRANSFIG_EXERCISES[i].actions.length).length,steps:[...steps],index:idx,step,total:spec.actions.length,spec,next,shapes,objective};
@@ -82,7 +84,7 @@ export function applyTransfigurationAction(progress,{registered=false,events=[],
  if(!position||!Number.isFinite(position.x)||!Number.isFinite(position.z)||Math.abs(position.y??0)>.20||Math.hypot(position.x-actor.x,position.z-actor.z)>actor.radius+.035||!within(layout.room,position.x,position.z,.10)||typeof isBlocked!=="function"||isBlocked(position.x,position.z))return fail("Aproxime-se fisicamente da ficha ou do cartão autorizado.");
  const distance=Math.hypot(position.x-actor.x,position.z-actor.z);
  for(let n=1;n<Math.ceil(distance/.12);n++){const t=n/Math.ceil(distance/.12);if(isBlocked(position.x+(actor.x-position.x)*t,position.z+(actor.z-position.z)*t))return fail("Um obstáculo impede o acesso à bancada.");}
- if(v.done)return {handled:true,changed:false,ok:true,completed:true,progress,message:"Quatro práticas de Transfiguração já registradas. Nenhuma recompensa será duplicada."};
+ if(v.done)return {handled:true,changed:false,ok:true,completed:true,progress,message:"Cinco práticas de Transfiguração já registradas. Nenhuma recompensa será duplicada."};
  if(!v.ready)return fail(v.objective);
  if(animating)return fail("Observe a ficha até a transformação terminar; então continue a prática.");
  if(actorId!==v.next){

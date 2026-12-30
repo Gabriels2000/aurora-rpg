@@ -22,7 +22,7 @@ try{
  const locked=await open({...base,questStep:4,registration:0,selectedHouse:null,litLanterns:[],actionDay:1,actionBlockIndex:2,arrivalDayClosed:false},"court",0,8);
  try{await grimoire(locked.p);assert.deepEqual(await locked.p.locator("[data-magic-review]").evaluateAll(b=>b.map(x=>x.dataset.magicReview)),["lumen"]);}finally{await locked.ctx.close();}
  const phone=await open(mastered,"hall",0,-15.7);try{
-  const p=phone.p;await grimoire(p);const ids=await p.locator("[data-magic-review]").evaluateAll(b=>b.map(x=>x.dataset.magicReview));assert.deepEqual(ids,["lumen","clarus","ventus","motus","aqua"]);
+  const p=phone.p;await grimoire(p);const ids=await p.locator("[data-magic-review]").evaluateAll(b=>b.map(x=>x.dataset.magicReview));assert.deepEqual(ids,["lumen","ventus","motus","aqua","clarus"]);
   const before=await snapshot(p);await p.locator('[data-magic-review="ventus"]').tap();await p.locator("#lote8MagicReviewSkip").waitFor({state:"visible"});assert((await status(p)).active);
   assert.deepEqual((await snapshot(p)).position,before.position);assert.equal((await snapshot(p)).room,before.room);assert((await snapshot(p)).lights<=3);
   await p.locator("#lote8MagicReviewSkip").tap();await p.locator("#lote8MagicReviewSkip").waitFor({state:"hidden"});assert(!(await status(p)).active);await waitMovementReady(p);

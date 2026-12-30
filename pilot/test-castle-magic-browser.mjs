@@ -41,7 +41,7 @@ try{
  await p.addInitScript(({story,wallet,position})=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify(position));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify(story));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify(wallet));},fixture);
  await p.goto(url,{waitUntil:"domcontentloaded"});await ready();
  assert.equal((await world()).record,null);const movement=await walk();await p.waitForFunction(id=>window.__auroraDebug.getNearbyActor()===id,t.id,{timeout:15000});
- await p.locator("#touchInteract").tap();assert.match(await p.locator("#dialogText").innerText(),new RegExp(t.name));await close();
+ await p.locator("#touchInteract").tap();await p.waitForFunction(name=>document.querySelector("#dialogText")?.textContent.includes(name),t.name,{timeout:15000});assert.match(await p.locator("#dialogText").innerText(),new RegExp(t.name));await close();
  const before=await saved();
  await use("lumen");await p.waitForFunction(()=>document.querySelector("#dialogText").textContent.includes("não corresponde"),null,{timeout:15000});assert.equal((await world()).record,null);await close();
  await p.setViewportSize({width:1920,height:1080});await waitMovementReady(p);

@@ -2961,6 +2961,10 @@ function interact() {
     if(actor?.kind==="defense-continuation"&&academic?.defensePractice){
       const world=academic.defensePractice,context=()=>({registered:arrivalDayClosed&&arrivalComplete(getDayState()),events:academicAccess.events,actorId:actor.id,room:activeRoom(),position:player.position,layout:world.continuationLayout,isBlocked:isMovementBlocked,spellUnlocked,settled:world.barrierSettled()});
       const result=applyDefenseContinuationAction(lessonProgress,context());
+      if(result.intensityRequired){
+        if(!practiceChallengeUI?.open(result.station))speak("Não foi possível iniciar o controle de intensidade.");
+        return;
+      }
       if(result.gestureRequired){
         const opened=defensePracticeUI.open(result.pattern,points=>{
           if(restoring||transitionBusy||academic?.defensePractice!==world)return {ok:false,message:"O alvo mudou. Retorne à placa."};
@@ -3172,6 +3176,14 @@ const arrivalLumenLessonUI=mountArrivalLumenLesson({clearInput:()=>clearDirectio
 
 const defensePracticeUI=mountDefensePracticeUI({clearInput:()=>clearDirectionalInput()});
 const practiceChallengeUI=mountPracticeChallenge({clearInput:()=>clearDirectionalInput(),onComplete:(station,receipt)=>{
+  if(station.defenseIntensity){
+    const world=academic?.defensePractice;if(!world||!canCastSpell()||activeRoom()!=="academic-floor-3"||nearbyActor?.id!==station.id)return speak("Retorne à placa autorizada; controle não registrado.");
+    const attempt=applyDefenseContinuationAction(lessonProgress,{registered:arrivalDayClosed&&arrivalComplete(getDayState()),events:academicAccess.events,actorId:station.id,room:activeRoom(),position:player.position,layout:world.continuationLayout,isBlocked:isMovementBlocked,type:"intensity",challengeReceipt:receipt});
+    if(attempt.changed&&!saveLessonProgress(attempt.progress))return speak("Não foi possível salvar o exercício.");
+    if(attempt.ok)world.animateBarrier(attempt,performance.now());
+    return speak(attempt.message,attempt.ok?"success":"blocked","Theron Voss · intensidade defensiva");
+  }
+
   if(!canCastSpell()||activeRoom()!=="academic-floor-4"||nearbyActor?.id!==station.id){speak("O alvo de prática mudou. Aproxime-se novamente; nenhum domínio foi registrado.","blocked","Desafio interrompido");return;}
   practiceDialogue({type:"cast",actor:station.id,spell:station.spell,challengeReceipt:receipt});
 }});

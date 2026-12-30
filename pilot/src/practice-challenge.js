@@ -7,6 +7,9 @@ const piece=(id,shape)=>freeze({id,shape});
 const repairPieces=freeze([piece("p0","curvo"),piece("p1","dentado"),piece("p2","triangular")]);
 const repairSlots=freeze([piece("s0","triangular"),piece("s1","curvo"),piece("s2","dentado")]);
 const profiles=freeze({
+ defense_intensity_low:freeze({name:"Defesa · pulso baixo",color:"#91d5cd",aim:band(36,52),charge:band(25,42),rate:.047,pulses:1,mode:"charge",object:"Painel A da Sala de Defesa",aimTask:"Alinhe o pulso ao centro do painel A.",chargeTask:"Sustente e solte na faixa de baixa intensidade.",success:"Pulso baixo estabilizado."}),
+ defense_intensity_mid:freeze({name:"Defesa · pulso médio",color:"#d9bb80",aim:band(54,70),charge:band(56,73),rate:.049,pulses:1,mode:"charge",object:"Painel C da Sala de Defesa",aimTask:"Alinhe o pulso ao centro do painel C.",chargeTask:"Sustente e solte na faixa média, sem ultrapassar.",success:"Pulso médio estabilizado."}),
+
  ventus:freeze({name:"Ventus",color:"#9de0c6",aim:band(31,47),charge:band(49,70),rate:.055,pulses:2,mode:"pulse",
   object:"Cata-vento",aimTask:"Alinhe o fluxo ao eixo do cata-vento.",chargeTask:"Crie duas correntes precisas: sustente e solte na faixa em cada pulso para girar as pás.",success:"Corrente controlada."}),
  motus:freeze({name:"Motus",color:"#c1a9ec",aim:band(57,71),travel:band(72,84),mode:"translation",

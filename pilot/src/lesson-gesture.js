@@ -1,3 +1,4 @@
+import {runicPracticeRune,RUNIC_LESSON_IDS} from "./runic-continuation-lessons.js";
 // Original Aurora classroom symbols. Normalized board coordinates; these
 // didactic traces are not spell unlocks and do not modify world state.
 const define=(id,action,labels,waypoints,guide,curve=null)=>Object.freeze({
@@ -12,7 +13,17 @@ const custodiaPoints=[[.50,.82],[.22,.58],[.22,.25],[.50,.13],[.78,.25],[.78,.58
 const sphaeraPoints=[[.17,.53],[.29,.24],[.50,.15],[.72,.25],[.85,.53],[.70,.78],[.51,.87],[.28,.77],[.17,.53]];
 const aerisPoints=[[.18,.70],[.37,.49],[.47,.18],[.58,.49],[.83,.70]];
 const flammaPoints=[[.16,.72],[.41,.25],[.61,.62],[.83,.40]];
+const supplemental={};
+for(const id of RUNIC_LESSON_IDS){const rune=runicPracticeRune(id);for(const stage of [3,4,7])for(const [step,[x1,y1,x2,y2]] of rune.strokes.entries()){
+ const a=[.5+x1*1.36,.5+y1*1.36],b=[.5+x2*1.36,.5+y2*1.36],name="rune-"+rune.id+"-"+stage+"-"+step;
+ supplemental[name]=define(name,"trace-"+step,["I","F"],[a,b],stage===3);
+}}
+for(const stage of [3,4,7]){
+ const name="transfig-stability-"+stage;
+ supplemental[name]=define(name,"apply",["A","B","C","D","E"],[[.22,.74],[.22,.30],[.50,.16],[.78,.30],[.78,.74]],stage===3);
+}
 export const GESTURE_PATTERNS=Object.freeze({
+ ...supplemental,
  stairs:define("stairs","finish",["A","B","C"],[[.26,.18],[.26,.76],[.81,.76]],true),
  arc:define("arc","inspect",["D","E","F"],[[.16,.69],[.50,.31],[.84,.69]],false,curve([.16,.69],[.50,-.07],[.84,.69])),
  turns:define("turns","compare",["G","H","I","J"],[[.13,.68],[.36,.23],[.61,.66],[.86,.20]],false),
@@ -37,6 +48,15 @@ const custodiaStages=Object.freeze({3:GESTURE_PATTERNS["custodia-guide"],4:GESTU
 const refectioStages=Object.freeze({3:GESTURE_PATTERNS["refectio-guide"],4:GESTURE_PATTERNS["refectio-solo"],7:GESTURE_PATTERNS["refectio-solo"]});
 export const gesturePatternForStage=(lessonId,stage)=>lessonId==="y1_magia_05"?byStage[stage]:lessonId==="y1_magia_11"?flammaStages[stage]:lessonId==="y1_magia_12"?aerisStages[stage]:lessonId==="y1_magia_13"?sphaeraStages[stage]:lessonId==="y1_magia_14"?custodiaStages[stage]:lessonId==="y1_magia_15"?refectioStages[stage]:null;
 export function lessonGesture(lessonId,stage,step,expected){
+ // Exact canonical inscription segments. Each stroke has its own endpoints;
+ // discontinuous glyphs do not acquire artificial connecting lines.
+ const rune=runicPracticeRune(lessonId);
+ if(rune&&[3,4,7].includes(stage)&&expected==="trace-"+step&&rune.strokes[step]){
+  return GESTURE_PATTERNS["rune-"+rune.id+"-"+stage+"-"+step];
+ }
+ if(lessonId==="y1_transfiguracao_05"&&[3,4,7].includes(stage)&&expected==="apply"){
+  return GESTURE_PATTERNS["transfig-stability-"+stage];
+ }
  const pattern=gesturePatternForStage(lessonId,stage);
  return pattern&&pattern.action===expected?pattern:null;
 }
@@ -57,6 +77,10 @@ function resample(points,m,n=56){
 const fail=(reason,score=0)=>({ok:false,score,reason});
 export function evaluateLessonGesture(pattern,points){
  if(!pattern||!Array.isArray(points)||points.length<4||points.length>768||points.some(p=>!Array.isArray(p)||p.length!==2||p.some(a=>typeof a!=="number"||!Number.isFinite(a)||a<0||a>1)))return fail("Desenhe um traço contínuo na placa.");
+ // A pair of endpoints repeated as four samples is not a traced stroke,
+ // particularly for the newly supported straight runic segments.
+ const distinct=[];for(const p of points)if(!distinct.some(q=>distance(p,q)<.002))distinct.push(p);
+ if(distinct.length<4)return fail("Percorra o segmento com um movimento contínuo, sem saltar diretamente ao ponto final.");
  const expected=pattern.points,input=measure(points),target=measure(expected),ratio=input.length/target.length;
  const endpoint=Math.max(distance(points[0],expected[0]),distance(points.at(-1),expected.at(-1)));
  const reference=resample(expected,target),errors=resample(points,input).map((p,i)=>distance(p,reference[i]));

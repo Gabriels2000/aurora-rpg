@@ -28,7 +28,7 @@ export async function tapLessonAction(page,id){
   const pattern=GESTURE_PATTERNS[key];
   await drawGesture(page,card.locator(".gesture-board"),traceSample(pattern));
   await card.locator("button[data-lesson-action]").tap();
-  await card.waitFor({state:"hidden",timeout:15000});
+  await page.locator('#lessonDialog .gesture-card[data-gesture="'+key+'"]').waitFor({state:"hidden",timeout:15000});
   return;
  }
  await page.locator("#lessonDialog [data-lesson-action='"+id+"']").tap();

@@ -1,5 +1,5 @@
 import {academicBlocked} from "./academic-sectors.js";
-import {DEFENSE_IDENTIFY,DEFENSE_STANCE,DEFENSE_PROTECTION,DEFENSE_LUMEN,DEFENSE_CLARUS,DEFENSE_AIM,DEFENSE_BARRIER,DEFENSE_REVIEW,defenseReviewView,activeDefenseContinuation,defenseContinuationLayout,defenseContinuationActors,defenseContinuationView} from "./defense-continuation.js";
+import {DEFENSE_IDENTIFY,DEFENSE_STANCE,DEFENSE_PROTECTION,DEFENSE_LUMEN,DEFENSE_CLARUS,DEFENSE_AIM,DEFENSE_BARRIER,DEFENSE_INTENSITY,DEFENSE_REVIEW,defenseReviewView,activeDefenseContinuation,defenseContinuationLayout,defenseContinuationActors,defenseContinuationView} from "./defense-continuation.js";
 // Real supervised apparatus occupying the existing Sala de Defesa tables.
 // Local vertex-colored geometry, shared materials, no dynamic lights/texture/
 // combat logic. The glyphs and simulated manifestation reactions are original.
@@ -97,11 +97,11 @@ export function mountDefensePractice(scene,parent,plan,{reducedMotion=false}={})
    if(actor?.fixture==="demo"&&actor.pattern){demo.material=amber;demoRing.setEnabled(true);}
    if(actor?.fixture==="ward"&&actor.pattern){ward.material=amber;wardRing.setEnabled(false);}
   }
-  if([DEFENSE_STANCE,DEFENSE_PROTECTION,DEFENSE_AIM,DEFENSE_BARRIER,DEFENSE_REVIEW].includes(continuationMode)){
-   const list=continuationMode===DEFENSE_STANCE?continuationLayout?.marks:continuationMode===DEFENSE_PROTECTION?continuationLayout?.guards:continuationMode===DEFENSE_AIM?continuationLayout?.aim:continuationMode===DEFENSE_REVIEW?continuationLayout?.review:continuationLayout?.barriers;
+  if([DEFENSE_STANCE,DEFENSE_PROTECTION,DEFENSE_AIM,DEFENSE_BARRIER,DEFENSE_INTENSITY,DEFENSE_REVIEW].includes(continuationMode)){
+   const list=continuationMode===DEFENSE_STANCE?continuationLayout?.marks:continuationMode===DEFENSE_PROTECTION?continuationLayout?.guards:continuationMode===DEFENSE_AIM?continuationLayout?.aim:continuationMode===DEFENSE_REVIEW?continuationLayout?.review:continuationMode===DEFENSE_INTENSITY?continuationLayout?.intensity:continuationLayout?.barriers;
    if(continuationMode===DEFENSE_REVIEW)markMesh=counterRing;
-   if(continuationMode===DEFENSE_BARRIER){
-    demoRing.setEnabled(false);wardRing.setEnabled(false);barriers.demo?.setEnabled(continuationState.step>=1);barriers.ward?.setEnabled(continuationState.step>=2);markMesh=counterRing;
+   if(continuationMode===DEFENSE_BARRIER||continuationMode===DEFENSE_INTENSITY){
+    demoRing.setEnabled(false);wardRing.setEnabled(false);barriers.demo?.setEnabled(continuationState.step>=1);barriers.ward?.setEnabled(continuationState.step>=2);markMesh=counterRing;if(continuationMode===DEFENSE_INTENSITY){barriers.demo?.scaling.set(.58,.58,1);barriers.ward?.scaling.set(.86,.86,1);}
    }
    const actor=list?.find(a=>a.id===continuationState.next&&a.target);
    if(actor){markMesh.position.set(actor.x,.075,actor.z);markMesh.rotation.set(0,0,0);markMesh.scaling.setAll(markMesh===demoRing?1.05/.76:1.05/.64);markMesh.setEnabled(true);markVisible=true;}
@@ -121,7 +121,7 @@ export function mountDefensePractice(scene,parent,plan,{reducedMotion=false}={})
  }
  function animateBarrier(result,now=performance.now()){
   const mesh=barriers[result?.barrierFormation];if(!result?.ok||!mesh||!mesh.isEnabled()||reducedMotion)return;
-  barrierTween={mesh,start:now};mesh.scaling.set(.10,.10,1);
+  barrierTween={mesh,start:now,target:result.intensityScale??1};mesh.scaling.set(.10,.10,1);
  }
  function applied(result,now=performance.now()){if(!result?.changed||!result.ok)return;step=result.step;activeAction=result.action;started=now;committed();}
  function update(now){
@@ -129,7 +129,7 @@ export function mountDefensePractice(scene,parent,plan,{reducedMotion=false}={})
   for(const [m,locked,offset] of [[demo,step>=6,0],[cue,step>=2&&continuationMode!==DEFENSE_IDENTIFY,1],[ward,step>=3,2],[nextCue,step>=4,3],[counter,step>=5,4]]){
    if(!locked){m.scaling.setAll(1+Math.sin(phase+offset)*.12);if(!reducedMotion)m.rotation.y=phase*.55+offset;}else if(m!==counter)m.scaling.setAll(1);
   }
-  if(barrierTween){const b=barrierTween,t=ease((now-b.start)/900);b.mesh.scaling.set(.10+.90*t,.10+.90*t,1);if(t>=1)barrierTween=null;}
+  if(barrierTween){const b=barrierTween,t=ease((now-b.start)/900);b.mesh.scaling.set(.10+(b.target-.10)*t,.10+(b.target-.10)*t,1);if(t>=1)barrierTween=null;}
   if(!activeAction)return;const t=reducedMotion?1:ease((now-started)/1300);
   const impulse=Math.sin(Math.PI*t);
   if(activeAction===DEFENSE_ACTORS.demo){demoRing.scaling.setAll(.5+.5*t);demoRing.rotation.y=t*Math.PI*2;demoRing.position.y=layout.demo.h+.43+.31*impulse;}
