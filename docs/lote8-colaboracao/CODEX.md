@@ -97,3 +97,6 @@ src/scales, academic-sectors e main. Entrada física no extremo norte do corredo
 
 ## VIS-012 · 71e4f6e265e3099230bea55eab530a78389afe9a
 Rig e dez perfis em spell-motion, diorama-motion, main, cast-presentation e lote8-magic-effects. Testes de perfis, rig, apresentação e efeitos PASS após corrigir início do feixe. Vite + manifesto 3e553c174653bedbc538dd2c PASS. Conferir contato da mão e duração no gameplay integrado. Nenhuma mudança de dano, domínio ou luzes.
+
+## VIS-013 · 2b1248473c5112cb8863144c67b07b396cee434a
+scenic-ground.js, scales/kit e main. Teste em 23 setores PASS, até 4.404 triângulos no lote cenográfico sem colisão. Vite + manifesto 2be8ae0c0d23351160caa65e PASS. Dot deve verificar silhuetas, enquadramento, recorte do terreno, água e custo com rotação completa.
