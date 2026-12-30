@@ -757,6 +757,13 @@ export function makeHall(scene,textures={},populationOptions={}) {
       for(const edge of [-1,1]){
         const px=cx+edge*2.37;
         box(shadow,px,h/2,z,.24,h,.44);
+        // Recessed tracery on the stair cheek, inside the rail collider.
+        const inner=px-edge*.128;
+        if(i>=3){
+          box(walnut,inner,h*.46,z,.032,h*.79,.34);
+          box(brass,inner-edge*.023,h*.5,z,.024,.14,.14).rotation.x=Math.PI/4;
+          box(plaster,inner,h-.06,z,.072,.09,.43);
+        }
         if(i%2===0){box(iron,px,h+.43,z,.085,.86,.085);orb(brass,px,h+.87,z,.18,.18,.18);}
       }
     }
@@ -784,6 +791,14 @@ export function makeHall(scene,textures={},populationOptions={}) {
   box(brass,0,2.34,-56.17,2.55,.15,.23);
   for(const dx of [-.98,.98])box(plaster,dx,1.15,-56.13,.19,2.3,.26);
   orb(brass,0,1.13,-56.17,.24,.24,.16);
+  for(const side of [-1,1]){
+    for(const y of [.61,1.63]){
+      box(shadow,side*.46,y,-56.18,.74,.86,.09);
+      box(oak,side*.46,y,-56.12,.62,.74,.05);
+      box(brass,side*.46,y,-56.08,.19,.19,.05).rotation.z=Math.PI/4;
+    }
+    box(brass,side*.07,1.1,-56.1,.045,2.17,.06);
+  }
 
   cone(brass,0,.06,-26,6,6,.12,48);
   cone(shadow,0,.13,-26,5.8,5.8,.04,48);

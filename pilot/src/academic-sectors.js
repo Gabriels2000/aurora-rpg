@@ -1,3 +1,4 @@
+import {mountAcademicVaults} from "./academic-vaults.js";
 import {MAINTENANCE_ROOM} from "./maintenance-license.js";
 import {mountPotionLabEnvelope} from "./potion-lab-envelope.js";
 import {mountBasementEnvelope} from "./lote8-basement-envelope.js";
@@ -1381,6 +1382,7 @@ export function makeAcademicSector(scene,id,state={}){
   // A north-facing view uses an architectural section rather than opaque
   // tall backdrop. Camera/control state remains untouched. Normal south
   // view keeps the entire monumental shell; the low wall always remains.
+  const vaults=mountAcademicVaults(scene,root,p);
   const magicEnvelope=id==="academic-floor-4"?mountMagicClassroomEnvelope(scene,root,p):null;
   const potionEnvelope=id==="academic-floor-5"?mountPotionLabEnvelope(scene,root,p):null;
   if(potionEnvelope)batches.push(...potionEnvelope.meshes);
@@ -1398,5 +1400,5 @@ export function makeAcademicSector(scene,id,state={}){
   }
   const viewObserver=cutawayBatches.length||magicEnvelope||basementEnvelope||potionEnvelope?scene.onBeforeRenderObservable.add(()=>updateCutaway()):null;
   let disposed=false;const stats={id,rooms:p.rooms.length,batches:batches.length,triangles:batches.reduce((n,m)=>n+m.getTotalIndices()/3,0),surfaceTextures:textures.length,surfaceTextureBytes:Math.ceil(textures.length*128*128*4*4/3),cutawayBatches:cutawayBatches.length,roomDetailCompositions:detailByRoom,roomSetPieces:Object.fromEntries(Object.entries(artByRoom).map(([room,kinds])=>[room,[...kinds]]))};
-  return {id,root,plan:p,actors:p.actors,stats,transfigurationLab:formSpecimen?{...formSpecimen,layout:formLayout,actors:formLayout.actors}:null,ambientStatus:()=>ambient.snapshot(),magicEnvelopeStatus:()=>magicEnvelope?.snapshot()??null,potionEnvelopeStatus:()=>potionEnvelope?.snapshot()??null,basementEnvelopeStatus:()=>basementEnvelope?.snapshot()??null,updateView(position){updateCutaway();const now=performance.now();if(position&&(ambientObjects.meshes.length||formSpecimen))ambient.update(position,now*.001,scene.activeCamera);formSpecimen?.update(now);},dispose(){if(disposed)return {disposed:true,remainingChildren:0};const rootChildrenBefore=root.getChildMeshes(false).length;disposed=true;if(viewObserver)scene.onBeforeRenderObservable.remove(viewObserver);ambient.dispose();formSpecimen?.dispose();ambientObjects.dispose();magicEnvelope?.dispose();basementEnvelope?.dispose();potionEnvelope?.dispose();root.dispose(false,false);for(const m of groups.keys())if(!m.isDisposed)m.dispose(false,false);groups.clear();for(const texture of textures)texture.dispose();textures.length=0;return {disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
+  return {id,root,plan:p,actors:p.actors,stats,transfigurationLab:formSpecimen?{...formSpecimen,layout:formLayout,actors:formLayout.actors}:null,ambientStatus:()=>ambient.snapshot(),magicEnvelopeStatus:()=>magicEnvelope?.snapshot()??null,potionEnvelopeStatus:()=>potionEnvelope?.snapshot()??null,basementEnvelopeStatus:()=>basementEnvelope?.snapshot()??null,updateView(position){vaults?.update(scene.activeCamera);updateCutaway();const now=performance.now();if(position&&(ambientObjects.meshes.length||formSpecimen))ambient.update(position,now*.001,scene.activeCamera);formSpecimen?.update(now);},dispose(){if(disposed)return {disposed:true,remainingChildren:0};const rootChildrenBefore=root.getChildMeshes(false).length;disposed=true;if(viewObserver)scene.onBeforeRenderObservable.remove(viewObserver);ambient.dispose();formSpecimen?.dispose();ambientObjects.dispose();vaults?.dispose();magicEnvelope?.dispose();basementEnvelope?.dispose();potionEnvelope?.dispose();root.dispose(false,false);for(const m of groups.keys())if(!m.isDisposed)m.dispose(false,false);groups.clear();for(const texture of textures)texture.dispose();textures.length=0;return {disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
 }

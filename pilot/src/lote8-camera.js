@@ -48,7 +48,7 @@ export function safeNearRadius(player,alpha,beta,desired,isBlocked,profile=null)
  for(let i=step;i<=length+step;i+=step){
   const d=Math.min(i,length),x=player.x+Math.cos(alpha)*d*horizontal,z=player.z+Math.sin(alpha)*d*horizontal;
   const y=player.y+pivotAt(beta,profile)+Math.cos(beta)*d;
-  if(isBlocked(x,z)||(profile===ATRIUM_NEAR_PROFILE&&!atriumGroundCameraPointAllowed(x,y,z))){allowed=Math.max(0,d-step-.12);break;}
+  if(isBlocked(x,z,y)||(profile===ATRIUM_NEAR_PROFILE&&!atriumGroundCameraPointAllowed(x,y,z))){allowed=Math.max(0,d-step-.12);break;}
   if(d===length)break;
  }
  return allowed;
@@ -78,7 +78,7 @@ export function makeLote8Camera({camera,getPlayer,getZone,isBlocked,getRoom,stor
  function enter({persist=true,pref=false}={}){
   if(mode===CAMERA_MODE.NEAR)return true;
   if(!allow()||!canUse()){reason="zone-unavailable";announce();return false;}
-  const p=getPlayer(),profile=profileFor(p),beta=NEAR_CAMERA.defaultBeta;let alpha=behindPlayerYaw(p.yaw),radius=safeNearRadius(p,alpha,beta,NEAR_CAMERA.radius,isBlocked,profile);
+  const p=getPlayer(),profile=profileFor(p),beta=restingBeta();let alpha=behindPlayerYaw(p.yaw),radius=safeNearRadius(p,alpha,beta,NEAR_CAMERA.radius,isBlocked,profile);
   if(recoverObstructed&&radius<NEAR_CAMERA.minRadius){const fallback=chooseSafeNearPose(p,alpha,beta,NEAR_CAMERA.radius,isBlocked,profile);if(fallback){alpha=fallback.alpha;radius=fallback.radius;}}
   if(radius<NEAR_CAMERA.minRadius){reason="blocked-no-safe-near-pose";announce();return false;}
   saved={projection:camera.mode,alpha:camera.alpha,beta:camera.beta,radius:camera.radius,fov:camera.fov,minZ:camera.minZ,lowerBetaLimit:camera.lowerBetaLimit,upperBetaLimit:camera.upperBetaLimit,target:point(camera.target),half:camera.orthoTop,aspect:Math.abs(camera.orthoRight/Math.max(.001,camera.orthoTop))||1};
@@ -100,8 +100,12 @@ export function makeLote8Camera({camera,getPlayer,getZone,isBlocked,getRoom,stor
   nearBeta=clamp(nearBeta+clamp(finite(dy,0),-160,160)*.0038*prefs.sensitivity,pitchMin,pitchMax);return true;
  }
  function lookUp(){if(mode!==CAMERA_MODE.NEAR||transition||suspended||!allow()||nearProfile!==ATRIUM_NEAR_PROFILE)return false;nearBeta=pitchMax;reason="architecture-look-up";announce();return true;}
+ function restingBeta(){
+  const room=getRoom();
+  return room==="hall"?1.52:room?.startsWith("academic-")?1.42:NEAR_CAMERA.defaultBeta;
+ }
  function setZoom(v){zoom=clamp(finite(v,1),.72,1.45);requestedRadius=clamp(NEAR_CAMERA.radius/zoom,2.48,NEAR_CAMERA.maxRadius);}
- function recenter(){if(mode===CAMERA_MODE.NEAR){nearAlpha=behindPlayerYaw(getPlayer()?.yaw);nearBeta=NEAR_CAMERA.defaultBeta;setZoom(1);return true;}return false;}
+ function recenter(){if(mode===CAMERA_MODE.NEAR){nearAlpha=behindPlayerYaw(getPlayer()?.yaw);nearBeta=restingBeta();setZoom(1);return true;}return false;}
  function setSensitivity(v){prefs=cameraPreferences({...prefs,sensitivity:v});writeCameraPreferences(storage,prefs);announce();}
  function applyNear(p,dt){
   const t=transition?clamp(transition.elapsed/NEAR_CAMERA.transition,0,1):1,blend=smooth(t);

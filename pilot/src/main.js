@@ -2774,7 +2774,9 @@ progressRestoreComplete = true;
 const cameraModeAllowed=()=>!panoramaMode&&!pauseMovement&&!dialogOpen&&!restoring&&!transitionBusy&&!document.querySelector("dialog[open],#aurora-after-courtyard");
 hybridCamera=makeLote8Camera({
  camera,getPlayer:()=>({x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.rotation.y}),getRoom:activeRoom,
- getZone:(room,p)=>nearCameraZone(room,p,localPlan()??courtyardMeta),getNearProfile:(room,p)=>room==="hall"&&atriumGroundNearZone(p,localPlan(),hall?.atrium?.nearReady()===true)?ATRIUM_NEAR_PROFILE:null,isBlocked:isMovementBlocked,
+ getZone:(room,p)=>nearCameraZone(room,p,localPlan()??courtyardMeta),getNearProfile:(room,p)=>room==="hall"&&atriumGroundNearZone(p,localPlan(),hall?.atrium?.nearReady()===true)?ATRIUM_NEAR_PROFILE:null,
+ isBlocked:(x,z,y)=>isMovementBlocked(x,z)||!!(academicId&&y>3.56&&localPlan()?.doors?.some(d=>
+   Math.abs(x-d.x)<(d.axis==="x"?.38:d.width/2+.16)&&Math.abs(z-d.z)<(d.axis==="z"?.38:d.width/2+.16))),
  storage:localStorage,onClassicProjection:setOrtho,clearInput:clearDirectionalInput,
  reducedMotion:()=>window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true,
  allow:()=>cameraModeAllowed()&&!document.getElementById("technicalHud")?.open,recoverObstructed:true,
