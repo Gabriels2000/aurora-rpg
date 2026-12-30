@@ -219,17 +219,21 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
   }
   function overview(){
     const identityLine=(houseName(state.selectedHouse)?"Casa "+state.selectedHouse:"Casa por escolher")+" · Dia "+cap(state.actionDay,1,9999);
-    heading("A sua jornada",identityLine+" — O registro vivo de tudo que você conquistou.","sun");
+    heading("A sua jornada",identityLine,"sun");
     const complete=lessons().filter(r=>r.record.completed).length;
     stats([["Feitiços aprendidos",String(learnedNames().length),"wand"],["Aulas registradas",complete+" / "+LESSONS.length,"book"],["Descobertas",found().length+" / "+availableDiscoveries.length,"seal"]]);
     const next=section("Próximo passo");addEntry(next,{title:state.nextObjective?.title||"Explore a Academia",description:state.nextObjective?.detail||"",status:"available",badge:"Missão atual",icon:"quill",action:state.nextObjective?.action==="end-arrival"?onArrivalAgenda:undefined,actionLabel:"Abrir agenda Hoje"});
-    achievementCards(section("Conquistas e títulos"));
-    learnedSpellCards(section("Magia"));
-    discoveryCards(section("Descobertas da Academia"));
-    lessonCards(section("Aulas registradas"),{onlyCompleted:true});
-    if(state.narrativeView)chronicle(section("Crônicas de Aurora"));
-    companionCard(section("Companheiro"));
-    materialCards(section("Materiais"));
+    const shelf=title=>{
+      const group=el("details","grim-shelf");
+      group.append(el("summary",null,title));panel.append(group);return group;
+    };
+    achievementCards(shelf("Conquistas e títulos"));
+    learnedSpellCards(shelf("Magia"));
+    discoveryCards(shelf("Descobertas da Academia"));
+    lessonCards(shelf("Aulas registradas"),{onlyCompleted:true});
+    if(state.narrativeView)chronicle(shelf("Crônicas de Aurora"));
+    companionCard(shelf("Companheiro"));
+    materialCards(shelf("Materiais"));
   }
   function spells(){
     heading("Feitiços","Luz, intenção e domínio. Só os feitiços aprendidos entram no seu registro.","wand");
@@ -287,7 +291,7 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
     const defense=defensePracticeView(normalizeLessonProgress(state.lessonProgress));
     addEntry(panel,{title:"Defesa · prática com Voss",description:defense.step+" / "+defense.total+" etapas. "+defense.objective+" Sala de Defesa, terceiro nível. Técnicas didáticas sem desbloqueio de feitiço.",badge:defense.done?"Verificada":defense.ready?"Prática disponível":"Introdução pendente",status:defense.done?"registered":defense.ready?"available":"planned",icon:"book",locked:!defense.ready});
     lessonCards(panel);
-    note(panel,"Este caderno registra apenas as "+LESSONS.length+" aulas implementadas nesta versão. A conclusão do Ano 1 exige o currículo e as avaliações canônicas.");
+    note(panel,"Escolha uma aula para consultar sua prática e seu progresso.");
   }
   function bestiary(){
     heading("Bestiário","O guia de criaturas e espécimes só revela entradas efetivamente estudadas.","paw");
@@ -333,7 +337,7 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
     if(state.registration===5)addEntry(timeline,{title:"Matrícula confirmada",description:"Selo de matrícula registrado no térreo.",icon:"seal"});
     if(state.arrivalDayClosed)addEntry(timeline,{title:"Chegada encerrada",description:"Primeiros estudos disponíveis após o encerramento da chegada.",icon:"sun"});
     addEntry(timeline,{title:state.nextObjective?.title||"Próximo passo",description:state.nextObjective?.detail||"",icon:"quill",status:"available",badge:"Atual"});
-    note(panel,"Os capítulos futuros não são revelados antes que seus acontecimentos sejam registrados.");
+
   }
   function applyFilters(){
     const keyword=normalize(query);let visible=0;
@@ -342,6 +346,12 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
       const canFilter=filter==="all"||(filter==="registered"&&status==="registered")||(filter==="available"&&["available","progress"].includes(status))||(filter==="locked"&&["locked","planned"].includes(status));
       card.hidden=!(canFilter&&(!keyword||normalize(card.textContent).includes(keyword)));
       if(!card.hidden)visible++;
+    }
+    for(const group of panel.querySelectorAll(".grim-shelf")){
+      const searching=!!keyword||filter!=="all";
+      const hit=!!group.querySelector(".grim-card:not([hidden])");
+      group.hidden=searching&&!hit;
+      if(searching)group.open=hit;
     }
     result.textContent=query||filter!=="all"?(visible?visible+" registro"+(visible===1?"":"s")+" encontrado"+(visible===1?"":"s"):"Nenhum registro corresponde à busca."):"";
   }

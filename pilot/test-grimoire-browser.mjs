@@ -17,7 +17,15 @@ async function fixture(page){
   });
 }
 async function openTab(page,id){await page.locator('[data-grim-tab="'+id+'"]').click();assert.equal(await page.locator('[data-grim-tab="'+id+'"]').getAttribute("aria-selected"),"true");}
-async function overview(page){const text=await page.locator("#bookPages").innerText();for(const expected of ["Casa Aurora","Selo de matrícula","3 de 3","Guardião da Primeira Luz","Folha dos primeiros arquitetos","Anotação da guardiã","2 / 2 páginas","A segurança no uso da magia","Como estudar fontes mágicas","leitura provisória contextualizada"])assert(text.includes(expected),"missing actual record "+expected);assert.equal(await page.locator('[role="tab"]').count(),8);}
+async function overview(page){
+  const groups=page.locator("#grimPanel .grim-shelf");
+  assert(await groups.count()>=6);
+  assert.equal(await page.locator("#grimPanel .grim-shelf[open]").count(),0);
+  for(const group of await groups.all())await group.locator(":scope > summary").click();
+  const text=await page.locator("#bookPages").innerText();for(const expected of ["Casa Aurora","Selo de matrícula","3 de 3","Guardião da Primeira Luz","Folha dos primeiros arquitetos","Anotação da guardiã","2 / 2 páginas","A segurança no uso da magia","Como estudar fontes mágicas","leitura provisória contextualizada"])assert(text.includes(expected),"missing actual record "+expected);assert.equal(await page.locator('[role="tab"]').count(),8);
+  for(const group of await groups.all())await group.locator(":scope > summary").click();
+  await page.locator("#grimPanel").evaluate(panel=>panel.scrollTop=0);
+}
 async function geometry(page,w,h){
   const data=await page.evaluate(()=>{const box=s=>{const e=document.querySelector(s),r=e.getBoundingClientRect();return {l:r.left,r:r.right,t:r.top,b:r.bottom,w:r.width,h:r.height,scrollW:e.scrollWidth,clientW:e.clientWidth}};return {book:box("#book"),header:box(".grim-header"),tabs:box(".grim-tabs"),panel:box(".grim-panel"),close:box("#bookClose"),buttons:[...document.querySelectorAll(".grim-tab")].map(e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height,l:r.left,r:r.right,t:r.top,b:r.bottom};})};});
   for(const key of ["book","header","tabs","panel","close"]){const b=data[key];assert(b.l>=-1&&b.r<=w+1&&b.t>=-1&&b.b<=h+1,key+" outside viewport "+JSON.stringify(data));}

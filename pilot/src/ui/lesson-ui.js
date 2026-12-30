@@ -13,7 +13,7 @@ import {ASTRONOMY_IDS,astronomyPracticeView} from "../astronomy-practice.js";
 import {TRANSFIG_EXERCISES,transfigurationPracticeView} from "../transfiguration-practice.js";
 import {POTION_LESSON_ID,POTION_MEASURES_ID,POTION_IDENTIFY_ID,POTION_LAVENDER_ID,POTION_SOLAR_ID,POTION_ORDER_ID,POTION_MIX_ID,POTION_TIME_ID,POTION_INFUSION_ID,POTION_GLOW_ID,POTION_PHYSICAL_IDS,potionPracticeView} from "../potion-lab.js";
 import { LESSONS, applyLessonAction, lessonRecord, completedLessons, lessonPhysicalRequirement } from "../lesson-engine.js";
-export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearInput,doc=document}) {
+export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearInput,routeForLesson,doc=document}) {
   const element=(tag,text,cls)=>{
     const node=doc.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;
   };
@@ -54,7 +54,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
     #lessonDialog .lesson-stage-track span[data-state="current"]{background:#eec375}
     #lessonDialog .lesson-mastery{padding:12px;border:1px solid #84c7b0;border-radius:12px;background:#23483d;line-height:1.5;color:#e2f5e9}
     #lessonDialog .lesson-choice[data-selected="true"]{border:2px solid #dcb978;background:#42545b}
-    #lessonDialog .lesson-choice[data-guided="true"]{border-color:#e9c278;background:#334d50}
+    #lessonDialog .lesson-route{background:#142939;color:#f0cf91;border-color:#8e7952;margin-bottom:8px;touch-action:manipulation}
     #lessonDialog .lesson-practice-count{font-size:11px;color:#c6e1df;text-align:center;margin:2px 0 4px}
     #lessonDialog .lesson-field{position:relative;display:grid;place-items:center;margin:10px 0;height:68px;border-radius:14px;background:radial-gradient(ellipse,#527c8755,#101b29);border:1px solid #9fbece55}
     #lessonDialog .lesson-field:before{content:"";width:44px;height:44px;position:absolute;border-radius:50%;border:2px solid #c8b48b;box-shadow:inset 0 0 0 8px #7fb6c329}
@@ -129,7 +129,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
     dialog.classList.remove("gesture-active");
     body.replaceChildren();
     if(!active){
-      body.append(element("p",LESSONS.length+" módulos interativos de estudo e prática. As demais aulas permanecem planejadas; não substituem o calendário letivo completo."));
+      body.append(element("p","Escolha uma disciplina ou procure pelo nome do professor."));
       const filters=element("div",undefined,"lesson-filters"),searchLabel=element("label","Buscar aula ou professor"),search=element("input");
       search.type="search";search.id="lessonSearch";search.placeholder="Ex.: Clarus, Herbologia";search.value=searchQuery;searchLabel.append(search);
       const subLabel=element("label","Disciplina"),subjects=element("select");subjects.id="lessonSubjectFilter";
@@ -152,6 +152,11 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
             const b=control(lesson.discipline+" · "+lesson.title,()=>{active=lesson.id;feedback="";feedbackTone=null;selectedAnswer=null;reviewOpen=false;render();},"lesson-card",lesson.id);
             b.dataset.lessonId=lesson.id;b.dataset.lessonState=state;b.disabled=locked;
             b.append(element("span",record.completed?"Concluída":locked?"Bloqueada: conclua a aula anterior":record.stage?"Continuar · etapa "+(record.stage+1)+" / "+lesson.stages.length:"Começar"));group.append(b);count++;shown++;
+            const route=!locked&&!record.completed&&routeForLesson?.(lesson);
+            if(route){
+              const go=element("button","Traçar rota · "+route.label,"lesson-route");go.type="button";
+              go.addEventListener("click",()=>{dialog.close();route.start();});group.append(go);
+            }
           }
           if(count)list.append(group);
         }
@@ -251,7 +256,9 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
       field.append(element("span",record.step+" / "+stage.order.length));field.setAttribute("aria-label","Etapas práticas concluídas");
       body.append(field);
     }
-    if(stage.type==="sequence"&&stage.guided&&!gesture)body.append(element("p","Professor: "+stage.options.find(o=>o.id===stage.order[record.step]).label+"."));
+    if(!independent&&stage.type==="sequence"&&stage.guided&&!gesture){
+      const hint=element("details");hint.append(element("summary","Pedir uma dica"),element("p",stage.options.find(o=>o.id===stage.order[record.step]).label));body.append(hint);
+    }
     const message=element("p",feedback,"lesson-feedback");message.id="lessonFeedback";if(feedbackTone)message.dataset.tone=feedbackTone;message.setAttribute("role","status");message.setAttribute("aria-live","polite");body.append(message);
     if(gesture){
       dialog.classList.add("gesture-active");
@@ -265,7 +272,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
       const choice=control(option.label,()=>{if(independent&&stage.type==="choice"){selectedAnswer=option.id;render();}else perform({type:"select",id:option.id});},"lesson-choice",option.id);
       if(independent&&stage.type==="choice"){choice.setAttribute("aria-pressed",String(selectedAnswer===option.id));if(selectedAnswer===option.id)choice.dataset.selected="true";}
       if(stage.plate&&option.icon){actions.dataset.plate="true";choice.dataset.visual="true";choice.prepend(lessonOptionArt(doc,option.icon));}
-      if(stage.guided&&stage.order?.[record.step]===option.id)choice.dataset.guided="true";actions.append(choice);
+      actions.append(choice);
     }
     body.append(actions);
     if(independent&&stage.type==="choice"){

@@ -101,6 +101,16 @@ export function makeCourtyardFacade(scene) {
     box(.21,5.95,.16,x,4.57,-12.86,colors.cut);
     for(const y of [1.55,4.54,7.58])box(.47,.18,.39,x,y,-12.78,colors.stone);
   }
+  // Paired wall lanterns on the stone piers. Shared amber and masonry batches.
+  for(const x of [-9.32,-5.35,5.35,9.32]){
+    box(.34,.74,.13,x,2.82,-12.70,colors.slateDark);
+    box(.26,.45,.24,x,2.84,-12.47,colors.paleGlass,luminous);
+    for(const s of [-1,1]){
+      box(.39,.07,.36,x,2.84+s*.26,-12.48,colors.gold);
+      box(.036,.47,.035,x+s*.13,2.84,-12.34,colors.darkWood);
+    }
+    polygon([[x-.22,3.13],[x,3.36],[x+.22,3.13]],-12.44,colors.slateEdge,.18);
+  }
   // A pitched roof silhouette reads as an actual academy from every quarter.
   // The original low GLB roof courses remain as eaves. All added shapes are
   // above or behind the wall, part of the original opaque/glass batches.
@@ -161,6 +171,13 @@ export function makeCourtyardFacade(scene) {
   }
   const bronze="#956132", brass="#efbb60", enamel="#0b424b", ink="#131c2a";
   for(const x of [-7.4,-3.8,3.8,7.4])for(const y of [1.6,4.95]){
+    // Two-tone stained panes and carved drip courses below the sill.
+    for(const sign of [-1,1]){
+      const cx=x+sign*.29;
+      polygon([[cx-.17,y+1.14],[cx,y+.95],[cx+.17,y+1.14],[cx,y+1.33]],-12.67,
+        y>4?"#94c6b3":"#ffd795",.022,luminous);
+      inlay(x+sign*.64,y-.29,-12.67,.095,.16,bronze);
+    }
     // Twin pointed lights with diamond tracery and a deep, stepped sill.
     for(const side of [-1,1]){
       const cx=x+side*.29;

@@ -1,7 +1,7 @@
 import {RawTexture,Texture,VertexBuffer} from "@babylonjs/core";
 
 // One local swatch for the whole population pool. A white selvage leaves
-// skin, books, eyes and metal at their authored vertex colours.
+// faces, books, eyes and metal at their authored vertex colours.
 const size=128;
 export function weave(scene){
  const pixels=new Uint8Array(size*size*4).fill(255);

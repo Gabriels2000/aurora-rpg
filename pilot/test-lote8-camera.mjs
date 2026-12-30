@@ -29,7 +29,9 @@ const direction=controller.basis;assert.ok(direction.forward.z>.99);assert.ok(di
 for(const a of [0,.5,Math.PI/2,Math.PI,4]){const b=nearMovementBasis(a);assert.ok(Math.abs(b.forward.x*b.right.x+b.forward.z*b.right.z)<1e-9);assert.ok(Math.abs(Math.hypot(b.forward.x,b.forward.z)-1)<1e-9);}
 assert.equal(controller.look(70,200),true);tick();assert.ok(camera.beta<=NEAR_CAMERA.maxBeta);assert.ok(camera.alpha<behindPlayerYaw(0));
 controller.recenter();tick(35);assert.ok(Math.abs(camera.alpha-behindPlayerYaw(0))<.005);
-controller.setZoom(1.45);tick(35);assert.ok(camera.radius<2.5);controller.setZoom(.72);tick(35);assert.ok(camera.radius>4);
+controller.setZoom(1.45);tick(35);assert.ok(camera.radius<2.5);const closeSpan=camera.radius*Math.tan(camera.fov/2);
+controller.setZoom(.72);tick(35);assert.ok(camera.radius>4);
+assert.ok(camera.radius*Math.tan(camera.fov/2)>closeSpan*1.15,"zoom must change framing");
 blocked=(x,z)=>z<-2.1;controller.recenter();tick(2);assert.ok(camera.radius<2.4&&camera.radius>=NEAR_CAMERA.minRadius);const limited=camera.radius;
 blocked=()=>false;tick(1);assert.ok(camera.radius>limited&&camera.radius<3.2);tick(35);assert.ok(camera.radius>3.4);
 allow=false;const prior=camera.alpha;assert.equal(controller.look(15,0),false);tick(1);assert.equal(controller.snapshot().owner,"paused");assert.equal(camera.alpha,prior);allow=true;tick(1);assert.equal(controller.snapshot().owner,"exploration");

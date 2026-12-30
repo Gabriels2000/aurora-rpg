@@ -204,7 +204,9 @@ export function makeLote8Camera({camera,getPlayer,getZone,isBlocked,getRoom,stor
   const aspect=Math.abs(camera.getEngine?.().getAspectRatio?.(camera)||saved.aspect);
   // Framing: tighter vertical span than before (player fills more of frame,
   // less edge distortion), widened in portrait so horizontal context survives.
-  const span=2.42+.5*clamp(1-aspect,0,1)-.12*clamp(aspect-1.7,0,1);
+  // Distinguish intentional zoom from collision retraction. A constant
+  // span would undo the pinch by widening the field of view.
+  const span=(2.42+.5*clamp(1-aspect,0,1)-.12*clamp(aspect-1.7,0,1))/Math.sqrt(zoom);
   const framing=clamp(2*Math.atan(span/distance),NEAR_CAMERA.fov,1.54);
   const goalFov=nearProfile===ATRIUM_NEAR_PROFILE?lerp(framing,Math.max(framing,1.18),clamp((b-1.43)/.89,0,1)):framing;
   camera.fov=transition||dt===0?goalFov:lerp(camera.fov,goalFov,1-Math.exp(-8*dt));

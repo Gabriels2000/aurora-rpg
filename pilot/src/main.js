@@ -1163,7 +1163,7 @@ function renderTodayPanel() {
     const item=document.createElement("li"),scheduled=schoolClock({actionDay,actionBlockIndex:[2,4,6][index]}),site=arrivalDayClosed?YEAR1_TEACHING_SITES.find(s=>s.subject===scheduled.subject):null;
     const permitted=site&&(site.sector==="garden"?canVisitGarden():canAccessAcademicRoom(site.sector,site.room,getAcademicState()));
     const label=document.createElement("span");label.textContent=site?site.subject+" · "+site.teacher+" · "+site.label+(site.introductory?" (estação introdutória do Ano 1)":"")+(permitted?"":" · acesso requer autorização"):name;item.append(label);
-    if(site){const go=document.createElement("button");go.type="button";go.className="today-go-class";go.textContent=permitted?"Ir para a sala":"Ver rota";go.setAttribute("aria-label","Acompanhar aula de "+site.subject+" em "+site.label);go.addEventListener("click",()=>{guidedSector=site.sector;guideCache=null;todayPanel.hidden=true;todayToggle.setAttribute("aria-expanded","false");clearDirectionalInput();setStatus("Aula acompanhada: "+site.subject+" · siga a orientação até "+site.label+".");renderMiniMap();});item.append(go);}
+    if(site){const go=document.createElement("button");go.type="button";go.className="today-go-class";go.textContent=permitted?"Ir para a sala":"Ver rota";go.setAttribute("aria-label","Acompanhar aula de "+site.subject+" em "+site.label);go.addEventListener("click",()=>{startClassRoute(site);});item.append(go);}
     return item;
   }));
   const blocks = actionSchedule.schoolWeek.dailyBlocks || [];
@@ -3443,7 +3443,7 @@ function openMagicReview(spell){
     magicReviewRuntime.start(spell);
   });
 }
-const grimoire=mountGrimoire(book,{onArrivalAgenda:()=>{book.close();queueMicrotask(()=>{todayPanel.hidden=false;todayToggle.setAttribute("aria-expanded","true");renderTodayPanel();endDayButton.scrollIntoView({block:"nearest"});});},onMissionFocus:id=>{const result=campaignSession.dispatch({type:"focus",missionId:id});if(!result.ok){setStatus(result.message);return;}guidedSector=null;guideCache=null;book.close();updateStoryUI();setStatus("Missão acompanhada. Siga a orientação do objetivo.");},onSpellReview:openMagicReview,onLessonOpen:id=>{book.close();queueMicrotask(()=>lessonUI?.open(id));},onTemporusOpen:(mode="person")=>{book.close();queueMicrotask(()=>askTemporusToSniff(mode));}});
+const grimoire=mountGrimoire(book,{onArrivalAgenda:()=>{book.close();queueMicrotask(()=>{todayPanel.hidden=false;todayToggle.setAttribute("aria-expanded","true");renderTodayPanel();endDayButton.scrollIntoView({block:"nearest"});});},onMissionFocus:id=>{const result=campaignSession.dispatch({type:"focus",missionId:id});if(!result.ok){setStatus(result.message);return;}guidedClass=null;guidedSector=null;guideCache=null;book.close();updateStoryUI();setStatus("Missão acompanhada. Siga a orientação do objetivo.");},onSpellReview:openMagicReview,onLessonOpen:id=>{book.close();queueMicrotask(()=>lessonUI?.open(id));},onTemporusOpen:(mode="person")=>{book.close();queueMicrotask(()=>askTemporusToSniff(mode));}});
 function openBook() {
   if (dialogOpen || pauseMovement || premiumPanelOpen() || document.querySelector("dialog[open]")) return;
   clearDirectionalInput();
@@ -3506,7 +3506,17 @@ window.addEventListener("keydown", event => {
   if(event.key.toLowerCase()==="t"&&!event.repeat&&temporusBonded){event.preventDefault();askTemporusToSniff();}
   if (event.key === "Escape") closeDialog();
 });
+function startClassRoute(site){
+  guidedSector=site.sector;guidedClass=site;guideCache=null;
+  todayPanel.hidden=true;todayToggle.setAttribute("aria-expanded","false");
+  clearDirectionalInput();renderMiniMap();
+  setStatus(site.subject+" · "+site.label+". Procure "+site.teacher+" no horário da aula.");
+}
 lessonUI=mountLessonUI({
+  routeForLesson:lesson=>{
+    const site=YEAR1_TEACHING_SITES.find(s=>s.subject===lesson.discipline&&s.teacher===lesson.teacher);
+    return site?{label:site.label,start:()=>startClassRoute(site)}:null;
+  },
   getProgress:()=>lessonProgress,saveProgress:saveLessonProgress,
   available:()=>arrivalDayClosed&&arrivalComplete(getDayState()),
   canOpen:()=>!detentionSummary(detentionProgress).serving&&!pauseMovement&&!dialogOpen&&!restoring&&!transitionBusy&&!document.querySelector("dialog[open]"),
@@ -3548,7 +3558,9 @@ function updateJoystick(clientX,clientY) {
  joystickVector.x=dx*scale; joystickVector.y=dy*scale;
  if(joystickKnob){const vx=clientX-joystickCenter.x,vy=clientY-joystickCenter.y,vd=Math.hypot(vx,vy),limit=joystickRadius*.68,k=vd>limit?limit/vd:1;joystickKnob.style.transform="translate("+vx*k+"px,"+vy*k+"px)";}
 }
+let canvasTouchId=null,canvasTouchStart=null;
 function resetJoystick(){
+ canvasTouchId=null;canvasTouchStart=null;
  const pointerId=joystickPointerId;
  joystickPointerId=null;
  joystickVector.x=0;
@@ -3578,17 +3590,21 @@ joystickElement?.addEventListener("contextmenu",event=>event.preventDefault());
 // Whole-screen touch movement: drag anywhere on the scene (not only the
 // left analog) drives the same floating-origin vector. Short taps stay taps
 // for interaction; a second finger cancels movement for pinch zoom.
-let canvasTouchId=null,canvasTouchStart=null;
+
 canvas.addEventListener("pointerdown",event=>{
  if(event.pointerType!=="touch"||movementBlockedByUI())return;
  if(canvasTouchId!==null){canvasTouchId=null;canvasTouchStart=null;resetJoystick();return;}
+ if(joystickPointerId!==null)return;
  canvasTouchId=event.pointerId;canvasTouchStart={x:event.clientX,y:event.clientY};
  joystickCenter={x:event.clientX,y:event.clientY};joystickOrigin={x:event.clientX,y:event.clientY};
  joystickRadius=64;joystickPointerId=event.pointerId;
 },{passive:true});
 canvas.addEventListener("pointermove",event=>{
  if(event.pointerId!==canvasTouchId||!canvasTouchStart)return;
- if(Math.hypot(event.clientX-canvasTouchStart.x,event.clientY-canvasTouchStart.y)<10)return;
+ if(movementBlockedByUI()){resetJoystick();return;}
+ if(Math.hypot(event.clientX-canvasTouchStart.x,event.clientY-canvasTouchStart.y)<10){
+   joystickOrigin={...canvasTouchStart};updateJoystick(canvasTouchStart.x,canvasTouchStart.y);return;
+ }
  event.preventDefault();updateJoystick(event.clientX,event.clientY);
 },{passive:false});
 const releaseCanvasTouch=event=>{if(event.pointerId!==canvasTouchId)return;canvasTouchId=null;canvasTouchStart=null;resetJoystick();};
@@ -3891,7 +3907,7 @@ const miniMapBaseContext=miniMapBase.getContext("2d");
 let miniMapBaseKey="",miniMapBaseBuilds=0;
 const mapDialog=document.getElementById("castleMap"),atlasCanvas=document.getElementById("atlasCanvas");
 let atlasSector="court",atlasZoom=1,atlasPan={x:0,y:0},atlasLogical={w:1,h:1},atlasDiscoveryRecords=[];
-let guidedSector=null,guideMaster=null,guideMasterKey="",guideCache=null,verticalLegCache=null,lastGuidePresentation=null;
+let guidedClass=null,guidedSector=null,guideMaster=null,guideMasterKey="",guideCache=null,verticalLegCache=null,lastGuidePresentation=null;
 const guideIdentity=Matrix.Identity(),worldGuide=document.getElementById("worldGuide");
 const guideButton=document.getElementById("atlasGuideSector"),clearGuideButton=document.getElementById("atlasClearGuide");
 function liveGuideMaster(){
@@ -3925,7 +3941,16 @@ function activeGuideTarget(map){
   }
   return null;
  }
- if(guidedSector===activeRoom()){guidedSector=null;guideCache=null;}
+ if(guidedClass&&guidedSector===activeRoom()){
+   const {room,teacher,label}=guidedClass;
+   const door=map.anchors?.["academic-door-"+room];
+   const allowed=activeRoom()==="garden"?canVisitGarden():canAccessAcademicRoom(guidedSector,room,getAcademicState());
+   const instructor=allowed&&populationSocialActors().find(a=>a.roomId===room&&a.label===teacher&&a.teaching);
+   const goal=instructor||(allowed&&(map.anchors?.["academic-info-"+room]??map.anchors?.[room]))||door;
+   if(goal)return {...goal,manual:true,label:instructor?teacher:label};
+   return null;
+ }
+ if(guidedSector===activeRoom()){guidedClass=null;guidedSector=null;guideCache=null;}
  const id=step.target;
  if(activeRoom()===DETENTION_SECTOR&&currentDetention(detentionProgress)){
   const next=detentionTaskActor(detentionProgress);
@@ -3983,9 +4008,9 @@ function syncGuideButtons(){
 }
 guideButton.addEventListener("click",()=>{
  const master=liveGuideMaster();if(!nextSectorEdge(master,activeRoom(),atlasSector))return;
- guidedSector=atlasSector;guideCache=null;syncGuideButtons();mapDialog.close();renderMiniMap();
+ guidedClass=null;guidedSector=atlasSector;guideCache=null;syncGuideButtons();mapDialog.close();renderMiniMap();
 });
-clearGuideButton.addEventListener("click",()=>{guidedSector=null;guideCache=null;syncGuideButtons();updateWorldGuide(null);drawAtlas();});
+clearGuideButton.addEventListener("click",()=>{guidedClass=null;guidedSector=null;guideCache=null;syncGuideButtons();updateWorldGuide(null);drawAtlas();});
 const atlasCartography=mountAtlasCartography(mapDialog,{selectSector:selectAtlasSector,canvas:atlasCanvas});
 const atlasLabels={
   [CORUJAL_ID]:corujalPlan.rooms.map(r=>[r.label,r.x,r.z,r.bounds.maxX-r.bounds.minX]),

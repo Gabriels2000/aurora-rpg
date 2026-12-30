@@ -185,3 +185,8 @@ body #book .grim-tabs button{float:none}
 @media (max-width:600px){body #book .grim-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 #book .grim-locked{color:#3d3226}#book .grim-card p{color:#433626}
+#book .grim-shelf{border-bottom:1px solid #97734266;overflow-wrap:anywhere}
+#book .grim-shelf>summary{min-height:46px;padding:12px 4px;box-sizing:border-box;color:#49341f;font:700 16px/1.4 Georgia,serif;cursor:pointer;touch-action:manipulation}
+#book .grim-shelf[open]>summary{color:#154849}
+#book .grim-action,#book .grim-details summary{min-height:44px;touch-action:manipulation}
+#book .grim-shelf[hidden]{display:none}
