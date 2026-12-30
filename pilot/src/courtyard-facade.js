@@ -389,15 +389,16 @@ export function makeCourtyardFacade(scene) {
       const angle=(i/6)*Math.PI*2+.5*hash(n+i),len=(.27+.31*hash(n*7+i))*scale,width=.09*scale;
       const dx=Math.cos(angle),dz=Math.sin(angle),px=-dz,pz=dx;
       const base=positions.length/3,verts=[
-        [x+px*width*.3,.025,z+pz*width*.3],
-        [x-px*width*.3,.025,z-pz*width*.3],
+        // A blade tapers to a single petiole. Retain the shoulder, tip,
+        // six blades per plant and both visible sides in the same batch.
+        [x,.025,z],
         [x+dx*len*.40+px*width,.15*scale,z+dz*len*.40+pz*width],
         [x+dx*len*.40-px*width,.15*scale,z+dz*len*.40-pz*width],
         [x+dx*len,.24*scale,z+dz*len]
       ];
       const rgb=Color3.FromHexString(leafColors[(n+i)%leafColors.length]);
       for(const [xx,yy,zz] of verts){positions.push(xx,yy,zz);uv.push(.5,.5);vc.push(rgb.r,rgb.g,rgb.b,1);}
-      idx.push(base,base+1,base+2,base+1,base+3,base+2,base+2,base+3,base+4,base,base+2,base+1,base+1,base+2,base+3,base+2,base+4,base+3);
+      idx.push(base,base+2,base+1,base+1,base+2,base+3,base,base+1,base+2,base+1,base+3,base+2);
     }
     return customTerrain("courtyard fern-like ground leaf",positions,idx,uv,leafColors[n%leafColors.length],"edge",vc);
   }
