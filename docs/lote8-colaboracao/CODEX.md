@@ -91,3 +91,6 @@ Build Vite integrado fceaa0d PASS. Manifesto offline 33fee15ea7ad3813572c2b94, 6
 
 ## VIS-009/010 · 9be621f7cc79daf43fe4a746ebbd728a8fd20541
 Pátio oeste +10 m e quatro bancadas. Reserva lateral em garden-reserve-*, reserve-wings.js e data/world.json. Mesma permissão, quatro pontos de observação. Inventário 181. Grade de 20 cm em −43,4 ≤ z < −29,3 com 232,72 → 588,16 m². Testes focados e npm run build PASS, be99cdba0f055995c2c824c1, 61 recursos. Base funcional 0c15d7e. Dot deve conciliar com ac44ba0 ou posterior, preservar Pirilampo e validar transições de LOD, Atlas, salvamento e desempenho. Sem aprovação ou deploy.
+
+## VIS-011 · 442dd32d423670e4aa2584c77d185493a743194d
+src/scales, academic-sectors e main. Entrada física no extremo norte do corredor do piso 4, condicionada ao acesso a Magia I. Revisões visuais sem recompensa. Sete estudos futuros fora do jogo. Testes scale-fundamental, scales, academic-sectors, academic-vaults e lote8-magic-intent PASS. Vite e manifesto 8a429c3b1f8e9a9f0955ddaa PASS. Dot deve validar galeria, foco de interação, gestos e percurso após conciliar main.js e academic-sectors.js com a própria continuação. Não substituir suas implementações de criaturas e mesa de 71 lugares.
