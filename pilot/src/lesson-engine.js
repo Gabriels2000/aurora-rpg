@@ -98,7 +98,7 @@ export function applyLessonAction(progress,id,action){
     if(l.id===DEFENSE_LESSON_ID&&action?.type==="select"&&action.id===expected&&defensePracticeView(progress).step<defenseRequiredStep(r.stage)){
       return {changed:false,ok:false,progress,message:"A etapa exige a prática física na Sala de Defesa do terceiro nível. "+defensePracticeView(progress).objective};
     }
-    if(DEFENSE_CONTINUATION_IDS.includes(l.id)&&action?.type==="select"&&action.id===expected&&defenseContinuationView(progress,l.id).step<defenseContinuationRequiredStep(r.stage)){
+    if(DEFENSE_CONTINUATION_IDS.includes(l.id)&&["select","gesture"].includes(action?.type)&&action.id===expected&&defenseContinuationView(progress,l.id).step<defenseContinuationRequiredStep(r.stage)){
       return {changed:false,ok:false,progress,message:"A etapa exige a observação física na Sala de Defesa do terceiro nível. "+defenseContinuationView(progress,l.id).objective};
     }
     const gesture=lessonGesture(l.id,r.stage,r.step,expected);

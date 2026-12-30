@@ -1,3 +1,4 @@
+import {createDissipatioSelection} from "./defense-dissipatio-foundation.js";
 import {fundamentalTeacherOffer,fundamentalTeacherAction,fundamentalAdmitted} from "./fundamental-admission.js";
 import {yearEncounterOffer,yearEncounterAction,yearEncounterTeacherFocus} from "./year1-encounters.js";
 import {mountScenicGround} from "./scenic-ground.js";
@@ -302,7 +303,7 @@ setOrtho();
 const cameraGestureControls=mountCameraControls({
   nearActive:()=>hybridCamera?.near===true,onNearZoom:value=>hybridCamera?.setZoom(value),onLook:(dx,dy)=>hybridCamera?.look(dx,dy),
   canvas,button:document.getElementById("cameraZoom"),
-  zeroReserved:()=>learnedQuickSpells(quickSpellState()).some(spell=>spell.key==="0"),
+  zeroReserved:()=>quickSpellState().registered,
   allow:()=>!panoramaMode&&!magicReviewRuntime?.active&&!document.querySelector("dialog[open],#aurora-after-courtyard")&&document.getElementById("storyDialog")?.style.display!=="block",
   onZoom:value=>{cameraZoomScale=value;setOrtho();}
 });
@@ -2959,8 +2960,41 @@ function interact() {
       }
     }
     if(actor?.kind==="defense-continuation"&&academic?.defensePractice){
-      const world=academic.defensePractice,context=()=>({registered:arrivalDayClosed&&arrivalComplete(getDayState()),events:academicAccess.events,actorId:actor.id,room:activeRoom(),position:player.position,layout:world.continuationLayout,isBlocked:isMovementBlocked,spellUnlocked,settled:world.barrierSettled()});
+      const world=academic.defensePractice,context=()=>({registered:arrivalDayClosed&&arrivalComplete(getDayState()),events:academicAccess.events,actorId:actor.id,room:activeRoom(),position:player.position,layout:world.continuationLayout,isBlocked:isMovementBlocked,spellUnlocked,settled:world.barrierSettled(),dissipatioSettled:world.dissipatioSettled()});
       const result=applyDefenseContinuationAction(lessonProgress,context());
+      if(result.dissipatioRequired){
+        const selection=createDissipatioSelection();
+        const title="Theron Voss · Dissipatio Minor";
+        const renderSelection=(message)=>{
+          speak(message,null,title);
+          const choices=document.createElement("div");choices.id="narrativeChoices";choices.style.cssText="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 10px";
+          const snapshot=selection.snapshot(),reference=document.createElement("p");reference.style.gridColumn="1/-1";reference.textContent="Referência "+(snapshot.round+1)+"/2: "+snapshot.definition.reference+" · preserve as demais marcas.";choices.append(reference);
+          for(const node of snapshot.definition.nodes){
+            const button=document.createElement("button");button.type="button";button.dataset.dissipatioNode=node.id;button.textContent=node.glyph;button.setAttribute("aria-label","Marca "+node.id+" "+node.glyph);button.disabled=snapshot.cleared.includes(node.id);button.style.cssText="min-height:48px;font-size:22px;color:#ffe8bf;background:#18344a;border:1px solid #d9b677;border-radius:8px";
+            button.onclick=()=>{
+              if(!dialogOpen||restoring||transitionBusy||academic?.defensePractice!==world)return;
+              const selected=selection.select(node.id);
+              if(!selected.receipt){renderSelection(selected.message);return;}
+              const receipt=selected.receipt;
+              if(result.pattern){
+                closeDialog();queueMicrotask(()=>{
+                  defensePracticeUI.open(result.pattern,points=>{
+                    if(restoring||transitionBusy||academic?.defensePractice!==world)return {ok:false,message:"O aparelho mudou; volte à bandeja."};
+                    const attempt=applyDefenseContinuationAction(lessonProgress,{...context(),type:"dissipatio-gesture",selectionReceipt:receipt,points});
+                    if(attempt.changed&&!saveLessonProgress(attempt.progress))return {ok:false,message:"Não foi possível salvar o gesto."};
+                    if(attempt.ok){world.animateDissipatio(attempt.dissipatioEffect,performance.now());queueMicrotask(()=>speak(attempt.message,"success",title));}
+                    return attempt;
+                  });
+                });return;
+              }
+              const attempt=applyDefenseContinuationAction(lessonProgress,{...context(),type:"dissipatio-select",selectionReceipt:receipt});
+              if(attempt.changed&&!saveLessonProgress(attempt.progress))return speak("Não foi possível guardar a seleção.");
+              speak(attempt.message,attempt.ok?"success":"blocked",title);
+            };choices.append(button);
+          }dialog.insertBefore(choices,document.getElementById("dialogClose"));
+        };
+        renderSelection(result.message);return;
+      }
       if(result.intensityRequired){
         if(!practiceChallengeUI?.open(result.station))speak("Não foi possível iniciar o controle de intensidade.");
         return;

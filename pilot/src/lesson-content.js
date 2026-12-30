@@ -1,3 +1,4 @@
+import {DEFENSE_DISSIPATIO_LESSON} from "./defense-dissipatio-foundation.js";
 import {DEFENSE_INTENSITY_LESSON} from "./defense-intensity-lesson.js";
 import {TRANSFIG_CONTINUATION_LESSONS} from "./transfig-continuation-lessons.js";
 import {RUNIC_CONTINUATION_LESSONS} from "./runic-continuation-lessons.js";
@@ -221,5 +222,6 @@ export const LESSONS=freeze([
   ...RUNIC_CONTINUATION_LESSONS,
   ...TRANSFIG_CONTINUATION_LESSONS,
   ...DEFENSE_LESSONS_Y1,
-  DEFENSE_INTENSITY_LESSON
+  DEFENSE_INTENSITY_LESSON,
+  DEFENSE_DISSIPATIO_LESSON
 ].map(refineAssessment));

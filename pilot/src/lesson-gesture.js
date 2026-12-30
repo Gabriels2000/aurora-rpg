@@ -1,3 +1,4 @@
+import {DEFENSE_DISSIPATIO_GESTURE} from "./defense-dissipatio-foundation.js";
 import {runicPracticeRune,RUNIC_LESSON_IDS} from "./runic-continuation-lessons.js";
 // Original Aurora classroom symbols. Normalized board coordinates; these
 // didactic traces are not spell unlocks and do not modify world state.
@@ -21,6 +22,10 @@ for(const id of RUNIC_LESSON_IDS){const rune=runicPracticeRune(id);for(const sta
 for(const stage of [3,4,7]){
  const name="transfig-stability-"+stage;
  supplemental[name]=define(name,"apply",["A","B","C","D","E"],[[.22,.74],[.22,.30],[.50,.16],[.78,.30],[.78,.74]],stage===3);
+}
+for(const stage of [3,4,7]){
+ const name="dissipatio-minor-"+stage;
+ supplemental[name]=define(name,"apply",["A","B","C","D","E","F"],DEFENSE_DISSIPATIO_GESTURE,stage===3);
 }
 export const GESTURE_PATTERNS=Object.freeze({
  ...supplemental,
@@ -57,6 +62,7 @@ export function lessonGesture(lessonId,stage,step,expected){
  if(lessonId==="y1_transfiguracao_05"&&[3,4,7].includes(stage)&&expected==="apply"){
   return GESTURE_PATTERNS["transfig-stability-"+stage];
  }
+ if(lessonId==="y1_defesa_mistica_10"&&[3,4,7].includes(stage)&&expected==="apply")return GESTURE_PATTERNS["dissipatio-minor-"+stage];
  const pattern=gesturePatternForStage(lessonId,stage);
  return pattern&&pattern.action===expected?pattern:null;
 }

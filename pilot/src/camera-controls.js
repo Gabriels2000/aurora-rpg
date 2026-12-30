@@ -27,7 +27,7 @@ export function mountCameraControls({canvas, button, onZoom, allow=()=>true, nea
     const percent=Math.round(currentScale()*100)+"%";
     button.textContent=percent;
     button.setAttribute("aria-label","Zoom da câmera, "+percent+". Alternar aproximação.");
-    button.setAttribute("title","Alternar zoom · roda do mouse / + e − / pinça · Home recentraliza o zoom; 0 antes de dominar Refectio Minor.");
+    button.setAttribute("title","Alternar zoom · roda do mouse / + e − / pinça · Home recentraliza o zoom; 0 antes de concluir a matrícula; depois, Refectio Minor.");
   }
   function distance() {
     const [a,b]=touches.values();
@@ -66,8 +66,8 @@ export function mountCameraControls({canvas, button, onZoom, allow=()=>true, nea
     const target=event.target;
     if (target && (target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
     const factor=event.key==="+"||event.key==="="?1.12:event.key==="-"||event.key==="_"?1/1.12:null;
-    // Zero is also the tenth spell shortcut. Once legitimately learned,
-    // preserve it for Refectio Minor; Home always resets the camera zoom.
+    // Zero is also the tenth spell shortcut. After matriculation,
+    // preserve it for Refectio Minor (including locked feedback); Home always resets the camera zoom.
     if(event.key==="0"&&zeroReserved())return;
     if (factor===null&&event.key!=="0"&&event.key!=="Home") return;
     if (event.cancelable) event.preventDefault();

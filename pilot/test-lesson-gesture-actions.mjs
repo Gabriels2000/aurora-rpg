@@ -1,3 +1,4 @@
+import {createDissipatioSelection} from "./src/defense-dissipatio-foundation.js";
 import {createPracticeChallenge} from "./src/practice-challenge.js";
 import {completeCreatureStudyFixture} from "./test-creature-study-fixture.mjs";
 import {DEFENSE_CONTINUATION_IDS,DEFENSE_IDENTIFY,DEFENSE_CLARUS,defenseContinuationRequiredStep,defenseContinuationLayout,defenseContinuationView,applyDefenseContinuationAction} from "./src/defense-continuation.js";
@@ -45,11 +46,13 @@ function completeDefenseContinuation(progress,id,required){
  const f=defenseFixture();
  while(defenseContinuationView(progress,id).step<required){
   const view=defenseContinuationView(progress,id),actor=f.continuationLayout.actors.find(a=>a.id===view.next);
-  const common={registered:true,events:f.events,actorId:actor.id,room:DEFENSE_SECTOR,position:actor,layout:f.continuationLayout,isBlocked:f.isBlocked,spellUnlocked:true,settled:true,yaw:actor.target?Math.atan2(actor.target.x-actor.x,actor.target.z-actor.z):0};
+  const common={registered:true,events:f.events,actorId:actor.id,room:DEFENSE_SECTOR,position:actor,layout:f.continuationLayout,isBlocked:f.isBlocked,spellUnlocked:true,settled:true,dissipatioSettled:true,yaw:actor.target?Math.atan2(actor.target.x-actor.x,actor.target.z-actor.z):0};
   let result=applyDefenseContinuationAction(progress,common);
   if(id===DEFENSE_IDENTIFY)result=applyDefenseContinuationAction(progress,{...common,type:"classify",answer:["source","manifestation","effect"][view.step]});
   if(actor.spell)result=applyDefenseContinuationAction(progress,{...common,type:"cast",spell:actor.spell});
   if(result.gestureRequired)result=applyDefenseContinuationAction(progress,{...common,type:"gesture",points:traceSample(result.pattern)});
+  if(result.dissipatioRequired){const c=createDissipatioSelection();let final;for(let r=0;r<2;r++){const s=c.snapshot();for(const n of s.definition.nodes.filter(n=>n.glyph===s.definition.reference))final=c.select(n.id);}
+   result=applyDefenseContinuationAction(progress,{...common,type:result.pattern?"dissipatio-gesture":"dissipatio-select",selectionReceipt:final.receipt,points:result.pattern?traceSample(result.pattern):undefined});}
   if(result.intensityRequired){const c=createPracticeChallenge(result.station.spell),cfg=c.config;c.aimAt((cfg.aim.min+cfg.aim.max)/2);if(!c.confirmAim().ok)throw Error("Intensity aim fixture");c.beginCharge();while(c.snapshot().charge<(cfg.charge.min+cfg.charge.max)/2)c.advance(20);const receipt=c.releaseCharge().receipt;
    result=applyDefenseContinuationAction(progress,{...common,type:"intensity",challengeReceipt:receipt});}
 
@@ -71,7 +74,7 @@ export function applyLessonAction(progress,id,action){
  const physical=lessonPhysicalRequirement(progress,id);if(physical&&action?.type==="select")progress=physical.kind==="creature-study"?completeCreatureStudyFixture(progress,id):physical.kind==="visual-rhythm"?completeVisualRhythmFixture(progress,id):physical.kind==="history-study"?completeHistoryStudyFixture(progress,id):physical.kind==="herbology"?completeHerbologyFixture(progress,id):physical.kind==="astronomy"?completeAstronomyFixture(progress,id):physical.kind==="transfiguration"?completeTransfigurationFixture(progress,id):completePotionLabFixture(progress,id);
  const r=lessonRecord(progress,id),s=LESSONS.find(l=>l.id===id)?.stages[r?.stage];
  if(id===DEFENSE_LESSON_ID&&s?.type==="choice"&&action?.type==="select"&&action.id===s.correct&&defenseRequiredStep(r.stage)>0)progress=completeDefensePractice(progress,defenseRequiredStep(r.stage));
- if(DEFENSE_CONTINUATION_IDS.includes(id)&&s?.type==="choice"&&action?.type==="select"&&action.id===s.correct&&defenseContinuationRequiredStep(r.stage)>0)progress=completeDefenseContinuation(progress,id,defenseContinuationRequiredStep(r.stage));
+ if(DEFENSE_CONTINUATION_IDS.includes(id)&&s&&s.type!=="dialogue"&&action?.type==="select"&&action.id===(s.type==="choice"?s.correct:s.order[r.step])&&defenseContinuationRequiredStep(r.stage)>0)progress=completeDefenseContinuation(progress,id,defenseContinuationRequiredStep(r.stage));
  const pattern=lessonGesture(id,r?.stage,r?.step,s?.order?.[r?.step]);
  if(pattern&&action?.type==="select"&&action.id===pattern.action)return actualAction(progress,id,{type:"gesture",id:pattern.action,points:traceSample(pattern)});
  return actualAction(progress,id,action);
