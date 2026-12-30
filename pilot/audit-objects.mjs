@@ -1,3 +1,4 @@
+import {courtCollection} from "./src/court-collections.js";
 // Offline inspection only. No changes to campaign, permissions or atlas.
 import {Scene,NullEngine} from "@babylonjs/core";
 import {academicSectors,makeAcademicSector} from "./src/academic-sectors.js";
@@ -42,8 +43,12 @@ for(const {id} of academicSectors){
  for(const [key,base] of grouped(id,rooms,props))add(id,key,base,sector.stats.shelfObjects[key]);
  sector.dispose();
 }
-for(const {id,rooms,props} of outdoorDistricts)
- for(const [key,base] of grouped(id,rooms,props))add(id,key,base);
+for(const {id,rooms,props} of outdoorDistricts){
+ const additions=grouped(id,rooms,props.flatMap(courtCollection));
+ const original=grouped(id,rooms,props);
+ for(const key of new Set([...original.keys(),...additions.keys()]))
+   add(id,key,original.get(key)??[],additions.get(key)??[]);
+}
 add("arrival","extension",ARRIVAL_EXTENSION_PROPS.map(p=>p.kind));
 add("garden","reserve-core-lake",RESERVE_FIXTURES.map(p=>p.kind));
 for(const {id,items,side} of wings){
@@ -58,6 +63,6 @@ for(const plan of plans){
  hall.dispose();
 }
 scene.dispose();engine.dispose();
-const report={scope:"Parcial. Base de equipamentos dos planos e exemplares das alas. Adições decorativas VIS-016. Base desconhecida nas Escalas. Interações e demais setores não aferidos.",rows};
+const report={scope:"Parcial. Base de equipamentos dos planos e exemplares das alas. Adições visuais VIS-016 e VIS-017. Base desconhecida nas Escalas. Interações e demais setores não aferidos.",rows};
 writeFileSync(process.argv[2]??"objetos-parcial.json",JSON.stringify(report,null,2));
 console.log(rows.length,rows.reduce((n,r)=>n+r.added.objects,0));

@@ -1,3 +1,4 @@
+import {drawCollection} from "./court-collections.js";
 // Lote 7-D: two genuine exterior sectors, with independent geometry/permissions.
 // Every route returns through its real Claustro gate. No invented founders,
 // new spell mastery, classroom, item reward, calendar unlock or quick travel.
@@ -53,6 +54,7 @@ export const outdoorDistricts=Object.freeze([
  district(ARTES_ID,"Pátio das Artes Arcanas","defense-orientation",-1,34,32,
   [room("artes-plaza","Largo de prática",-8,8,-9.4,9.8),room("artes-west","Galeria dos materiais",-16,-8,-10,13),room("artes-east","Largo de observação",8,16,-10,13),room("artes-north","Pavilhão de estudos",-16,16,-15,-10),room("artes-south","Entrada do Claustro",-8,8,10,15)],
   artesProps,[
+   actor("artes-pigments","Examinar os pigmentos",12.4,-4.4,"Ocre, anil e carmim. A régua marca a largura da faixa. O pincel fino serve para contornar as letras antes de aplicar a cor."),
    actor("artes-practice","Círculo de observação",0,-2.0,"O círculo permite observar o efeito visual de magias que você já dominou. Use Lumen para iluminar a ponta da varinha. Nenhuma aula, conquista ou feitiço novo é concedido aqui."),
    actor("artes-bench","Bancada de materiais",-12.4,-4.2,"A bancada guarda suportes de estudo, pergaminhos e ferramentas decorativas. As experiências e avaliações continuam vinculadas às aulas autorizadas."),
    actor("artes-observation","Pilar de observação",5.4,-4.2,"O pilar tem anéis de pedra e latão para observação. Use Lumen se desejar conferir a luz; nenhuma porta ou selo será aberto."),
@@ -65,6 +67,7 @@ export const outdoorDistricts=Object.freeze([
  district(FUNDADORES_ID,"Pátio dos Fundadores","library-guidance",1,36,32,
   [room("founders-memory","Galeria das três casas",-8,8,-15,-7),room("founders-grove-w","Bosque oeste",-17,-7,-12,12),room("founders-grove-e","Bosque leste",7,17,-12,12),room("founders-plaza","Largo da memória",-7,7,-7,12),room("founders-south","Entrada do Claustro",-7,7,12,15)],
   foundersProps,[
+   actor("founders-votives","Observar as luminárias",-4.9,-9.45,"Duas luminárias de latão emolduram cada marco. Na pedra acima delas, procure os três losangos de Aurora, o losango duplo de Brumafria e a folha de Raizalta."),
    actor("founders-memory","Marcos das três casas",0,-9.6,"Três marcos representam Aurora, Brumafria e Raizalta, as casas atuais da Academia. O monumento celebra a convivência; nenhuma história fundadora inédita é revelada aqui."),
    actor("founders-plaque","Placa de convivência",0,3.0,"Respeite as três casas e os caminhos autorizados. A leitura dos marcos não altera sua casa, seu progresso ou permissões."),
    actor("founders-rest","Banco do bosque",14.2,-1.25,"Sob as árvores, este banco oferece um lugar tranquilo de leitura e encontro. O descanso de fim de dia continua reservado à residência."),
@@ -232,6 +235,7 @@ export function makeOutdoorDistrict(scene,id){
  }
  for(const p of d.props){
   const {x,z,w:pw,d:pd,type}=p;
+  drawCollection(p,{box,cyl,shrub,relief});
   // A hand-shaped contact tint beneath the physical prop, never extending
   // beyond its existing solid footprint. Not a shadow map or extra pass.
   if(["bench","workbench","column","practice","monolith","marker","lantern"].includes(type))tile("dark",x,.055,z,pw*.93,pd*.91);
