@@ -172,7 +172,11 @@ export function makeCorujal(scene,{reducedMotion=false}={}){
    for(const [groups,parentNode] of [[pieces,node],[headPieces,head],...wings.map(w=>[w.parts,w.node])]){
      const source=[];for(const [m,items] of groups)for(const item of items){
        const color=m.diffuseColor,colors=new Float32Array(item.getTotalVertices()*4);
-       for(let k=0;k<colors.length;k+=4){colors[k]=color.r;colors[k+1]=color.g;colors[k+2]=color.b;colors[k+3]=1;}
+       const normals=item.getVerticesData(VertexBuffer.NormalKind);
+       for(let k=0,j=0;k<colors.length;k+=4,j+=3){
+         const feather=.85+.15*normals[j+1];
+         colors[k]=color.r*feather;colors[k+1]=color.g*feather;colors[k+2]=color.b*(.12+.88*feather);colors[k+3]=1;
+       }
        item.setVerticesData(VertexBuffer.ColorKind,colors);source.push(item);
      }
      const b=Mesh.MergeMeshes(source,true,true);b.parent=parentNode;b.material=owlTint;b.useVertexColors=true;b.isPickable=false;

@@ -1675,7 +1675,7 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
     sector.research=mountResearchGlyphs(scene,sector.root,"garden");sector.research.refresh(narrativeProgress.research);
     sector.exterior=makeCastleExterior(scene,{sector:"garden",parent:sector.root});
     sector.castleMagic=mountCastleMagic(scene,sector.root,"garden",{reducedMotion:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true});
-    sector.lumifelis=mountLumifelisEncounter(scene,sector.root,gardenBlocked,creatureEncounterStage(narrativeProgress.creatureEncounters),creatureEncounterEligible(getNarrativeFacts()));
+    sector.lumifelis=mountLumifelisEncounter(scene,sector.root,gardenBlocked,creatureEncounterStage(narrativeProgress.creatureEncounters),creatureEncounterEligible(getNarrativeFacts()),window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true);
     sector.pirilampo=mountPirilampoEncounter(scene,sector.root,gardenBlocked,pirilampoStage(narrativeProgress.creatureEncounters),pirilampoEligible(getNarrativeFacts()),window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true);
     sector.raposa=mountRaposaEncounter(scene,sector.root,gardenBlocked,raposaStage(narrativeProgress.creatureEncounters),raposaEligible(getNarrativeFacts()),window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true);
     sector.castleMagic.refresh(narrativeProgress.castleMagic);sector.interactionActors=[...gardenActors,...sector.castleMagic.actors,...HERBARIUM_ACTORS,...herbologyActors(HERBOLOGY_LAYOUT,lessonProgress)];
@@ -2468,7 +2468,7 @@ function freeWandCast(spell,message){
   if(lumenFx?.status().active){quickSpellUI?.feedback("Aguarde o gesto anterior terminar.","blocked");return false;}
   const intent=magicIntent(spell,"free",null);if(!intent.ok){quickSpellUI?.feedback(intent.message,"blocked");return false;}
   if(spell==="lumen"&&lumenDarkNow()){
-    const on=sustainedLumen.toggle(true,spellUnlocked);playLumen(false,spell,null,intent,false);quickSpellUI?.feedback(on?"Lumen sustentado · três orbes acompanham Gabriel. Conjure Lumen novamente sem alvo para apagar.":"Lumen sustentado apagado.");return true;
+    const on=sustainedLumen.toggle(true,spellUnlocked);playLumen(false,spell,null,intent,false);quickSpellUI?.feedback(on?"Lumen sustentado · luz na varinha e três orbes. Nenhum objeto foi alterado. Conjure de novo para apagar.":"Lumen sustentado apagado.");return true;
   }
   playLumen(false,spell,null,intent,false);quickSpellUI?.feedback(message);return true;
 }

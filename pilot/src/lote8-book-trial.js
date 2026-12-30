@@ -100,6 +100,14 @@ export function mountBookTrial(scene,parent,layout,options={}){
  function leaf(side){const pivot=new TransformNode("Livro · folha "+side,scene);pivot.parent=body;const x=side*.235,parts=[part(x,0,0,.47,.07,.68,"#4a2943"),part(x,.07,0,.425,.08,.61,"#dccba0"),part(x,.115,0,.41,.025,.60,"#f1dfb8")];
   for(let i=0;i<4;i++)parts.push(part(x,.13,-.20+i*.12,.31,.008,.016,"#695649"));
   parts.push(part(x,.13,.265,.23,.012,.035,"#b89049"));
+  // Stitched binding, gilded corners, bookmark and a broken-line seal.
+  for(const sign of [-1,1]){
+    parts.push(part(side*.426,.04,sign*.31,.078,.018,.055,"#cf944b"));
+    parts.push(part(side*.058,.133,sign*.23,.012,.012,.066,"#b28b51"));
+    const glyph=part(side*.345,.142,sign*.046,.018,.012,.107,"#994539");
+    glyph.rotation.y=side*sign*.49;parts.push(glyph);
+  }
+  if(side>0)parts.push(part(.116,.081,.332,.043,.012,.186,"#aa4047"));
   const mesh=Mesh.MergeMeshes(parts,true,true);mesh.parent=pivot;mesh.material=mat;mesh.isPickable=false;pivot.rotation.z=side*.35;return {pivot,mesh,side};}
  const leaves=[leaf(-1),leaf(1)],hoop=new Mesh("Livro · ponto de avanço anunciado",scene);const ring=new VertexData(),p=[],n=[],idx=[];for(let i=0;i<32;i++){const a=i*Math.PI/16;for(const r of [.54,.59]){p.push(Math.cos(a)*r,0,Math.sin(a)*r);n.push(0,1,0);}const j=i*2,k=((i+1)%32)*2;idx.push(j,k,k+1,j,k+1,j+1);}ring.positions=p;ring.normals=n;ring.indices=idx;ring.applyToMesh(hoop);hoop.parent=root;hoop.material=warnMat;hoop.isPickable=false;hoop.setEnabled(false);body.setEnabled(false);
  const control=createBookTrial(layout,options);let disposed=false;
