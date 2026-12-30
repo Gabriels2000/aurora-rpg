@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import {MAGIC_LESSONS_Y1} from "./src/magic-lessons-y1.js";
-import {LESSONS,emptyLessonProgress,isValidLessonProgress,normalizeLessonProgress,lessonRecord,completedLessons,applyLessonAction} from "./src/lesson-engine.js";
+import {LESSONS,emptyLessonProgress,isValidLessonProgress,normalizeLessonProgress,lessonRecord,completedLessons} from "./src/lesson-engine.js";
+import {applyLessonAction} from "./test-lesson-gesture-actions.mjs";
 const canonical=JSON.parse(fs.readFileSync(new URL("./data/year1/lessons.json",import.meta.url)));
 const ten=LESSONS.filter(l=>/^y1_magia_(0[1-9]|10)$/.test(l.id)).sort((a,b)=>a.id.localeCompare(b.id));
 assert.equal(ten.length,10);assert.equal(MAGIC_LESSONS_Y1.length,9);

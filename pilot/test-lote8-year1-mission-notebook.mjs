@@ -3,7 +3,8 @@ import {readFileSync} from "node:fs";
 import {NOTEBOOK_STEPS,notebookEligible,notebookView,notebookAction,notebookDone,notebookCoherent,validNotebook,traceMatches,notebookEvidence} from "./src/lote8-year1-mission-notebook.js";
 import {notebookControls,notebookEvidenceFigure} from "./src/lote8-year1-mission-notebook-ui.js";
 import {RESEARCH_RUNES} from "./src/research-data.js";
-import {LESSONS,emptyLessonProgress,applyLessonAction} from "./src/lesson-engine.js";
+import {LESSONS,emptyLessonProgress} from "./src/lesson-engine.js";
+import {applyLessonAction} from "./test-lesson-gesture-actions.mjs";
 import {emptyNarrativeProgress,narrativeFacts,narrativeView,guardianAction,applyResearchAction,narrativeProgressCoherent,normalizeNarrativeProgress} from "./src/narrative-engine.js";
 import {validatePortableJourney} from "./src/journey.js";
 import {campaignView} from "./src/lote8-campaign.js";
@@ -72,7 +73,7 @@ const missing={...validState,research:{...validState.research,runes:["ael"]}};
 assert(!notebookCoherent(validState.signalNotebook,missing.research,facts()));
 assert.throws(()=>validatePortableJourney(backup({...story,narrativeProgress:missing})),/incompatível/);
 const legacy={...validState};delete legacy.signalNotebook;assert.deepEqual(validatePortableJourney(backup({...story,narrativeProgress:legacy})),backup({...story,narrativeProgress:legacy}));
-assert(readFileSync(new URL("./src/main.js",import.meta.url),"utf8").includes("contacts:undefined,ghostObservations:undefined,signalNotebook:undefined},narrativeFacts(verifiedStory(),wallet))"));
+assert(readFileSync(new URL("./src/main.js",import.meta.url),"utf8").includes("contacts:undefined,ghostObservations:undefined,signalNotebook:undefined,returnTrail:undefined},narrativeFacts(verifiedStory(),wallet))"));
 // Actual DOM handler in a minimal node model. No browser layout claim.
 class Node{constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.style={};this.attrs={};this.listeners={};this.textContent="";}append(...nodes){this.children.push(...nodes)}setAttribute(k,v){this.attrs[k]=v}addEventListener(k,fn){this.listeners[k]=fn;}getBoundingClientRect(){return{left:0,top:0,width:100,height:100}}setPointerCapture(){}}
 const doc={createElement:t=>new Node(t),createElementNS:(ns,t)=>new Node(t)};

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import {LESSONS,applyLessonAction,emptyLessonProgress,lessonRecord} from "./src/lesson-engine.js";
+import {LESSONS,emptyLessonProgress,lessonRecord} from "./src/lesson-engine.js";
+import {applyLessonAction} from "./test-lesson-gesture-actions.mjs";
 import {assessmentOptions,isIndependentStage,independentFeedback} from "./src/lesson-assessment.js";
 const selectedPositions=new Set();let checked=0,progress=emptyLessonProgress();
 for(const lesson of LESSONS){

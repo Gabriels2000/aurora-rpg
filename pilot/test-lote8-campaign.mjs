@@ -3,7 +3,8 @@ import {readFileSync} from "node:fs";
 import {CAMPAIGN_COUNTS,CAMPAIGN_INVENTORY} from "./src/lote8-campaign-content.js";
 import {campaignView,campaignAction,createCampaignSession,emptyCampaignProgress,isCampaignProgressValid,normalizeCampaignProgress} from "./src/lote8-campaign.js";
 import {YEAR1_NARRATIVE_DRAFT,emptyNarrativeProgress,narrativeFacts,guardianAction,applyResearchAction,applyFieldNotesAction} from "./src/narrative-engine.js";
-import {LESSONS,emptyLessonProgress,applyLessonAction} from "./src/lesson-engine.js";
+import {LESSONS,emptyLessonProgress} from "./src/lesson-engine.js";
+import {applyLessonAction} from "./test-lesson-gesture-actions.mjs";
 import {nextArrivalDay} from "./src/school-day.js";
 import {emptyCeremonyProgress,answerCeremony,canChooseCeremonyHouse} from "./src/ceremony-state.js";
 // Reconcile the 60 approved IDs against the production CSV, not by creating
@@ -11,7 +12,7 @@ import {emptyCeremonyProgress,answerCeremony,canChooseCeremonyHouse} from "./src
 const csv=readFileSync(new URL("../docs/lote8-requisitos/ANO1_MATRIZ_ROTEIRO_EXECUTIVO.csv",import.meta.url),"utf8");
 const ids=csv.split(/\r?\n/).map(l=>l.match(/^(?:principal|opcional),(y1_ch\d\d_[a-z_]+),/)?.[1]).filter(Boolean);
 assert.equal(ids.length,60);assert.deepEqual(new Set(ids),new Set(CAMPAIGN_INVENTORY.map(m=>m.id)));
-assert.deepEqual(CAMPAIGN_COUNTS,{chapters:12,main:36,optional:24,structured:40,planned:20,structuredMain:35,structuredOptional:5});
+assert.deepEqual(CAMPAIGN_COUNTS,{chapters:12,main:36,optional:24,structured:41,planned:19,structuredMain:35,structuredOptional:6});
 assert.equal(new Set(CAMPAIGN_INVENTORY.map(m=>m.id)).size,60);
 assert(CAMPAIGN_INVENTORY.filter(m=>m.implementation==="condition-structured").every(m=>m.requires.length>0));
 let story={version:1,questStep:0,registration:0,actionDay:1,actionBlockIndex:2,spellUnlocked:false,selectedHouse:null,litLanterns:[],arrivalDayClosed:false,lessonProgress:emptyLessonProgress(),narrativeProgress:emptyNarrativeProgress()};
@@ -123,4 +124,4 @@ let persistedStory={...story,campaignProgress:emptyCampaignProgress()},writeCoun
 const session=createCampaignSession({read:()=>({story:persistedStory,wallet}),persist(next){if(fail)return false;persistedStory={...persistedStory,campaignProgress:next};writeCount++;return true;}});
 fail=true;assert(!session.dispatch({type:"acknowledge-chapter",chapterId:"y1_ch01"}).ok);assert.equal(writeCount,0);assert.equal(session.view().campaign.unacknowledged.length,3);
 fail=false;assert(session.dispatch({type:"acknowledge-chapter",chapterId:"y1_ch01"}).changed);assert.equal(writeCount,1);assert(!session.dispatch({type:"acknowledge-chapter",chapterId:"y1_ch01"}).changed);assert.equal(writeCount,1);
-console.log("LOTE8_CAMPAIGN_60_RECONCILED_40_STRUCTURED_20_PLANNED_REAL_CHAPTERS_1_3_GUIDES_SPOILER_SAVE_IDEMPOTENCE_PASS");
+console.log("LOTE8_CAMPAIGN_60_RECONCILED_41_STRUCTURED_19_PLANNED_REAL_CHAPTERS_1_3_GUIDES_SPOILER_SAVE_IDEMPOTENCE_PASS");

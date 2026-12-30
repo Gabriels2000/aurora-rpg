@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
-import {NullEngine,Scene,PointLight,Vector3} from "@babylonjs/core";
+import {NullEngine,Scene,PointLight,Vector3,TransformNode} from "@babylonjs/core";
 import {LESSONS} from "./src/lesson-engine.js";
 import {LOTE8_MAGIC_IDS,planLote8Magic} from "./src/lote8-magic-intent.js";
 import {createLote8CastPresentation,lote8MagicPhase} from "./src/lote8-magic-effects.js";
+import {PRACTICE_STATIONS,practiceActor,practiceAction} from "./src/practice-progress.js";
+import {mountPracticeStations} from "./src/practice-stations.js";
+import {SUPERVISED_CAST_SECONDS,SUPERVISED_RESPONSE_DELAY_MS} from "./src/practice-visual-effects.js";
 import {createLote8MagicReview} from "./src/lote8-magic-review.js";
 import {createLote8MagicReviewCutscene,lote8ReviewFrame} from "./src/cutscenes/lote8-magic-review.js";
 const records=Object.fromEntries(LESSONS.filter(l=>/^y1_magia_(0[1-9]|10)$/.test(l.id)).map(l=>[l.id,{stage:l.stages.length,step:0,mistakes:0}]));
@@ -26,6 +29,26 @@ for(const spell of LOTE8_MAGIC_IDS){
  assert(!fx.update(1650,hand));assert.equal(count(),2);assert(!fx.status().active);assert.equal(fx.status().supplementalMeshes.length,0);
 }
 assert(Math.max(...meshCounts)<6000);
+const practiceRoot=new TransformNode("practice-test",scene);
+const stations=mountPracticeStations(scene,practiceRoot,{rooms:[{id:"sala_de_pratica_supervisionada",locked:false}]});
+const stationMeshes=scene.meshes.length;
+const actualPracticeState={...state,spellPractice:undefined},facts={registered:true,accessEvents:["orientation-first-year"],practiceLessons:["ventus","motus","aqua"]};
+for(const station of PRACTICE_STATIONS){
+ const spell=station.spell,plan=planLote8Magic({spell,state:actualPracticeState,kind:"practice",room:"academic-floor-4",origin:practiceActor(station),actor:practiceActor(station),authority:practiceAction(undefined,facts,{actor:station.id,room:"academic-floor-4",type:"cast",spell}),isBlocked:()=>false});
+ assert(plan.ok,plan.message);assert(!fx.playAuthorized(0,plan),"new practice requires commit");assert(fx.playAuthorized(0,plan,{committed:true}));
+ const source=new Vector3(station.approachX,1.1,station.z+.1);
+ stations.cast(spell,0);const before=stations.snapshot().find(s=>s.id===station.id);
+ assert(fx.update(300,source));let s=fx.status();assert(s.practice.wandVisible&&!s.practice.trailVisible&&s.activeMeshes.length===0);assert.deepEqual(s.practice.source,{x:source.x,y:source.y,z:source.z});
+ stations.update(700);assert.deepEqual(stations.snapshot().find(s=>s.id===station.id),before,"response must not precede release");
+ assert(fx.update(850,source));s=fx.status();assert.equal(s.phase,"release");assert(s.practice.trailVisible&&s.practice.alpha>.85);assert(count()<=3);
+ const tip=s.practice.tip;assert(Math.abs(Math.hypot(tip.x-source.x,tip.y-source.y,tip.z-source.z)-.46)<.01);
+ assert(fx.update(1400,source));s=fx.status();assert.equal(s.phase,"response");assert(s.practice.trailVisible&&s.practice.wandVisible);assert.deepEqual(s.practice.head,plan.target,"trail terminates at physical impact");
+ stations.update(SUPERVISED_RESPONSE_DELAY_MS+1100);assert(stations.snapshot().find(x=>x.id===station.id).done);
+ assert(scene.meshes.length===stationMeshes,"no new FX resources on repeat");
+ assert(!fx.update(SUPERVISED_CAST_SECONDS*1000+1,source));assert(!fx.status().practice.active&&!fx.status().practice.trailVisible&&count()===2);
+}
+stations.dispose();practiceRoot.dispose();
+
 real2.setEnabled(false);
 assert(fx.play(0,{spell:"lumen",target}));fx.update(900,hand);assert.equal(fx.status().pooledLightsEnabled,2);assert.equal(count(),3);
 real2.setEnabled(true);fx.update(950,hand);assert.equal(fx.status().pooledLightsEnabled,1);assert.equal(count(),3);

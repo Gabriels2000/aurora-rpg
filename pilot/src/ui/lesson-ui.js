@@ -1,3 +1,5 @@
+import {lessonGesture,gesturePatternForStage} from "../lesson-gesture.js";
+import {lessonGestureBoard,LESSON_GESTURE_CSS} from "./lesson-gesture-board.js";
 import {isIndependentStage,assessmentOptions} from "../lesson-assessment.js";
 import {lessonPlate,lessonOptionArt} from "./lesson-plates.js";
 import {magicPracticeDiagram} from "./magic-practice-diagram.js";
@@ -76,6 +78,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
     #lessonDialog .lesson-close{background:#1b3447;color:#ffebc2;min-width:46px}
     #lessonSummary{margin:4px 0;color:#d0dbe3;font-size:10px;line-height:1.45}
   `;
+  style.textContent+=LESSON_GESTURE_CSS;
   doc.head.append(style);
   const section=element("section",undefined,"today-section");section.id="lessonAccess";
   const heading=element("h3","CADERNO ACADÊMICO");
@@ -114,6 +117,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
     if(wasKeyboard)body.querySelector(".lesson-actions button:not(:disabled)")?.focus({preventScroll:true});
   }
   function render(){
+    dialog.classList.remove("gesture-active");
     body.replaceChildren();
     if(!active){
       body.append(element("p",LESSONS.length+" módulos interativos de estudo e prática. As demais aulas permanecem planejadas; não substituem o calendário letivo completo."));
@@ -167,12 +171,13 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
       review.setAttribute("aria-expanded",String(reviewOpen));body.append(review);
       if(reviewOpen){const notes=element("section",undefined,"lesson-workbench");notes.style.display="block";notes.append(element("strong","Notas da introdução"),element("p",lesson.stages[1].text));body.append(notes);}
     }
+    const gesture=lessonGesture(lesson.id,record.stage,record.step,stage.order?.[record.step]);
     if(stage.simulation){
       const sim=element("section",undefined,"lesson-simulation");
       sim.setAttribute("aria-label","Simulação de prática");
       sim.dataset.simulationStep=String(record.step);
       sim.append(element("strong",stage.simulation.caption));
-      const diagram=magicPracticeDiagram(doc,stage.simulation.kind,record.step,stage.order.length);
+      const diagram=gesture?null:magicPracticeDiagram(doc,stage.simulation.kind,record.step,stage.order.length,gesturePatternForStage(lesson.id,record.stage));
       if(diagram)sim.append(diagram);
       sim.append(element("p",stage.simulation.states[record.step]||"Aguardando ação"));
       body.append(sim);
@@ -205,8 +210,14 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
       field.append(element("span",record.step+" / "+stage.order.length));field.setAttribute("aria-label","Etapas práticas concluídas");
       body.append(field);
     }
-    if(stage.type==="sequence"&&stage.guided)body.append(element("p","Professor: "+stage.options.find(o=>o.id===stage.order[record.step]).label+"."));
+    if(stage.type==="sequence"&&stage.guided&&!gesture)body.append(element("p","Professor: "+stage.options.find(o=>o.id===stage.order[record.step]).label+"."));
     const message=element("p",feedback,"lesson-feedback");message.id="lessonFeedback";if(feedbackTone)message.dataset.tone=feedbackTone;message.setAttribute("role","status");message.setAttribute("aria-live","polite");body.append(message);
+    if(gesture){
+      dialog.classList.add("gesture-active");
+      const context=element("div",undefined,"gesture-context");
+      context.append(...Array.from(body.children));
+      body.append(context,lessonGestureBoard(doc,gesture,perform));return;
+    }
     const actions=element("div",undefined,"lesson-actions");
     if(stage.type==="dialogue")actions.append(control("Continuar",()=>perform({type:"continue"}),undefined,"continue"));
     else for(const option of assessmentOptions(stage,lesson.id,record)){

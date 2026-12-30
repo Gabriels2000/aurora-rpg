@@ -31,11 +31,24 @@ async function touchWalk(x,z,{tolerance=.28,limit=120000}={}){
 }
 async function facade(portal){
  await snap(portal.house+'-entrada',false);
- // Normal playable camera via keyboard shortcut; no debug-camera mutation.
+ // Back away through the actual joystick, then take a step toward the
+ // threshold to face it. Record the wider normal camera without staging a
+ // debug position, camera, wall, or hide-player modification.
+ const southern=portal.house==='raizalta',side=portal.x>0?1:-1;
+ const away=distance=>({x:southern?portal.x:portal.wallX-side*distance,z:southern?portal.wallZ+distance:portal.z});
+ const far=away(4.9),view=away(4.2);await touchWalk(far.x,far.z);await touchWalk(view.x,view.z);
+ await snap(portal.house+'-classica');
  await page.locator('#renderCanvas').focus();await page.keyboard.press('c');
  await page.waitForFunction(()=>window.__auroraDebug.getCameraModeStatus()?.mode==='near'&&!window.__auroraDebug.getCameraModeStatus()?.transition,undefined,{timeout:20000});
+ await page.keyboard.press('-');await page.keyboard.press('-');
+ // A normal drag turns the view just enough to reveal the entrance beside
+ // the protagonist. Camera collisions remain active, including columns.
+ const canvas=await page.locator('#renderCanvas').boundingBox(),cx=canvas.x+canvas.width*.50,cy=canvas.y+canvas.height*.50;
+ await page.mouse.move(cx,cy);await page.mouse.down();await page.mouse.move(cx+(southern?40:110),cy+50,{steps:8});await page.mouse.up();
+ await page.waitForTimeout(1200);
  await snap(portal.house+'-terceira-pessoa');
  await page.keyboard.press('c');await page.waitForFunction(()=>window.__auroraDebug.getCameraModeStatus()?.mode==='classic',undefined,{timeout:12000});
+ await touchWalk(portal.x,portal.z);
 }
 async function actor(id){await page.waitForFunction(i=>window.__auroraDebug.getNearbyActor()===i,id,{timeout:25000});await page.locator('#touchInteract').tap();}
 async function locked(portal){await touchWalk(portal.x,portal.z);await page.waitForFunction(i=>window.__auroraDebug.getNearbyActor()===i,portal.id,{timeout:25000});await facade(portal);await actor(portal.id);await page.locator('#dialogText').waitFor({state:'visible'});const msg=await page.locator('#dialogText').innerText();assert(msg.includes('senha válida'));assert.equal((await read()).room,'hall');assert((await read()).portals.geometry.doors.every(d=>d.progress===0));await page.locator('#dialogClose').tap();console.log('LOCKED_VISIBLE_AND_DENIED',portal.id,msg);}
@@ -52,7 +65,8 @@ try{
  await snap('aurora-interior',false);
  await touchWalk(0,7.3);await actor('residence-exit');await ready('hall');
  const q=await snap('aurora-retorno',false);assert(Math.hypot(q.x-own.x,q.z-own.z)<.06);assert.equal(q.portals.returnAnchor,null);
- await page.locator('#miniMapPanel').tap();await page.locator('#castleMap').waitFor({state:'visible'});await page.setViewportSize({width:1920,height:1080});await page.waitForTimeout(400);await premiumCapture(page,'atlas-portais');assert.equal((await read()).room,'hall');
+ await page.locator('#miniMapPanel').tap();await page.locator('#castleMap').waitFor({state:'visible'}); const legend=page.locator('#atlasHousePortalLegend');assert.equal(await legend.locator('li').count(),3);assert.equal(await legend.locator('[data-house-portal=aurora]').getAttribute('data-status'),'open');assert.equal(await legend.locator('[data-house-portal=brumafria]').getAttribute('data-status'),'sealed');assert.equal(await legend.locator('[data-house-portal=raizalta]').getAttribute('data-status'),'sealed');await page.setViewportSize({width:320,height:568});await page.waitForTimeout(400);await legend.scrollIntoViewIfNeeded();const compact=await page.evaluate(()=>{const d=document.getElementById('castleMap'),l=document.getElementById('atlasHousePortalLegend'),r=d.getBoundingClientRect(),lr=l.getBoundingClientRect();return {width:innerWidth,dialogInside:r.left>=-1&&r.right<=innerWidth+1,noHorizontalScroll:d.scrollWidth<=d.clientWidth+2,legendInside:lr.left>=r.left&&lr.right<=r.right+1,labels:[...l.children].map(c=>({text:c.textContent,status:c.dataset.status,visible:c.getBoundingClientRect().width>0}))};});assert(compact.width===320&&compact.dialogInside&&compact.noHorizontalScroll&&compact.legendInside&&compact.labels.every(l=>l.visible),JSON.stringify(compact));console.log('HOUSE_PORTALS_ATLAS_COMPACT_320_PASS',JSON.stringify(compact));await premiumCapture(page,'atlas-portais-320');
+ await page.setViewportSize({width:1920,height:1080});await page.waitForTimeout(400);await page.locator('#atlasCanvas').scrollIntoViewIfNeeded();await premiumCapture(page,'atlas-portais');assert.equal((await read()).room,'hall');
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  console.log('HOUSE_PORTALS_REAL_TOUCH_LOCKS_RELOAD_RETURN_PASS',JSON.stringify({moves:moves.length,samples:samples.map(x=>({label:x.label,x:x.x,z:x.z,actor:x.actor,room:x.room,draw:x.telemetry.drawCalls,mem:x.telemetry.estimatedSceneResourceMiB,lights:x.telemetry.activeLights}))}));
 }finally{await writeFile(out+'/report.json',JSON.stringify({samples,moves,errors,external},null,2));await browser.close();}

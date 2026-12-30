@@ -1,4 +1,6 @@
-import {HOUSE_PORTALS,housePortalByHouse,housePortalById,housePortalAvailable} from "./house-portals.js";
+import {HOUSE_PORTALS,housePortalByHouse,housePortalById,housePortalAvailable,housePortalAtlasEntries,paintHousePortalPins,syncHousePortalLegend} from "./house-portals.js";
+import {trailAction,trailActors,paintTrailAtlas} from "./lote8-year1-mission-trail.js";
+import {mountTrailLandmarks} from "./lote8-trail-world.js";
 import {mountLanternGlass} from "./audit-lantern-glass.js";
 import {citizenBodyBlocksStep} from "./audit-citizen-contact.js";
 import {resolveRenderPolicy,QUALITY_DPR} from "./audit-render-policy.js";
@@ -544,6 +546,7 @@ function refreshResearchGlyphs(){
   hall?.research?.refresh(narrativeProgress.research);
   hall?.portraitPassage?.setOpen(narrativeProgress.portraitPassage?.open===true);
   academic?.research?.refresh(narrativeProgress.research);
+  academic?.trail?.refresh(narrativeProgress,getNarrativeFacts());
   garden?.research?.refresh(narrativeProgress.research);
 }
 function researchInteractionActors(base,tick){
@@ -578,7 +581,7 @@ function privateWingFor(house){
 function academicBaseState(){return {questStep,registration,selectedHouse,prepared:prepared||narrativeWallet()?.cutsceneCompleted===true,spellUnlocked,litLanterns};}
 function getAcademicState(){return academicStateFor(academicAccess,{...academicBaseState(),firstSealEarned:narrativeProgress.research?.seal===true});}
 function canVisitCorujal(){return canEnterCorujal(getAcademicState());}
-function academicLocalActors(){const actors=academic?.actors??[];return academicId===CORUJAL_PARENT?[...actors,CORUJAL_LINK]:actors;}
+function academicLocalActors(){const base=academic?.actors??[],actors=academic?.trail?.visible?[...base,...academic.trail.actors]:base;return academicId===CORUJAL_PARENT?[...actors,CORUJAL_LINK]:actors;}
 function canVisitAcademic(id){return canAccessAcademicSector(id,getAcademicState());}
 const academicLessonByActor=Object.freeze({
   "academic-info-sala_de_magia_i":"y1_magia_01",
@@ -668,7 +671,7 @@ try {
     const verifiedStory=()=>({...storySave,...base,actionDay,actionBlockIndex,arrivalDayClosed:closedReady,lessonProgress,academicAccess,calendarProgress});
     if(closedReady&&storySave.calendarProgress&&calendarProgressValid(storySave.calendarProgress,{...verifiedStory(),calendarProgress:storySave.calendarProgress},wallet))calendarProgress={...storySave.calendarProgress};
     const validNight=closedReady&&actionBlockIndex===12&&!!storySave.narrativeProgress?.research?.night&&
-      narrativeProgressCoherent({...storySave.narrativeProgress,botany:undefined,historyInvestigation:undefined,runicReview:undefined,translation:undefined,castleReview:undefined,foundationAssessment:undefined,spellPractice:undefined,contacts:undefined,ghostObservations:undefined,signalNotebook:undefined},narrativeFacts(verifiedStory(),wallet));
+      narrativeProgressCoherent({...storySave.narrativeProgress,botany:undefined,historyInvestigation:undefined,runicReview:undefined,translation:undefined,castleReview:undefined,foundationAssessment:undefined,spellPractice:undefined,contacts:undefined,ghostObservations:undefined,signalNotebook:undefined,returnTrail:undefined},narrativeFacts(verifiedStory(),wallet));
     if(closedReady&&!calendarProgress&&actionBlockIndex!==0&&!validNight)actionBlockIndex=0;
     actionMinute=actionBlockIndex===storySave.actionBlockIndex?normalizeBlockMinute(actionBlockIndex,storySave.actionMinute):0;
     arrivalDayClosed=closedReady&&(!!calendarProgress||actionBlockIndex===0||validNight);
@@ -1467,6 +1470,11 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
       sector.updateView=(...args)=>{update?.(...args);practice.update(performance.now());};
       sector.dispose=()=>{practice.dispose();return dispose();};
     }
+    if(sector.id==="academic-basement"){
+      sector.trail=mountTrailLandmarks(scene,sector.root,sector.plan,academicBlocked,academicLocation);
+      sector.trail.refresh(narrativeProgress,getNarrativeFacts());
+      const dispose=sector.dispose.bind(sector);sector.dispose=()=>{sector.trail.dispose();return dispose();};
+    }
     sector.research=mountResearchGlyphs(scene,sector.root,academicDestination.id);sector.research.refresh(narrativeProgress.research);
     const dispose=sector.dispose.bind(sector);sector.dispose=()=>{sector.research.dispose();return dispose();};
     return sector;
@@ -2174,6 +2182,12 @@ function interact() {
   if(socialDialogue(nearbyActor))return;
   if(academicId){
     const actor=nearbyActor;
+    if(actor?.kind==="return-trail"){
+      const result=trailAction(narrativeProgress.returnTrail,narrativeProgress,getNarrativeFacts(),{type:"interact",actor:actor.id,room:activeRoom(),position:{x:player.position.x,z:player.position.z}},academic.plan,academicBlocked,academicLocation);
+      if(!result.handled)return speak("Aproxime-se da marca por uma rota autorizada.");
+      if(result.changed&&!saveNarrativeProgress({...narrativeProgress,returnTrail:result.record}))return speak("Não foi possível guardar a marca. Tente novamente.");
+      return speak(result.message,result.completed?"success":null,result.completed?"A trilha de retorno · concluída":null);
+    }
     if(actor?.id===CORUJAL_LINK.id)return canVisitCorujal()?changeRoom(false,false,null,CORUJAL_ID):speak("A Torre dos Mensageiros está selada. Conclua a Orientação Acadêmica nesta sala.");
     if(practiceDialogue({type:"interact",actor:actor?.id}))return;
     if(researchDialogue({type:"interact",actor:actor?.id}))return;
@@ -2735,7 +2749,7 @@ function activeGuideTarget(map){
  const ids=hasLocalSector()?[id]:id==="portal"?["portal"]:id==="elowen"?["elowen"]:id==="mural"?["noticeboard"]:id==="lanterns"?lanternTargets.filter(l=>!l.lit).map(l=>l.id):[];
  // After leaving the hall mid-registration, direct the student to its real portal.
  const fallback=!hasLocalSector()&&id&&["veyr","register","director","seal"].includes(id)?["portal"]:[];
- const anchors=map.anchors??{};
+ const anchors=map.id==="academic-basement"&&academic?.trail?.visible&&id?.startsWith("trail-")?Object.fromEntries(trailActors(map,academicBlocked,academicLocation).map(a=>[a.id,a])):map.anchors??{};
  return [...ids,...fallback].map(k=>anchors[k]&&({...anchors[k],id:k})).filter(a=>Number.isFinite(a?.x)&&Number.isFinite(a?.z)).sort((a,b)=>Math.hypot(a.x-player.position.x,a.z-player.position.z)-Math.hypot(b.x-player.position.x,b.z-player.position.z))[0]??null;
 }
 function guidePath(map,target){
@@ -2824,10 +2838,11 @@ function drawAtlas(){
   }):atlasLabels[atlasSector]??Object.values(map.anchors).filter(a=>a.label).map(a=>[a.label,a.x,a.z]);
   const corujalLabel=atlasSector===CORUJAL_PARENT?[["Corujal",CORUJAL_LINK.x,CORUJAL_LINK.z]]:[];
   const passageLabel=atlasSector==="hall"&&map.anchors?.[PORTRAIT_PASSAGE.id]?[ [PORTRAIT_PASSAGE.label,PORTRAIT_PASSAGE.x,(PORTRAIT_PASSAGE.portraitZ+PORTRAIT_PASSAGE.trophyZ)/2] ]:[];
-  const housePortalLabels=atlasSector==="hall"?HOUSE_PORTALS.map(a=>[a.label.replace("Entrada · ","")+ (canVisitResidence(a.house)?" · Entrada":" · Selada"),a.x,a.z]):[];
   const playerPoint=activeRoom()===atlasSector?project(player.position.x,player.position.z):null;
-  atlasCartography.setPlaces(paintAtlasLabels(ctx,[...labels,...passageLabel,...corujalLabel,...housePortalLabels],project,w,h,sc,atlasZoom,playerPoint),w,h);
+  atlasCartography.setPlaces(paintAtlasLabels(ctx,[...labels,...passageLabel,...corujalLabel],project,w,h,sc,atlasZoom,playerPoint),w,h);
   paintAtlasDiscoveryPins(ctx,atlasDiscoveryRecords,atlasSector,project,w,h,playerPoint);
+  if(atlasSector==="hall")paintHousePortalPins(ctx,housePortalAtlasEntries(canVisitResidence),project,w,h);
+  if(atlasSector==="academic-basement")paintTrailAtlas(ctx,narrativeProgress.returnTrail,map,academicBlocked,academicLocation,project);
   if(activeRoom()===atlasSector){
     const p=playerPoint;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.PI+player.rotation.y);ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,5);ctx.lineTo(0,2);ctx.lineTo(-5,5);ctx.closePath();ctx.fillStyle="#167c7a";ctx.fill();ctx.strokeStyle="#fff5d6";ctx.lineWidth=1.8;ctx.stroke();ctx.restore();
     const anchor=activeGuideTarget(map);paintGuidePath(ctx,guidePath(map,anchor),project);if(anchor){const a=project(anchor.x,anchor.z);ctx.beginPath();ctx.arc(a.x,a.y,5.5,0,Math.PI*2);ctx.strokeStyle="#b87525";ctx.lineWidth=2.5;ctx.stroke();}
@@ -2840,6 +2855,7 @@ function selectAtlasSector(id){
   for(const btn of mapDialog.querySelectorAll("[data-map-sector]"))btn.setAttribute("aria-pressed",String(btn.dataset.mapSector===id));
   for(const node of mapDialog.querySelectorAll("[data-academic-state]"))node.textContent=canVisitAcademic(node.dataset.academicState)?"Aberto":"Selado";
   document.getElementById("atlasLegend").textContent=id===CORUJAL_ID&&!canVisitCorujal()?"Torre dos Mensageiros selada: conclua a Orientação Acadêmica.":id===CEREMONY_ID&&!canVisitCeremony()?(questStep===6?"Cerimônia concluída: não precisa repetir.":"Câmara selada: domine Lumen e acenda as três lanternas."):academicById(id)&&!canVisitAcademic(id)?"Setor ainda selado: siga a orientação acadêmica e a narrativa.":residenceById(id)&&!canVisitResidence(id)?"Residência bloqueada: é necessário autorização da casa.":districtById(id)&&!canVisitDistrict(id)?"Pátio selado: "+districtLockReason(id):id===CLOISTER_ID&&!canVisitCloister()?"Claustro selado: conclua a matrícula, Lumen e a Orientação Acadêmica do segundo nível.":id==="garden"&&!canVisitGarden()?"Jardins fechados: conclua a matrícula e Lumen. Acesso ainda bloqueado pelo portão no pátio.":id==="hall"&&!canEnter()?"Térreo selado: conclua o prólogo e a cerimônia.":"Seta verde: você • círculo dourado: objetivo • traços escuros: paredes e obstáculos. Use a pinça para aproximar ou consulte Todos os locais.";
+  syncHousePortalLegend(document,atlasCanvas,id==="hall"&&canEnter()?housePortalAtlasEntries(canVisitResidence):[]);
   syncGuideButtons();drawAtlas();
 }
 function getPanoramaProfile(){

@@ -1,6 +1,7 @@
 import {tapLessonAction} from "./lesson-test-actions.mjs";
 import assert from "node:assert/strict";import {chromium,webkit} from "playwright";
-import {LESSONS,emptyLessonProgress,applyLessonAction} from "./src/lesson-engine.js";
+import {LESSONS,emptyLessonProgress} from "./src/lesson-engine.js";
+import {applyLessonAction} from "./test-lesson-gesture-actions.mjs";
 import {Y1_PLATE_LESSONS} from "./src/lessons-year1-plates.js";
 const url=process.env.AURORA_LESSON_URL||"http://127.0.0.1:4173";
 const useWebKit=process.env.AURORA_LESSON_ENGINE==="webkit",executablePath=process.env.AURORA_CHROMIUM_PATH;

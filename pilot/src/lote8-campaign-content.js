@@ -14,6 +14,12 @@ export const CAMPAIGN_COUNTS=Object.freeze({
 // The first chapters are actual gates in the existing game. No new mission is
 // inferred from a heading or a proposed scene in the production script.
 export const CAMPAIGN_GUIDES=Object.freeze({
+ y1_ch09_trail:{steps:[
+  ["returnTrail:1","Identifique o patamar de retorno","academic-basement","trail-landing"],
+  ["returnTrail:2","Siga a pé até a referência dos depósitos","academic-basement","trail-storage"],
+  ["returnTrail:3","Siga pelo corredor até o limiar","academic-basement","trail-threshold"],
+  ["returnTrail:4","Retorne à referência dos depósitos a pé","academic-basement","trail-storage"],
+  ["returnTrail:5","Volte ao patamar para registrar a trilha","academic-basement","trail-landing"]]},
  y1_ch01_arrival:{steps:[
   ["portal","Chegue ao portal da Academia","court","portal"],
   ["mentor","Converse com Mestra Elowen no pátio","court","elowen"],

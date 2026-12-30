@@ -20,7 +20,7 @@ function fixture({pending=false,chosen=false,prepared=false,room="ceremony",fail
  dialog:{style:{}},canChooseCeremonyHouse:()=>!ctx.selectedHouse,ceremonyState:()=>({}),clearCeremonyChoices(){},clearDirectionalInput(){},completeSchoolEventObjective:()=>events.push('choice'),updateCornerHud(){},advanceScheduleBlock(){},updateStoryUI(){},
  speak:()=>{ctx.dialogOpen=true;events.push('dialogue')},cornerHud:{setVisible(){}},setStatus(){},afterCourtyardCutsceneStarted:false,hasLocalSector:()=>ctx.inside||ctx.ceremonyActive,
  runSceneTransition:fn=>fn(),placeAtEntrance:()=>{ctx.player.position={x:0,z:-12.1}},showRoom:enabled=>{ctx.inside=enabled;ctx.ceremonyActive=false;events.push('hall')},
- activeRoom:()=>ctx.inside?'hall':ctx.ceremonyActive?'ceremony':'court',atriumSurfaceId:null,atriumReturn:false,player:{position:{x:0,z:0}},
+ activeRoom:()=>ctx.inside?'hall':ctx.ceremonyActive?'ceremony':'court',atriumSurfaceId:null,atriumReturn:false,residenceHouse:null,residencePortalReturn:null,player:{position:{x:0,z:0}},
  storySnapshot:()=>({questStep:ctx.questStep,registration:ctx.registration,selectedHouse:ctx.selectedHouse,...(ctx.postCeremonyArrivalPending?{postCeremonyArrivalPending:true}:{})}),
  saveStory:()=>{try{ctx.localStorage.setItem('aurora-rpg-save-v1',JSON.stringify(ctx.storySnapshot()));return ctx.saveProgress()}catch{return false}},
  mountAfterCourtyardCutscene:options=>ctx.prep=options

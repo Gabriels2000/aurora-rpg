@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
-import {LESSONS,emptyLessonProgress,applyLessonAction} from "./src/lesson-engine.js";
+import {LESSONS,emptyLessonProgress} from "./src/lesson-engine.js";
+import {applyLessonAction} from "./test-lesson-gesture-actions.mjs";
 import {emptyNarrativeProgress} from "./src/narrative-engine.js";
 import {PORTRAIT_PASSAGE as route,passageActors} from "./src/portrait-passage-state.js";
 const url=process.env.PASSAGE_TEST_URL||"http://127.0.0.1:4173";

@@ -12,7 +12,8 @@ const missions=plan.chapters.flatMap(c=>[...c.main,...c.side]);
 assert.equal(missions.length,60);
 assert.equal(new Set(missions.map(m=>m.id)).size,60);
 for(const c of plan.chapters){assert.equal(c.main.length,3);assert.equal(c.side.length,2);}
-assert.equal(missions.filter(m=>m.playable).length,40);
+assert.equal(missions.filter(m=>m.playable).length,41);
+assert(missions.find(m=>m.id==="y1_ch09_trail")?.playable);
 assert(missions.find(m=>m.id==="y1_ch03_notebook")?.playable);
 assert(plan.chapters.slice(4).flatMap(c=>[...c.main,...c.side]).some(m=>!m.playable));
 assert(!JSON.stringify(plan).includes("Severin"));

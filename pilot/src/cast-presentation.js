@@ -28,16 +28,17 @@ export function createCastPresentation(scene,{reducedMotion=false}={}){
     m.position.set(sx*(alongX?.38:.49),0,sz*(alongX?.49:.38));return m;
   }),targetRoot,soft);
   const trail=bind(MeshBuilder.CreateBox("cast-beam",{width:.055,height:.055,depth:1},scene),targetRoot,soft);
-  let variant="lumen",start=-Infinity,duration=1.6,point=null,active=false;
+  let variant="lumen",start=-Infinity,duration=1.6,point=null,active=false,suppressed=false;
   root.setEnabled(false);targetRoot.setEnabled(false);
-  function play(now,{spell="lumen",learning=false,target=null}={}){
+  function play(now,{spell="lumen",learning=false,target=null,durationOverride=null,suppressGeometry=false}={}){
     variant=Object.hasOwn(palette,spell)?spell:"lumen";const cold=variant==="clarus"||variant==="motus",wind=variant==="ventus",water=variant==="aqua";
-    start=now;duration=learning?2.5:1.6;point=target&&Number.isFinite(target.x)&&Number.isFinite(target.z)?new Vector3(target.x,Number.isFinite(target.y)?target.y:.10,target.z):null;
+    start=now;duration=Number.isFinite(durationOverride)?durationOverride:learning?2.5:1.6;suppressed=suppressGeometry===true;point=target&&Number.isFinite(target.x)&&Number.isFinite(target.z)?new Vector3(target.x,Number.isFinite(target.y)?target.y:.10,target.z):null;
     const [color,hot]=palette[variant];mat.emissiveColor=Color3.FromHexString(hot);mat.diffuseColor=mat.emissiveColor;
     soft.emissiveColor=Color3.FromHexString(color);soft.diffuseColor=soft.emissiveColor;
     orb.setEnabled(!cold&&!wind);sparks.setEnabled(!cold&&!water);prism.setEnabled(cold);focus.setEnabled(cold&&variant!=="motus");
     ripple.setEnabled(!!point&&!cold);corners.setEnabled(!!point&&cold);trail.setEnabled(!!point);
-    root.setEnabled(true);targetRoot.setEnabled(!!point);active=true;
+    root.setEnabled(true);targetRoot.setEnabled(!!point&&!suppressed);active=true;
+    if(suppressed)for(const m of [orb,prism,sparks,focus,ripple,corners,trail])m.setEnabled(false);
   }
   function stop(){root.setEnabled(false);targetRoot.setEnabled(false);active=false;}
   function update(now,hand){
@@ -51,7 +52,7 @@ export function createCastPresentation(scene,{reducedMotion=false}={}){
     if(water)orb.scaling.y*=1.24;
     prism.rotation.y=reducedMotion?0:t*(variant==="motus"?4.2:2.4);sparks.rotation.y=reducedMotion?0:t*(wind?8.5:3.5);focus.rotation.y=reducedMotion?0:-t*.9;
     sparks.scaling.setAll(Math.max(.02,e*(1+.25*(reducedMotion?0:Math.sin(t*4)))));if(wind)sparks.scaling.y*=.45;focus.scaling.setAll(Math.max(.02,e));
-    if(point){
+    if(point&&!suppressed){
       ripple.position.copyFrom(point);corners.position.copyFrom(point);
       const response=clamp((t-.18)*5)*clamp((duration-t)*4);
       ripple.scaling.setAll(Math.max(.03,(reducedMotion?1:0.55+p*1.0)*response));

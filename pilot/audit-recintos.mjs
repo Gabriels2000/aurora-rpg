@@ -6,7 +6,8 @@ const pilot=resolve(process.argv[2]||fileURLToPath(new URL('.',import.meta.url))
 const load=n=>import(pathToFileURL(resolve(pilot,'src',n)));
 const {academicSectors,academicPlan,academicBlocked,academicLockReason}=await load('academic-sectors.js');
 const {ACADEMIC_ACCESS_EVENTS,emptyAcademicAccess,grantAcademicAccess,academicStateFromSave}=await load('academic-access.js');
-const {LESSONS,emptyLessonProgress,applyLessonAction,lessonRecord,completedLessons}=await load('lesson-engine.js');
+const {LESSONS,emptyLessonProgress,lessonRecord,completedLessons}=await load('lesson-engine.js');
+const {applyLessonAction}=await import(pathToFileURL(resolve(pilot,'test-lesson-gesture-actions.mjs')));
 const {RESEARCH_RUNES,emptyResearch}=await load('research-engine.js');
 const {academicPopulationRoutes}=await load('school-population.js');
 const {YEAR1_NARRATIVE_DRAFT}=await load('narrative-content.js');

@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import {emptyNarrativeProgress,narrativeFacts,applyContactAction,normalizeNarrativeProgress,narrativeView} from "./src/narrative-engine.js";
 import {validatePortableJourney} from "./src/journey.js";
-import {LESSONS,emptyLessonProgress,applyLessonAction} from "./src/lesson-engine.js";
+import {LESSONS,emptyLessonProgress} from "./src/lesson-engine.js";
+import {applyLessonAction} from "./test-lesson-gesture-actions.mjs";
 let lessons=emptyLessonProgress();
 for(const l of LESSONS.filter(l=>["y1_magia_01","y1_historia_01","y1_historia_02","y1_caligrafia_runica_01"].includes(l.id))){
  for(const stage of l.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){

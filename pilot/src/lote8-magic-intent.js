@@ -2,7 +2,7 @@
 // presentation guard, NEVER a new authority or progress/permission engine.
 // The caller still computes and commits the existing canonical action.
 import {quickSpellAvailability,quickSpellById} from "./quick-spells.js";
-import {PRACTICE_STATIONS} from "./practice-progress.js";
+import {PRACTICE_STATIONS,practiceActor} from "./practice-progress.js";
 import {RESEARCH_ACTORS,RESEARCH_RUNES} from "./research-data.js";
 import {discoveries} from "./exploration.js";
 import {stops,errands} from "./reception.js";
@@ -55,9 +55,9 @@ export function planLote8Magic({spell,state={},mode="live",kind="free",room,orig
  let anchor,destination,radius,requiresCommit=false;
  if(kind==="practice"){
   const s=byId(PRACTICE_STATIONS,actor.id);
-  if(room!=="academic-floor-4"||!s||s.spell!==spell||!sameAnchor(actor,s)||!authority?.handled||authority.cast!==spell||authority.station?.id!==s.id)
+  if(room!=="academic-floor-4"||!s||s.spell!==spell||!sameAnchor(actor,practiceActor(s))||!authority?.handled||authority.cast!==spell||authority.station?.id!==s.id)
    return fail("target","Este alvo não está autorizado para essa aplicação supervisionada.");
-  anchor=s;destination=point(s,2.06);radius=s.radius;requiresCommit=authority.changed===true;
+  anchor=practiceActor(s);destination=point(s,2.06);radius=s.radius;requiresCommit=authority.changed===true;
  }else if(kind==="research"){
   const a=byId(RESEARCH_ACTORS,actor.id),r=authority?.rune?byId(RESEARCH_RUNES,authority.rune):null;
   if(!a||a.room!==room||!sameAnchor(actor,a)||!authority?.handled||authority.cast!==spell)return fail("target","A pesquisa não autorizou este efeito.");

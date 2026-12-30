@@ -5,6 +5,8 @@ export const PRACTICE_STATIONS=Object.freeze([
  spec("motus","Motus","y1_magia_08",-16.77,-18.5,-15.40,"#c1a9ec"),
  spec("aqua","Aqua Minor","y1_magia_09",-7.53,-25.1,-8.88,"#78c8e7")
 ]);
+// Actor anchors locate the interaction point; spell impact uses the separate physical object origin.
+export const practiceActor=s=>Object.freeze({id:s.id,label:s.label,x:s.approachX,z:s.z,radius:s.radius,kind:"practice"});
 const descriptions={
  ventus:"O pequeno cata-vento responde à corrente de ar e gira suavemente.",
  motus:"O objeto didático desloca-se entre as duas marcas, dentro do suporte.",

@@ -1,0 +1,47 @@
+// Original Aurora classroom symbols. Normalized board coordinates; these
+// didactic traces are not spell unlocks and do not modify world state.
+const define=(id,action,labels,waypoints,guide,curve=null)=>Object.freeze({
+ id,action,labels:Object.freeze(labels),points:Object.freeze((curve||waypoints).map(p=>Object.freeze(p))),
+ waypoints:Object.freeze(waypoints.map(p=>Object.freeze(p))),guide,
+});
+const curve=(a,b,c,steps=24)=>Array.from({length:steps+1},(_,i)=>{
+ const t=i/steps,u=1-t;return [u*u*a[0]+2*u*t*b[0]+t*t*c[0],u*u*a[1]+2*u*t*b[1]+t*t*c[1]];
+});
+export const GESTURE_PATTERNS=Object.freeze({
+ stairs:define("stairs","finish",["A","B","C"],[[.26,.18],[.26,.76],[.81,.76]],true),
+ arc:define("arc","inspect",["D","E","F"],[[.16,.69],[.50,.31],[.84,.69]],false,curve([.16,.69],[.50,-.07],[.84,.69])),
+ turns:define("turns","compare",["G","H","I","J"],[[.13,.68],[.36,.23],[.61,.66],[.86,.20]],false)
+});
+const byStage=Object.freeze({3:GESTURE_PATTERNS.stairs,4:GESTURE_PATTERNS.arc,7:GESTURE_PATTERNS.turns});
+export const gesturePatternForStage=(lessonId,stage)=>lessonId==="y1_magia_05"?byStage[stage]:null;
+export function lessonGesture(lessonId,stage,step,expected){
+ const pattern=gesturePatternForStage(lessonId,stage);
+ return pattern&&pattern.action===expected?pattern:null;
+}
+const distance=(a,b)=>Math.hypot(a[0]-b[0],(a[1]-b[1])*.6);
+function measure(points){
+ const cumulative=[0];for(let i=1;i<points.length;i++)cumulative.push(cumulative[i-1]+distance(points[i],points[i-1]));
+ return {cumulative,length:cumulative.at(-1)};
+}
+function resample(points,m,n=56){
+ let i=1;return Array.from({length:n},(_,k)=>{
+  const wanted=m.length*k/(n-1);
+  while(i<points.length-1&&m.cumulative[i]<wanted)i++;
+  const a=points[i-1],b=points[i],span=m.cumulative[i]-m.cumulative[i-1];
+  const t=span?Math.max(0,Math.min(1,(wanted-m.cumulative[i-1])/span)):0;
+  return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+ });
+}
+const fail=(reason,score=0)=>({ok:false,score,reason});
+export function evaluateLessonGesture(pattern,points){
+ if(!pattern||!Array.isArray(points)||points.length<4||points.length>768||points.some(p=>!Array.isArray(p)||p.length!==2||p.some(a=>typeof a!=="number"||!Number.isFinite(a)||a<0||a>1)))return fail("Desenhe um traço contínuo na placa.");
+ const expected=pattern.points,input=measure(points),target=measure(expected),ratio=input.length/target.length;
+ const endpoint=Math.max(distance(points[0],expected[0]),distance(points.at(-1),expected.at(-1)));
+ const reference=resample(expected,target),errors=resample(points,input).map((p,i)=>distance(p,reference[i]));
+ const mean=errors.reduce((n,v)=>n+v,0)/errors.length,peak=Math.max(...errors);
+ const score=Math.max(0,Math.round(100*(1-(mean*3+peak*.65+endpoint*.75+Math.abs(1-ratio)*.18))));
+ if(endpoint>(pattern.guide?.105:.084))return fail("Observe o ponto inicial e o ponto final do modelo.",score);
+ if(ratio<.73||ratio>1.32)return fail("O percurso ficou curto ou longo demais; preserve a forma.",score);
+ if(mean>(pattern.guide?.065:.052)||peak>(pattern.guide?.13:.108))return fail("O traço se afastou do modelo. Repita com calma, respeitando a ordem.",score);
+ return {ok:true,score,reason:"Traçado conferido: forma e direção corretas."};
+}

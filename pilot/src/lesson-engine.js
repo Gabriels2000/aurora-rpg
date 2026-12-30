@@ -1,3 +1,4 @@
+import {lessonGesture,evaluateLessonGesture} from "./lesson-gesture.js";
 import {isIndependentStage,independentFeedback} from "./lesson-assessment.js";
 import {LESSONS} from "./lesson-content.js";
 export {LESSONS};
@@ -59,15 +60,24 @@ export function applyLessonAction(progress,id,action){
     if(action?.type!=="continue")return {changed:false,ok:false,progress,message:"Continue o diálogo do professor antes de praticar."};
     advance();
   }else{
+    const expected=stage.type==="choice"?stage.correct:stage.order[r.step];
+    const gesture=lessonGesture(l.id,r.stage,r.step,expected);
+    if(gesture&&action?.type==="gesture"&&action.id===expected){
+      const judged=evaluateLessonGesture(gesture,action.points);
+      ok=judged.ok;
+      if(ok){message=judged.reason+" Precisão: "+judged.score+"%.";if(r.step+1===stage.order.length)advance();else next.step++;}
+      else {next.mistakes=Math.min(9999,r.mistakes+1);message=judged.reason+" Precisão: "+judged.score+"%.";}
+    }else{
     if(action?.type!=="select")return {changed:false,ok:false,progress,message:"Escolha uma ação para continuar."};
     const option=stage.options.find(o=>o.id===action.id);
     if(!option)return {changed:false,ok:false,progress,message:"Ação indisponível nesta etapa."};
-    const expected=stage.type==="choice"?stage.correct:stage.order[r.step];
+    if(gesture&&option.id===expected)return {changed:false,ok:false,progress,message:"Execute o traçado na placa antes de registrar."};
     if(option.id!==expected){
       ok=false;next.mistakes=Math.min(9999,r.mistakes+1);message=isIndependentStage(stage)?independentFeedback(stage):option.feedback;
     }else{
       message=stage.type==="choice"?option.feedback:(stage.simulation?.states[r.step+1]||"Ação correta.");
       if(stage.type==="choice"||r.step+1===stage.order.length)advance();else next.step++;
+    }
     }
   }
   const completed=next.stage===l.stages.length;

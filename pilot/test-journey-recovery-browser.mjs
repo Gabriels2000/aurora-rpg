@@ -1,7 +1,8 @@
 // Local recovery and import rejection in the actual preview UI, with no remote writes.
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
-import {LESSONS,emptyLessonProgress,applyLessonAction} from "./src/lesson-engine.js";
+import {LESSONS,emptyLessonProgress} from "./src/lesson-engine.js";
+import {applyLessonAction} from "./test-lesson-gesture-actions.mjs";
 import {ACADEMIC_ACCESS_EVENTS,emptyAcademicAccess,grantAcademicAccess,academicStateFromSave} from "./src/academic-access.js";
 import {RESEARCH_RUNES,emptyResearch} from "./src/research-engine.js";
 import {academicPlan,academicBlocked} from "./src/academic-sectors.js";

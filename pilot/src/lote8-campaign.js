@@ -20,6 +20,7 @@ function model(story={},wallet={}){
   elowenConsulted:p.research.consulted,researchAuthorized:p.research.authorized,inspected:p.research.inspected,
   aelFound:p.research.runes.includes("ael"),lunFound:p.research.runes.includes("lun"),
   catalogDone:p.fieldNotes?.catalog===true,...facts};
+ for(let i=1;i<=5;i++)stages["returnTrail:"+i]=(p.returnTrail?.visits.length??0)>=i;
  for(const id of allLanterns)stages[id]=Array.isArray(story.litLanterns)&&story.litLanterns.includes(id);
  for(let i=1;i<=5;i++)stages["registry"+i]=Number.isInteger(story.registration)&&story.registration>=i;
  const lessons=normalizeLessonProgress(story.lessonProgress);

@@ -77,7 +77,7 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch09_route","A planta do Subsolo","No depósito autorizado do subsolo, confira o caminho pelo corredor, sem usar as passagens seladas.",["routeVerified"],["serviceAuthorized","translationDone"]),
       m("y1_ch09_entrance","A entrada esquecida","Identifique fisicamente o mecanismo no corredor e registre as condições que protegem a entrada.",["entranceVerified"],["routeVerified"])
     ],[
-      m("y1_ch09_trail","A trilha de retorno","Documentar o caminho autorizado até a entrada."),
+      m("y1_ch09_trail","A trilha de retorno","Percorra o corredor autorizado a pé, do patamar aos depósitos e ao limiar. Confira as três marcas na ida e repita o percurso de volta, sem entrar em áreas seladas.",["returnTrailDone"],["entranceVerified","serviceAuthorized"]),
       m("y1_ch09_counsel","O conselho do guardião","Revisar a hipótese com auxílio de um guardião.")
     ]),
     ch("y1_ch10","O limiar da Câmara",[

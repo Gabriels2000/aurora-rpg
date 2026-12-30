@@ -4,7 +4,8 @@ import {PORTRAIT_PASSAGE as p,passageActors,passageThreshold,passageSweep,portra
 import {blocked,hallPlanWithPassage,hallLocation} from "./src/reception.js";
 import {mountPortraitPassage} from "./src/portrait-passage.js";
 import {validatePortableJourney} from "./src/journey.js";
-import {LESSONS,emptyLessonProgress,applyLessonAction} from "./src/lesson-engine.js";
+import {LESSONS,emptyLessonProgress} from "./src/lesson-engine.js";
+import {applyLessonAction} from "./test-lesson-gesture-actions.mjs";
 import {emptyNarrativeProgress,narrativeFacts,normalizeNarrativeProgress,narrativeProgressCoherent} from "./src/narrative-engine.js";
 let lessons=emptyLessonProgress();
 for(const l of LESSONS.filter(l=>["y1_magia_01","y1_historia_01"].includes(l.id))){

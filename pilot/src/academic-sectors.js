@@ -1,3 +1,6 @@
+import {mountBasementEnvelope} from "./lote8-basement-envelope.js";
+import {PRACTICE_STATIONS} from "./practice-progress.js";
+import {mountMagicClassroomEnvelope} from "./magic-classroom-envelope.js";
 import {createFormSpecimen} from "./lote8-form-specimen.js";
 import {basementCounterParts,basementHearthParts,basementRackParts,basementCrateParts,basementWallParts,renderBasementArt} from "./lote8-basement-art.js";
 import {grandHallFurniture,grandHallWindowParts,grandHallProfileData,renderGrandHallParts} from "./lote8-grand-hall.js";
@@ -1127,7 +1130,13 @@ export function makeAcademicSector(scene,id,state={}){
           box(dark,x,1.19,z+.14,w*.46,.71,.08);
           mark(r,"inert-portal-apparatus");
         }else if(kind==="practice"){
-          taper(brass,x,1.02,z,.18,w*.51,.44,6);taper(leaf,x,1.43,z,.02,w*.64,.68,5);
+          if(rid==="sala_de_pratica_supervisionada"&&PRACTICE_STATIONS.some(s=>Math.hypot(s.x-x,s.z-z)<.05)){
+            // The actual spell vessel rests on a coherent academy pedestal,
+            // not on top of a decorative crystal. Footprint/collision unchanged.
+            cyl(dark,x,.30,z,w*.87,.16,8);cyl(stone,x,.98,z,w*.61,1.42,8);
+            cyl(brass,x,1.64,z,w*.81,.12,10);cyl(wood,x,1.74,z,w*.86,.10,10);
+            for(const a of [0,Math.PI/2,Math.PI,Math.PI*1.5])box(brass,x+Math.cos(a)*w*.23,.98,z+Math.sin(a)*w*.23,.085,1.16,.085);
+          }else{taper(brass,x,1.02,z,.18,w*.51,.44,6);taper(leaf,x,1.43,z,.02,w*.64,.68,5);}
           mark(r,"practice-crystal-stand");
         }else if(kind==="arena"){
           shield(x,1.31,z,w*.75,.91,i%2?wine:cloth);mark(r,"duel-station-shield-stand");
@@ -1279,6 +1288,19 @@ export function makeAcademicSector(scene,id,state={}){
   for(const part of wovenParts)part.material=woven;
   for(const m of wovenMaterials){groups.delete(m);m.dispose(false,false);}
   groups.set(woven,wovenParts);
+  // Preserve the existing 11-batch limit on the magic floor: untextured
+  // matte pigments share identical specular settings. Retain the original
+  // separately lit flagstone materials; their tones are visually important.
+  if(id==="academic-floor-4"){
+    const combine=(name,list,texture=null)=>{
+      const parts=list.flatMap(m=>groups.get(m)||[]);if(!parts.length)return;
+      const shared=new StandardMaterial(id+"-"+name,scene);shared.diffuseColor=Color3.White();
+      shared.specularColor=new Color3(.11,.10,.09);shared.specularPower=36;shared.diffuseTexture=texture;
+      for(const m of list){for(const part of groups.get(m)||[]){vertexTint(part,m);part.material=shared;}groups.delete(m);m.dispose(false,false);}
+      groups.set(shared,parts);
+    };
+    combine("matte-pigment-shared",[dark,brass,ivory]);
+  }
   for(const [m,parts] of groups){
     // Stone is also shared by the upper shell, so don't dispose it early.
     if(!parts.length&&m!==stone){m.dispose(false,false);continue;}
@@ -1297,14 +1319,20 @@ export function makeAcademicSector(scene,id,state={}){
   // A north-facing view uses an architectural section rather than opaque
   // tall backdrop. Camera/control state remains untouched. Normal south
   // view keeps the entire monumental shell; the low wall always remains.
+  const magicEnvelope=id==="academic-floor-4"?mountMagicClassroomEnvelope(scene,root,p):null;
+  if(magicEnvelope)batches.push(...magicEnvelope.meshes);
+  const basementEnvelope=id==="academic-basement"?mountBasementEnvelope(scene,root,p,stone.diffuseTexture):null;
+  if(basementEnvelope)batches.push(...basementEnvelope.meshes);
   let cutaway=false;
   function updateCutaway(camera=scene.activeCamera){
+    magicEnvelope?.update(camera);
+    basementEnvelope?.update(camera);
     if(!cutawayBatches.length||!camera?.position||!camera?.target)return;
     const hide=camera.position.z<camera.target.z-.5;
     if(hide===cutaway)return;cutaway=hide;
     for(const batch of cutawayBatches)batch.setEnabled(!hide);
   }
-  const viewObserver=cutawayBatches.length?scene.onBeforeRenderObservable.add(()=>updateCutaway()):null;
+  const viewObserver=cutawayBatches.length||magicEnvelope||basementEnvelope?scene.onBeforeRenderObservable.add(()=>updateCutaway()):null;
   let disposed=false;const stats={id,rooms:p.rooms.length,batches:batches.length,triangles:batches.reduce((n,m)=>n+m.getTotalIndices()/3,0),surfaceTextures:textures.length,surfaceTextureBytes:Math.ceil(textures.length*128*128*4*4/3),cutawayBatches:cutawayBatches.length,roomDetailCompositions:detailByRoom,roomSetPieces:Object.fromEntries(Object.entries(artByRoom).map(([room,kinds])=>[room,[...kinds]]))};
-  return {id,root,plan:p,actors:p.actors,stats,ambientStatus:()=>ambient.snapshot(),updateView(position){updateCutaway();const now=performance.now();if(position&&(ambientObjects.meshes.length||formSpecimen))ambient.update(position,now*.001,scene.activeCamera);formSpecimen?.update(now);},dispose(){if(disposed)return {disposed:true,remainingChildren:0};const rootChildrenBefore=root.getChildMeshes(false).length;disposed=true;if(viewObserver)scene.onBeforeRenderObservable.remove(viewObserver);ambient.dispose();formSpecimen?.dispose();ambientObjects.dispose();root.dispose(false,false);for(const m of groups.keys())if(!m.isDisposed)m.dispose(false,false);groups.clear();for(const texture of textures)texture.dispose();textures.length=0;return {disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
+  return {id,root,plan:p,actors:p.actors,stats,ambientStatus:()=>ambient.snapshot(),magicEnvelopeStatus:()=>magicEnvelope?.snapshot()??null,basementEnvelopeStatus:()=>basementEnvelope?.snapshot()??null,updateView(position){updateCutaway();const now=performance.now();if(position&&(ambientObjects.meshes.length||formSpecimen))ambient.update(position,now*.001,scene.activeCamera);formSpecimen?.update(now);},dispose(){if(disposed)return {disposed:true,remainingChildren:0};const rootChildrenBefore=root.getChildMeshes(false).length;disposed=true;if(viewObserver)scene.onBeforeRenderObservable.remove(viewObserver);ambient.dispose();formSpecimen?.dispose();ambientObjects.dispose();magicEnvelope?.dispose();basementEnvelope?.dispose();root.dispose(false,false);for(const m of groups.keys())if(!m.isDisposed)m.dispose(false,false);groups.clear();for(const texture of textures)texture.dispose();textures.length=0;return {disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
 }

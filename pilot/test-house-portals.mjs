@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {NullEngine,Scene,TransformNode} from "@babylonjs/core";
-import {HOUSE_PORTALS,housePortalByHouse,housePortalAvailable,mountHousePortals} from "./src/house-portals.js";
+import {HOUSE_PORTALS,housePortalByHouse,housePortalAvailable,mountHousePortals,housePortalAtlasEntries,paintHousePortalPins} from "./src/house-portals.js";
 import {blocked,plan} from "./src/reception.js";
 import {buildCastleMasterplan} from "./src/castle-masterplan.js";
 import {academicStateFromSave} from "./src/academic-access.js";
@@ -11,6 +11,11 @@ const courtyard=JSON.parse(readFileSync(new URL("./public/assets/courtyard_meta.
 const base={version:1,questStep:6,registration:5,spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"]};
 const wallet={version:1,studentCoins:0,inventory:[],cutsceneCompleted:true};
 assert.equal(HOUSE_PORTALS.length,3);
+const atlasEntries=housePortalAtlasEntries(id=>id==="aurora");
+assert.deepEqual(atlasEntries.map(a=>[a.initial,a.allowed]),[["A",true],["B",false],["R",false]]);
+const calls=[],canvasMock={save(){},restore(){},fillRect(...args){calls.push(args);},strokeRect(){},fillText(){},beginPath(){},arc(){},fill(){},stroke(){}};
+assert.equal(paintHousePortalPins(canvasMock,atlasEntries,(x,z)=>({x:200-x*5,y:300+z*5}),400,400),3);
+assert.equal(calls.length,3);
 for(const own of HOUSE_PORTALS){
  const story={...base,selectedHouse:own.house[0].toUpperCase()+own.house.slice(1)};
  const master=buildCastleMasterplan({courtyard,academicState:academicStateFromSave(story,wallet),canEnterHall:true,canEnterGarden:true,canEnterResidence:id=>canEnterResidence(id,story),privateWingFor:()=>null,currentSector:own.destination,residencePortalReturn:own.id});

@@ -66,7 +66,7 @@ try{
     await new Promise(resolve=>setTimeout(resolve,0));
     const expectedCutaway=["academic-floor-2","academic-floor-6","academic-library-mezzanine"].includes(def.id)?2:0;
     assert.equal(room.stats.cutawayBatches,expectedCutaway);
-    assert.equal(scene.onBeforeRenderObservable.observers.length,initialObservers+(expectedCutaway?1:0),"cutaway observer leaked or missing");
+    assert.equal(scene.onBeforeRenderObservable.observers.length,initialObservers+((expectedCutaway||def.id==="academic-floor-4"||def.id==="academic-basement")?1:0),"cutaway observer leaked or missing");
     if(expectedCutaway){
       const upper=room.root.getChildMeshes(false).filter(m=>m.name.endsWith(" • corte"));
       assert.equal(upper.length,2);
@@ -74,6 +74,14 @@ try{
       assert(upper.every(m=>!m.isEnabled()),"north-facing monumental shell must cut away");
       cutawayCamera.setPosition(new Vector3(0,12,20));room.updateView();
       assert(upper.every(m=>m.isEnabled()),"south-facing monumental shell must restore");
+    }
+    if(def.id==="academic-floor-4"){
+      const r=layout.rooms.find(r=>r.id==="sala_de_magia_i");
+      cutawayCamera.mode=0;cutawayCamera.target.set(r.x,1.2,r.z);cutawayCamera.setPosition(new Vector3(r.x,2.5,r.z+3.3));room.updateView();
+      assert.equal(room.magicEnvelopeStatus().activeId,r.id);assert.deepEqual(room.magicEnvelopeStatus().activeSides,["envelope"]);
+      assert.equal(room.root.getChildMeshes(false).filter(m=>m.name.includes("envolvente perspectiva")&&m.isEnabled()).length,1);
+      cutawayCamera.mode=1;room.updateView();assert.equal(room.magicEnvelopeStatus().activeId,null);
+      cutawayCamera.mode=0;cutawayCamera.setPosition(new Vector3(0,12,20));room.updateView();assert.equal(room.magicEnvelopeStatus().activeId,null);
     }
     assert.equal(scene.textures.filter(t=>t.name.startsWith(def.id+"-surface-")).length,4);
     assert(room.stats.surfaceTextures===4&&room.stats.surfaceTextureBytes<.5*1024*1024);

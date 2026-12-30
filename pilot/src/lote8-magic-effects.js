@@ -1,6 +1,7 @@
 // Phased original effects built on the existing cast-presentation. The old
 // animation group and hand tracking remain the caller's responsibility.
 import {Color3,Mesh,MeshBuilder,PointLight,StandardMaterial,TransformNode,Vector3} from "@babylonjs/core";
+import {makePracticeVisual,supportsPracticeVisual,SUPERVISED_CAST_SECONDS} from "./practice-visual-effects.js";
 import {createCastPresentation} from "./cast-presentation.js";
 import {LOTE8_MAGIC_IDS,canPresentLote8Magic} from "./lote8-magic-intent.js";
 const colors={lumen:"#ffcf76",clarus:"#79dfff",ventus:"#9de0c6",motus:"#c3a3ff",aqua:"#78c8e7"};
@@ -16,7 +17,7 @@ export function lote8MagicPhase(elapsed,duration=1.6,hasTarget=true){
  return {phase:"dissipate",progress:(p-.72)/.28,envelope:1-ease((p-.72)/.28)};
 }
 export function createLote8CastPresentation(scene,{reducedMotion=false,getQuality=()=>"low",maxActiveLights=LOTE8_LIGHT_CAP,allowMagicLights=()=>true,useLightPool=true}={}){
- const base=createCastPresentation(scene,{reducedMotion}),root=new TransformNode("Lote8 · conjuração em fases",scene);
+ const base=createCastPresentation(scene,{reducedMotion}),practice=makePracticeVisual(scene),root=new TransformNode("Lote8 · conjuração em fases",scene);
  const material=new StandardMaterial("Lote8 · brilho geométrico",scene);material.disableLighting=true;material.specularColor=Color3.Black();material.alpha=.66;
  const lightPool=(useLightPool?[0,1]:[]).map(i=>{const l=new PointLight("Lote8 · luz mágica reutilizada "+i,Vector3.Zero(),scene);l.range=2.8;l.intensity=0;l.setEnabled(false);return l;});
  const all=[];
@@ -34,7 +35,7 @@ export function createLote8CastPresentation(scene,{reducedMotion=false,getQualit
  const droplets=merge("Lote8-Aqua-droplets",Array.from({length:5},(_,i)=>{const m=MeshBuilder.CreateSphere("droplet",{diameter:.105,segments:5},scene),a=i*Math.PI*2/5;m.position.set(Math.sin(a)*.23,.10+(i%2)*.14,Math.cos(a)*.23);m.scaling.y=1.45;return m;}));
  const effects={lumen:halo,clarus:aperture,ventus:wind,motus:bracket,aqua:droplets};
  root.setEnabled(false);
- let current=null,start=0,duration=1.6,target=null,phase={phase:"idle",envelope:0,progress:0},disposed=false;
+ let current=null,start=0,duration=1.6,target=null,supervised=false,phase={phase:"idle",envelope:0,progress:0},disposed=false;
  const clearLights=()=>{for(const l of lightPool){l.intensity=0;if(l.isEnabled())l.setEnabled(false);}};
  function updateLights(hand,point,envelope,phaseName){
   const quality=getQuality?.();
@@ -55,21 +56,21 @@ export function createLote8CastPresentation(scene,{reducedMotion=false,getQualit
  }
 
  function stop(){
-  base.stop();root.setEnabled(false);for(const m of all)m.setEnabled(false);clearLights();current=null;target=null;phase={phase:"idle",envelope:0,progress:0};
+  base.stop();practice.stop();supervised=false;root.setEnabled(false);for(const m of all)m.setEnabled(false);clearLights();current=null;target=null;phase={phase:"idle",envelope:0,progress:0};
  }
  // Drop-in presentation only: caller remains authoritative (existing playLumen
  // is invoked after successful gameplay resolution). New flows should use
  // playAuthorized to enforce the preflight/commit contract.
- function play(now,{spell="lumen",learning=false,target:point=null}={}){
+ function play(now,{spell="lumen",learning=false,target:point=null,practiceCast=false}={}){
   if(disposed||!LOTE8_MAGIC_IDS.includes(spell)||!Number.isFinite(now))return false;
-  stop();current=spell;start=now;duration=learning?2.5:1.6;
+  stop();current=spell;start=now;supervised=practiceCast===true&&supportsPracticeVisual(spell)&&!!point;duration=supervised?SUPERVISED_CAST_SECONDS:learning?2.5:1.6;
   target=point&&Number.isFinite(point.x)&&Number.isFinite(point.z)?new Vector3(point.x,Number.isFinite(point.y)?point.y:.1,point.z):null;
   material.emissiveColor=Color3.FromHexString(colors[spell]);material.diffuseColor=material.emissiveColor;
-  root.setEnabled(true);effects[spell].setEnabled(true);base.play(now,{spell,learning,target});return true;
+  root.setEnabled(true);effects[spell].setEnabled(true);if(supervised)practice.start(spell);base.play(now,{spell,learning,target,durationOverride:duration,suppressGeometry:supervised});return true;
  }
  function playAuthorized(now,plan,{committed=false,learning=false,target:reviewTarget=null}={}){
   if(!canPresentLote8Magic(plan,{committed}))return false;
-  return play(now,{spell:plan.spell,learning,target:plan.mode==="review"?reviewTarget:plan.target});
+  return play(now,{spell:plan.spell,learning,target:plan.mode==="review"?reviewTarget:plan.target,practiceCast:plan.mode==="live"&&plan.kind==="practice"});
  }
  function update(now,hand){
   if(!current||disposed||!hand)return false;
@@ -77,16 +78,17 @@ export function createLote8CastPresentation(scene,{reducedMotion=false,getQualit
   if(phase.phase==="idle"||!base.update(now,hand)){stop();return false;}
   const m=effects[current],e=phase.envelope,p=phase.progress;
   const responding=target&&(phase.phase==="response"||phase.phase==="dissipate");
-  const where=responding?target:hand;
-  root.position.copyFrom(where);root.position.y+=responding?.06:.14;
+  if(supervised)practice.update(hand,target,phase,t);
+  const where=responding?target:supervised?practice.tip:hand;
+  root.position.copyFrom(where);root.position.y+=responding?(supervised&&current==="aqua"?.18*(1-p)+.025:.06):supervised?.02:.14;
   const spin=reducedMotion?0:t*(current==="ventus"?5:current==="clarus"?1.5:2);
   m.rotation.set(current==="motus"?.10:0,spin,current==="aqua"?.18:0);
-  const scale=Math.max(.015,e*(reducedMotion?.85:phase.phase==="response"?1+p*.45:.75+p*.18));
+  const scale=Math.max(.015,e*(supervised?(responding?.85+.25*p:.35+.25*p):reducedMotion?.85:phase.phase==="response"?1+p*.45:.75+p*.18));
   m.scaling.setAll(scale);if(current==="aqua")m.scaling.y*=1.15;
-  material.alpha=.54*e;updateLights(hand,target,e,phase.phase);return true;
+  material.alpha=(supervised?.88:.54)*e;updateLights(hand,target,e,phase.phase);return true;
  }
  const status=()=>({...base.status(),phase:phase.phase,phaseEnvelope:phase.envelope,pooledLightsEnabled:lightPool.filter(l=>l.isEnabled()).length,
-  supplementalMeshes:all.filter(m=>m.isEnabled()).map(m=>m.name),variant:current??base.status().variant});
- function dispose(){if(disposed)return;stop();disposed=true;base.dispose();root.dispose(false,false);material.dispose();for(const l of lightPool)l.dispose();}
+  supplementalMeshes:all.filter(m=>m.isEnabled()).map(m=>m.name),practice:practice.status(),variant:current??base.status().variant});
+ function dispose(){if(disposed)return;stop();disposed=true;base.dispose();practice.dispose();root.dispose(false,false);material.dispose();for(const l of lightPool)l.dispose();}
  return {root:base.root,targetRoot:base.targetRoot,play,playAuthorized,update,stop,status,dispose};
 }

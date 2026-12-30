@@ -2,7 +2,7 @@
 // No renderer scene, audio, external asset, or world spell state is involved.
 const svgNS="http://www.w3.org/2000/svg";
 const kinds=new Set(["focus","stance","lumen","trace","beam","ventus","motus","aqua","clarus","rune","rune-evidence","sky-navigation","visual-rhythm-a","visual-rhythm-b","creature-observation","vor"]);
-export function magicPracticeDiagram(doc,kind,step,total){
+export function magicPracticeDiagram(doc,kind,step,total,gesturePattern=null){
   if(!kinds.has(kind))return null;
   const svg=doc.createElementNS(svgNS,"svg");
   const create=(tag,attrs)=>{const node=doc.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));svg.append(node);return node;};
@@ -32,6 +32,10 @@ export function magicPracticeDiagram(doc,kind,step,total){
     path("M204 38H224M200 46H222M205 54H217",step>1?"#fff2b5":"#617c8b",2);
     path("M48 55L77 43","#ac8f5b",5);
     if(step>1){path("M78 43L186 25L186 61Z","#dfbc65",1,"#d7af5950");circle(79,43,6,"#ffdf8d","#fff1af");}
+  }else if(kind==="trace"&&gesturePattern){
+    const p=q=>[35+210*q[0],8+74*q[1]];
+    path("M"+gesturePattern.points.map(q=>p(q).join(" ")).join("L"),"#c7c9a4",2,"none",{"stroke-dasharray":"5 5"});
+    gesturePattern.waypoints.forEach((q,i)=>circle(...p(q),3.8,i===0?"#ffe49c":"#486c73"));
   }else if(kind==="trace"){
     const points=[[42,55],[95,23],[156,56],[232,24]];
     const n=total===3?3:4;
