@@ -1,5 +1,7 @@
 import {appendForbiddenLibrary,inForbidden,forbiddenLevel,FORBIDDEN_ROOM} from "./forbidden-library.js";
 import {DETENTION_SECTOR,DETENTION_ROOM} from "./detention.js";
+import {stripCoveredBoxContacts} from "./opaque-box-contact-culling.js";
+import {academicDensityArt} from "./academic-density-art.js";
 import {studyShelf} from "./study-objects.js";
 import {appendFundamental,mountFundamental} from "./scales/fundamental.js";
 import {trainingFittings,trainingBench,workshopStations} from "./training-fittings.js";
@@ -335,7 +337,7 @@ export function makeAcademicSector(scene,id,state={}){
   // lazy sector, no browser canvas, remote download, or extra draw calls.
   const textures=[],physicalUV=new Map(),cutawayStone=[],cutawayPigment=[];
   const wovenMaterials=new Set([cloth,wine,leaf]);
-  let backdrop=false,activeDetail=null;
+  let backdrop=false,activeDetail=null;const contactBoxes=[];
   function surface(name,kind,materials,scale){
     const size=128,pixels=new Uint8Array(size*size*4);
     const hash=(x,y)=>{let n=Math.imul(x+41,0x45d9f3b)^Math.imul(y+73,0x119de1f3);n=Math.imul(n^(n>>>16),0x45d9f3b);return ((n^(n>>>16))>>>0)/4294967295;};
@@ -407,7 +409,9 @@ export function makeAcademicSector(scene,id,state={}){
     // Remove only that face; keep all side/top detail, bounds and collision.
     const bottom=y-h/2;
     if(bottom>=-.005&&bottom<=.026&&y+h/2>.10&&Math.abs(rx)<.001&&Math.abs(rz)<.001){const n=o.getVerticesData(VertexBuffer.NormalKind),idx=o.getIndices();if(n&&idx){const kept=[];for(let i=0;i<idx.length;i+=3){const [a,b,c]=[idx[i],idx[i+1],idx[i+2]];if(n[a*3+1]<-.99&&n[b*3+1]<-.99&&n[c*3+1]<-.99)continue;kept.push(a,b,c);}o.setIndices(kept);}}
-    scaledUV(o,m,x,y,z);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.material=m;collect(o,m,y,h);return o;
+    scaledUV(o,m,x,y,z);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.material=m;collect(o,m,y,h);
+    if(id==="academic-floor-4"&&Math.abs(rx)+Math.abs(ry)+Math.abs(rz)<.00001)contactBoxes.push({mesh:o,min:[x-w/2,y-h/2,z-d/2],max:[x+w/2,y+h/2,z+d/2],visibility:backdrop&&y+h*.5>1.50?"cutaway":"static",detail:activeDetail});
+    return o;
   }
   function cyl(m,x,y,z,d,h,tess=8,rx=0,rz=0){const o=MeshBuilder.CreateCylinder("elemento",{diameter:d,height:h,tessellation:tess},scene);scaledUV(o,m,x,y,z);o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.material=m;collect(o,m,y,h);return o;}
   // Shallow book-spine reliefs on the rear wall are painted panels,
@@ -1457,6 +1461,23 @@ export function makeAcademicSector(scene,id,state={}){
       mark(r,"ritual-backdrop");
     }
   }
+  // Subject-specific room enrichment is merged into existing materials.
+  // Year-two rooms remain sealed: this art creates no doors, actors or skills.
+  const densityArt=academicDensityArt(p);
+  for(const entry of densityArt){
+    const r=p.rooms.find(r=>r.id===entry.id);
+    for(const g of entry.groups)detail(r,"density-"+g.id,()=>{for(const a of g.parts){
+      const m=disciplinePalette[a.mat];
+      if(a.shape==="face"){
+        // All new planes are surface inlays, not two-sided hanging signs.
+        // Default flat folio normal is upward; wall face points into the room.
+        const q=panel(m,a.x,a.y,a.z,a.w,a.h,Math.abs(a.ry)>1?Mesh.BACKSIDE:Mesh.FRONTSIDE);q.rotation.set(a.rx,a.ry,a.rz);
+      }
+      else box(m,a.x,a.y,a.z,a.w,a.h,a.d,a.rz,a.ry,a.rx);
+    }});
+  }
+  const roomDensity=Object.fromEntries(densityArt.map(a=>[a.id,{baselineFixtureAnchors:a.baselineFixtureAnchors,addedCompositions:a.groups.length,addedBooks:a.books,locked:a.locked,targetFixturePlusArt:a.baselineFixtureAnchors+a.groups.length}]));
+  const hiddenContactTriangles=stripCoveredBoxContacts(contactBoxes);
   const batches=[],cutawayBatches=[];
   function merge(m,parts,cutaway=false){
     if(!parts.length)return;
@@ -1529,6 +1550,6 @@ export function makeAcademicSector(scene,id,state={}){
     for(const batch of cutawayBatches)batch.setEnabled(!hide);
   }
   const viewObserver=cutawayBatches.length||magicEnvelope||basementEnvelope||potionEnvelope?scene.onBeforeRenderObservable.add(()=>updateCutaway()):null;
-  let disposed=false;const stats={id,shelfObjects,rooms:p.rooms.length,batches:batches.length,triangles:batches.reduce((n,m)=>n+m.getTotalIndices()/3,0),surfaceTextures:textures.length,surfaceTextureBytes:Math.ceil(textures.length*128*128*4*4/3),cutawayBatches:cutawayBatches.length,roomDetailCompositions:detailByRoom,roomSetPieces:Object.fromEntries(Object.entries(artByRoom).map(([room,kinds])=>[room,[...kinds]]))};
+  let disposed=false;const stats={id,shelfObjects,hiddenContactTriangles,roomDensity,rooms:p.rooms.length,batches:batches.length,triangles:batches.reduce((n,m)=>n+m.getTotalIndices()/3,0),surfaceTextures:textures.length,surfaceTextureBytes:Math.ceil(textures.length*128*128*4*4/3),cutawayBatches:cutawayBatches.length,roomDetailCompositions:detailByRoom,roomSetPieces:Object.fromEntries(Object.entries(artByRoom).map(([room,kinds])=>[room,[...kinds]]))};
   return {id,root,fundamental,plan:p,actors:p.actors,stats,transfigurationLab:formSpecimen?{...formSpecimen,layout:formLayout,actors:formLayout.actors}:null,ambientStatus:()=>ambient.snapshot(),magicEnvelopeStatus:()=>magicEnvelope?.snapshot()??null,potionEnvelopeStatus:()=>potionEnvelope?.snapshot()??null,basementEnvelopeStatus:()=>basementEnvelope?.snapshot()??null,updateView(position){fundamental?.update(position,performance.now());vaults?.update(scene.activeCamera);updateCutaway();const now=performance.now();if(position&&(ambientObjects.meshes.length||formSpecimen))ambient.update(position,now*.001,scene.activeCamera);formSpecimen?.update(now);},dispose(){if(disposed)return {disposed:true,remainingChildren:0};const rootChildrenBefore=root.getChildMeshes(false).length;disposed=true;if(viewObserver)scene.onBeforeRenderObservable.remove(viewObserver);ambient.dispose();formSpecimen?.dispose();ambientObjects.dispose();fundamental?.dispose();vaults?.dispose();magicEnvelope?.dispose();basementEnvelope?.dispose();potionEnvelope?.dispose();root.dispose(false,false);for(const m of groups.keys())if(!m.isDisposed)m.dispose(false,false);groups.clear();for(const texture of textures)texture.dispose();textures.length=0;return {disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
 }

@@ -349,6 +349,8 @@ jobs:
           run_gate lote8-fundamental-refinement env AURORA_TEST_URL=http://127.0.0.1:4173 AURORA_CAPTURE_DIR=../artifacts/review/fundamental-refinement node test-fundamental-art-browser.mjs
           run_gate lote8-forbidden-library env AURORA_REQUIRE_DETENTION=1 AURORA_PREVIEW_URL=http://127.0.0.1:4173 AURORA_CAPTURE_DIR=../artifacts/review/forbidden-library node test-forbidden-library-browser.mjs
           run_gate lote8-manual-detention env AURORA_TEST_URL=http://127.0.0.1:4173 AURORA_CAPTURE_DIR=../artifacts/review/detention node test-detention-browser.mjs
+          run_gate lote8-floor4-density env AURORA_TEST_URL=http://127.0.0.1:4173 AURORA_CAPTURE_DIR=../artifacts/review/floor4-density node test-academic-density-browser.mjs
+          run_gate lote8-garden-animated-density env AURORA_TEST_URL=http://127.0.0.1:4173/ OUTDOOR_DETAIL_CAPTURES=../artifacts/review/garden-density node test-outdoor-life-details-browser.mjs
           run_gate lote8-performance-18 env AURORA_TEST_URL=http://127.0.0.1:4173 AURORA_CAPTURE_DIR=../artifacts/review/performance-18 node test-preview-performance-18.mjs
           run_gate test-residence-browser env RESIDENCE_TEST_URL=http://127.0.0.1:4173 node test-residence-browser.mjs
           run_gate test-residence-wings-browser env RESIDENCE_TEST_URL=http://127.0.0.1:4173 node test-residence-wings-browser.mjs

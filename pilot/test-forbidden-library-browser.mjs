@@ -57,9 +57,15 @@ try{
  await page.goto(url,{waitUntil:"domcontentloaded"});await ready();assert(!(await saved()).narrativeProgress.forbiddenLibrary);await ghost();
  await page.locator("#touchInteract").tap();await page.locator("#forbidden-index-accept").tap();await page.locator("#dialogClose").waitFor({state:"visible"});await close();
  const current=await saved();assert.equal(current.narrativeProgress.forbiddenLibrary.stage,1);console.log("GHOST_ACCEPTED");plan=academicPlan(FORBIDDEN_SECTOR,academicStateFromSave(current,wallet));assert(plan.forbidden);
- const f=plan.forbidden;assert(await go(0,north+1));await shot("forbidden-entry-stairs");
+ const f=plan.forbidden;const dense=f.boxes.filter(b=>b.id.includes("dense-shelf")).length===120;assert(await go(0,north+1));await shot("forbidden-entry-stairs");
  assert(await go(0,north-10.5));assert((await read()).y < -2.85);assert(await go(f.anchors.lamp.x,f.anchors.lamp.z));await page.waitForFunction(id=>window.__auroraDebug.getNearbyActor()===id,FORBIDDEN_IDS.lamp,{timeout:15000});await page.locator("#magic").tap();await close();assert.equal((await saved()).narrativeProgress.forbiddenLibrary.stage,2);console.log("DESCENT_3M_LUMEN_PASS");
  const annexTele=await page.evaluate(()=>window.__auroraDebug.telemetry());assert(annexTele.drawCalls<=150&&annexTele.activeLights<=3&&annexTele.estimatedSceneResourceMiB<=105);console.log("ANNEX_BUDGET",JSON.stringify(annexTele));await shot("forbidden-library-classic");await nearCamera();await shot("forbidden-library-third-person");await page.locator("#technicalHudToggle").tap();await page.locator("#cameraNearMode").tap();await page.waitForFunction(()=>{const s=window.__auroraDebug.getCameraModeStatus();return s.mode==="classic"&&!s.transition;},null,{timeout:30000});
+ if(dense){
+   let rear=false;for(let i=0;i<6&&!rear;i++){rear=await go(0,north-43);if(!rear)await resetIfCaught();}
+   assert(rear,"rear lower archive is inaccessible");assert(Math.abs((await read()).y-f.height)<.14);
+   const tele=await page.evaluate(()=>window.__auroraDebug.telemetry());assert(tele.drawCalls<=150&&tele.activeLights<=3&&tele.estimatedSceneResourceMiB<=105);
+   console.log("DENSE_LOWER_REAR_PHYSICAL_PASS",JSON.stringify(tele));await shot("forbidden-dense-lower-classic");await nearCamera();await shot("forbidden-dense-lower-third-person");await page.locator("#technicalHudToggle").tap();await page.locator("#cameraNearMode").tap();await page.waitForFunction(()=>{const s=window.__auroraDebug.getCameraModeStatus();return s.mode==="classic"&&!s.transition;},null,{timeout:30000});
+ }
  // Explore the newly connected upper gallery using physical controls.
  // Genuine guard catches still require walking back out and trying again.
  let upper=false;
@@ -76,6 +82,11 @@ try{
  const upperTele=await page.evaluate(()=>window.__auroraDebug.telemetry());assert(upperTele.drawCalls<=150&&upperTele.activeLights<=3&&upperTele.estimatedSceneResourceMiB<=105);
  const flights=upperPos.forbidden.flying;assert(flights.count===7&&flights.active>0);await page.waitForFunction(q=>JSON.stringify(window.__auroraDebug.getForbiddenLibrary().flying.positions)!==JSON.stringify(q),flights.positions,{timeout:15000});assert((await read()).forbidden.flying.visibleMeshes>0);console.log("UPPER_FLYING_BOOKS_REAL_MESH_PASS",JSON.stringify({flight:(await read()).forbidden.flying,tele:upperTele}));
  await shot("forbidden-expanded-upper-classic");await nearCamera();await shot("forbidden-expanded-upper-third-person");await page.locator("#technicalHudToggle").tap();await page.locator("#cameraNearMode").tap();await page.waitForFunction(()=>{const s=window.__auroraDebug.getCameraModeStatus();return s.mode==="classic"&&!s.transition;},null,{timeout:30000});
+ if(dense){
+   assert(await go(25.25,north-45.9),"rear upper archive is inaccessible");assert(Math.abs((await read()).y-f.upperHeight)<.14);
+   const tele=await page.evaluate(()=>window.__auroraDebug.telemetry());assert(tele.drawCalls<=150&&tele.activeLights<=3&&tele.estimatedSceneResourceMiB<=105);
+   console.log("DENSE_UPPER_REAR_PHYSICAL_PASS",JSON.stringify(tele));await shot("forbidden-dense-upper-classic");await nearCamera();await shot("forbidden-dense-upper-third-person");await page.locator("#technicalHudToggle").tap();await page.locator("#cameraNearMode").tap();await page.waitForFunction(()=>{const s=window.__auroraDebug.getCameraModeStatus();return s.mode==="classic"&&!s.transition;},null,{timeout:30000});
+ }
  await page.reload({waitUntil:"domcontentloaded"});await ready();assert(Math.abs((await read()).y-f.upperHeight)<.14);assert.equal((await read()).forbidden.record.stage,2);console.log("UPPER_SAVE_RELOAD_HEIGHT_PASS");
  assert(await go(23.5,f.stairZ));assert(await go(f.riseStart-.8,f.stairZ));assert(Math.abs((await read()).y-f.height)<.14);console.log("UPPER_PHYSICAL_DESCENT_PASS");
  // No scripted patrol manipulation. If caught, walk back physically and retry.

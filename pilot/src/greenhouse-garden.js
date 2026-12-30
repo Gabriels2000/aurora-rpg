@@ -2,6 +2,7 @@ import {GARDEN_CLOISTER_GATE,exteriorGateParts} from "./exterior-link-routes.js"
 import {herbologyTeachingArt} from "./herbology-teaching-art.js";
 import {greenhouseFixtureType,greenhouseFixtureArt,foldedLeafGeometry} from "./lote8-greenhouse-model-art.js";
 import {GARDEN_RESERVE_BOUNDS,RESERVE_WALKABLE,RESERVE_OBSTACLES,RESERVE_WATER_AREAS,RESERVE_ACTORS,MONUMENTAL_BRIDGE,reserveLocation} from "./garden-reserve-plan.js";
+import {createOutdoorLifeDetails} from "./outdoor-life-details.js";
 import {createBotanicalReserveController} from "./garden-reserve-render.js";
 import {disciplineParts,renderDisciplineParts} from "./discipline-furnishings.js";
 import {gardenExpansion,gardenAnnexes,gardenExpansionActors,expandedGardenLocation,renderGardenExpansion} from "./garden-expansion.js";
@@ -339,6 +340,7 @@ export function makeGreenhouseGarden(scene,{exteriorLinkAuthorized=false}={}){
   updateRoof();
   const observer=scene.onBeforeRenderObservable.add(updateRoof);
   const reserveController=createBotanicalReserveController(scene,root);
+  const detailController=createOutdoorLifeDetails(scene,root,greenhouses);
   let disposed=false;
-  return {root,updateReserve(position){if(!disposed)reserveController.update(position);},reserveStatus:()=>reserveController.snapshot(),dispose(){if(disposed)return;const rootChildrenBefore=root.getChildMeshes(false).length;disposed=true;reserveController.dispose();scene.onBeforeRenderObservable.remove(observer);root.dispose(false,false);for(const m of groups.keys())m.dispose(false,false);groups.clear();return{disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
+  return {root,updateReserve(position,now){if(!disposed){reserveController.update(position);detailController.update(position,reserveController.snapshot().chunks.map(c=>c.id),now);}},reserveStatus:()=>reserveController.snapshot(),detailStatus:()=>detailController.snapshot(),dispose(){if(disposed)return;const rootChildrenBefore=root.getChildMeshes(false).length;disposed=true;detailController.dispose();reserveController.dispose();scene.onBeforeRenderObservable.remove(observer);root.dispose(false,false);for(const m of groups.keys())m.dispose(false,false);groups.clear();return{disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
 }
