@@ -1,3 +1,4 @@
+import {HOUSE_PORTALS,housePortalByHouse} from "./house-portals.js";
 import {ATRIUM_RUNTIME_DOORS,ATRIUM_RUNTIME_RETURNS,atriumReturnTarget,canUseAtriumSurface,atriumFirstHeight,atriumFirstLocation} from "./lote8-atrium-runtime.js";
 import {BOTANICAL_RESERVE,MONUMENTAL_BRIDGE,LAKE_LOOKOUT} from "./garden-reserve-plan.js";
 import {CORUJAL_ID,CORUJAL_LABEL,CORUJAL_PARENT,CORUJAL_LINK,corujalPlan,canEnterCorujal} from "./corujal.js";
@@ -35,7 +36,7 @@ function sector(id,label,kind,plan,allowed,rooms,extra={}){
 }
 // The caller supplies the *same live* access predicates/wing used by main and
 // the same normalized academic state used by collision, not an atlas save.
-export function buildCastleMasterplan({courtyard,academicState,canEnterHall,canEnterCeremony=false,canEnterGarden,canEnterCloister,canEnterDistrict,canEnterResidence,privateWingFor,currentSector,atriumSurfaceId=null,atriumReturn=false,currentPosition=null}){
+export function buildCastleMasterplan({courtyard,academicState,canEnterHall,canEnterCeremony=false,canEnterGarden,canEnterCloister,canEnterDistrict,canEnterResidence,privateWingFor,currentSector,atriumSurfaceId=null,atriumReturn=false,residencePortalReturn=null,currentPosition=null}){
   const sectors=[],edges=[],index=new Map();
   const add=s=>{sectors.push(s);index.set(s.id,s);return s;};
   const accessible=id=>index.get(id)?.status==="accessible";
@@ -51,7 +52,8 @@ export function buildCastleMasterplan({courtyard,academicState,canEnterHall,canE
     ...wingRooms.map(r=>room(r,hallAllowed)),
     // These existing spaces are represented by actual interaction anchors,
     // not invented room rectangles (the source plan has no separate bounds).
-    ...["veyr","register","director","seal"].map(id=>hallPlan.anchors[id]).filter(Boolean).map(a=>room(a,hallAllowed,{bounds:null,kind:"anchor"}))
+    ...["veyr","register","director","seal"].map(id=>hallPlan.anchors[id]).filter(Boolean).map(a=>room(a,hallAllowed,{bounds:null,kind:"anchor"})),
+    ...HOUSE_PORTALS.map(a=>room(a,hallAllowed,{bounds:null,kind:"anchor",condition:canEnterResidence(a.house)?"Entrada autorizada":"Entrada visível · acesso selado"}))
   ],{level:1,entry:center(hallPlan.anchors.exit)}));
   const gardenAllowed=canEnterGarden===true;
   add(sector("garden","Jardins e estufas","exterior",gardenPlan,gardenAllowed,[...greenhouses.map(g=>room(g,gardenAllowed,{bounds:null,kind:"anchor"})),...gardenAnnexes.map(r=>room(r,gardenAllowed,{kind:"observatory"})),...gardenTerraces.map(r=>room(r,gardenAllowed,{kind:"terrace"})),room(BOTANICAL_RESERVE,gardenAllowed,{kind:"reserve"}),room({id:"garden-lake-banks",label:"Margens do Lago Ornamental",x:9.4,z:-51.0},gardenAllowed,{bounds:null,kind:"anchor"}),room(MONUMENTAL_BRIDGE,gardenAllowed,{bounds:{minX:-MONUMENTAL_BRIDGE.width/2,maxX:MONUMENTAL_BRIDGE.width/2,minZ:MONUMENTAL_BRIDGE.minZ,maxZ:MONUMENTAL_BRIDGE.maxZ},kind:"bridge"}),room(LAKE_LOOKOUT,gardenAllowed,{bounds:null,kind:"terrace"})],{entry:center(gardenReturn)}));
@@ -89,8 +91,11 @@ export function buildCastleMasterplan({courtyard,academicState,canEnterHall,canE
   for(const d of outdoorDistricts){route(CLOISTER_ID,d.id,d.gate,d.ret,"gate");route(d.id,CLOISTER_ID,d.ret,d.gate,"gate");}
   for(const h of houseResidences){
     const p=residencePlan(h.id);
+    const portal=housePortalByHouse(h.id);
+    route("hall",h.sector,portal,p.anchors.entrance,"house-portal",true,{condition:"Entrada física da "+h.name+" · "+h.wing});
     route("hall",h.sector,hallPlan.anchors["grand-stairs"],p.anchors.entrance,"stairs-menu");
-    route(h.sector,"hall",p.anchors.exit,hallPlan.anchors["grand-stairs"],"return");
+    if(currentSector===h.sector&&residencePortalReturn===portal.id)route(h.sector,"hall",p.anchors.exit,portal,"house-portal-return");
+    else route(h.sector,"hall",p.anchors.exit,hallPlan.anchors["grand-stairs"],"return");
   }
   // The principal staircase menu exposes ONLY non-parent sectors. Linked
   // annexes are entered through their own room, never a fictitious direct path.

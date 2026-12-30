@@ -1,3 +1,4 @@
+import {HOUSE_PORTALS,housePortalByHouse,housePortalById,housePortalAvailable} from "./house-portals.js";
 import {mountLanternGlass} from "./audit-lantern-glass.js";
 import {citizenBodyBlocksStep} from "./audit-citizen-contact.js";
 import {resolveRenderPolicy,QUALITY_DPR} from "./audit-render-policy.js";
@@ -512,7 +513,7 @@ let litLanterns = [];
 let lanternGlass=null;
 let selectedHouse = null;
 const sectorManager = new SectorManager();
-let atriumSurfaceId=null,atriumReturn=false;
+let atriumSurfaceId=null,atriumReturn=false,residencePortalReturn=null;
 let hall = null, inside = false, garden = null, gardenActive = false, residence = null, residenceHouse = null, registration = 0, prepared = false;
 let academic=null,academicId=null,academicAccess=emptyAcademicAccess();
 let cloister=null,cloisterActive=false,lastCloisterDisposal=null;
@@ -1387,9 +1388,11 @@ function applyInteriorLights(enabled){
 }
 function placeAtEntrance(enabled,gardenEnabled=false,residenceEnabled=null,academicEnabled=null,hallLanding=null,cloisterEnabled=false,ceremonyEnabled=false,districtEnabled=null){
   const state=getAcademicState(),verticalReturn=enabled&&isAtriumReturnAnchor(hallLanding,state);
+  const houseReturn=enabled&&residenceHouse&&hallLanding===housePortalByHouse(residenceHouse)&&canVisitResidence(residenceHouse);
+  residencePortalReturn=residenceEnabled&&hallLanding===housePortalByHouse(residenceEnabled)?hallLanding.id:null;
   atriumSurfaceId=verticalReturn?hallLanding.surfaceId:null;
   atriumReturn=!enabled&&!!academicEnabled&&hallLanding===atriumReturnTarget(academicEnabled,state)&&!!hallLanding;
-  const p=verticalReturn?hallLanding:academicEnabled===CORUJAL_ID?corujalPlan.entry:corujalActive&&academicEnabled===CORUJAL_PARENT?CORUJAL_LINK:ceremonyEnabled?ceremonyPlan.entry:districtEnabled?districtById(districtEnabled).spawn:ceremonyActive&&!enabled?ceremonyPlan.courtReturn:cloisterEnabled?(districtId?districtById(districtId).returnSpawn:cloisterSpawn):cloisterActive&&!enabled&&!gardenEnabled&&!residenceEnabled&&!academicEnabled?cloisterCourtSpawn:enabled&&hallLanding===grandStairReturn?hallLanding:academicEnabled?academicArrivalPosition(academicEnabled,academicId,getAcademicState()):residenceEnabled?residencePlan(residenceEnabled).anchors.entrance:(residenceHouse||academicId)&&enabled?{x:0,z:-53.2}:gardenEnabled?gardenSpawn:gardenActive?gardenCourtSpawn:{x:0,z:enabled?-12.1:-9.35};
+  const p=houseReturn?hallLanding:verticalReturn?hallLanding:academicEnabled===CORUJAL_ID?corujalPlan.entry:corujalActive&&academicEnabled===CORUJAL_PARENT?CORUJAL_LINK:ceremonyEnabled?ceremonyPlan.entry:districtEnabled?districtById(districtEnabled).spawn:ceremonyActive&&!enabled?ceremonyPlan.courtReturn:cloisterEnabled?(districtId?districtById(districtId).returnSpawn:cloisterSpawn):cloisterActive&&!enabled&&!gardenEnabled&&!residenceEnabled&&!academicEnabled?cloisterCourtSpawn:enabled&&hallLanding===grandStairReturn?hallLanding:academicEnabled?academicArrivalPosition(academicEnabled,academicId,getAcademicState()):residenceEnabled?residencePlan(residenceEnabled).anchors.entrance:(residenceHouse||academicId)&&enabled?{x:0,z:-53.2}:gardenEnabled?gardenSpawn:gardenActive?gardenCourtSpawn:{x:0,z:enabled?-12.1:-9.35};
   const height=verticalReturn?hallLanding.y:enabled?grandStairHeight(p.x,p.z):0;
   player.position.set(p.x,height,p.z);collider.position.set(p.x,height+.86,p.z);
   camera.target.set(p.x,2.25+height,p.z);
@@ -1687,6 +1690,26 @@ function academicStairChoices(){
   const choices=document.createElement("div");choices.id="residenceChoices";choices.style.cssText="display:flex;flex-direction:column;gap:7px;margin:0 0 10px;max-height:42vh;overflow:auto";
   appendAcademicRoutes(choices,true);dialog.insertBefore(choices,document.getElementById("dialogClose"));
 }
+function enterHousePortal(id){
+  if(!inside||atriumSurfaceId||pauseMovement||restoring||transitionBusy)return;
+  const state=housePortalAvailable(id,player.position,{selectedHouse,registration},isMovementBlocked);
+  if(!state.ok){
+    if(state.reason==="approach")return speak("Aproxime-se da entrada da comunal.");
+    return speak(state.portal.label+" • Entrada selada. Para visitar esta casa, é necessário obter uma senha válida, convite ou acompanhamento autorizado de professor.","blocked","Acesso protegido");
+  }
+  const a=state.portal;
+  if(!canVisitResidence(a.house))return speak("Entrada selada. Conclua primeiro a matrícula.","blocked","Acesso protegido");
+  const enteringHall=hall;
+  if(!enteringHall?.housePortals?.open(a.house))return;
+  pauseMovement=true;clearDirectionalInput();
+  const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true;
+  // Let the paired leaves visibly part before the ordinary sector transition.
+  setTimeout(()=>{
+    pauseMovement=false;
+    if(!inside||hall!==enteringHall||restoring||transitionBusy||!canVisitResidence(a.house))return;
+    changeRoom(false,false,a.house,null,a);
+  },reduced?0:700);
+}
 function residenceEntranceChoice(){
   speak("Grande escadaria • Sua matrícula abre a residência de sua casa e o nível de Vida Acadêmica. As demais alas exigem autorização; as permissões já conquistadas permanecem válidas.");
   const choices=document.createElement("div");choices.id="residenceChoices";
@@ -1955,6 +1978,7 @@ function visit(useLight = false) {
     if(!grandStairLandingAvailable(nearbyActor,player.position.x,player.position.z))return speak("Suba até o patamar e aproxime-se da porta.");
     return canVisitAcademic(nearbyActor.destination)?changeRoom(false,false,null,nearbyActor.destination):speak("Porta selada • Conclua a matrícula e Lumen antes de entrar no 2º nível.");
   }
+  if(!useLight&&housePortalById(id))return enterHousePortal(id);
   if(id==="grand-stairs"&&!useLight&&canVisitResidence(selectedHouse))return residenceEntranceChoice();
   if (id === "exit" && !useLight) return changeRoom(false);
   const discovery=hall?.exploration?.actors.find(actor=>actor.id===id);
@@ -2170,7 +2194,7 @@ function interact() {
   }
   if(residenceHouse){
     const id=nearbyActor?.id;
-    if(id==="residence-exit")return changeRoom(true);
+    if(id==="residence-exit")return changeRoom(true,false,null,null,housePortalById(residencePortalReturn));
     if(id?.startsWith("residence-wing-")){
       const wing=nearbyActor.wing;
       if(!isOwnResidence(residenceHouse))return speak("Portas privadas exclusivas dos moradores desta residência.");
@@ -2436,6 +2460,7 @@ if (saved && saved.version === 1 && Number.isFinite(saved.x) && Number.isFinite(
     place(canRestoreAcademicPosition(saved.room,saved.x,saved.z,academicState)?oldPosition:academicPlan(saved.room,academicState).entry);
   } else if(typeof saved.room==="string"&&saved.room.startsWith("residence-")&&canVisitResidence(saved.room)){
     residenceHouse=residenceById(saved.room).id;
+    residencePortalReturn=housePortalById(saved.residencePortalReturn)?.house===residenceHouse?saved.residencePortalReturn:null;
     const wing=privateWingFor(saved.room);
     place(residenceBlocked(saved.room,saved.x,saved.z,wing)?residencePlan(saved.room,wing).anchors.entrance:oldPosition);
   } else if(districtById(saved.room)&&canVisitDistrict(saved.room)){
@@ -2486,7 +2511,8 @@ function saveProgress() {
     if(inside&&atriumSurfaceId&&!atr)return false;
     localStorage.setItem("aurora-pilot-v1", JSON.stringify({
       version: 1, room, x: atr?ATRIUM_BACKUP_FALLBACK.x:player.position.x, z: atr?ATRIUM_BACKUP_FALLBACK.z:player.position.z, savedAt: Date.now(),
-      ...(atr?atriumRuntimeSaveFields(atr):{}),...(atriumReturn?atriumReturnSaveFields(room,getAcademicState()):{})
+      ...(atr?atriumRuntimeSaveFields(atr):{}),...(atriumReturn?atriumReturnSaveFields(room,getAcademicState()):{}),
+      ...(residenceHouse&&housePortalById(residencePortalReturn)?.house===residenceHouse?{residencePortalReturn}:{})
     }));
     return true;
   } catch { return false; }
@@ -2603,6 +2629,7 @@ window.__auroraDebug = {
   },
   get spawnCollision() { const {x,z}=NEW_ARRIVAL_SPAWN;return { blocked: isMovementBlocked(x,z), xProbe: isMovementBlocked(x+.1,z), zProbe: isMovementBlocked(x,z+.1), clear: courtyardMeta !== null && !isMovementBlocked(x,z) }; },
   getHallProbe(x,z) { return { blocked: inside ? (blocked(x,z,hall?.portraitPassage?.passable===true)||hall?.portraitPassage?.blocksSwing(x,z)===true) : true, bounds: plan.bounds }; },
+  getHousePortalStatus(){return {returnAnchor:residencePortalReturn,geometry:hall?.housePortals?.snapshot()??null};},
   getAtriumRuntimeStatus(){return {surfaceId:atriumSurfaceId,firstRouteOpen:canUseAtriumFirstRoute(getAcademicState()),height:player.position.y,returnFromPhysical:atriumReturn,geometry:hall?.atrium?.snapshot()??null};},
   getPortraitPassageStatus(){return {record:narrativeProgress.portraitPassage??null,geometry:hall?.portraitPassage?.snapshot()??null,atlasVisible:!!currentHallPlan().anchors[PORTRAIT_PASSAGE.id]};},
   getWingDoorStatus(){return hall?.doors?.snapshot()??[];},
@@ -2690,9 +2717,9 @@ let guidedSector=null,guideMaster=null,guideMasterKey="",guideCache=null;
 const guideIdentity=Matrix.Identity(),worldGuide=document.getElementById("worldGuide");
 const guideButton=document.getElementById("atlasGuideSector"),clearGuideButton=document.getElementById("atlasClearGuide");
 function liveGuideMaster(){
- const key=[Boolean(courtyardMeta),activeRoom(),atriumSurfaceId,atriumReturn,questStep,registration,selectedHouse,actionDay,spellUnlocked,JSON.stringify(getAcademicState())].join("|");
+ const key=[Boolean(courtyardMeta),activeRoom(),atriumSurfaceId,atriumReturn,residencePortalReturn,questStep,registration,selectedHouse,actionDay,spellUnlocked,JSON.stringify(getAcademicState())].join("|");
  if(!guideMaster||key!==guideMasterKey){
-  guideMaster=buildCastleMasterplan({courtyard:courtyardMeta,academicState:getAcademicState(),canEnterHall:canEnter(),canEnterCeremony:canVisitCeremony(),canEnterGarden:canVisitGarden(),canEnterCloister:canVisitCloister(),canEnterDistrict:canVisitDistrict,canEnterResidence:canVisitResidence,privateWingFor,currentSector:activeRoom(),atriumSurfaceId,atriumReturn,currentPosition:player.position});guideMasterKey=key;
+  guideMaster=buildCastleMasterplan({courtyard:courtyardMeta,academicState:getAcademicState(),canEnterHall:canEnter(),canEnterCeremony:canVisitCeremony(),canEnterGarden:canVisitGarden(),canEnterCloister:canVisitCloister(),canEnterDistrict:canVisitDistrict,canEnterResidence:canVisitResidence,privateWingFor,currentSector:activeRoom(),atriumSurfaceId,atriumReturn,residencePortalReturn,currentPosition:player.position});guideMasterKey=key;
  }
  return guideMaster;
 }
@@ -2797,8 +2824,9 @@ function drawAtlas(){
   }):atlasLabels[atlasSector]??Object.values(map.anchors).filter(a=>a.label).map(a=>[a.label,a.x,a.z]);
   const corujalLabel=atlasSector===CORUJAL_PARENT?[["Corujal",CORUJAL_LINK.x,CORUJAL_LINK.z]]:[];
   const passageLabel=atlasSector==="hall"&&map.anchors?.[PORTRAIT_PASSAGE.id]?[ [PORTRAIT_PASSAGE.label,PORTRAIT_PASSAGE.x,(PORTRAIT_PASSAGE.portraitZ+PORTRAIT_PASSAGE.trophyZ)/2] ]:[];
+  const housePortalLabels=atlasSector==="hall"?HOUSE_PORTALS.map(a=>[a.label.replace("Entrada · ","")+ (canVisitResidence(a.house)?" · Entrada":" · Selada"),a.x,a.z]):[];
   const playerPoint=activeRoom()===atlasSector?project(player.position.x,player.position.z):null;
-  atlasCartography.setPlaces(paintAtlasLabels(ctx,[...labels,...passageLabel,...corujalLabel],project,w,h,sc,atlasZoom,playerPoint),w,h);
+  atlasCartography.setPlaces(paintAtlasLabels(ctx,[...labels,...passageLabel,...corujalLabel,...housePortalLabels],project,w,h,sc,atlasZoom,playerPoint),w,h);
   paintAtlasDiscoveryPins(ctx,atlasDiscoveryRecords,atlasSector,project,w,h,playerPoint);
   if(activeRoom()===atlasSector){
     const p=playerPoint;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.PI+player.rotation.y);ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,5);ctx.lineTo(0,2);ctx.lineTo(-5,5);ctx.closePath();ctx.fillStyle="#167c7a";ctx.fill();ctx.strokeStyle="#fff5d6";ctx.lineWidth=1.8;ctx.stroke();ctx.restore();
@@ -2848,7 +2876,7 @@ function openAtlas(){
   clearDirectionalInput();
   document.getElementById("castleMapLocation").textContent="Você está em: "+currentAreaLocation().label;
   atlasDiscoveryRecords=recordedAtlasDiscoveries({items:readDiscoveryItems(localStorage),portraitPassage:narrativeProgress.portraitPassage,fieldNotes:narrativeProgress.fieldNotes});
-  const master=updateMasterAtlas(mapDialog,{ceremonyCompleted:questStep===6,atlasDiscoveryRecords,courtyard:courtyardMeta,academicState:getAcademicState(),canEnterHall:canEnter(),canEnterCeremony:canVisitCeremony(),canEnterGarden:canVisitGarden(),canEnterCloister:canVisitCloister(),canEnterDistrict:canVisitDistrict,canEnterResidence:canVisitResidence,privateWingFor,currentSector:activeRoom(),atriumSurfaceId,atriumReturn,currentPosition:player.position});
+  const master=updateMasterAtlas(mapDialog,{ceremonyCompleted:questStep===6,atlasDiscoveryRecords,courtyard:courtyardMeta,academicState:getAcademicState(),canEnterHall:canEnter(),canEnterCeremony:canVisitCeremony(),canEnterGarden:canVisitGarden(),canEnterCloister:canVisitCloister(),canEnterDistrict:canVisitDistrict,canEnterResidence:canVisitResidence,privateWingFor,currentSector:activeRoom(),atriumSurfaceId,atriumReturn,residencePortalReturn,currentPosition:player.position});
   atlasCartography.setInventory(master);guideMaster=master;guideMasterKey="";
   const panoramaButton=document.getElementById("castleVistaButton"),profile=getPanoramaProfile();panoramaButton.hidden=!profile||!todayPanel.hidden;if(profile)panoramaButton.textContent=profile.button;
   mapDialog.showModal();selectAtlasSector(activeRoom());requestAnimationFrame(drawAtlas);

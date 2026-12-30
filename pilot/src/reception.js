@@ -1,3 +1,4 @@
+import {HOUSE_PORTALS,mountHousePortals} from "./house-portals.js";
 import {mountLote8Atrium} from "./lote8-atrium.js";
 import {GRAND_STAIR,staircaseObstacles,staircaseLandings,stairFlightAt} from "./grand-staircase.js";
 import {mountResidenceSurfaces} from "./residence-surfaces.js";
@@ -21,7 +22,7 @@ export const stops = [
   ["monitor","Monitora da Academia",26.1,-52.8,2.0],
   ["student","Estudante da Academia",26.1,-37.4,2.0],
   ["exit","Voltar ao pátio",0,-10.8,3.4]
- ].map(([id,label,x,z,radius])=>({id,label,x,z,radius:radius || 2.15,...(["register","director"].includes(id)?{approach:true}:{})})).concat(staircaseLandings);
+ ].map(([id,label,x,z,radius])=>({id,label,x,z,radius:radius || 2.15,...(["register","director"].includes(id)?{approach:true}:{})})).concat(staircaseLandings,HOUSE_PORTALS);
 
 export const errands = [
   ["veyr","Fale com Seraphina","Encontre a vice-diretora no tapete azul da recepção.",
@@ -356,7 +357,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
   // monumental staircase is now at the north terminus, outside that path.
   box(stone,0,.035,-30.6,5.1,.07,.46);
   box(brass,0,.078,-30.6,4.8,.015,.05);
-  for(const [x,m] of [[-10,ice],[10,leaf]]){
+  for(const [x,m] of [[-10,ice]]){
     box(m,x,3.78,-31.42,1.6,3.85,.09);
     box(ivory,x,3.45,-31.32,.7,.7,.1).rotation.z=Math.PI/4;
     box(m,x,3.45,-31.24,.44,.44,.1).rotation.z=Math.PI/4;
@@ -811,9 +812,11 @@ export function makeHall(scene,textures={},populationOptions={}) {
   const portraitPassage=mountPortraitPassage(scene,root,{wood:walnut,trim:brass,painting:painted,initialOpen:populationOptions.portraitPassageOpen===true,
     reducedMotion:globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true});
   const atrium=mountLote8Atrium(scene,root);
+  const housePortals=mountHousePortals(scene,root);
+  let housePortalTime=performance.now()*.001;
   let disposed=false,sealLit=false;
   return {
-    root,doors,portraitPassage,atrium,
+    root,doors,portraitPassage,atrium,housePortals,
     lifeStatus:()=>castleLife.snapshot(),
     ambientStatus:()=>({...ambient.snapshot(),portraitAtlas:portraitMotion.snapshot(),meshCount:ambientObjects.meshes.length}),
     socialActors:()=>castleLife.socialActors(),engageCitizen:(id,player)=>castleLife.engageCitizen(id,player),releaseCitizen:()=>castleLife.releaseCitizen(),
@@ -822,6 +825,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
       atrium.updateView(position,camera,options);
       const dx=camera.x-position.x,dz=camera.z-position.z;
       const now=performance.now()*.001;
+      housePortals.update(now-housePortalTime);housePortalTime=now;
       doors.update(position,now);
       portraitPassage.update(now);
       castleLife.update(position,now);
@@ -848,6 +852,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
       if(disposed)return;
       disposed=true;
       atrium.dispose();
+      housePortals.dispose();
       doors.dispose();
       portraitPassage.dispose();
       castleLife.dispose();

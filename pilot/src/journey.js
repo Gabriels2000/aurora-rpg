@@ -1,3 +1,4 @@
+import {housePortalById} from "./house-portals.js";
 import {isAtriumPortableRecordValid,isAtriumReturnValid} from "./lote8-atrium-runtime.js";
 import {CORUJAL_ID,CORUJAL_LABEL,corujalPlan,canRestoreCorujalPosition} from "./corujal.js";
 import {districtById,districtAuthorized,districtBlocked} from "./outdoor-districts.js";
@@ -59,6 +60,7 @@ function check(data) {
   // an explicit first-year assignment after registration in the same house.
   if(story.housingWing!=null)requireValid(gardenAuthorized(story,wallet));
   if(residence)requireValid(pos.room===residence.sector&&gardenAuthorized(story,wallet)&&canEnterResidence(residence.id,{selectedHouse:story.selectedHouse,registration:story.registration})&&!residenceBlocked(residence.id,pos.x,pos.z,story.housingWing));
+  if(pos.residencePortalReturn!==undefined)requireValid(Boolean(residence&&housePortalById(pos.residencePortalReturn)?.house===residence.id));
   // Arrival-day closure is optional for old Aurora.1 backups, but may not
   // claim completion before the actually implemented story and matrícula.
   if(story.actionMinute!==undefined)requireValid(Number.isInteger(story.actionBlockIndex)&&story.actionBlockIndex>=0&&story.actionBlockIndex<13&&validBlockMinute(story.actionBlockIndex,story.actionMinute));
