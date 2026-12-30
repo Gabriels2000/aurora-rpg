@@ -94,3 +94,6 @@ Pátio oeste +10 m e quatro bancadas. Reserva lateral em garden-reserve-*, reser
 
 ## VIS-011 · 442dd32d423670e4aa2584c77d185493a743194d
 src/scales, academic-sectors e main. Entrada física no extremo norte do corredor do piso 4, condicionada ao acesso a Magia I. Revisões visuais sem recompensa. Sete estudos futuros fora do jogo. Testes scale-fundamental, scales, academic-sectors, academic-vaults e lote8-magic-intent PASS. Vite e manifesto 8a429c3b1f8e9a9f0955ddaa PASS. Dot deve validar galeria, foco de interação, gestos e percurso após conciliar main.js e academic-sectors.js com a própria continuação. Não substituir suas implementações de criaturas e mesa de 71 lugares.
+
+## VIS-012 · 71e4f6e265e3099230bea55eab530a78389afe9a
+Rig e dez perfis em spell-motion, diorama-motion, main, cast-presentation e lote8-magic-effects. Testes de perfis, rig, apresentação e efeitos PASS após corrigir início do feixe. Vite + manifesto 3e553c174653bedbc538dd2c PASS. Conferir contato da mão e duração no gameplay integrado. Nenhuma mudança de dano, domínio ou luzes.
