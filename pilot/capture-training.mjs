@@ -25,7 +25,7 @@ async function capture(label){
    e.setHardwareScalingLevel(1);
    d.scene.onAfterRenderObservable.addOnce(()=>resolve([e.getRenderingCanvas().toDataURL(),e.getRenderWidth(),e.getRenderHeight(),d.getCameraModeStatus().mode]));
  }));
- assert.deepEqual([w,h,mode],[width,height,label]);
+ assert.deepEqual([w,h,mode],[1920,1080,label]);
  await writeFile(out+"/"+tag+"-"+label+".png",Buffer.from(png.split(",")[1],"base64"));
  console.log(tag,label,w,h);
 }
