@@ -210,6 +210,11 @@ export function makeHouseResidence(scene,house,wing=null){
     }
     box(wood,x,2.49,head,1.59,.13,.12);
     box(wood,x,2.49,foot,1.59,.13,.12);
+    for(const sign of [-1,1]){
+      if(h.theme==="sol")box(accent,x+sign*.56,2.33,foot,.44,.06,.11,0,sign*.75);
+      else if(h.theme==="cristal")box(linen,x+sign*.74,2.57,foot,.14,.14,.12,0,Math.PI/4);
+      else for(const dy of [0,.18])box(plant,x+sign*.65,2.16+dy,foot,.24,.08,.085,0,-sign*.66);
+    }
     // Half-canopy over the head, drawn back at the center; foot aisle and
     // protagonist remain visible instead of hiding beneath an opaque roof.
     box(fabric,x,2.48,head+direction*.40,1.48,.025,.78);
@@ -224,6 +229,14 @@ export function makeHouseResidence(scene,house,wing=null){
     box(dark,x,y+.19,z,.06,.26,.06);
     box(linen,x,y+.36,z,h.theme==="cristal"?.22:.28,.18,.22,0,h.theme==="cristal"?Math.PI/4:0);
     box(accent,x,y+.255,z,.25,.035,.23);
+    if(h.theme==="sol"){
+      cylinder(accent,x,y+.477,z,.32,.04,10);
+      for(const sign of [-1,1])box(accent,x+sign*.127,y+.365,z,.025,.21,.025);
+    }else if(h.theme==="cristal"){
+      for(const sign of [-1,1])box(accent,x+sign*.086,y+.466,z,.045,.22,.065,0,sign*.72);
+    }else{
+      for(const sign of [-1,1])box(plant,x+sign*.108,y+.47,z,.17,.047,.085,0,sign*.63);
+    }
   }
   const floorInlay=(x,z,w,d)=>box(accent,x,.034,z,w,.009,d);
   // Ornament remains inside existing furniture/wall footprints or flush to floor.

@@ -1,3 +1,4 @@
+import {offices,officeBay,drawOffices,officeRoofs} from "./administrative-wings.js";
 import {HOUSE_PORTALS,mountHousePortals,RAIZALTA_VESTIBULE} from "./house-portals.js";
 import {mountLote8Atrium} from "./lote8-atrium.js";
 import {GRAND_STAIR,staircaseObstacles,staircaseLandings,stairFlightAt} from "./grand-staircase.js";
@@ -68,6 +69,7 @@ export function hallLocation(x,z,discovered=false){
   if(stairFlightAt(x,z)!==null||z<-50.9 && Math.abs(x)<3.4)return {id:"stairs",label:"Grande escadaria"};
   if(z<-31.8)return {id:"gallery",label:"Galeria central"};
   if(z<-23.8 && Math.abs(x)<4)return {id:"ceremony",label:"Salão de cerimônias"};
+  if(Math.abs(x)>13.5&&z>=-26&&z<=-14)return {id:x>0?"director":"registry",label:x>0?"Diretoria · Gabinete":"Secretaria · Atendimento"};
   if(z>-25 && z<-15 && Math.abs(x)>4.3)return {id:x>0?"director":"registry",label:x>0?"Diretoria":"Secretaria acadêmica"};
   return {id:"reception",label:"Recepção principal"};
 }
@@ -120,9 +122,11 @@ export const plan={
     rectangle(-13.5,13.5,-56,-12),rectangle(-2.9,2.9,-15,-8),
     rectangle(-29.8,-12.7,-55.2,-34.8),rectangle(12.7,29.8,-55.2,-34.8),
     rectangle(-WING_LAYOUT.walkMaxX,-13.8,WING_LAYOUT.walkNorth,WING_LAYOUT.walkSouth),
-    rectangle(13.8,WING_LAYOUT.walkMaxX,WING_LAYOUT.walkNorth,WING_LAYOUT.walkSouth)
+    rectangle(13.8,WING_LAYOUT.walkMaxX,WING_LAYOUT.walkNorth,WING_LAYOUT.walkSouth),
+    ...offices.flatMap(o=>[o.floor,o.threshold])
   ],
   obstacles:[
+    ...offices.flatMap(o=>[...o.walls,...o.furniture].map(f=>f.bounds)),
     ...officeWalls.map(({x,z,w,d})=>rectangle(x-w/2,x+w/2,z-d/2,z+d/2)),
     rectangle(-.55,.55,-17.5,-16.5),rectangle(5.3,8.7,-20.9,-19.3),rectangle(-8.7,-5.3,-20.9,-19.3),
     ...[-1,1].flatMap(s=>[-15,-23].map(z=>rectangle(s*4.25-.48,s*4.25+.48,z-.48,z+.48))),
@@ -294,7 +298,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
   for(const z of [-13.5,-17.5,-21.5,-25.5]){box(brass,0,.045,z,.54,.015,.54).rotation.y=Math.PI/4;box(wine,0,.058,z,.34,.014,.34).rotation.y=Math.PI/4;}
   for(const s of [-1,1]){
     for(const d of [1.72,1.9]) box(wovenTrim,s*d,.049,-18,.045,.02,20);
-    const sideRuns=s>0?[[-32,RAIZALTA_VESTIBULE.entryGapMinZ],[RAIZALTA_VESTIBULE.entryGapMaxZ,-12]]:[[-32,-12]];
+    const sideRuns=s>0?[[-32,RAIZALTA_VESTIBULE.entryGapMinZ],[RAIZALTA_VESTIBULE.entryGapMaxZ,officeBay.min],[officeBay.max,-12]]:[[-32,officeBay.min],[officeBay.max,-12]];
     for(const [a,b] of sideRuns){
       box(shadow,s*10.1,1.1,(a+b)/2,.34,2.2,b-a);
       box(brass,s*9.91,2.1,(a+b)/2,.05,.09,b-a);
@@ -846,6 +850,8 @@ export function makeHall(scene,textures={},populationOptions={}) {
   }
   livingPerson(26.1,-52.8,leaf,walnut);
   livingPerson(26.1,-37.4,blue,shadow);
+  drawOffices({box,cone,orb,picture,stone,oak,brass,walnut,shadow,blue,leaf,wine,ivory,ember,ice});
+  const updateOfficeRoofs=officeRoofs({scene,root,Mesh,MeshBuilder,upperWall,walnut});
   for(const [m,items] of groups){
     if(!items.length)continue;
     const batch=Mesh.MergeMeshes(items,true,true);
@@ -871,6 +877,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
     updateView(position,camera,options={}){
       if(disposed)return;
       atrium.updateView(position,camera,options);
+      updateOfficeRoofs(position,camera,options.nearMode===true);
       const dx=camera.x-position.x,dz=camera.z-position.z;
       const now=performance.now()*.001;
       housePortals.update(now-housePortalTime);housePortalTime=now;housePortals.updateView(position,camera,options);
