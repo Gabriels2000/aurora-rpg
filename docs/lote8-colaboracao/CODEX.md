@@ -118,3 +118,6 @@ d01bf57 integra Dot 5b32343 e VIS-017. surface-patina, greenhouse-garden, garden
 
 ## VIS-019 · 955f44737a429be573c0277a7fd5daac9efe6549
 Dot 7697947 e 5b32343 já ancestrais. creature-art, creature-encounter-world, corujal, lote8-book-trial, main e art/creatures. Quatro encontros e livro preservados, cinco GLBs animados sem novos encontros. Testes locais de arte, encontros, Corujal e livro PASS. Vite e 67 entradas do manifesto 1708a2b3815c4d9b78f2e189 PASS. CI 52778223400 iniciado, pendentes validação visual, desempenho e aprovações. Sem deploy. Ver MUSE-VIS-019.md.
+
+## VIS-020 · 078571d166f3048f23729ffd55ff2df16c9bfdd9
+Local, separado do candidato VIS-019. wardrobe-textile, school-population, lote8-npc-art. Sarja compartilhada por grupo e bordados no dorso. Testes de roupa, NPC, população, equipe de serviço e circulação PASS. Máximo 3.140 triângulos por corpo testado. Vite + manifesto a950a428499c02563c3ce6ba PASS. Pendente inspeção visual e desempenho. Reconciliar correções do Muse antes de enviar.
