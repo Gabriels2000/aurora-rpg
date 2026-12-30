@@ -31,7 +31,7 @@ const main=readFileSync(new URL("./src/main.js",import.meta.url),"utf8");
 const snapshot=main.match(/function storySnapshot\(\)\{[\s\S]*?\n\}/)?.[0];
 const sessionCode=main.match(/const campaignSession=createCampaignSession\(\{[\s\S]*?\n\}\);/)?.[0];
 assert(snapshot&&sessionCode);
-const state={...ready,narrativeProgress:emptyNarrativeProgress(),lessonProgress:emptyLessonProgress(),academicAccess:emptyAcademicAccess(),ceremonyProgress:undefined,postCeremonyArrivalPending:false,temporusBonded:false,housingWing:null,calendarProgress:undefined};
+const state={...ready,playerName:"Gabriel",narrativeProgress:emptyNarrativeProgress(),lessonProgress:emptyLessonProgress(),academicAccess:emptyAcademicAccess(),ceremonyProgress:undefined,postCeremonyArrivalPending:false,temporusBonded:false,housingWing:null,calendarProgress:undefined};
 let writes=0,stored=null,fail=false;
 const context=vm.createContext({...state,campaignProgress:emptyCampaignProgress(),normalizeAcademicAccess,academicBaseState:()=>({...ready,prepared:true}),
  narrativeWallet:()=>wallet,createCampaignSession,isCampaignProgressValid,restoring:false,progressRestoreComplete:true,

@@ -12,10 +12,10 @@ const url=process.env.AURORA_PREVIEW_URL||"http://127.0.0.1:4173",out=process.en
 const browser=await chromium.launch({headless:true,...(process.env.AURORA_CHROMIUM_PATH?{executablePath:process.env.AURORA_CHROMIUM_PATH}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--disable-dev-shm-usage","--enable-unsafe-swiftshader"]});
 const ctx=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,acceptDownloads:true}),p=await ctx.newPage(),errors=[],external=[],samples=[];
 p.on("pageerror",e=>errors.push(e.message));p.on("request",r=>{if(!r.url().startsWith("blob:")&&new URL(r.url()).origin!==new URL(url).origin)external.push(r.url());});p.on("dialog",d=>d.accept());
-const continuation=process.env.AURORA_HISTORY_CONTINUATION==="1";
+const s1=process.env.AURORA_HISTORY_S1==="1",more=process.env.AURORA_HISTORY_MORE==="1"||s1,continuation=process.env.AURORA_HISTORY_CONTINUATION==="1"||more;
 let seed={version:1,records:{}};
-if(continuation){const {applyLessonAction}=await import("./test-lesson-gesture-actions.mjs");for(const id of ["y1_historia_01","y1_historia_02","y1_historia_03","y1_historia_04"]){const l=LESSONS.find(l=>l.id===id);for(const stage of l.stages)for(const a of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){const r=applyLessonAction(seed,id,{type:stage.type==="dialogue"?"continue":"select",id:a});assert(r.ok,r.message);seed=r.progress;}}// Simulate an actual pre-extension three-slot save.
- seed.historyStudy.observed=seed.historyStudy.observed.slice(0,3);seed.historyStudy.verified=seed.historyStudy.verified.slice(0,3);
+if(continuation){const {applyLessonAction}=await import("./test-lesson-gesture-actions.mjs");for(const id of ["y1_historia_01","y1_historia_02","y1_historia_03","y1_historia_04",...(more?["y1_historia_05","y1_historia_06"]:[]),...(s1?HISTORY_STUDY_IDS.slice(5,9):[])]){const l=LESSONS.find(l=>l.id===id);for(const stage of l.stages)for(const a of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){const r=applyLessonAction(seed,id,{type:stage.type==="dialogue"?"continue":"select",id:a});assert(r.ok,r.message);seed=r.progress;}}// Simulate an actual pre-extension three-slot save.
+ seed.historyStudy.observed=seed.historyStudy.observed.slice(0,s1?9:more?5:3);seed.historyStudy.verified=seed.historyStudy.verified.slice(0,s1?9:more?5:3);
 }
 const story={...historyStudyStory,academicAccess:historyStudyAccess,lessonProgress:seed};delete story.prepared;
 await p.addInitScript(({story,sector})=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:sector,x:-12.15,z:-8.6}));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify(story));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCoins:0,cutsceneCompleted:true,inventory:[]}));},{story,sector:HISTORY_STUDY_SECTOR});
@@ -36,11 +36,11 @@ async function theory(id,final=false){await p.locator("#todayToggle").tap();awai
 try{
  await p.goto(url,{waitUntil:"domcontentloaded"});await ready();const start=await read();
  for(const [i,id] of HISTORY_STUDY_IDS.entries()){
-  if(continuation?i<3:i>=3)continue;
+  if(s1?i<9:more?i<5||i>=9:continuation?i<3||i>=5:i>=3)continue;
   await theory(id);const premature=await interact(3);assert.equal(premature.state.lab.practice.step,0);
   for(const source of [2,0,1]){
    const r=await interact(source);assert(r.msg.includes(HISTORY_STUDY[i].cards[source].title));assert(r.state.lab.practice.observed[i]&(1<<source));
-   if(i===(continuation?3:0)&&source===2){await p.reload({waitUntil:"domcontentloaded"});await ready();assert.equal((await read()).lab.practice.observed[i],4);}
+   if(i===(s1?9:more?5:continuation?3:0)&&source===2){await p.reload({waitUntil:"domcontentloaded"});await ready();assert.equal((await read()).lab.practice.observed[i],4);}
    if(source===0&&(i===0||i===2||i>=3))await photo("history-source-"+(i+1));
    if(i===1&&source===1)await photo("history-written-testimony");
   }
@@ -48,7 +48,7 @@ try{
   const ex=HISTORY_STUDY[i],bad=ex.choices.find(c=>c.id!==ex.correct).id,r=await interact(3,[bad,ex.correct]);assert(r.state.lab.practice.verified[i]);if(i===2||i===4)await photo("history-comparison-desk-offset");
   await theory(id,true);assert.equal((await read()).save.records[id].stage,8);
  }
- const end=await read();assert.deepEqual(end.save.historyStudy.observed,continuation?[7,7,7,7,7]:[7,7,7,0,0]);assert.deepEqual(end.save.historyStudy.verified,continuation?[true,true,true,true,true]:[true,true,true,false,false]);assert.equal(end.save.historyStudy.mistakes,continuation?2:3);assert.deepEqual(end.narrative,start.narrative);assert.deepEqual(end.quick.learned,start.quick.learned);
+ const end=await read();assert.deepEqual(end.save.historyStudy.observed,s1?Array(13).fill(7):more?[...Array(9).fill(7),0,0,0,0]:continuation?[...Array(5).fill(7),...Array(8).fill(0)]:[7,7,7,...Array(10).fill(0)]);assert.deepEqual(end.save.historyStudy.verified,s1?Array(13).fill(true):more?[...Array(9).fill(true),false,false,false,false]:continuation?[...Array(5).fill(true),...Array(8).fill(false)]:[true,true,true,...Array(10).fill(false)]);assert.equal(end.save.historyStudy.mistakes,more?4:continuation?2:3);assert.deepEqual(end.narrative,start.narrative);assert.deepEqual(end.quick.learned,start.quick.learned);
  await p.locator("#journeyButton").tap();const [download]=await Promise.all([p.waitForEvent("download"),p.locator("#exportSave").tap()]);const data=JSON.parse(await readFile(await download.path(),"utf8"));assert.deepEqual(data.records[1].lessonProgress.historyStudy,end.save.historyStudy);
- assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log("HISTORY_REAL_TOUCH_SOURCE_COMPARISON_FREE_ORDER_ARTIFACTS_WRONG_ANSWER_RELOAD_EXPORT_PASS",{continuation,lessons:continuation?2:3,samples:samples.length});
+ assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log("HISTORY_REAL_TOUCH_SOURCE_COMPARISON_FREE_ORDER_ARTIFACTS_WRONG_ANSWER_RELOAD_EXPORT_PASS",{continuation,lessons:more?4:continuation?2:3,samples:samples.length});
 }finally{await writeFile(out+"/report.json",JSON.stringify({samples,errors,external},null,2));await browser.close();}

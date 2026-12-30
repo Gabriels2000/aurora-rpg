@@ -1,6 +1,7 @@
+import {HISTORY_MORE_DOSSIERS,HISTORY_MORE_LESSONS} from "./history-more-lessons.js";
 // Year 1 academic exercise only. All records are fictional training examples
 // explicitly named in the canon lessons, never new Aurora historical facts.
-export const HISTORY_STUDY_IDS=Object.freeze(["y1_historia_01","y1_historia_02","y1_historia_03","y1_historia_05","y1_historia_06"]);
+export const HISTORY_STUDY_IDS=Object.freeze(["y1_historia_01","y1_historia_02","y1_historia_03","y1_historia_05","y1_historia_06",...HISTORY_MORE_LESSONS.map(x=>x.id)]);
 export const HISTORY_STUDY_SECTOR="academic-floor-6",HISTORY_STUDY_ROOM="sala_de_estudo_silencioso";
 export const HISTORY_STUDY_ACTORS=Object.freeze(["a","b","c","record"].map(k=>"history-study-"+k));
 const source=(title,lines)=>Object.freeze({title,lines:Object.freeze(lines)});
@@ -30,14 +31,14 @@ export const HISTORY_STUDY=Object.freeze([
   source("Ficha da oficina · ciclo 2",["Registro datado: ciclo 2.","Menciona uma reparação.","Não indica quando ocorreu."]),
   source("Cópia · ciclo 5",["Registro datado: ciclo 5.","Cita a ficha da oficina.","Não data a reparação."]),
   source("Testemunho sem data",["Relata entrega antes da cópia.","Data de escrita desconhecida.","Sem documento independente."])
- ]),question:"Qual sequência pode ser sustentada sem converter uma alegação em data?",choices:Object.freeze([choice("events","Reparação e entrega: ciclo 2; cópia: ciclo 5."),choice("equal","Ficha: ciclo 2; cópia e testemunho: ciclo 5."),choice("bounded","Ficha ciclo 2 antes da cópia ciclo 5; entrega apenas relatada e data do testemunho desconhecida.")]),correct:"bounded"})
+ ]),question:"Qual sequência pode ser sustentada sem converter uma alegação em data?",choices:Object.freeze([choice("events","Reparação e entrega: ciclo 2; cópia: ciclo 5."),choice("equal","Ficha: ciclo 2; cópia e testemunho: ciclo 5."),choice("bounded","Ficha ciclo 2 antes da cópia ciclo 5; entrega apenas relatada e data do testemunho desconhecida.")]),correct:"bounded"}),...HISTORY_MORE_DOSSIERS
 ]);
 const empty=()=>({version:1,observed:HISTORY_STUDY_IDS.map(()=>0),verified:HISTORY_STUDY_IDS.map(()=>false),mistakes:0});
 const safeCopy=r=>({version:1,observed:HISTORY_STUDY_IDS.map((_,i)=>r.observed[i]??0),verified:HISTORY_STUDY_IDS.map((_,i)=>r.verified[i]??false),mistakes:r.mistakes});
 const count=m=>(m&1?1:0)+(m&2?1:0)+(m&4?1:0);
 export function validHistoryStudy(r,records={}){
  const newMastery=HISTORY_STUDY_IDS.slice(3).every((id,i)=>(records[id]?.stage??0)<8||r?.verified?.[i+3]===true);
- return newMastery&&(r===undefined||!!r&&typeof r==="object"&&!Array.isArray(r)&&Object.keys(r).length===4&&r.version===1&&Array.isArray(r.observed)&&[3,HISTORY_STUDY_IDS.length].includes(r.observed.length)&&Array.isArray(r.verified)&&r.verified.length===r.observed.length&&r.observed.every((m,i)=>Number.isInteger(m)&&m>=0&&m<=7&&typeof r.verified[i]==="boolean"&&(!r.verified[i]||m===7)&&(!m||records[HISTORY_STUDY_IDS[i]]?.stage>=3))&&Number.isInteger(r.mistakes)&&r.mistakes>=0&&r.mistakes<=9999);
+ return newMastery&&(r===undefined||!!r&&typeof r==="object"&&!Array.isArray(r)&&Object.keys(r).length===4&&r.version===1&&Array.isArray(r.observed)&&[3,5,9,HISTORY_STUDY_IDS.length].includes(r.observed.length)&&Array.isArray(r.verified)&&r.verified.length===r.observed.length&&r.observed.every((m,i)=>Number.isInteger(m)&&m>=0&&m<=7&&typeof r.verified[i]==="boolean"&&(!r.verified[i]||m===7)&&(!m||records[HISTORY_STUDY_IDS[i]]?.stage>=3))&&Number.isInteger(r.mistakes)&&r.mistakes>=0&&r.mistakes<=9999);
 }
 export const historyStudyAuthorized=(p,events)=>validHistoryStudy(p?.historyStudy,p?.records)&&(p?.historyStudy===undefined||events?.includes("orientation-first-year")===true);
 export function historyStudyView(progress,id){

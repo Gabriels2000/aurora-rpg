@@ -1,3 +1,4 @@
+import {DEFAULT_PLAYER_NAME,PLAYER_PORTRAIT,restorePlayerName,mountPlayerNameDialog} from "./player-profile.js";
 import {DISSIPATIO_LIBRARY_SECTOR,dissipatioLibraryLayout,dissipatioLibraryAction,mountDissipatioLibrary} from "./dissipatio-ambient.js";
 import {semesterExamView,semesterExamTeacherAction,semesterExamGrade} from "./year1-semester-exams.js";
 import {createDissipatioSelection} from "./defense-dissipatio-foundation.js";
@@ -626,6 +627,7 @@ let lanternGlass=null;
 let selectedHouse = null;
 const sectorManager = new SectorManager();
 let atriumSurfaceId=null,atriumReturn=false,residencePortalReturn=null;
+let playerName=DEFAULT_PLAYER_NAME;
 let hall = null, inside = false, garden = null, gardenActive = false, residence = null, residenceHouse = null, registration = 0, prepared = false;
 let academic=null,academicId=null,academicAccess=emptyAcademicAccess();
 let cloister=null,cloisterActive=false,lastCloisterDisposal=null;
@@ -771,6 +773,7 @@ try {
   const storySave = JSON.parse(localStorage.getItem("aurora-rpg-save-v1") || "null");
   if (storySave && storySave.version === 1 && Number.isInteger(storySave.questStep)) {
     questStep = Math.max(0, Math.min(6, storySave.questStep));
+    playerName=restorePlayerName(storySave.playerName);
     if (Number.isSafeInteger(storySave.actionDay) && storySave.actionDay > 0) actionDay = storySave.actionDay;
     if (Number.isInteger(storySave.actionBlockIndex) && storySave.actionBlockIndex >= 0 && storySave.actionBlockIndex < 13) actionBlockIndex = storySave.actionBlockIndex;
     spellUnlocked = Boolean(storySave.spellUnlocked);
@@ -817,8 +820,10 @@ try{playerVitals=normalizePlayerVitals(JSON.parse(localStorage.getItem("aurora-r
 const healthRecoveryOverlay=mountHealthRecoveryOverlay();
 let healthRecoveryPhase="idle",healthRecoveryDeadline=0,healthRecoveryTarget=null;
 const cornerHud = mountCornerHud({
+  onPortraitClick:()=>openPlayerProfile(),
   getState: () => ({
-    name: "Estudante",
+    name: playerName,
+    portraitUrl: PLAYER_PORTRAIT,
     hp: playerVitals.hp,
     maxHp: playerVitals.maxHp,
     house: selectedHouse || "Academia Aurora",
@@ -827,12 +832,23 @@ const cornerHud = mountCornerHud({
 });
 function updateCornerHud() {
   cornerHud.update({
-    name: "Estudante",
+    name: playerName,
+    portraitUrl: PLAYER_PORTRAIT,
     hp: playerVitals.hp,
     maxHp: playerVitals.maxHp,
     house: selectedHouse || "Academia Aurora",
     houseInitial: selectedHouse ? selectedHouse.slice(0, 1) : "A"
   });
+}
+let playerProfileDialog=null;
+function openPlayerProfile(){
+ if(restoring||transitionBusy||dialogOpen||document.querySelector("dialog[open]"))return;
+ playerProfileDialog??=mountPlayerNameDialog({getName:()=>playerName,clearInput:clearDirectionalInput,saveName:name=>{
+  const prior=playerName;playerName=name;
+  if(!saveStory()){playerName=prior;return false;}
+  updateCornerHud();return true;
+ }});
+ playerProfileDialog.open();
 }
 function savePlayerVitals(next=playerVitals) {
   try{localStorage.setItem("aurora-rpg-vitals-v1",JSON.stringify({version:1,...next,updatedAt:Date.now()}));return true;}catch{return false;}
@@ -1346,7 +1362,7 @@ function updateStoryUI() {
 let progressRestoreComplete = false;
 function storySnapshot(){
   const normalizedAcademic=normalizeAcademicAccess(academicAccess,academicBaseState());
-  return {version:1,questStep,spellUnlocked,litLanterns,selectedHouse,registration,actionDay,actionBlockIndex,actionMinute,arrivalDayClosed,...(calendarProgress?{calendarProgress}:{}),housingWing,lessonProgress,narrativeProgress,academicAccess:normalizedAcademic,ceremonyProgress,temporusBonded,campaignProgress,...(postCeremonyArrivalPending?{postCeremonyArrivalPending:true}:{}),updatedAt:Date.now()};
+  return {version:1,playerName,questStep,spellUnlocked,litLanterns,selectedHouse,registration,actionDay,actionBlockIndex,actionMinute,arrivalDayClosed,...(calendarProgress?{calendarProgress}:{}),housingWing,lessonProgress,narrativeProgress,academicAccess:normalizedAcademic,ceremonyProgress,temporusBonded,campaignProgress,...(postCeremonyArrivalPending?{postCeremonyArrivalPending:true}:{}),updatedAt:Date.now()};
 }
 function saveLessonProgress(next){
   if(restoring||!arrivalDayClosed||!arrivalComplete(getDayState())||!isValidLessonProgress(next)||!potionPracticeAuthorized(next,academicAccess.events)||!defensePracticeAuthorized(next,academicAccess.events)||!transfigurationPracticeAuthorized(next,academicAccess.events)||!astronomyPracticeAuthorized(next,academicAccess.events)||!herbologyPracticeAuthorized(next,academicAccess.events)||!historyStudyAuthorized(next,academicAccess.events)||!visualRhythmAuthorized(next,academicAccess.events)||!creatureStudyAuthorized(next,academicAccess.events))return false;
@@ -2646,6 +2662,12 @@ function visit(useLight = false) {
   hall.light(registration>=4);
   updateStoryUI(); renderMiniMap();
   speak(goal.line);
+  if(id==="register"){
+    const group=document.createElement("div");group.id="narrativeChoices";
+    const b=document.createElement("button");b.id="registrationPlayerName";b.type="button";b.textContent="Conferir nome: "+playerName;
+    b.style.cssText="min-height:44px;padding:8px;border:1px solid #d8bd80;border-radius:8px;background:#193d4d;color:#f4e7cf";
+    b.onclick=()=>{closeDialog();openPlayerProfile();};group.append(b);dialog.insertBefore(group,document.getElementById("dialogClose"));
+  }
 }
 function castLume() {
   if(inside&&atriumSurfaceId){if(!canCastSpell()||!spellUnlocked)return;return freeWandCast("lumen","Lumen · luz na varinha, sem alvo neste patamar.");}

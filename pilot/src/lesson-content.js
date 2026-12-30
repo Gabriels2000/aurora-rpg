@@ -1,3 +1,4 @@
+import {HISTORY_MORE_LESSONS} from "./history-more-lessons.js";
 import {POTION_MORE_LESSONS} from "./potion-more-lessons.js";
 import {HERBOLOGY_MORE_LESSONS} from "./herbology-more-lessons.js";
 import {DEFENSE_DISSIPATIO_LESSON} from "./defense-dissipatio-foundation.js";
@@ -219,6 +220,7 @@ export const LESSONS=freeze([
   ...POTION_MORE_LESSONS,
   ...LOTE8_MAGIC_EXTENSION_LESSONS,
   ...HISTORY_CONTINUATION_LESSONS,
+  ...HISTORY_MORE_LESSONS,
   ...RHYTHM_CONTINUATION_LESSONS,
   ...CREATURE_CONTINUATION_LESSONS,
   ...ASTRONOMY_CONTINUATION_LESSONS,

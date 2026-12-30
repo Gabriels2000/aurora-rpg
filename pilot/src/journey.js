@@ -1,3 +1,4 @@
+import {validPlayerName} from "./player-profile.js";
 import {creatureStudyAuthorized} from "./creature-study.js";
 import {validPortableRecovery} from "./lote8-health-recovery.js";
 import {visualRhythmAuthorized} from "./visual-rhythm-practice.js";
@@ -51,6 +52,7 @@ function check(data) {
   requireValid([null,"Aurora","Raizalta","Brumafria"].includes(story.selectedHouse));
   requireValid(Array.isArray(story.litLanterns)&&story.litLanterns.every(x=>["lantern1","lantern2","lantern3"].includes(x))&&new Set(story.litLanterns).size===story.litLanterns.length);
   requireValid(Number.isInteger(story.registration)&&story.registration>=0&&story.registration<=5);
+  requireValid(validPlayerName(story.playerName));
   if(story.questStep===6)requireValid(story.selectedHouse&&story.spellUnlocked&&story.litLanterns.length===3);
   if(pos.room==="hall"||story.registration)requireValid(story.questStep===6&&wallet?.cutsceneCompleted===true);
   requireValid(isCeremonyProgressValid(story.ceremonyProgress,story));
