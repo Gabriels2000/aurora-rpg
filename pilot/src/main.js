@@ -1162,7 +1162,8 @@ function renderTodayPanel() {
   todayClasses.replaceChildren(...(dayPlan?.lessons || []).map((name,index) => {
     const item=document.createElement("li"),scheduled=schoolClock({actionDay,actionBlockIndex:[2,4,6][index]}),site=arrivalDayClosed?YEAR1_TEACHING_SITES.find(s=>s.subject===scheduled.subject):null;
     const permitted=site&&(site.sector==="garden"?canVisitGarden():canAccessAcademicRoom(site.sector,site.room,getAcademicState()));
-    item.textContent=site?site.subject+" · "+site.teacher+" · "+site.label+(site.introductory?" (estação introdutória do Ano 1)":"")+(permitted?"":" · acesso requer autorização"):name;
+    const label=document.createElement("span");label.textContent=site?site.subject+" · "+site.teacher+" · "+site.label+(site.introductory?" (estação introdutória do Ano 1)":"")+(permitted?"":" · acesso requer autorização"):name;item.append(label);
+    if(site){const go=document.createElement("button");go.type="button";go.className="today-go-class";go.textContent=permitted?"Ir para a sala":"Ver rota";go.setAttribute("aria-label","Acompanhar aula de "+site.subject+" em "+site.label);go.addEventListener("click",()=>{guidedSector=site.sector;guideCache=null;todayPanel.hidden=true;todayToggle.setAttribute("aria-expanded","false");clearDirectionalInput();setStatus("Aula acompanhada: "+site.subject+" · siga a orientação até "+site.label+".");renderMiniMap();});item.append(go);}
     return item;
   }));
   const blocks = actionSchedule.schoolWeek.dailyBlocks || [];

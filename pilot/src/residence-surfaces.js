@@ -35,7 +35,10 @@ export function mountResidenceSurfaces(scene,house){
   for(const m of materials){m.diffuseTexture=texture;scales.set(m,scale);}
  }
  function map(mesh,m,x,y,z){
-  const s=scales.get(m);if(!s)return;
+  // Materials textured outside assign() (the hall's oak/brass CC0 maps)
+  // still get world-scale UVs: per-face 0..1 UVs stretched one tile over
+  // a 12m slab and packed it into a 5cm fillet. Same texture, even grain.
+  const s=scales.get(m)??(m?.diffuseTexture?0.5:0);if(!s)return;
   const p=mesh.getVerticesData(VertexBuffer.PositionKind),n=mesh.getVerticesData(VertexBuffer.NormalKind),uv=mesh.getVerticesData(VertexBuffer.UVKind);if(!p||!n||!uv)return;
   for(let i=0,j=0;i<p.length;i+=3,j+=2){
    const ax=Math.abs(n[i]),ay=Math.abs(n[i+1]),az=Math.abs(n[i+2]);

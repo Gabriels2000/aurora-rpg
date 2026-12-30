@@ -2,18 +2,29 @@
 // gaps that belong to the hinged picture and private residence thresholds.
 import {StandardMaterial,Color3} from "@babylonjs/core";
 import {layer} from "./scales/kit.js";
-function overhead(scene,parent,draw){
- let surface=null,mesh=null;
- function update(show){
-   if(show&&!mesh){
-     surface=new StandardMaterial("Aurora • madeiramento",scene);
-     surface.specularColor=Color3.Black();surface.maxSimultaneousLights=3;
-     const kit=layer(scene,parent,"Aurora • cornijas e cobertura",surface);
-     draw(kit);mesh=kit.finish();mesh.freezeWorldMatrix();
-   }
-   if(mesh&&mesh.isEnabled()!==show)mesh.setEnabled(show);
+function overhead(scene,parent,draw,eager=true){
+ // Build eagerly at sector load, disabled: building on first entry hitched
+ // the exact frame the player crossed the doorway. Same mesh, same draw.
+ // Residences keep the lazy build their triangle budget was measured with.
+ let surface=null,mesh=null,shown=false;
+ function build(){
+   surface=new StandardMaterial("Aurora • madeiramento",scene);
+   surface.specularColor=Color3.Black();surface.maxSimultaneousLights=3;
+   const kit=layer(scene,parent,"Aurora • cornijas e cobertura",surface);
+   draw(kit);mesh=kit.finish();mesh.freezeWorldMatrix();mesh.setEnabled(false);
  }
- return {update,dispose(){mesh?.dispose();surface?.dispose();mesh=null;surface=null;}};
+ if(eager)build();
+ function update(show){
+   if(show&&!mesh)build();
+   if(mesh&&shown!==show){shown=show;mesh.setEnabled(show);}
+ }
+ return {update,get shown(){return shown;},dispose(){mesh?.dispose();surface?.dispose();mesh=null;surface=null;}};
+}
+// Hysteresis gate: enter/exit thresholds differ so a player standing on a
+// boundary never flickers the ceiling, and leaving a room always hides it.
+function gate(enter,exit){
+ let on=false;
+ return (...args)=>{on=on?exit(...args):enter(...args);return on;};
 }
 function span({box,cyl},x,z,width,length,top,wood,accent,theme){
  const bays=Math.max(1,Math.round(length/4));
@@ -73,7 +84,7 @@ export function residenceCanopy(scene,root,house,walls,common,dorm,wing){
      for(const u of [a.old,a.near-.15])header(s*u,a.door,.32,2.38);
      make(s*(7.6+a.far)/2,2.93,a.far-7.6,11.61);
    }
- });
+ },false);
 }
 export function galleryCanopy(scene,parent,layout,rooms,walls){
  const sections=[-1,1].map(side=>overhead(scene,parent,kit=>{
@@ -93,8 +104,18 @@ export function galleryCanopy(scene,parent,layout,rooms,walls){
    }
    box(x,top,-45.2,width,.32,4.4,"303848");
    box(side*19,top+.01,-45,9.74,.32,20.6,"394759");
+   // Instanced pendant row down each wing corridor, same merged mesh.
+   for(let z=-57.5;z<=-33;z+=4.9){
+     kit.cyl(side*19,top-1.05,z,.07,1.55,"d3aa61",5);
+     kit.cyl(side*19,top-1.95,z,.62,.34,"ffd799",7,.62);
+   }
  }));
- return {update(p,near){sections.forEach((v,i)=>v.update(near&&p.z< -25&&p.x*(i?1:-1)>5));},dispose(){sections.forEach(v=>v.dispose());}};
+ // Only while the player is actually in that wing: the old x*side>5 test
+ // kept the wing roof hanging over the central gallery after leaving.
+ const gates=[-1,1].map(side=>gate(
+   (p,near)=>near&&p.x*side>13.2&&p.z<layout.south+1.4&&p.z>layout.north-1.4,
+   (p,near)=>near&&p.x*side>12.4&&p.z<layout.south+2.2&&p.z>layout.north-2.2));
+ return {update(p,near){sections.forEach((v,i)=>v.update(gates[i](p,near)));},dispose(){sections.forEach(v=>v.dispose());}};
 }
 // Central reception/gallery ceiling, near view only: slab, beams and the
 // clerestory band above the low cutaway walls, from the atrium front wall
@@ -111,10 +132,23 @@ export function receptionCanopy(scene,parent){
      box(side*3.1,(top+3.65)/2,z1+2,.36,top-3.65,4,"73808a");
    }
    box(0,(top+3.65)/2,z1,28.6,top-3.65,.36,"73808a");
-   for(let at=z0+2.2;at<z1;at+=4.6){
+   // Coffered central gallery/reception ceiling: instanced longitudinal and
+   // cross beams plus a pendant row, all in the one existing merged mesh.
+   for(const bx of [-10.2,-3.4,3.4,10.2])box(bx,top-.30,z,.26,.30,length,"5e392e");
+   for(let at=z0+2.2;at<z1;at+=2.3){
      box(0,top-.34,at,28.2,.39,.32,"5e392e");
      box(0,top-.62,at,.5,.18,.5,"d3aa61");
+     for(const bx of [-6.8,6.8])box(bx,top-.55,at,.34,.14,.34,"d3aa61");
+   }
+   for(let at=z0+4.5;at<z1-1;at+=4.6){
+     kit.cyl(0,top-1.0,at,.07,1.35,"d3aa61",5);
+     kit.cyl(0,top-1.82,at,.66,.36,"ffd799",7,.62);
    }
  });
- return {update(p,near){section.update(near&&p.z>-41);},dispose(){section.dispose();}};
+ // Bounded to the central space it covers: previously z>-41 alone kept this
+ // slab enabled inside the wing rooms and at the south exit after leaving.
+ const inside=gate(
+   (p,near)=>near&&Math.abs(p.x)<14.6&&p.z>-41.5&&p.z<-10.6,
+   (p,near)=>near&&Math.abs(p.x)<15.4&&p.z>-42.3&&p.z<-9.8);
+ return {update(p,near){section.update(inside(p,near));},dispose(){section.dispose();}};
 }
