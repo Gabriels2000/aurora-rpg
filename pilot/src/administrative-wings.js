@@ -35,25 +35,42 @@ export const offices=[-1,1].map(side=>{
     add("desk",16.55,-23.25,.62,.62);
   }
   for(const x of [15.8,18.6,21.4,24.2])add(director?"library":"files",x,-25.23,2.7,.8);
+  // Expansão lateral triplicada (pedido Gabriel): diretoria mágica com
+  // mezanino/escadaria e secretaria longa de arquivo. Corredor z=-17.05 livre.
+  if(director){
+    add("desk",31,-22.4,5.2,1.8);
+    for(const x of [29.4,32.6])add("chair",x,-20.4,.9,.9);
+    add("chair",31,-24.2,1.15,.95);
+    add("relic",36.8,-16.2,1.2,1.2);add("relic",28.2,-24.6,1,1);
+    for(const x of [28.6,31.4,34.2,37])add("library",x,-25.23,2.7,.8);
+    add("bench",34.5,-15.4,3.2,.85);add("chair",37.8,-21.5,.95,.95);add("chair",37.8,-23.7,.95,.95);
+    add("desk",36.6,-22.6,1.1,1.1);
+  }else{
+    add("counter",31.5,-20.3,9.5,1.3);
+    for(const x of [28,31,34,37])add("bench",x,-15.45,2.3,.8);
+    for(const x of [28.6,31.4,34.2,37])add("files",x,-25.23,2.7,.8);
+    for(const z of [-22.6,-23.9]){add("files",38.6,z,1.5,.85);add("chair",27.6,z,.86,.88);}
+    add("desk",35.5,-23.6,3.4,1.4);
+  }
   const walls=[
-    [20,-25.88,12.8,.28],[20,-14.12,12.8,.28],[26.25,-20,.3,11.8],
+    [26.6,-25.88,26.1,.28],[26.6,-14.12,26.1,.28],[39.35,-20,.3,11.8],
     [13.82,(-26+officeBay.min)/2,.21,26+officeBay.min],
     [13.82,(-14+officeBay.max)/2,.21,-14-officeBay.max]
   ].map(([x,z,w,d])=>({x:x*side,z,w,d,bounds:area(x-w/2,x+w/2,z-d/2,z+d/2)}));
   return {side,director,walls,furniture,
-    floor:area(13.68,26.35,-26,-14),threshold:area(12.7,14.55,officeBay.min,officeBay.max)};
+    floor:area(13.68,39.5,-26,-14),threshold:area(12.7,14.55,officeBay.min,officeBay.max)};
 });
 export function drawOffices({box,cone,orb,picture,stone,oak,brass,walnut,shadow,blue,leaf,wine,ivory,ember,ice}){
   for(const {side,director,walls,furniture} of offices){
     const cloth=director?wine:blue;
-    box(oak,side*19.97,-.105,-20,12.84,.201,12);
+    box(oak,side*26.59,-.105,-20,26.1,.201,12);
     box(brass,side*13.77,.017,-16.95,.53,.034,2.78);
     for(const {x,z,w,d} of walls){
       box(stone,x,.54,z,w,1.08,d);
       box(walnut,x,.15,z,w+.06,.30,d+.06);
       box(brass,x,1.07,z,w+.05,.075,d+.05);
     }
-    box(cloth,side*20,.011,-20,10.4,.022,8.9);
+    box(cloth,side*26.6,.011,-20,23.6,.022,8.9);
     for(const x of [14.96,25.04])box(brass,side*x,.026,-20,.055,.01,8.64);
     for(const z of [-24.27,-15.73])box(brass,side*20,.026,z,10.1,.01,.055);
     for(const z of [-18.48,-15.42]){
@@ -165,6 +182,45 @@ export function drawOffices({box,cone,orb,picture,stone,oak,brass,walnut,shadow,
     for(const x of [16.4,20,23.6]){
       box(brass,side*x,2.55,-14.32,.10,.42,.12);
       cone(ember,side*x,2.92,-14.48,.24,.36,.42,8);
+    }
+    // --- Expansão triplicada: mezanino com escadaria interna (2 níveis),
+    // itens mágicos flutuantes/escondidos e secretaria longa de arquivo.
+    box(walnut,side*33,3.35,-24.1,13,.22,3.4); // laje do mezanino
+    for(let x=27;x<=39;x+=1.5)box(brass,side*x,3.95,-22.55,.07,1.0,.07);
+    box(oak,side*33,4.42,-22.55,13,.09,.12);
+    for(let i=0;i<9;i++)box(oak,side*(38.6-i*.42),.2+i*.37,-18.6,1.5,.16,.95); // escadaria viva
+    for(let i=0;i<9;i++)box(brass,side*(38.6-i*.42),.62+i*.37,-18.05,.06,.7,.06);
+    if(director){
+      // Globo estelar, relógio temporal, espelho de memórias, lareira, orbe, baús
+      orb(ice,side*33,1.75,-21.6,.85,.85,.85);
+      cone(walnut,side*33,.65,-21.6,.5,.9,1.3,8);
+      for(const a of [0,1.05,2.1])box(brass,side*33,1.75,-21.6,.05,1.9,.05).rotation.z=a;
+      box(walnut,side*38.9,2.6,-20,.35,3.6,1.5);
+      orb(ivory,side*38.68,3.3,-20,.62,.62,.18);
+      box(shadow,side*38.62,3.3,-20,.06,.5,.06).rotation.x=.7;
+      box(brass,side*38.68,1.9,-20,.3,.75,.3).rotation.x=Math.PI/4;
+      box(walnut,side*30,2.7,-14.45,2.2,3.1,.18);
+      box(ice,side*30,2.7,-14.32,1.85,2.75,.08);
+      box(ember,side*30,2.7,-14.26,.5,.5,.05).rotation.z=Math.PI/4;
+      box(stone,side*35.5,.85,-14.55,2.6,1.7,.7);
+      cone(ember,side*35.5,.62,-14.35,.75,1.0,.8,8);
+      box(walnut,side*35.5,1.85,-14.5,2.9,.18,.85);
+      for(const x of [27.6,37.9]){box(walnut,side*x,.42,-15.15,1.25,.84,.8);box(brass,side*x,.88,-15.15,1.3,.14,.85);box(ember,side*x,.55,-14.72,.2,.2,.06).rotation.z=Math.PI/4;}
+      // Livros e itens sobrenaturais flutuando, alguns escondidos no mezanino
+      for(let i=0;i<10;i++){
+        const x=28+i*1.15,y=2.5+((i*37)%10)*.16,z=-19.5-((i*53)%10)*.42;
+        box([wine,blue,leaf,ivory][i%4],side*x,y,z,.42,.09,.3).rotation.y=i*.7;
+        if(i%3===0)orb(ember,side*x,y+.42,z,.13,.13,.13);
+      }
+      for(let i=0;i<6;i++)box([wine,leaf,blue][i%3],side*(28.5+i*1.9),3.85,-24.6,.5,.75,.16);
+      for(const dx of [-4.5,0,4.5])picture(side*33+dx,5.6,-25.58,dx>0?1:0,1.6,2.1);
+      for(const x of [29,33,37]){box(shadow,side*x,5.1,-14.4,1.5,3.0,.16);box(ember,side*x,5.1,-14.28,1.25,2.75,.1);box(brass,side*x,5.1,-14.2,.07,2.8,.07);}
+    }else{
+      // Secretaria longa: balcão contínuo, arquivo, velas de bancada, espera
+      for(let x=27.4;x<=38.6;x+=1.6){box(ivory,side*x,1.32,-20.3,.8,.05,.55);cone(ember,side*x+.5,1.62,-20.65,.16,.3,.3,8);}
+      for(let i=0;i<8;i++)box([blue,ivory,leaf][i%3],side*(28.4+i*1.45),3.85,-24.6,.55,.8,.18);
+      for(const dx of [-4.5,0,4.5])picture(side*33+dx,5.6,-25.58,2,1.6,2.1);
+      for(const x of [29,33,37]){box(shadow,side*x,5.1,-14.4,1.5,3.0,.16);box(ice,side*x,5.1,-14.28,1.25,2.75,.1);box(brass,side*x,5.1,-14.2,.07,2.8,.07);}
     }
     // Framed plaques on the east wall between the side bays.
     for(const z of [-22.9,-20,-17.1]){

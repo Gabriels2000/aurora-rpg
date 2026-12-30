@@ -20,7 +20,7 @@ for(const o of offices){
   assert.equal(hallLocation(19*s,-17).id,o.director?"director":"registry");
   const data=backup(pos("hall",19*s,-17),base);
   assert.deepEqual(validatePortableJourney(structuredClone(data)),data);
-  assert(blocked(27*s,-17));
+  assert(!blocked(27*s,-17));assert(blocked(40.5*s,-17));
   assert.throws(()=>validatePortableJourney(backup(pos("hall",99*s,-17),base)));
   assert(blocked(13.64*s,-22));
 }

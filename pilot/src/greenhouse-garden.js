@@ -17,7 +17,7 @@ const greenhouseWalls=greenhouses.flatMap(({x})=>[
   rect(x-4.3,x-4.05,-5.8,2.7),rect(x+4.05,x+4.3,-5.8,2.7),rect(x-4.3,x+4.3,-5.8,-5.55),
   rect(x-4.3,x-1.45,2.4,2.7),rect(x+1.45,x+4.3,2.4,2.7)
 ]);
-export const gardenGate=Object.freeze({id:"garden-gate",label:"Portão dos Jardins",x:9.5,z:10.85,radius:1.5});
+export const gardenGate=Object.freeze({id:"garden-gate",label:"Portão dos Jardins — toque para entrar",x:9.5,z:10.85,radius:2.6});
 export const gardenReturn=Object.freeze({id:"garden-return",label:"Voltar ao pátio",x:0,z:6.2,radius:1.75});
 export const gardenSpawn=Object.freeze({x:0,z:5.25});
 export const gardenCourtSpawn=Object.freeze({x:9.5,z:10.1});

@@ -19,10 +19,12 @@ export function writeCameraPreferences(storage,value){try{storage?.setItem(CAMER
 export function nearCameraZone(room,p,plan){
  // All loaded sectors may use the same camera. Geometry and permissions are
  // authoritative; unavailable plans and sealed rooms remain ineligible.
- if(typeof room!=="string"||!positionFinite(p)||!plan?.walkable?.length)return false;
+ if(typeof room!=="string"||!positionFinite(p)||!plan)return false;
  const contains=(r)=>[r?.minX,r?.maxX,r?.minZ,r?.maxZ].every(Number.isFinite)&&p.x>=r.minX&&p.x<=r.maxX&&p.z>=r.minZ&&p.z<=r.maxZ;
  if(plan.rooms?.some(r=>r.locked===true&&contains(r)))return false;
- return plan.walkable.some(contains);
+ // Terceira pessoa em todo lugar jogável: walkable ou bounds do setor
+ // (pátio/jardim nem sempre expõem walkable ao controlador).
+ return (plan.walkable??[]).some(contains)||contains(plan.bounds);
 }
 export function nearMovementBasis(alpha){
  // ArcRotateCamera stands on (+cos alpha,+sin alpha) in X/Z.

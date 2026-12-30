@@ -118,7 +118,18 @@ export function mountLote8CameraMenu({controller,canvas,doc=document,win=window,
  label.append(select);
  const note=doc.createElement("p");note.id="cameraNearNote";note.setAttribute("aria-live","polite");
  const anchor=doc.getElementById("cameraZoom");
- if(anchor){anchor.after(button,reset,up,label,note);}else host.append(button,reset,up,label,note);
+ if(anchor){anchor.after(reset,up,label,note);}else host.append(reset,up,label,note);
+ // Terceira pessoa visível no HUD (não enterrada em Opções) + paisagem.
+ const rotate=doc.getElementById("cameraRotate");
+ if(rotate?.parentElement)rotate.after(button);else host.append(button);
+ const landscape=doc.createElement("button");landscape.id="landscapeMode";landscape.type="button";landscape.className="chip";landscape.textContent="Paisagem";
+ landscape.setAttribute("aria-label","Tela cheia em paisagem");
+ landscape.addEventListener("click",async()=>{
+  try{await doc.documentElement.requestFullscreen?.();}catch{}
+  try{await win.screen?.orientation?.lock?.("landscape");}catch{}
+  note.textContent="Paisagem: se não girar, desative o bloqueio de rotação e gire o aparelho.";
+ });
+ button.after(landscape);
  let lastSignature="";
  function refresh(){
   const s=controller.snapshot(),near=s.mode==="near",signature=[near,s.available,s.reason,s.owner,s.transition,s.sensitivity,s.lookUpAvailable].join("|");
@@ -154,5 +165,5 @@ export function mountLote8CameraMenu({controller,canvas,doc=document,win=window,
  button.addEventListener("click",toggle);reset.addEventListener("click",center);up.addEventListener("click",lookUp);select.addEventListener("change",change);
  win.addEventListener("keydown",keyboard);panel?.addEventListener("toggle",onPanel);
  refresh();
- return {refresh,dispose(){win.removeEventListener("keydown",keyboard);panel?.removeEventListener("toggle",onPanel);button.remove();reset.remove();up.remove();label.remove();note.remove();doc.body.classList.remove("camera-near-mode");}};
+ return {refresh,dispose(){win.removeEventListener("keydown",keyboard);panel?.removeEventListener("toggle",onPanel);button.remove();landscape.remove();reset.remove();up.remove();label.remove();note.remove();doc.body.classList.remove("camera-near-mode");}};
 }

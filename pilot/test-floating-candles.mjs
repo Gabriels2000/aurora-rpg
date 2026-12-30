@@ -1,0 +1,20 @@
+import assert from "node:assert/strict";
+import {candleGrid,CANDLE_SPACING} from "./src/floating-candles.js";
+import {plan} from "./src/reception.js";
+import {offices} from "./src/administrative-wings.js";
+import {seatActors,publicSeatTarget,GENERIC_SEAT_COUNT} from "./src/public-seats.js";
+const pts=candleGrid([{minX:0,maxX:10,minZ:0,maxZ:10}],()=>false);
+assert(pts.length>=12,"grade 2m");
+for(const p of pts)assert(p.x>=0&&p.x<=10&&p.z>=0&&p.z<=10);
+assert.equal(candleGrid([{minX:0,maxX:10,minZ:0,maxZ:10}],()=>true).length,0);
+const hall=candleGrid(plan.walkable,()=>false);
+assert(hall.length>300,"velas no térreo: "+hall.length);
+assert.equal(CANDLE_SPACING,2);
+// Expansão: diretoria/secretaria triplicadas em largura útil
+for(const o of offices)assert(o.floor.maxX-o.floor.minX>25,"floor expandido");
+assert(GENERIC_SEAT_COUNT>=40,"assentos genéricos: "+GENERIC_SEAT_COUNT);
+const hallSeats=seatActors("hall",plan);
+assert(hallSeats.length>=20);
+assert.equal(publicSeatTarget("hall",hallSeats[0].id).kind,"sit");
+assert(seatActors("garden").length>=10&&seatActors("court").length>=4);
+console.log("FLOATING_CANDLES_SEATS_EXPANSION_PASS",{hallCandles:hall.length,seats:GENERIC_SEAT_COUNT});

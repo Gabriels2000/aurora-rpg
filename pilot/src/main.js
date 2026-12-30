@@ -10,6 +10,7 @@ import {createDissipatioSelection} from "./defense-dissipatio-foundation.js";
 import {fundamentalTeacherOffer,fundamentalTeacherAction,fundamentalAdmitted} from "./fundamental-admission.js";
 import {yearEncounterOffer,yearEncounterAction,yearEncounterTeacherFocus} from "./year1-encounters.js";
 import {mountScenicGround} from "./scenic-ground.js";
+import {createFloatingCandles} from "./floating-candles.js";
 import {scaleCast,canReviewForm} from "./scales/rehearsal.js";
 import {galleryHeight} from "./scales/fundamental.js";
 import {mountStudentMotion} from "./diorama-motion.js";
@@ -126,7 +127,7 @@ import {houseResidences,residenceById,residencePlan,residenceBlocked,residenceLo
   canEnterResidence,canUseResidenceBed,residenceInteractions} from "./house-residence.js";
 import {residenceWings,wingById,wingAssignmentAllowed,canEnterPrivateWing} from "./residence-wings.js";
 import {createResidencePoseRig,residencePoseTarget,canStartResidencePose} from "./residence-pose.js";
-import {publicSeatTarget,canStartPublicSeat} from "./public-seats.js";
+import {publicSeatTarget,canStartPublicSeat,seatActors} from "./public-seats.js";
 import {postArrivalObjective} from "./arrival-objective.js";
 import {calendarProgressValid,calendarAction,academicPeriodStatus,academicRestStatus,calendarForNightStart,advanceAcademicExploration} from "./lote8-calendar.js";
 import {applyVisualRhythmAction,visualRhythmAuthorized} from "./visual-rhythm-practice.js";
@@ -273,6 +274,7 @@ function applyRenderScale(mode) {
 const scene = new Scene(engine);
 const scenicGround=mountScenicGround(scene);
 scenicGround.set("court",ARRIVAL_EXTENSION_BOUNDS);
+const floatingCandles=createFloatingCandles(scene);
 scene.clearColor = new Color4(0.075, 0.13, 0.18, 1);
 scene.fogMode = Scene.FOGMODE_EXP2;
 scene.fogDensity = 0.0038;
@@ -690,7 +692,7 @@ function researchInteractionActors(base,tick){
 function canEnter() {
   return questStep === 6 && ["Aurora","Raizalta","Brumafria"].includes(selectedHouse) && prepared && spellUnlocked && litLanterns.length === 3;
 }
-function canVisitGarden(){return canEnter()&&registration===5;}
+function canVisitGarden(){return registration===5;}
 function ceremonyState(){return {questStep,registration,selectedHouse,spellUnlocked,litLanterns};}
 function canVisitCeremony(){return canEnterCeremony(ceremonyState());}
 function canVisitCloister(){return cloisterAuthorized(storySnapshot(),narrativeWallet());}
@@ -1855,6 +1857,7 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
     else system.start();
   }
   scenicGround.set(academic?.plan.forbidden?"academic-floor-6-forbidden-depth":activeRoom(),localPlan()?.bounds??ARRIVAL_EXTENSION_BOUNDS,isInteriorSector());
+  floatingCandles.set(activeRoom(),localPlan()??{walkable:[ARRIVAL_EXTENSION_BOUNDS]},{interior:isInteriorSector(),blocked:(x,z)=>isMovementBlocked(x,z),floorY:0});
   scene.fogMode = hasLocalSector() || activeQualityPreset==="low" ? Scene.FOGMODE_NONE : Scene.FOGMODE_EXP2;
   scene.clearColor = isInteriorSector() ? new Color4(.042,.066,.102,1) : (gardenActive||cloisterActive||districtId)?new Color4(.065,.14,.17,1):new Color4(.075,.13,.18,1);
   applyResearchNight();
@@ -2975,7 +2978,7 @@ function residenceRestDialogue(actor){
   const room=activeRoom(),wing=privateWingFor(residenceHouse),publicTarget=publicSeatTarget(room,actor?.id),target=publicTarget??residencePoseTarget(actor?.id,wing);
   if(!target)return false;
   const permitted=()=>!pauseMovement&&!restoring&&!transitionBusy&&activeRoom()===room&&(publicTarget?canStartPublicSeat({
-    room,actor,target,position:player.position,authorized:cloisterActive?canVisitCloister():districtId?canVisitDistrict(districtId):false
+    room,actor,target,position:player.position,authorized:actor?.kind==="seat"?true:cloisterActive?canVisitCloister():districtId?canVisitDistrict(districtId):false
   }):residenceHouse&&canStartResidencePose({
     actor,target,position:player.position,authorized:canVisitResidence(residenceHouse),ownHouse:canUseResidenceBed(residenceHouse,selectedHouse),wing:privateWingFor(residenceHouse),blocked:(x,z)=>residenceBlocked(residenceHouse,x,z,privateWingFor(residenceHouse))
   }));
@@ -3102,6 +3105,7 @@ function interact() {
     if(door&&nearbyActor?.id===door.id)return changeRoom(false,false,null,door.destination,atriumReturnTarget(door.destination,state));
     return speak("Grande Átrio • Siga pelos patamares. Os níveis seguintes exigem as permissões correspondentes; retorne pela mesma escada.");
   }
+  if(nearbyActor?.kind==="seat"&&publicSeatTarget(activeRoom(),nearbyActor.id))return residenceRestDialogue(nearbyActor);
   if(corujalActive){
     if(corujalumeDialogue(nearbyActor))return;
     if(nearbyActor?.id==="corujal-exit")return changeRoom(false,false,null,CORUJAL_PARENT);
@@ -4420,7 +4424,7 @@ scene.onBeforeRenderObservable.add(() => {
   collider.position.y=player.position.y+.86;
   // Smoothly keep the protagonist in frame without changing camera rotation,
   // input basis, collision resolution, action-block time, or render quality.
-  updateCameraFollow(dt);
+  updateCameraFollow(dt);floatingCandles.update(player.position,now);
   if(!hasLocalSector()){courtExterior?.updateVisibility(camera.position,player.position);gardenGateway?.update(now);}
   if(arrivalLumenDemo?.update(now)&&arrivalLumenDemo.status().observed)arrivalLumenLessonUI.responseObserved();
   updateLumen(now,dt);
@@ -4431,7 +4435,7 @@ scene.onBeforeRenderObservable.add(() => {
   const verticalActor=inside&&atriumSurfaceId?atriumDoorAvailable(atriumSurfaceId,player.position.x,player.position.z,getAcademicState()):null;
   const baseActors=inside&&atriumSurfaceId?(verticalActor?[verticalActor]:[]):corujalActive?[...corujalPlan.actors,...(corujal?.encounterActors??[])]:ceremonyActive?ceremonyPlan.actors:academicId?academicLocalActors():residenceHouse?residenceInteractions(residenceHouse,privateWingFor(residenceHouse)):districtId?districtById(districtId).actors:cloisterActive?cloisterActors:gardenActive?[...(garden?.interactionActors||gardenActors),...(garden?.lumifelis?.actors??[]),...(garden?.pirilampo?.actors??[]),...(garden?.raposa?.actors??[])]:inside?activeHallInteractionActors():storyActors;
   const preferredId=inside&&!atriumSurfaceId&&registration<5?errands[registration]?.target:null;
-  nearbyActor=contextualActor(temporusInteractionActors(researchInteractionActors(baseActors,frameCount)),player.position,{
+  nearbyActor=contextualActor(temporusInteractionActors(researchInteractionActors([...baseActors,...seatActors(activeRoom(),localPlan())],frameCount)),player.position,{
     preferredId,blocked:isMovementBlocked,eligible:actor=>actor.kind!=="grand-stair-landing"||grandStairLandingAvailable(actor,player.position.x,player.position.z)
   });
   nearbyLantern = null;
