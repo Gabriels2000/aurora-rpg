@@ -61,14 +61,17 @@ for(const room of ["hall","garden"]){
  assert.equal(world.actors.length,expected.length);assert(world.snapshot().triangles<1200&&world.snapshot().meshes<=expected.length*3);
  assert(scene.lights.length===0&&scene.textures.length===0);
  for(const t of expected){
-  const initial=world.snapshot().entries.find(e=>e.id===t.id),delay=["refectio_minor","aeris_levitas"].includes(t.spell)?SUPERVISED_RESPONSE_DELAY_MS:0;world.animate(t.id,0);if(delay){world.update(delay-1);assert.equal(world.snapshot().entries.find(e=>e.id===t.id).amount,0);}world.update(delay+675);
+  const initial=world.snapshot().entries.find(e=>e.id===t.id),delay=["refectio_minor","aeris_levitas","flamma_minor","sphaera","custodia_minor"].includes(t.spell)?SUPERVISED_RESPONSE_DELAY_MS:0;world.animate(t.id,0);if(delay){world.update(delay-1);assert.equal(world.snapshot().entries.find(e=>e.id===t.id).amount,0);}world.update(delay+675);
   const midway=world.snapshot().entries.find(e=>e.id===t.id);assert.equal(midway.amount,.5);
   world.update(delay+1350);const final=world.snapshot().entries.find(e=>e.id===t.id);assert.equal(final.amount,1);
   if(t.spell==="refectio_minor"){assert(initial.fragmentGap>.4&&midway.fragmentGap>.18&&midway.fragmentGap<.24);assert(final.fragmentGap<.001&&final.fragmentCount===3);}
   if(t.spell==="aeris_levitas"){assert(midway.level>.23);assert(final.level<.001&&final.peakHeight>.23&&final.markY>.21);}
+  if(t.spell==="flamma_minor"){assert(initial.indicatorLevel<.04&&midway.indicatorLevel>.5&&midway.indicatorLevel<.55&&final.indicatorLevel===1);}
+  if(t.spell==="sphaera"){assert(initial.shapeX<.6&&initial.shapeY>1.4&&midway.shapeX>.77&&midway.shapeY>1.2);assert(final.shapeX===1&&final.shapeY===1&&final.shapeZ===1);}
+  if(t.spell==="custodia_minor"){assert(!initial.shieldVisible&&initial.pulseZ>.14&&midway.shieldVisible&&midway.pulseZ<-.04);assert(!final.shieldVisible&&final.deflected&&final.pulseZ>.14&&final.markX>.06);}
  }
- world.refresh(undefined);assert(world.snapshot().entries.every(e=>e.amount===0));world.refresh(record);assert(world.snapshot().entries.every(e=>e.amount===1));for(const e of world.snapshot().entries){if(e.id==="castle-refectio-reading-disc")assert(e.fragmentGap<.001);if(e.id==="castle-aeris-calibration")assert(e.level<.001&&e.markY>.21);}
+ world.refresh(undefined);assert(world.snapshot().entries.every(e=>e.amount===0));world.refresh(record);assert(world.snapshot().entries.every(e=>e.amount===1));for(const e of world.snapshot().entries){if(e.id==="castle-refectio-reading-disc")assert(e.fragmentGap<.001);if(e.id==="castle-aeris-calibration")assert(e.level<.001&&e.markY>.21);if(e.id==="castle-flamma-club-disc")assert(e.indicatorLevel===1);if(e.id==="castle-sphaera-club-model")assert(e.shapeX===1&&e.shapeY===1&&e.shapeZ===1);if(e.id==="castle-custodia-reading-plate")assert(!e.shieldVisible&&e.markX>.06);}
  world.dispose();assert.equal(scene.meshes.length,0);assert.equal(scene.materials.length,0);
 }
 engine.dispose();
-console.log("CASTLE_MAGIC_5_AUTHORIZED_ENVIRONMENTAL_TARGETS_ROUTE_OBSTACLE_SAVE_ATLAS_DISPOSAL_PASS");
+console.log("CASTLE_MAGIC_8_AUTHORIZED_ENVIRONMENTAL_TARGETS_ROUTE_OBSTACLE_SAVE_ATLAS_DISPOSAL_PASS");
