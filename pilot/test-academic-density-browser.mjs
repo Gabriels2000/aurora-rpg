@@ -35,7 +35,7 @@ async function capture(p,label){await waitNext(p);const s=await snapshot(p);budg
 async function walkX(p,key,target){await waitMovementReady(p);const before=await snapshot(p),greater=target>before.player[0];await p.keyboard.down(key);try{
  await p.waitForFunction(key=>window.__auroraDebug.input.right===(key==='a'?-1:1),key,{timeout:5000});
  await p.waitForFunction(({target,greater})=>greater?window.__auroraDebug.player.position.x>=target:window.__auroraDebug.player.position.x<=target,{target,greater},{timeout:40000,polling:50});
- }finally{await p.keyboard.up(key);}const after=await snapshot(p);assert(Math.abs(after.player[0]-before.player[0])>.5);assert(Math.abs(after.player[2]-before.player[2])<.4);report.walks.push({key,before:before.player,after:after.player});return after;}
+ }finally{await p.keyboard.up(key);}const after=await snapshot(p);const dx=after.player[0]-before.player[0],dz=after.player[2]-before.player[2],fx=before.target[0]-before.camera[0],fz=before.target[2]-before.camera[2],length=Math.hypot(fx,fz);const cross=Math.abs((dx*fx+dz*fz)/length);report.walks.push({key,before:before.player,after:after.player,cameraRightCrossError:cross});assert(Math.abs(dx)>.5);assert(cross<.15,JSON.stringify({key,dx,dz,fx,fz,cross}));return after;}
 const roomOf=a=>academicLocation(sector,a[0],a[2],plan).id;
 async function setNear(p){await waitMovementReady(p);await p.locator('#renderCanvas').focus();await p.keyboard.press('c');await p.waitForFunction(()=>{const d=window.__auroraDebug,m=d.getCameraModeStatus();return m.mode==='near'&&!m.transition&&d.camera.mode===0;},null,{timeout:30000,polling:70});await waitNext(p);}
 async function lesson(p,roomId,needsOrientation){
