@@ -20,3 +20,62 @@ Build completo por etapas. `npm run build` interrompido em test-exclusions por E
 
 ## L8-CODEX-VIS-002 • Codex • parcial
 Base 9aeb2521a64e2350faf744826d9de1ebd9bd24eb. Relevo 3D da entrada no pátio, sem interferir na campanha.
+
+### L8-CODEX-VIS-002 • implementação e validação parcial
+
+- Visual 0dd4917 e 8d91435. Pátio a 45° na clássica, luzes externas e internas recalibradas, portal com bandeiras, molduras de pedra e cobre, vitrais e almofadas de cedro. A primeira tentativa ocultou o vidro ao retirar faces. Correção validada no pátio com 59.775 triângulos estáticos e 25 chamadas da geometria do pátio. Duas luzes e 34,90 MiB na amostra, de 40 a 56 draws da cena.
+- Movimento aditivo no rig do aluno durante parada, caminhada, mudança de direção e desnível. Respiração, postura e balanço do casaco usam os ossos existentes. O efeito é removido após o quadro. Pausa durante CastLume, poses exclusivas ou movimento reduzido. Nenhum novo clipe Blender. Não foram concluídas todas as ações de aula.
+- Pregas de túnicas instanciadas, dobra e paleta das folhas, frisos nos livros, molduras e detalhes internos em quatro pinturas do atlas, frisos da escada e impulso de lançamento/resposta de magia. Não há comprovação individual dos 24 retratos nem dos seis fantasmas.
+- PASS em test-diorama-motion, test-lote8-npc-art, test-lote8-magic-effects, test-enchanted-ambient, test-grand-staircase, test-potion-pour-rig, test-residence-pose e test-cast-presentation.
+- [Pátio](visuais/run0.png) e [movimento](visuais/movimento.mp4), quadros nativos do canvas em 640×360 com zoom de inspeção, sem UI. Vídeo com 50 quadros a 15 fps de reprodução. [Pinturas](visuais/hall3.png) em câmera de inspeção.
+
+### L8-CODEX-VIS-003 • interiores e passagem • parcial
+
+Incorporei a correção de Transfiguração do Dot 09ba5fb como 2443d30. Terceira pessoa em dbb1a54, b867631. A tecla C continua alternando as vistas. A altura inicial do olho no Átrio caiu de 2,49 para 1,57 m para incluir a galeria e o vitral. A diagonal de 45° expunha cortes nas alas internas, por isso foi mantida apenas no exterior. O teste de setores revelou uma malha residual ao sair da perspectiva. Agora o módulo libera essa malha e respeita os interiores especiais ativos.
+
+A envolvente acadêmica usa paredes e vãos da planta, frisos, lintéis, travessas, tetos, bandeiras no Salão e tramas de madeira na Biblioteca. Uma malha opcional em 11 setores, máximo 4.032 triângulos no ensaio. O subsolo mantém seu módulo próprio. Não confundir a validação de planta com validação artística individual. A malha de perspectiva é adicional às estatísticas estáticas do setor. O teste dos 52 recintos e rotas foi executado com NullEngine. Nenhum desbloqueio novo.
+
+| Captura do canvas 960×540 | Draws | Luzes | MiB estimados | FPS informado | p50 / p95 / p99 em ms |
+|---|---:|---:|---:|---:|---|
+| [Átrio clássico, base](visuais/oldclassic.png) | 26 | 3 | 34,41 | 0,69 | 629 / 2151 / 2151 |
+| [Átrio perto, base](visuais/oldnear.png) | 58 | 3 | 34,42 | 1,22 | 465 / 1626 / 2151 |
+| [Átrio clássico, b867631](visuais/finalclassic.png) | 62 | 3 | 34,41 | 0,79 | 686 / 1596 / 1596 |
+| [Átrio perto, b867631](visuais/finalnear.png) | 74 | 3 | 34,42 | 1,35 | 462 / 1292 / 1596 |
+| [Caminhada, b867631](visuais/finalwalk.png) | 75 | 3 | 34,42 | 1,38 | 381 / 1596 / 1713 |
+| [Acesso ao Grande Salão, dbb1a54](visuais/alanear.png) | 38 | 3 | 31,33 | 1,51 | 435 / 1378 / 2226 |
+
+Átrio x=0 z=-47, ala x=0 z=-25. Chromium SwiftShader com escala 1 na captura. Os FPS e percentis vêm do histórico da telemetria, incluindo aquecimento e trocas de resolução. São amostras e não o protocolo contínuo por janelas. Metas de desempenho não comprovadas. Sem medição de iPhone. [Caminhada no Átrio](visuais/atrio.mp4) em 924fd10, 28 quadros de jogo renderizados a 640×360, reproduzidos a 12 fps. A velocidade do vídeo não mede desempenho.
+
+Passagem física em 924fd10. Dobradiças, travessas e moldura acompanham ambos os pivôs com aceleração e frenagem graduais, preservando cinco malhas, bloqueio e descoberta. Testes test-portrait-passage e test-portrait-passage-browser PASS com toque, ida e volta física, fechamento, atlas, grimório, recarga e transferência de save. Evidências [fechada](visuais/portrait-closed.png), [aberta](visuais/portrait-open.png) e [no corredor](visuais/portrait-in-corridor.png), viewport 390×844 com escala do motor 0,9 no teste original. Sem atalhos narrativos adicionais.
+
+PASS também em test-lote8-camera, test-lote8-camera-input, test-lote8-atrium-look-up, test-lote8-atrium-runtime, test-lote8-atrium-envelope, test-academic-vaults, test-academic-sectors, test-academic-detail, test-journey-integrity e test-lote8-campaign-integration.
+
+### L8-CODEX-VIS-004 • administração e residências • parcial
+
+Consultei a continuação do Dot e DOT.md antes de cada integração. Trouxe 5b927a0 (Poções 02, Defesa e Uma Voz na Galeria) em 3ae225d. Alterações gráficas em 5c3e218 e candidato 9f78191361427e35a7eac1d3ad1495d1a2da9d09, manifesto 002fd9b6b13fd96b013756f4. A atualização posterior d743fe5d1921447e7603e296657abb40e3fd5579 do Dot foi incorporada em fceaa0d1c983bc7f0a6ed529ba3dd373b0b56dd6. Os conflitos eram imports no início de main.js e reception.js, preservados os dois lados. Os testes de jogo abaixo identificam a revisão capturada. Nenhum push na continuação do Dot, merge em main, deploy ou gasto.
+
+**Coordenadas para o Dot.** Novos anexos no térreo com |x| de 13,68 a 26,35 e z de −26 a −14. Entrada pelo vão lateral entre z −18,35 e −15,55. Diretoria no lado positivo, Secretaria no negativo. Pontos de teste x ±19,7 e z −17,7. Os registros continuam em (−7, −18,35) e (7, −18,35). O gabinete e a área de espera estendem fisicamente os locais de serviço. Nenhum ator, rotina ou objetivo foi transferido. Cobertura e corte superior no modelo do térreo. Não houve reconstrução do GLB da fachada exterior para essas dimensões.
+
+A Secretaria tem balcão, arquivo, mesa e bancos. O gabinete recebeu biblioteca, mesa, assentos, artefato e vitrais. Sinais geométricos de livro e estrela. As três casas mantêm as verificações de autorização, com novos detalhes nas portas móveis, camas e luminárias. O primeiro ensaio atingiu 12.584 triângulos em uma ala. Otimização das faces inferiores e frisos resultou em 11.328 para Aurora, 10.578 para Brumafria e 10.856 para Raizalta por variante de ala. Aberturas e dispositivos de acesso continuam usando a lógica preexistente.
+
+**Capturas em 1920 × 1080.** capture-administrative-comparison.mjs usa câmeras fixas de inspeção e posicionamento por fixture, sem interface. Revisões 924fd10 e 9f78191. Os testes com controles nativos estão na tabela seguinte.
+
+| Antecâmara | Clássica | Orbital |
+|---|---|---|
+| Diretoria | [Antes](visuais/diretoria-classica-antes.png) · [Depois](visuais/diretoria-classica-novo.png) | [Antes](visuais/diretoria-orbital-antes.png) · [Depois](visuais/diretoria-orbital-novo.png) |
+| Secretaria | [Antes](visuais/secretaria-classica-antes.png) · [Depois](visuais/secretaria-classica-novo.png) | [Antes](visuais/secretaria-orbital-antes.png) · [Depois](visuais/secretaria-orbital-novo.png) |
+
+| Câmera de jogo em 9f78191 | Draws | Luzes | MiB | FPS | p50 / p95 / p99 em ms |
+|---|---:|---:|---:|---:|---|
+| [Gabinete clássico](visuais/gabineteclassic.png) | 54 | 3 | 32,73 | 0,38 | 1357 / 4026 / 4026 |
+| [Gabinete perto](visuais/gabinetenear.png) | 82 | 3 | 32,73 | 0,34 | 2734 / 4642 / 5445 |
+| [Secretaria clássica](visuais/atendimentoclassic.png) | 20 | 3 | 32,73 | 0,80 | 353 / 1294 / 1294 |
+| [Secretaria perto](visuais/atendimentonear.png) | 69 | 3 | 32,73 | 0,78 | 742 / 2662 / 4009 |
+
+Chromium local em SwiftShader, 1920 × 1080 internos verificados. Amostras simultâneas a outras verificações, sem equivalência com hardware físico. Gates de recursos atendidos nas amostras, desempenho insuficiente. Testes de navegador com AURORA_TEST_URL e AURORA_CHROMIUM em pilot/. test-administrative-wings-browser.mjs restaurou as duas posições, alternou C, caminhou e retornou à clássica. test-admin-registration-browser.mjs usou fixture pós-cerimônia, posicionou o aluno nos cinco pontos e acionou as interações reais, incluindo Lumen, com registro 5 preservado na recarga. Não constitui um percurso contínuo da campanha desde o início.
+
+PASS em test-administrative-wings, test-gallery-expansion (33.567 posições antigas livres), test-ground-floor, test-house-portals, test-house-residence, test-residence-wings, test-residence-annexes, test-automatic-doors e test-atlas-cartography. No desenvolvimento, corrigi uma sonda que parava sobre o pedestal e distingui o limite amplo do save da verificação de colisão ao restaurar. A primeira captura também revelou painéis baixos atravessando os vãos, retirados em 9f78191.
+
+[Inventário visual](INVENTARIO-VISUAL.md) gerado com node audit-visual-spaces.mjs em pilot/. 177 itens de referência e dois anexos. As conexões novas do Dot ligam zonas existentes. Ainda faltam auditoria de jogo por item, fachada integral, personalização de todas as áreas, animações específicas de aula, validação em dispositivo físico e desempenho. As alterações desta rodada são de Babylon.js, sem exportação Blender.
+
+Build Vite integrado fceaa0d PASS. Manifesto offline 33fee15ea7ad3813572c2b94, 61 recursos, 11.830.114 bytes. PASS após atualização do Dot em test-exterior-circuit, test-patrol-mission, test-potion-identify, test-castle-magic, test-administrative-wings, test-house-portals, test-gallery-expansion, test-portrait-passage e test-journey-integrity. O inventário regenerado foi idêntico. Não executei a suíte completa nem repeti todos os testes de navegador neste último SHA.
