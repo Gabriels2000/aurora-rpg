@@ -69,7 +69,7 @@ function createParts(scene,{sector,scale,offsetX,offsetY,offsetZ}){
       const shell=box(x,y,z,w,levelH,d,PALETTE.stone[(i+phase)%PALETTE.stone.length]);
       // Cull buried undersides and tops covered by continuous stone courses.
       const indices=shell.getIndices(), normals=shell.getVerticesData(VertexBuffer.NormalKind);
-      shell.setIndices(Array.from(indices).filter(i=>normals[3*i+1]>-.99&&(!detail||normals[3*i+1]<.99)));
+      shell.setIndices(Array.from(indices).filter(vertex=>normals[3*vertex+1]>-.99&&((!detail&&i!==levels-1)||normals[3*vertex+1]<.99)));
       // A continuous shallow stone course marks every physical storey.
       if(detail||i%2===1||i===levels-1)box(x,(i+1)*levelH-.035,z,w+.15,.11,d+.15,PALETTE.trim);
       const front=z+d/2+.038,bays=detail?frontBays:Math.max(2,frontBays-2);
@@ -116,6 +116,10 @@ function createParts(scene,{sector,scale,offsetX,offsetY,offsetZ}){
     const height=side>0?8.3:7.25;
     box(x,height/2,(front+back)/2,w,height,front-back,PALETTE.stone[1]);
     box(x,height,(front+back)/2,w+.24,.24,front-back+.24,PALETTE.trim);
+    if(detail){
+      box(x,3.06,front+.08,w+.09,.16,.23,PALETTE.trim);
+      for(const dx of [-4,-2,0,2,4])pane(x+dx,6.06,front+.07,1.38,.63,PALETTE.pale,0,opaque,true);
+    }
     for(const dx of (detail?[-4,-2,0,2,4]:[-4,0,4]))
       pane(x+dx,4.6,front+.035,1.16,2.85,side>0?PALETTE.glass:PALETTE.glassDim,0,luminous);
   }
