@@ -86,7 +86,7 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch10_validation","O relato a Elowen","Retorne a Elowen no pátio e registre o resultado da visita e os limites do primeiro selo.",["castleReport"],["altarVerified"])
     ],[
       m("y1_ch10_map","O ponto de referência","Após conferir o Altar dos Oito Selos legitimamente acessível, registre sua posição real na planta do subsolo e consulte o atlas. Nenhuma ala selada é revelada.",["altarMapDone"],["altarVerified","firstSeal","serviceAuthorized"]),
-      m("y1_ch10_review","Última revisão de símbolos","Verificar os sinais conhecidos antes de qualquer tentativa de ativação.")
+      m("y1_ch10_review","Última revisão de símbolos","Após traduzir as dez runas, inicie a revisão no medalhão do pátio; use Lumen e Clarus nos sinais Ael, Lun, Mor e Vor nos locais originais, sem ativar selo algum.",["finalRuneReviewDone"],["translationDone","runicReviewDone","entranceVerified"])
     ]),
     ch("y1_ch11","O primeiro selo",[
       m("y1_ch11_mastery","As competências reunidas","Confirme os fundamentos efetivamente dominados em Magia, História, Herbologia e Caligrafia Rúnica.",["clarusDone","historyDone","herbDone","runicDone"],["castleReport"]),

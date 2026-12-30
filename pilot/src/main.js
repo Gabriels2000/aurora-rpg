@@ -1,3 +1,4 @@
+import {finalRuneReviewAction,runeReviewEligible,runeReviewDone} from "./rune-translation.js";
 import {atriumGuideLeg} from "./lote8-atrium-guide.js";
 import {applyCreatureStudyAction,creatureStudyAuthorized} from "./creature-study.js";
 import {mountCreatureStudy} from "./creature-study-world.js";
@@ -2071,7 +2072,17 @@ function patrolDialogue(actorId,action={type:"interact"}){
  if(controls)dialog.insertBefore(controls,document.getElementById("dialogClose"));
  return true;
 }
+function finalRuneReviewDialogue(action){
+ const r=finalRuneReviewAction(narrativeProgress,getNarrativeFacts(),{...action,room:activeRoom(),position:player.position},isMovementBlocked);
+ if(!r.handled)return false;
+ const intent=r.cast?magicIntent(r.cast,"research",nearbyActor,r):null;
+ if(intent&&!intent.ok)return blockMagicIntent(intent),true;
+ if(r.changed&&!saveNarrativeProgress({...narrativeProgress,translation:r.record}))return speak("Não foi possível guardar a revisão."),true;
+ if(r.cast)playLumen(false,r.cast,intent.target,intent,true);
+ speak(r.message,r.completed?"success":r.cast??null,"Última revisão de símbolos");return true;
+}
 function researchDialogue(action){
+  if(finalRuneReviewDialogue(action))return true;
   if(action.actor==="research-vor"&&fieldInvestigationDialogue("runic",action))return true;
   if((action.actor==="research-seal"||action.actor==="elowen")&&fieldInvestigationDialogue("castle",action))return true;
   const result=applyResearchAction(narrativeProgress,getNarrativeFacts(),action);
@@ -2097,6 +2108,9 @@ function researchDialogue(action){
     button.style.cssText="min-height:44px;padding:8px 14px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";
     button.addEventListener("click",()=>signalNotebookDialogue({type:"interact"}));
     controls.append(button);dialog.insertBefore(controls,document.getElementById("dialogClose"));
+  }
+  if(action.type==="interact"&&action.actor==="research-medallion"&&activeRoom()==="court"&&runeReviewEligible(narrativeProgress,getNarrativeFacts())&&!narrativeProgress.translation?.review&&!runeReviewDone(narrativeProgress.translation)){
+    const choices=document.getElementById("narrativeChoices")??document.createElement("div"),b=document.createElement("button");choices.id="narrativeChoices";b.id="finalRuneReviewStart";b.type="button";b.textContent="Iniciar revisão dos quatro símbolos";b.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";b.onclick=()=>{if(dialogOpen&&nearbyActor?.id==="research-medallion")finalRuneReviewDialogue({type:"review-start",actor:"research-medallion"});};choices.append(b);if(!choices.parentNode)dialog.insertBefore(choices,document.getElementById("dialogClose"));
   }
   if(result.prompt){
     const choices=document.createElement("div");choices.id="narrativeChoices";

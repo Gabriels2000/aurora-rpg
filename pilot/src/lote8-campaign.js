@@ -21,6 +21,7 @@ function model(story={},wallet={}){
   aelFound:p.research.runes.includes("ael"),lunFound:p.research.runes.includes("lun"),
   catalogDone:p.fieldNotes?.catalog===true,herbariumObserved:!!p.herbarium,herbariumDraft:["draft","registered"].includes(p.herbarium?.stage),herbariumRegistered:p.herbarium?.stage==="registered",...facts};
  stages.lightReviewLumen=facts.lightReviewCount>=1;stages.lightReviewClarus=facts.lightReviewCount>=2;
+ for(const [i,k] of ["runeReviewStarted","runeReviewAel","runeReviewLun","runeReviewMor","finalRuneReviewDone"].entries())stages[k]=(p.translation?.review?.length??0)>i;
  stages.altarMapDone=p.castleReview?.mapReference==="altar_dos_oito_selos";
  stages.counselPrepared=!!p.returnTrail?.counsel;stages.counselDone=p.returnTrail?.counsel==="recorded";
  stages.runeGuideSource=(p.runeCorrection?.guide?.length??0)>=1;stages.runeGuideCopy=(p.runeCorrection?.guide?.length??0)>=2;stages.runeGuideDone=(p.runeCorrection?.guide?.length??0)===3;
