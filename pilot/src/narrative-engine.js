@@ -53,7 +53,7 @@ export function narrativeFacts(story,wallet){
     ["Aurora","Brumafria","Raizalta"].includes(story.selectedHouse)&&
     Array.isArray(story.litLanterns)&&story.litLanterns.length===3&&validLanterns.every(id=>story.litLanterns.includes(id));
   return {...calendarResearchFacts(story,wallet),intro,light,
-    lumifelisStudy:ids.has("y1_criaturas_intro_04"),corujalumeStudy:ids.has("y1_criaturas_intro_05"),pirilampoStudy:ids.has("y1_criaturas_intro_08"),lightReviewCount:normalizedLessons.defenseContinuation?.review??0,lightReviewDone:normalizedLessons.defenseContinuation?.review===3,defenseBarrierDone:ids.has("y1_defesa_mistica_08"),
+    lumifelisStudy:ids.has("y1_criaturas_intro_04"),corujalumeStudy:ids.has("y1_criaturas_intro_05"),pirilampoStudy:ids.has("y1_criaturas_intro_08"),raposaStudy:ids.has("y1_criaturas_intro_06"),lightReviewCount:normalizedLessons.defenseContinuation?.review??0,lightReviewDone:normalizedLessons.defenseContinuation?.review===3,defenseBarrierDone:ids.has("y1_defesa_mistica_08"),
     registered:story?.arrivalDayClosed===true&&arrivalComplete({...story,prepared}),foundationMissing,foundationAssessmentReady:foundationMissing.length===0,practiceLessons:PRACTICE_STATIONS.filter(s=>ids.has(s.lesson)).map(s=>s.spell),
     architectPage:pages(pageArchitect),guardianPage:pages(pageGuardian),
     magicDone:ids.has("y1_magia_01"),historyDone:ids.has("y1_historia_01"),historySourceDone:ids.has("y1_historia_02"),

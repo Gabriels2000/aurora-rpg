@@ -20,7 +20,10 @@ export const corujalumeEligible=f=>f?.registered===true&&f?.corujalumeStudy===tr
 export const PIRILAMPO_ID='pirilampo-real';
 const FIREFLY_EVENTS=F(['three-visible','two-visible','recorded']);
 export const pirilampoEligible=f=>f?.registered===true&&f?.pirilampoStudy===true&&f?.accessEvents?.includes('botany-orientation')===true;
-const schema=F({lumifelis:[EVENTS,creatureEncounterEligible],corujalume:[OWL_EVENTS,corujalumeEligible],pirilampo:[FIREFLY_EVENTS,pirilampoEligible]});
+export const RAPOSA_ID='raposa-de-bruma';
+const FOX_EVENTS=F(['crossing','trace-a','trace-b','recorded']);
+export const raposaEligible=f=>f?.registered===true&&f?.raposaStudy===true&&f?.accessEvents?.includes('botany-orientation')===true;
+const schema=F({raposa:[FOX_EVENTS,raposaEligible],lumifelis:[EVENTS,creatureEncounterEligible],corujalume:[OWL_EVENTS,corujalumeEligible],pirilampo:[FIREFLY_EVENTS,pirilampoEligible]});
 export const validCreatureEncounters=r=>r===undefined||plain(r)&&r.version===1&&Object.keys(r).length>=2&&Object.keys(r).every(k=>k==='version'||Object.hasOwn(schema,k)&&recordValid(r[k],schema[k][0]));
 export const creatureEncountersCoherent=(r,f)=>validCreatureEncounters(r)&&(r===undefined||Object.entries(schema).every(([k,[,eligible]])=>!r[k]||eligible(f)));
 export const creatureEncountersClone=(r,f)=>creatureEncountersCoherent(r,f)&&r?salvageCreatureEncounters(r,f):undefined;
@@ -28,7 +31,8 @@ export function salvageCreatureEncounters(r,f){if(!plain(r)||r.version!==1)retur
 export const creatureEncounterStage=r=>validCreatureEncounters(r)?r?.lumifelis?.length??0:0;
 export const corujalumeStage=r=>validCreatureEncounters(r)?r?.corujalume?.length??0:0;
 export const pirilampoStage=r=>validCreatureEncounters(r)?r?.pirilampo?.length??0:0;
-export const creatureEncounterNotes=r=>[...(creatureEncounterStage(r)===3?[{id:LUMIFELIS_ID,title:'Lumifelis',place:'Reserva Botânica',detail:'Observado nos dois pontos seguros da trilha, com deslocamento registrado. Não houve contato, captura ou identificação de poderes.'}]:[]),...(corujalumeStage(r)===3?[{id:CORUJALUME_ID,title:'Corujalume',place:'Patamar superior do Corujal',detail:'Observado em repouso e em um voo curto com retorno ao poleiro. Não houve captura, favor de correspondência, vínculo ou poder concedido.'}]:[]),...(pirilampoStage(r)===3?[{id:PIRILAMPO_ID,title:'Pirilampo-real',place:'Reserva Botânica · caminho do lago',detail:'Três sinais luminosos observados na primeira marca e dois na segunda. Regiões ocultas não foram contadas; nenhum espécime recolhido.'}]:[])];
+export const raposaStage=r=>validCreatureEncounters(r)?r?.raposa?.length??0:0;
+export const creatureEncounterNotes=r=>[...(raposaStage(r)===4?[{id:RAPOSA_ID,title:"Raposa-de-Bruma",place:"Reserva Botânica · trilha oriental",detail:"Travessia observada do ponto seguro; dois vestígios conferidos na ordem em que apareceram. Não houve perseguição ou captura."}]:[]),...(creatureEncounterStage(r)===3?[{id:LUMIFELIS_ID,title:'Lumifelis',place:'Reserva Botânica',detail:'Observado nos dois pontos seguros da trilha, com deslocamento registrado. Não houve contato, captura ou identificação de poderes.'}]:[]),...(corujalumeStage(r)===3?[{id:CORUJALUME_ID,title:'Corujalume',place:'Patamar superior do Corujal',detail:'Observado em repouso e em um voo curto com retorno ao poleiro. Não houve captura, favor de correspondência, vínculo ou poder concedido.'}]:[]),...(pirilampoStage(r)===3?[{id:PIRILAMPO_ID,title:'Pirilampo-real',place:'Reserva Botânica · caminho do lago',detail:'Três sinais luminosos observados na primeira marca e dois na segunda. Regiões ocultas não foram contadas; nenhum espécime recolhido.'}]:[])];
 const choices=F([{id:'contact',label:'Aproximação e vínculo confirmados.'},{id:'observed',label:'Duas posições e deslocamento observados; sem contato ou vínculo.'},{id:'power',label:'Poder arcano identificado pelo formato.'}]);
 function clear(a,b,blocked){const n=Math.max(1,Math.ceil(dist(a,b)/.12));for(let i=0;i<=n;i++){const t=i/n;if(blocked(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t))return false;}return true;}
 export function creatureEncounterAction(record,f,action,{blocked,visible,settled,creaturePosition}={}){
@@ -95,4 +99,43 @@ export function pirilampoAction(record,f,action,{blocked,observation}={}){
  if(action.type!=='answer'||!choices.some(c=>c.id===action.choice))return no;
  const expected=['three','two','limits'][i];if(action.choice!==expected)return reply('Conte somente os sinais visíveis nesta posição. Não presuma quantos indivíduos existem.',{choices});
  return reply(i===0?'Primeira contagem registrada. Caminhe até a segunda marca.':i===1?'Segunda contagem registrada. Vá à ficha na entrada da ponte.':'Pirilampo-real registrado no bestiário sem captura ou coleta.',{changed:true,record:{...(record??{version:1}),pirilampo:FIREFLY_EVENTS.slice(0,i+1)},completed:i===2});
+}
+
+// Existing legal east-side path. Do not move garden collision or existing
+// anchors: Codex may extend the landscape outward while preserving these.
+export const RAPOSA_MARKS=F([
+ F({id:'raposa-crossing',kind:'creature-encounter',label:'Raposa-de-Bruma · aguardar travessia',x:8.5,z:-34.15,radius:.72}),
+ F({id:'raposa-trace-a',kind:'creature-encounter',label:'Observar primeiro vestígio',x:10.8,z:-35.15,radius:.70}),
+ F({id:'raposa-trace-b',kind:'creature-encounter',label:'Observar segundo vestígio',x:10.8,z:-36.85,radius:.70}),
+ F({id:'raposa-report',kind:'creature-encounter',label:'Registrar travessia da Raposa-de-Bruma',x:9.2,z:-38.1,radius:.70})
+]);
+export const RAPOSA_ROUTE=F([F({x:10.8,z:-34.15}),F({x:10.8,z:-38.9})]);
+const FOX_CHOICES=F([F({id:'chase',label:'Perseguir a criatura até seu abrigo.'}),F({id:'observed',label:'Travessia observada, dois vestígios na trilha, sem perseguição.'}),F({id:'capture',label:'Confirmar captura do espécime.'})]);
+export function raposaAction(record,f,action,{blocked,motion}={}){
+ const no={handled:false,changed:false,record},i=raposaStage(record),a=RAPOSA_MARKS[i],p=action?.position;
+ if(!a||!raposaEligible(f)||!creatureEncountersCoherent(record,f)||action?.room!=='garden'||action.actor!==a.id||![p?.x,p?.y,p?.z].every(Number.isFinite)||Math.abs(p.y)>.25||typeof blocked!=='function'||dist(p,a)>a.radius||!clear(p,a,blocked))return no;
+ const reply=(message,extra={})=>({...no,handled:true,message,...extra}),change=message=>reply(message,{changed:true,record:{...(record??{version:1}),raposa:FOX_EVENTS.slice(0,i+1)},completed:i===3});
+ if(i<3){if(action.type!=='observe')return no;if(!motion?.completed||!motion.traces?.[Math.max(0,i-1)])return reply('Aguarde a travessia do ponto seguro antes de conferir os vestígios.');if(i===0)return change('Travessia observada. Só agora siga pelo caminho livre até o primeiro vestígio.');if(i===1)return change('Primeiro vestígio registrado. Siga a trilha sem se aproximar da criatura.');return change('Segundo vestígio registrado. Vá à ficha de observação.');}
+ if(action.type==='observe')return reply('O que a travessia e os vestígios demonstram?',{choices:FOX_CHOICES});
+ if(action.type!=='answer'||!FOX_CHOICES.some(c=>c.id===action.choice))return no;
+ if(action.choice!=='observed')return reply('O propósito é registrar a travessia sem seguir a criatura até o abrigo.',{choices:FOX_CHOICES});
+ return change('Raposa-de-Bruma registrada no bestiário, sem captura ou novo pet.');
+}
+export function createRaposaMotion({blocked,stage=0,eligible=false}={}){
+ if(typeof blocked!=='function'||!clear(RAPOSA_ROUTE[0],RAPOSA_ROUTE[1],blocked)||RAPOSA_MARKS.some(a=>blocked(a.x,a.z)))return null;
+ let position={...RAPOSA_ROUTE[stage>0?1:0]},completed=stage>0,traces=[stage>0,stage>0],now=0,active=false;
+ const reset=()=>{position={...RAPOSA_ROUTE[0]};completed=false;traces=[false,false];active=false;};
+ const snapshot=()=>({stage,available:eligible,position:{...position},completed,traces:[...traces],moving:active,visible:eligible});
+ function refresh(s,e){if(s===0&&stage!==0)reset();stage=s;eligible=e;if(s>0){position={...RAPOSA_ROUTE[1]};completed=true;traces=[true,true];active=false;}}
+ function update(p,ms){
+  if(!Number.isFinite(ms)||!Number.isFinite(p?.x)||!Number.isFinite(p?.z))return snapshot();
+  const dt=now?Math.min(.12,Math.max(0,(ms-now)/1000)):0;now=ms;
+  if(!eligible||stage!==0||completed)return snapshot();
+  if(dist(p,RAPOSA_MARKS[0])>.95){if(active)reset();return snapshot();}
+  active=true;position.z=Math.max(RAPOSA_ROUTE[1].z,position.z-dt*1.8);
+  traces=RAPOSA_MARKS.slice(1,3).map(a=>position.z<=a.z);
+  if(position.z<=RAPOSA_ROUTE[1].z+.001){completed=true;active=false;}
+  return snapshot();
+ }
+ return {refresh,update,snapshot};
 }

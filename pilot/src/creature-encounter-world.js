@@ -33,3 +33,23 @@ export function mountPirilampoEncounter(scene,parent,blocked,initialStage,initia
  }
  return {refresh,update,status,get actors(){const a=PIRILAMPO_MARKS[stage];return a&&eligible&&near?[a]:[];},dispose(){disposed=true;root.dispose(false,false);mat.dispose();}};
 }
+
+import {RAPOSA_MARKS,createRaposaMotion} from './creature-encounter.js';
+export function mountRaposaEncounter(scene,parent,blocked,stage,eligible,reducedMotion=false){
+ const motion=createRaposaMotion({blocked,stage,eligible});if(!motion)return null;
+ const root=new TransformNode('Raposa-de-Bruma · proxy funcional',scene);root.parent=parent;
+ const fox=new TransformNode('Raposa · movimento da travessia',scene);fox.parent=root;
+ const mat=new StandardMaterial('Raposa · material de prova compartilhado',scene);mat.diffuseColor=Color3.White();mat.specularColor=Color3.Black();
+ let parts=[];const piece=(x,y,z,w,h,d,color,tilt=0)=>{const m=MeshBuilder.CreateSphere('Raposa · forma estilizada',{diameter:1,segments:6},scene);m.position.set(x,y,z);m.scaling.set(w,h,d);m.rotation.x=tilt;const c=Color3.FromHexString(color);const colors=[];for(let i=0;i<m.getTotalVertices();i++)colors.push(c.r,c.g,c.b,1);m.setVerticesData(VertexBuffer.ColorKind,colors);m.computeWorldMatrix(true);parts.push(m);};
+ piece(0,.42,0,.43,.44,.90,'#a88f7a');piece(0,.55,-.43,.43,.40,.46,'#ad9985');piece(0,.47,-.71,.27,.23,.36,'#e2dacb');for(const sign of [-1,1]){piece(sign*.13,.79,-.43,.16,.34,.15,'#9d8174');piece(sign*.12,.56,-.60,.075,.065,.075,'#344853');for(const z of [-.30,.26])piece(sign*.14,.14,z,.13,.28,.15,'#6e645d');}
+ piece(0,.48,.69,.30,.32,.82,'#c1b0aa',-.22);piece(0,.57,1.03,.24,.22,.28,'#ebe4de');const mesh=Mesh.MergeMeshes(parts,true,true);mesh.parent=fox;mesh.material=mat;mesh.isPickable=false;
+ const markerMat=new StandardMaterial('Raposa · vestígios de observação',scene);markerMat.diffuseColor=new Color3(.62,.52,.27);markerMat.emissiveColor=new Color3(.15,.11,.04);markerMat.specularColor=Color3.Black();
+ const traces=RAPOSA_MARKS.slice(1,3).map((a,index)=>{const k=[];for(const side of [-1,1]){const m=MeshBuilder.CreateDisc('Vestígio · '+index,{radius:.095,tessellation:6},scene);m.rotation.x=Math.PI/2;m.position.set(a.x+side*.18,.048,a.z+side*.13);m.computeWorldMatrix(true);k.push(m);}const m=Mesh.MergeMeshes(k,true,true);m.parent=root;m.material=markerMat;m.isPickable=false;m.setEnabled(false);return m;});
+ const marker=MeshBuilder.CreateDisc('Raposa · marca segura',{radius:.25,tessellation:12},scene);marker.parent=root;marker.rotation.x=Math.PI/2;marker.material=markerMat;marker.isPickable=false;marker.setEnabled(false);fox.setEnabled(false);
+ let status=motion.snapshot(),near=false,disposed=false;
+ function refresh(s,e){motion.refresh(s,e);status=motion.snapshot();}
+ function update(p,now){if(disposed)return;status=motion.update(p,now);const a=RAPOSA_MARKS[status.stage];near=Math.hypot(p.x-status.position.x,p.z-status.position.z)<10;fox.setEnabled(near&&status.available&&status.stage<4);fox.position.set(status.position.x,0,status.position.z);mesh.position.y=!reducedMotion&&status.moving?Math.abs(Math.sin(now*.016))*.05:0;
+ traces.forEach((m,i)=>m.setEnabled(near&&status.available&&status.stage<4&&status.traces[i]));marker.setEnabled(!!a&&near&&status.available);if(a)marker.position.set(a.x,.045,a.z);
+ }
+ return {refresh,update,status:()=>({...status,proxy:true}),get actors(){const a=RAPOSA_MARKS[status.stage];return a&&near&&status.available?[a]:[];},dispose(){disposed=true;root.dispose(false,false);mat.dispose();markerMat.dispose();}};
+}
