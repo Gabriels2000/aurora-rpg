@@ -1,3 +1,4 @@
+import {validBookTrial,bookTrialCoherent} from "./lote8-book-trial.js";
 import {validCoop,coopCoherent,salvageCoop,coopDone,coopNote,coopRelationship} from "./lote8-year1-mission-coop.js";
 import {validPortraitAccounts,portraitAccountsCoherent,salvagePortraitAccounts,portraitAccountsDone,portraitAccountsNote} from "./lote8-year1-mission-portraits.js";
 import {validPatrol,patrolCoherent,salvagePatrol,patrolDone,patrolNote} from "./lote8-year1-mission-patrol.js";
@@ -29,7 +30,7 @@ const validLanterns=["lantern1","lantern2","lantern3"];
 const missionRequirements=["magicDone","historyDone","guardianPage"];
 export function emptyNarrativeProgress(){return {version:1,guardian:{accepted:false,reported:false},research:emptyResearch()};}
 export function isValidNarrativeProgress(p){
-  return !!p&&p.version===1&&typeof p.guardian?.accepted==="boolean"&&
+  return !!p&&p.version===1&&validBookTrial(p.bookTrial)&&typeof p.guardian?.accepted==="boolean"&&
     typeof p.guardian.reported==="boolean"&&(!p.guardian.reported||p.guardian.accepted)&&
     (p.research===undefined||validResearch(p.research))&&validBotany(p.botany)&&validHistoryInvestigation(p.historyInvestigation)&&validRunicReview(p.runicReview)&&validTranslation(p.translation)&&validCastleReview(p.castleReview)&&validFoundationAssessment(p.foundationAssessment)&&validPractice(p.spellPractice)&&validContacts(p.contacts)&&validGhostObservations(p.ghostObservations)&&validFieldNotes(p.fieldNotes)&&validPortraitPassage(p.portraitPassage)&&validNotebook(p.signalNotebook)&&validTrail(p.returnTrail)&&validCastleMagic(p.castleMagic)&&validHerbarium(p.herbarium)&&validMaintenanceLicense(p.maintenanceLicense)&&validGhostVoice(p.ghostVoice)&&validPatrol(p.patrolBriefing)&&validPortraitAccounts(p.portraitAccounts)&&validCoop(p.clubCoop);
 }
@@ -51,7 +52,7 @@ export function narrativeFacts(story,wallet){
 }
 const all=(facts,keys)=>keys.every(key=>facts[key]===true);
 export function narrativeProgressCoherent(progress,facts){
-  return isValidNarrativeProgress(progress)&&(!progress.guardian.accepted||facts.registered)&&
+  return isValidNarrativeProgress(progress)&&bookTrialCoherent(progress.bookTrial,progress.spellPractice,facts)&&(!progress.guardian.accepted||facts.registered)&&
     (!progress.guardian.reported||all(facts,missionRequirements))&&
     researchCoherent(progress.research??emptyResearch(),progress.guardian.reported,facts)&&
     botanyCoherent(progress.botany,progress.research??emptyResearch(),facts)&&
@@ -72,6 +73,7 @@ export function normalizeNarrativeProgress(p,facts){
     // prerequisite field was damaged, discard both while retaining research.
     p={...p};
     if(!practiceCoherent(p.spellPractice,facts))delete p.spellPractice;
+    if(!bookTrialCoherent(p.bookTrial,p.spellPractice,facts))delete p.bookTrial;
     p.castleMagic=salvageCastleMagic(p.castleMagic,p.spellPractice,facts);
     if(!contactsCoherent(p.contacts,facts))p.contacts=salvageContacts(p.contacts,facts);
     if(!ghostObservationsCoherent(p.ghostObservations,facts))delete p.ghostObservations;
@@ -90,7 +92,7 @@ export function normalizeNarrativeProgress(p,facts){
     }
     if(!narrativeProgressCoherent(p,facts))return {...emptyNarrativeProgress(),...(practiceCoherent(p.spellPractice,facts)&&p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{}),...(castleMagicCoherent(p.castleMagic,p.spellPractice,facts)&&p.castleMagic?{castleMagic:{version:1,completed:[...p.castleMagic.completed]}}:{}),...(contactsCoherent(p.contacts,facts)&&p.contacts?{contacts:cloneContacts(p.contacts)}:{}),...(ghostObservationsCoherent(p.ghostObservations,facts)&&p.ghostObservations?{ghostObservations:{version:1,observed:[...p.ghostObservations.observed]}}:{})};
   }
-  return {version:1,guardian:{accepted:p.guardian.accepted,reported:p.guardian.reported},research:normalizeResearch(p.research),...(p.botany?{botany:{version:1,evidence:[...p.botany.evidence]}}:{}),...(p.historyInvestigation?{historyInvestigation:{version:1,evidence:[...p.historyInvestigation.evidence]}}:{}),...(p.runicReview?{runicReview:{...p.runicReview}}:{}),...(p.translation?{translation:{version:1,solved:[...p.translation.solved]}}:{}),...(p.castleReview?{castleReview:{version:1,evidence:[...p.castleReview.evidence]}}:{}),...(p.foundationAssessment?{foundationAssessment:{...p.foundationAssessment,answers:[...p.foundationAssessment.answers]}}:{}),...(p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{}),...(p.contacts?{contacts:cloneContacts(p.contacts)}:{}),...(p.ghostObservations?{ghostObservations:{version:1,observed:[...p.ghostObservations.observed]}}:{}),...(p.fieldNotes?{fieldNotes:{version:1,catalog:p.fieldNotes.catalog,greenhouses:[...p.fieldNotes.greenhouses]}}:{}),...(p.portraitPassage?{portraitPassage:{...p.portraitPassage}}:{}),...(p.signalNotebook?{signalNotebook:salvageNotebook(p.signalNotebook,p.research,facts)}:{}),...(p.returnTrail?{returnTrail:salvageTrail(p.returnTrail,p,facts)}:{}),...(p.castleMagic?{castleMagic:{version:1,completed:[...p.castleMagic.completed]}}:{}),...(p.herbarium?{herbarium:salvageHerbarium(p.herbarium,p,facts)}:{}),...(p.maintenanceLicense?{maintenanceLicense:{...p.maintenanceLicense}}:{}),...(p.ghostVoice?{ghostVoice:salvageGhostVoice(p.ghostVoice,p,facts)}:{}),...(p.patrolBriefing?{patrolBriefing:salvagePatrol(p.patrolBriefing,p,facts)}:{}),...(p.portraitAccounts?{portraitAccounts:salvagePortraitAccounts(p.portraitAccounts,p,facts)}:{}),...(p.clubCoop?{clubCoop:salvageCoop(p.clubCoop,p,facts)}:{})};
+  return {version:1,guardian:{accepted:p.guardian.accepted,reported:p.guardian.reported},research:normalizeResearch(p.research),...(p.botany?{botany:{version:1,evidence:[...p.botany.evidence]}}:{}),...(p.historyInvestigation?{historyInvestigation:{version:1,evidence:[...p.historyInvestigation.evidence]}}:{}),...(p.runicReview?{runicReview:{...p.runicReview}}:{}),...(p.translation?{translation:{version:1,solved:[...p.translation.solved]}}:{}),...(p.castleReview?{castleReview:{version:1,evidence:[...p.castleReview.evidence]}}:{}),...(p.foundationAssessment?{foundationAssessment:{...p.foundationAssessment,answers:[...p.foundationAssessment.answers]}}:{}),...(p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{}),...(p.bookTrial?{bookTrial:{...p.bookTrial}}:{}),...(p.contacts?{contacts:cloneContacts(p.contacts)}:{}),...(p.ghostObservations?{ghostObservations:{version:1,observed:[...p.ghostObservations.observed]}}:{}),...(p.fieldNotes?{fieldNotes:{version:1,catalog:p.fieldNotes.catalog,greenhouses:[...p.fieldNotes.greenhouses]}}:{}),...(p.portraitPassage?{portraitPassage:{...p.portraitPassage}}:{}),...(p.signalNotebook?{signalNotebook:salvageNotebook(p.signalNotebook,p.research,facts)}:{}),...(p.returnTrail?{returnTrail:salvageTrail(p.returnTrail,p,facts)}:{}),...(p.castleMagic?{castleMagic:{version:1,completed:[...p.castleMagic.completed]}}:{}),...(p.herbarium?{herbarium:salvageHerbarium(p.herbarium,p,facts)}:{}),...(p.maintenanceLicense?{maintenanceLicense:{...p.maintenanceLicense}}:{}),...(p.ghostVoice?{ghostVoice:salvageGhostVoice(p.ghostVoice,p,facts)}:{}),...(p.patrolBriefing?{patrolBriefing:salvagePatrol(p.patrolBriefing,p,facts)}:{}),...(p.portraitAccounts?{portraitAccounts:salvagePortraitAccounts(p.portraitAccounts,p,facts)}:{}),...(p.clubCoop?{clubCoop:salvageCoop(p.clubCoop,p,facts)}:{})};
 }
 export function narrativeView(progress,facts){
   const p=normalizeNarrativeProgress(progress,facts);

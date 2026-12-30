@@ -1,4 +1,5 @@
 import {GARDEN_CLOISTER_GATE,exteriorGateParts} from "./exterior-link-routes.js";
+import {herbologyTeachingArt} from "./herbology-teaching-art.js";
 import {greenhouseFixtureType,greenhouseFixtureArt,foldedLeafGeometry} from "./lote8-greenhouse-model-art.js";
 import {GARDEN_RESERVE_BOUNDS,RESERVE_WALKABLE,RESERVE_OBSTACLES,RESERVE_WATER_AREAS,RESERVE_ACTORS,MONUMENTAL_BRIDGE,reserveLocation} from "./garden-reserve-plan.js";
 import {createBotanicalReserveController} from "./garden-reserve-render.js";
@@ -240,9 +241,10 @@ export function makeGreenhouseGarden(scene,{exteriorLinkAuthorized=false}={}){
   for(const p of planters){
     // Refine only the four actual Herbarium fixtures; retain all other
     // greenhouse surfaces and the identical physical footprint/collision.
-    if(greenhouseFixtureType(p).startsWith("herb-")){
+    const teachingArt=herbologyTeachingArt(p);
+    if(teachingArt||greenhouseFixtureType(p).startsWith("herb-")){
       const palette={stone,wood,soil,fern,leafLight,iron,bloom,petal};
-      for(const a of greenhouseFixtureArt(p)){
+      for(const a of teachingArt||greenhouseFixtureArt(p)){
         const m=palette[a.mat];
         if(a.kind==="box")box(m,a.x,a.y,a.z,a.w,a.h,a.d,a.rz??0,a.ry??0);
         else if(a.kind==="cyl")cylinder(m,a.x,a.y,a.z,a.top,a.bottom,a.h,a.tess);

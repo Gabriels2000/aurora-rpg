@@ -1,4 +1,5 @@
 import {validPortableRecovery} from "./lote8-health-recovery.js";
+import {herbologyPracticeAuthorized} from "./herbology-practice.js";
 import {astronomyPracticeAuthorized} from "./astronomy-practice.js";
 import {transfigurationPracticeAuthorized} from "./transfiguration-practice.js";
 import {defensePracticeAuthorized} from "./defense-practice.js";
@@ -78,6 +79,7 @@ function check(data) {
   if(story.narrativeProgress!==undefined)
     requireValid(narrativeProgressCoherent(story.narrativeProgress,narrativeFacts(story,wallet)));
   if(story.academicAccess!==undefined)requireValid(isAcademicAccessValid(story.academicAccess,{...story,prepared:wallet?.cutsceneCompleted===true,cutsceneCompleted:wallet?.cutsceneCompleted===true}));
+  if(story.lessonProgress?.herbologyPractice)requireValid(herbologyPracticeAuthorized(story.lessonProgress,story.academicAccess?.events));
   if(story.lessonProgress?.astronomyPractice)requireValid(astronomyPracticeAuthorized(story.lessonProgress,story.academicAccess?.events));
   if(story.lessonProgress?.transfigurationPractice)requireValid(transfigurationPracticeAuthorized(story.lessonProgress,story.academicAccess?.events));
   if(story.lessonProgress?.potionPractice)requireValid(potionPracticeAuthorized(story.lessonProgress,story.academicAccess?.events));

@@ -10,7 +10,7 @@ const url=process.env.AURORA_LESSON_URL||"http://127.0.0.1:4173";
 const useWebKit=process.env.AURORA_LESSON_ENGINE==="webkit",executablePath=process.env.AURORA_CHROMIUM_PATH;
 const browser=useWebKit?await webkit.launch({headless:true}):await chromium.launch({headless:true,...(executablePath?{executablePath}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader"]});
 const newIds=new Set(Y1_PLATE_LESSONS.map(l=>l.id));
-let prior=emptyLessonProgress();for(const l of LESSONS.filter(l=>!newIds.has(l.id)&&!l.id.startsWith("y1_defesa_mistica_")))for(const s of l.stages)for(const id of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order){const r=applyLessonAction(prior,l.id,{type:s.type==="dialogue"?"continue":"select",id});assert(r.ok);prior=r.progress;}
+let prior=emptyLessonProgress();for(const l of LESSONS.filter(l=>!newIds.has(l.id)&&!l.id.startsWith("y1_defesa_mistica_")&&!["y1_pocoes_05","y1_pocoes_06"].includes(l.id)))for(const s of l.stages)for(const id of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order){const r=applyLessonAction(prior,l.id,{type:s.type==="dialogue"?"continue":"select",id});assert(r.ok);prior=r.progress;}
 const errors=[];
 const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,acceptDownloads:true});
 const ready=async p=>p.waitForFunction(()=>window.__auroraDebug?.room==="hall"&&window.__auroraAssetStatus?.().metadataLoaded&&!window.__auroraDebug.paused,{},{timeout:90000});
@@ -54,7 +54,7 @@ try{
   if(["y1_transfiguracao_04","y1_pocoes_04"].includes(l.id)){assert.equal((await snapshot(p)).lessonProgress.records[l.id].stage,7);continue;}
   assert.equal((await snapshot(p)).lessonProgress.records[l.id].stage,8);assert((await p.locator("#lessonBody").innerText()).includes("8/8 · Domínio"));console.log("YEAR1_REAL_VISUAL_LESSON_MASTERY_PASS",l.id);
  }
- assert.equal(Object.keys((await snapshot(p)).lessonProgress.records).length,LESSONS.length-1);
+ assert.equal(Object.keys((await snapshot(p)).lessonProgress.records).length,Object.keys(prior.records).length+Y1_PLATE_LESSONS.length);
  await p.locator("#lessonDialog .lesson-close").first().tap();await p.locator("#compass").tap();
  await p.locator('[data-grim-tab="lessons"]').tap();assert((await p.locator("#bookPages").innerText()).includes("Thal: terra"));await p.locator("#bookClose").tap();
  assert.deepEqual(errors,[]);console.log("YEAR1_MENU_LESSONS_REAL_PLATES_WRONG_ANSWER_RESUME_MOBILE_PASS",useWebKit?"WebKit":"Chromium");

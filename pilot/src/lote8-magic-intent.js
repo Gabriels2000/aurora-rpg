@@ -1,3 +1,4 @@
+import {BOOK_TARGET,BOOK_SECTOR} from "./lote8-book-trial.js";
 import {defenseInscriptionSpec} from "./defense-continuation.js";
 import {castleMagicTarget} from "./castle-magic-progress.js";
 // Pure preflight for the implemented spell IDs. It is a
@@ -65,6 +66,10 @@ export function planLote8Magic({spell,state={},mode="live",kind="free",room,orig
   if(!t||t.room!==room||t.spell!==spell||!sameAnchor(actor,t)||!authority?.handled||authority.cast!==spell||authority.target?.id!==t.id||authority.changed!==true||!Number.isFinite(origin?.y)||Math.abs(origin.y)>.25)return fail("target","Este objeto não está autorizado para essa aplicação.");
   if(!near(origin,t,t.radius)||!clearMagicLine(origin,t,isBlocked,{endpointAllowance:0}))return fail("approach","Aproxime-se pelo corredor autorizado, sem obstáculos.");
   anchor=t;destination=t.target;radius=t.radius;requiresCommit=true;
+ }else if(kind==="book-training"){
+  const t=authority?.target;
+  if(room!==BOOK_SECTOR||spell!=="ventus"||available!=="learned"||actor.id!==BOOK_TARGET||actor.kind!=="training-book-target"||!state.registered||!state.accessEvents?.includes("defense-orientation")||authority?.changed!==true||authority.cast!==spell||t?.id!==BOOK_TARGET||!sameAnchor(actor,t)||!sameAnchor(actor,actor.target)||!sameAnchor(actor.target,t.target)||!Number.isFinite(actor.target?.y)||Math.abs(actor.target.y-1.25)>.15||authority.record?.remaining<0||authority.record?.remaining>2||!Number.isFinite(origin?.y)||Math.abs(origin.y)>.25)return fail("target","Livro de treino não autorizado.");
+  anchor=actor;destination=point(actor.target,1.25);radius=3.2;requiresCommit=true;
  }else if(kind==="defense-inscription"){
   const spec=defenseInscriptionSpec(actor.id),t=authority?.target;
   if(room!=="academic-floor-3"||!state.registered||!spec?.spell||spec.spell!==spell||actor.kind!=="defense-continuation"||actor.spell!==spell||!authority?.handled||!authority.changed||authority.cast!==spell||t?.id!==actor.id||!sameAnchor(actor,t)||!sameAnchor(actor.target,t.target)||Math.abs((actor.target?.y??Infinity)-(t.target?.y??0))>.01||!Number.isFinite(origin?.y)||Math.abs(origin.y)>.25||!state.accessEvents?.includes("defense-orientation"))return fail("target","Inscrição de Defesa não autorizada.");
@@ -92,7 +97,7 @@ export function planLote8Magic({spell,state={},mode="live",kind="free",room,orig
  // Supervised support half-size .425 + player capsule .34 (diagonal .941);
  // lantern3 has half-size .45 + capsule. Only these authored target types
  // get the bounded terminal support exclusion; unrelated targets do not.
- if(!clearMagicLine(origin,destination,isBlocked,{endpointAllowance:kind==="practice"||kind==="arrival-lantern"||kind==="castle-target"||kind==="defense-inscription"?.96:.55}))return fail("obstacle","Um obstáculo bloqueia o trajeto da magia.");
+ if(!clearMagicLine(origin,destination,isBlocked,{endpointAllowance:kind==="practice"||kind==="arrival-lantern"||kind==="castle-target"||kind==="defense-inscription"?.96:kind==="book-training"?0:.55}))return fail("obstacle","Um obstáculo bloqueia o trajeto da magia.");
  return success({spell,mode,kind,room,actorId:actor.id,target:destination,requiresCommit,message:"Trajeto livre e alvo correspondente. A resolução permanece no motor existente."});
 }
 // To display an effect that represents a new saved achievement, the original

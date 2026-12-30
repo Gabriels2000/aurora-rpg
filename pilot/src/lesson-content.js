@@ -1,3 +1,4 @@
+import {POTION_CONTINUATION_LESSONS} from "./potion-continuation.js";
 import {DEFENSE_LESSONS_Y1} from "./defense-lesson.js";
 import {LOTE8_MAGIC_EXTENSION_LESSONS} from "./lote8-magic-lessons-extension.js";
 import {refineAssessment} from "./lesson-assessment.js";
@@ -204,6 +205,7 @@ export const LESSONS=freeze([
   ...Y1_ELECTIVES_INTRO,
   ...Y1_NEXT8,
   ...Y1_PLATE_LESSONS,
+  ...POTION_CONTINUATION_LESSONS,
   ...LOTE8_MAGIC_EXTENSION_LESSONS,
   ...DEFENSE_LESSONS_Y1
 ].map(refineAssessment));
