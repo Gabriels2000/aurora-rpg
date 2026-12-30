@@ -23,17 +23,6 @@ export async function drawGesture(page,svg,points,{touch=true}={}){
 }
 export async function tapLessonAction(page,id){
  const card=page.locator("#lessonDialog .gesture-card");
- if(await card.count()&&await card.getAttribute("data-action")!==id){
-  // Gesture stages expose only the current stroke, never out-of-order option
-  // buttons. A wrong answer is therefore a real reversed trace submitted
-  // through the same board, which must record a mistake without advancing.
-  const key=await card.getAttribute("data-gesture");
-  const pattern=GESTURE_PATTERNS[key];
-  await drawGesture(page,card.locator(".gesture-board"),traceSample(pattern).slice().reverse());
-  await card.locator("button[data-lesson-action]").tap();
-  await page.locator("#lessonFeedback").waitFor({state:"visible",timeout:15000});
-  return;
- }
  if(await card.count()&&await card.getAttribute("data-action")===id){
   const key=await card.getAttribute("data-gesture");
   const pattern=GESTURE_PATTERNS[key];
@@ -45,4 +34,19 @@ export async function tapLessonAction(page,id){
  await page.locator("#lessonDialog [data-lesson-action='"+id+"']").tap();
  const confirm=page.locator("#lessonDialog [data-lesson-action='submit-answer']");
  if(await confirm.count()&&await confirm.isEnabled())await confirm.tap();
+}
+
+export async function tapIncorrectLessonAction(page,lessonId,expected,wrongId,mistakes){
+ const card=page.locator("#lessonDialog .gesture-card");
+ if(!await card.count())return tapLessonAction(page,wrongId);
+ // A gesture stage only displays the current segment. Exercise an actual
+ // invalid stroke rather than searching for a button for the next segment.
+ if(await card.getAttribute("data-action")!==expected)throw Error("Unexpected stroke in "+lessonId);
+ const pattern=GESTURE_PATTERNS[await card.getAttribute("data-gesture")];
+ await drawGesture(page,card.locator(".gesture-board"),traceSample(pattern).reverse());
+ await card.locator("button[data-lesson-action]").tap();
+ await page.waitForFunction(({lessonId,mistakes})=>{
+   const save=JSON.parse(localStorage.getItem("aurora-rpg-save-v1"));
+   return save.lessonProgress.records[lessonId]?.mistakes===mistakes+1;
+ },{lessonId,mistakes});
 }

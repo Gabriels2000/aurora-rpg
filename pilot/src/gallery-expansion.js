@@ -5,7 +5,7 @@ import {CLUB_COOP_ROUTE,CLUB_REFERENCE_STATION} from "./club-coop-layout.js";
 export const LEGACY_GALLERY_EDGE=36.85;
 export const GALLERY_OUTER_EDGE=51.15;
 export const GALLERY_WALK_EDGE=50.9;
-const fixture=(kind,x,z,w,d,room)=>Object.freeze({kind,x,z,w,d,room});
+const fixture=(kind,x,z,w,d,room,quillId)=>Object.freeze({kind,x,z,w,d,room,...(quillId?{quillId}:{})});
 export const GALLERY_EXTENSION_FURNITURE=Object.freeze([
  // Trophy gallery: low plinths and framed display cases, wide center aisle.
  fixture("l7-vitrine",-40.8,-58.0,2.4,1.25,"trophy"),
@@ -24,14 +24,14 @@ export const GALLERY_EXTENSION_FURNITURE=Object.freeze([
  fixture("l7-club-workbench",46.5,-50.2,3.7,2.05,"clubs"),
  // Lounge: social seating, reading tables, fireplace-like wall feature.
  fixture("l7-lounge",41.8,-40.3,3.6,1.9,"common"),
- fixture("l7-reading",46.9,-36.5,3.2,2.0,"common"),
+ fixture("l7-reading",46.9,-36.5,3.2,2.0,"common","study-quill"),
  fixture("l7-lounge",43.4,-32.5,3.6,1.9,"common"),
  fixture("l7-cabinet",49.0,-40.2,1.5,2.7,"common"),
  // Second instanced row per room, clear of the x=±38.5 circulation routes.
  fixture("l7-bench",-44.5,-48.3,3.0,.95,"trophy"),
  fixture("l7-statue",-44.0,-37.0,1.5,1.5,"portraits"),
  fixture("l7-cabinet",49.2,-52.5,1.5,2.4,"clubs"),
- fixture("l7-reading",47.0,-32.8,3.0,1.8,"common")
+ fixture("l7-reading",47.0,-32.8,3.0,1.8,"common","study-quill-south")
 ]);
 export const GALLERY_EXTENSION_ROUTES=Object.freeze([
  {id:"l7-gallery-west-trophy",role:"student",behavior:"read",waypoints:[[-38.5,-56],[-38.5,-49],[-40,-49],[-40,-52],[-38.5,-52]],speed:.85,phase:1,idle:{x:-38.5,z:-50.1,yaw:-1.15}},
@@ -74,7 +74,7 @@ export function galleryExtensionDrawing(parts){
    for(const dx of [-1,1])for(const dz of [-1,1])box(walnut,x+dx*(w/2-.20),.385,z+dz*(d/2-.20),.14,.77,.14);
    for(const [dx,c] of [[-.8,blue],[0,wine],[.8,leaf]])book(x+dx,.925,z,c);
    box(ivory,x-.3,.925,z+.55,.71,.035,.43);cone(iron,x+.53,1.02,z+.51,.15,.24,.20,8);cone(brass,x+.53,1.16,z+.51,.3,.08,.08,8);
-   if(kind==="l7-reading")ambientQuill?.(x+1.05,1.20,z+.17);
+   if(kind==="l7-reading")ambientQuill?.(x+1.05,1.20,z+.17,f.quillId);
   }else if(kind==="l7-lounge"){
    box(walnut,x,.29,z,w,.58,d);box(blue,x,.64,z,w-.19,.20,d-.21);
    box(leaf,x,.92,z-d*.40,w-.12,.66,.20);

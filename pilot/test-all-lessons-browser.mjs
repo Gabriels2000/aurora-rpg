@@ -1,5 +1,5 @@
 import {verifiedPotionCheckpoint,potionAcademicAccess} from "./test-potion-lab-fixture.mjs";
-import {tapLessonAction} from "./lesson-test-actions.mjs";
+import {tapIncorrectLessonAction,tapLessonAction} from "./lesson-test-actions.mjs";
 // Menu-capable lessons through actual DOM gestures. Defense, Transfiguração and Poções 02 have dedicated room-space browser tests. No mastery in fixture,
 // no debug advancement, no direct action calls, no delay-only readiness gates.
 import assert from "node:assert/strict";
@@ -40,7 +40,7 @@ try{
    if(s.type==="dialogue"){await tap("continue");continue;}
    const ids=s.type==="choice"?[s.correct]:s.order;
    const wrong=s.options.find(o=>o.id!==ids[0]);
-   if(wrong){const before=lessonRecord((await save()).lessonProgress??{version:1,records:{}},l.id);await tap(wrong.id);const after=lessonRecord((await save()).lessonProgress,l.id);assert.equal(after.stage,before.stage);assert.equal(after.step,before.step);assert(after.mistakes>before.mistakes);}
+   if(wrong){const before=lessonRecord((await save()).lessonProgress??{version:1,records:{}},l.id);await tapIncorrectLessonAction(page,l.id,ids[0],wrong.id,before.mistakes);const after=lessonRecord((await save()).lessonProgress,l.id);assert.equal(after.stage,before.stage);assert.equal(after.step,before.step);assert(after.mistakes>before.mistakes);}
    for(const [j,id] of ids.entries()){
     await tap(id);
     if(idx===19&&ids.length>1&&j===0&&!reloadVerified){

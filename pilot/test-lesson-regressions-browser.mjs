@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import {chromium,webkit} from "playwright";
 import {build} from "esbuild";
-import {tapLessonAction} from "./lesson-test-actions.mjs";
+import {tapIncorrectLessonAction,tapLessonAction} from "./lesson-test-actions.mjs";
 import {LESSONS,emptyLessonProgress} from "./src/lesson-engine.js";
 import {applyLessonAction} from "./test-lesson-gesture-actions.mjs";
 const ui=await build({entryPoints:["src/ui/lesson-ui.js"],bundle:true,format:"iife",globalName:"App",write:false});
@@ -42,7 +42,7 @@ try{
   const wrong=s.options.find(o=>o.id!==ids[0]);
   if(wrong){
    const before=await record();
-   await tapLessonAction(p,wrong.id);
+   await tapIncorrectLessonAction(p,target.id,ids[0],wrong.id,before.mistakes);
    const after=await record();
    assert.equal(after.stage,n);assert.equal(after.step,before.step);assert.equal(after.mistakes,before.mistakes+1);
   }

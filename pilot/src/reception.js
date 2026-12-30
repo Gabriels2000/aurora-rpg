@@ -637,7 +637,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
     }
   }
   galleryExtensionDrawing({box,cone,orb,picture,lantern,ambientArmor:(x,y,z)=>ambientObjects.armor(x,y,z,{stone:stone.diffuseColor,shadow:shadow.diffuseColor,brass:brass.diffuseColor}),
-    ambientQuill:(x,y,z)=>ambientObjects.quill(x,y,z),m:{walnut,oak,stone,plaster,shadow,brass,blue,wine,leaf,ice,ivory,iron,ember}});
+    ambientQuill:(x,y,z,id)=>ambientObjects.quill(x,y,z,id),m:{walnut,oak,stone,plaster,shadow,brass,blue,wine,leaf,ice,ivory,iron,ember}});
   for(const {x,z,w,d} of roomWalls){
     box(stone,x,.55,z,w,1.1,d);
     box(walnut,x,.17,z,w+.06,.34,d+.06);
