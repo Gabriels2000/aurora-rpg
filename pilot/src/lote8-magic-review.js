@@ -73,6 +73,12 @@ export function createLote8MagicReview(scene,{anchor={x:0,y:0,z:0},reducedMotion
  const aqua=target("aqua");cyl("Recipiente didático",aqua,trim,0,.07,0,.49,.14);
  ring("Aro do recipiente",aqua,trim,0,.36,0,.45,.045);
  const fill=cyl("Conteúdo visual",aqua,water,0,.12,0,.39,.32,14);
+ const flamma=target("flamma_minor");box("Placa arcana fictícia",flamma,stone,0,.065,0,.57,.13,.44);
+ box("Aro do indicador",flamma,trim,0,.145,0,.49,.035,.28);
+ box("Canal do indicador",flamma,stone,0,.169,0,.42,.025,.17);
+ box("Limite visual",flamma,trim,.015,.188,0,.025,.035,.195);
+ const amber=mat("indicador âmbar fictício","#f0a05b",.58);
+ const flammaGauge=box("Resposta âmbar",flamma,amber,-.20,.193,0,.01,.035,.12);
  // Stand-alone review defaults to emissive only; sharing game presentation
  // is optional and must happen only when no live cast is running.
  const fx=presentation??createLote8CastPresentation(scene,{reducedMotion,useLightPool:false});
@@ -80,7 +86,7 @@ export function createLote8MagicReview(scene,{anchor={x:0,y:0,z:0},reducedMotion
  let active=null,startTime=0,ended=false,disposed=false,lumenLight=0,wandGesture=0;
  root.setEnabled(false);
  function reset(){
-  spinner.rotation.y=0;slider.position.x=-.25;fill.scaling.y=.03;fill.position.y=.08;crystal.scaling.setAll(1);crystal.rotation.y=0;clarity.visibility=.30;warm.emissiveColor.set(.04,.025,.012);litMaterial.alpha=0;wand.rotation.z=0;wand.position.y=.83;lumenLight=0;wandGesture=0;
+  spinner.rotation.y=0;slider.position.x=-.25;fill.scaling.y=.03;fill.position.y=.08;flammaGauge.scaling.x=.01;flammaGauge.position.x=-.20;crystal.scaling.setAll(1);crystal.rotation.y=0;clarity.visibility=.30;warm.emissiveColor.set(.04,.025,.012);litMaterial.alpha=0;wand.rotation.z=0;wand.position.y=.83;lumenLight=0;wandGesture=0;
  }
  function end(reason){
   const was=active;if(!was)return false;
@@ -116,13 +122,14 @@ export function createLote8MagicReview(scene,{anchor={x:0,y:0,z:0},reducedMotion
   else if(active==="ventus")spinner.rotation.y=(reducedMotion?Math.PI/2:t*6)*amount;
   else if(active==="motus")slider.position.x=-.25+.5*amount;
   else if(active==="aqua"){fill.scaling.y=.03+.92*amount;fill.position.y=.08+.15*amount;}
+  else if(active==="flamma_minor"){flammaGauge.scaling.x=Math.max(.01,20*amount);flammaGauge.position.x=-.20+.10*amount;}
   const gesture=reducedMotion?0:.24*Math.sin(Math.PI*clamp(t/2.5));
   wand.rotation.z=gesture;
   hand.set(anchor.x+wand.position.x+.55*Math.cos(gesture),anchor.y+wand.position.y+.55*Math.sin(gesture),anchor.z);
   if(!fx.update(now,hand)){end("complete");return false;}
   return true;
  }
- const status=()=>({active,ended,presentation:fx.status(),stageEnabled:root.isEnabled(),response:{spinner:spinner.rotation.y,slider:slider.position.x,water:fill.scaling.y,lumenLight,wandGesture,demonstratorVisible:body.isEnabled(),armPitch:wand.rotation.z}});
+ const status=()=>({active,ended,presentation:fx.status(),stageEnabled:root.isEnabled(),response:{spinner:spinner.rotation.y,slider:slider.position.x,water:fill.scaling.y,flammaIndicator:flammaGauge.scaling.x/20,lumenLight,wandGesture,demonstratorVisible:body.isEnabled(),armPitch:wand.rotation.z}});
  function dispose(){if(disposed)return;end("dispose");disposed=true;if(!presentation)fx.dispose();root.dispose(false,false);for(const m of materials)m.dispose(false,false);}
  return {root,start,update,skip:()=>end("skipped"),stop:()=>end("closed"),status,dispose,anchor:Object.freeze({...anchor})};
 }

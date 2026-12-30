@@ -1,7 +1,7 @@
 // Low-cost inline SVG for the current accepted step of a classroom simulation.
 // No renderer scene, audio, external asset, or world spell state is involved.
 const svgNS="http://www.w3.org/2000/svg";
-const kinds=new Set(["focus","stance","lumen","trace","beam","ventus","motus","aqua","clarus","rune","rune-evidence","sky-navigation","visual-rhythm-a","visual-rhythm-b","creature-observation","vor"]);
+const kinds=new Set(["focus","stance","lumen","trace","beam","ventus","motus","aqua","flamma_minor","clarus","rune","rune-evidence","sky-navigation","visual-rhythm-a","visual-rhythm-b","creature-observation","vor"]);
 export function magicPracticeDiagram(doc,kind,step,total,gesturePattern=null){
   if(!kinds.has(kind))return null;
   const svg=doc.createElementNS(svgNS,"svg");
@@ -67,6 +67,13 @@ export function magicPracticeDiagram(doc,kind,step,total,gesturePattern=null){
       if(active>=.5&&(x===82||active>=.75))shape(x+7,48,33,20,"#4d9dc5","#81d9e4",2);
     }
     if(step===1)path("M60 12Q84 16 102 31","#91dce2",2);
+  }else if(kind==="flamma_minor"){
+    shape(38,48,65,20,"#52616b","#d8b77c");shape(48,36,45,12,step>1?"#f0a05b":"#726050");
+    shape(134,27,106,30,"#283d49");shape(151,37,71,10,"#102533","#748c9b",2);
+    shape(177,37,17,10,"#d99658","#e9c48c",2);
+    if(step>=3)shape(151,37,33,10,"#f0a05b","#e9c48c",2);
+    path("M100 41L130 41","#e9b477",step>1?3:1);
+    if(step>=4)path("M240 63L248 70L261 56","#90d7b3",3);
   }else if(kind==="sky-navigation"){
     shape(35,8,210,70,"#1a3444","#9db6be",6);
     // Printed practice chart, not live sky data or a real-world clock.

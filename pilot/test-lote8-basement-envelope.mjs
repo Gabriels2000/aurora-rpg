@@ -27,6 +27,11 @@ for(const [x,z,dx] of [[0,-12,1],[0,-26,-1],[0,-20.8,1],[0,-35,-1]]){
 for(const side of [-1,1]){
  const vestibule=hits([0,2.0,4.7],[side,0,0]);assert(vestibule.length&&vestibule[0].distance>=p.walkable[0].maxX-.05&&vestibule[0].distance<5,"vestibule border unclosed");
  const corner=hits([side*4.35,2.0,4.7],[0,0,1]);assert(corner.length&&corner[0].distance<4,"rear vestibule gap");
+ // Continue precisely to the first room's wall: the corridor has a real
+ // narrow edge behind its original low pilaster, never a floating strip.
+ for(const z of [-1.8,-.5,.8,1.2]){
+  const crack=hits([side*4.28,.25,z],[side,0,0]);assert(crack.length&&crack[0].distance<.6,"lateral seam at "+z);
+ }
 }
 for(const r of p.rooms){
  const up=hits([r.x,2,r.z],[0,1,0]);assert(up.length&&up[0].distance>2.0&&up[0].distance<2.8, "roof gap "+r.id);

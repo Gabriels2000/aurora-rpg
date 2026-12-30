@@ -3,8 +3,8 @@ import {readFileSync} from "node:fs";
 import {LESSONS,emptyLessonProgress,isValidLessonProgress,normalizeLessonProgress,lessonRecord,completedLessons} from "./src/lesson-engine.js";
 import {applyLessonAction} from "./test-lesson-gesture-actions.mjs";
 const canon=JSON.parse(readFileSync(new URL("./data/year1/lessons.json",import.meta.url),"utf8"));
-assert.equal(canon.lessons.length,252);
-assert.equal(LESSONS.length,40);
+assert.equal(canon.lessons.length,280);
+assert.equal(LESSONS.length,42);
 for(const id of ["y1_pocoes_02","y1_transfiguracao_02","y1_historia_02","y1_herbologia_02","y1_caligrafia_runica_02","y1_astronomia_01","y1_musica_arcana_01","y1_criaturas_intro_01","y1_caligrafia_runica_03","y1_pocoes_03","y1_transfiguracao_03","y1_historia_03","y1_herbologia_03","y1_astronomia_02","y1_musica_arcana_02","y1_criaturas_intro_02","y1_caligrafia_runica_04"])assert(LESSONS.some(l=>l.id===id));
 for(const lesson of LESSONS){
   const definition=canon.lessons.find(x=>x.id===lesson.id);
@@ -27,7 +27,7 @@ for(const lesson of LESSONS){
     else for(const id of s.order)assert(s.options.some(o=>o.id===id));
   }
 }
-assert.deepEqual(new Set(LESSONS.map(l=>l.subjectId)),new Set(["magia","pocoes","transfiguracao","historia","herbologia","caligrafia_runica","astronomia","musica_arcana","criaturas_intro"]));
+assert.deepEqual(new Set(LESSONS.map(l=>l.subjectId)),new Set(["magia","pocoes","transfiguracao","historia","herbologia","caligrafia_runica","astronomia","musica_arcana","criaturas_intro","defesa_mistica"]));
 const oldProgress={version:1,records:{y1_magia_01:{stage:8,step:0,mistakes:1},y1_historia_01:{stage:3,step:0,mistakes:2}}};
 assert(isValidLessonProgress(oldProgress));assert.deepEqual(normalizeLessonProgress(oldProgress),oldProgress);
 assert.equal(completedLessons(oldProgress).length,1);

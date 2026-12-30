@@ -9,8 +9,8 @@ import {mountPracticeStations} from "./src/practice-stations.js";
 import {SUPERVISED_CAST_SECONDS,SUPERVISED_RESPONSE_DELAY_MS} from "./src/practice-visual-effects.js";
 import {createLote8MagicReview} from "./src/lote8-magic-review.js";
 import {createLote8MagicReviewCutscene,lote8ReviewFrame} from "./src/cutscenes/lote8-magic-review.js";
-const records=Object.fromEntries(LESSONS.filter(l=>/^y1_magia_(0[1-9]|10)$/.test(l.id)).map(l=>[l.id,{stage:l.stages.length,step:0,mistakes:0}]));
-const state={spellUnlocked:true,registered:true,accessEvents:["orientation-first-year"],lessonProgress:{version:1,records},spellPractice:{version:1,completed:["ventus","motus","aqua"]}};
+const records=Object.fromEntries(LESSONS.filter(l=>/^y1_magia_(0[1-9]|1[01])$/.test(l.id)).map(l=>[l.id,{stage:l.stages.length,step:0,mistakes:0}]));
+const state={spellUnlocked:true,registered:true,accessEvents:["orientation-first-year"],lessonProgress:{version:1,records},spellPractice:{version:1,completed:["ventus","motus","aqua","flamma_minor"]}};
 const before=JSON.stringify(state);
 const engine=new NullEngine(),scene=new Scene(engine);
 const real1=new PointLight("base-1",Vector3.Zero(),scene),real2=new PointLight("base-2",Vector3.Zero(),scene);
@@ -33,7 +33,7 @@ assert(Math.max(...meshCounts)<6000);
 const practiceRoot=new TransformNode("practice-test",scene);
 const stations=mountPracticeStations(scene,practiceRoot,{rooms:[{id:"sala_de_pratica_supervisionada",locked:false}]});
 const stationMeshes=scene.meshes.length;
-const actualPracticeState={...state,spellPractice:undefined},facts={registered:true,accessEvents:["orientation-first-year"],practiceLessons:["ventus","motus","aqua"]};
+const actualPracticeState={...state,spellPractice:undefined},facts={registered:true,accessEvents:["orientation-first-year"],practiceLessons:["ventus","motus","aqua","flamma_minor"]};
 for(const station of PRACTICE_STATIONS){
  const spell=station.spell,plan=planLote8Magic({spell,state:actualPracticeState,kind:"practice",room:"academic-floor-4",origin:practiceActor(station),actor:practiceActor(station),authority:practiceAction(undefined,facts,{actor:station.id,room:"academic-floor-4",type:"cast",spell,challengeReceipt:earnedPracticeReceipt(spell)}),isBlocked:()=>false});
  assert(plan.ok,plan.message);assert(!fx.playAuthorized(0,plan),"new practice requires commit");assert(fx.playAuthorized(0,plan,{committed:true}));
@@ -62,7 +62,7 @@ assert(!demo.start("clarus",{spellUnlocked:true},0).ok);
 const demoTriangles=[],demoMeshes=[];
 for(const spell of LOTE8_MAGIC_IDS){assert(demo.start(spell,state,0).ok);assert(demo.update(1350));const s=demo.status();assert(s.stageEnabled&&s.active===spell);assert.equal(s.presentation.variant,spell);assert.equal(s.presentation.pooledLightsEnabled,0);
  const visible=scene.meshes.filter(m=>m.isEnabled());demoTriangles.push(visible.reduce((n,m)=>n+m.getTotalIndices()/3,0));demoMeshes.push(visible.length);
- if(spell==="ventus")assert(s.response.spinner>0);if(spell==="motus")assert(s.response.slider>0);if(spell==="aqua")assert(s.response.water>.5);
+ if(spell==="ventus")assert(s.response.spinner>0);if(spell==="motus")assert(s.response.slider>0);if(spell==="aqua")assert(s.response.water>.5);if(spell==="flamma_minor")assert(s.response.flammaIndicator>.5);
  if(spell==="lumen"){assert(s.response.lumenLight>0);assert(demo.update(3100));assert(demo.status().response.lumenLight>.95);assert(!demo.update(5300));assert(!demo.status().stageEnabled);}else assert(demo.skip());assert(!demo.status().stageEnabled);assert.equal(count(),2);
 }
 assert(Math.max(...demoTriangles)<7500);assert(Math.max(...demoMeshes)<20);assert.equal(JSON.stringify(state),before);demo.dispose();assert.equal(scene.meshes.length,0);

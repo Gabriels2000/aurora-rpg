@@ -1,3 +1,4 @@
+import {finishArrivalLumen} from "./arrival-lumen-test-actions.mjs";
 import {ARRIVAL_EXTENSION_BOUNDS} from "./src/arrival-court-plan.js";
 import { chromium, webkit } from "playwright";
 import {waitMovementReady} from "./movement-ready.mjs";
@@ -386,11 +387,11 @@ try{
  if(await page.evaluate(()=>window.__auroraDebug.getQuestStep())!==0)throw Error("Fresh browser context did not start at first-year quest step 0");
  await interactStoryActor(0,-10.8,"portal");
  if(await page.evaluate(()=>window.__auroraDebug.getQuestStep())!==1)throw Error("Portal interaction did not advance first-year quest");
- await interactStoryActor(0,-1.5,"elowen");
+ await interactStoryActor(0,.15,"elowen");
  if(await page.evaluate(()=>window.__auroraDebug.getQuestStep())!==2)throw Error("First Elowen conversation did not advance quest");
  await interactStoryActor(8.6,1.8,"mural");
  if(await page.evaluate(()=>window.__auroraDebug.getQuestStep())!==3)throw Error("Notice board interaction did not advance quest");
- await interactStoryActor(0,-1.5,"elowen");
+ await moveStoryActor(0,.15,"elowen");await page.keyboard.press("e");await finishArrivalLumen(page,{touch:false});await page.locator("#dialogClose").click();
  const spellState=await page.evaluate(()=>({step:window.__auroraDebug.getQuestStep(),save:JSON.parse(localStorage.getItem("aurora-rpg-save-v1")||"null")}));
  if(spellState.step!==4||!spellState.save?.spellUnlocked)throw Error("Elowen did not unlock Lumen: "+JSON.stringify(spellState));
  const lumenVisual=await page.evaluate(()=>window.__auroraDebug.getLumenVisual());

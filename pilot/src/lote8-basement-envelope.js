@@ -68,7 +68,7 @@ export function mountBasementEnvelope(scene,parent,plan,ashlarTexture){
  // The original stair vestibule is wider than the central hall and its
  // visible walls ended earlier than the actual walkable rectangle. Close that
  // exterior void at the existing navigable limit, never inside the floor.
- const vestibuleStart=plan.walls.filter(w=>Math.abs(w.x)===X&&w.z>-.6&&w.z<0).reduce((z,w)=>Math.max(z,w.z+w.d*.5),1.0);
+ const vestibuleStart=Math.max(...plan.rooms.map(r=>r.maxZ));
  const vestibuleDepth=z1-vestibuleStart,vestibuleZ=(z1+vestibuleStart)*.5;
  for(const side of [-1,1]){
   const edge=side*hall.maxX;

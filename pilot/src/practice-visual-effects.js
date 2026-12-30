@@ -2,8 +2,8 @@
 // anchor supplied by gameplay and terminates at the authorized world target.
 // No lights, audio, texture, automatic rewards or physics are added.
 import {Color3,Mesh,MeshBuilder,StandardMaterial,TransformNode,Vector3,VertexBuffer,VertexData} from "@babylonjs/core";
-const SPELLS=new Set(["ventus","motus","aqua"]),SEGMENTS=16,SIDES=6,STRANDS=3;
-const palette={ventus:"#7fe9c0",motus:"#bd86ff",aqua:"#35d0ff"};
+const SPELLS=new Set(["ventus","motus","aqua","flamma_minor"]),SEGMENTS=16,SIDES=6,STRANDS=3;
+const palette={ventus:"#7fe9c0",motus:"#bd86ff",aqua:"#35d0ff",flamma_minor:"#ff984e"};
 const clamp=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
 export const SUPERVISED_CAST_SECONDS=2.6;
@@ -56,24 +56,24 @@ export function makePracticeVisual(scene){
   trail.setEnabled(show&&alpha>.04);
   if(show){
    trailMaterial.alpha=alpha;
-   const t=elapsed,spread=spell==="ventus"?.15:spell==="motus"?.095:.072;
+   const t=elapsed,spread=spell==="ventus"?.15:spell==="motus"?.095:spell==="flamma_minor"?.055:.072;
    // Flow is curved but endpoints are unchanged. Geometry falls inside the
    // narrow authorized approach; alpha fades rather than clearing depth.
    for(let strand=0;strand<STRANDS;strand++)for(let i=0;i<=SEGMENTS;i++){
     const u=(i/SEGMENTS)*reach,center=tip.add(delta.scale(u));
-    center.y+=Math.sin(Math.PI*u)*(spell==="aqua"?.28:spell==="ventus"?.14:.08);
+    center.y+=Math.sin(Math.PI*u)*(spell==="aqua"?.28:spell==="ventus"?.14:spell==="flamma_minor"?.18:.08);
     const wave=Math.sin(Math.PI*u),turn=2*Math.PI*(u*(spell==="ventus"?1.35:spell==="aqua"?.65:.18)+strand/STRANDS-t*(spell==="ventus"?.65:.25));
     const off=spread*wave;
     center.addInPlace(side.scale(Math.cos(turn)*off)).addInPlace(up.scale(Math.sin(turn)*off));
     // Aqua minor reads as solid turquoise flowing water with taper; wind
     // is thinner and open; Motus has a strong, angular violet center.
-    const radius=(spell==="ventus"?.028:spell==="motus"?.034:.045)*(strand===0?1:.60)*(.64+.36*Math.sin(Math.PI*i/SEGMENTS));
+    const radius=(spell==="ventus"?.028:spell==="motus"?.034:spell==="flamma_minor"?.032:.045)*(strand===0?1:.60)*(.64+.36*Math.sin(Math.PI*i/SEGMENTS));
     for(let k=0;k<SIDES;k++){const a=k*Math.PI*2/SIDES,n=side.scale(Math.cos(a)).add(up.scale(Math.sin(a))),v=center.add(n.scale(radius));const index=((strand*(SEGMENTS+1)+i)*SIDES+k)*3;positions[index]=v.x;positions[index+1]=v.y;positions[index+2]=v.z;normals[index]=n.x;normals[index+1]=n.y;normals[index+2]=n.z;}
    }
    trail.updateVerticesData(VertexBuffer.PositionKind,positions,true,false);trail.updateVerticesData(VertexBuffer.NormalKind,normals,false,false);
   }
   head.copyFrom(tip).addInPlace(delta.scale(reach));
-  head.y+=Math.sin(Math.PI*reach)*(spell==="aqua"?.28:spell==="ventus"?.14:.08);
+  head.y+=Math.sin(Math.PI*reach)*(spell==="aqua"?.28:spell==="ventus"?.14:spell==="flamma_minor"?.18:.08);
   state={active:true,wandVisible:true,trailVisible:trail.isEnabled(),source:xyz(startPoint),tip:xyz(tip),head:xyz(head),target:xyz(target),phase:phase.phase,alpha};
   return true;
  }

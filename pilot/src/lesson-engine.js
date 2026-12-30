@@ -1,3 +1,5 @@
+import {DEFENSE_LESSON_ID,defenseRequiredStep,defensePracticeView,validDefensePractice,recoverDefenseTheory} from "./defense-practice.js";
+import {validPotionPractice,POTION_LESSON_ID,potionPracticeView} from "./potion-lab.js";
 import {lessonGesture,evaluateLessonGesture} from "./lesson-gesture.js";
 import {isIndependentStage,independentFeedback} from "./lesson-assessment.js";
 import {LESSONS} from "./lesson-content.js";
@@ -13,7 +15,7 @@ const validRecord=(l,r)=>{
 };
 const recordCopy=r=>({stage:r.stage,step:r.step,mistakes:r.mistakes});
 export function isValidLessonProgress(progress){
-  if(!plainRecord(progress)||progress.version!==1||!plainRecord(progress.records))return false;
+  if(!plainRecord(progress)||progress.version!==1||!plainRecord(progress.records)||!validPotionPractice(progress.potionPractice,progress.records)||!validDefensePractice(progress.defensePractice,progress.records))return false;
   return Object.entries(progress.records).every(([id,r])=>{
     const l=find(id);
     return validRecord(l,r)&&l.prerequisites.every(p=>find(p)&&validRecord(find(p),progress.records[p])&&progress.records[p].stage===find(p).stages.length);
@@ -24,7 +26,8 @@ export function normalizeLessonProgress(progress){
   // data conservatively: preserve demonstrably valid unrelated lessons and
   // their prerequisite chains instead of deleting the entire school record.
   if(!plainRecord(progress)||progress.version!==1||!plainRecord(progress.records))return emptyLessonProgress();
-  if(isValidLessonProgress(progress))return {version:1,records:Object.fromEntries(Object.entries(progress.records).map(([id,r])=>[id,recordCopy(r)]))};
+  if(isValidLessonProgress(progress))return {version:1,records:Object.fromEntries(Object.entries(progress.records).map(([id,r])=>[id,recordCopy(r)])),...(progress.potionPractice?{potionPractice:{...progress.potionPractice}}:{}),...(progress.defensePractice?{defensePractice:{...progress.defensePractice}}:{})};
+  if(!validDefensePractice(progress.defensePractice,progress.records))progress=recoverDefenseTheory(progress);
   const records={};
   // Multiple passes tolerate data reorder; invalid prerequisites can never
   // be skipped. Each successful pass adds a known lesson or terminates.
@@ -32,12 +35,13 @@ export function normalizeLessonProgress(progress){
     let added=0;
     for(const l of LESSONS){
       const r=progress.records[l.id];
+      if(l.id===DEFENSE_LESSON_ID&&!validDefensePractice(progress.defensePractice,{[l.id]:r}))continue;
       if(Object.hasOwn(records,l.id)||!validRecord(l,r)||!l.prerequisites.every(id=>find(id)&&records[id]?.stage===find(id).stages.length))continue;
       records[l.id]=recordCopy(r);added++;
     }
     if(!added)break;
   }
-  return {version:1,records};
+  return {version:1,records,...(progress.potionPractice&&validPotionPractice(progress.potionPractice,records)?{potionPractice:{...progress.potionPractice}}:{}),...(progress.defensePractice&&validDefensePractice(progress.defensePractice,records)?{defensePractice:{...progress.defensePractice}}:{})};
 }
 export function lessonRecord(progress,id){
   const l=find(id);if(!l)return null;
@@ -46,12 +50,22 @@ export function lessonRecord(progress,id){
 }
 export function completedLessons(progress){return isValidLessonProgress(progress)?LESSONS.filter(l=>lessonRecord(progress,l.id).completed):[];}
 
+// Final assessment requires the physical laboratory record for unfinished
+// students. Preserve previously earned mastery and all partially saved work.
+export function lessonPhysicalRequirement(progress,id){
+  const record=lessonRecord(progress,id);
+  if(id!==POTION_LESSON_ID||!record||record.completed||record.stage!==7)return null;
+  const physical=potionPracticeView(progress);
+  return physical.done?null:physical;
+}
+
 export function applyLessonAction(progress,id,action){
   if(!isValidLessonProgress(progress))return {changed:false,ok:false,progress,message:"O progresso da aula está indisponível."};
   const l=find(id),r=l?lessonRecord(progress,id):null;
   if(!l||!r)return {changed:false,ok:false,progress,message:"Aula ainda não disponível."};
   if(r.completed)return {changed:false,ok:true,completed:true,progress,message:"Domínio já registrado no grimório."};
   if(l.prerequisites.some(p=>!lessonRecord(progress,p)?.completed))return {changed:false,ok:false,progress,message:"Complete primeiro a aula anterior."};
+  if(lessonPhysicalRequirement(progress,id))return {changed:false,ok:false,progress,message:"Conclua a prática física no Laboratório de Poções (5º nível). A aplicação final espera sua verificação do instrumento de estabilidade."};
   const stage=l.stages[r.stage];
   let next={stage:r.stage,step:r.step,mistakes:r.mistakes};
   const advance=()=>{next.stage++;next.step=0;};
@@ -61,6 +75,9 @@ export function applyLessonAction(progress,id,action){
     advance();
   }else{
     const expected=stage.type==="choice"?stage.correct:stage.order[r.step];
+    if(l.id===DEFENSE_LESSON_ID&&action?.type==="select"&&action.id===expected&&defensePracticeView(progress).step<defenseRequiredStep(r.stage)){
+      return {changed:false,ok:false,progress,message:"A etapa exige a prática física na Sala de Defesa do terceiro nível. "+defensePracticeView(progress).objective};
+    }
     const gesture=lessonGesture(l.id,r.stage,r.step,expected);
     if(gesture&&action?.type==="gesture"&&action.id===expected){
       const judged=evaluateLessonGesture(gesture,action.points);
@@ -82,5 +99,5 @@ export function applyLessonAction(progress,id,action){
   }
   const completed=next.stage===l.stages.length;
   if(completed)message="Domínio registrado no grimório: "+l.title+".";
-  return {changed:true,ok,completed,message,progress:{version:1,records:{...progress.records,[id]:next}}};
+  return {changed:true,ok,completed,message,progress:{version:1,records:{...progress.records,[id]:next},...(progress.potionPractice?{potionPractice:{...progress.potionPractice}}:{}),...(progress.defensePractice?{defensePractice:{...progress.defensePractice}}:{})}};
 }

@@ -1,0 +1,72 @@
+// Real supervised apparatus occupying the existing Sala de Defesa tables.
+// Local vertex-colored geometry, shared materials, no dynamic lights/texture/
+// combat logic. The glyphs and simulated manifestation reactions are original.
+import {Color3,Mesh,MeshBuilder,StandardMaterial,TransformNode,VertexBuffer} from "@babylonjs/core";
+import {defensePracticeLayout,defensePracticeView,DEFENSE_ACTORS} from "./defense-practice.js";
+const tint=(m,hex)=>{const c=Color3.FromHexString(hex),v=new Float32Array(m.getTotalVertices()*4);for(let i=0;i<v.length;i+=4){v[i]=c.r;v[i+1]=c.g;v[i+2]=c.b;v[i+3]=1;}m.setVerticesData(VertexBuffer.ColorKind,v);return m;};
+const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
+export function mountDefensePractice(scene,parent,plan,{reducedMotion=false}={}){
+ const layout=defensePracticeLayout(plan);if(!layout)return null;
+ const root=new TransformNode("Defesa · aparelhos supervisionados de Voss",scene);root.parent=parent;
+ const meshes=[],mats=[],parts=[];
+ function material(name,color,glow=0){const m=new StandardMaterial("Defesa · "+name,scene);m.diffuseColor=Color3.FromHexString(color);m.specularColor=new Color3(.07,.09,.10);m.emissiveColor=m.diffuseColor.scale(glow);mats.push(m);return m;}
+ const trim=material("estrutura","#ffffff"),amber=material("manifestação âmbar","#eeae5e",.38),teal=material("estabilidade","#69d4ce",.37),wardMat=material("aro didático","#a5e5ef",.65),neutralMat=material("marcador neutro","#b5c7a0",.16);
+ const bind=(m,mat)=>{m.parent=root;m.material=mat;m.isPickable=false;meshes.push(m);return m;};
+ const box=(col,x,y,z,w,h,d,ry=0)=>{const m=MeshBuilder.CreateBox("defense-part",{width:w,height:h,depth:d},scene);m.position.set(x,y,z);m.rotation.y=ry;parts.push(tint(m,col));return m;};
+ const cylinder=(col,x,y,z,diam,height,tess=10,top=diam)=>{const m=MeshBuilder.CreateCylinder("defense-part",{diameterTop:top,diameterBottom:diam,height,tessellation:tess},scene);m.position.set(x,y,z);parts.push(tint(m,col));return m;};
+ function frame(f,sign,accent,mode){
+  const x=f.x,y=f.h,z=f.z;
+  box("#4e4644",x,y+.07,z,.89,.13,.72);
+  cylinder("#9c8052",x,y+.18,z,.64,.14,10,.52);cylinder("#264b53",x,y+.27,z,.48,.15,10,.32);
+  for(const d of [-1,1]){box("#90764b",x+d*.36,y+.31,z,.08,.52,.085);box("#bd985a",x+d*.36,y+.59,z,.128,.07,.13);}
+  box("#8f754e",x,y+.59,z,.81,.065,.085);
+  const zSign=z+sign*(f.d*.5-.08);
+  box("#6a503e",x,y+.07,zSign,.56,.12,.21);
+  box("#243d42",x,y+.20,zSign,.49,.27,.07);
+  const sy=y+.215,sz=zSign+sign*.043;
+  if(mode==="ward"){
+   // Three original protection bars (arched and segmented).
+   for(const off of [-.14,0,.14])box(accent,x+off,sy+(off===0?.03:0),sz,.09,off===0?.075:.14,.021);
+  }else if(mode==="counter"){
+   for(const [off,dy] of [[-.13,-.035],[0,.032],[.13,-.035]])box(accent,x+off,sy+dy,sz,.10,.055,.02,Math.PI/5);
+  }else box(accent,x,sy,sz,.19,.095,.02,Math.PI/4);
+ }
+ frame(layout.demo,1,"#e1b774","demo");
+ frame(layout.cue,1,"#e3b86e","cue");
+ frame(layout.ward,1,"#8ad9df","ward");
+ frame(layout.nextCue,-1,"#e3b86e","cue");
+ frame(layout.counter,-1,"#8ad9df","counter");
+ // Separate neutral stone at the opposite edge of the lower-west table.
+ const n=layout.nextCue;box("#716349",n.x,n.h+.035,n.z+.51,.35,.06,.25);box("#263f45",n.x,n.h+.10,n.z+.51,.22,.08,.18);
+ const neutral=bind(MeshBuilder.CreatePolyhedron("Defesa · marcador neutro",{type:1,size:.12},scene),neutralMat);neutral.position.set(n.x,n.h+.25,n.z+.51);
+ const architecture=Mesh.MergeMeshes(parts,true,true);architecture.name="Defesa · cinco aparelhos de bancada e placas originais";bind(architecture,trim);
+ function pulse(f,name,mat=amber){const crystal=bind(MeshBuilder.CreatePolyhedron("Defesa · "+name,{type:1,size:.22},scene),mat);crystal.position.set(f.x,f.h+.43,f.z);return crystal;}
+ const demo=pulse(layout.demo,"projeção demonstrativa"),
+  cue=pulse(layout.cue,"manifestação I"),ward=pulse(layout.ward,"alvo da guarda"),
+  nextCue=pulse(layout.nextCue,"manifestação II"),counter=pulse(layout.counter,"alvo da dissipação");
+ const wardRing=bind(MeshBuilder.CreateTorus("Defesa · guarda didática visível",{diameter:.83,thickness:.035,tessellation:16},scene),wardMat);
+ wardRing.rotation.x=Math.PI/2;wardRing.position.set(layout.ward.x,layout.ward.h+.43,layout.ward.z);wardRing.setEnabled(false);
+ const demoRing=bind(MeshBuilder.CreateTorus("Defesa · arco demonstrativo",{diameter:.76,thickness:.036,tessellation:16},scene),wardMat);
+ demoRing.rotation.x=Math.PI/2;demoRing.position.set(layout.demo.x,layout.demo.h+.43,layout.demo.z);demoRing.setEnabled(false);
+ const counterRing=bind(MeshBuilder.CreateTorus("Defesa · anel de dissipação",{diameter:.64,thickness:.035,tessellation:12},scene),teal);
+ counterRing.position.set(layout.counter.x,layout.counter.h+.30,layout.counter.z);counterRing.setEnabled(false);
+ let step=0,started=0,activeAction=null;
+ const committed=()=>{demoRing.setEnabled(step>=1);wardRing.setEnabled(step>=3);counterRing.setEnabled(step>=5);ward.material=step>=3?teal:amber;counter.material=step>=5?teal:amber;counter.scaling.setAll(step>=5?.58:1);cue.material=step>=2?teal:amber;nextCue.material=step>=4?teal:amber;demo.material=step>=6?teal:amber;};
+ function refresh(progress){step=defensePracticeView(progress).step;activeAction=null;for(const m of [demo,cue,ward,nextCue,counter,demoRing,wardRing,counterRing])m.scaling.setAll(1);committed();}
+ function applied(result,now=performance.now()){if(!result?.changed||!result.ok)return;step=result.step;activeAction=result.action;started=now;committed();}
+ function update(now){
+  const phase=reducedMotion?0:now*.003;
+  for(const [m,locked,offset] of [[demo,step>=6,0],[cue,step>=2,1],[ward,step>=3,2],[nextCue,step>=4,3],[counter,step>=5,4]]){
+   if(!locked){m.scaling.setAll(1+Math.sin(phase+offset)*.12);if(!reducedMotion)m.rotation.y=phase*.55+offset;}else if(m!==counter)m.scaling.setAll(1);
+  }
+  if(!activeAction)return;const t=reducedMotion?1:ease((now-started)/1300);
+  if(activeAction===DEFENSE_ACTORS.demo){demoRing.scaling.setAll(.5+.5*t);demoRing.rotation.y=t*Math.PI*1.5;}
+  if(activeAction===DEFENSE_ACTORS.ward){wardRing.scaling.setAll(.36+.64*t);wardRing.rotation.y=t*Math.PI*2;}
+  if(activeAction===DEFENSE_ACTORS.counter){counter.scaling.setAll(1-.42*t);counterRing.scaling.setAll(1.35-.35*t);}
+  if(t>=1)activeAction=null;
+ }
+ function snapshot(){return {step,activeAction,wardProtected:wardRing.isEnabled(),counterDissipated:counterRing.isEnabled(),counterScale:counter.scaling.x,neutralUnchanged:neutral.material===neutralMat,
+  wardColor:ward.material===teal?"stable":"pulsing",counterColor:counter.material===teal?"stable":"pulsing",demoVisible:demoRing.isEnabled(),activeBatches:meshes.filter(m=>m.isEnabled()).length,triangles:meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0)};}
+ function dispose(){root.dispose();mats.forEach(m=>m.dispose());}
+ return {layout,actors:layout.actors,refresh,applied,update,snapshot,dispose};
+}

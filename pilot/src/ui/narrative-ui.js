@@ -79,7 +79,7 @@ export function mountNarrativeUI({getView,campaignSession=null,canOpen,clearInpu
     const canonical=getView(),view=campaignSession?campaignSession.view():canonical;
     checklist?.refresh();
     content.replaceChildren(node("p","1º ano · "+YEAR1_NARRATIVE_DRAFT.arc),
-      node("p","Meta de produção: 12 capítulos, 36 missões principais e 24 opcionais. "+(view.campaign?.counts.structured??41)+" registros com condições estruturadas e "+(view.campaign?.counts.planned??19)+" ainda planejados; isso não comprova 60 missões jogáveis."),
+      node("p","Meta de produção: 12 capítulos, 36 missões principais e 24 opcionais. "+(view.campaign?.counts.structured??42)+" registros com condições estruturadas e "+(view.campaign?.counts.planned??18)+" ainda planejados; isso não comprova 60 missões jogáveis."),
       node("h3","EVIDÊNCIAS RÚNICAS"),
       node("p",view.runes.length+" / "+view.runeTarget+" runas efetivamente registradas. "+view.placedRuneCount+" inscrições físicas disponíveis."));
     // Do not reveal future outcomes in the player-facing chronicle. Evidence

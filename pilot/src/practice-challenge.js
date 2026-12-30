@@ -9,7 +9,9 @@ const profiles=freeze({
  motus:freeze({name:"Motus",color:"#c1a9ec",aim:band(57,71),travel:band(72,84),mode:"translation",
   object:"Ficha sobre o trilho",aimTask:"Alinhe a varinha ao trilho de deslocamento.",chargeTask:"Guie a ficha do início até a marca do trilho, sem saltar o percurso; confirme a chegada.",success:"Impulso preciso."}),
  aqua:freeze({name:"Aqua Minor",color:"#78c8e7",aim:band(43,57),charge:band(73,91),rate:.058,pulses:1,mode:"charge",
-  object:"Recipiente didático",aimTask:"Direcione a varinha para a abertura do recipiente.",chargeTask:"Controle a dosagem de água; solte quando o indicador atingir a faixa desejada.",success:"Fluxo medido."})
+  object:"Recipiente didático",aimTask:"Direcione a varinha para a abertura do recipiente.",chargeTask:"Controle a dosagem de água; solte quando o indicador atingir a faixa desejada.",success:"Fluxo medido."}),
+ flamma_minor:freeze({name:"Flamma Minor",color:"#f0a05b",aim:band(35,49),charge:band(26,44),rate:.047,pulses:1,mode:"charge",
+  object:"Placa arcana de limite",aimTask:"Alinhe a varinha à marca da placa didática.",chargeTask:"Libere o pulso fictício na faixa âmbar marcada; não ultrapasse o limite visual.",success:"Indicador arcano estabilizado."})
 });
 export const practiceChallengeProfile=id=>Object.hasOwn(profiles,id)?profiles[id]:null;
 const receipts=new WeakMap();

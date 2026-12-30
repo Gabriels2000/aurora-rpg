@@ -30,4 +30,4 @@ for(const lesson of LESSONS){
  assert(lessonRecord(progress,lesson.id).completed);
 }
 assert(selectedPositions.size>=3);assert(checked>=65);
-console.log("ASSESSMENT_NO_AUTOMATIC_ANSWER_KEYS_STABLE_SHUFFLE_ALL_40_LESSONS_PASS",checked,[...selectedPositions]);
+console.log("ASSESSMENT_NO_AUTOMATIC_ANSWER_KEYS_STABLE_SHUFFLE_ALL_41_LESSONS_PASS",checked,[...selectedPositions]);

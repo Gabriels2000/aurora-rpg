@@ -12,7 +12,7 @@ export function housePortalAvailable(id,position,state,blocked){const a=housePor
 // visual office wall, z=-32..-12 floor. All new enclosing wall faces live on
 // or beyond the old boundary. Ceiling is high enough to preserve camera and
 // door clearance. No additional path, transport, collision or permission.
-export const RAIZALTA_VESTIBULE=F({xMin:10.1,xMax:13.74,zMin:-31.85,zMax:-11.92,roofY:4.24,outerFace:13.64,innerFace:10.27});
+export const RAIZALTA_VESTIBULE=F({xMin:10.1,xMax:13.74,zMin:-31.85,zMax:-11.92,roofY:4.24,outerFace:13.64,innerFace:10.27,entryGapMinZ:-31.42,entryGapMaxZ:-28.35,entryArchY:3.28});
 export function mountHousePortals(scene,parent){
  const root=new TransformNode('Aurora • três entradas das casas',scene);root.parent=parent;const mat=new StandardMaterial('Aurora • portas artesanais compartilhadas',scene);mat.diffuseColor=Color3.White();mat.specularColor=new Color3(.10,.10,.10);mat.emissiveColor=new Color3(.045,.045,.045);
  const doors=new Map();let disposed=false;
@@ -137,11 +137,34 @@ export function mountHousePortals(scene,parent){
  }
  // The inward-facing finish is attached to the existing 2.20m office wall.
  // It adds no freestanding footprint inside the navigable strip.
- box(low,'#705b45',v.xMin+.19,.49,mid,.045,.87,span);
- box(low,'#ad9368',v.xMin+.23,.98,mid,.075,.095,span);
- box(inside,'#929b96',v.xMin,3.22,mid,.34,2.04,span);
+ // A real visual opening aligns with the existing walkable crossing at
+ // z=-29.95. No player needs to phase through the prior decorative wall.
+ for(const [a,b] of [[v.zMin,v.entryGapMinZ],[v.entryGapMaxZ,v.zMax]]){
+  const z=(a+b)/2,len=b-a;
+  box(low,'#705b45',v.xMin+.19,.49,z,.045,.87,len);
+  box(low,'#ad9368',v.xMin+.23,.98,z,.075,.095,len);
+  box(inside,'#929b96',v.xMin,3.22,z,.34,2.04,len);
+ }
+ const gapMid=(v.entryGapMaxZ+v.entryGapMinZ)/2,gapWidth=v.entryGapMaxZ-v.entryGapMinZ;
+ box(inside,'#929b96',v.xMin,(v.roofY+v.entryArchY)/2,gapMid,.34,v.roofY-v.entryArchY,gapWidth);
+ for(const z of [v.entryGapMinZ,v.entryGapMaxZ]){
+  box(low,'#929b96',v.xMin,.56,z,.37,1.12,.22);
+  box(low,'#c4b18c',v.xMin,.17,z,.40,.26,.30);
+  box(inside,'#929b96',v.xMin,1.98,z,.37,1.72,.22);
+  box(inside,'#c4b18c',v.xMin,2.76,z,.43,.18,.32);
+ }
+ // Two short curved archivolts keep the threshold open below them.
+ const half=gapWidth/2-.10;
+ for(const side of [-1,1]){
+  let prev=[gapMid+side*half,2.76];
+  for(let i=1;i<=5;i++){
+   const t=Math.PI*i/10,next=[gapMid+side*half*Math.cos(t),2.76+.51*Math.sin(t)];
+   const dz=next[0]-prev[0],dy=next[1]-prev[1];
+   const m=MeshBuilder.CreateBox('Raizalta passage archivolt',{width:.43,height:.15,depth:Math.hypot(dz,dy)+.038},scene);m.position.set(v.xMin,(prev[1]+next[1])/2,(prev[0]+next[0])/2);m.rotation.x=-Math.atan2(dy,dz);inside.push(tint(m,i%2?'#bea77c':'#929b96'));prev=next;
+  }
+ }
  box(inside,'#c4b18c',v.xMin+.22,3.97,mid,.10,.18,span);
- for(let i=0;i<6;i++){
+ for(let i=1;i<6;i++){
   const z=v.zMin+(i+.5)*span/6;
   box(inside,'#a4aaa0',v.xMin+.189,2.40,z,.038,2.44,2.55);
   box(inside,'#c4b18c',v.xMin+.23,3.62,z,.07,.075,2.64);
@@ -171,7 +194,7 @@ export function mountHousePortals(scene,parent){
   if(disposed||!p||!c)return;
   const local=p.x>=v.xMin-.35&&p.x<=v.xMax+.1&&p.z>=v.zMin-.1&&p.z<=v.zMax+.1;
   const inSpan=r=>r&&r.z>=v.zMin-.18&&r.z<=v.zMax+.18&&r.y>=.90&&r.y<=v.roofY+.10;
-  const outHit=inSpan(rayAt('x',v.xMax,p,c)),inHit=inSpan(rayAt('x',v.xMin,p,c));
+  const outHit=inSpan(rayAt('x',v.xMax,p,c)),innerRay=rayAt('x',v.xMin,p,c),inHit=inSpan(innerRay)&&!(innerRay.z>v.entryGapMinZ+.15&&innerRay.z<v.entryGapMaxZ-.15&&innerRay.y<v.entryArchY-.20);
   const end=rayAt('z',v.zMax,p,c),endHit=!!end&&end.x>=v.xMin&&end.x<=v.xMax&&end.y<=v.roofY;
   const py=(p.y??0)+1.0,t=(v.roofY-py)/(c.y-py||.0001),roofHit=t>0&&t<1&&(p.x+(c.x-p.x)*t)>=v.xMin-.15&&(p.x+(c.x-p.x)*t)<=v.xMax+.15&&(p.z+(c.z-p.z)*t)>=v.zMin&&(p.z+(c.z-p.z)*t)<=v.zMax;
   // A real near camera inside the alcove needs the whole room. The normal

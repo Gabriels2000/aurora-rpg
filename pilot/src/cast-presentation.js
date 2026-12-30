@@ -2,7 +2,7 @@
 // external assets. The same cast animation is used by both learned spells;
 // geometric silhouettes, palette and motion distinguish them.
 import {Color3,Mesh,MeshBuilder,StandardMaterial,TransformNode,Vector3} from "@babylonjs/core";
-const palette={lumen:["#ffcf76","#ffe7ac"],clarus:["#78d9ff","#d9f6ff"],ventus:["#83d6ba","#d6ffdf"],motus:["#ad8ef2","#e8d9ff"],aqua:["#49aee0","#c1f2ff"]};
+const palette={lumen:["#ffcf76","#ffe7ac"],clarus:["#78d9ff","#d9f6ff"],ventus:["#83d6ba","#d6ffdf"],motus:["#ad8ef2","#e8d9ff"],aqua:["#49aee0","#c1f2ff"],flamma_minor:["#f08c4f","#ffd0a0"]};
 const clamp=v=>Math.max(0,Math.min(1,v));
 export function createCastPresentation(scene,{reducedMotion=false}={}){
   const root=new TransformNode("lumen-visual",scene),targetRoot=new TransformNode("spell-target-response",scene);

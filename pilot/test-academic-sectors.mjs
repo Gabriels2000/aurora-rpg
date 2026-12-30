@@ -66,7 +66,7 @@ try{
     await new Promise(resolve=>setTimeout(resolve,0));
     const expectedCutaway=["academic-floor-2","academic-floor-6","academic-library-mezzanine"].includes(def.id)?2:0;
     assert.equal(room.stats.cutawayBatches,expectedCutaway);
-    assert.equal(scene.onBeforeRenderObservable.observers.length,initialObservers+((expectedCutaway||def.id==="academic-floor-4"||def.id==="academic-basement")?1:0),"cutaway observer leaked or missing");
+    assert.equal(scene.onBeforeRenderObservable.observers.length,initialObservers+((expectedCutaway||def.id==="academic-floor-4"||def.id==="academic-floor-5"||def.id==="academic-basement")?1:0),"cutaway observer leaked or missing");
     if(expectedCutaway){
       const upper=room.root.getChildMeshes(false).filter(m=>m.name.endsWith(" • corte"));
       assert.equal(upper.length,2);
@@ -82,6 +82,14 @@ try{
       assert.equal(room.root.getChildMeshes(false).filter(m=>m.name.includes("envolvente perspectiva")&&m.isEnabled()).length,1);
       cutawayCamera.mode=1;room.updateView();assert.equal(room.magicEnvelopeStatus().activeId,null);
       cutawayCamera.mode=0;cutawayCamera.setPosition(new Vector3(0,12,20));room.updateView();assert.equal(room.magicEnvelopeStatus().activeId,null);
+    }
+    if(def.id==="academic-floor-5"){
+      const r=layout.rooms.find(r=>r.id==="laboratorio_de_pocoes");
+      cutawayCamera.mode=0;cutawayCamera.target.set(r.x,1.2,r.z);cutawayCamera.setPosition(new Vector3(r.x,2.5,r.z+3.3));room.updateView();
+      const envelope=room.potionEnvelopeStatus();assert(envelope.active&&envelope.batches===1&&envelope.roomId===r.id&&envelope.triangles<5000);
+      assert.equal(room.root.getChildMeshes(false).filter(m=>m.name.includes("envolvente própria de Poções")&&m.isEnabled()).length,1);
+      cutawayCamera.mode=1;room.updateView();assert(!room.potionEnvelopeStatus().active);
+      cutawayCamera.mode=0;cutawayCamera.setPosition(new Vector3(0,12,20));room.updateView();assert(!room.potionEnvelopeStatus().active);
     }
     assert.equal(scene.textures.filter(t=>t.name.startsWith(def.id+"-surface-")).length,4);
     assert(room.stats.surfaceTextures===4&&room.stats.surfaceTextureBytes<.5*1024*1024);

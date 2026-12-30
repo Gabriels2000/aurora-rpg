@@ -126,10 +126,16 @@
         "lessons": [
           "Herbologia",
           "Eletiva 4",
-          "Estudos e projetos"
+          "Defesa Contra as Artes Místicas"
         ]
       }
-    ]
+    ],
+    "optionalStudyPeriod": {
+      "start": "15:00",
+      "end": "16:30",
+      "activity": "Estudos e projetos, quando não houver eletiva, clube ou treino",
+      "doesNotReplaceMandatoryLessons": true
+    }
   },
   "academicYear": {
     "weeks": 32,

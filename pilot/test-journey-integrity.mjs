@@ -248,7 +248,7 @@ for(const s of PRACTICE_STATIONS){
  assert(!applyPracticeAction(practice,examFacts,action).changed);assert.deepEqual(practice.research,exam.research);
  accepts("supervised spell "+s.spell,backup(pos("academic-floor-4",s.approachX,s.z),{...assessedStory,narrativeProgress:practice},twoPages));
 }
-assert.deepEqual(practice.spellPractice.completed,["ventus","motus","aqua"]);
+assert.deepEqual(practice.spellPractice.completed,["ventus","motus","aqua","flamma_minor"]);
 const corruptedPractice={...practice,spellPractice:{version:1,completed:["ventus","ventus"]}};
 rejects("duplicate spell practice forged",backup(pos("academic-floor-4",0,5.9),{...assessedStory,narrativeProgress:corruptedPractice},twoPages));
 assert.deepEqual(normalizeNarrativeProgress(corruptedPractice,examFacts),exam,"Invalid optional practice cannot erase valid assessment or chapter progress");

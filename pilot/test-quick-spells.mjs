@@ -8,7 +8,7 @@ const pre={spellUnlocked:false,registered:false,accessEvents:[],lessonProgress:e
 assert.deepEqual(learned(pre),[]);assert.equal(normalizeActiveQuickSpell("lumen",learnedQuickSpells(pre)),null);
 const early={...pre,spellUnlocked:true};assert.deepEqual(learned(early),["lumen"]);
 const taught={...early,registered:true,accessEvents:["orientation-first-year"],lessonProgress:mastery(9)};
-assert.deepEqual(learned(taught),["lumen"]);assert.deepEqual(statuses(taught),{lumen:"learned",clarus:"locked",ventus:"practice_pending",motus:"practice_pending",aqua:"practice_pending"});
+assert.deepEqual(learned(taught),["lumen"]);assert.deepEqual(statuses(taught),{lumen:"learned",clarus:"locked",ventus:"practice_pending",motus:"practice_pending",aqua:"practice_pending",flamma_minor:"locked"});
 const full={...taught,lessonProgress:mastery(10)};
 assert.deepEqual(learned(full),["lumen","clarus"]);
 const practiced={...full,spellPractice:{version:1,completed:["ventus"]}};
@@ -28,7 +28,8 @@ assert.deepEqual(learned({...full,spellPractice:{version:1,completed:["unimpleme
 const forged={...mastery(10),records:{y1_magia_10:{stage:8,step:0,mistakes:0},y1_magia_07:{stage:8,step:0,mistakes:0}}};
 assert.deepEqual(learned({...all,lessonProgress:forged}),["lumen"]);
 assert.deepEqual(learned({...all,lessonProgress:mastery(7)}),["lumen"],"Invalid partial demonstrated record must not grant spells");
-assert.equal(QUICK_SPELLS.length,5);assert.equal(new Set(QUICK_SPELLS.map(s=>s.key)).size,5);
+assert.equal(QUICK_SPELLS.length,6);assert.equal(new Set(QUICK_SPELLS.map(s=>s.key)).size,6);
 for(const s of QUICK_SPELLS){assert.equal(quickSpellByKey(s.key),s);assert.equal(quickSpellById(s.id),s);}
-assert.equal(quickSpellById("unknown"),null);assert.equal(quickSpellByKey("6"),null);
+assert.equal(quickSpellById("unknown"),null);assert.equal(quickSpellByKey("6")?.id,"flamma_minor");assert.equal(quickSpellByKey("7"),null);
+const flammaTheory={...all,lessonProgress:mastery(11)};assert.equal(statuses(flammaTheory).flamma_minor,"practice_pending");assert(!learned(flammaTheory).includes("flamma_minor"));assert.deepEqual(learned({...flammaTheory,spellPractice:{version:1,completed:[...all.spellPractice.completed,"flamma_minor"]}}),["lumen","clarus","ventus","motus","aqua","flamma_minor"]);
 console.log("QUICK_SPELLS_LEARNED_ONLY_LEGITIMATE_PRACTICE_PREREQUISITES_SESSION_SELECTION_PASS");

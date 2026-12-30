@@ -1,3 +1,4 @@
+import {playPracticeChallenge} from "./test-practice-challenge-actions.mjs";
 // Focused real selector/interaction regression. Start with a valid completed
 // lesson fixture; the dedicated magic browser test covers all classroom actions.
 import assert from "node:assert/strict";
@@ -35,9 +36,9 @@ try{
  await selector(p,["lumen","clarus"]);await p.locator('[data-quick-spell="lumen"]').tap();assert.equal((await status(p)).active,"lumen");await p.locator("#magic").tap();await feedback(p,"Nenhum objeto foi alterado");assert.equal(await p.evaluate(()=>window.__auroraDebug.getCastPresentation().variant),"lumen");await idleFx(p);
  await p.keyboard.press("3");await feedback(p,"Nenhum efeito foi aplicado");assert(!(await story(p)).narrativeProgress?.spellPractice);assert(!await p.evaluate(()=>window.__auroraDebug.getCastPresentation()?.active));
  await stairs(p,"academic-floor-2",true);await near(p,"academic-info-orientacao_academica",-12.15,-8.6);await touch(p);await msg(p,"Autorização de circulação concedida");await close(p);await stairs(p,"academic-floor-4");
- const [ventus,motus,aqua]=PRACTICE_STATIONS;await near(p,ventus.id,ventus.approachX,ventus.z);await touch(p);await msg(p,"Aplicação ambiental registrada");await close(p);await idleFx(p);
+ const [ventus,motus,aqua]=PRACTICE_STATIONS;await near(p,ventus.id,ventus.approachX,ventus.z);await touch(p);await playPracticeChallenge(p,"ventus");await msg(p,"Aplicação ambiental registrada");await close(p);await idleFx(p);
  await selector(p,["lumen","clarus","ventus"]);await p.locator('[data-quick-spell="ventus"]').tap();await near(p,motus.id,motus.approachX,motus.z);await p.locator("#magic").tap();await msg(p,"Este alvo foi preparado para Motus");assert.deepEqual((await story(p)).narrativeProgress.spellPractice.completed,["ventus"]);assert(!await p.evaluate(()=>window.__auroraDebug.getCastPresentation()?.active));await close(p);
- await p.keyboard.press("4");await msg(p,"Aplicação ambiental registrada");await close(p);await idleFx(p);await near(p,aqua.id,aqua.approachX,aqua.z);await touch(p);await msg(p,"Aplicação ambiental registrada");await close(p);
+ await p.keyboard.press("4");await playPracticeChallenge(p,"motus");await msg(p,"Aplicação ambiental registrada");await close(p);await idleFx(p);await near(p,aqua.id,aqua.approachX,aqua.z);await touch(p);await playPracticeChallenge(p,"aqua");await msg(p,"Aplicação ambiental registrada");await close(p);
  const all=["lumen","clarus","ventus","motus","aqua"];assert.deepEqual((await story(p)).narrativeProgress.spellPractice.completed,all.slice(2));await selector(p,all);await p.locator("#quickSpellClose").tap();
  for(const viewport of [{width:844,height:390},{width:320,height:568}]){
   await p.setViewportSize(viewport);await selector(p,all);

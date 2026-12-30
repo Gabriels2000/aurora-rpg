@@ -1,3 +1,4 @@
+import {finishArrivalLumen} from "./arrival-lumen-test-actions.mjs";
 import assert from 'node:assert/strict';import {chromium} from 'playwright';
 const browser=await chromium.launch({headless:true,...(process.env.AURORA_CHROMIUM_PATH?{executablePath:process.env.AURORA_CHROMIUM_PATH}:{}),args:['--no-sandbox','--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
 const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -12,7 +13,7 @@ try{
  await interact('portal',0,-10.8);assert.equal(await page.evaluate(()=>window.__auroraDebug.getQuestStep()),1);
  await interact('elowen',0,.15);assert.equal(await page.evaluate(()=>window.__auroraDebug.getQuestStep()),2);
  await interact('mural',8.6,1.8);assert.equal(await page.evaluate(()=>window.__auroraDebug.getQuestStep()),3);
- await interact('elowen',0,.15);assert.equal(await page.evaluate(()=>window.__auroraDebug.getQuestStep()),4);
+ await move("elowen",0,.15);await page.locator("#touchInteract").tap();await finishArrivalLumen(page);await page.locator("#dialogClose").tap();assert.equal(await page.evaluate(()=>window.__auroraDebug.getQuestStep()),4);
  assert(await page.evaluate(()=>JSON.parse(localStorage.getItem('aurora-rpg-save-v1')).spellUnlocked));
  assert.deepEqual(errors,[]);console.log('MENTOR_CANON_COLLISION_TOUCH_ROUTE_AND_BUDGET_PASS',JSON.stringify({triangles:a.courtyardTriangles,groups:a.courtyardDrawCalls}));
 }finally{await browser.close();}

@@ -58,7 +58,7 @@ try{
    assert.deepEqual((await read(p)).completed,[station.spell]);
    await p.waitForFunction(id=>window.__auroraDebug.getPracticeStatus().some(s=>s.id===id&&s.done&&s.casts===1),station.id,{timeout:20000});
    const after=await status(p,station.id);assert(after.done&&after.casts===1);
-   assert(station.spell==="ventus"?after.rotation>before.rotation:station.spell==="motus"?after.x!==before.x:after.waterLevel>before.waterLevel,JSON.stringify({before,after}));
+   assert(station.spell==="ventus"?after.rotation>before.rotation:station.spell==="motus"?after.x!==before.x:station.spell==="flamma_minor"?after.indicatorLevel>before.indicatorLevel:after.waterLevel>before.waterLevel,JSON.stringify({before,after}));
    const perf=await p.evaluate(()=>window.__auroraDebug.telemetry());assert(perf.drawCalls<=150&&perf.activeLights<=3&&perf.estimatedSceneResourceMiB<=105);
    if(out){
     await p.screenshot({path:out+"/"+station.spell+"-resultado-paisagem.png"});
@@ -72,5 +72,5 @@ try{
   }finally{await ctx.close();}
  }
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);if(out)await writeFile(out+"/metrics.json",JSON.stringify({metrics,errors,external},null,2));
- console.log("THREE_SUPERVISED_PHYSICAL_SPELL_CHALLENGES_PASS",useWebKit?"WebKit":"Chromium touch");
+ console.log("FOUR_SUPERVISED_PHYSICAL_SPELL_CHALLENGES_PASS",useWebKit?"WebKit":"Chromium touch");
 }finally{await browser.close();}

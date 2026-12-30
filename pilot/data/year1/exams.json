@@ -781,6 +781,92 @@
       ],
       "recoveryAvailable": true,
       "unseenContentExcluded": true
+    },
+    {
+      "id": "y1_defesa_mistica_s1_exam",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "semester": 1,
+      "calendarWeek": 15,
+      "scopeLessonIds": [
+        "y1_defesa_mistica_01",
+        "y1_defesa_mistica_02",
+        "y1_defesa_mistica_03",
+        "y1_defesa_mistica_04",
+        "y1_defesa_mistica_05",
+        "y1_defesa_mistica_06",
+        "y1_defesa_mistica_07",
+        "y1_defesa_mistica_08",
+        "y1_defesa_mistica_09",
+        "y1_defesa_mistica_10",
+        "y1_defesa_mistica_11",
+        "y1_defesa_mistica_12",
+        "y1_defesa_mistica_13",
+        "y1_defesa_mistica_14"
+      ],
+      "sections": [
+        {
+          "type": "theoretical",
+          "weight": 40,
+          "format": "interpretação e aplicação de conceitos ensinados"
+        },
+        {
+          "type": "practical",
+          "weight": 60,
+          "format": "execução supervisionada de proteção e contramedida didática"
+        }
+      ],
+      "rubric": [
+        "compreensão do conteúdo ensinado",
+        "execução segura",
+        "capacidade de corrigir após feedback"
+      ],
+      "recoveryAvailable": true,
+      "unseenContentExcluded": true
+    },
+    {
+      "id": "y1_defesa_mistica_s2_exam",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "semester": 2,
+      "calendarWeek": 31,
+      "scopeLessonIds": [
+        "y1_defesa_mistica_15",
+        "y1_defesa_mistica_16",
+        "y1_defesa_mistica_17",
+        "y1_defesa_mistica_18",
+        "y1_defesa_mistica_19",
+        "y1_defesa_mistica_20",
+        "y1_defesa_mistica_21",
+        "y1_defesa_mistica_22",
+        "y1_defesa_mistica_23",
+        "y1_defesa_mistica_24",
+        "y1_defesa_mistica_25",
+        "y1_defesa_mistica_26",
+        "y1_defesa_mistica_27",
+        "y1_defesa_mistica_28"
+      ],
+      "sections": [
+        {
+          "type": "theoretical",
+          "weight": 40,
+          "format": "interpretação e aplicação de conceitos ensinados"
+        },
+        {
+          "type": "practical",
+          "weight": 60,
+          "format": "execução supervisionada de proteção e contramedida didática"
+        }
+      ],
+      "rubric": [
+        "compreensão do conteúdo ensinado",
+        "execução segura",
+        "capacidade de corrigir após feedback"
+      ],
+      "recoveryAvailable": true,
+      "unseenContentExcluded": true
     }
   ]
 }

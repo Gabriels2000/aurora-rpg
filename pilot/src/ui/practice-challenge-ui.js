@@ -80,7 +80,7 @@ export function mountPracticeChallenge({clearInput,onComplete,doc=document}){
   clearInput();current=c;station=target;successPending=false;title.textContent=c.config.name+" · desafio de controle";
   object.textContent="Alvo físico: "+c.config.object;dialog.style.setProperty("--spell-color",c.config.color);
   aim.style.setProperty("--band-start",c.config.aim.min+"%");aim.style.setProperty("--band-end",c.config.aim.max+"%");
-  dialog.dataset.mode=c.config.mode;
+  dialog.dataset.mode=c.config.mode;dialog.dataset.spell=target.spell;
   if(c.config.charge){meter.style.setProperty("--band-start",c.config.charge.min+"%");meter.style.setProperty("--band-end",c.config.charge.max+"%");}
   if(c.config.travel){motion.style.setProperty("--band-start",c.config.travel.min+"%");motion.style.setProperty("--band-end",c.config.travel.max+"%");}
   resetHold();show();dialog.showModal();aim.focus({preventScroll:true});return true;

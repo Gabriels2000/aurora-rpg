@@ -1,3 +1,4 @@
+import {verifiedPotionCheckpoint,potionAcademicAccess} from "./test-potion-lab-fixture.mjs";
 import {tapLessonAction} from "./lesson-test-actions.mjs";
 // Run against local Vite preview on port 4173; optional installed Chromium path.
 import assert from "node:assert/strict";
@@ -30,13 +31,13 @@ async function open(page,id){
 const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,userAgent:"Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",acceptDownloads:true});
 try{
   const page=await mobile.newPage();inspect(page);
-  // Fixture is an ordinary completed arrival save, not lesson progress.
-  await page.addInitScript(()=>{
+  // Isolated prior physical practice replay; no completed lessons in fixture.
+  await page.addInitScript(({physical,access})=>{
     if(localStorage.getItem("aurora-pilot-v1"))return;
     localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"hall",x:0,z:-15.7}));
-    localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({version:1,questStep:6,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],registration:5,actionDay:2,actionBlockIndex:0,arrivalDayClosed:true}));
+    localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({version:1,questStep:6,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],registration:5,actionDay:2,actionBlockIndex:0,arrivalDayClosed:true,academicAccess:access,lessonProgress:physical}));
     localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]}));
-  });
+  },{physical:verifiedPotionCheckpoint(),access:potionAcademicAccess});
   await page.goto(url,{waitUntil:"domcontentloaded"});await ready(page,"hall");
   await page.locator("#todayToggle").tap();await page.locator("#lessonOpen").tap();
   for(const l of LESSONS.filter(l=>l.id.endsWith("_02")&&l.subjectId!=="magia")){
@@ -73,7 +74,6 @@ try{
   // completed order after reload instead of restarting or granting mastery.
   await tap(page,"back");await page.locator("#lessonDialog [data-lesson-id='y1_pocoes_01']").tap();
   assert((await page.locator("#lessonBody").innerText()).includes("Dorian Ashcombe"));
-  for(let n=0;n<3;n++){await stage(page,n);await tap(page,"continue");}
   await stage(page,3);assert(await page.locator('.lesson-workbench[data-kind="potion"]').count());
   await tap(page,"bruma");await stage(page,3);
   assert((await page.locator("#lessonFeedback").innerText()).includes("depois da base"));

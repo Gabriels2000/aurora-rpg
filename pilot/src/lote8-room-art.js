@@ -52,7 +52,7 @@ export function potionStationParts(f,variant=0){
  const cy=(m,dx,y,dz,diam,hh,tess=8)=>parts.push(part("cylinder",m,x+w*dx,h+y,z+d*dz,diam,hh,diam,{tess}));
  const t=(m,dx,y,dz,top,bottom,hh,tess=8)=>parts.push(part("taper",m,x+w*dx,h+y,z+d*dz,Math.max(top,bottom),hh,Math.max(top,bottom),{top,bottom,tess}));
  const flat=(m,dx,y,dz,a,b,ry=0)=>parts.push(part("face",m,x+w*dx,h+y,z+d*dz,a,b,0,{rx:-Math.PI/2,ry}));
- const potX=-.13,potZ=-.04,diam=.72;
+ const potX=-.13,potZ=variant===0?.19:-.04,diam=.72;
  // Heat-resistant dark stone bench insert + supported rounded pot. The
  // dark material is intentionally different from the existing tiled floor.
  b("wood",potX,.026,potZ,.83,.050,.85);
@@ -79,7 +79,7 @@ export function potionStationParts(f,variant=0){
  // Left front corner: neutral observation slip or mortar/measure, never
  // a usable recipe or new item. Distinct stations alternate these shapes.
  const lx=-.365;
- if(variant%2===0){t("stone",lx,.10,.30,.22,.16,.15,6);cy("dark",lx,.182,.30,.17,.028,6);b("wood",lx,.235,.30,.055,.16,.06);}
+ if(variant%2===0){const mz=variant===0?-.29:.30;t("stone",lx,.10,mz,.22,.16,.15,6);cy("dark",lx,.182,mz,.17,.028,6);b("wood",lx,.235,mz,.055,.16,.06);}
  else{b("ivory",lx,.027,.31,.37,.04,.28);for(const v of [.25,.31,.37])flat("dark",lx,.050,v,.24,.018);}
  // Instrument lies along the front edge, inside old tabletop.
  b("wood",.20,.043,.40,.42,.06,.045);b("brass",.29,.048,.40,.09,.06,.07);

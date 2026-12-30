@@ -15,7 +15,7 @@
     },
     {
       "name": "Theron Voss",
-      "role": "Professor de Defesa Pessoal e Duelo; chefe da Casa Brumafria"
+      "role": "Professor de Defesa Contra as Artes Místicas, Defesa Pessoal e Duelo; chefe da Casa Brumafria"
     },
     {
       "name": "Lysandra Florent",
@@ -42,6 +42,10 @@
     {
       "subject": "Herbologia",
       "teacher": "Lysandra Florent"
+    },
+    {
+      "subject": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss"
     }
   ],
   "electiveTeachers": [
@@ -239,5 +243,43 @@
     "perYear": 24,
     "perHousePerYear": 8
   },
-  "staffRosterStatus": "36 pessoas nomeadas no elenco docente/direção/monitoria; 1 vaga de equipe permanece sem nome para não inventar personagem."
+  "staffRosterStatus": "36 pessoas nomeadas no elenco docente/direção/monitoria; 1 vaga de equipe permanece sem nome para não inventar personagem.",
+  "visitingSpecialists": [
+    {
+      "name": "Aurelia Veymont",
+      "specialty": "Coordenação; integração e combinação avançada de magia",
+      "discipline": "Escala Mística",
+      "year": 8,
+      "visiting": true,
+      "implementationStatus": "PLANNED",
+      "countsTowardRegularStaff": false
+    },
+    {
+      "name": "Cassiel Ardenthal",
+      "specialty": "Potência, precisão e controle de energia arcana",
+      "discipline": "Escala Mística",
+      "year": 8,
+      "visiting": true,
+      "implementationStatus": "PLANNED",
+      "countsTowardRegularStaff": false
+    },
+    {
+      "name": "Ilyra Caelborne",
+      "specialty": "Conjuração não verbal e magia de intenção",
+      "discipline": "Escala Mística",
+      "year": 8,
+      "visiting": true,
+      "implementationStatus": "PLANNED",
+      "countsTowardRegularStaff": false
+    },
+    {
+      "name": "Darian Noctevor",
+      "specialty": "Proteção, contrafeitiços e contenção avançada",
+      "discipline": "Escala Mística",
+      "year": 8,
+      "visiting": true,
+      "implementationStatus": "PLANNED",
+      "countsTowardRegularStaff": false
+    }
+  ]
 }

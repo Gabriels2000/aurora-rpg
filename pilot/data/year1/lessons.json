@@ -1,8 +1,8 @@
 {
   "version": "1.0.0",
   "year": 1,
-  "lessonCount": 252,
-  "coreSubjectLessonCount": 140,
+  "lessonCount": 280,
+  "coreSubjectLessonCount": 168,
   "electiveLessonCount": 112,
   "examsSeparate": true,
   "stages": [
@@ -8955,6 +8955,1017 @@
         "assessment": "Feedback formativo; registrar domínio somente após prática e correção."
       },
       "application": "Aplicar inscrição final em uma situação segura e contextualizada.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_01",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 1,
+      "objective": "Reconhecer o sinal de uma manifestação didática e demonstrar proteção no alvo autorizado.",
+      "prerequisites": [],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "A",
+        "topic": "Fundamentos de proteção e leitura de manifestações",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Reconhecer o sinal de uma manifestação didática e demonstrar proteção no alvo autorizado.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_02",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 2,
+      "objective": "Distinguir manifestação, fonte e efeito em três objetos de demonstração.",
+      "prerequisites": [
+        "y1_defesa_mistica_01"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "A",
+        "topic": "Identificação de efeitos místicos",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Distinguir manifestação, fonte e efeito em três objetos de demonstração.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_03",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 3,
+      "objective": "Posicionar-se em marca autorizada e manter distância ao observar a manifestação.",
+      "prerequisites": [
+        "y1_defesa_mistica_02"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "B",
+        "topic": "Postura e distância segura",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Posicionar-se em marca autorizada e manter distância ao observar a manifestação.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_04",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 4,
+      "objective": "Reproduzir um gesto original em placa de treino com execução e recuperação controladas.",
+      "prerequisites": [
+        "y1_defesa_mistica_03"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "B",
+        "topic": "Gesto de proteção inicial",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Reproduzir um gesto original em placa de treino com execução e recuperação controladas.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_05",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 5,
+      "objective": "Usar a luz canônica em inscrição didática, sem ampliar sua função.",
+      "prerequisites": [
+        "y1_defesa_mistica_04",
+        "y1_magia_04"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "A",
+        "topic": "Lumen aplicado à defesa",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Usar a luz canônica em inscrição didática, sem ampliar sua função.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_06",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 6,
+      "objective": "Comparar sinais de treino com Clarus somente após o domínio canônico.",
+      "prerequisites": [
+        "y1_defesa_mistica_05",
+        "y1_magia_10"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "A",
+        "topic": "Clarus e reconhecimento de sinais",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Comparar sinais de treino com Clarus somente após o domínio canônico.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_07",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 7,
+      "objective": "Selecionar alvo autorizado e controlar direção do gesto sem atingir pessoas.",
+      "prerequisites": [
+        "y1_defesa_mistica_06"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "C",
+        "topic": "Alvos, alcance e direção",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Selecionar alvo autorizado e controlar direção do gesto sem atingir pessoas.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_08",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 8,
+      "objective": "Estabilizar um modelo de barreira em painel pedagógico, sem conceder feitiço livre.",
+      "prerequisites": [
+        "y1_defesa_mistica_07"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "C",
+        "topic": "Formação de barreira didática",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Estabilizar um modelo de barreira em painel pedagógico, sem conceder feitiço livre.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_09",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 9,
+      "objective": "Executar o medidor arcano fictício na faixa de treino e encerrar cuidadosamente.",
+      "prerequisites": [
+        "y1_defesa_mistica_08"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "B",
+        "topic": "Controle da intensidade defensiva",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Executar o medidor arcano fictício na faixa de treino e encerrar cuidadosamente.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_10",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 10,
+      "objective": "Interpretar e dissipar um eco fictício apresentado em placa supervisionada.",
+      "prerequisites": [
+        "y1_defesa_mistica_09"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "B",
+        "topic": "Dissipação de ecos simples",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Interpretar e dissipar um eco fictício apresentado em placa supervisionada.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_11",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 11,
+      "objective": "Desviar um pulso visual no modelo didático e conferir o resultado.",
+      "prerequisites": [
+        "y1_defesa_mistica_10"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "B",
+        "topic": "Desvio de efeitos em objetos",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Desviar um pulso visual no modelo didático e conferir o resultado.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_12",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 12,
+      "objective": "Escolher a ficha de proteção compatível e comprovar o estado do objeto.",
+      "prerequisites": [
+        "y1_defesa_mistica_11"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "B",
+        "topic": "Proteção de um objeto autorizado",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Escolher a ficha de proteção compatível e comprovar o estado do objeto.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_13",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 13,
+      "objective": "Interromper a tentativa incorreta, rever a pista e repetir sem penalização abusiva.",
+      "prerequisites": [
+        "y1_defesa_mistica_12"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "C",
+        "topic": "Recuperação após falha",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Interromper a tentativa incorreta, rever a pista e repetir sem penalização abusiva.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_14",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 14,
+      "objective": "Aplicar os fundamentos já ensinados em um circuito curto, sem revelar técnicas futuras.",
+      "prerequisites": [
+        "y1_defesa_mistica_13"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "C",
+        "topic": "Desafio do primeiro semestre",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Aplicar os fundamentos já ensinados em um circuito curto, sem revelar técnicas futuras.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_15",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 15,
+      "objective": "Localizar a fonte de uma manifestação didática e distinguir sua reação.",
+      "prerequisites": [
+        "y1_defesa_mistica_14"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "A",
+        "topic": "Identificação da origem de um efeito",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Localizar a fonte de uma manifestação didática e distinguir sua reação.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_16",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 16,
+      "objective": "Escolher a resposta compatível em sequência de pulsos fictícios supervisionados.",
+      "prerequisites": [
+        "y1_defesa_mistica_15"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "B",
+        "topic": "Neutralização de pulsos místicos",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Escolher a resposta compatível em sequência de pulsos fictícios supervisionados.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_17",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 17,
+      "objective": "Reconhecer o estado residual no alvo e encerrar o efeito autorizado.",
+      "prerequisites": [
+        "y1_defesa_mistica_16"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "B",
+        "topic": "Dissipação de efeitos persistentes",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Reconhecer o estado residual no alvo e encerrar o efeito autorizado.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_18",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 18,
+      "objective": "Restaurar o estado original de um objeto didático, sem alterar artefatos canônicos.",
+      "prerequisites": [
+        "y1_defesa_mistica_17"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "B",
+        "topic": "Reversão de encantamentos didáticos",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Restaurar o estado original de um objeto didático, sem alterar artefatos canônicos.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_19",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 19,
+      "objective": "Reconhecer peças desajustadas e estabilizar o modelo pedagógico autorizado.",
+      "prerequisites": [
+        "y1_defesa_mistica_18"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "B",
+        "topic": "Estabilização de mecanismos",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Reconhecer peças desajustadas e estabilizar o modelo pedagógico autorizado.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_20",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 20,
+      "objective": "Consolidar a proteção canônica apenas após a aprendizagem legítima em Magia.",
+      "prerequisites": [
+        "y1_defesa_mistica_19",
+        "y1_magia_14"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "C",
+        "topic": "Custodia Minor, conforme seus pré-requisitos",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Consolidar a proteção canônica apenas após a aprendizagem legítima em Magia.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_21",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 21,
+      "objective": "Reconhecer um alvo de Ventus didático e escolher defesa não ofensiva.",
+      "prerequisites": [
+        "y1_defesa_mistica_20",
+        "y1_magia_07"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "B",
+        "topic": "Defesa contra impulsos de ar",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Reconhecer um alvo de Ventus didático e escolher defesa não ofensiva.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_22",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 22,
+      "objective": "Proteger um objeto autorizado e aplicar conhecimento de Motus conforme o currículo.",
+      "prerequisites": [
+        "y1_defesa_mistica_21",
+        "y1_magia_08"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "B",
+        "topic": "Proteção e movimentação de objetos",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Proteger um objeto autorizado e aplicar conhecimento de Motus conforme o currículo.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_23",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 23,
+      "objective": "Verificar sinais visuais fictícios e desfazer uma representação pedagógica autorizada.",
+      "prerequisites": [
+        "y1_defesa_mistica_22"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "A",
+        "topic": "Contramedidas a ilusões simples",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Verificar sinais visuais fictícios e desfazer uma representação pedagógica autorizada.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_24",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 24,
+      "objective": "Distribuir funções de observação e proteção em exercício acadêmico com colegas.",
+      "prerequisites": [
+        "y1_defesa_mistica_23"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "B",
+        "topic": "Defesa em equipe e cooperação",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Distribuir funções de observação e proteção em exercício acadêmico com colegas.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_25",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 25,
+      "objective": "Percorrer um circuito autorizado e responder aos sinais, sem ativar áreas interditadas.",
+      "prerequisites": [
+        "y1_defesa_mistica_24"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "B",
+        "topic": "Enigmas de proteção em circuitos",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Percorrer um circuito autorizado e responder aos sinais, sem ativar áreas interditadas.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_26",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 26,
+      "objective": "Selecionar duas competências já demonstradas para resolver um mecanismo de treino.",
+      "prerequisites": [
+        "y1_defesa_mistica_25"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "C",
+        "topic": "Combinação de conhecimentos anteriores",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Selecionar duas competências já demonstradas para resolver um mecanismo de treino.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_27",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 27,
+      "objective": "Concluir uma simulação original, controlada e reversível na sala da disciplina.",
+      "prerequisites": [
+        "y1_defesa_mistica_26"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "B",
+        "topic": "Simulação supervisionada na Sala de Defesa",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Concluir uma simulação original, controlada e reversível na sala da disciplina.",
+      "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
+      "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
+    },
+    {
+      "id": "y1_defesa_mistica_28",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "year": 1,
+      "lesson_num": 28,
+      "objective": "Demonstrar leitura, defesa e recuperação de erro em um cenário fictício autorizado.",
+      "prerequisites": [
+        "y1_defesa_mistica_27"
+      ],
+      "materials": [
+        "Manual prático de defesa",
+        "Caderno do aluno",
+        "Alvo didático autorizado",
+        "Instrumentos de observação"
+      ],
+      "activity": {
+        "modality": "B",
+        "topic": "Desafio integrado de encerramento",
+        "steps": [
+          "Preparação",
+          "Introdução",
+          "Demonstração",
+          "Prática acompanhada",
+          "Exercício individual",
+          "Correção e feedback",
+          "Registro no guia",
+          "Aplicação prática"
+        ],
+        "assessment": "Prática supervisionada, feedback formativo e nova aplicação; nenhuma magia ou licença concedida pela simples leitura."
+      },
+      "application": "Demonstrar leitura, defesa e recuperação de erro em um cenário fictício autorizado.",
       "assessmentRule": "Não avaliar conteúdo que ainda não tenha sido ensinado.",
       "masteryRule": "Uma tentativa isolada não equivale a domínio; exigir prática, feedback e nova aplicação."
     }

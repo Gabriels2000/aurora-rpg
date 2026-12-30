@@ -1,3 +1,5 @@
+import {defensePracticeView} from "../defense-practice.js";
+import {potionPracticeView} from "../potion-lab.js";
 import {notebookEvidenceFigure} from "../lote8-year1-mission-notebook-ui.js";
 // The grimoire is a read-only view of actual journey records. It never awards
 // a title, spell, studied recipe, discovery or lesson; future content is marked.
@@ -241,7 +243,9 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
   }
   function potions(){
     heading("Caderno de poções","Receitas aparecem somente após estudo ou experimento confirmado.","flask");
-    addEntry(panel,{title:"Nenhuma receita estudada",description:"A primeira prática acadêmica de segurança está disponível no caderno de aulas. Receitas completas permanecem não estudadas.",status:"planned",icon:"flask",locked:true});
+    const practice=potionPracticeView(normalizeLessonProgress(state.lessonProgress));
+    addEntry(panel,{title:"Mistura-luz · prática física",description:practice.step+" / "+practice.total+" etapas. "+practice.objective+" Exercício fictício no Laboratório de Poções, não uma receita ou aula completa.",badge:practice.done?"Verificada":practice.ready?"Prática disponível":"Introdução pendente",status:practice.done?"registered":practice.ready?"available":"planned",icon:"flask",locked:!practice.ready});
+    addEntry(panel,{title:"Nenhuma receita completa estudada",description:"A prática de segurança não concede uma receita completa. Os demais registros dependem de aulas e experiências efetivamente concluídas.",status:"planned",icon:"flask",locked:true});
     const grid=section("Folhas reservadas · "+glossary.potions.length+" previstas");
     const slots=el("div","grim-unknown-grid");grid.append(slots);
     for(let i=0;i<glossary.potions.length;i++)addEntry(slots,{title:"Receita não estudada "+(i+1),status:"planned",icon:"lock",locked:true});
@@ -251,6 +255,8 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
     if(state.registration===5&&!state.arrivalDayClosed)addEntry(panel,{title:"Próximo passo: encerrar a chegada",description:"Sua matrícula está confirmada. Abra a agenda Hoje e encerre o dia para desbloquear as práticas do primeiro ano.",status:"available",icon:"sun",action:onArrivalAgenda,actionLabel:"Abrir agenda Hoje"});
     const n=lessons().filter(x=>x.record.completed).length;
     stats([["Aulas concluídas",n+" / "+LESSONS.length,"book"]]);
+    const defense=defensePracticeView(normalizeLessonProgress(state.lessonProgress));
+    addEntry(panel,{title:"Defesa · prática com Voss",description:defense.step+" / "+defense.total+" etapas. "+defense.objective+" Sala de Defesa, terceiro nível. Técnicas didáticas sem desbloqueio de feitiço.",badge:defense.done?"Verificada":defense.ready?"Prática disponível":"Introdução pendente",status:defense.done?"registered":defense.ready?"available":"planned",icon:"book",locked:!defense.ready});
     lessonCards(panel);
     note(panel,"Este caderno registra apenas as "+LESSONS.length+" aulas implementadas nesta versão. A conclusão do Ano 1 exige o currículo e as avaliações canônicas.");
   }
@@ -261,7 +267,9 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
     const grid=el("div","grim-unknown-grid");creatures.append(grid);
     for(let i=0;i<glossary.creatures.length;i++)addEntry(grid,{title:"Registro desconhecido "+(i+1),icon:"lock",status:"locked",locked:true});
     const plants=section("Herbário de consulta");
-    note(plants,"Nenhum espécime colecionável registrado. A prática introdutória de Herbologia está no caderno de aulas.");
+    const entries=list(state.narrativeView?.herbariumEntries);
+    if(!entries.length)note(plants,"Nenhum espécime catalogado. A prática introdutória de Herbologia está no caderno de aulas.");
+    for(const entry of entries)addEntry(plants,{title:entry.title,description:entry.detail,meta:entry.place,icon:"book",status:"registered",badge:"Observação conferida"});
     companionCard(section("Companheiro · registro separado do bestiário"));
   }
   function achievements(){

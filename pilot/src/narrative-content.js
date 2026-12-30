@@ -45,7 +45,7 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch05_patterns","O padrão nas inscrições","Atravesse a ponte até a Estufa de Coleções e compare as partes visíveis dos espécimes sem atribuir propriedades.",["botanyCompared"],["botanyObserved"]),
       m("y1_ch05_evidence","A pista verificada","Retorne à Estufa de Ervas e confronte as duas observações com o registro de Syl, sem confundir evidência e hipótese.",["botanyVerified"],["botanyCompared","sylFound"])
     ],[
-      m("y1_ch05_herbarium","Consulta ao herbário","Catalogar um espécime efetivamente estudado."),
+      m("y1_ch05_herbarium","Consulta ao herbário","Examine a calha da Estufa de Ervas, preencha e confira a ficha na bancada de estudo. O registro fica no Herbário do Grimório, sem recolher amostras.",["herbariumDone"],["botanyVerified","herbObservationDone","nightObserved","sylFound"]),
       m("y1_ch05_route","O caminho das três estufas","Depois da observação noturna e de Herbologia 02, examine presencialmente o ponto de estudo de cada uma das três estufas.",["gardenRouteDone"],["nightObserved","herbObservationDone","sylFound"])
     ]),
     ch("y1_ch06","Os registros da fundação",[

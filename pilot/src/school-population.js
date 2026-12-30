@@ -38,7 +38,7 @@ export function createFacultyRoster(data=facultyData){
   if(data.elowen?.name)Object.assign(ensure(data.elowen.name),{role:data.elowen.officialRole});
   return Object.freeze([...byName.values()].map(p=>Object.freeze({...p,subjects:Object.freeze(p.subjects)})));
 }
-const subjectArea={"Magia":"charms","Poções":"potions","Transfiguração":"transfiguration","História da Magia":"history","Herbologia":"herbology","Astronomia":"astronomy","Música Arcana":"music","Introdução às Criaturas":"creatures","Caligrafia Rúnica":"runes","Estudos e projetos":"library"};
+const subjectArea={"Magia":"charms","Poções":"potions","Transfiguração":"transfiguration","História da Magia":"history","Herbologia":"herbology","Defesa Contra as Artes Místicas":"defense","Astronomia":"astronomy","Música Arcana":"music","Introdução às Criaturas":"creatures","Caligrafia Rúnica":"runes","Estudos e projetos":"library"};
 const electiveSubject={"Eletiva 1":"Astronomia","Eletiva 2":"Música Arcana","Eletiva 3":"Introdução às Criaturas","Eletiva 4":"Caligrafia Rúnica"};
 export function schoolClock(clock={},data=scheduleData){
   const day=Math.max(1,Number.isSafeInteger(clock.actionDay)?clock.actionDay:1),block=Math.max(0,Math.min(12,Number.isInteger(clock.actionBlockIndex)?clock.actionBlockIndex:2));

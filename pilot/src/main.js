@@ -1,3 +1,8 @@
+import {herbariumActors,herbariumAction} from "./lote8-year1-mission-herbarium.js";
+import {herbariumControls} from "./lote8-herbarium-ui.js";
+import {arrivalLumenContext,planArrivalLumenCommit,arrivalLumenObjective} from "./arrival-lumen.js";
+import {mountArrivalLumenDemo} from "./arrival-lumen-demo.js";
+import {mountArrivalLumenLesson} from "./ui/arrival-lumen-lesson.js";
 import {mountPracticeChallenge} from "./ui/practice-challenge-ui.js";
 import {castleMagicAction,castleMagicTarget} from "./castle-magic-progress.js";
 import {mountCastleMagic} from "./castle-magic-world.js";
@@ -37,7 +42,8 @@ import {citizenGreeting,citizenMemoryGreeting,socialActorNearby} from "./school-
 import {contactConversation} from "./social-progress.js";
 import {PRACTICE_STATIONS} from "./practice-progress.js";
 import {mountPracticeStations} from "./practice-stations.js";
-import {createLote8CastPresentation} from "./lote8-magic-effects.js";
+import {createLote8CastPresentation,createLote8MagicLightPool} from "./lote8-magic-effects.js";
+import {magicLightExperimentPolicy,createMagicMaterialCapacityController,clearMagicLightPool} from "./magic-light-experiment.js";
 import {planLote8Magic,canPresentLote8Magic} from "./lote8-magic-intent.js";
 import {mountLote8MagicRuntime} from "./cutscenes/lote8-magic-runtime.js";
 import {RESEARCH_RUNES} from "./research-data.js";
@@ -70,6 +76,11 @@ import {publicSeatTarget,canStartPublicSeat} from "./public-seats.js";
 import {postArrivalObjective} from "./arrival-objective.js";
 import {calendarProgressValid,calendarAction,academicPeriodStatus,academicRestStatus,calendarForNightStart,advanceAcademicExploration} from "./lote8-calendar.js";
 import { arrivalComplete, endDayStatus, nextScheduleBlock, nextArrivalDay, normalizeBlockMinute, addBlockMinutes, formatGameTime, advanceExplorationClock } from "./school-day.js";
+import {applyPotionLabAction,potionPracticeAuthorized} from "./potion-lab.js";
+import {mountPotionLab} from "./potion-lab-world.js";
+import {applyDefensePracticeAction,defensePracticeAuthorized,recoverDefenseTheory} from "./defense-practice.js";
+import {mountDefensePractice} from "./defense-practice-world.js";
+import {mountDefensePracticeUI} from "./ui/defense-practice-ui.js";
 import {LESSONS,emptyLessonProgress,normalizeLessonProgress,completedLessons,isValidLessonProgress,lessonRecord} from "./lesson-engine.js";
 import {mountLessonUI} from "./ui/lesson-ui.js";
 import {emptyNarrativeProgress,normalizeNarrativeProgress,narrativeProgressCoherent,narrativeFacts,narrativeView,guardianChoices,guardianAction,applyResearchAction,applyBotanyAction,applyHistoryInvestigationAction,applyRunicReviewAction,applyTranslationAction,applyCastleReviewAction,applyFoundationAssessmentAction,applyPracticeAction,applyContactAction,applyFieldNotesAction} from "./narrative-engine.js";
@@ -84,7 +95,7 @@ import {mountSchoolPopulation,academicPopulationRoutes,RESIDENCE_POPULATION_ROUT
 import { SectorManager } from "./sector-manager.js";
 import { stops, errands, plan, blocked, makeHall, hallDialogue, hallLocation, wingRooms, hallPlanWithPassage } from "./reception.js";
 import {PORTRAIT_PASSAGE,passageActors,portraitPassageAction,eligiblePortraitPassage} from "./portrait-passage-state.js";
-import { gardenPlan, greenhouses, bridges, gardenBlocked, gardenLocation, gardenGate, gardenReturn, gardenActors, gardenSpawn, gardenCourtSpawn, gardenGatewayColliders, recoverGardenGatewayPosition, makeGardenGateway, makeGreenhouseGarden } from "./greenhouse-garden.js";
+import { gardenPlan, greenhouses, greenhousePlanters, bridges, gardenBlocked, gardenLocation, gardenGate, gardenReturn, gardenActors, gardenSpawn, gardenCourtSpawn, gardenGatewayColliders, recoverGardenGatewayPosition, makeGardenGateway, makeGreenhouseGarden } from "./greenhouse-garden.js";
 import "@babylonjs/loaders/glTF";
 import { mountAfterCourtyardCutscene } from "./cutscenes/after-courtyard.js";
 import { mountCornerHud } from "./ui/corner-hud.js";
@@ -204,6 +215,7 @@ scene.fogDensity = 0.0038;
 scene.fogColor = new Color3(0.22, 0.30, 0.36);
 scene.collisionsEnabled = false;
 
+const HERBARIUM_ACTORS=herbariumActors(greenhousePlanters,gardenBlocked);
 const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2 - 0.16, 0.94, 22, new Vector3(0, 2.75, 4.5), scene);
 camera.mode = ArcRotateCamera.ORTHOGRAPHIC_CAMERA;
 camera.inputs.clear();
@@ -449,7 +461,27 @@ const lanternLights = [[-6.8, 2.55, -4.7], [6.8, 2.55, -4.7], [3.8, 2.55, 7.4]].
   light.setEnabled(false);
   return light;
 });
-const gameplayLights = new Set([skyFill, sun, ...lanternLights]);
+// Exact, disabled pool registered BEFORE the imported-light guard. Other
+// imported or late lights still cannot enter the gameplay budget.
+const magicLightCandidate=new URLSearchParams(location.search).get("auroraMagicLights")==="5";
+const experimentalMagicPool=magicLightCandidate?createLote8MagicLightPool(scene):[];
+const magicMaterialCapacity=createMagicMaterialCapacityController(scene);
+let magicLightPolicy=magicLightExperimentPolicy({candidate:magicLightCandidate});
+function currentMagicLightPolicy(){return magicLightPolicy;}
+function resolveMagicLightPolicy(){
+ return magicLightExperimentPolicy({candidate:magicLightCandidate,requested:pendingQuality,preset:activeQualityPreset,
+  webglVersion:engine.webGLVersion,maxFragmentUniformVectors:engine.getCaps()?.maxFragmentUniformVectors,
+  webkit:!useShadowMap,integrated:integratedGpuDetected,unknown:rendererInfoUnavailable,
+  reducedMotion:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true});
+}
+function syncMagicLightPolicy(){
+ if(!magicLightCandidate)return magicLightPolicy;
+ const policy=magicLightPolicy=resolveMagicLightPolicy();
+ if(!policy.enabled)clearMagicLightPool(experimentalMagicPool);
+ magicMaterialCapacity.sync(policy.enabled);
+ return policy;
+}
+const gameplayLights = new Set([skyFill, sun, ...lanternLights,...experimentalMagicPool]);
 function enforceLightBudget() {
   // Imported GLBs may contain KHR_lights_punctual entries. Remove them before
   // any imported PBR material is allowed to compile its first shader.
@@ -589,6 +621,7 @@ function academicLocalActors(){const base=academic?.actors??[],actors=academic?.
 function canVisitAcademic(id){return canAccessAcademicSector(id,getAcademicState());}
 const academicLessonByActor=Object.freeze({
   "academic-info-sala_de_magia_i":"y1_magia_01",
+  "academic-info-sala_de_defesa":"y1_defesa_mistica_01",
   "academic-info-biblioteca_central":"y1_historia_01",
   "academic-info-laboratorio_de_pocoes":"y1_pocoes_01",
   "academic-info-sala_de_demonstracoes":"y1_transfiguracao_01",
@@ -635,6 +668,7 @@ function objective() {
   if(corujalActive)return {target:"corujal-perch",title:"Explore o Corujal",detail:"Suba as duas escadarias físicas para observar as corujas. Retorne ao vestíbulo para voltar à Orientação Acadêmica."};
   if(ceremonyActive&&postCeremonyArrivalPending)return {target:"ceremony-basin",title:"Boas-vindas à Academia",detail:"Conclua a preparação inicial para seguir diretamente ao térreo."};
   if(ceremonyActive)return {target:"ceremony-basin",title:"A Bacia da Primeira Luz",detail:"Aproxime-se da Bacia. Reflita sobre "+(3-ceremonyProgress.answers.length)+" pergunta(s) restante(s); depois escolha explicitamente sua casa. Antes da escolha, a saída retorna ao pátio."};
+  if(questStep===4&&!hasLocalSector())return {target:"lanterns",...arrivalLumenObjective(litLanterns)};
   if(canVisitCeremony())return {target:"portal",title:"Entre na cerimônia",detail:"As três lanternas foram acesas. Volte ao portal e entre na Câmara da Cerimônia de Seleção, antes da matrícula."};
   const arrivalState={questStep,registration,prepared,selectedHouse,spellUnlocked,litLanterns,arrivalDayClosed};
   if(arrivalComplete(arrivalState)){const next=postArrivalObjective(arrivalState,arrivalDayClosed?currentCampaignGuide():null);if(next)return next;}
@@ -672,10 +706,12 @@ try {
     // Derive research/night permissions from the checked grants and mastery
     // records, never from unverified event names in a raw local save.
     if(closedReady)lessonProgress=normalizeLessonProgress(storySave.lessonProgress);
+    if(!potionPracticeAuthorized(lessonProgress,academicAccess.events)){const {potionPractice,...preserved}=lessonProgress;lessonProgress=preserved;}
+    if(!defensePracticeAuthorized(lessonProgress,academicAccess.events))lessonProgress=recoverDefenseTheory(lessonProgress);
     const verifiedStory=()=>({...storySave,...base,actionDay,actionBlockIndex,arrivalDayClosed:closedReady,lessonProgress,academicAccess,calendarProgress});
     if(closedReady&&storySave.calendarProgress&&calendarProgressValid(storySave.calendarProgress,{...verifiedStory(),calendarProgress:storySave.calendarProgress},wallet))calendarProgress={...storySave.calendarProgress};
     const validNight=closedReady&&actionBlockIndex===12&&!!storySave.narrativeProgress?.research?.night&&
-      narrativeProgressCoherent({...storySave.narrativeProgress,botany:undefined,historyInvestigation:undefined,runicReview:undefined,translation:undefined,castleReview:undefined,foundationAssessment:undefined,spellPractice:undefined,castleMagic:undefined,contacts:undefined,ghostObservations:undefined,signalNotebook:undefined,returnTrail:undefined},narrativeFacts(verifiedStory(),wallet));
+      narrativeProgressCoherent({...storySave.narrativeProgress,botany:undefined,herbarium:undefined,historyInvestigation:undefined,runicReview:undefined,translation:undefined,castleReview:undefined,foundationAssessment:undefined,spellPractice:undefined,castleMagic:undefined,contacts:undefined,ghostObservations:undefined,signalNotebook:undefined,returnTrail:undefined},narrativeFacts(verifiedStory(),wallet));
     if(closedReady&&!calendarProgress&&actionBlockIndex!==0&&!validNight)actionBlockIndex=0;
     actionMinute=actionBlockIndex===storySave.actionBlockIndex?normalizeBlockMinute(actionBlockIndex,storySave.actionMinute):0;
     arrivalDayClosed=closedReady&&(!!calendarProgress||actionBlockIndex===0||validNight);
@@ -728,7 +764,7 @@ const storySteps = [
   { title: "Chegue ao portal", detail: "Caminhe até as portas da Academia à sua frente. Ao chegar, a missão avançará; E/toque permite examinar o portal.", target: "portal" },
   { title: "Conheça a Mestra Elowen", detail: "Siga o caminho de volta até Mestra Elowen. Aproxime-se e pressione E ou toque em Conversar.", target: "elowen" },
   { title: "Consulte o mural", detail: "Aproxime-se do mural de avisos e pressione E ou toque em Ler.", target: "mural" },
-  { title: "Aprenda Lumen", detail: "Volte à Mestra Elowen. Pressione E ou toque em Conversar para aprender seu primeiro feitiço.", target: "elowen" },
+  { title: "Aprenda Lumen", detail: "Volte à Mestra Elowen; observe a demonstração e pratique o gesto do primeiro feitiço.", target: "elowen" },
   { title: "Ilumine o pátio", detail: "Use Lumen (tecla 1) perto das três lanternas apagadas.", target: "lanterns" },
   { title: "Cerimônia de seleção", detail: "As lanternas se acenderam. Volte ao portal para entrar na Câmara Cerimonial.", target: "portal" },
   { title: "Primeiro dia concluído", detail: "Você chegou à Aurora, dominou Lumen e encontrou seu lugar na Academia. Sua jornada está salva.", target: null }
@@ -1181,7 +1217,7 @@ function storySnapshot(){
   return {version:1,questStep,spellUnlocked,litLanterns,selectedHouse,registration,actionDay,actionBlockIndex,actionMinute,arrivalDayClosed,...(calendarProgress?{calendarProgress}:{}),housingWing,lessonProgress,narrativeProgress,academicAccess:normalizedAcademic,ceremonyProgress,temporusBonded,campaignProgress,...(postCeremonyArrivalPending?{postCeremonyArrivalPending:true}:{}),updatedAt:Date.now()};
 }
 function saveLessonProgress(next){
-  if(restoring||!arrivalDayClosed||!arrivalComplete(getDayState())||!isValidLessonProgress(next))return false;
+  if(restoring||!arrivalDayClosed||!arrivalComplete(getDayState())||!isValidLessonProgress(next)||!potionPracticeAuthorized(next,academicAccess.events)||!defensePracticeAuthorized(next,academicAccess.events))return false;
   try{
     if(!saveProgress())return false;
     const mastered=completedLessons(next).length>completedLessons(lessonProgress).length;
@@ -1319,6 +1355,7 @@ function closeDialog() {
   }
 }
 let nearbyLantern = null;
+let arrivalLumenDemo=null;
 let lumenFx=null,lumenHand=null,lumenLearning=false,lumenPlayCount=0,clarusPlayCount=0,practiceFacing=null,castEndObserver=null;
 function playLumen(learning=false,variant="lumen",target=null,intent=null,committed=false){
   if(intent&&!canPresentLote8Magic(intent,{committed}))return false;
@@ -1334,7 +1371,10 @@ function playLumen(learning=false,variant="lumen",target=null,intent=null,commit
       if(!protagonistCastGroup.isPlaying)protagonistIdleGroup?.start(true);
     });
   }
-  if(!lumenFx)lumenFx=createLote8CastPresentation(scene,{reducedMotion:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true,getQuality:()=>activeQualityPreset,maxActiveLights:3});
+  syncMagicLightPolicy();
+  if(!lumenFx)lumenFx=createLote8CastPresentation(scene,{reducedMotion:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true,
+    getQuality:()=>activeQualityPreset,maxActiveLights:()=>currentMagicLightPolicy().cap,allowMagicLights:()=>currentMagicLightPolicy().enabled,
+    allowExperimentalFiveLights:()=>currentMagicLightPolicy().enabled,useLightPool:experimentalMagicPool.length>0,externalLightPool:experimentalMagicPool});
   lumenLearning=learning;
   if(variant==="clarus")clarusPlayCount++;else if(variant==="lumen")lumenPlayCount++;
   const now=performance.now();
@@ -1449,7 +1489,7 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
     sector.research=mountResearchGlyphs(scene,sector.root,"garden");sector.research.refresh(narrativeProgress.research);
     sector.exterior=makeCastleExterior(scene,{sector:"garden",parent:sector.root});
     sector.castleMagic=mountCastleMagic(scene,sector.root,"garden",{reducedMotion:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true});
-    sector.castleMagic.refresh(narrativeProgress.castleMagic);sector.interactionActors=[...gardenActors,...sector.castleMagic.actors];
+    sector.castleMagic.refresh(narrativeProgress.castleMagic);sector.interactionActors=[...gardenActors,...sector.castleMagic.actors,...HERBARIUM_ACTORS];
     const dispose=sector.dispose.bind(sector);sector.dispose=()=>{sector.castleMagic.dispose();sector.exterior.dispose();sector.research.dispose();return dispose();};return sector;
   });
   if(destination&&!residence)residence=sectorManager.load(destination.sector,()=>{
@@ -1475,6 +1515,22 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
       const update=sector.updateView?.bind(sector),dispose=sector.dispose.bind(sector);
       sector.updateView=(...args)=>{update?.(...args);practice.update(performance.now());};
       sector.dispose=()=>{practice.dispose();return dispose();};
+    }
+    if(sector.id==="academic-floor-3"){
+      const defense=mountDefensePractice(scene,sector.root,sector.plan,{reducedMotion:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true});
+      if(defense){sector.defensePractice=defense;sector.actors=[...sector.actors,...defense.actors];defense.refresh(lessonProgress);
+        const update=sector.updateView?.bind(sector),dispose=sector.dispose.bind(sector);
+        sector.updateView=(...args)=>{update?.(...args);defense.update(performance.now());};
+        sector.dispose=()=>{defense.dispose();return dispose();};
+      }
+    }
+    if(sector.id==="academic-floor-5"){
+      const potionLab=mountPotionLab(scene,sector.root,sector.plan,{reducedMotion:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true});
+      if(potionLab){sector.potionLab=potionLab;sector.actors=[...sector.actors,...potionLab.actors];potionLab.refresh(lessonProgress);
+        const update=sector.updateView?.bind(sector),dispose=sector.dispose.bind(sector);
+        sector.updateView=(...args)=>{update?.(...args);potionLab.update(performance.now(),player.position,lumenHand?.getAbsolutePosition?.(),player.rotation.y);};
+        sector.dispose=()=>{potionLab.dispose();return dispose();};
+      }
     }
     if(sector.id==="academic-basement"){
       sector.trail=mountTrailLandmarks(scene,sector.root,sector.plan,academicBlocked,academicLocation);
@@ -1538,6 +1594,7 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
   scene.fogMode = hasLocalSector() || activeQualityPreset==="low" ? Scene.FOGMODE_NONE : Scene.FOGMODE_EXP2;
   scene.clearColor = isInteriorSector() ? new Color4(.042,.066,.102,1) : (gardenActive||cloisterActive||districtId)?new Color4(.13,.24,.25,1):new Color4(.18,.25,.34,1);
   applyResearchNight();
+  syncMagicLightPolicy();
   document.querySelector("#miniMapPanel strong").textContent = corujalActive?"CORUJAL":ceremonyActive?"CERIMÔNIA":academicId?(academicId.startsWith("academic-floor-")?"NÍVEL "+academicById(academicId).floor:academicId==="academic-basement"?"SUBSOLO":academicId.includes("tower")?"TORRE":"MEZANINO"):residenceHouse?"RESIDÊNCIA":districtId?"PÁTIO":cloisterActive?"CLAUSTRO":gardenActive?"JARDINS":inside?"TÉRREO":"PÁTIO";
   document.getElementById("miniMapCoords").textContent = activeRoom()==="court"?"Pátio central":areaLabel();
   document.getElementById("miniMapPanel").setAttribute("aria-label","Abrir mapa · "+areaLabel());
@@ -1876,6 +1933,20 @@ function researchDialogue(action){
   }
   return true;
 }
+function herbariumDialogue(action){
+ if(!gardenActive||activeRoom()!=="garden"||nearbyActor?.kind!=="herbarium")return false;
+ const id=nearbyActor.id;
+ if(action.type!=="interact"&&!dialogOpen)return false;
+ const result=herbariumAction(narrativeProgress.herbarium,narrativeProgress,getNarrativeFacts(),{...action,actor:id,room:activeRoom(),position:player.position},HERBARIUM_ACTORS,gardenBlocked);
+ if(!result.handled)return false;
+ if(result.changed&&!saveNarrativeProgress({...narrativeProgress,herbarium:result.record})){speak("Não foi possível guardar a ficha. Tente novamente.");return true;}
+ speak(result.message,result.completed?"success":null,result.completed?"Herbário · registro conferido":"Herbário de consulta");
+ if(result.form||result.review){
+   const controls=herbariumControls({result,onAction:next=>{if(gardenActive&&activeRoom()==="garden"&&dialogOpen&&nearbyActor?.id===id)herbariumDialogue(next);}});
+   dialog.insertBefore(controls,document.getElementById("dialogClose"));
+ }
+ return true;
+}
 function fieldInvestigationDialogue(kind,action){
   const room=activeRoom(),history=kind==="history",runic=kind==="runic",translation=kind==="translation",castle=kind==="castle",assessment=kind==="assessment",apply=history?applyHistoryInvestigationAction:runic?applyRunicReviewAction:translation?applyTranslationAction:castle?applyCastleReviewAction:assessment?applyFoundationAssessmentAction:applyBotanyAction;
   const result=apply(narrativeProgress,getNarrativeFacts(),{...action,room});
@@ -2077,8 +2148,8 @@ function castLume() {
     try{completeSchoolEventObjective("year1_first_light","light_"+lantern.id);}catch{setStatus("Lanterna guardada. O registro complementar do evento será reconciliado ao recarregar.");}
     applyMagicStoryBlock(saved);updateStoryUI();
     document.getElementById("dialogText").textContent =
-      litLanterns.length === 3 ? "As três lanternas se acendem em sequência. Mestra Elowen observa, satisfeita: ‘Muito bem. Volte ao portal: a Câmara da Cerimônia de Seleção espera por você.’" :
-      "Lumen! Uma chama dourada desperta na lanterna. (" + litLanterns.length + "/3)";
+      litLanterns.length === 3 ? "As três lanternas responderam à sua magia. Você demonstrou Lumen na prática, sem ajuda. Volte ao portal: a Câmara da Cerimônia de Seleção espera por você." :
+      litLanterns.length===1 ? "Prática acompanhada concluída: a chama dourada respondeu! Experimente Lumen nas duas lanternas restantes por conta própria. (1/3)" : "Exercício individual: Lumen iluminou a segunda lanterna. Encontre a última. (2/3)";
     dialogOpen = true;
     dialog.style.display = "block";
     return;
@@ -2212,6 +2283,37 @@ function interact() {
   if(socialDialogue(nearbyActor))return;
   if(academicId){
     const actor=nearbyActor;
+    if(actor?.kind==="defense-practice"&&academic?.defensePractice){
+      const world=academic.defensePractice,context=()=>({registered:arrivalDayClosed&&arrivalComplete(getDayState()),events:academicAccess.events,actorId:actor.id,room:activeRoom(),position:player.position,layout:world.layout,isBlocked:isMovementBlocked});
+      const result=applyDefensePracticeAction(lessonProgress,context());
+      if(result.gestureRequired){
+        const opened=defensePracticeUI.open(result.pattern,points=>{
+          if(restoring||transitionBusy||academic?.defensePractice!==world)return {ok:false,message:"O alvo mudou. Retorne à bancada."};
+          const attempt=applyDefensePracticeAction(lessonProgress,{...context(),type:"gesture",points});
+          if(attempt.changed&&!saveLessonProgress(attempt.progress))return {ok:false,message:"Não foi possível guardar o exercício. Tente novamente."};
+          if(attempt.ok){world.applied(attempt,performance.now());queueMicrotask(()=>speak(attempt.message,"success","Theron Voss · gesto didático verificado"));}
+          return attempt;
+        });
+        if(!opened)return speak("Não foi possível abrir a placa didática. Tente novamente.");
+        return;
+      }
+      if(result.handled){
+        if(result.changed&&!saveLessonProgress(result.progress))return speak("Não foi possível guardar o exercício. Tente novamente.");
+        if(result.changed)world.applied(result,performance.now());
+        return speak(result.message,result.completed?"success":result.ok?null:"blocked",result.completed?"Defesa · prática física verificada":"Theron Voss · Defesa");
+      }
+    }
+    if(actor?.kind==="potion-lab"&&academic?.potionLab){
+      const result=applyPotionLabAction(lessonProgress,{registered:arrivalDayClosed&&arrivalComplete(getDayState()),events:academicAccess.events,actorId:actor.id,room:activeRoom(),position:player.position,layout:academic.potionLab.layout,isBlocked:isMovementBlocked});
+      if(result.handled){
+        if(result.changed&&!saveLessonProgress(result.progress))return speak("Não foi possível registrar a prática. Confira o armazenamento e tente novamente.");
+        if(result.changed){
+          if(result.step===3||result.step===5){const target=academic.potionLab.layout.impact;facingYaw=Math.atan2(target.x-player.position.x,target.z-player.position.z);player.rotation.y=facingYaw;lumenHand?.computeWorldMatrix?.(true);}
+          academic.potionLab.applied(result,lumenHand?.getAbsolutePosition?.(),performance.now(),{handNode:lumenHand,player,groups:{idle:protagonistIdleGroup,walk:protagonistWalkGroup,cast:protagonistCastGroup}});
+        }
+        return speak(result.message,result.completed?"success":result.ok?null:"blocked",result.completed?"Mistura-luz · prática física verificada":result.ok?null:"Prática de Poções");
+      }
+    }
     if(actor?.kind==="return-trail"){
       const result=trailAction(narrativeProgress.returnTrail,narrativeProgress,getNarrativeFacts(),{type:"interact",actor:actor.id,room:activeRoom(),position:{x:player.position.x,z:player.position.z}},academic.plan,academicBlocked,academicLocation);
       if(!result.handled)return speak("Aproxime-se da marca por uma rota autorizada.");
@@ -2268,6 +2370,7 @@ function interact() {
     return speak(nearbyActor?.message||"Claustro dos Arcos • Siga as galerias ou volte pelo arco sul.");
   }
   if(gardenActive){
+    if(herbariumDialogue({type:"interact"}))return;
     const fieldNote=recordGreenhouseFieldNote(nearbyActor);
     if(researchDialogue({type:"interact",actor:nearbyActor?.id}))return;
     if(fieldInvestigationDialogue("botany",{type:"interact",actor:nearbyActor?.id})){if(fieldNote)document.getElementById("dialogText").textContent+=" "+fieldNote;return;}
@@ -2319,15 +2422,8 @@ function interact() {
   } else if (expected === "lanterns") {
     document.getElementById("dialogText").textContent = "Você aprendeu Lumen. Aproxime-se de cada uma das três lanternas apagadas e pressione 1 para acendê-las.";
   } else {
-    document.getElementById("dialogText").textContent = questStep === 3
-      ? "Mestra Elowen ergue a varinha. ‘Este é Lumen: concentre a intenção na ponta da varinha e deixe a luz responder. Agora tente acender as três lanternas do pátio com a tecla 1.’"
-      : nearbyActor.message;
-    if (questStep === 3) {
-      spellUnlocked = true;
-      playLumen(true);
-      startSchoolEvent("year1_first_light");
-      completeSchoolEventObjective("year1_first_light", "learn_lumen");
-    }
+    if(questStep===3&&!spellUnlocked){return arrivalLumenLessonUI.open()||speak("Aproxime-se de Mestra Elowen pelo caminho livre para observar Lumen.");}
+    document.getElementById("dialogText").textContent = nearbyActor.message;
     questStep = Math.min(5, questStep + 1);
     if (!pauseMovement) advanceScheduleBlock();
     if (completedStoryStep === 1) completeSchoolEventObjective("year1_arrival_ceremony", "meet_elowen");
@@ -2340,6 +2436,30 @@ function interact() {
   dialog.style.display = "block";
 }
 document.getElementById("dialogClose").addEventListener("click", closeDialog);
+function getArrivalLumenContext(){
+ return {room:activeRoom(),questStep,spellUnlocked,position:player.position,mentor:storyActors.find(a=>a.id==="elowen"),blocked:isMovementBlocked};
+}
+function disposeArrivalLumenDemo(){arrivalLumenDemo?.dispose();arrivalLumenDemo=null;}
+const arrivalLumenLessonUI=mountArrivalLumenLesson({clearInput:()=>clearDirectionalInput(),
+ onOpenDemo(){
+  const context=getArrivalLumenContext();
+  if(!arrivalLumenContext(context)||nearbyActor?.id!=="elowen"||!courtyardLoaded||restoring||transitionBusy)return false;
+  disposeArrivalLumenDemo();
+  arrivalLumenDemo=mountArrivalLumenDemo(scene,context.mentor,{reducedMotion:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true});
+  return arrivalLumenDemo.start(performance.now());
+ },
+ onCancel:disposeArrivalLumenDemo,
+ onComplete(proof){
+  const plan=planArrivalLumenCommit(getArrivalLumenContext(),{...proof,responseObserved:proof.responseObserved&&arrivalLumenDemo?.status().observed===true});
+  if(!plan.ok)return plan;
+  const saved=persistMagicStoryPatch(plan.patch);if(!saved)return {ok:false,message:"Não foi possível guardar a prática. Tente novamente."};
+  spellUnlocked=true;questStep=4;disposeArrivalLumenDemo();applyMagicStoryBlock(saved);
+  playLumen(true);try{startSchoolEvent("year1_first_light");completeSchoolEventObjective("year1_first_light","learn_lumen");}catch{setStatus("A prática foi guardada; o evento será reconciliado ao recarregar.");}
+  updateStoryUI();speak(plan.message,"success","Lumen · aprendido");return {ok:true};
+ }
+});
+
+const defensePracticeUI=mountDefensePracticeUI({clearInput:()=>clearDirectionalInput()});
 const practiceChallengeUI=mountPracticeChallenge({clearInput:()=>clearDirectionalInput(),onComplete:(station,receipt)=>{
   if(!canCastSpell()||activeRoom()!=="academic-floor-4"||nearbyActor?.id!==station.id){speak("O alvo de prática mudou. Aproxime-se novamente; nenhum domínio foi registrado.","blocked","Desafio interrompido");return;}
   practiceDialogue({type:"cast",actor:station.id,spell:station.spell,challengeReceipt:receipt});
@@ -2376,7 +2496,7 @@ function openBook() {
   grimoire.render({
     selectedHouse,actionDay,questStep,registration,arrivalDayClosed,spellUnlocked,temporusBonded,
     reviewSpells:learnedQuickSpells(quickSpellState()).map(s=>({id:s.id,name:s.name})),
-    learnedSpells:[...(clarusMastered()?["Clarus"]:[]),...PRACTICE_STATIONS.filter(s=>narrativeProgress.spellPractice?.completed.includes(s.spell)).map(s=>s.name)],spellDetails:{Clarus:"Nitidez e observação. Use a tecla 2 ou o botão contextual da inscrição.",Ventus:"Corrente de ar; após a prática, examine mecanismos compatíveis no castelo.",Motus:"Deslocamento leve; procure peças móveis autorizadas e seus trilhos.","Aqua Minor":"Água em pequena escala; examine recipientes compatíveis nos jardins."},
+    learnedSpells:[...(clarusMastered()?["Clarus"]:[]),...PRACTICE_STATIONS.filter(s=>narrativeProgress.spellPractice?.completed.includes(s.spell)).map(s=>s.name)],spellDetails:{Clarus:"Nitidez e observação. Use a tecla 2 ou o botão contextual da inscrição.",Ventus:"Corrente de ar; após a prática, examine mecanismos compatíveis no castelo.",Motus:"Deslocamento leve; procure peças móveis autorizadas e seus trilhos.","Aqua Minor":"Água em pequena escala; examine recipientes compatíveis nos jardins.","Flamma Minor":"Indicador de calor arcano fictício; aplicação exclusivamente na placa de treino supervisionada."},
     lanternCount:litLanterns.length,inventory,discoveries:readDiscoveryItems(localStorage),
     earnedTitles:[...(schoolState?.earnedTitles||[]),...(narrative.firstSeal?["Primeiro selo da Câmara da Primeira Luz"]:[])],
     events:(schoolEventEngine?.getEventList()||[]).map(e=>({...e,...schoolState?.events?.[e.id]})),
@@ -2479,8 +2599,8 @@ window.addEventListener("keydown",event=>{const target=event.target;const editin
 window.addEventListener("keyup",event=>{const key=normalizeMovementKey(event);lastKeyEvent={type:"keyup",code:event.code,key:event.key,normalized:key,repeat:event.repeat,at:performance.now()};keys.delete(key);},{capture:true});
 const clearDirectionalInput=()=>{keys.clear();resetJoystick();};
 window.addEventListener("blur",clearDirectionalInput);
-document.addEventListener("visibilitychange",()=>{if(document.hidden){magicReviewRuntime?.skip();clearDirectionalInput();}});
-window.addEventListener("pagehide",()=>magicReviewRuntime?.skip());
+document.addEventListener("visibilitychange",()=>{if(document.hidden){arrivalLumenLessonUI.cancel();magicReviewRuntime?.skip();clearDirectionalInput();}});
+window.addEventListener("pagehide",()=>{arrivalLumenLessonUI.cancel();magicReviewRuntime?.skip();});
 joystickElement?.addEventListener("pointerdown",event=>{if(event.pointerType==="mouse"&&event.button!==0)return;event.preventDefault();if(joystickPointerId!==null||movementBlockedByUI())return;const rect=joystickElement.getBoundingClientRect();joystickCenter={x:rect.left+rect.width/2,y:rect.top+rect.height/2};joystickRadius=Math.max(1,Math.min(rect.width,rect.height)*.38);joystickPointerId=event.pointerId;joystickElement.classList.add("is-active");try{joystickElement.setPointerCapture(event.pointerId);}catch{}updateJoystick(event.clientX,event.clientY);lastPointerEvent={type:"pointerdown",pointerId:event.pointerId,pointerType:event.pointerType,at:performance.now()};},{passive:false});
 joystickElement?.addEventListener("pointermove",event=>{if(event.pointerId!==joystickPointerId)return;event.preventDefault();updateJoystick(event.clientX,event.clientY);},{passive:false});
 function releaseJoystickPointer(event){if(event.pointerId!==joystickPointerId)return;lastPointerEvent={type:event.type,pointerId:event.pointerId,pointerType:event.pointerType,at:performance.now()};resetJoystick();}
@@ -2648,9 +2768,13 @@ window.__auroraDebug = {
   get room() { return activeRoom(); },
   get registration() { return registration; },
   getLumenVisual(){return {plays:lumenPlayCount,learning:lumenLearning,visible:!!lumenFx?.root.isEnabled()};},
+  getArrivalLumenTeaching(){return arrivalLumenDemo?.status()??{active:false};},
   getClarusVisual(){return {plays:clarusPlayCount,mastered:clarusMastered()};},
   getCastPresentation(){return lumenFx?.status()??null;},
+  getMagicLightExperiment(){return {...currentMagicLightPolicy(),ambient:scene.lights.filter(l=>!experimentalMagicPool.includes(l)&&l.isEnabled()).length,
+    pool:experimentalMagicPool.map(l=>({enabled:l.isEnabled(),intensity:l.intensity,shadowEnabled:l.shadowEnabled,present:scene.lights.includes(l)}))};},
   getMagicReviewStatus(){return magicReviewRuntime?.status()??{active:false};},
+  getHerbariumStatus(){return {record:narrativeProgress.herbarium??null,actors:gardenActive?HERBARIUM_ACTORS:[]};},
   getCastleMagicStatus(){return {record:narrativeProgress.castleMagic??null,geometry:(inside?hall?.castleMagic:gardenActive?garden?.castleMagic:null)?.snapshot()??null};},
   getQuickSpells(){return quickSpellUI?.status()??{active:null,learned:[],open:false};},
   get lastMovement() { return lastMovementDebug; },
@@ -2702,6 +2826,8 @@ window.__auroraDebug = {
   getCeremonyStatus(){return {active:ceremonyActive,allowed:canVisitCeremony(),progress:normalizeCeremonyProgress(ceremonyProgress,ceremonyState()),visual:ceremony?.stats()??null};},
   getCeremonyProbe(x,z){return {blocked:!ceremonyActive||ceremonyBlocked(x,z),bounds:ceremonyActive?ceremonyPlan.bounds:null};},
   getPracticeStatus(){return academic?.practice?.snapshot()??[];},
+  getPotionLabStatus(){return academic?.potionLab?.snapshot()??null;},
+  getDefensePracticeStatus(){return academic?.defensePractice?.snapshot()??null;},
   getSectorStatus() { return {...sectorManager.getStatus(),loaded:!!(hall||garden||residence||academic||cloister||ceremony||district||corujal),childMeshes:(hall||garden||residence||academic||cloister||ceremony||district||corujal)?.root.getChildMeshes(false).length??0,lastDisposal:corujalActive?lastCorujalDisposal:ceremonyActive?lastCeremonyDisposal:districtId?lastDistrictDisposal:cloisterActive?lastCloisterDisposal:academicId?lastAcademicDisposal:residenceHouse?lastResidenceDisposal:gardenActive?lastGardenDisposal:lastHallDisposal,lastGardenDisposal,lastResidenceDisposal,lastAcademicDisposal,lastCeremonyDisposal,lastCloisterDisposal,lastDistrictDisposal,lastCorujalDisposal}; },
   getGardenGatewayStatus(){return {...(gardenGateway?.status()??{state:"unloaded",progress:0,hinges:[]}),authorized:canVisitGarden(),visible:!!gardenGateway?.root.isEnabled()};},
  getCollisionProbe(x, z) {
@@ -2785,7 +2911,7 @@ function activeGuideTarget(map){
  const ids=hasLocalSector()?[id]:id==="portal"?["portal"]:id==="elowen"?["elowen"]:id==="mural"?["noticeboard"]:id==="lanterns"?lanternTargets.filter(l=>!l.lit).map(l=>l.id):[];
  // After leaving the hall mid-registration, direct the student to its real portal.
  const fallback=!hasLocalSector()&&id&&["veyr","register","director","seal"].includes(id)?["portal"]:[];
- const anchors=map.id==="academic-basement"&&academic?.trail?.visible&&id?.startsWith("trail-")?Object.fromEntries(trailActors(map,academicBlocked,academicLocation).map(a=>[a.id,a])):map.anchors??{};
+ const anchors=activeRoom()==="garden"&&id?.startsWith("herbarium-")?Object.fromEntries(HERBARIUM_ACTORS.map(a=>[a.id,a])):map.id==="academic-basement"&&academic?.trail?.visible&&id?.startsWith("trail-")?Object.fromEntries(trailActors(map,academicBlocked,academicLocation).map(a=>[a.id,a])):map.anchors??{};
  return [...ids,...fallback].map(k=>anchors[k]&&({...anchors[k],id:k})).filter(a=>Number.isFinite(a?.x)&&Number.isFinite(a?.z)).sort((a,b)=>Math.hypot(a.x-player.position.x,a.z-player.position.z)-Math.hypot(b.x-player.position.x,b.z-player.position.z))[0]??null;
 }
 function guidePath(map,target){
@@ -2927,7 +3053,7 @@ function openAtlas(){
   if(pauseMovement||dialogOpen||book.open||document.getElementById("journey").open||mapDialog.open||lessonUI?.dialog.open||narrativeUI?.dialog.open)return;
   clearDirectionalInput();
   document.getElementById("castleMapLocation").textContent="Você está em: "+currentAreaLocation().label;
-  atlasDiscoveryRecords=recordedAtlasDiscoveries({items:readDiscoveryItems(localStorage),portraitPassage:narrativeProgress.portraitPassage,fieldNotes:narrativeProgress.fieldNotes,castleMagic:narrativeProgress.castleMagic});
+  atlasDiscoveryRecords=recordedAtlasDiscoveries({items:readDiscoveryItems(localStorage),portraitPassage:narrativeProgress.portraitPassage,fieldNotes:narrativeProgress.fieldNotes,castleMagic:narrativeProgress.castleMagic,herbarium:narrativeProgress.herbarium});
   const master=updateMasterAtlas(mapDialog,{ceremonyCompleted:questStep===6,atlasDiscoveryRecords,courtyard:courtyardMeta,academicState:getAcademicState(),canEnterHall:canEnter(),canEnterCeremony:canVisitCeremony(),canEnterGarden:canVisitGarden(),canEnterCloister:canVisitCloister(),canEnterDistrict:canVisitDistrict,canEnterResidence:canVisitResidence,privateWingFor,currentSector:activeRoom(),atriumSurfaceId,atriumReturn,residencePortalReturn,currentPosition:player.position});
   atlasCartography.setInventory(master);guideMaster=master;guideMasterKey="";
   const panoramaButton=document.getElementById("castleVistaButton"),profile=getPanoramaProfile();panoramaButton.hidden=!profile||!todayPanel.hidden;if(profile)panoramaButton.textContent=profile.button;
@@ -3222,6 +3348,7 @@ scene.onBeforeRenderObservable.add(() => {
   // input basis, collision resolution, action-block time, or render quality.
   updateCameraFollow(dt);
   if(!hasLocalSector()){courtExterior?.updateVisibility(camera.position,player.position);gardenGateway?.update(now);}
+  if(arrivalLumenDemo?.update(now)&&arrivalLumenDemo.status().observed)arrivalLumenLessonUI.responseObserved();
   updateLumen(now,dt);
   updateTemporus(pauseMovement||dialogOpen?0:dt,now);
   if (frameCount % 6 === 0) {renderMiniMap();hybridCameraMenu?.refresh();}
@@ -3688,6 +3815,7 @@ function setQuality(mode) {
   const selected = renderPolicy(mode).preset;
   const preset = DPR_CAPS[selected] ? selected : "balanced";
   activeQualityPreset = preset;
+  syncMagicLightPolicy();
   applyRenderScale(mode);
   scene.shadowsEnabled = useShadowMap && preset !== "low" && Boolean(shadows);
   scene.fogMode = preset === "low" || hasLocalSector() ? Scene.FOGMODE_NONE : Scene.FOGMODE_EXP2;
@@ -3732,7 +3860,7 @@ const renderFrame = () => {
 };
 engine.runRenderLoop(renderFrame);
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) engine.stopRenderLoop(renderFrame);
+  if (document.hidden){if(experimentalMagicPool.length)clearMagicLightPool(experimentalMagicPool);engine.stopRenderLoop(renderFrame);}
   else engine.runRenderLoop(renderFrame);
 });
 setStatus("Piloto técnico Babylon.js · WASD/setas ou controles táteis · progresso salvo automaticamente. Arte final e testes em dispositivos reais ainda pendentes.");

@@ -1,3 +1,4 @@
+import {greenhouseFixtureType,greenhouseFixtureArt,foldedLeafGeometry} from "./lote8-greenhouse-model-art.js";
 import {GARDEN_RESERVE_BOUNDS,RESERVE_WALKABLE,RESERVE_OBSTACLES,RESERVE_WATER_AREAS,RESERVE_ACTORS,MONUMENTAL_BRIDGE,reserveLocation} from "./garden-reserve-plan.js";
 import {createBotanicalReserveController} from "./garden-reserve-render.js";
 import {disciplineParts,renderDisciplineParts} from "./discipline-furnishings.js";
@@ -54,7 +55,8 @@ export function gardenLocation(x,z){
   if(z>=2.8){const b=bridges.find(b=>Math.abs(b.x-x)<b.width/2);return b||{id:"garden-path",label:"Caminhos dos Jardins"};}
   return greenhouses.find(g=>Math.abs(g.x-x)<4.05&&z>-5.55&&z<2.4)||{id:"garden-path",label:"Caminhos dos Jardins"};
 }
-const planters=greenhouses.flatMap(({x})=>[-1,1].flatMap(side=>[-3.8,-.7].map(z=>({x:x+side*2.65,z,side}))));
+export const greenhousePlanters=Object.freeze(greenhouses.flatMap(({x})=>[-1,1].flatMap(side=>[-3.8,-.7].map(z=>Object.freeze({x:x+side*2.65,z,side})))));
+const planters=greenhousePlanters;
 export const gardenPlan=Object.freeze({
   bounds:GARDEN_RESERVE_BOUNDS,
   walkable:[...greenhouses.map(({x})=>rect(x-5.3,x+5.3,-7.2,7.2)),...bridges.map(b=>rect(b.x-b.width/2,b.x+b.width/2,b.z-b.depth/2,b.z+b.depth/2)),...gardenExpansion.walkable,...RESERVE_WALKABLE],
@@ -235,6 +237,24 @@ export function makeGreenhouseGarden(scene){
     cylinder(bloom,x+2.82,3.22,2.45,.17,.17,.045,8).rotation.x=Math.PI/2;
   }
   for(const p of planters){
+    // Refine only the four actual Herbarium fixtures; retain all other
+    // greenhouse surfaces and the identical physical footprint/collision.
+    if(greenhouseFixtureType(p).startsWith("herb-")){
+      const palette={stone,wood,soil,fern,leafLight,iron,bloom,petal};
+      for(const a of greenhouseFixtureArt(p)){
+        const m=palette[a.mat];
+        if(a.kind==="box")box(m,a.x,a.y,a.z,a.w,a.h,a.d,a.rz??0,a.ry??0);
+        else if(a.kind==="cyl")cylinder(m,a.x,a.y,a.z,a.top,a.bottom,a.h,a.tess);
+        else if(a.kind==="leaf"){
+          const mesh=new Mesh("folha dobrada de erva",scene),g=foldedLeafGeometry(a.w,a.h,a.d),data=new VertexData(),normals=[];
+          // Two-sided geometry with shared existing material and no texture.
+          const n=g.positions.length/3,positions=[...g.positions,...g.positions],indices=[...g.indices,...g.indices.flatMap((v,i,arr)=>i%3===0?[v+n,arr[i+2]+n,arr[i+1]+n]:[])];
+          data.positions=positions;data.indices=indices;VertexData.ComputeNormals(positions,indices,normals);data.normals=normals;data.uvs=positions.flatMap((v,i)=>i%3===0?[v/a.w+.5,positions[i+1]/a.h+.5]:[]);data.applyToMesh(mesh);
+          place(m,mesh,a.x,a.y,a.z,a.rx??0,a.ry??0,a.rz??0);
+        }
+      }
+      continue;
+    }
     box(wood,p.x,.35,p.z,1.24,.7,1.74);box(soil,p.x,.725,p.z,1.04,.07,1.54);
     const type=Math.round((p.x-p.side*2.65)/15)+1;
     for(const d of [-.48,0,.48]){

@@ -13,7 +13,7 @@ const browser=isWebKit?await webkit.launch({headless:true}):await chromium.launc
 const errors=[];
 const watch=p=>{p.on("pageerror",e=>errors.push(e.message));p.on("console",m=>{if(m.type()==="error")errors.push(m.text());});p.on("response",r=>{if(r.status()>=400)errors.push("HTTP "+r.status()+" "+r.url());});p.on("request",r=>{if(!r.url().startsWith(url+"/")&&!r.url().startsWith("blob:"))errors.push("External request "+r.url());});};
 async function ready(p,room){await p.waitForFunction(r=>{const a=window.__auroraAssetStatus?.(),d=window.__auroraDebug;return a?.protagonistLoaded&&a?.courtyardLoaded&&!a.fatal&&d?.room===r&&document.querySelector("#todayAgenda li")&&!d.paused&&(r==="court"||d.getSectorStatus().loaded);},room,{timeout:90000,polling:100});}
-const filter=LESSONS.filter(l=>/^y1_magia_(0[1-9]|10)$/.test(l.id)).sort((a,b)=>a.id.localeCompare(b.id));
+const filter=LESSONS.filter(l=>/^y1_magia_(0[1-9]|1[01])$/.test(l.id)).sort((a,b)=>a.id.localeCompare(b.id));
 const seed=()=>{if(localStorage.getItem("aurora-pilot-v1"))return;
 localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"hall",x:0,z:-15.7}));
 localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({version:1,questStep:6,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],registration:5,actionDay:2,actionBlockIndex:0,arrivalDayClosed:true}));
@@ -69,7 +69,7 @@ try{
    await action(p,"back");
    console.log("MAGIA_Y1_UI_MASTERY",lesson.id);
  }
- const finished=await story(p);assert.equal(finished.actionDay,2);assert.equal(finished.lessonProgress.records.y1_magia_10.stage,8);
+ const finished=await story(p);assert.equal(finished.actionDay,2);assert.equal(finished.lessonProgress.records.y1_magia_10.stage,8);assert.equal(finished.lessonProgress.records.y1_magia_11.stage,8);
  await p.locator("#lessonDialog header button").tap();await p.locator("#todayClose").tap();await p.locator("#compass").tap();
  assert((await p.locator("#bookPages").innerText()).includes("Clarus: nitidez e observação"));
  await p.locator('[data-grim-tab="spells"]').tap();
@@ -80,7 +80,7 @@ try{
  await p.locator("#bookClose").tap();
  await stairs(p,"academic-floor-4",true);
  const before=await p.evaluate(()=>window.__auroraDebug.getPracticeStatus());
- assert.equal(before.length,3);
+ assert.equal(before.length,4);
  const capture=process.env.AURORA_PRACTICE_CAPTURE_DIR;if(capture)await mkdir(capture,{recursive:true});
  for(const station of PRACTICE_STATIONS){
    await near(p,station.id,station.approachX,station.z);
@@ -94,9 +94,9 @@ try{
    await close(p);
  }
  const after=await p.evaluate(()=>window.__auroraDebug.getPracticeStatus());
- assert(after[0].rotation>before[0].rotation&&after[1].x>before[1].x&&after[2].scale>before[2].scale&&after[2].waterLevel>before[2].waterLevel);
+ assert(after[0].rotation>before[0].rotation&&after[1].x>before[1].x&&after[2].scale>before[2].scale&&after[2].waterLevel>before[2].waterLevel&&after[3].indicatorLevel>before[3].indicatorLevel);
  const practice=(await story(p)).narrativeProgress.spellPractice;
- assert.deepEqual(practice.completed,["ventus","motus","aqua"]);
+ assert.deepEqual(practice.completed,["ventus","motus","aqua","flamma_minor"]);
  await near(p,firstStation.id,firstStation.approachX,firstStation.z);await touch(p);await msg(p,"Prática repetida");await close(p);
  assert.deepEqual((await story(p)).narrativeProgress.spellPractice,practice);
  const perf=await p.evaluate(()=>window.__auroraDebug.telemetry());
@@ -107,7 +107,7 @@ try{
  await p.locator("#compass").tap();const book=await p.locator("#bookPages").innerText();
  assert(book.includes("Corrente de ar; após a prática")&&book.includes("Deslocamento leve; procure peças móveis")&&book.includes("Água em pequena escala; examine recipientes"));
  await p.locator("#bookClose").tap();await p.locator("#journeyButton").tap();
- console.log("VENTUS_MOTUS_AQUA_REAL_TOUCH_TARGETS_VISUAL_RESPONSE_REPEAT_RESOURCE_GATE_PASS",JSON.stringify({drawCalls:perf.drawCalls,lights:perf.activeLights,estimateMiB:perf.estimatedSceneResourceMiB}));
+ console.log("VENTUS_MOTUS_AQUA_FLAMMA_REAL_TOUCH_TARGETS_VISUAL_RESPONSE_REPEAT_RESOURCE_GATE_PASS",JSON.stringify({drawCalls:perf.drawCalls,lights:perf.activeLights,estimateMiB:perf.estimatedSceneResourceMiB}));
  const [download]=await Promise.all([p.waitForEvent("download"),p.locator("#exportSave").tap()]);
  const file=await download.path();const desktop=await browser.newContext({viewport:{width:1280,height:720}});
  try{
@@ -116,5 +116,5 @@ try{
   assert.deepEqual((await story(dst)).lessonProgress,finished.lessonProgress);assert.deepEqual((await story(dst)).narrativeProgress.spellPractice,practice);
   await dst.locator("#compass").click();assert((await dst.locator("#bookPages").innerText()).includes("Clarus: nitidez e observação"));
  }finally{await desktop.close();}
- assert.deepEqual(errors,[]);console.log("MAGIA_Y1_10_CLASSROOM_TOUCH_PROGRESS_ILLUSTRATIONS_RELOAD_CROSS_DEVICE_PASS",isWebKit?"WebKit":"Chromium");
+ assert.deepEqual(errors,[]);console.log("MAGIA_Y1_11_CLASSROOM_TOUCH_PROGRESS_ILLUSTRATIONS_RELOAD_CROSS_DEVICE_PASS",isWebKit?"WebKit":"Chromium");
 }finally{await phone.close();await browser.close();}

@@ -1,10 +1,13 @@
+import {verifiedPotionCheckpoint,potionAcademicAccess} from "./test-potion-lab-fixture.mjs";
 import {tapLessonAction} from "./lesson-test-actions.mjs";
-// Full 40 authored lessons through actual DOM gestures. No mastery in fixture,
+// Menu-capable lessons through actual DOM gestures. Defense has a real physical browser test. No mastery in fixture,
 // no debug advancement, no direct action calls, no delay-only readiness gates.
 import assert from "node:assert/strict";
 import {chromium,webkit} from "playwright";
 import {LESSONS,isValidLessonProgress,lessonRecord} from "./src/lesson-engine.js";
 import {waitMovementReady} from "./movement-ready.mjs";
+const menuLessons=LESSONS.filter(l=>l.id!=="y1_defesa_mistica_01");
+assert.equal(menuLessons.length,LESSONS.length-1);
 const url=process.env.AURORA_LESSON_URL||"http://127.0.0.1:4173";
 const useWebKit=process.env.AURORA_LESSON_ENGINE==="webkit",exe=process.env.AURORA_CHROMIUM_PATH;
 const browser=useWebKit?await webkit.launch({headless:true}):await chromium.launch({headless:true,...(exe?{executablePath:exe}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader"]});
@@ -24,16 +27,16 @@ async function open(id){
  if(id)await page.locator("#lessonDialog [data-lesson-id='"+id+"']").tap();
 }
 try{
- await page.addInitScript(()=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"hall",x:0,z:-15.7}));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({version:1,questStep:6,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],registration:5,actionDay:2,actionBlockIndex:0,arrivalDayClosed:true}));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]}));});
+ await page.addInitScript(({physical,access})=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"hall",x:0,z:-15.7}));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({version:1,questStep:6,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],registration:5,actionDay:2,actionBlockIndex:0,arrivalDayClosed:true,academicAccess:access,lessonProgress:physical}));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]}));},{physical:verifiedPotionCheckpoint(),access:potionAcademicAccess});
  await page.goto(url,{waitUntil:"domcontentloaded"});await open();
- assert.equal(await page.locator("#lessonDialog [data-lesson-id]").count(),40);
- assert.equal(Object.keys((await save()).lessonProgress?.records??{}).length,0);
+ assert.equal(await page.locator("#lessonDialog [data-lesson-id]").count(),LESSONS.length);
+ assert.equal(Object.keys((await save()).lessonProgress?.records??{}).length,1);
  for(const l of LESSONS.filter(l=>l.prerequisites.length))assert(await page.locator("#lessonDialog [data-lesson-id='"+l.id+"']").isDisabled(),"prerequisite must initially block "+l.id);
- for(const [idx,l] of LESSONS.entries()){
+ for(const [idx,l] of menuLessons.entries()){
   const available=page.locator("#lessonDialog [data-lesson-id='"+l.id+"']");assert(!(await available.isDisabled()),l.id+" must unlock through actual prerequisites");await available.tap();
   let reloadVerified=false;
   const start=Date.now();
-  for(const [n,s] of l.stages.entries()){
+  for(const [n,s] of [...l.stages.entries()].slice(lessonRecord((await save()).lessonProgress,l.id).stage)){
    await stage(n);
    if(s.type==="dialogue"){await tap("continue");continue;}
    const ids=s.type==="choice"?[s.correct]:s.order;
@@ -50,8 +53,8 @@ try{
    }
   }
   const progress=(await save()).lessonProgress;assert(isValidLessonProgress(progress));assert(lessonRecord(progress,l.id).completed,l.id+" not actually completed");
-  console.log("ALL_LESSONS_REAL_UI_MASTERY",l.id,Date.now()-start);if(idx<LESSONS.length-1)await tap("back");
+  console.log("ALL_LESSONS_REAL_UI_MASTERY",l.id,Date.now()-start);if(idx<menuLessons.length-1)await tap("back");
  }
- const progress=(await save()).lessonProgress;assert.equal(Object.keys(progress.records).length,40);for(const l of LESSONS)assert(lessonRecord(progress,l.id).completed);
- assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log("FORTY_LESSONS_REAL_TOUCH_MASTERY_AND_PERSISTENCE_PASS",useWebKit?"WebKit":"Chromium");
+ const progress=(await save()).lessonProgress;assert.equal(Object.keys(progress.records).length,menuLessons.length);for(const l of menuLessons)assert(lessonRecord(progress,l.id).completed);
+ assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log("MENU_LESSONS_REAL_TOUCH_MASTERY_AND_PERSISTENCE_PASS",useWebKit?"WebKit":"Chromium");
 }finally{await browser.close();}

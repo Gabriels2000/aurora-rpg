@@ -31,3 +31,6 @@
 @media(max-height:420px){#practiceChallenge{padding:11px;max-height:calc(100dvh - 18px);width:min(660px,calc(100vw - 32px))}#practiceChallenge header{margin-bottom:3px}#practiceChallenge .practice-steps{margin:4px 0}#practiceChallenge .practice-object,#practiceChallengeInstruction{margin:4px 0}#practiceChallenge .practice-detail{margin:4px 0}#practiceChallenge .practice-feedback{margin-top:4px}}
 #practiceChallenge[data-mode="translation"] #practiceMotion{background:linear-gradient(to right,#273e54 0 var(--band-start),#b9a7e4 var(--band-start) var(--band-end),#273e54 var(--band-end) 100%);border-bottom:4px solid #977ab8}
 #practiceChallenge[data-mode="charge"] .practice-meter-fill{background:repeating-linear-gradient(0deg,#78c8e7 0,#78c8e7 5px,#68b6d8 5px,#68b6d8 8px)}
+
+#practiceChallenge[data-spell="flamma_minor"] .practice-meter-fill{background:#f0a05b}
+#practiceChallenge[data-spell="flamma_minor"] .practice-meter-zone{border-color:#ffcc91;background:repeating-linear-gradient(135deg,#ffcb8d80 0,#ffcb8d80 5px,#ffcb8d20 5px,#ffcb8d20 10px)}

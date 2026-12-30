@@ -1,3 +1,5 @@
+import {defensePracticeAuthorized} from "./defense-practice.js";
+import {potionPracticeAuthorized} from "./potion-lab.js";
 import {housePortalById} from "./house-portals.js";
 import {isAtriumPortableRecordValid,isAtriumReturnValid} from "./lote8-atrium-runtime.js";
 import {CORUJAL_ID,CORUJAL_LABEL,corujalPlan,canRestoreCorujalPosition} from "./corujal.js";
@@ -73,6 +75,8 @@ function check(data) {
   if(story.narrativeProgress!==undefined)
     requireValid(narrativeProgressCoherent(story.narrativeProgress,narrativeFacts(story,wallet)));
   if(story.academicAccess!==undefined)requireValid(isAcademicAccessValid(story.academicAccess,{...story,prepared:wallet?.cutsceneCompleted===true,cutsceneCompleted:wallet?.cutsceneCompleted===true}));
+  if(story.lessonProgress?.potionPractice)requireValid(potionPracticeAuthorized(story.lessonProgress,story.academicAccess?.events));
+  if(story.lessonProgress?.defensePractice)requireValid(defensePracticeAuthorized(story.lessonProgress,story.academicAccess?.events));
   if(academic)requireValid(canRestoreAcademicPosition(academic.id,pos.x,pos.z,academicState));
   requireValid(isAtriumPortableRecordValid(pos,academicState)&&isAtriumReturnValid(pos,academicState));
   requireValid(isValidTemporusBond(story,wallet));

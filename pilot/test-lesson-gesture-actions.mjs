@@ -1,7 +1,37 @@
 // Test helper: replay geometric samples through the real evaluator, rather
 // than granting the expected action or editing a lesson record.
-import {LESSONS,applyLessonAction as actualAction,lessonRecord} from "./src/lesson-engine.js";
+import {LESSONS,applyLessonAction as actualAction,lessonRecord,lessonPhysicalRequirement} from "./src/lesson-engine.js";
+import {completePotionLabFixture} from "./test-potion-lab-fixture.mjs";
 import {lessonGesture} from "./src/lesson-gesture.js";
+import {DEFENSE_LESSON_ID,DEFENSE_SECTOR,DEFENSE_PATTERNS,defenseRequiredStep,defensePracticeLayout,applyDefensePracticeAction,defensePracticeView} from "./src/defense-practice.js";
+import {academicPlan,academicBlocked} from "./src/academic-sectors.js";
+import {emptyAcademicAccess,grantAcademicAccess,academicStateFromSave} from "./src/academic-access.js";
+let fixture;
+function defenseFixture(){
+ if(fixture)return fixture;
+ const story={version:1,questStep:6,registration:5,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],actionDay:2,actionBlockIndex:0,arrivalDayClosed:true,prepared:true},wallet={version:1,studentCoins:8,inventory:[],cutsceneCompleted:true};
+ let progress=emptyAcademicAccess();
+ for(const [sectorId,actorId] of [["academic-floor-2","academic-info-orientacao_academica"],["academic-floor-4","academic-info-sala_de_magia_i"]]){
+  const next=grantAcademicAccess(progress,story,{sectorId,actorId});if(!next.changed)throw Error("Cannot construct legitimate defense fixture");progress=next.progress;
+ }
+ const plan=academicPlan(DEFENSE_SECTOR,academicStateFromSave({...story,academicAccess:progress},wallet)),layout=defensePracticeLayout(plan);
+ return fixture={events:progress.events,layout,isBlocked:(x,z)=>academicBlocked(DEFENSE_SECTOR,x,z,plan)};
+}
+// For unit-level exhaustive curriculum fixtures only: perform each real
+// authorized classroom action and the real geometric trace validator.
+function completeDefensePractice(progress,required){
+ const f=defenseFixture();
+ while(defensePracticeView(progress).step<required){
+  const actorId=defensePracticeView(progress).next,position=f.layout.actors.find(a=>a.id===actorId);
+  const common={...f,actorId,position,registered:true,room:DEFENSE_SECTOR};
+  let result=applyDefensePracticeAction(progress,common);
+  if(result.gestureRequired)result=applyDefensePracticeAction(progress,{...common,type:"gesture",points:traceSample(result.pattern)});
+  if(!result.ok||!result.changed)throw Error("Physical Defense fixture rejected: "+result.message);
+  progress=result.progress;
+ }
+ return progress;
+}
+
 export function traceSample(pattern){
  const dense=[];
  for(let i=1;i<pattern.points.length;i++){
@@ -11,7 +41,9 @@ export function traceSample(pattern){
  return [...dense,pattern.points.at(-1).slice()];
 }
 export function applyLessonAction(progress,id,action){
+ if(lessonPhysicalRequirement(progress,id)&&action?.type==="select")progress=completePotionLabFixture(progress);
  const r=lessonRecord(progress,id),s=LESSONS.find(l=>l.id===id)?.stages[r?.stage];
+ if(id===DEFENSE_LESSON_ID&&s?.type==="choice"&&action?.type==="select"&&action.id===s.correct&&defenseRequiredStep(r.stage)>0)progress=completeDefensePractice(progress,defenseRequiredStep(r.stage));
  const pattern=lessonGesture(id,r?.stage,r?.step,s?.order?.[r?.step]);
  if(pattern&&action?.type==="select"&&action.id===pattern.action)return actualAction(progress,id,{type:"gesture",id:pattern.action,points:traceSample(pattern)});
  return actualAction(progress,id,action);

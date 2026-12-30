@@ -6,7 +6,7 @@ const define=(id,key,name,shortName,color,lesson,scope)=>Object.freeze({id,key,n
 export const QUICK_SPELLS=Object.freeze([
  define("lumen","1","Lumen","Lumen","#ffcf76",null,"Luz na varinha; objetos e inscrições somente nos alvos autorizados."),
  define("clarus","2","Clarus","Clarus","#9be5ff","y1_magia_10","Nitidez na varinha; inscrições reveladas somente quando autorizadas."),
- ...PRACTICE_STATIONS.map((s,i)=>define(s.spell,String(i+3),s.name,s.spell==="aqua"?"Aqua":s.name,s.color,s.lesson,"Primeiro demonstre no alvo supervisionado; depois procure objetos compatíveis na Academia."))
+ ...PRACTICE_STATIONS.map((s,i)=>define(s.spell,String(i+3),s.name,s.spell==="aqua"?"Aqua":s.spell==="flamma_minor"?"Flamma":s.name,s.color,s.lesson,s.spell==="flamma_minor"?"Aplicação exclusivamente na placa de treino autorizada.":"Primeiro demonstre no alvo supervisionado; depois procure objetos compatíveis na Academia."))
 ]);
 export const quickSpellById=id=>QUICK_SPELLS.find(s=>s.id===id)??null;
 export const quickSpellByKey=key=>QUICK_SPELLS.find(s=>s.key===key)??null;

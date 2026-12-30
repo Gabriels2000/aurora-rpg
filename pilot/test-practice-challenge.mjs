@@ -29,6 +29,6 @@ for(const s of PRACTICE_STATIONS){
  const qualified=practiceAction(record,facts,{...action,challengeReceipt:success.receipt});assert(qualified.changed&&qualified.cast===s.spell);record=qualified.practice;assert(validPractice(record));
  const repeat=practiceAction(record,facts,action);assert(!repeat.changed&&repeat.cast===s.spell&&!repeat.challengeRequired);
 }
-assert.deepEqual(record,{version:1,completed:["ventus","motus","aqua"]});
+assert.deepEqual(record,{version:1,completed:["ventus","motus","aqua","flamma_minor"]});
 assert.equal(createPracticeChallenge("lumen"),null);assert.equal(createPracticeChallenge("__proto__"),null);
-console.log("PRACTICE_CHALLENGE_AIM_CHARGE_RETRY_CANCEL_NO_FORGERY_THREE_CANONICAL_EFFECT_AUTHORITY_LEGACY_PASS");
+console.log("PRACTICE_CHALLENGE_AIM_CHARGE_RETRY_CANCEL_NO_FORGERY_FOUR_CANONICAL_EFFECT_AUTHORITY_LEGACY_PASS");

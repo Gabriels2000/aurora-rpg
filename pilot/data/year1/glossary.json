@@ -45,6 +45,15 @@
       "name": "Custodia Minor",
       "internalClip": null,
       "uiName": "Custodia Minor"
+    },
+    {
+      "name": "Dissipatio Minor",
+      "internalClip": null,
+      "uiName": "Dissipatio Minor",
+      "status": "PLANNED_NOT_IMPLEMENTED",
+      "lessonRef": "y1_magia_15",
+      "function": "Dissipar manifestações místicas leves e autorizadas em alvos didáticos. Não rompe selos, não neutraliza magias restritas, não interfere em personagens.",
+      "source": "Nome latino original proposto após autorização de Gabriel para criação de feitiços; domínio exige desafio e aplicação reais."
     }
   ],
   "potions": [

@@ -1,4 +1,4 @@
-import {HOUSE_PORTALS,mountHousePortals} from "./house-portals.js";
+import {HOUSE_PORTALS,mountHousePortals,RAIZALTA_VESTIBULE} from "./house-portals.js";
 import {mountLote8Atrium} from "./lote8-atrium.js";
 import {GRAND_STAIR,staircaseObstacles,staircaseLandings,stairFlightAt} from "./grand-staircase.js";
 import {mountResidenceSurfaces} from "./residence-surfaces.js";
@@ -273,8 +273,11 @@ export function makeHall(scene,textures={},populationOptions={}) {
   for(const z of [-13.5,-17.5,-21.5,-25.5]){box(brass,0,.045,z,.54,.015,.54).rotation.y=Math.PI/4;box(wine,0,.058,z,.34,.014,.34).rotation.y=Math.PI/4;}
   for(const s of [-1,1]){
     for(const d of [1.72,1.9]) box(wovenTrim,s*d,.049,-18,.045,.02,20);
-    box(shadow,s*10.1,1.1,-22,.34,2.2,20);
-    box(brass,s*9.91,2.1,-22,.05,.09,20);
+    const sideRuns=s>0?[[-32,RAIZALTA_VESTIBULE.entryGapMinZ],[RAIZALTA_VESTIBULE.entryGapMaxZ,-12]]:[[-32,-12]];
+    for(const [a,b] of sideRuns){
+      box(shadow,s*10.1,1.1,(a+b)/2,.34,2.2,b-a);
+      box(brass,s*9.91,2.1,(a+b)/2,.05,.09,b-a);
+    }
     box(walnut,s*7,1.44,-23.75,5.2,2.88,.46);
     box(brass,s*7,2.85,-23.75,5.32,.1,.52);
     for(const z of [-15,-23]){
@@ -310,6 +313,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
   for(const side of [-1,1]){
     const x=side*9.84;
     for(const z of [-16.5,-19.5,-22.5,-25.5,-28.5]){
+      if(side>0&&z===-28.5)continue; // actual Raizalta vestibule opening
       box(walnut,x,.48,z,.14,.78,2.55);
       box(brass,x-side*.09,.88,z,.08,.065,2.58);
       box(stone,x,1.55,z,.19,1.1,.19);

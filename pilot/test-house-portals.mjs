@@ -45,6 +45,8 @@ assert(mounted.snapshot().doors.every(d=>d.visible&&d.progress===0));
 assert(RAIZALTA_VESTIBULE.outerFace>=13.5);
 assert(blocked(RAIZALTA_VESTIBULE.outerFace,-27.4));
 assert(!blocked(11.7,-27.4));
+assert(RAIZALTA_VESTIBULE.entryGapMinZ<-29.95&&RAIZALTA_VESTIBULE.entryGapMaxZ>-29.95);
+for(let x=8.5;x<=11.7;x+=.2)assert(!blocked(x,-29.95),"Original navigable crossing must remain open");
 mounted.updateView({x:11.7,y:0,z:-27.4},{x:12.0,y:2.7,z:-23.8},{nearMode:true});
 assert(mounted.snapshot().alcove.outer&&mounted.snapshot().alcove.inner&&mounted.snapshot().alcove.ceiling);
 mounted.updateView({x:11.7,y:0,z:-27.4},{x:20,y:9,z:-23.8},{nearMode:false});

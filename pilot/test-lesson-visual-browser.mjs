@@ -48,7 +48,7 @@ try{
   await p.locator('#dialogClose').click();await evidence(p,'05-'+station.spell+'-resposta');
   const after=await p.evaluate(()=>window.__auroraDebug.getPracticeStatus()),save=await p.evaluate(()=>JSON.parse(localStorage.getItem('aurora-rpg-save-v1')).narrativeProgress.spellPractice);
   assert(save.completed.includes(station.spell));const b=before.find(s=>s.id===station.id),a=after.find(s=>s.id===station.id);
-  if(station.spell==='aqua')assert(a.waterLevel>b.waterLevel&&a.scale>b.scale);if(station.spell==='ventus')assert(a.rotation>b.rotation);if(station.spell==='motus')assert(a.x>b.x);
+  if(station.spell==='aqua')assert(a.waterLevel>b.waterLevel&&a.scale>b.scale);if(station.spell==='ventus')assert(a.rotation>b.rotation);if(station.spell==='motus')assert(a.x>b.x);if(station.spell==='flamma_minor')assert(a.indicatorLevel>b.indicatorLevel);
   const scene=await snap(p);assert(scene.telemetry.drawCalls<=150&&scene.telemetry.activeLights<=3&&scene.telemetry.estimatedSceneResourceMiB<=105);metrics[station.spell]={before:b,after:a,scene,castState,save};
   }finally{await live.ctx.close()}
  }

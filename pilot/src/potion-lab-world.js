@@ -1,0 +1,129 @@
+import {createPotionPourPose,quaternionFromTo} from "./potion-pour-pose.js";
+// Actual room-space fictional training apparatus. No ingredients leave the
+// lesson, no real chemistry, no extra dynamic lights, no texture/CDN/audio.
+import {Color3,Mesh,MeshBuilder,Quaternion,StandardMaterial,TransformNode,Vector3,VertexBuffer} from "@babylonjs/core";
+import {potionLabLayout,potionPracticeView,POTION_ACTORS} from "./potion-lab.js";
+const clamp=x=>Math.max(0,Math.min(1,x));
+const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
+const colors={base:"#547278",a:"#d5b15f",b:"#3faed6",stable:"#55d4ec"};
+const tint=(mesh,hex)=>{const c=Color3.FromHexString(hex),v=new Float32Array(mesh.getTotalVertices()*4);for(let i=0;i<v.length;i+=4){v[i]=c.r;v[i+1]=c.g;v[i+2]=c.b;v[i+3]=1;}mesh.setVerticesData(VertexBuffer.ColorKind,v);return mesh;};
+export function mountPotionLab(scene,parent,plan,{reducedMotion=false}={}){
+ const layout=potionLabLayout(plan);if(!layout)return null;
+ const {pot,a,b,card,impact}=layout,root=new TransformNode("Poções · treinamento físico de Mistura-luz",scene);root.parent=parent;
+ const mats=[],meshes=[];
+ function material(name,hex,emissive=0){const m=new StandardMaterial("Poções · "+name,scene);m.diffuseColor=Color3.FromHexString(hex);m.specularColor=new Color3(.12,.12,.10);if(emissive)m.emissiveColor=m.diffuseColor.scale(emissive);mats.push(m);return m;}
+ const pigments=material("placas e frascos","#ffffff"),liquid=material("mistura arcana",colors.base,.12),bubblesMat=material("reação cromática",colors.base,.35);
+ const bound=(m,node,mat)=>{m.material=mat;m.parent=node;m.isPickable=false;meshes.push(m);return m;};
+ const staticParts=[];
+ function box(parts,hex,x,y,z,w,h,d,rz=0,ry=0,rx=0){const m=MeshBuilder.CreateBox("lab-piece",{width:w,height:h,depth:d},scene);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);parts.push(tint(m,hex));return m;}
+ function cyl(parts,hex,x,y,z,diam,hh,tess=8,top=null){const m=MeshBuilder.CreateCylinder("lab-piece",{diameterTop:top??diam,diameterBottom:diam,height:hh,tessellation:tess},scene);m.position.set(x,y,z);parts.push(tint(m,hex));return m;}
+ const merge=(parts,name,node=root)=>{const m=Mesh.MergeMeshes(parts,true,true);m.name=name;return bound(m,node,pigments);};
+ function glyph(parts,id,x,y,z,scale=.14,sign=1){
+  const t=.030*scale/.14,dep=.012,col="#f7e2a1";
+  if(id==="a"){box(parts,col,x-.047*scale/.14,y,z,t,.19*scale/.14,dep,-.34);box(parts,col,x+.047*scale/.14,y,z,t,.19*scale/.14,dep,.34);box(parts,col,x,y-.025*scale/.14,z,.11*scale/.14,t,dep);}
+  else if(id==="b"){box(parts,col,x-.045*scale/.14,y,z,t,.20*scale/.14,dep);for(const yy of [-.077,0,.077])box(parts,col,x+.015*scale/.14,y+yy*scale/.14,z,.12*scale/.14,t,dep);for(const yy of [-.039,.039])box(parts,col,x+.070*scale/.14,y+yy*scale/.14,z,t,.075*scale/.14,dep);}
+  else {box(parts,col,x,y,z,.17*scale/.14,t,dep);box(parts,col,x,y,z,t,.17*scale/.14,dep);box(parts,col,x,y,z,t,.17*scale/.14,dep,Math.PI/4);box(parts,col,x,y,z,t,.17*scale/.14,dep,-Math.PI/4);}
+ }
+ function plaque(bench,sign,id,xOffset=0){
+  const x=bench.x+xOffset,y=bench.h+.145,z=bench.z+sign*(bench.d*.5-.09);
+  box(staticParts,"#6c4e39",x,y-.09,z,.48,.09,.25);
+  box(staticParts,"#1c4958",x,y+.045,z,.40,.28,.07);
+  box(staticParts,"#b89758",x,y+.19,z,.44,.038,.093);
+  glyph(staticParts,id,x,y+.04,z+sign*.045);
+ }
+ plaque(a,-1,"a");plaque(b,1,"b");plaque(card,1,"decoy");
+ // A physical folio at the fourth tabletop. Original geometric symbols
+ // match the authored card; textual reading is an ordinary interaction.
+ const cx=card.x,cy=card.h+.23,cz=card.z-card.d*.40;
+ box(staticParts,"#6c4e39",cx,card.h+.05,cz,.80,.10,.29);
+ box(staticParts,"#e5d8b1",cx,cy,cz,.76,.34,.055);
+ box(staticParts,"#ad874c",cx,cy+.18,cz,.79,.028,.075);
+ // Symbol blocks on physical recipe folio: A, B and ring swatch.
+ for(const [id,off,col] of [["a",-.24,"#487681"],["b",0,"#536e85"],["decoy",.24,"#366779"]]){
+  box(staticParts,col,cx+off,cy,cz-.037,.19,.23,.022);
+  if(id!=="decoy")glyph(staticParts,id,cx+off,cy,cz-.053,.11,-1);
+  else{const circle=MeshBuilder.CreateTorus("folio-ring",{diameter:.11,thickness:.018,tessellation:12},scene);circle.rotation.x=Math.PI/2;circle.position.set(cx+off,cy,cz-.056);staticParts.push(tint(circle,"#8be1ef"));}
+ }
+ const gaugeX=pot.x+pot.w*.39,gaugeZ=pot.z-.05,gaugeY=pot.h+.36;
+ box(staticParts,"#725236",gaugeX,pot.h+.07,gaugeZ,.33,.13,.37);
+ cyl(staticParts,"#b69a62",gaugeX,pot.h+.22,gaugeZ,.13,.31,8);
+ // Stand and bezel, with movable color ring later sharing the liquid mat.
+ const bezel=MeshBuilder.CreateTorus("instrumento-bezel",{diameter:.31,thickness:.064,tessellation:14},scene);bezel.rotation.z=Math.PI/2;bezel.position.set(gaugeX,gaugeY,gaugeZ);staticParts.push(tint(bezel,"#b39257"));
+ merge(staticParts,"Poções · ficha, placas originais e suporte de verificação");
+ const gauge=bound(MeshBuilder.CreateTorus("Poções · anel de estabilidade",{diameter:.215,thickness:.036,tessellation:14},scene),root,liquid);gauge.rotation.z=Math.PI/2;gauge.position.set(gaugeX,gaugeY,gaugeZ);
+ const surface=bound(MeshBuilder.CreateCylinder("Poções · superfície interativa",{diameter:.515,height:.020,tessellation:16},scene),root,liquid);surface.position.set(impact.x,impact.y,impact.z);
+ // The two identified vials themselves become carried objects: their
+ // source meshes do not leave a duplicate prop when picked up.
+ function vial(id,col,bench,sign){
+  const node=new TransformNode("Poções · frasco "+id,scene);node.parent=root;
+  const parts=[];cyl(parts,col,0,.115,0,.165,.23,10,.10);cyl(parts,col,0,.244,0,.093,.08,8);cyl(parts,"#c0a475",0,.290,0,.11,.045,8);
+  box(parts,"#e6d4a7",0,.115,0,.12,.080,.174);merge(parts,"Poções · frasco didático "+id,node);
+  const origin=new Vector3(bench.x+.02,bench.h+.018,bench.z+sign*.49);
+  node.position.copyFrom(origin);return {node,origin};
+ }
+ const bottles={a:vial("Orvalina","#c69b49",a,-1),b:vial("Bruma","#4a9dcc",b,1)};
+ const decoy=vial("sem identificação","#866970",card,1); // never carried
+ const bubblesRoot=new TransformNode("Poções · reação acima do caldeirão",scene);bubblesRoot.parent=root;bubblesRoot.position.set(impact.x,impact.y,impact.z);
+ const bubbleParts=[];
+ for(let i=0;i<6;i++){const angle=i*Math.PI/3,m=MeshBuilder.CreateSphere("poção-mote",{diameter:.055+(i%3)*.015,segments:3},scene);m.position.set(Math.cos(angle)*(.06+i*.018),.07+(i%3)*.055,Math.sin(angle)*(.06+i*.018));bubbleParts.push(m);}
+ const bubbles=bound(Mesh.MergeMeshes(bubbleParts,true,true),bubblesRoot,bubblesMat);bubbles.name="Poções · seis motes reutilizados";
+ bubblesRoot.setEnabled(false);
+ const stream=bound(MeshBuilder.CreateCylinder("Poções · fio da boca do frasco",{diameter:.042,height:1,tessellation:6},scene),root,bubblesMat);stream.setEnabled(false);
+ const handFallback=new Vector3(),bowl=new Vector3(impact.x,impact.y,impact.z);
+ let step=0,pouring=null,disposed=false,enabled=true,lastColor=colors.base,pourPose=null,gripPoint=null,mouthPoint=null;
+ const tintLiquid=(color,intensity=.24)=>{
+  const c=typeof color==="string"?Color3.FromHexString(color):color;
+  liquid.diffuseColor.copyFrom(c);liquid.emissiveColor.copyFrom(c.scale(intensity));
+  bubblesMat.diffuseColor.copyFrom(c);bubblesMat.emissiveColor.copyFrom(c.scale(.65));lastColor=c.toHexString();
+ };
+ const colorFor=step=>step>=6?colors.stable:step>=5?colors.b:step>=3?colors.a:colors.base;
+ function setBottleStates(){
+  for(const [id,obj] of Object.entries(bottles)){
+    const picked=id==="a"?step>=2:step>=4,used=id==="a"?step>=3:step>=5;
+    obj.node.setEnabled(!used||pouring?.id===id);
+    if(!picked){obj.node.position.copyFrom(obj.origin);obj.node.rotationQuaternion=null;obj.node.rotation.setAll(0);}
+  }
+ }
+ function refresh(progress){pourPose?.end();pourPose=null;step=potionPracticeView(progress).step;pouring=null;setBottleStates();tintLiquid(colorFor(step));bubblesRoot.setEnabled(false);stream.setEnabled(false);}
+ function applied(result,hand,now,poseContext=null){
+  if(!result?.changed)return;const before=step;step=result.step;
+  if(step===3||step===5){
+    const id=step===3?"a":"b";
+    pourPose?.end();pourPose=createPotionPourPose(poseContext?.handNode,poseContext?.groups);
+    pourPose?.begin();
+    pouring={id,start:now,from:hand?.clone?.()??bottles[id].node.position.clone(),playerStart:poseContext?.player?.position.clone()??null,fromColor:Color3.FromHexString(colorFor(before)),toColor:Color3.FromHexString(colorFor(step))};
+  }else{pouring=null;tintLiquid(colorFor(step));}
+  setBottleStates();
+ }
+ function update(now,position,hand=null,yaw=0){
+  if(disposed||!enabled)return;
+  const carrying=step===2?"a":step===4?"b":null;
+  if(carrying){
+    handFallback.set(position.x+Math.sin(yaw)*.40,.95,position.z+Math.cos(yaw)*.40);
+    const v=bottles[carrying].node;v.position.copyFrom(hand??handFallback);v.position.y-=.09;v.rotationQuaternion=null;v.rotation.set(0,yaw,.05);
+  }
+  if(!pouring)return;
+  const displaced=pouring.playerStart&&Vector3.DistanceSquared(position,pouring.playerStart)>.045;
+  const t=reducedMotion||displaced?1:clamp((now-pouring.start)/1550),lift=ease(t/.40)*(1-ease((t-.90)/.10)),turn=ease((t-.32)/.22)*(1-ease((t-.84)/.16));
+  const v=bottles[pouring.id].node;
+  // Align the actual animated wrist with a reachable point beside and above
+  // the bowl. The vial is always gripped; it never flies from the student.
+  const outward=new Vector3(position.x-bowl.x,0,position.z-bowl.z).normalize();
+  const desired=bowl.add(outward.scale(.18));desired.y+=.27;
+  const grip=pourPose?.update(desired,lift)??hand??pouring.from;
+  const direction=Vector3.Lerp(Vector3.Up(),bowl.subtract(grip).normalize(),turn).normalize();
+  v.rotationQuaternion=quaternionFromTo(Vector3.Up(),direction);
+  v.position.copyFrom(grip.subtract(direction.scale(.12)));
+  gripPoint=grip.clone();mouthPoint=v.position.add(direction.scale(.307));
+  const distance=Vector3.Distance(mouthPoint,bowl),visibleStream=t>.38&&t<.88&&mouthPoint.y>bowl.y+.035&&distance<.75;
+  stream.setEnabled(visibleStream);
+  if(visibleStream){const delta=bowl.subtract(mouthPoint);stream.position.copyFrom(mouthPoint.add(bowl).scale(.5));stream.rotationQuaternion=quaternionFromTo(Vector3.Up(),delta.normalize());stream.scaling.y=distance;}
+  const response=ease((t-.45)/.40);tintLiquid(Color3.Lerp(pouring.fromColor,pouring.toColor,response),.35);
+  if(t>.50&&t<1){bubblesRoot.setEnabled(true);bubblesRoot.position.y=impact.y+(reducedMotion?0:.22*response);bubblesRoot.scaling.setAll(.6+.6*Math.sin(Math.PI*response));}
+  if(t>=1){v.setEnabled(false);bubblesRoot.setEnabled(false);stream.setEnabled(false);pouring=null;pourPose?.end();pourPose=null;gripPoint=null;mouthPoint=null;tintLiquid(colorFor(step),step>=5?.44:.20);}
+ }
+ const snapshot=()=>({step,carrying:step===2?"a":step===4?"b":null,pouring:pouring?.id??null,poseActive:pourPose?.active===true,gripPoint:gripPoint?.asArray()??null,mouthPoint:mouthPoint?.asArray()??null,stream:stream.isEnabled(),liquidColor:lastColor,bubbles:bubblesRoot.isEnabled(),gauge:gauge.isEnabled(),gaugeColor:lastColor,
+    vessels:Object.fromEntries(Object.entries(bottles).map(([id,v])=>[id,{visible:v.node.isEnabled(),position:v.node.position.asArray(),rotation:v.node.rotation.asArray()}])),
+    actors:layout.actors.map(a=>({...a})),activeBatches:meshes.filter(m=>m.isEnabled()).length,triangles:meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0)});
+ return {root,layout,actors:layout.actors,refresh,applied,update,snapshot,dispose(){if(disposed)return;disposed=true;enabled=false;pourPose?.end();root.dispose(false,false);for(const m of mats)m.dispose();}};
+}

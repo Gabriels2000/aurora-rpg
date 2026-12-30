@@ -1643,7 +1643,7 @@
       },
       {
         "id": "sala_de_defesa",
-        "name": "Sala de Defesa",
+        "name": "Sala de Defesa Contra as Artes Místicas",
         "sector": "Combate e treinamento",
         "year": 1,
         "arcId": "year_1_arc",
@@ -1654,14 +1654,15 @@
           "visibleWhileLocked": true,
           "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
         },
-        "playableFunction": "treino supervisionado, defesa e prática de movimento",
+        "playableFunction": "aulas obrigatórias de Defesa Contra as Artes Místicas, observação de manifestações didáticas, proteção e contramedidas supervisionadas; sem liberar duelos ou magias restritas",
         "npcRefs": [
           "Theron Voss"
         ],
         "interactiveObjects": [
-          "quadro/placa da área",
-          "objeto principal da função jogável",
-          "ponto de interação contextual"
+          "quadro de demonstração",
+          "alvos didáticos de defesa",
+          "placa de gestos e contramedidas",
+          "instrumentos de observação e registro"
         ],
         "discovery": {
           "mapReveal": "somente após descoberta",

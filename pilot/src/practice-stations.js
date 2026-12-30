@@ -24,6 +24,16 @@ export function mountPracticeStations(scene,parent,plan,{reducedMotion=false}={}
    for(const side of [-1,1])bind(MeshBuilder.CreateBox("Motus · marca",{width:.04,height:.02,depth:.25},scene),anchor,brass,side*.24,.15,0);
    bind(MeshBuilder.CreateBox("Motus · ficha leve",{size:.17},scene),movable,colored,0,.22,0);
    movable.position.x=-.22;
+  }else if(s.spell==="flamma_minor"){
+   // Entirely fictional amber indicator: solid practice plate, not a real
+   // heater. The gauge visibly fills to the target mark on successful cast.
+   bind(MeshBuilder.CreateBox("Flamma Minor · placa didática",{width:.54,height:.11,depth:.42},scene),anchor,wood,0,.12,0);
+   bind(MeshBuilder.CreateBox("Flamma Minor · aro de latão",{width:.50,height:.04,depth:.36},scene),anchor,brass,0,.195,0);
+   bind(MeshBuilder.CreateBox("Flamma Minor · canal do indicador",{width:.40,height:.035,depth:.16},scene),anchor,wood,0,.225,0);
+   bind(MeshBuilder.CreateBox("Flamma Minor · marca limite",{width:.023,height:.032,depth:.18},scene),anchor,brass,.006,.24,0);
+   colored.emissiveColor=colored.diffuseColor.scale(.58);
+   bind(MeshBuilder.CreateBox("Flamma Minor · resposta âmbar",{width:.206,height:.036,depth:.11},scene),movable,colored,.103,.252,0);
+   movable.position.x=-.20;movable.scaling.x=.01;
   }else{
    bind(MeshBuilder.CreateTorus("Aqua Minor · aro",{diameter:.47,thickness:.055,tessellation:12},scene),anchor,brass,0,.22,0);
    bind(MeshBuilder.CreateCylinder("Aqua Minor · recipiente",{diameterTop:.42,diameterBottom:.29,height:.17,tessellation:10,cap:Mesh.NO_CAP},scene),anchor,wood,0,.12,0);
@@ -38,9 +48,10 @@ export function mountPracticeStations(scene,parent,plan,{reducedMotion=false}={}
  function update(now){for(const st of stations){if(st.start===null)continue;const t=reducedMotion?1:Math.min(1,Math.max(0,(now-st.start-SUPERVISED_RESPONSE_DELAY_MS)/1100)),e=t*t*(3-2*t);
    if(st.s.spell==="ventus")st.movable.rotation.y=2*Math.PI*(st.casts-1+e)*2;
    else if(st.s.spell==="motus")st.movable.position.x=st.casts%2?-.22+.44*e:.22-.44*e;
+   else if(st.s.spell==="flamma_minor"){st.movable.scaling.x=Math.max(.01,e);}
    else {st.movable.scaling.set(Math.max(.01,e),1,Math.max(.01,e));st.movable.position.y=.12*e;}
    if(t===1){st.start=null;st.done=true;}
  }}
  function dispose(){root.dispose(false,false);for(const m of materials)m.dispose();}
- return {root,actors,cast,update,snapshot:()=>stations.map(st=>({id:st.s.id,casts:st.casts,done:st.done,rotation:st.movable.rotation.y,x:st.movable.position.x,scale:st.movable.scaling.x,waterLevel:st.movable.position.y})),dispose};
+ return {root,actors,cast,update,snapshot:()=>stations.map(st=>({id:st.s.id,casts:st.casts,done:st.done,rotation:st.movable.rotation.y,x:st.movable.position.x,scale:st.movable.scaling.x,waterLevel:st.movable.position.y,...(st.s.spell==="flamma_minor"?{indicatorLevel:st.movable.scaling.x}:{})})),dispose};
 }
