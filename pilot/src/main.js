@@ -4941,8 +4941,16 @@ window.addEventListener("resize", resizeRenderer, { passive: true });
 window.addEventListener("orientationchange", resizeRenderer, { passive: true });
 window.visualViewport?.addEventListener("resize", resizeRenderer, { passive: true });
 
+// The lesson dialog is a full modal: rendering the 3D scene behind its
+// backdrop only burns GPU/CPU (on software WebGL it starves the very taps
+// and traces the lesson needs). Freeze the canvas while it is open; the
+// scene resumes untouched on close. Other dialogs that show the world
+// (practice, demos) keep rendering.
+let lessonDialogEl = null;
 const renderFrame = () => {
   if (document.hidden || engine.isDisposed) return;
+  lessonDialogEl ??= document.getElementById("lessonDialog");
+  if (lessonDialogEl?.open) return;
   try { scene.render(); }
   catch (error) { window.__auroraRenderError = String(error?.stack || error); setFatalError(error, "Falha durante a renderização do cenário"); }
 };
