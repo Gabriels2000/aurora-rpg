@@ -70,7 +70,7 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch08_report","O relatório da Primeira Luz","Apresente e valide a leitura com Elowen.",["researchReviewed"])
     ],[
       m("y1_ch08_sources","A comparação das pistas","Confirmar uma interpretação com duas fontes pertinentes."),
-      m("y1_ch08_training","Luz sob controle","Repetir Lumen e Clarus nos alvos autorizados do treinamento.")
+      m("y1_ch08_training","Luz sob controle","Depois de dominar a aula Defesa 08, volte às marcas da Sala de Defesa: conjure Lumen na inscrição C e Clarus na A, mantendo a direção correta; confira B sem conjurar.",["lightReviewDone"],["defenseBarrierDone","clarusDone"])
     ]),
     ch("y1_ch09","As permissões e o caminho",[
       m("y1_ch09_permission","A licença de acesso","Confirme a autorização de serviço conquistada na Coordenação Acadêmica, com a investigação das dez runas e a conferência de leitura.",["serviceAuthorized","researchReviewed","translationDone"]),

@@ -19,7 +19,7 @@ assert.equal(world.root.getChildMeshes().length,4);assert.equal(scene.lights.len
 world.inspect(a.id,100);world.update({x:a.x,z:a.z},450);assert(world.snapshot().find(x=>x.id===a.id).z>world.snapshot().find(x=>x.id===a.id).rest);world.update({x:a.x,z:a.z},800);assert.equal(world.snapshot().find(x=>x.id===a.id).z,world.snapshot().find(x=>x.id===a.id).rest);
 const act=(r,target,type="interact",pos={x:target.x,z:target.z,y:0},room=ARCHIVE_SECTOR,collision=blocked)=>archiveAction(r,p,facts,{actor:target.id,type,position:pos,room},layout,collision);
 assert(archiveEligible(p,facts));assert(!archiveEligible({...p,historyInvestigation:undefined},facts));assert(!archiveEligible(p,{...facts,guardianPage:false}));
-assert.equal(CAMPAIGN_COUNTS.structured,51);const focus=campaignAction(undefined,story,wallet,{type:"focus",missionId:ARCHIVE_MISSION});assert(focus.ok);
+assert.equal(CAMPAIGN_COUNTS.structured,52);const focus=campaignAction(undefined,story,wallet,{type:"focus",missionId:ARCHIVE_MISSION});assert(focus.ok);
 assert(!act(undefined,a,"collate").changed);assert(!act(undefined,index,"file").changed);assert(!act(undefined,index,"interact",{...index,y:4}).handled);assert(!act(undefined,index,"interact",{...index,y:0},"court").handled);assert(!act(undefined,index,"interact",{...index,y:0},ARCHIVE_SECTOR,()=>true).handled);
 let r=act(undefined,index);assert(r.changed);const stages=[r.record];assert(!act(r.record,index,"file").changed);assert(!act(r.record,other,"collate").changed);
 assert(act(r.record,a).collate);r=act(r.record,a,"collate");assert(r.changed);assert(!act(r.record,a,"collate").changed);stages.push(r.record);assert(!act(r.record,index,"file").changed);

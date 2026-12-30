@@ -1,6 +1,6 @@
 // Real browser route for Defense07/08 after engine-produced Defense01–06 and Magic01–10.
 import assert from "node:assert/strict";
-import {mkdir,writeFile} from "node:fs/promises";
+import {mkdir,writeFile,readFile} from "node:fs/promises";
 import {chromium} from "playwright";
 import {LESSONS,emptyLessonProgress} from "./src/lesson-engine.js";
 import {applyLessonAction as fixtureAction,traceSample} from "./test-lesson-gesture-actions.mjs";
@@ -9,6 +9,7 @@ import {academicPlan,academicBlocked} from "./src/academic-sectors.js";
 import {defensePracticeLayout,DEFENSE_LESSON_ID,DEFENSE_SECTOR} from "./src/defense-practice.js";
 import {defenseContinuationLayout,DEFENSE_IDENTIFY,DEFENSE_STANCE,DEFENSE_PROTECTION,DEFENSE_LUMEN,DEFENSE_CLARUS,DEFENSE_AIM,DEFENSE_BARRIER} from "./src/defense-continuation.js";
 import {premiumCapture} from "./premium-capture.mjs";
+import {validatePortableJourney} from "./src/journey.js";
 import {waitMovementReady} from "./movement-ready.mjs";
 import {tapLessonAction,drawGesture} from "./lesson-test-actions.mjs";
 const url=process.env.AURORA_PREVIEW_URL||"http://127.0.0.1:4199",out=process.env.AURORA_CAPTURE_DIR||"/tmp/aurora-defense-07-08";
@@ -19,7 +20,7 @@ let progress=emptyLessonProgress();for(const lessonId of [...LESSONS.filter(l=>l
 const original=structuredClone(progress.defensePractice),priorContinuation=structuredClone(progress.defenseContinuation),story={...base,academicAccess:access,lessonProgress:progress};
 const plan=academicPlan(DEFENSE_SECTOR,academicStateFromSave(story,wallet)),layout=defenseContinuationLayout(defensePracticeLayout(plan),(x,z)=>academicBlocked(plan.id,x,z,plan));assert(layout);
 const browser=await chromium.launch({headless:true,executablePath:process.env.AURORA_CHROMIUM_PATH||"/tmp/chromium",args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--disable-background-timer-throttling"]});
-const context=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:1}),page=await context.newPage(),errors=[],external=[],moves=[],captures=[];
+const context=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,acceptDownloads:true,deviceScaleFactor:1}),page=await context.newPage(),errors=[],external=[],moves=[],captures=[];
 page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});page.on("request",r=>{if(!r.url().startsWith(url+"/")&&!r.url().startsWith("blob:"))external.push(r.url());});
 await page.addInitScript(({story,wallet})=>{if(localStorage.getItem("aurora-pilot-v1"))return;for(const [k,v] of [["aurora-pilot-v1",{version:1,room:"academic-floor-3",x:-12.15,z:-8.6}],["aurora-rpg-save-v1",story],["aurora-rpg-economy-v1",wallet],["aurora-rpg-vitals-v1",{version:1,hp:100,maxHp:100}]])localStorage.setItem(k,JSON.stringify(v));},{story,wallet});
 const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")));
@@ -77,7 +78,24 @@ try{
   await page.waitForFunction(i=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")).lessonProgress.defenseContinuation.barrier===i,i+1);captures.push({name:actor.id,...await snap()});await close();
   if(i===1){await page.reload({waitUntil:"domcontentloaded"});await ready();const r=(await snap()).apparatus;assert(r.barriers.demo.visible&&r.barriers.ward.visible&&!r.barrierAnimating);}
  }
- await finish(DEFENSE_BARRIER);const final=await saved();assert.deepEqual(final.lessonProgress.defensePractice,original);assert.deepEqual(final.lessonProgress.defenseContinuation,{...priorContinuation,mistakes:1,aim:3,barrier:3});assert.equal((await snap()).hp.hp,100);assert.deepEqual(final.academicAccess,story.academicAccess);assert.deepEqual(await page.evaluate(()=>window.__auroraDebug.getQuickSpells().learned),["lumen","clarus"]);
+ await finish(DEFENSE_BARRIER);let final=await saved();assert.deepEqual(final.lessonProgress.defensePractice,original);assert.deepEqual(final.lessonProgress.defenseContinuation,{...priorContinuation,mistakes:1,aim:3,barrier:3});assert.equal((await snap()).hp.hp,100);assert.deepEqual(final.academicAccess,story.academicAccess);assert.deepEqual(await page.evaluate(()=>window.__auroraDebug.getQuickSpells().learned),["lumen","clarus"]);
+ if(process.env.AURORA_DEFENSE_REVIEW==="1"){
+  for(const [i,a] of layout.review.entries()){
+   await reach(a);
+   if(a.spell){if(i===0){await align(a,false);await use(a.spell);assert.match(await page.locator("#dialogText").innerText(),/Volte o corpo/);assert.equal((await saved()).lessonProgress.defenseContinuation.review??0,0);await close();}
+    await align(a,true);await use(a.spell==="lumen"?"clarus":"lumen");assert.equal((await saved()).lessonProgress.defenseContinuation.review??0,i);await close();await use(a.spell);
+    await page.waitForFunction(i=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")).lessonProgress.defenseContinuation.review===i,i+1,{timeout:15000});
+    await page.waitForFunction(({spell,t})=>{const d=window.__auroraDebug,f=d.getCastPresentation();return f?.active&&f.variant===spell&&f.target&&Math.hypot(f.target.x-t.x,f.target.y-t.y,f.target.z-t.z)<.01&&!d.getDefensePracticeStatus().inscriptionPending;},{spell:a.spell,t:a.target},{timeout:15000});
+    if(process.env.AURORA_NATIVE_SHOTS==="1"){await page.setViewportSize({width:1920,height:1080});await premiumCapture(page,a.id+"-impact");await page.setViewportSize({width:844,height:390});}
+    await close();await page.waitForFunction(()=>!window.__auroraDebug.getCastPresentation()?.active,null,{timeout:15000});
+    if(i===0){await page.reload({waitUntil:"domcontentloaded"});await ready();assert.equal((await saved()).lessonProgress.defenseContinuation.review,1);}
+   }else{await use("lumen");assert.equal((await saved()).lessonProgress.defenseContinuation.review,2);await close();await interact();assert.equal((await saved()).lessonProgress.defenseContinuation.review,3);await close();}
+   captures.push({name:a.id,...await snap()});
+  }
+  const after=await saved();assert.deepEqual(after.lessonProgress.records,final.lessonProgress.records);assert.deepEqual(after.academicAccess,story.academicAccess);assert.equal((await snap()).hp.hp,100);final=after;
+  await page.locator("#journeyButton").tap();const [download]=await Promise.all([page.waitForEvent("download",{timeout:30000}),page.locator("#exportSave").tap()]);const exported=JSON.parse(await readFile(await download.path(),"utf8"));assert(validatePortableJourney(exported));assert.deepEqual(exported.records[1].lessonProgress.defenseContinuation,final.lessonProgress.defenseContinuation);await page.locator("#journey form button").tap();
+  console.log("LIGHT_REVIEW_REAL_TOUCH_TWO_CASTS_WRONG_FACING_NEUTRAL_RELOAD_PASS",JSON.stringify({moves:moves.length,review:final.lessonProgress.defenseContinuation.review}));
+ }
  const tele=await page.evaluate(()=>window.__auroraDebug.telemetry());assert(tele.drawCalls<=150&&tele.estimatedSceneResourceMiB<=105&&tele.activeLights<=3);captures.push({name:"final-telemetry",tele});assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  console.log("DEFENSE_07_08_REAL_TOUCH_AIM_WRONG_FACING_BARRIER_GUIDED_SOLO_RELOAD_NO_HP_PASS",JSON.stringify({moves:moves.length,record:final.lessonProgress.defenseContinuation}));
 }finally{await writeFile(out+"/metrics.json",JSON.stringify({moves,captures,errors,external},null,2));await context.close();await browser.close();}

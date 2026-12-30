@@ -4,7 +4,7 @@ import {academicPlan,academicBlocked,academicLocation} from './src/academic-sect
 import {academicStateFromSave,emptyAcademicAccess,grantAcademicAccess} from './src/academic-access.js';
 import {LESSONS,emptyLessonProgress,applyLessonAction,lessonRecord,isValidLessonProgress,normalizeLessonProgress} from './src/lesson-engine.js';
 import {applyLessonAction as fixtureAction,traceSample} from './test-lesson-gesture-actions.mjs';
-import {DEFENSE_AIM,DEFENSE_BARRIER,applyDefenseContinuationAction,defenseContinuationView} from './src/defense-continuation.js';
+import {DEFENSE_AIM,DEFENSE_BARRIER,DEFENSE_REVIEW,applyDefenseContinuationAction,defenseContinuationView,defenseReviewView} from './src/defense-continuation.js';
 import {mountDefensePractice} from './src/defense-practice-world.js';
 import {planLote8Magic,canPresentLote8Magic} from './src/lote8-magic-intent.js';
 import {learnedQuickSpells} from './src/quick-spells.js';
@@ -47,4 +47,14 @@ for(const key of ['identify','stance','protection','lumen','clarus'])assert.equa
 assert.deepEqual(learnedQuickSpells({registered:true,spellUnlocked:true,lessonProgress:progress,accessEvents:access.events}).map(s=>s.id),originalLearned);assert(!progress.records.y1_defesa_mistica_09&&!progress.records.y1_defesa_mistica_10);
 const story={...base,academicAccess:access,lessonProgress:progress};delete story.prepared;const pos={version:1,room:sector,x:layout.barriers[2].x,z:layout.barriers[2].z},portable={format:'Aurora.1',records:[pos,story,wallet,{version:1,hp:100,maxHp:100},null]};assert.deepEqual(validatePortableJourney(structuredClone(portable)),portable);
 for(const key of ['aim','barrier']){const malformed=structuredClone(progress);delete malformed.defenseContinuation[key];assert(!isValidLessonProgress(malformed));const recovered=normalizeLessonProgress(malformed);assert(lessonRecord(recovered,'y1_defesa_mistica_06').completed);assert(!lessonRecord(recovered,key==='aim'?DEFENSE_AIM:DEFENSE_BARRIER).completed);assert.equal(recovered.defenseContinuation.clarus,3);}
+const masteredBefore=structuredClone(progress);assert(defenseReviewView(progress).ready);assert.equal(world.continuationActors()[0].id,layout.review[0].id);assert(!action(layout.review[1],{type:"cast",spell:"clarus"}).changed);
+for(const [i,a] of layout.review.entries()){
+ assert.equal(defenseReviewView(progress).step,i);assert(!action(a,{events:[]}).changed);
+ if(a.spell){assert(!action(a,{type:"cast",spell:a.spell,yaw:0}).changed);assert(!action(a,{type:"cast",spell:a.spell==="lumen"?"clarus":"lumen"}).changed);
+  const prior=progress,r=action(a,{type:"cast",spell:a.spell});const intent=planLote8Magic({spell:a.spell,kind:"defense-inscription",state:{registered:true,spellUnlocked:true,lessonProgress:prior,accessEvents:access.events},actor:a,authority:r,origin:{x:a.x,y:0,z:a.z},room:sector,isBlocked:blocked});assert(intent.ok,intent.message);save(r);world.animateInscription(prior,progress,a.spell);world.syncInscriptionImpact({active:true,variant:a.spell,phase:"response"});
+ }else{assert(!action(a,{type:"cast",spell:"lumen"}).changed);save(action(a));}
+ assert.equal(progress.defenseContinuation.review,i+1);assert.deepEqual(progress.records,masteredBefore.records);assert.deepEqual(normalizeLessonProgress(progress),progress);
+}
+assert(defenseReviewView(progress).done);assert.equal(world.snapshot().inscriptionColors.c,"#ffe89e");assert.equal(world.snapshot().inscriptionColors.a,"#a9efff");assert.equal(world.snapshot().inscriptionColors.b,"#766e5d");assert(!action(layout.review[0],{type:"cast",spell:"lumen"}).changed);assert.deepEqual(validatePortableJourney({...portable,records:[pos,{...story,lessonProgress:progress},...portable.records.slice(2)]}).records[1].lessonProgress,progress);
+assert(!isValidLessonProgress({...progress,defenseContinuation:{...progress.defenseContinuation,barrier:0}}));
 world.refresh(JSON.parse(JSON.stringify(progress)));assert(world.snapshot().barriers.demo.visible&&world.snapshot().barriers.ward.visible);assert(world.barrierSettled());assert(world.snapshot().triangles<5000&&world.snapshot().activeBatches<=10);assert.equal(scene.lights.length,0);console.log('DEFENSE_07_08_ACTUAL_AIM_DISTANCE_ORIENTATION_REAL_GLYPH_AND_BARRIER_GEOMETRY_PERSISTENCE_PASS',JSON.stringify({record:progress.defenseContinuation,learned:originalLearned,geometry:world.snapshot(),hp:100}));world.dispose();assert.equal(scene.meshes.length,0);engine.dispose();

@@ -20,6 +20,7 @@ function model(story={},wallet={}){
   elowenConsulted:p.research.consulted,researchAuthorized:p.research.authorized,inspected:p.research.inspected,
   aelFound:p.research.runes.includes("ael"),lunFound:p.research.runes.includes("lun"),
   catalogDone:p.fieldNotes?.catalog===true,herbariumObserved:!!p.herbarium,herbariumDraft:["draft","registered"].includes(p.herbarium?.stage),herbariumRegistered:p.herbarium?.stage==="registered",...facts};
+ stages.lightReviewLumen=facts.lightReviewCount>=1;stages.lightReviewClarus=facts.lightReviewCount>=2;
  stages.counselPrepared=!!p.returnTrail?.counsel;stages.counselDone=p.returnTrail?.counsel==="recorded";
  stages.runeGuideSource=(p.runeCorrection?.guide?.length??0)>=1;stages.runeGuideCopy=(p.runeCorrection?.guide?.length??0)>=2;stages.runeGuideDone=(p.runeCorrection?.guide?.length??0)===3;
  stages.correctionObserved=p.runeCorrection?.observed===true;stages.correctionFeedback=!!p.runeCorrection?.feedback;stages.correctionTraced=p.runeCorrection?.traces.length===3;stages.correctionVerified=!!p.runeCorrection?.verification;

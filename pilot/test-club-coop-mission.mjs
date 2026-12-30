@@ -22,7 +22,7 @@ const world=mountClubCoop(scene,root);assert.equal(world.root.getChildMeshes().l
 const file=()=>({format:"Aurora.1",records:[position,{...story,narrativeProgress:p},wallet,null,null]});
 let now=100;
 function action(actor,type="interact",position={x:actor.x,z:actor.z,y:0},partner=peer,room="hall",collision=blocked){const r=coopAction(p.clubCoop,p,facts,{actor,type,position,peer:partner,room,busy:world.busy()},collision);if(r.changed){p={...p,clubCoop:r.record};if(r.rotate)world.apply(r.record,now);else world.snap(r.record);}return r;}
-assert.equal(CAMPAIGN_COUNTS.structured,51);assert(campaignAction(undefined,story,wallet,{type:"focus",missionId:COOP_MISSION}).ok);
+assert.equal(CAMPAIGN_COUNTS.structured,52);assert(campaignAction(undefined,story,wallet,{type:"focus",missionId:COOP_MISSION}).ok);
 assert(!action(a,"check").changed);assert(!action({...peer,routeId:"wrong"},"accept",player).changed);assert(!action(peer,"accept",{x:0,z:0,y:0}).handled);
 assert(action(peer,"accept",player).changed);assert(!action(peer,"accept",player).changed);
 assert(!action(b,"rotate").changed);assert(!action(a,"rotate",{x:a.x,z:a.z,y:0},null).changed);

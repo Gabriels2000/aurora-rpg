@@ -1,5 +1,5 @@
 import {academicBlocked} from "./academic-sectors.js";
-import {DEFENSE_IDENTIFY,DEFENSE_STANCE,DEFENSE_PROTECTION,DEFENSE_LUMEN,DEFENSE_CLARUS,DEFENSE_AIM,DEFENSE_BARRIER,activeDefenseContinuation,defenseContinuationLayout,defenseContinuationActors,defenseContinuationView} from "./defense-continuation.js";
+import {DEFENSE_IDENTIFY,DEFENSE_STANCE,DEFENSE_PROTECTION,DEFENSE_LUMEN,DEFENSE_CLARUS,DEFENSE_AIM,DEFENSE_BARRIER,DEFENSE_REVIEW,defenseReviewView,activeDefenseContinuation,defenseContinuationLayout,defenseContinuationActors,defenseContinuationView} from "./defense-continuation.js";
 // Real supervised apparatus occupying the existing Sala de Defesa tables.
 // Local vertex-colored geometry, shared materials, no dynamic lights/texture/
 // combat logic. The glyphs and simulated manifestation reactions are original.
@@ -75,7 +75,7 @@ export function mountDefensePractice(scene,parent,plan,{reducedMotion=false}={})
    const current=continuationMode===DEFENSE_LUMEN||continuationMode===DEFENSE_CLARUS;
    const lumen=(key==="a"&&r.lumen>=1)||(key==="c"&&r.lumen>=2);
    const clarus=(key==="b"&&r.clarus>=1)||(key==="a"&&r.clarus>=2);
-   const hex=continuationMode===DEFENSE_AIM?(key==="a"&&r.aim>=1?"#ffe89e":key==="b"&&r.aim>=2?"#a9efff":"#766e5d"):clarus?"#a9efff":lumen?"#ffe89e":current?"#766e5d":null;
+   const hex=continuationMode===DEFENSE_REVIEW?(key==="c"&&r.review>=1?"#ffe89e":key==="a"&&r.review>=2?"#a9efff":"#766e5d"):continuationMode===DEFENSE_AIM?(key==="a"&&r.aim>=1?"#ffe89e":key==="b"&&r.aim>=2?"#a9efff":"#766e5d"):clarus?"#a9efff":lumen?"#ffe89e":current?"#766e5d":null;
    if(!hex)continue;const col=Color3.FromHexString(hex),range=glyphRanges.get(f);if(!range)continue;
    for(let i=range.start;i<range.end;i++){colors[i*4]=col.r;colors[i*4+1]=col.g;colors[i*4+2]=col.b;}
    inscriptionColors[key]=hex;
@@ -83,7 +83,7 @@ export function mountDefensePractice(scene,parent,plan,{reducedMotion=false}={})
   architecture.setVerticesData(VertexBuffer.ColorKind,colors,false,4);
  }
  function configureContinuation(progress){
-  continuationMode=activeDefenseContinuation(progress);continuedActors=defenseContinuationActors(progress,continuationLayout);
+  continuationMode=activeDefenseContinuation(progress)??(defenseReviewView(progress).ready?DEFENSE_REVIEW:null);continuedActors=defenseContinuationActors(progress,continuationLayout);
   continuationState=continuationMode?defenseContinuationView(progress,continuationMode):null;markVisible=false;markMesh=demoRing;refreshInscriptions(progress);
   counterRing.position.set(layout.counter.x,layout.counter.h+.30,layout.counter.z);counterRing.rotation.set(0,0,0);for(const b of Object.values(barriers)){b.setEnabled(false);b.scaling.setAll(1);}
   // Return the same demonstration hoop to its original mount; in lesson
@@ -97,8 +97,9 @@ export function mountDefensePractice(scene,parent,plan,{reducedMotion=false}={})
    if(actor?.fixture==="demo"&&actor.pattern){demo.material=amber;demoRing.setEnabled(true);}
    if(actor?.fixture==="ward"&&actor.pattern){ward.material=amber;wardRing.setEnabled(false);}
   }
-  if([DEFENSE_STANCE,DEFENSE_PROTECTION,DEFENSE_AIM,DEFENSE_BARRIER].includes(continuationMode)){
-   const list=continuationMode===DEFENSE_STANCE?continuationLayout?.marks:continuationMode===DEFENSE_PROTECTION?continuationLayout?.guards:continuationMode===DEFENSE_AIM?continuationLayout?.aim:continuationLayout?.barriers;
+  if([DEFENSE_STANCE,DEFENSE_PROTECTION,DEFENSE_AIM,DEFENSE_BARRIER,DEFENSE_REVIEW].includes(continuationMode)){
+   const list=continuationMode===DEFENSE_STANCE?continuationLayout?.marks:continuationMode===DEFENSE_PROTECTION?continuationLayout?.guards:continuationMode===DEFENSE_AIM?continuationLayout?.aim:continuationMode===DEFENSE_REVIEW?continuationLayout?.review:continuationLayout?.barriers;
+   if(continuationMode===DEFENSE_REVIEW)markMesh=counterRing;
    if(continuationMode===DEFENSE_BARRIER){
     demoRing.setEnabled(false);wardRing.setEnabled(false);barriers.demo?.setEnabled(continuationState.step>=1);barriers.ward?.setEnabled(continuationState.step>=2);markMesh=counterRing;
    }
@@ -106,7 +107,7 @@ export function mountDefensePractice(scene,parent,plan,{reducedMotion=false}={})
    if(actor){markMesh.position.set(actor.x,.075,actor.z);markMesh.rotation.set(0,0,0);markMesh.scaling.setAll(markMesh===demoRing?1.05/.76:1.05/.64);markMesh.setEnabled(true);markVisible=true;}
   }
   // Preserve the completed model through reload even after the lesson closes.
-  if(!continuationMode&&(progress?.defenseContinuation?.barrier??0)===3){demoRing.setEnabled(false);wardRing.setEnabled(false);barriers.demo?.setEnabled(true);barriers.ward?.setEnabled(true);}
+  if((!continuationMode||continuationMode===DEFENSE_REVIEW)&&(progress?.defenseContinuation?.barrier??0)===3){demoRing.setEnabled(false);wardRing.setEnabled(false);barriers.demo?.setEnabled(true);barriers.ward?.setEnabled(true);}
  }
  function refresh(progress){pendingInscription=null;barrierTween=null;step=defensePracticeView(progress).step;activeAction=null;for(const m of [demo,cue,ward,nextCue,counter,demoRing,wardRing,counterRing])m.scaling.setAll(1);committed();configureContinuation(progress);}
  function animateInscription(prior,next,spell){

@@ -13,7 +13,7 @@ function action(a,type,route,room=a===board?PATROL_SECTOR:"court",pos={x:a.x,z:a
  const r=patrolAction(p.patrolBriefing,p,facts,{actor:a,type,plan:route,room,position:pos},room===PATROL_SECTOR?block:courtBlock);if(r.changed)p={...p,patrolBriefing:r.record};return r;
 }
 const file=()=>({format:"Aurora.1",records:[position,{...story,narrativeProgress:p},wallet,null,null]});
-assert.equal(CAMPAIGN_COUNTS.structured,51);assert(campaignAction(undefined,story,wallet,{type:"focus",missionId:PATROL_MISSION}).ok);
+assert.equal(CAMPAIGN_COUNTS.structured,52);assert(campaignAction(undefined,story,wallet,{type:"focus",missionId:PATROL_MISSION}).ok);
 assert(!patrolBoardActor({...plan,accessible:false},block));
 assert(!action(board,"interact",null,PATROL_SECTOR,{x:0,z:0,y:0}).handled);
 assert(!action(board,"interact",null,"court").handled);

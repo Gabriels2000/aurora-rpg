@@ -42,7 +42,7 @@ export function isValidNarrativeProgress(p){
 export function narrativeFacts(story,wallet){
   const items=Array.isArray(wallet?.inventory)?wallet.inventory:[];
   const pages=id=>items.some(i=>i?.id===id&&Number.isInteger(i.quantity)&&i.quantity>0);
-  const ids=new Set(completedLessons(normalizeLessonProgress(story?.lessonProgress)).map(l=>l.id));
+  const normalizedLessons=normalizeLessonProgress(story?.lessonProgress),ids=new Set(completedLessons(normalizedLessons).map(l=>l.id));
   const prepared=wallet?.cutsceneCompleted===true;
   const foundationMissing=FOUNDATION_LESSONS.filter(([id])=>!ids.has(id)).map(([,title])=>title);
   const intro=Number.isInteger(story?.questStep)&&story.questStep>=3;
@@ -50,6 +50,7 @@ export function narrativeFacts(story,wallet){
     ["Aurora","Brumafria","Raizalta"].includes(story.selectedHouse)&&
     Array.isArray(story.litLanterns)&&story.litLanterns.length===3&&validLanterns.every(id=>story.litLanterns.includes(id));
   return {...calendarResearchFacts(story,wallet),intro,light,
+    lightReviewCount:normalizedLessons.defenseContinuation?.review??0,lightReviewDone:normalizedLessons.defenseContinuation?.review===3,defenseBarrierDone:ids.has("y1_defesa_mistica_08"),
     registered:story?.arrivalDayClosed===true&&arrivalComplete({...story,prepared}),foundationMissing,foundationAssessmentReady:foundationMissing.length===0,practiceLessons:PRACTICE_STATIONS.filter(s=>ids.has(s.lesson)).map(s=>s.spell),
     architectPage:pages(pageArchitect),guardianPage:pages(pageGuardian),
     magicDone:ids.has("y1_magia_01"),historyDone:ids.has("y1_historia_01"),historySourceDone:ids.has("y1_historia_02"),
@@ -117,7 +118,7 @@ export function narrativeView(progress,facts){
     const renderMission=mission=>({...mission,
       status:!mission.playable||((mission.id==="y1_ch03_clarus"||mission.id==="y1_ch03_glyph")&&!facts.clarusAvailable)?"planned":
         all(effective,mission.requires)?"complete":!accessible?"locked":!all(effective,mission.gate)?"locked":
-        (mission.id==="y1_ch02_guardian_report"&&p.guardian.accepted||mission.id==="y1_ch05_route"&&p.fieldNotes?.greenhouses.length>0||mission.id==="y1_ch03_notebook"&&p.signalNotebook?.completed.length>0||mission.id==="y1_ch09_counsel"&&!!p.returnTrail?.counsel||mission.id==="y1_ch09_trail"&&p.returnTrail?.visits.length>0||mission.id==="y1_ch05_herbarium"&&!!p.herbarium||mission.id==="y1_ch02_ghost"&&!!p.ghostVoice||mission.id==="y1_ch03_patrol"&&!!p.patrolBriefing||mission.id==="y1_ch04_portraits"&&!!p.portraitAccounts||mission.id==="y1_ch04_classmate"&&!!p.clubCoop||mission.id==="y1_ch06_sources"&&!!p.archiveIndex||mission.id==="y1_ch06_review"&&!!p.historyReview||mission.id==="y1_ch07_notebook"&&!!p.runeCorrection?.guide||mission.id==="y1_ch07_correct"&&!!p.runeCorrection)?"in_progress":"available"
+        (mission.id==="y1_ch02_guardian_report"&&p.guardian.accepted||mission.id==="y1_ch05_route"&&p.fieldNotes?.greenhouses.length>0||mission.id==="y1_ch03_notebook"&&p.signalNotebook?.completed.length>0||mission.id==="y1_ch08_training"&&facts.lightReviewCount>0||mission.id==="y1_ch09_counsel"&&!!p.returnTrail?.counsel||mission.id==="y1_ch09_trail"&&p.returnTrail?.visits.length>0||mission.id==="y1_ch05_herbarium"&&!!p.herbarium||mission.id==="y1_ch02_ghost"&&!!p.ghostVoice||mission.id==="y1_ch03_patrol"&&!!p.patrolBriefing||mission.id==="y1_ch04_portraits"&&!!p.portraitAccounts||mission.id==="y1_ch04_classmate"&&!!p.clubCoop||mission.id==="y1_ch06_sources"&&!!p.archiveIndex||mission.id==="y1_ch06_review"&&!!p.historyReview||mission.id==="y1_ch07_notebook"&&!!p.runeCorrection?.guide||mission.id==="y1_ch07_correct"&&!!p.runeCorrection)?"in_progress":"available"
     });
     const main=chapter.main.map(renderMission),side=chapter.side.map(renderMission);
     const complete=accessible&&main.every(m=>m.status==="complete");
