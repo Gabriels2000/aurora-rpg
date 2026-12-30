@@ -25,11 +25,12 @@ for(const [i,id] of ASTRONOMY_IDS.entries()){
  }
  assert(astronomyPracticeView(p,id).done);assert(!lessonPhysicalRequirement(p,id));for(const a of l.stages[7].type==="choice"?[l.stages[7].correct]:l.stages[7].order){const r=applyLessonAction(p,id,{type:"select",id:a});assert(r.ok,r.message);p=r.progress;}assert.equal(p.records[id].stage,8);
 }
-assert.deepEqual(p.astronomyPractice.steps,[4,5]);assert.equal(p.astronomyPractice.quarter,0);assert.equal(p.astronomyPractice.mistakes,2);
+assert.deepEqual(p.astronomyPractice.steps,[4,5,4,5]);assert.equal(p.astronomyPractice.quarter,0);assert.equal(p.astronomyPractice.mistakes,4);
 assert.deepEqual(normalizeLessonProgress(p),p);assert(!validAstronomyPractice({...p.astronomyPractice,quarter:2},p.records));
+assert(validAstronomyPractice({...p.astronomyPractice,steps:[4,5]},p.records));
 const legacy=structuredClone(p);delete legacy.astronomyPractice;assert(isValidLessonProgress(legacy));assert(!lessonPhysicalRequirement(legacy,ASTRONOMY_IDS[0]));
 const pos={version:1,room:ASTRONOMY_SECTOR,x:0,z:-27.15},wallet={version:1,cutsceneCompleted:true,studentCoins:0,inventory:[]};
 const story={...astronomyStory,academicAccess:astronomyAccess,lessonProgress:p};delete story.prepared;
 const portable={format:"Aurora.1",records:[pos,story,wallet,null,null]};assert.deepEqual(validatePortableJourney(portable),portable);
 assert.throws(()=>validatePortableJourney({...portable,records:[pos,{...story,academicAccess:undefined},wallet,null,null]}));
-world.dispose();root.dispose();assert.equal(scene.meshes.length,0);assert.equal(scene.materials.length,0);scene.dispose();console.log("ASTRONOMY_TWO_CANON_PHYSICAL_OBSERVATION_ROTATING_CHART_GATES_WRONG_MARKER_LEGACY_PORTABLE_PASS");
+world.dispose();root.dispose();assert.equal(scene.meshes.length,0);assert.equal(scene.materials.length,0);scene.dispose();console.log("ASTRONOMY_FOUR_CANON_PHYSICAL_OBSERVATION_ROTATING_CHART_GATES_WRONG_MARKER_LEGACY_PORTABLE_PASS");
