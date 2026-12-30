@@ -2,6 +2,12 @@ import {tapLessonAction} from "./lesson-test-actions.mjs";
 import assert from "node:assert/strict";
 import {chromium,webkit} from "playwright";
 import {LESSONS} from "./src/lesson-engine.js";
+import {HERBOLOGY_ACTORS} from "./src/herbology-practice.js";
+import {HISTORY_STUDY} from "./src/history-study.js";
+import {POTION_ACTORS} from "./src/potion-lab.js";
+import {TRANSFIG_EXERCISES} from "./src/transfiguration-practice.js";
+import {ASTRONOMY_ACTORS} from "./src/astronomy-practice.js";
+import {RHYTHM_ACTORS} from "./src/visual-rhythm-practice.js";
 import {grantAcademicAccess,emptyAcademicAccess,ACADEMIC_ACCESS_EVENTS,academicStateFromSave} from "./src/academic-access.js";
 import {RESEARCH_RUNES} from "./src/research-data.js";
 import {canRestoreAcademicPosition} from "./src/academic-sectors.js";
@@ -89,9 +95,19 @@ try{
  await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();
  await p.locator('[data-lesson-id="y1_herbologia_02"]').tap();
  const herb2=LESSONS.find(l=>l.id==="y1_herbologia_02");
- for(const stage of herb2.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order)await tapLessonAction(p,id);
+ for(const [index,stage] of herb2.stages.entries()){
+   if(index===7){
+     assert(await p.locator('[data-physical-requirement="herbology"]').isVisible());await tapLessonAction(p,"herbology-world-return");await p.locator("#todayClose").tap();
+     for(const id of [HERBOLOGY_ACTORS.root,HERBOLOGY_ACTORS.stem,HERBOLOGY_ACTORS.leaf,HERBOLOGY_ACTORS.unknown,HERBOLOGY_ACTORS.record]){
+       const actor=await p.evaluate(id=>window.__auroraDebug.getHerbologyPracticeStatus().actors.find(a=>a.id===id),id);assert(actor,id);await arrive(p,id,actor.x,actor.z);await tap();
+       if(id===HERBOLOGY_ACTORS.record)await p.locator('[data-herbology-answer="unknown"]').tap();await close();
+     }
+     assert.equal((await snap(p)).lessonProgress.herbologyPractice.steps[1],5);await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();await p.locator('[data-lesson-id="y1_herbologia_02"]').tap();
+   }
+   for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order)await tapLessonAction(p,id);
+ }
  assert(await p.locator(".lesson-mastery").isVisible());await p.locator("#lessonDialog .lesson-close").first().tap();await p.locator("#todayClose").tap();
- await waitActor("greenhouse-2");await tap();await botanyAnswer("harvest");await msg("Ainda não");assert(!(await snap(p)).narrativeProgress.botany);
+ await arrive(p,"greenhouse-2",0,-2.1);await tap();await botanyAnswer("harvest");await msg("Ainda não");assert(!(await snap(p)).narrativeProgress.botany);
  await botanyAnswer("visible-parts");await msg("Observação registrada");await close();
  assert.deepEqual((await snap(p)).narrativeProgress.botany.evidence,["observe-herbs"]);
  await p.reload({waitUntil:"domcontentloaded"});await ready(p,"garden");await waitActor("greenhouse-2");
@@ -116,8 +132,18 @@ try{
  await arrive(p,"academic-info-biblioteca_central",0,-37.4);await tap();await p.locator("#lessonDialog").waitFor({state:"visible"});
  assert((await p.locator("#lessonBody h3").innerText()).includes("Tradição oral e registro"));
  const history2=LESSONS.find(l=>l.id==="y1_historia_02");
- for(const stage of history2.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order)await tapLessonAction(p,id);
- assert(await p.locator(".lesson-mastery").isVisible());await p.locator("#lessonDialog .lesson-close").first().tap();
+ for(const [index,stage] of history2.stages.entries()){
+   if(index===7){
+     assert(await p.locator('[data-physical-requirement="history-study"]').isVisible());await tapLessonAction(p,"history-study-return");
+     if(await p.locator("#todayPanel").isVisible())await p.locator("#todayClose").tap();
+     const actors=await p.evaluate(()=>window.__auroraDebug.getHistoryStudyStatus().actors);assert.equal(actors.length,4);
+     for(const actor of actors){await arrive(p,actor.id,actor.x,actor.z);await tap();if(actor.id===actors[3].id)await p.locator('[data-history-study-answer="'+HISTORY_STUDY[1].correct+'"]').tap();await close();}
+     assert.equal((await snap(p)).lessonProgress.historyStudy.verified[1],true);
+     await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();await p.locator('[data-lesson-id="y1_historia_02"]').tap();
+   }
+   for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order)await tapLessonAction(p,id);
+ }
+ assert(await p.locator(".lesson-mastery").isVisible());await p.locator("#lessonDialog .lesson-close").first().tap();if(await p.locator("#todayPanel").isVisible())await p.locator("#todayClose").tap();
  const historyAnswer=id=>p.locator('[data-history-answer="'+id+'"]').tap();
  await arrive(p,"academic-info-sala_de_estudo_silencioso",-12.15,-8.6);await tap();await historyAnswer("force-archive");await msg("Ainda não");await historyAnswer("index-sources");await msg("Consulta preparada");await close();
  assert.deepEqual((await snap(p)).narrativeProgress.historyInvestigation.evidence,["consult-index"]);
@@ -207,13 +233,45 @@ try{
  await stairs("academic-floor-2");
  await arrive(p,"academic-info-coordenacao_academica",12.15,-21.8);await tap();await msg("Avaliação parcial de fundamentos");assert(!(await snap(p)).narrativeProgress.foundationAssessment);await close();
  await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();
+ // Complete the newly required physical prerequisites within this same save,
+ // using the actual sector doors, world actors, interactions and assessment.
+ // Existing position fixtures identify lawful approaches; no receipt is injected.
+ const physicalFoundation={
+   y1_pocoes_01:{kind:"potion",returnAction:"potion-lab-return",sector:"academic-floor-5",status:"getPotionLabStatus",actions:[POTION_ACTORS.card,POTION_ACTORS.a,POTION_ACTORS.pot,POTION_ACTORS.b,POTION_ACTORS.pot,POTION_ACTORS.gauge]},
+   y1_transfiguracao_01:{kind:"transfiguration",returnAction:"transfiguration-lab-return",sector:"academic-floor-4",status:"getTransfigurationLabStatus",actions:TRANSFIG_EXERCISES[0].actions},
+   y1_astronomia_01:{kind:"astronomy",returnAction:"astronomy-world-return",sector:"academic-floor-8",status:"getAstronomyPracticeStatus",actions:[ASTRONOMY_ACTORS.point,ASTRONOMY_ACTORS.reference,ASTRONOMY_ACTORS.chart,ASTRONOMY_ACTORS.return]},
+   y1_musica_arcana_01:{kind:"visual-rhythm",returnAction:"visual-rhythm-return",sector:"academic-floor-7",status:"getVisualRhythmStatus"}
+ };
+ async function foundationPhysical(id){
+   const rule=physicalFoundation[id];assert(rule,id);assert(await p.locator('[data-physical-requirement="'+rule.kind+'"]').isVisible());
+   await tapLessonAction(p,rule.returnAction);if(await p.locator("#todayPanel").isVisible())await p.locator("#todayClose").tap();
+   await stairs(rule.sector);await waitMovementReady(p);
+   const view=()=>p.evaluate(key=>window.__auroraDebug[key](),rule.status);
+   async function act(actorId){const a=(await view()).actors.find(v=>v.id===actorId);assert(a,actorId);await arrive(p,actorId,a.x,a.z);await tap();await p.locator("#dialogClose").waitFor({state:"visible"});
+     if(rule.kind==="potion")await p.waitForFunction(()=>!window.__auroraDebug.getPotionLabStatus().pouring,undefined,{timeout:15000});
+     if(rule.kind==="transfiguration")await p.waitForFunction(()=>!window.__auroraDebug.getTransfigurationLabStatus().active,undefined,{timeout:15000});
+     await close();}
+   if(rule.kind==="visual-rhythm"){
+     for(let n=0;n<20;n++){const v=(await view()).practice;if(v.done)break;await act(RHYTHM_ACTORS[v.next]);}
+     assert((await view()).practice.done);
+   }else for(const actorId of rule.actions)await act(actorId);
+   const pr=(await snap(p)).lessonProgress;
+   if(rule.kind==="potion")assert.equal(pr.potionPractice.step,6);
+   if(rule.kind==="transfiguration")assert.equal(pr.transfigurationPractice.steps[0],rule.actions.length);
+   if(rule.kind==="astronomy")assert.equal(pr.astronomyPractice.steps[0],4);
+   await stairs("academic-floor-2");await waitMovementReady(p);await arrive(p,"academic-info-coordenacao_academica",12.15,-21.8);
+   await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();await p.locator('[data-lesson-id="'+id+'"]').tap();
+ }
  const savedLessons=(await snap(p)).lessonProgress.records;
  const needed=FOUNDATION_LESSONS.map(([id])=>id).filter(id=>savedLessons[id]?.stage!==8);
  for(const [j,id] of needed.entries()){
    if(j>0)await p.locator('[data-lesson-action="back"]').tap();
    await p.locator('[data-lesson-id="'+id+'"]').tap();
    const l=LESSONS.find(x=>x.id===id);
-   for(const stage of l.stages)for(const option of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order)await tapLessonAction(p,option);
+   for(const [index,stage] of l.stages.entries()){
+     if(index===7&&physicalFoundation[id])await foundationPhysical(id);
+     for(const option of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order)await tapLessonAction(p,option);
+   }
    assert(await p.locator(".lesson-mastery").isVisible());
  }
  await p.locator("#lessonDialog .lesson-close").first().tap();await p.locator("#todayClose").tap();

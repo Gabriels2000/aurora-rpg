@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {NullEngine,Scene,StandardMaterial,TransformNode,VertexBuffer} from "@babylonjs/core";
-import {createFrameWindow,setUiText,setUiDisplay,setUiHidden,setUiAttribute,gaitRate} from "./src/lote8-frame-care.js";
+import {createFrameWindow,setUiText,setUiDisplay,setUiHidden,setUiAttribute,gaitRate,settleTravelYaw} from "./src/lote8-frame-care.js";
 import {magicReviewComposition} from "./src/lote8-cinematic-framing.js";
 import {createFormSpecimen,formStudyBlend} from "./src/lote8-form-specimen.js";
 import {academicSectors,makeAcademicSector} from "./src/academic-sectors.js";
@@ -16,6 +16,10 @@ assert.equal(writes,4);setUiText(el,"Aula");assert.equal(writes,5);el.textConten
 assert.equal(gaitRate(undefined,5.6/60,1/60),1);
 const slow=gaitRate(1,1.4/60,1/60);assert(slow<1&&slow>.3);assert(gaitRate(undefined,3.7/60,1/60)<.7);
 assert.equal(gaitRate(undefined,0,0),1);
+// Retained target settles on release at both 60 FPS and emulated cadence.
+for(const dt of [1/60,.05]){let yaw=0;for(let i=0;i<Math.ceil(.30/dt);i++)yaw=settleTravelYaw(yaw,Math.PI/2,dt);assert(Math.abs(yaw-Math.PI/2)<.035);}
+let wrapped=settleTravelYaw(Math.PI-.05,-Math.PI+.05,1/60);assert(wrapped>Math.PI-.05);assert(Math.abs(wrapped-(Math.PI-.05))<.1);
+assert.equal(settleTravelYaw(.4,1,0),.4);
 for(const aspect of [.4,.46,1,1.78,2.4]){
  const a=magicReviewComposition(0,aspect),b=magicReviewComposition(1,aspect),reduced=magicReviewComposition(1,aspect,true);
  assert.deepEqual(reduced,a);assert(b.alpha>a.alpha&&b.beta<a.beta&&b.targetX>a.targetX);

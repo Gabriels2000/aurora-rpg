@@ -18,7 +18,7 @@ async function walk(dx,dz,axis,limit,sign,strength=.35){
  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[c]});
  try{await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[q]});
   await page.waitForFunction(()=>{const d=window.__auroraDebug;return d.activePointers.length===1&&Math.hypot(d.input.right,d.input.down)>.1;},null,{timeout:5000});
-  await page.waitForFunction(({axis,limit,sign})=>(window.__auroraDebug.player.position[axis]-limit)*sign>=0,{axis,limit,sign},{timeout:60000});
+  await page.waitForFunction(({axis,limit,sign})=>(window.__auroraDebug.player.position[axis]-limit)*sign>=0,{axis,limit,sign},{timeout:60000}).catch(async error=>{const detail=await page.evaluate(()=>{const d=window.__auroraDebug;return {position:d.player.position.asArray(),lastMovement:d.lastMovement,lastFrame:d.lastFrame,input:d.input,actor:d.getNearbyActor(),dialog:document.getElementById("dialogText")?.textContent,pointers:d.activePointers};});console.error("GARDEN_ROUTE_FAILURE",JSON.stringify({dx,dz,axis,limit,sign,detail}));throw error;});
  }finally{await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}
  await page.waitForFunction(()=>window.__auroraDebug.input.right===0&&window.__auroraDebug.input.down===0);
  console.log("GARDEN TOUCH ROUTE",dx,dz,await page.evaluate(()=>({x:window.__auroraDebug.player.position.x,z:window.__auroraDebug.player.position.z})));

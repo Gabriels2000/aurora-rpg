@@ -15,8 +15,8 @@ function fixture(legacy){
  const Obs=class{constructor(fn){observeCallback=fn}observe(){}disconnect(){}};
  if(legacy)win.MutationObserver=Obs;else win.ResizeObserver=Obs;
  const stack=mountSecondaryHudStack(root,win);assert.deepEqual(writes,[['--aurora-map-controls-top','262px'],['--aurora-today-panel-top','312px']]);
- observeCallback();observeCallback();assert.equal(queue.size,1);let callbacks=[...queue.values()];queue.clear();callbacks.forEach(f=>f());assert.equal(writes.length,2,'no redundant style writes');
- bottom=300.6;height=48;listeners.get('resize')();callbacks=[...queue.values()];queue.clear();callbacks.forEach(f=>f());assert.deepEqual(writes.slice(-2),[['--aurora-map-controls-top','307px'],['--aurora-today-panel-top','361px']]);
+ observeCallback();observeCallback();assert.equal(queue.size,legacy?1:0,'modern ResizeObserver settles in its own layout pass; fallback coalesces mutations');let callbacks=[...queue.values()];queue.clear();callbacks.forEach(f=>f());assert.equal(writes.length,2,'no redundant style writes');
+ bottom=300.6;height=48;listeners.get('resize')();assert.equal(queue.size,0,'rotated controls must settle before the next paint');assert.deepEqual(writes.slice(-2),[['--aurora-map-controls-top','307px'],['--aurora-today-panel-top','361px']]);listeners.get('resize')();assert.equal(writes.length,4,'resize without geometry change does not write again');
  stack.dispose();assert.equal(listeners.size,0);
 }
 fixture(false);fixture(true);console.log('HUD_STACK_DYNAMIC_MAP_SIZE_SAFE_GAP_ORIENTATION_NO_REDUNDANT_WRITES_AND_LEGACY_PASS');

@@ -136,6 +136,12 @@ try{
  const mastered=(await saved()).lessonProgress;assert.deepEqual(mastered.potionPractice,{version:1,step:6,measureStep:13,identifyStep:13,lavenderStep:8,solarStep:8,orderStep:11,mixStep:6,timeStep:8,infusionStep:8,glowStep:9});
  await p.locator("#journeyButton").tap();const [download]=await Promise.all([p.waitForEvent("download"),p.locator("#exportSave").tap()]);assert.deepEqual(JSON.parse(await readFile(await download.path())).records[1].lessonProgress,mastered);
  await p.locator("#journey form button").tap();await p.reload({waitUntil:"domcontentloaded"});await ready();assert.deepEqual((await saved()).lessonProgress,mastered);
+ await p.locator("#compass").tap();await p.locator('[data-grim-tab="potions"]').tap();
+ for(const [id,name] of [[POTION_INFUSION_ID,"Infusão Calmante de Lavanda Lunar"],[POTION_GLOW_ID,"Poção de Brilho Suave"]]){
+   const card=p.locator('[data-potion-practice="'+id+'"]');assert.equal(await card.getAttribute("data-status"),"registered");assert((await card.innerText()).includes(name));assert((await card.innerText()).includes("não uma receita completa"));
+ }
+ assert.equal(await p.locator('[data-potion-practice][data-status="registered"]').count(),10);assert.equal(await p.locator('.grim-unknown-grid .grim-card').count(),7);
+ await p.locator("#bookClose").tap();
  const perf=await p.evaluate(()=>window.__auroraDebug.telemetry());assert(perf.drawCalls<=150&&perf.estimatedSceneResourceMiB<=105&&perf.activeLights<=3);
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log("POTION_09_10_REAL_TOUCH_SEALED_INFUSION_GLOW_RING_RESTORE_ASSESSMENT_SAVE_PASS",JSON.stringify({moves:moves.length,perf:{draws:perf.drawCalls,mib:perf.estimatedSceneResourceMiB,lights:perf.activeLights}}));
 }finally{await writeFile(out+"/metrics.json",JSON.stringify({moves,evidence,errors,external},null,2));await context.close();await browser.close();}

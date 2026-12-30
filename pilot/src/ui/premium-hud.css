@@ -143,3 +143,10 @@ body #todayPanel{top:var(--aurora-today-panel-top,calc(320px + env(safe-area-ins
  body #technicalHudControls #technicalDiagnostics{order:10}
  body #hud>div:nth-child(2) #technicalHudControls select{min-width:90px;max-width:100%;min-height:44px}
 }
+
+/* On a tall wide viewport, guard a stale measured value from the shorter
+   preceding orientation until the new layout measurement arrives. */
+@media(min-width:900px) and (min-height:601px){
+ body #todayToggle,body #journeyButton{top:max(var(--aurora-map-controls-top,0px),calc(270px + env(safe-area-inset-top)))}
+ body #todayPanel{top:max(var(--aurora-today-panel-top,0px),calc(320px + env(safe-area-inset-top)))}
+}

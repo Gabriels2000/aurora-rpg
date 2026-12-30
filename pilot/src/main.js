@@ -41,7 +41,7 @@ import {resolveRenderPolicy,QUALITY_DPR} from "./audit-render-policy.js";
 import {contextualActor,registrationNeedsLumen} from "./audit-interactions.js";
 import {nextSectorEdge,findGuidePath,paintGuidePath,clearGuideSegment} from "./mission-guidance.js";
 import {buildCastleMasterplan} from "./castle-masterplan.js";
-import {createFrameWindow,setUiText,setUiDisplay,setUiHidden,setUiAttribute,gaitRate} from "./lote8-frame-care.js";
+import {createFrameWindow,setUiText,setUiDisplay,setUiHidden,setUiAttribute,gaitRate,settleTravelYaw} from "./lote8-frame-care.js";
 import {ATRIUM_BACKUP_FALLBACK,canUseAtriumFirstRoute,isAtriumRuntimeApproach,atriumFirstLocation,atriumFirstHeight,atriumDoorAvailable,atriumRuntimeStep,makeAtriumRuntimeSave,recoverAtriumRuntimeSave,isAtriumReturnValid,atriumPhysicalMaxLevel,atriumReturnTarget,isAtriumReturnAnchor,atriumRuntimeSaveFields,atriumRuntimeRecord,atriumReturnSaveFields,isAtriumPortableRecordValid} from "./lote8-atrium-runtime.js";
 import {attachGhostSector} from "./lote8-ghost-runtime.js";
 import {observeGhost,GHOST_CATALOG} from "./lote8-ghost-canon.js";
@@ -3600,7 +3600,7 @@ window.addEventListener("keydown",event=>{
 mapDialog.querySelectorAll("[data-map-sector]").forEach(btn=>btn.addEventListener("click",()=>selectAtlasSector(btn.dataset.mapSector)));
 document.getElementById("atlasPlus").addEventListener("click",()=>{atlasZoom=Math.min(3,atlasZoom*1.25);drawAtlas();});
 document.getElementById("atlasMinus").addEventListener("click",()=>{atlasZoom=Math.max(.72,atlasZoom/1.25);drawAtlas();});
-document.getElementById("atlasReset").addEventListener("click",()=>{atlasZoom=1;atlasPan={x:0,y:0};drawAtlas();});
+document.getElementById("atlasReset").addEventListener("click",()=>{atlasGestures.reset();atlasZoom=1;atlasPan={x:0,y:0};drawAtlas();requestAnimationFrame(drawAtlas);});
 const atlasGestures=mountAtlasGestures(atlasCanvas,{point:atlasCartography.point,pick:atlasCartography.pick,
   pan:(dx,dy)=>{atlasPan.x+=dx;atlasPan.y+=dy;drawAtlas();},
   zoom:(factor,center,previous)=>{const next=atlasZoomAround(atlasZoom,atlasPan,factor,center,previous,atlasLogical.w,atlasLogical.h);atlasZoom=next.zoom;atlasPan=next.pan;drawAtlas();}
@@ -3721,6 +3721,7 @@ function updateCameraFollow(dt) {
 }
 let lastTime = performance.now();
 let facingYaw = player.rotation.y;
+let travelFacingYaw = null;
 let protagonistRoot = null;
 let noseMesh, headMesh;
 // Diagnostic only. Read deformed vertices because the quantized GLB stores
@@ -3782,7 +3783,9 @@ scene.onBeforeRenderObservable.add(() => {
   const movement = right.scale(inputRight).add(forward.scale(-inputDown));
   let x = movement.x, z = movement.z;
   const length = Math.hypot(x, z);
-  if (!movementBlockedByUI() && length > 0) {
+  const movementUiBlocked=movementBlockedByUI();
+  if(movementUiBlocked||practiceFacing!==null||Math.abs(player.rotation.y-facingYaw)>.005){travelFacingYaw=null;facingYaw=player.rotation.y;}
+  if (!movementUiBlocked && length > 0) {
 
     // Analog deflection controls speed; digital diagonal input stays normalized.
     if(length>1){x/=length;z/=length;}
@@ -3850,14 +3853,15 @@ scene.onBeforeRenderObservable.add(() => {
       protagonistWalkGroup.stop();
       protagonistIdleGroup?.start(true);
     }
-    const targetYaw = moving
-      ? Math.atan2(travel.x, travel.z) : facingYaw;
-    const yawDelta = Math.atan2(Math.sin(targetYaw - facingYaw), Math.cos(targetYaw - facingYaw));
-    facingYaw += yawDelta * Math.min(1, dt * 12);
-    player.rotation.y = facingYaw;
+    if(moving)travelFacingYaw=Math.atan2(travel.x,travel.z);
   } else if (protagonistWalkGroup?.isPlaying) {
     protagonistWalkGroup.stop();
     if (protagonistIdleGroup && !protagonistIdleGroup.isPlaying) protagonistIdleGroup.start(true);
+  }
+  // Complete the turn even if the input was released before the character
+  // reached its heading. Modal actions and spell poses own their orientation.
+  if(!movementUiBlocked&&practiceFacing===null&&travelFacingYaw!==null){
+    facingYaw=settleTravelYaw(facingYaw,travelFacingYaw,dt);player.rotation.y=facingYaw;
   }
   // Only the explicit, authorized first vertical surface can select a non-
   // legacy height. Unexpected permission revocation safely restores the real

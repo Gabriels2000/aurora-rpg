@@ -36,13 +36,13 @@ try{
   await desktop.locator(".grim-filter").selectOption("locked");await desktop.locator(".grim-search-input").fill("Clarus");
   const visible=desktop.locator(".grim-card:not([hidden])");assert.equal(await visible.count(),1);assert((await visible.innerText()).includes("Clarus")&&(await visible.innerText()).includes("Planejado"));
   await openTab(desktop,"potions");assert((await desktop.locator("#grimPanel").innerText()).includes("Nenhuma receita estudada"));assert.equal(await desktop.locator(".grim-unknown-grid .grim-card").count(),7);
-  assert(!(await desktop.locator("#grimPanel").innerText()).includes("Lavanda Lunar"));
+  assert(!(await desktop.locator("#grimPanel").innerText()).includes("Lavanda Lunar"));assert(!(await desktop.locator("#grimPanel").innerText()).includes("Brilho Suave"));assert.equal(await desktop.locator("[data-potion-practice]").count(),10);assert.equal(await desktop.locator("[data-potion-practice][data-status=registered]").count(),0);
   await openTab(desktop,"bestiary");assert.equal(await desktop.locator(".grim-unknown-grid .grim-card").count(),5);
   assert(!(await desktop.locator("#grimPanel").innerText()).includes("Lumifelis"));
   await openTab(desktop,"relics");await desktop.locator(".grim-details summary").first().click();assert((await desktop.locator(".grim-details[open]").innerText()).includes("três mãos distintas"));
   await screenshot(desktop,"grimoire-desktop-discoveries");
   await openTab(desktop,"history");assert((await desktop.locator("#grimPanel").innerText()).includes("leitura provisória contextualizada"));
-  await openTab(desktop,"lessons");assert.equal(await desktop.locator(".grim-card").count(),LESSONS.length);
+  await openTab(desktop,"lessons");assert.deepEqual(await desktop.locator("[data-grim-lesson]").evaluateAll(cards=>cards.map(c=>c.dataset.grimLesson)),LESSONS.map(l=>l.id));
   const unfinished=desktop.locator(".grim-card").filter({hasText:"Regras do laboratório e segurança"});await unfinished.getByRole("button",{name:"Continuar aula"}).click();
   await desktop.locator("#lessonDialog").waitFor({state:"visible"});assert(!(await desktop.locator("#book").isVisible()));assert((await desktop.locator("#lessonBody").innerText()).includes("Regras do laboratório e segurança"));
   await desktop.locator("#lessonDialog .lesson-close").first().click();

@@ -107,19 +107,20 @@ try{
  await page.waitForFunction(() => document.querySelectorAll("#schoolEventList .school-event-card").length === 1, undefined, { timeout: 10000 });
  const initialEventPanel = await page.locator("#schoolEventPanel").innerText();
  if (!initialEventPanel.includes("Cerimônia de ingresso") || !initialEventPanel.includes("EM ANDAMENTO")) throw new Error("First-year event UI did not start visibly: " + initialEventPanel);
- async function moveToActor(id, x, z) {
+ async function moveToActor(id, x, z, learnLumen=false) {
    await page.evaluate(({x,z}) => {
      const d = window.__auroraDebug;
      d.player.position.set(x,0,z); d.collider.position.set(x,0.86,z); d.camera.target.set(x,1.05,z);
    }, {x,z});
    await page.waitForFunction(expected => window.__auroraDebug?.getNearbyActor() === expected, id, { timeout: 10000, polling: 100 });
    await page.keyboard.press("e");
+   if(learnLumen)await finishArrivalLumen(page,{touch:false});
    await page.locator("#dialogClose").click();
  }
  await moveToActor("portal", 0, -10.8);
- await moveToActor("elowen", 0, -1.5);
- await moveToActor("mural", 8.6, 1.8);
- await moveToActor("elowen", 0, -1.5);
+ await moveToActor("elowen", 0, .15);
+ await moveToActor("mural", 8.6, -.2);
+ await moveToActor("elowen", 0, .15,true);
  const firstLightStarted = await page.evaluate(() => window.__auroraSchoolEvents.getState().events.year1_first_light?.status);
  if (firstLightStarted !== "active") throw new Error("Learning Lumen did not start the First Light event");
  for (const [id,x,z] of [["lantern1",-6.8,-4.7],["lantern2",6.8,-4.7],["lantern3",3.8,7.4]]) {
@@ -389,7 +390,7 @@ try{
  if(await page.evaluate(()=>window.__auroraDebug.getQuestStep())!==1)throw Error("Portal interaction did not advance first-year quest");
  await interactStoryActor(0,.15,"elowen");
  if(await page.evaluate(()=>window.__auroraDebug.getQuestStep())!==2)throw Error("First Elowen conversation did not advance quest");
- await interactStoryActor(8.6,1.8,"mural");
+ await interactStoryActor(8.6,-.2,"mural");
  if(await page.evaluate(()=>window.__auroraDebug.getQuestStep())!==3)throw Error("Notice board interaction did not advance quest");
  await moveStoryActor(0,.15,"elowen");await page.keyboard.press("e");await finishArrivalLumen(page,{touch:false});await page.locator("#dialogClose").click();
  const spellState=await page.evaluate(()=>({step:window.__auroraDebug.getQuestStep(),save:JSON.parse(localStorage.getItem("aurora-rpg-save-v1")||"null")}));

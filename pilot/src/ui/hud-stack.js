@@ -34,13 +34,13 @@ export function mountSecondaryHudStack(root=document,win=root.defaultView??windo
   last=next;
  };
  const schedule=()=>{if(pending==null)pending=win.requestAnimationFrame(measure);};
- const observer=typeof win.ResizeObserver==='function'?new win.ResizeObserver(schedule):null;
+ const observer=typeof win.ResizeObserver==='function'?new win.ResizeObserver(measure):null;
  observer?.observe(map);observer?.observe(today);observer?.observe(save);if(actions)observer?.observe(actions);
  // Older engines still react to text/visibility and window resize; no CSS
  // anchor positioning support is required, and no continuous RAF is used.
  const fallback=!observer&&typeof win.MutationObserver==='function'?new win.MutationObserver(schedule):null;
  fallback?.observe(map,{subtree:true,characterData:true,childList:true,attributes:true,attributeFilter:['class','hidden']});
- win.addEventListener('resize',schedule,{passive:true});win.addEventListener('orientationchange',schedule,{passive:true});win.visualViewport?.addEventListener('resize',schedule,{passive:true});
+ win.addEventListener('resize',measure,{passive:true});win.addEventListener('orientationchange',measure,{passive:true});win.visualViewport?.addEventListener('resize',measure,{passive:true});
  measure();
- return {dispose(){observer?.disconnect();fallback?.disconnect();win.removeEventListener('resize',schedule);win.removeEventListener('orientationchange',schedule);win.visualViewport?.removeEventListener('resize',schedule);if(pending!=null)win.cancelAnimationFrame(pending);}};
+ return {dispose(){observer?.disconnect();fallback?.disconnect();win.removeEventListener('resize',measure);win.removeEventListener('orientationchange',measure);win.visualViewport?.removeEventListener('resize',measure);if(pending!=null)win.cancelAnimationFrame(pending);}};
 }

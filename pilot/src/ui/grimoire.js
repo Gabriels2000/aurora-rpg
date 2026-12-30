@@ -159,9 +159,10 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
       const prerequisitesMet=list(lesson.prerequisites).every(id=>lessonRecord(normalizeLessonProgress(state.lessonProgress),id).completed);
       const available=Boolean(state.lessonsAvailable)&&prerequisitesMet;
       const status=record.completed?"registered":!available?"locked":record.stage>0?"progress":"available";
-      addEntry(host,{title:lesson.title,icon:"book",meta:lesson.discipline+" · "+lesson.teacher,status,badge:record.completed?"Domínio":STATUS_LABEL[status],
+      const card=addEntry(host,{title:lesson.title,icon:"book",meta:lesson.discipline+" · "+lesson.teacher,status,badge:record.completed?"Domínio":STATUS_LABEL[status],
         description:record.completed?"Domínio registrado no grimório.":!prerequisitesMet?"Domine as lições anteriores desta disciplina para desbloquear.":!available?"Disponível após encerrar a chegada.":"Progresso guardado; continue a prática no caderno.",bars:[{label:"Etapas",value:record.stage,max:lesson.stages.length}],
         locked:!available&&!record.completed,action:available?()=>onLessonOpen(lesson.id):undefined,actionLabel:record.completed?"Rever aula":record.stage?"Continuar aula":"Abrir aula"});
+      card.dataset.grimLesson=lesson.id;
     }
   }
   function companionCard(host){
@@ -244,19 +245,22 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
   }
   function potions(){
     heading("Caderno de poções","Receitas aparecem somente após estudo ou experimento confirmado.","flask");
-    const practice=potionPracticeView(normalizeLessonProgress(state.lessonProgress));
-    addEntry(panel,{title:"Mistura-luz · prática física",description:practice.step+" / "+practice.total+" etapas. "+practice.objective+" Exercício fictício no Laboratório de Poções, não uma receita ou aula completa.",badge:practice.done?"Verificada":practice.ready?"Prática disponível":"Introdução pendente",status:practice.done?"registered":practice.ready?"available":"planned",icon:"flask",locked:!practice.ready});
-    const measures=potionPracticeView(normalizeLessonProgress(state.lessonProgress),POTION_MEASURES_ID);
-    addEntry(panel,{title:"Utensílios e medidas · prática física",description:measures.step+" / "+measures.total+" etapas. "+measures.objective,badge:measures.done?"Verificada":measures.ready?"Prática disponível":"Introdução pendente",status:measures.done?"registered":measures.ready?"available":"planned",icon:"flask",locked:!measures.ready});
-    const identity=potionPracticeView(normalizeLessonProgress(state.lessonProgress),POTION_IDENTIFY_ID);
-    addEntry(panel,{title:"Identificação de ingredientes · prática física",description:identity.step+" / "+identity.total+" etapas. "+identity.objective,badge:identity.done?"Verificada":identity.ready?"Prática disponível":"Introdução pendente",status:identity.done?"registered":identity.ready?"available":"planned",icon:"flask",locked:!identity.ready});
-    const lavender=potionPracticeView(normalizeLessonProgress(state.lessonProgress),POTION_LAVENDER_ID);
-    addEntry(panel,{title:"Lavanda Lunar e propriedades · prática física",description:lavender.step+" / "+lavender.total+" etapas. "+lavender.objective+" Propriedade curricular fictícia, não receita.",badge:lavender.done?"Verificada":lavender.ready?"Prática disponível":"Introdução pendente",status:lavender.done?"registered":lavender.ready?"available":"planned",icon:"flask",locked:!lavender.ready});
-    for(const [id,title] of [[POTION_SOLAR_ID,"Margarida Solar e propriedades"],[POTION_ORDER_ID,"Ordem de adição"],[POTION_MIX_ID,"Mistura e consistência"],[POTION_TIME_ID,"Temperatura e tempo"],[POTION_INFUSION_ID,"Infusão Calmante de Lavanda Lunar"],[POTION_GLOW_ID,"Poção de Brilho Suave"]]){
-      const physical=potionPracticeView(normalizeLessonProgress(state.lessonProgress),id);
-      addEntry(panel,{title:title+" · prática física",description:physical.step+" / "+physical.total+" etapas. "+physical.objective,badge:physical.done?"Verificada":physical.ready?"Prática disponível":"Introdução pendente",status:physical.done?"registered":physical.ready?"available":"planned",icon:"flask",locked:!physical.ready});
+    const progress=normalizeLessonProgress(state.lessonProgress);
+    const practices=[
+      [null,"Mistura-luz"],[POTION_MEASURES_ID,"Utensílios e medidas"],[POTION_IDENTIFY_ID,"Identificação de ingredientes"],
+      [POTION_LAVENDER_ID,"Lavanda Lunar e propriedades"],[POTION_SOLAR_ID,"Margarida Solar e propriedades"],
+      [POTION_ORDER_ID,"Ordem de adição"],[POTION_MIX_ID,"Mistura e consistência"],[POTION_TIME_ID,"Temperatura e tempo"],
+      [POTION_INFUSION_ID,"Infusão Calmante de Lavanda Lunar"],[POTION_GLOW_ID,"Poção de Brilho Suave"]
+    ];
+    for(const [index,[id,title]] of practices.entries()){
+      const physical=id?potionPracticeView(progress,id):potionPracticeView(progress);
+      // The future curriculum is in the lesson catalogue. This discovery
+      // chapter must not reveal ingredient/recipe names before the study.
+      const known=physical.ready||physical.done||physical.step>0;
+      const card=addEntry(panel,{title:known?title+" · prática física":"Prática física "+(index+1)+" · não estudada",description:known?physical.step+" / "+physical.total+" etapas. "+physical.objective+" Registro didático, não uma receita completa.":"Termine a introdução e as práticas anteriores para descobrir esta atividade.",badge:physical.done?"Verificada":physical.ready?"Prática disponível":"Introdução pendente",status:physical.done?"registered":physical.ready?"available":"planned",icon:"flask",locked:!physical.ready});
+      card.dataset.potionPractice=physical.lesson;
     }
-    addEntry(panel,{title:"Nenhuma receita completa estudada",description:"A prática de segurança não concede uma receita completa. Os demais registros dependem de aulas e experiências efetivamente concluídas.",status:"planned",icon:"flask",locked:true});
+    addEntry(panel,{title:"Nenhuma receita estudada integralmente",description:"Demonstrações e fichas físicas registram observações, mas não concedem uma receita completa. Os demais registros dependem de experiências efetivamente concluídas.",status:"planned",icon:"flask",locked:true});
     const grid=section("Folhas reservadas · "+glossary.potions.length+" previstas");
     const slots=el("div","grim-unknown-grid");grid.append(slots);
     for(let i=0;i<glossary.potions.length;i++)addEntry(slots,{title:"Receita não estudada "+(i+1),status:"planned",icon:"lock",locked:true});
