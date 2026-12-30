@@ -1,3 +1,4 @@
+import {refineAssessment} from "./lesson-assessment.js";
 import {Y1_PLATE_LESSONS} from "./lessons-year1-plates.js";
 import {Y1_NEXT8} from "./lessons-year1-next8.js";
 import {Y1_ELECTIVES_INTRO} from "./lessons-year1-electives.js";
@@ -201,4 +202,4 @@ export const LESSONS=freeze([
   ...Y1_ELECTIVES_INTRO,
   ...Y1_NEXT8,
   ...Y1_PLATE_LESSONS
-]);
+].map(refineAssessment));

@@ -1,3 +1,4 @@
+import {tapLessonAction} from "./lesson-test-actions.mjs";
 // Local Vite preview on port 4173. The standalone patch validates the locked
 // Clarus path; with the independent academic module merged it exercises all four.
 import assert from "node:assert/strict";
@@ -31,7 +32,7 @@ async function completeClarus(page){
     await page.waitForFunction(i=>document.querySelector("#lessonBody [data-stage]")?.dataset.stage===String(i),i);
     const s=clarus.stages[i];
     const actions=s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order;
-    for(const id of actions)await page.locator("#lessonDialog [data-lesson-action='"+id+"']").tap();
+    for(const id of actions)await tapLessonAction(page,id);
   }
   assert((await page.locator("#lessonBody").innerText()).includes("8/8"));
   await page.locator("#lessonDialog .lesson-close").first().tap();await page.locator("#todayClose").tap();

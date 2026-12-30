@@ -1,3 +1,4 @@
+import {tapLessonAction} from "./lesson-test-actions.mjs";
 import assert from "node:assert/strict";
 import {chromium,webkit} from "playwright";
 import {LESSONS} from "./src/lesson-engine.js";
@@ -58,7 +59,7 @@ try{
  for(const [i,s] of runeLesson.stages.entries()){
     if(s.type==="sequence"){assert(await p.locator(".magic-practice-svg").isVisible());assert.equal(await p.locator(".lesson-stage-track").getAttribute("aria-valuenow"),String(i));}
     if(i===3){await p.locator('[data-lesson-action="cross"]').tap();assert.equal(await p.locator("#lessonFeedback").getAttribute("data-tone"),"blocked");}
-    for(const id of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order)await p.locator('[data-lesson-action="'+id+'"]').tap();
+    for(const id of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order)await tapLessonAction(p,id);
   }
  assert((await snap(p)).lessonProgress.records[runeLesson.id].stage===runeLesson.stages.length);assert(await p.locator(".lesson-mastery").isVisible());
  await p.locator("#lessonDialog .lesson-close").first().tap();
@@ -88,7 +89,7 @@ try{
  await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();
  await p.locator('[data-lesson-id="y1_herbologia_02"]').tap();
  const herb2=LESSONS.find(l=>l.id==="y1_herbologia_02");
- for(const stage of herb2.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order)await p.locator('[data-lesson-action="'+id+'"]').tap();
+ for(const stage of herb2.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order)await tapLessonAction(p,id);
  assert(await p.locator(".lesson-mastery").isVisible());await p.locator("#lessonDialog .lesson-close").first().tap();await p.locator("#todayClose").tap();
  await waitActor("greenhouse-2");await tap();await botanyAnswer("harvest");await msg("Ainda não");assert(!(await snap(p)).narrativeProgress.botany);
  await botanyAnswer("visible-parts");await msg("Observação registrada");await close();
@@ -115,7 +116,7 @@ try{
  await arrive(p,"academic-info-biblioteca_central",0,-37.4);await tap();await p.locator("#lessonDialog").waitFor({state:"visible"});
  assert((await p.locator("#lessonBody h3").innerText()).includes("Tradição oral e registro"));
  const history2=LESSONS.find(l=>l.id==="y1_historia_02");
- for(const stage of history2.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order)await p.locator('[data-lesson-action="'+id+'"]').tap();
+ for(const stage of history2.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order)await tapLessonAction(p,id);
  assert(await p.locator(".lesson-mastery").isVisible());await p.locator("#lessonDialog .lesson-close").first().tap();
  const historyAnswer=id=>p.locator('[data-history-answer="'+id+'"]').tap();
  await arrive(p,"academic-info-sala_de_estudo_silencioso",-12.15,-8.6);await tap();await historyAnswer("force-archive");await msg("Ainda não");await historyAnswer("index-sources");await msg("Consulta preparada");await close();
@@ -149,7 +150,7 @@ try{
    assert((await p.locator("#lessonBody h3").innerText()).includes(lesson.title));
    for(const stage of lesson.stages){
      if(stage.simulation)assert(await p.locator(".magic-practice-svg").isVisible());
-     for(const option of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order)await p.locator('[data-lesson-action="'+option+'"]').tap();
+     for(const option of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order)await tapLessonAction(p,option);
    }
    assert(await p.locator(".lesson-mastery").isVisible());await p.locator("#lessonDialog .lesson-close").first().tap();
  }
@@ -212,7 +213,7 @@ try{
    if(j>0)await p.locator('[data-lesson-action="back"]').tap();
    await p.locator('[data-lesson-id="'+id+'"]').tap();
    const l=LESSONS.find(x=>x.id===id);
-   for(const stage of l.stages)for(const option of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order)await p.locator('[data-lesson-action="'+option+'"]').tap();
+   for(const stage of l.stages)for(const option of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order)await tapLessonAction(p,option);
    assert(await p.locator(".lesson-mastery").isVisible());
  }
  await p.locator("#lessonDialog .lesson-close").first().tap();await p.locator("#todayClose").tap();

@@ -1,3 +1,4 @@
+import {isIndependentStage,assessmentOptions} from "../lesson-assessment.js";
 import {lessonPlate,lessonOptionArt} from "./lesson-plates.js";
 import {magicPracticeDiagram} from "./magic-practice-diagram.js";
 import { LESSONS, applyLessonAction, lessonRecord, completedLessons } from "../lesson-engine.js";
@@ -41,6 +42,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
     #lessonDialog .lesson-stage-track span[data-state="done"]{background:#84c7b0}
     #lessonDialog .lesson-stage-track span[data-state="current"]{background:#eec375}
     #lessonDialog .lesson-mastery{padding:12px;border:1px solid #84c7b0;border-radius:12px;background:#23483d;line-height:1.5;color:#e2f5e9}
+    #lessonDialog .lesson-choice[data-selected="true"]{border:2px solid #dcb978;background:#42545b}
     #lessonDialog .lesson-choice[data-guided="true"]{border-color:#e9c278;background:#334d50}
     #lessonDialog .lesson-practice-count{font-size:11px;color:#c6e1df;text-align:center;margin:2px 0 4px}
     #lessonDialog .lesson-field{position:relative;display:grid;place-items:center;margin:10px 0;height:68px;border-radius:14px;background:radial-gradient(ellipse,#527c8755,#101b29);border:1px solid #9fbece55}
@@ -88,7 +90,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
   const close=element("button","Fechar","lesson-close");close.type="button";close.setAttribute("aria-label","Fechar caderno de aulas");
   header.append(title,close);dialog.append(header);
   const body=element("div");body.id="lessonBody";dialog.append(body);doc.body.append(dialog);
-  let active=null,feedback="",feedbackTone=null,subjectFilter="all",stateFilter="all",searchQuery="";
+  let active=null,feedback="",feedbackTone=null,selectedAnswer=null,reviewOpen=false,subjectFilter="all",stateFilter="all",searchQuery="";
   const prerequisitesMet=lesson=>lesson.prerequisites.every(id=>lessonRecord(getProgress(),id)?.completed);
   function refresh(){
     const count=completedLessons(getProgress()).length;
@@ -101,6 +103,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
   }
   function perform(action){
     const outcome=applyLessonAction(getProgress(),active,action);
+    selectedAnswer=null;reviewOpen=false;
     if(outcome.changed && !saveProgress(outcome.progress)){
       feedback="Não foi possível guardar esta etapa. Confira o armazenamento e tente novamente.";feedbackTone="blocked";
       render();return;
@@ -133,7 +136,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
           for(const lesson of lessons){
             const record=lessonRecord(progress,lesson.id),locked=!prerequisitesMet(lesson),state=record.completed?"complete":locked?"locked":record.stage?"ongoing":"available";
             if(stateFilter!=="all"&&state!==stateFilter||query&&!clean(lesson.title+" "+lesson.discipline+" "+lesson.teacher).includes(query))continue;
-            const b=control(lesson.discipline+" · "+lesson.title,()=>{active=lesson.id;feedback="";feedbackTone=null;render();},"lesson-card",lesson.id);
+            const b=control(lesson.discipline+" · "+lesson.title,()=>{active=lesson.id;feedback="";feedbackTone=null;selectedAnswer=null;reviewOpen=false;render();},"lesson-card",lesson.id);
             b.dataset.lessonId=lesson.id;b.dataset.lessonState=state;b.disabled=locked;
             b.append(element("span",record.completed?"Concluída":locked?"Bloqueada: conclua a aula anterior":record.stage?"Continuar · etapa "+(record.stage+1)+" / "+lesson.stages.length:"Começar"));group.append(b);count++;shown++;
           }
@@ -144,7 +147,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
       search.addEventListener("input",()=>{searchQuery=search.value;fill();});subjects.addEventListener("change",()=>{subjectFilter=subjects.value;fill();});states.addEventListener("change",()=>{stateFilter=states.value;fill();});fill();return;
     }
     const lesson=LESSONS.find(l=>l.id===active),record=lessonRecord(getProgress(),active);
-    body.append(control("← Voltar às aulas",()=>{active=null;feedback="";feedbackTone=null;render();},"lesson-close","back"));
+    body.append(control("← Voltar às aulas",()=>{active=null;feedback="";feedbackTone=null;selectedAnswer=null;reviewOpen=false;render();},"lesson-close","back"));
     body.append(element("h3",lesson.discipline+" · "+lesson.title),element("p",lesson.teacher,"lesson-teacher"));
     const track=element("div",undefined,"lesson-stage-track");track.setAttribute("role","progressbar");track.setAttribute("aria-label","Etapas da aula");track.setAttribute("aria-valuenow",String(record.stage));track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax",String(lesson.stages.length));
     for(let i=0;i<lesson.stages.length;i++){const dot=element("span");dot.dataset.state=i<record.stage?"done":i===record.stage?"current":"pending";track.append(dot);}
@@ -157,6 +160,13 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
     const stage=lesson.stages[record.stage];
     const phase=element("p",(record.stage+1)+"/"+lesson.stages.length+" · "+stage.phase,"lesson-phase");phase.dataset.stage=String(record.stage);
     body.append(phase,element("p",stage.text));
+    const independent=isIndependentStage(stage);
+    if(independent){
+      body.append(element("p","Avaliação individual · sem indicação da resposta. "+(record.mistakes?"Tentativas incorretas acumuladas: "+record.mistakes+".":"Observe o cenário e decida antes de responder."),"lesson-phase"));
+      const review=control(reviewOpen?"Ocultar notas de estudo":"Consultar notas de estudo",()=>{reviewOpen=!reviewOpen;render();},"lesson-close","review-study");
+      review.setAttribute("aria-expanded",String(reviewOpen));body.append(review);
+      if(reviewOpen){const notes=element("section",undefined,"lesson-workbench");notes.style.display="block";notes.append(element("strong","Notas da introdução"),element("p",lesson.stages[1].text));body.append(notes);}
+    }
     if(stage.simulation){
       const sim=element("section",undefined,"lesson-simulation");
       sim.setAttribute("aria-label","Simulação de prática");
@@ -199,16 +209,20 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
     const message=element("p",feedback,"lesson-feedback");message.id="lessonFeedback";if(feedbackTone)message.dataset.tone=feedbackTone;message.setAttribute("role","status");message.setAttribute("aria-live","polite");body.append(message);
     const actions=element("div",undefined,"lesson-actions");
     if(stage.type==="dialogue")actions.append(control("Continuar",()=>perform({type:"continue"}),undefined,"continue"));
-    else for(const option of stage.options){
-      const choice=control(option.label,()=>perform({type:"select",id:option.id}),"lesson-choice",option.id);
+    else for(const option of assessmentOptions(stage,lesson.id,record)){
+      const choice=control(option.label,()=>{if(independent&&stage.type==="choice"){selectedAnswer=option.id;render();}else perform({type:"select",id:option.id});},"lesson-choice",option.id);
+      if(independent&&stage.type==="choice"){choice.setAttribute("aria-pressed",String(selectedAnswer===option.id));if(selectedAnswer===option.id)choice.dataset.selected="true";}
       if(stage.plate&&option.icon){actions.dataset.plate="true";choice.dataset.visual="true";choice.prepend(lessonOptionArt(doc,option.icon));}
       if(stage.guided&&stage.order?.[record.step]===option.id)choice.dataset.guided="true";actions.append(choice);
     }
     body.append(actions);
+    if(independent&&stage.type==="choice"){
+      const submit=control("Registrar resposta",()=>selectedAnswer&&perform({type:"select",id:selectedAnswer}),undefined,"submit-answer");submit.disabled=!selectedAnswer;submit.style.width="100%";submit.style.marginTop="9px";body.append(submit);
+    }
   }
   function open(id=null){
     if(!available()||!canOpen())return false;
-    clearInput();subjectFilter="all";stateFilter="all";searchQuery="";const requested=LESSONS.find(l=>l.id===id);active=requested&&prerequisitesMet(requested)?id:null;feedback="";feedbackTone=null;render();dialog.showModal();return true;
+    clearInput();subjectFilter="all";stateFilter="all";searchQuery="";const requested=LESSONS.find(l=>l.id===id);active=requested&&prerequisitesMet(requested)?id:null;feedback="";feedbackTone=null;selectedAnswer=null;reviewOpen=false;render();dialog.showModal();return true;
   }
   button.addEventListener("click",()=>open());
   close.addEventListener("click",()=>dialog.close());

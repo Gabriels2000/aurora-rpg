@@ -1,3 +1,4 @@
+import {tapLessonAction} from "./lesson-test-actions.mjs";
 // Local Vite preview on port 4173; optional installed Chromium executable.
 import assert from "node:assert/strict";
 import {chromium,webkit} from "playwright";
@@ -61,7 +62,7 @@ function assertNoResearchAdvance(story){
   assert.equal(research?.night??null,null);
   assert.equal(research?.seal??false,false);
 }
-const lessonTap=(p,id)=>p.locator("#lessonDialog [data-lesson-action='"+id+"']").tap();
+const lessonTap=(p,id)=>tapLessonAction(p,id);
 async function completeLesson(page,lesson){
   await page.locator("#lessonDialog [data-lesson-id='"+lesson.id+"']").tap();
   for(let i=0;i<lesson.stages.length;i++){

@@ -1,3 +1,4 @@
+import {tapLessonAction} from "./lesson-test-actions.mjs";
 // Real UI actions only after the arrival fixture; no seeded lesson progress.
 import assert from "node:assert/strict";
 import {chromium,webkit} from "playwright";
@@ -17,7 +18,7 @@ localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"hall",x:0
 localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({version:1,questStep:6,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],registration:5,actionDay:2,actionBlockIndex:0,arrivalDayClosed:true}));
 localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]}));};
 const story=p=>p.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")));
-const action=(p,id)=>p.locator("#lessonDialog [data-lesson-action='"+id+"']").tap();
+const action=(p,id)=>tapLessonAction(p,id);
 const lessonButton=(p,id)=>p.locator("#lessonDialog [data-lesson-id='"+id+"']");
 async function open(p){
  // room/loaded alone does not mean the transition mask has released input.

@@ -1,3 +1,4 @@
+import {tapLessonAction} from "./lesson-test-actions.mjs";
 // Full 40 authored lessons through actual DOM gestures. No mastery in fixture,
 // no debug advancement, no direct action calls, no delay-only readiness gates.
 import assert from "node:assert/strict";
@@ -11,7 +12,7 @@ const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:tru
 const page=await ctx.newPage(),errors=[],external=[];
 page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});page.on("request",r=>{if(!r.url().startsWith(url+"/")&&!r.url().startsWith("blob:"))external.push(r.url());});
 const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")));
-const tap=id=>page.locator("#lessonDialog [data-lesson-action='"+id+"']").tap();
+const tap=id=>tapLessonAction(page,id);
 const stage=n=>page.waitForFunction(n=>document.querySelector("#lessonBody [data-stage]")?.dataset.stage===String(n),n);
 async function ready(){
  await page.waitForFunction(()=>window.__auroraDebug?.room==="hall"&&window.__auroraAssetStatus?.().metadataLoaded&&!window.__auroraAssetStatus?.().fatal,{},{timeout:90000});

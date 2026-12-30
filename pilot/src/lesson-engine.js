@@ -1,3 +1,4 @@
+import {isIndependentStage,independentFeedback} from "./lesson-assessment.js";
 import {LESSONS} from "./lesson-content.js";
 export {LESSONS};
 const find=id=>LESSONS.find(l=>l.id===id);
@@ -63,7 +64,7 @@ export function applyLessonAction(progress,id,action){
     if(!option)return {changed:false,ok:false,progress,message:"Ação indisponível nesta etapa."};
     const expected=stage.type==="choice"?stage.correct:stage.order[r.step];
     if(option.id!==expected){
-      ok=false;next.mistakes=Math.min(9999,r.mistakes+1);message=option.feedback;
+      ok=false;next.mistakes=Math.min(9999,r.mistakes+1);message=isIndependentStage(stage)?independentFeedback(stage):option.feedback;
     }else{
       message=stage.type==="choice"?option.feedback:(stage.simulation?.states[r.step+1]||"Ação correta.");
       if(stage.type==="choice"||r.step+1===stage.order.length)advance();else next.step++;

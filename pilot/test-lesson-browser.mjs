@@ -1,3 +1,4 @@
+import {tapLessonAction} from "./lesson-test-actions.mjs";
 // Run against local Vite preview on port 4173; optional installed Chromium path.
 import assert from "node:assert/strict";
 import {chromium,webkit} from "playwright";
@@ -20,7 +21,7 @@ async function ready(page,room){
   },room,{timeout:90000,polling:100});
 }
 const snapshot=page=>page.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")));
-const tap=(p,id)=>p.locator("#lessonDialog [data-lesson-action='"+id+"']").tap();
+const tap=(p,id)=>tapLessonAction(p,id);
 async function stage(page,n){await page.waitForFunction(n=>document.querySelector("#lessonBody [data-stage]")?.dataset.stage===String(n),n);}
 async function open(page,id){
   await page.locator("#todayToggle").tap();await page.locator("#lessonOpen").tap();

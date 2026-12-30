@@ -1,3 +1,4 @@
+import {tapLessonAction} from "./lesson-test-actions.mjs";
 import assert from "node:assert/strict";import {chromium,webkit} from "playwright";
 import {LESSONS,emptyLessonProgress,applyLessonAction} from "./src/lesson-engine.js";
 import {Y1_PLATE_LESSONS} from "./src/lessons-year1-plates.js";
@@ -10,7 +11,7 @@ const errors=[];
 const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,acceptDownloads:true});
 const ready=async p=>p.waitForFunction(()=>window.__auroraDebug?.room==="hall"&&window.__auroraAssetStatus?.().metadataLoaded&&!window.__auroraDebug.paused,{},{timeout:90000});
 const snapshot=p=>p.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")));
-const tap=(p,id)=>p.locator("#lessonDialog [data-lesson-action='"+id+"']").tap();
+const tap=(p,id)=>tapLessonAction(p,id);
 const open=async(p,id)=>{await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();await tap(p,id);};
 try{
  const p=await ctx.newPage();p.on("pageerror",e=>errors.push(e.message));
