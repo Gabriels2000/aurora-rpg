@@ -3117,7 +3117,7 @@ const atlasLabels={
   court:[["Portal da Academia",0,-10.8],["Mestra Elowen",0,-1.5],["Mural",8.6,-.2],["Pátio central",0,9],[gardenGate.label,gardenGate.x,gardenGate.z],...ARRIVAL_EXTENSION_LABELS,[cloisterGate.label,cloisterGate.x,cloisterGate.z]],
   [CLOISTER_ID]:[...cloisterPlan.rooms.map(r=>[r.label,r.x,r.z]),...cloisterActors.map(a=>[a.label,a.x,a.z])],
   ...Object.fromEntries(outdoorDistricts.map(d=>[d.id,[...d.rooms.map(r=>[r.label,r.x,r.z]),...d.actors.map(a=>[a.label,a.x,a.z])]])),
-  hall:[["Recepção",0,-12.3],["Secretaria",-7,-18],["Diretoria",7,-18],["Salão de cerimônias",0,-25],
+  hall:[["Recepção",0,-12.3],["Secretaria",-7,-18],["Diretoria",7,-18],["Atendimento",-20,-17],["Gabinete",20,-17],["Salão de cerimônias",0,-25],
     ["Galeria central",0,-41],["Grande escadaria",0,-54],["Ala Oeste",-18.9,-45],["Ala Leste",18.9,-45],
     ...wingRooms.map(r=>[r.label,r.centerX,r.centerZ])],
   garden:[...greenhouses.map((r,i)=>[["Estufa 1\nBotânica","Estufa 2\nErvas","Estufa 3\nColeções"][i],r.x,-1]),...bridges.map(r=>["Ponte",r.x,r.z]),...gardenExpansionAtlas,...gardenRearBridges.map(r=>["Ponte",r.x,r.z]),...RESERVE_ATLAS,[gardenReturn.label,gardenReturn.x,gardenReturn.z]]

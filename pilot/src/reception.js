@@ -342,12 +342,12 @@ export function makeHall(scene,textures={},populationOptions={}) {
   for(const side of [-1,1]){
     const x=side*9.84;
     for(const z of [-16.5,-19.5,-22.5,-25.5,-28.5]){
-      if(side>0&&z===-28.5)continue; // actual Raizalta vestibule opening
+      if(z===-16.5||(side>0&&z===-28.5))continue; // actual Raizalta vestibule opening
       box(walnut,x,.48,z,.14,.78,2.55);
       box(brass,x-side*.09,.88,z,.08,.065,2.58);
       box(stone,x,1.55,z,.19,1.1,.19);
     }
-    for(const z of [-18,-26]){
+    for(const z of [-19.5,-26]){
       box(walnut,x-side*.12,1.57,z,.15,1.1,.85);
       box(brass,x-side*.21,1.57,z,.04,.93,.69);
       box(blue,x-side*.24,1.57,z,.04,.78,.54);
@@ -898,7 +898,9 @@ export function makeHall(scene,textures={},populationOptions={}) {
         const t=Math.abs(delta)>.001?(vertical?x-position.x:z-position.z)/delta:-1;
         const cross=vertical?position.z+dz*t:position.x+dx*t;
         const center=vertical?z:x,half=(vertical?d:w)/2;
-        const hit=t>0&&t<.98&&Math.abs(cross-center)<half+.72&&Math.abs(t)*Math.hypot(dx,dz)<9;
+        const facadeCut=!options.nearMode&&Math.abs(x)===20&&position.z>-32&&
+          ((z===-14.12&&camera.z>z)||(z===-25.88&&camera.z<z));
+        const hit=facadeCut||t>0&&t<.98&&Math.abs(cross-center)<half+.72&&Math.abs(t)*Math.hypot(dx,dz)<9;
         if(mesh.isEnabled()===hit)mesh.setEnabled(!hit);
       }
     },

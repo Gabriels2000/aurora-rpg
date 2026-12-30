@@ -179,7 +179,11 @@ export function makeHouseResidence(scene,house,wing=null){
       VertexData.ComputeNormals(p,ix,normals);v.positions=p;v.indices=ix;v.normals=normals;v.uvs=uvs;v.applyToMesh(mesh);
       return part(m,mesh,x,y,z,0,ry,rz);
     }
-    return part(m,MeshBuilder.CreateBox("residence-part",{width,height,depth},scene),x,y,z,0,ry,rz);
+    const solid=MeshBuilder.CreateBox("residence-part",{width,height,depth},scene);
+    // Floor contacts and downward faces below the camera's minimum eye
+    // height have no visible underside, even from the low orbital view.
+    if(!rz&&y-height/2<.36)solid.setIndices(solid.getIndices().slice(0,-6));
+    return part(m,solid,x,y,z,0,ry,rz);
   }
   function cylinder(m,x,y,z,diameter,height,tessellation=8,rx=0,rz=0){
     if(height<=.055&&diameter>.13){
@@ -211,9 +215,9 @@ export function makeHouseResidence(scene,house,wing=null){
     box(wood,x,2.49,head,1.59,.13,.12);
     box(wood,x,2.49,foot,1.59,.13,.12);
     for(const sign of [-1,1]){
-      if(h.theme==="sol")box(accent,x+sign*.56,2.33,foot,.44,.06,.11,0,sign*.75);
-      else if(h.theme==="cristal")box(linen,x+sign*.74,2.57,foot,.14,.14,.12,0,Math.PI/4);
-      else for(const dy of [0,.18])box(plant,x+sign*.65,2.16+dy,foot,.24,.08,.085,0,-sign*.66);
+      if(h.theme==="sol")box(accent,x+sign*.56,2.33,foot,.44,.08,.045,0,sign*.75);
+      else if(h.theme==="cristal")box(linen,x+sign*.74,2.57,foot,.14,.14,.05,0,Math.PI/4);
+      else for(const dy of [0,.18])box(plant,x+sign*.65,2.16+dy,foot,.24,.08,.05,0,-sign*.66);
     }
     // Half-canopy over the head, drawn back at the center; foot aisle and
     // protagonist remain visible instead of hiding beneath an opaque roof.
@@ -231,9 +235,9 @@ export function makeHouseResidence(scene,house,wing=null){
     box(accent,x,y+.255,z,.25,.035,.23);
     if(h.theme==="sol"){
       cylinder(accent,x,y+.477,z,.32,.04,10);
-      for(const sign of [-1,1])box(accent,x+sign*.127,y+.365,z,.025,.21,.025);
+      for(const sign of [-1,1])box(accent,x+sign*.127,y+.365,z,.068,.21,.025);
     }else if(h.theme==="cristal"){
-      for(const sign of [-1,1])box(accent,x+sign*.086,y+.466,z,.045,.22,.065,0,sign*.72);
+      for(const sign of [-1,1])box(accent,x+sign*.086,y+.466,z,.07,.22,.05,0,sign*.72);
     }else{
       for(const sign of [-1,1])box(plant,x+sign*.108,y+.47,z,.17,.047,.085,0,sign*.63);
     }

@@ -28,7 +28,7 @@ export const offices=[-1,1].map(side=>{
   return {side,director,walls,furniture,
     floor:area(13.68,26.35,-26,-14),threshold:area(12.7,14.55,officeBay.min,officeBay.max)};
 });
-export function drawOffices({box,cone,orb,picture,upperWall,stone,oak,brass,walnut,shadow,blue,leaf,wine,ivory,ember,ice}){
+export function drawOffices({box,cone,orb,picture,stone,oak,brass,walnut,shadow,blue,leaf,wine,ivory,ember,ice}){
   for(const {side,director,walls,furniture} of offices){
     const cloth=director?wine:blue;
     box(oak,side*19.97,-.105,-20,12.84,.201,12);
@@ -46,6 +46,15 @@ export function drawOffices({box,cone,orb,picture,upperWall,stone,oak,brass,waln
       for(const y of [.26,3.32])box(brass,side*13.91,y,z,.50,.15,.3);
     }
     box(walnut,side*13.91,3.55,-16.95,.46,.31,3.36);
+    // Book and eight-point crest over the public thresholds.
+    box(walnut,side*10.1,2.98,-16.95,.33,.86,2.95);
+    box(cloth,side*9.91,2.98,-16.95,.06,.70,2.74);
+    for(const dz of [-.92,.92])box(brass,side*9.86,2.98,-16.95+dz,.05,.25,.25).rotation.x=Math.PI/4;
+    if(director){
+      for(let i=0;i<4;i++)box(brass,9.86,2.98,-16.95,.055,.58,.063).rotation.x=i*Math.PI/4;
+    }else{
+      for(const sign of [-1,1])box(ivory,-9.85,2.98,-16.95+sign*.22,.06,.46,.41).rotation.y=sign*.13;
+    }
     // Wall-facing cabinet fronts and raised book spines.
     for(const {kind,x,z,w,d} of furniture){
       if(kind==="library"||kind==="files"){
@@ -114,6 +123,14 @@ export function officeRoofs({scene,root,Mesh,MeshBuilder,upperWall,walnut}){
       m.position.set(side*x,y,z);m.rotation.z=side*angle;parts.push(m);
     }
     beam(20,height,-20,12.84,.24,12.18);
+    // Roof over the old desks and the passage connecting both floor slabs.
+    beam(8.93,4.31,-20,9.81,.16,10.36);
+    for(const z of [-24.5,-21.7,-18.7,-15.4])beam(8.92,4.13,z,9.8,.24,.22);
+    for(const [a,b] of [[-25,officeBay.min],[officeBay.max,-15]]){
+      beam(10.1,3.21,(a+b)/2,.27,2.02,b-a);
+    }
+    beam(10.1,3.81,-16.95,.27,.96,2.8);
+    for(const z of [-15,-25])beam(7.08,3.96,z,6.14,.64,.29);
     for(const z of [-24.9,-21.7,-18.5,-15.3]){
       beam(20,height-.4,z,12.55,.56,.32);
       for(const sign of [-1,1])beam(20+sign*5.25,height-1.27,z,2.64,.29,.29,-sign*.79);
