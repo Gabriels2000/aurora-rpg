@@ -1,3 +1,4 @@
+import {mountStudentMotion} from "./diorama-motion.js";
 import {trainingPulseLayout,mountTrainingPulse,PULSE_ACTOR} from "./lote8-training-pulse.js";
 import {normalizePlayerVitals,applyDamageToVitals,applyHealToVitals,applyCommittedGameplayDamage,recoveryDestination,finalizeRecovery} from "./lote8-health-recovery.js";
 import {mountHealthRecoveryOverlay} from "./ui/lote8-health-recovery.js";
@@ -215,14 +216,14 @@ function applyRenderScale(mode) {
 
 
 const scene = new Scene(engine);
-scene.clearColor = new Color4(0.18, 0.25, 0.34, 1);
+scene.clearColor = new Color4(0.075, 0.13, 0.18, 1);
 scene.fogMode = Scene.FOGMODE_EXP2;
 scene.fogDensity = 0.0038;
-scene.fogColor = new Color3(0.22, 0.30, 0.36);
+scene.fogColor = new Color3(0.10, 0.18, 0.24);
 scene.collisionsEnabled = false;
 
 const HERBARIUM_ACTORS=herbariumActors(greenhousePlanters,gardenBlocked);
-const camera = new ArcRotateCamera("isometric-camera", Math.PI / 2 - 0.16, 0.94, 22, new Vector3(0, 2.75, 4.5), scene);
+const camera = new ArcRotateCamera("isometric-camera", Math.PI / 4, 0.94, 22, new Vector3(0, 2.75, 4.5), scene);
 camera.mode = ArcRotateCamera.ORTHOGRAPHIC_CAMERA;
 camera.inputs.clear();
 // This scene uses four explicit 90-degree camera viewpoints. Keep azimuth
@@ -256,15 +257,15 @@ const cameraGestureControls=mountCameraControls({
   onZoom:value=>{cameraZoomScale=value;setOrtho();}
 });
 
-scene.ambientColor = new Color3(0.28, 0.32, 0.28);
+scene.ambientColor = new Color3(0.15, 0.22, 0.26);
 const skyFill = new HemisphericLight("sky-fill", new Vector3(0.1, 1, -0.15), scene);
-skyFill.intensity = 1.42;
-skyFill.diffuse = new Color3(0.48, 0.59, 0.76);
-skyFill.groundColor = new Color3(0.10, 0.16, 0.13);
+skyFill.intensity = .94;
+skyFill.diffuse = new Color3(0.38, 0.56, 0.76);
+skyFill.groundColor = new Color3(0.045, 0.108, 0.13);
 const sun = new DirectionalLight("autumn-twilight", new Vector3(-0.48, -1, 0.32), scene);
 sun.position = new Vector3(-12, 9, -8);
-sun.diffuse = new Color3(1.0, 0.66, 0.38);
-sun.intensity = 0.98;
+sun.diffuse = new Color3(0.84, 0.79, 0.69);
+sun.intensity = .72;
 // WebKit can reject the PCF sampler array at shader compilation. Keep baked AO and contact shadows there.
 const useShadowMap = !(/AppleWebKit/i.test(navigator.userAgent) && !/Chrome\/|Chromium\//i.test(navigator.userAgent));
 const shadows = new ShadowGenerator(512, sun);
@@ -276,8 +277,8 @@ if (engine.webGLVersion >= 2) {
 }
 scene.imageProcessingConfiguration.toneMappingEnabled = true;
 scene.imageProcessingConfiguration.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
-scene.imageProcessingConfiguration.exposure = 1.22;
-scene.imageProcessingConfiguration.contrast = 1.05;
+scene.imageProcessingConfiguration.exposure = 1.08;
+scene.imageProcessingConfiguration.contrast = 1.12;
 
 function material(name, color, roughness = 0.9, metallic = 0) {
   const m = new PBRMaterial(name, scene);
@@ -1463,11 +1464,11 @@ function applyInteriorLights(enabled){
   if(enabled&&!exteriorLights){
     exteriorLights={ambient:scene.ambientColor.clone(),skyDiffuse:skyFill.diffuse.clone(),skyGround:skyFill.groundColor.clone(),skyIntensity:skyFill.intensity,
       sunDiffuse:sun.diffuse.clone(),sunIntensity:sun.intensity,lights:lanternLights.map(l=>({enabled:l.isEnabled(),position:l.position.clone(),diffuse:l.diffuse.clone(),intensity:l.intensity,range:l.range}))};
-    scene.ambientColor=new Color3(.28,.29,.32);skyFill.diffuse=new Color3(.72,.78,.86);
-    skyFill.groundColor=new Color3(.20,.23,.27);skyFill.intensity=.93;
+    scene.ambientColor=new Color3(.17,.215,.27);skyFill.diffuse=new Color3(.50,.65,.83);
+    skyFill.groundColor=new Color3(.105,.16,.215);skyFill.intensity=.93;
     sun.diffuse=new Color3(1,.80,.59);sun.intensity=.53;
     lanternLights.forEach(l=>l.setEnabled(l===focal));
-    focal.diffuse=new Color3(1,.72,.37);focal.intensity=.82;focal.range=13;
+    focal.diffuse=new Color3(1,.59,.25);focal.intensity=1.08;focal.range=13;
   }else if(!enabled&&exteriorLights){
     scene.ambientColor=exteriorLights.ambient;
     skyFill.diffuse=exteriorLights.skyDiffuse;skyFill.groundColor=exteriorLights.skyGround;skyFill.intensity=exteriorLights.skyIntensity;
@@ -1642,7 +1643,7 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
     else system.start();
   }
   scene.fogMode = hasLocalSector() || activeQualityPreset==="low" ? Scene.FOGMODE_NONE : Scene.FOGMODE_EXP2;
-  scene.clearColor = isInteriorSector() ? new Color4(.042,.066,.102,1) : (gardenActive||cloisterActive||districtId)?new Color4(.13,.24,.25,1):new Color4(.18,.25,.34,1);
+  scene.clearColor = isInteriorSector() ? new Color4(.042,.066,.102,1) : (gardenActive||cloisterActive||districtId)?new Color4(.065,.14,.17,1):new Color4(.075,.13,.18,1);
   applyResearchNight();
   syncMagicLightPolicy();
   document.querySelector("#miniMapPanel strong").textContent = corujalActive?"CORUJAL":ceremonyActive?"CERIMÔNIA":academicId?(academicId.startsWith("academic-floor-")?"NÍVEL "+academicById(academicId).floor:academicId==="academic-basement"?"SUBSOLO":academicId.includes("tower")?"TORRE":"MEZANINO"):residenceHouse?"RESIDÊNCIA":districtId?"PÁTIO":cloisterActive?"CLAUSTRO":gardenActive?"JARDINS":inside?"TÉRREO":"PÁTIO";
@@ -3901,6 +3902,7 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
       mesh.receiveShadows = useShadowMap;
       mesh.isPickable = false;
     });
+    mountStudentMotion(scene,player,result.transformNodes,{walk:protagonistWalkGroup,idle:protagonistIdleGroup,cast:protagonistCastGroup},window.matchMedia("(prefers-reduced-motion: reduce)"));
     residencePoseRig=createResidencePoseRig({root:characterRoot,player,nodes:result.transformNodes||[],groups:{idle:protagonistIdleGroup,walk:protagonistWalkGroup,cast:protagonistCastGroup}});
     protagonistLoaded = true;
     if (protagonistIdleGroup) protagonistIdleGroup.start(true);

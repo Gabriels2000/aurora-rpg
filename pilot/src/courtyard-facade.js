@@ -23,6 +23,12 @@ export function makeCourtyardFacade(scene) {
   }
   function box(w,h,d,x,y,z,color,target=opaque) {
     const m=MeshBuilder.CreateBox("facade-piece",{width:w,height:h,depth:d},scene);
+    // Rear faces of wall trim are enclosed by the courtyard masonry.
+    if(z>=-13.2 && z<-12.2 && y>0){
+      const indices=Array.from(m.getIndices());
+      indices.splice(6,6);
+      m.setIndices(indices);
+    }
     m.position.set(x,y,z);return tint(m,color,target);
   }
   function beam(a,b,thick,depth,color){
@@ -34,7 +40,8 @@ export function makeCourtyardFacade(scene) {
     const pos=[],idx=[];
     for(const d of [-depth/2,depth/2]) for(const [x,y] of points)pos.push(x,y,z+d);
     const n=points.length;
-    for(let i=1;i<n-1;i++)idx.push(0,i+1,i,n,n+i,n+i+1);
+    for(let i=1;i<n-1;i++)idx.push(n,n+i,n+i+1);
+    if(z===0)for(let i=1;i<n-1;i++)idx.push(0,i+1,i);
     for(let i=0;i<n;i++){const j=(i+1)%n;idx.push(i,j,n+i,j,n+j,n+i);}
     const mesh=new Mesh("facade-relief",scene);
     mesh.setVerticesData(VertexBuffer.PositionKind,pos);
@@ -106,7 +113,7 @@ export function makeCourtyardFacade(scene) {
         const rz=-14.2+side*roofHalf*t,ry=9.48+roofRise*(1-t)+.10;
         box(6.76,.055,.10,x,ry,rz,colors.slateEdge).rotation.x=side*roofAngle;
       }
-      for(const [t,offset] of [[.32,0],[.75,.40]])for(const dx of [-1.88,0,1.88]){
+      if(side===1)for(const [t,offset] of [[.32,0],[.75,.40]])for(const dx of [-1.88,0,1.88]){
         const rz=-14.2+side*roofHalf*t,ry=9.48+roofRise*(1-t)+.101;
         box(.025,.028,.36,x+dx+offset,ry,rz,colors.slateDark).rotation.x=side*roofAngle;
       }
@@ -144,6 +151,80 @@ export function makeCourtyardFacade(scene) {
     const u=Math.cos(a)*.43,v=Math.sin(a)*.43;
     beam([-u,9.28-v,-12.51],[u,9.28+v,-12.51],.035,.04,colors.shadow);
   }
+  // Enamel and lead inlay on the front plane. One quad per strip, sharing
+  // the masonry batch. The deeper stone mouldings retain their side faces.
+  function inlay(x,y,z,w,h,color,angle=0) {
+    const m=box(w,h,.012,x,y,z,color);
+    m.setIndices(m.getIndices().slice(0,6));
+    m.rotation.z=angle;
+  }
+  const bronze="#956132", brass="#efbb60", enamel="#0b424b", ink="#131c2a";
+  for(const x of [-7.4,-3.8,3.8,7.4])for(const y of [1.6,4.95]){
+    // Twin pointed lights with diamond tracery and a deep, stepped sill.
+    for(const side of [-1,1]){
+      const cx=x+side*.29;
+      for(const dir of [-1,1]){
+        inlay(cx+dir*.135,y+1.60,-12.57,.046,.49,ink,dir*.62);
+        for(const row of [0,1])
+          inlay(cx+dir*.135,y+.36+row*.34,-12.57,.032,.46,enamel,(row?1:-1)*dir*.65);
+      }
+      inlay(x+side*.52,y+.89,-12.60,.072,1.43,bronze);
+    }
+    inlay(x,y+1.43,-12.54,.19,.19,brass,Math.PI/4);
+    inlay(x,y+1.43,-12.52,.12,.12,enamel,Math.PI/4);
+    box(1.63,.12,.28,x,y-.21,-12.85,colors.shadow);
+    inlay(x,y-.075,-12.63,1.79,.045,brass);
+  }
+  for(const side of [-1,1]){
+    // Recessed archivolt and clustered jambs framing the double doors.
+    const x=side*2.05;
+    box(.46,3.47,.26,x,2.34,-12.65,ink);
+    for(const offset of [-.14,.14]){
+      box(.117,3.48,.23,x+offset,2.33,-12.49,colors.cut);
+      inlay(x+offset,2.33,-12.36,.035,3.46,brass);
+    }
+    for(const y of [.79,3.83]){
+      box(.63,.27,.41,x,y,-12.47,colors.slateEdge);
+      box(.68,.079,.44,x,y+.12,-12.47,brass);
+    }
+    for(const [dy,w,color] of [[0,.34,ink],[.11,.06,brass],[-.11,.06,bronze]]){
+      beam([0,5.48+dy,-12.50],[side*2.24,3.84+dy,-12.50],w,.09,color)
+        .position.z+=dy===0?0:.06;
+    }
+    // Copper fanlight and panelled cedar leaves.
+    for(const dx of [.42,1.25])for(const y of [1.67,2.58]){
+      inlay(side*dx,y,-12.60,.70,.72,colors.darkWood);
+      inlay(side*dx,y,-12.58,.58,.60,"#763e29");
+      inlay(side*dx,y,-12.56,.21,.21,bronze,Math.PI/4);
+    }
+    for(const y of [1.23,2.12,3.04])for(const dx of [.45,1.27,1.53])
+      inlay(side*dx,y,-12.54,.078,.078,brass,Math.PI/4);
+    // Close the gap under the roof, with a shaded cornice and copper drip edge.
+    box(6.69,1.24,1.34,side*6.8,8.84,-13.58,colors.slateDark);
+    box(6.83,.18,.49,side*6.8,9.28,-12.86,bronze);
+    for(let i=0;i<10;i++)
+      inlay(side*(3.85+i*.65),8.99,-12.85,.24,.35,colors.slateEdge);
+    // Academy standards on the stone piers.
+    for(const pier of [5.35,9.32]){
+      const px=side*pier;
+      box(.89,.085,.11,px,7.27,-12.43,brass);
+      for(const [w,z,color] of [[.66,-12.52,brass],[.56,-12.48,enamel]]){
+        const bottom=color===brass?5.05:5.14;
+        polygon([[px-w/2,bottom+.32],[px,bottom],[px+w/2,bottom+.32],
+          [px+w/2,7.26],[px-w/2,7.26]],z,color,.03);
+      }
+      for(let i=0;i<4;i++)inlay(px,6.36,-12.43,.048,i%2?.37:.5,brass,i*Math.PI/4);
+      inlay(px,5.81,-12.43,.05,.54,brass);
+    }
+  }
+  polygon(circle(0,4.04,.69,20),-12.58,ink,.08);
+  polygon(circle(0,4.04,.54,20),-12.49,colors.paleGlass,.05,luminous);
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/8;
+    inlay(0,4.04,-12.44,.045,1.1,bronze,a);
+  }
+  inlay(0,4.04,-12.41,.32,.32,enamel,Math.PI/4);
+  inlay(0,4.04,-12.39,.19,.19,brass,Math.PI/4);
   // Sparse ashlar courses and raised foundation blocks cast readable relief
   // without replacing the approved AO-baked stone or adding textures/lights.
   for(const side of [-1,1]){
