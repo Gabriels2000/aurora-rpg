@@ -7,6 +7,8 @@ import {grantAcademicAccess,emptyAcademicAccess,academicStateFromSave} from "./s
 import {academicPlan,academicBlocked} from "./src/academic-sectors.js";
 import {trainingPulseLayout,PULSE_ACTOR} from "./src/lote8-training-pulse.js";
 import {waitMovementReady} from "./movement-ready.mjs";
+import {emptyLessonProgress} from "./src/lesson-engine.js";
+import {emptyNarrativeProgress} from "./src/narrative-engine.js";
 const url=process.env.AURORA_PREVIEW_URL||"http://127.0.0.1:4199",out=process.env.AURORA_CAPTURE_DIR||"/tmp/aurora-hp-recovery";
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:process.env.AURORA_CHROMIUM_PATH||"/tmp/chromium",args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--disable-background-timer-throttling"]});
@@ -35,15 +37,15 @@ try{
  try{const x=await explanation(a.page,"court");assert.equal(x.position.x,0);assert.equal(x.position.z,10);assert.equal(x.story.questStep,0);assert.equal(x.story.registration,0);records.push({name:"legacy-pending-reload",...x});await a.page.screenshot({path:out+"/01-patio-recuperado.png"});await a.page.locator("#auroraHealthRecoveryRetry").tap();await waitMovementReady(a.page);await a.page.reload({waitUntil:"domcontentloaded"});await a.page.waitForFunction(()=>window.__auroraPlayerVitals?.get().hp===100&&window.__auroraPlayerVitals?.recoveryStatus().phase==="idle");}finally{await a.context.close();}
  const base={version:1,questStep:6,registration:5,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],actionDay:2,actionBlockIndex:0,arrivalDayClosed:true},wallet={version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]};
  let access=emptyAcademicAccess();for(const [sectorId,actorId] of [["academic-floor-2","academic-info-orientacao_academica"],["academic-floor-4","academic-info-sala_de_magia_i"]]){const g=grantAcademicAccess(access,{...base,prepared:true},{sectorId,actorId});assert(g.changed);access=g.progress;}
- const story={...base,academicAccess:access},plan=academicPlan("academic-floor-3",academicStateFromSave(story,wallet)),layout=trainingPulseLayout(plan,(x,z)=>academicBlocked(plan.id,x,z,plan));assert(layout);
+ const story={...base,academicAccess:access,lessonProgress:emptyLessonProgress(),narrativeProgress:emptyNarrativeProgress()},plan=academicPlan("academic-floor-3",academicStateFromSave(story,wallet)),layout=trainingPulseLayout(plan,(x,z)=>academicBlocked(plan.id,x,z,plan));assert(layout);
  const b=await open({pos:{version:1,room:plan.id,x:layout.actor.x,z:layout.actor.z},story,wallet,vitals:{version:1,hp:8,maxHp:100}});
  try{await waitMovementReady(b.page);await b.page.waitForFunction(id=>window.__auroraDebug.getNearbyActor()===id,PULSE_ACTOR,{timeout:30000});const before=await snapshot(b.page);
   await b.page.locator("#touchInteract").tap();await b.page.locator("#startTrainingPulse").tap();await waitMovementReady(b.page);await walk(b.context,b.page,layout.center.x,layout.center.z);
-  const recovered=await explanation(b.page,"academic-floor-2");assert(recovered.recovery.target.kind==="infirmary");
+  const recovered=await explanation(b.page,"academic-floor-2");assert(recovered.recovery.target.kind==="infirmary");records.push({name:"actual-pulse-hit-to-infirmary",...recovered});await b.page.screenshot({path:out+"/02-enfermaria-recuperada.png"});
   // The real damage source is a visible pulse, not diagnostic damage.
   const fields=["questStep","registration","selectedHouse","spellUnlocked","litLanterns","academicAccess","lessonProgress","narrativeProgress"];
   for(const k of fields)assert.deepEqual(recovered.story[k],before.story[k],k);assert.deepEqual(recovered.wallet,before.wallet);
-  assert(recovered.position.x<-14&&recovered.position.z<-19);records.push({name:"actual-pulse-hit-to-infirmary",...recovered});await b.page.screenshot({path:out+"/02-enfermaria-recuperada.png"});
+  assert(recovered.position.x<-14&&recovered.position.z<-19);
   await b.page.locator("#auroraHealthRecoveryRetry").tap();await waitMovementReady(b.page);await b.page.reload({waitUntil:"domcontentloaded"});await b.page.waitForFunction(()=>window.__auroraDebug?.room==="academic-floor-2"&&window.__auroraPlayerVitals?.get().hp===100&&window.__auroraPlayerVitals?.recoveryStatus().phase==="idle");const after=await snapshot(b.page);assert.equal(after.savedPosition.room,"academic-floor-2");assert.equal(after.hp.hp,100);
  }finally{await b.context.close();}
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log("LOTE8_REAL_TOUCH_PULSE_ZERO_HP_INfirmary_AND_LEGACY_PENDING_RELOAD_PASS");
