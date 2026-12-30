@@ -1,7 +1,7 @@
 import {DEFENSE_CONTINUATION_IDS,defenseContinuationView,defenseContinuationRequiredStep,validDefenseContinuation,recoverDefenseContinuationTheory} from "./defense-continuation.js";
 import {validTransfigurationPractice,transfigurationPracticeView,TRANSFIG_EXERCISES} from "./transfiguration-practice.js";
 import {DEFENSE_LESSON_ID,defenseRequiredStep,defensePracticeView,validDefensePractice,recoverDefenseTheory} from "./defense-practice.js";
-import {validPotionPractice,POTION_LESSON_ID,POTION_MEASURES_ID,potionPracticeView} from "./potion-lab.js";
+import {validPotionPractice,POTION_LESSON_ID,POTION_MEASURES_ID,POTION_IDENTIFY_ID,potionPracticeView} from "./potion-lab.js";
 import {lessonGesture,evaluateLessonGesture} from "./lesson-gesture.js";
 import {isIndependentStage,independentFeedback} from "./lesson-assessment.js";
 import {LESSONS} from "./lesson-content.js";
@@ -59,7 +59,7 @@ export function completedLessons(progress){return isValidLessonProgress(progress
 export function lessonPhysicalRequirement(progress,id){
   const record=lessonRecord(progress,id);
   if(!record||record.completed||record.stage!==7)return null;
-  if(id===POTION_LESSON_ID||id===POTION_MEASURES_ID){const physical=potionPracticeView(progress,id);return physical.done?null:{...physical,kind:"potion"};}
+  if([POTION_LESSON_ID,POTION_MEASURES_ID,POTION_IDENTIFY_ID].includes(id)){const physical=potionPracticeView(progress,id);return physical.done?null:{...physical,kind:"potion"};}
   const index=TRANSFIG_EXERCISES.findIndex(ex=>ex.lesson===id);
   if(index<0)return null;
   const physical=transfigurationPracticeView(progress),total=TRANSFIG_EXERCISES[index].actions.length;

@@ -2,6 +2,7 @@
 // furniture footprints. Shared vertex-colour matte finish, no new lights,
 // textures, collision geometry or external assets.
 import {Mesh,MeshBuilder,Color3,StandardMaterial,TransformNode,VertexBuffer} from "@babylonjs/core";
+import {SUPERVISED_RESPONSE_DELAY_MS} from "./practice-visual-effects.js";
 import {CASTLE_MAGIC_TARGETS,validCastleMagic} from "./castle-magic-progress.js";
 const smooth=t=>t*t*(3-2*t);
 export function mountCastleMagic(scene,parent,room,{reducedMotion=false}={}){
@@ -21,7 +22,7 @@ export function mountCastleMagic(scene,parent,room,{reducedMotion=false}={}){
  function mechanismAnchor(t){const n=new TransformNode(t.label,scene);n.parent=root;n.position.set(t.target.x,t.target.y,t.target.z);n.rotation.y=t.yaw;return n;}
  function child(parent,name){const n=new TransformNode(name,scene);n.parent=parent;return n;}
  for(const t of CASTLE_MAGIC_TARGETS.filter(t=>t.room===room)){
-  const anchor=mechanismAnchor(t),solid=child(anchor,"Estrutura"),moving=child(anchor,"Elemento móvel"),revealer=child(anchor,"Marca de aferição"),parts=[],mov=[],rev=[];
+  const anchor=mechanismAnchor(t),solid=child(anchor,"Estrutura"),moving=child(anchor,"Elemento móvel"),revealer=child(anchor,"Marca de aferição"),parts=[],mov=[],rev=[],fragments=[];
   if(t.spell==="ventus"){
    // Cata-vento vertical on the worktable, spindle spins in its own local
    // plane while a mechanical plate lifts to expose the craftsman's mark.
@@ -41,6 +42,27 @@ export function mountCastleMagic(scene,parent,room,{reducedMotion=false}={}){
    for(const x of [-.53,.53])parts.push(box(solid,brass,x,0,.069,.05,.21,.052));
    const symbol=box(solid,ivory,-.27,0,.055,.115,.115,.034);symbol.rotation.z=Math.PI/4;parts.push(symbol,box(solid,brass,-.27,0,.079,.055,.055,.019));
    mov.push(box(moving,brass,0,0,.096,.43,.175,.055),box(moving,deep,0,0,.130,.35,.123,.02),box(moving,brass,0,0,.15,.10,.05,.025));
+  }else if(t.spell==="refectio_minor"){
+   // Repair the same three physical wedge meshes, not a model swap. The
+   // finished disc is a reading instrument, never a portal token or seal.
+   parts.push(box(solid,wood,0,-.055,0,.64,.08,.64),box(solid,deep,0,-.010,0,.56,.018,.56));
+   for(const s of [-1,1])parts.push(box(solid,brass,s*.29,-.005,0,.026,.027,.61),box(solid,brass,0,-.005,s*.29,.61,.027,.026));
+   for(let i=0;i<3;i++){
+    const a=i*Math.PI*2/3,node=child(moving,"Fragmento conservado "+(i+1));
+    const wedge=part(node,"#e6c98a",MeshBuilder.CreateCylinder("Rosácea fragmentada",{diameter:.38,height:.070,tessellation:12,arc:1/3,enclose:true},scene),0,.047,0);
+    const marks=[wedge];
+    const emblem=box(node,i===1?deep:brass,.052,.086,-.09,.040,.012,.040);emblem.rotation.y=i*.52;marks.push(emblem);
+    group(node,t.label+" · parte "+(i+1),marks);
+    fragments.push({node,a,dx:Math.cos(a+Math.PI/3)*.138,dz:Math.sin(a+Math.PI/3)*.138});
+   }
+  }else if(t.spell==="aeris_levitas"){
+   // Calibrated fixture only: the token rises within a physical frame, moves
+   // its passive recording index, then returns; no moving the player or gate.
+   parts.push(box(solid,wood,0,-.055,0,.48,.08,.39),box(solid,deep,0,-.005,0,.38,.018,.31));
+   for(const x of [-.19,.19])parts.push(box(solid,brass,x,.18,0,.036,.36,.05),box(solid,wood,x,-.004,0,.075,.038,.09));
+   parts.push(box(solid,brass,0,.36,0,.42,.030,.075),box(solid,brass,-.19,.312,.06,.08,.020,.055));
+   mov.push(cylinder(moving,leaf,0,.06,0,.18,.045),box(moving,ivory,0,.09,0,.055,.014,.055));
+   rev.push(box(revealer,brass,.19,.055,.10,.075,.035,.06),box(revealer,deep,.19,.073,.10,.042,.016,.035));
   }else{
    // A small cup on the edge of the existing fountain, no change to the
    // fountain's static water or the player's navigation footprint.
@@ -51,12 +73,16 @@ export function mountCastleMagic(scene,parent,room,{reducedMotion=false}={}){
    rev.push(box(revealer,brass,.20,-.08,.034,.115,.035,.025));
   }
   group(solid,t.label+" · estrutura",parts);group(moving,t.label+" · movimento",mov);group(revealer,t.label+" · marca",rev);
-  entries.push({t,anchor,moving,revealer,amount:0,start:null});
+  entries.push({t,anchor,moving,revealer,fragments,peakHeight:0,amount:0,start:null});
  }
  function pose(e,amount){
   e.amount=amount;const u=smooth(amount);
   if(e.t.spell==="ventus"){e.moving.rotation.z=u*Math.PI*4+u*.23;e.revealer.position.y=.36*u;}
   else if(e.t.spell==="motus")e.moving.position.x=-.27+.54*u;
+  else if(e.t.spell==="refectio_minor"){
+   for(const f of e.fragments){f.node.position.set(f.dx*(1-u),.035*Math.sin(Math.PI*u),f.dz*(1-u));f.node.rotation.y=f.a+.24*(1-u);}
+  }
+  else if(e.t.spell==="aeris_levitas"){e.moving.position.y=.24*Math.sin(Math.PI*u);e.revealer.position.y=.22*u;if(e.start!==null)e.peakHeight=Math.max(e.peakHeight,e.moving.position.y);}
   else{e.moving.position.y=-.16+.15*u;e.moving.scaling.x=.9+u*.20;e.moving.scaling.z=.9+u*.20;e.revealer.position.y=.15*u;}
  }
  for(const e of entries)pose(e,0);
@@ -64,9 +90,9 @@ export function mountCastleMagic(scene,parent,room,{reducedMotion=false}={}){
   const ids=validCastleMagic(record)?record?.completed??[]:[];
   for(const e of entries){if(e.start!==null)continue;pose(e,ids.includes(e.t.id)?1:0);}
  }
- function animate(id,now){const e=entries.find(e=>e.t.id===id);if(e){e.start=reducedMotion?null:now;pose(e,reducedMotion?1:0);}}
- function update(now){for(const e of entries){if(e.start===null)continue;const u=Math.min(1,Math.max(0,(now-e.start)/1350));pose(e,u);if(u===1)e.start=null;}}
+ function animate(id,now){const e=entries.find(e=>e.t.id===id);if(e){e.peakHeight=0;e.start=reducedMotion?null:now;pose(e,reducedMotion?1:0);}}
+ function update(now){for(const e of entries){if(e.start===null)continue;const delay=["refectio_minor","aeris_levitas"].includes(e.t.spell)?SUPERVISED_RESPONSE_DELAY_MS:0,u=Math.min(1,Math.max(0,(now-e.start-delay)/1350));pose(e,u);if(u===1)e.start=null;}}
  const actors=entries.map(({t})=>t);
- function snapshot(){const meshes=root.getChildMeshes(false);return {room,actors:actors.map(t=>t.id),meshes:meshes.length,triangles:meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0),lights:0,entries:entries.map(e=>({id:e.t.id,amount:e.amount,rotation:e.moving.rotation.z,offset:e.moving.position.x,level:e.moving.position.y,markY:e.revealer.position.y}))};}
+ function snapshot(){const meshes=root.getChildMeshes(false);return {room,actors:actors.map(t=>t.id),meshes:meshes.length,triangles:meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0),lights:0,entries:entries.map(e=>({id:e.t.id,amount:e.amount,rotation:e.moving.rotation.z,offset:e.moving.position.x,level:e.moving.position.y,markY:e.revealer.position.y,...(e.t.spell==="refectio_minor"?{fragmentGap:e.fragments.reduce((sum,f)=>sum+Math.hypot(f.node.position.x,f.node.position.z),0),fragmentCount:e.fragments.length}:{}),...(e.t.spell==="aeris_levitas"?{peakHeight:e.peakHeight}: {})}))};}
  let disposed=false;return {root,actors,refresh,animate,update,snapshot,dispose(){if(disposed)return;disposed=true;root.dispose(false,false);material.dispose(false,false);}};
 }

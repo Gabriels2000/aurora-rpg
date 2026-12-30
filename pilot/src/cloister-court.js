@@ -1,3 +1,4 @@
+import {CLOISTER_GARDEN_GATE,CLOISTER_WEST_WING_GATE,exteriorGateParts} from "./exterior-link-routes.js";
 import {districtGates} from "./outdoor-districts.js";
 // Claustro dos Arcos — first-year authorized exterior, modular scene.
 import {Color3,Mesh,MeshBuilder,PBRMaterial,TransformNode,VertexBuffer} from "@babylonjs/core";
@@ -29,11 +30,11 @@ const zones=[
  {id:"cloister-south",label:"Arcada do retorno",bounds:rect(-12.1,12.1,10.1,14.6),x:0,z:12},
  {id:"cloister-garden",label:"Jardim da fonte",bounds:rect(-12.1,12.1,-10.1,10.1),x:0,z:0}
 ];
-export const cloisterActors=Object.freeze([cloisterReturn,...districtGates,
+export const cloisterActors=Object.freeze([cloisterReturn,...districtGates,CLOISTER_GARDEN_GATE,CLOISTER_WEST_WING_GATE,
  {id:"cloister-reading",label:"Mesa de leitura",x:-14.6,z:-4.4,radius:2.0,message:"As anotações abertas recordam a Orientação: observe a inscrição, confirme a autorização, siga os marcos. A leitura não concede domínio de magia."},
  {id:"cloister-convivio",label:"Banco de convivência",x:14.6,z:5.2,radius:2.0,message:"Estudantes usam o banco sob os arcos para rever o dia. O Claustro é um lugar de descanso e circulação, não uma sala de aula."},
  {id:"cloister-monument",label:"Fonte dos Quatro Arcos",x:0,z:-2.8,radius:2.0,message:"Quatro pequenas lâminas de água apontam para as galerias. A inscrição diz: ‘Observe antes de escolher o caminho.’"},
- {id:"cloister-marker",label:"Marco de direção",x:0,z:-12.1,radius:2.0,message:"Claustro dos Arcos • saída pelo arco sul, de volta ao Pátio da Academia. As demais rotas ainda não foram abertas."}
+ {id:"cloister-marker",label:"Marco de direção",x:0,z:-12.1,radius:2.0,message:"Claustro dos Arcos • pelo sul, Pátio da Academia; pelo portão leste, Jardins; pela porta norte, Ala Oeste. Os outros pátios exigem suas autorizações próprias."}
 ]);
 const fountain={x:0,z:0,w:4.1,d:4.1};
 const marker={x:0,z:-13.65,w:.8,d:.38};
@@ -49,7 +50,7 @@ const contains=(r,x,z,margin=0)=>x>=r.minX-margin&&x<=r.maxX+margin&&z>=r.minZ-m
 export function cloisterBlocked(x,z){return !Number.isFinite(x)||!Number.isFinite(z)||!cloisterPlan.walkable.some(r=>contains(r,x,z,-.34))||cloisterPlan.obstacles.some(r=>contains(r,x,z,.34));}
 export function cloisterLocation(x,z){return zones.find(z0=>contains(z0.bounds,x,z))||zones.at(-1);}
 const palette={stone:"#66766f",trim:"#87928a",dark:"#344952",slate:"#233747",path:"#989a85",moss:"#465a42",soil:"#3c4736",wood:"#77593d",leaf:"#456b48",leaf2:"#71864d",flower:"#b3865d",water:"#37666d",gold:"#bd9457",paper:"#d6c7a3"};
-export function makeCloisterCourt(scene){
+export function makeCloisterCourt(scene,{exteriorLinkAuthorized=false}={}){
  const root=new TransformNode("Claustro dos Arcos | setor",scene),groups=new Map(),roofGroups=new Map();
  function place(mesh,key,x,y,z,rx=0,ry=0,rz=0){
   mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);
@@ -59,6 +60,9 @@ export function makeCloisterCourt(scene){
  }
  function add(mesh,map=groups,key="masonry"){if(!map.has(key))map.set(key,[]);map.get(key).push(mesh);return mesh;}
  function box(key,x,y,z,w,h,d,rx=0,ry=0,rz=0,roof=null){return add(place(MeshBuilder.CreateBox("claustro-part",{width:w,height:h,depth:d},scene),key,x,y,z,rx,ry,rz),roof?roofGroups:groups,roof||"masonry");}
+ // Floor joints keep their exact original top face and finish; omit unseen
+ // subpixel 9mm vertical sides / undersides to fund the paired arch geometry.
+ function joint(key,x,y,z,w,h,d){return add(place(MeshBuilder.CreateGround("claustro joint",{width:w,height:d},scene),key,x,y+h/2,z));}
  function cyl(key,x,y,z,top,bottom,h,tessellation=8,rx=0){return add(place(MeshBuilder.CreateCylinder("claustro-round",{diameterTop:top,diameterBottom:bottom,height:h,tessellation},scene),key,x,y,z,rx));}
  function arch(a,b,y=2.45,roofId){
   // Extruded nine sandstone voussoirs; each span is an actual open arch, not a wall decal.
@@ -77,7 +81,7 @@ export function makeCloisterCourt(scene){
   const side=s<0?"west":"east",gateZ=8.25;
   // Actual side gates are the only authorised sector transitions. The
   // collision boundary remains solid, so no player can walk into empty space.
-  for(const [lo,hi] of [[-14.85,6.65],[9.85,14.85]]){
+  for(const [lo,hi] of (s>0?[[-14.85,-9.4],[-6.2,6.65],[9.85,14.85]]:[[-14.85,6.65],[9.85,14.85]])){
    const mid=(lo+hi)/2,depth=hi-lo;
    box("stone",s*17.72,1.75,mid,.58,3.5,depth,0,0,0,side);box("trim",s*17.72,3.55,mid,.72,.15,depth,0,0,0,side);
   }
@@ -87,7 +91,14 @@ export function makeCloisterCourt(scene){
   for(let j=-2;j<=2;j++)box("dark",s*17.66,1.65,gateZ+j*.53,.15,2.95,.075,0,0,0,side);
   box("gold",s*17.55,1.68,gateZ,.14,.16,2.82,0,0,0,side);
 
-  if(s<0)box("stone",0,1.75,s*14.72,35.8,3.5,.56,0,0,0,"north");else for(const x of [-10,10])box("stone",x,.7,14.72,16,1.4,.56,0,0,0,"south");
+  if(s<0){for(const [a,b] of [[-17.9,-12.1],[-8.9,17.9]])box("stone",(a+b)/2,1.75,-14.72,b-a,3.5,.56,0,0,0,"north");}
+  else{for(const x of [-10,10])box("stone",x,.7,14.72,16,1.4,.56,0,0,0,"south");}
+  if(s>0)exteriorGateParts(CLOISTER_GARDEN_GATE,(k,x,y,z,w,h,d)=>box(k,x,y,z,w,h,d,0,0,0,"east"),{open:exteriorLinkAuthorized});
+  else exteriorGateParts(CLOISTER_WEST_WING_GATE,(k,x,y,z,w,h,d)=>box(k,x,y,z,w,h,d,0,0,0,"north"),{open:exteriorLinkAuthorized});
+  // Matching short vestibules ground both thresholds. They extend only
+  // outside the established collision boundary; streaming begins before it.
+  if(s>0){box("stone",18.35,-.20,-7.8,1.55,.40,3.80,0,0,0,"east");for(const dz of [-1.76,1.76])box("stone",18.27,.43,-7.8+dz,1.40,.86,.34,0,0,0,"east");}
+  else{box("stone",-10.5,-.20,-15.6,3.85,.40,1.90,0,0,0,"north");for(const dx of [-1.77,1.77])box("stone",-10.5+dx,1.38,-15.55,.34,2.76,1.80,0,0,0,"north");box("slate",-10.5,3.20,-15.55,3.90,.20,1.9,0,0,0,"north");}
  }
  // The previous south beam would visually close the gate; use a separate
  // arch entry before the two low parapets (the return is a sector interaction).
@@ -96,16 +107,16 @@ export function makeCloisterCourt(scene){
  // medieval masonry rhythm without props or new collision.
  for(let z=-10.3,i=0;z<=10.5;z+=1.15,i++){
   if(Math.abs(z)<2.5)continue;
-  box("stone",0,.044,z,4.66,.009,.035);
-  box("stone",(i%2?-.65:.70),.045,z+.54,.035,.009,1.08);
+  joint("stone",0,.044,z,4.66,.009,.035);
+  joint("stone",(i%2?-.65:.70),.045,z+.54,.035,.009,1.08);
  }
  for(let x=-11.8,i=0;x<=11.9;x+=1.15,i++){
   if(Math.abs(x)<2.5)continue;
-  box("stone",x,.047,0,.035,.009,4.66);
-  box("stone",x+.54,.048,(i%2?-.65:.70),1.08,.009,.035);
+  joint("stone",x,.047,0,.035,.009,4.66);
+  joint("stone",x+.54,.048,(i%2?-.65:.70),1.08,.009,.035);
  }
  for(const s of [-1,1]){
-  box("trim",s*2.37,.047,0,.065,.009,20.5);box("trim",0,.05,s*2.37,25.9,.009,.065);
+  joint("trim",s*2.37,.047,0,.065,.009,20.5);joint("trim",0,.05,s*2.37,25.9,.009,.065);
   for(const z of [-5,5]){
    // Amber-glass wall lights are purely baked colour; no new active lights.
    box("dark",s*17.39,2.37,z,.20,.52,.37,0,0,0,s<0?"west":"east");
@@ -113,8 +124,8 @@ export function makeCloisterCourt(scene){
   }
  }
  for(const s of [-1,1])for(let i=0;i<23;i++){
-  const z=-13.6+i*1.2;box("stone",s*15.6,.035,z,4.48,.009,.035);
-  const x=-12+i*1.1;box("stone",x,.041,s*12.65,.035,.009,4.35);
+  const z=-13.6+i*1.2;joint("stone",s*15.6,.035,z,4.48,.009,.035);
+  const x=-12+i*1.1;joint("stone",x,.041,s*12.65,.035,.009,4.35);
  }
  for(const c of columns){
   box("dark",c.x,.12,c.z,.67,.24,.67);box("stone",c.x,.36,c.z,.51,.24,.51);

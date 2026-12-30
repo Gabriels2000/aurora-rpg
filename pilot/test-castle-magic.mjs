@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {NullEngine,Scene,TransformNode} from "@babylonjs/core";
 import {CASTLE_MAGIC_TARGETS,castleMagicAction,castleMagicCoherent,validCastleMagic,castleMagicNotes} from "./src/castle-magic-progress.js";
+import {SUPERVISED_RESPONSE_DELAY_MS} from "./src/practice-visual-effects.js";
 import {mountCastleMagic} from "./src/castle-magic-world.js";
 import {planLote8Magic,canPresentLote8Magic} from "./src/lote8-magic-intent.js";
 import {blocked,hallLocation} from "./src/reception.js";
@@ -43,6 +44,9 @@ for(const t of CASTLE_MAGIC_TARGETS){
  record=result.record;assert(castleMagicCoherent(record,base.spellPractice,facts));
  assert(!castleMagicAction(record,base.spellPractice,facts,action).changed);
 }
+const legacy={version:1,completed:CASTLE_MAGIC_TARGETS.slice(0,3).map(t=>t.id)};
+assert(castleMagicCoherent(legacy,base.spellPractice,facts));assert.deepEqual(normalizeNarrativeProgress({...base,castleMagic:legacy},facts).castleMagic,legacy);
+for(const t of CASTLE_MAGIC_TARGETS.slice(3)){const action={type:"cast",actor:t.id,spell:t.spell,room:t.room,position:{x:t.x,y:0,z:t.z}};assert(!castleMagicAction(undefined,{version:1,completed:["ventus","motus","aqua"]},facts,action).changed);assert(!castleMagicAction(undefined,base.spellPractice,{...facts,practiceLessons:facts.practiceLessons.filter(id=>id!==t.spell)},action).changed);}
 states.castleMagic=record;
 assert(narrativeProgressCoherent(states,facts));assert.deepEqual(normalizeNarrativeProgress(states,facts).castleMagic,record);
 const restored=JSON.parse(JSON.stringify({format:"Aurora.1",records:[position,{...story,narrativeProgress:states},wallet,null,null]}));
@@ -50,15 +54,21 @@ assert(validatePortableJourney(restored));assert.throws(()=>validatePortableJour
 assert(!validCastleMagic({version:1,completed:[record.completed[0],record.completed[0]]}));
 assert(!validCastleMagic({version:1,completed:["unknown"]}));
 assert.deepEqual(normalizeNarrativeProgress({...states,castleMagic:{version:1,completed:["unknown"]}},facts).spellPractice,states.spellPractice);
-assert.equal(castleMagicNotes(record).length,3);assert.equal(narrativeView(states,facts).fieldNotes.length,3);assert.equal(recordedAtlasDiscoveries({castleMagic:record}).length,3);assert.deepEqual(recordedAtlasDiscoveries(),[]);
+assert.equal(castleMagicNotes(record).length,CASTLE_MAGIC_TARGETS.length);assert.equal(narrativeView(states,facts).fieldNotes.length,CASTLE_MAGIC_TARGETS.length);assert.equal(recordedAtlasDiscoveries({castleMagic:record}).length,CASTLE_MAGIC_TARGETS.length);assert.deepEqual(recordedAtlasDiscoveries(),[]);
 const engine=new NullEngine(),scene=new Scene(engine),root=new TransformNode("parent",scene);
 for(const room of ["hall","garden"]){
  const world=mountCastleMagic(scene,root,room),expected=CASTLE_MAGIC_TARGETS.filter(t=>t.room===room);
  assert.equal(world.actors.length,expected.length);assert(world.snapshot().triangles<1200&&world.snapshot().meshes<=expected.length*3);
  assert(scene.lights.length===0&&scene.textures.length===0);
- for(const t of expected){world.animate(t.id,0);world.update(675);assert.equal(world.snapshot().entries.find(e=>e.id===t.id).amount,.5);world.update(1350);assert.equal(world.snapshot().entries.find(e=>e.id===t.id).amount,1);}
- world.refresh(undefined);assert(world.snapshot().entries.every(e=>e.amount===0));world.refresh(record);assert(world.snapshot().entries.every(e=>e.amount===1));
+ for(const t of expected){
+  const initial=world.snapshot().entries.find(e=>e.id===t.id),delay=["refectio_minor","aeris_levitas"].includes(t.spell)?SUPERVISED_RESPONSE_DELAY_MS:0;world.animate(t.id,0);if(delay){world.update(delay-1);assert.equal(world.snapshot().entries.find(e=>e.id===t.id).amount,0);}world.update(delay+675);
+  const midway=world.snapshot().entries.find(e=>e.id===t.id);assert.equal(midway.amount,.5);
+  world.update(delay+1350);const final=world.snapshot().entries.find(e=>e.id===t.id);assert.equal(final.amount,1);
+  if(t.spell==="refectio_minor"){assert(initial.fragmentGap>.4&&midway.fragmentGap>.18&&midway.fragmentGap<.24);assert(final.fragmentGap<.001&&final.fragmentCount===3);}
+  if(t.spell==="aeris_levitas"){assert(midway.level>.23);assert(final.level<.001&&final.peakHeight>.23&&final.markY>.21);}
+ }
+ world.refresh(undefined);assert(world.snapshot().entries.every(e=>e.amount===0));world.refresh(record);assert(world.snapshot().entries.every(e=>e.amount===1));for(const e of world.snapshot().entries){if(e.id==="castle-refectio-reading-disc")assert(e.fragmentGap<.001);if(e.id==="castle-aeris-calibration")assert(e.level<.001&&e.markY>.21);}
  world.dispose();assert.equal(scene.meshes.length,0);assert.equal(scene.materials.length,0);
 }
 engine.dispose();
-console.log("CASTLE_MAGIC_3_AUTHORIZED_ENVIRONMENTAL_TARGETS_ROUTE_OBSTACLE_SAVE_ATLAS_DISPOSAL_PASS");
+console.log("CASTLE_MAGIC_5_AUTHORIZED_ENVIRONMENTAL_TARGETS_ROUTE_OBSTACLE_SAVE_ATLAS_DISPOSAL_PASS");

@@ -2,6 +2,7 @@
 // These are invented symbols, not a chemical recipe or real substances.
 export const POTION_LESSON_ID="y1_pocoes_01";
 export const POTION_MEASURES_ID="y1_pocoes_02";
+export const POTION_IDENTIFY_ID="y1_pocoes_03";
 export const POTION_ROOM="laboratorio_de_pocoes";
 export const POTION_SECTOR="academic-floor-5";
 export const POTION_TOTAL=6;
@@ -35,17 +36,29 @@ const measureText=[
 const measureSuccess=[
  "Cartão didático: três marcas da escala A; depois duas marcas da escala B, em fichas separadas. Cada toque no medidor desloca uma marca; observe a régua.", "Escala A selecionada. Indicador na posição inicial.", "Indicador avançou uma marca A.", "Indicador avançou uma marca A.", "Indicador chegou à última marca solicitada. Confira o instrumento.", "Medida A conferida; leve o registro à bandeja.", "Ficha A arquivada. Escolha uma ficha B nova.", "Escala B selecionada. Indicador zerado para a nova ficha.", "Indicador avançou uma marca B.", "Marca B ajustada. Observe o instrumento.", "Medida B conferida; leve seu registro até a bandeja.", "Duas fichas arquivadas separadamente. Ainda falta deixar a bancada em repouso.", "Medidas verificadas e utensílio devolvido. A bancada está pronta para outro estudante; retorne à avaliação de Ashcombe."
 ];
+// Identification compares the canonical circle/O, diamond/B and deliberately
+// conflicting circle/B study labels; all bottles stay sealed and inanimate.
+export const POTION_IDENTIFY_ACTIONS=Object.freeze([POTION_ACTORS.card,POTION_ACTORS.a,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.pot,POTION_ACTORS.a,POTION_ACTORS.b,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.pot,POTION_ACTORS.b,POTION_ACTORS.decoy,POTION_ACTORS.card]);
+export const POTION_IDENTIFY_TOTAL=POTION_IDENTIFY_ACTIONS.length;
+const identifyText=["Leia o índice de classificação na mesa.","Procure a ficha com círculo azul e etiqueta O.","Leve o frasco fechado ao suporte de classificação.","Compare a forma e a etiqueta com o índice no instrumento.","Recolha o frasco conferido.","Devolva-o à bancada de origem.","Procure o losango cinza com etiqueta B.","Leve o segundo frasco fechado ao suporte.","Confira forma e etiqueta no instrumento.","Recolha-o após a conferência.","Devolva o frasco à bancada original.","Examine o exemplar de sinais divergentes.","Leve-o exclusivamente à bandeja separada de conferência."];
+const identifySuccess=["Índice: círculo azul + O identifica Orvalina; losango cinza + B identifica Bruma. A forma e a etiqueta devem concordar. Não abra os recipientes.","Exemplar com círculo azul e O recolhido. Compare ambos os sinais na bancada de classificação.","Frasco fechado encaixado no suporte. Verifique o índice no instrumento.","Círculo azul e O correspondem à Orvalina. Recolha o exemplar e conserve a identificação.","Orvalina conferida em mãos.","Orvalina devolvida, sem mistura.","Exemplar com losango cinza e B recolhido.","Bruma fechada no suporte. Compare a identificação.","Losango cinza e B correspondem à Bruma. Recolha o exemplar.","Bruma conferida em mãos.","Bruma devolvida, sem mistura.","Este exemplar mostra círculo azul mas etiqueta B. Conserve-o fechado, isolado dos confirmados, na bandeja de conferência.","Orvalina e Bruma identificadas e devolvidas; exemplar divergente separado para Ashcombe. Retorne à avaliação."];
 export function validPotionPractice(record,records={}){
  if(record===undefined)return true;
  if(!record||typeof record!=="object"||Array.isArray(record)||record.version!==1||!Number.isInteger(record.step)||record.step<0||record.step>POTION_TOTAL)return false;
- const hasMeasure=Object.hasOwn(record,"measureStep");
- if(Object.keys(record).length!==(hasMeasure?3:2)||(!hasMeasure&&record.step===0))return false;
+ const hasMeasure=Object.hasOwn(record,"measureStep"),hasIdentify=Object.hasOwn(record,"identifyStep");
+ if(Object.keys(record).length!==2+Number(hasMeasure)+Number(hasIdentify)||(!hasMeasure&&!hasIdentify&&record.step===0))return false;
  if(record.step>0&&!(records[POTION_LESSON_ID]?.stage>=3))return false;
- return !hasMeasure||(Number.isInteger(record.measureStep)&&record.measureStep>=1&&record.measureStep<=POTION_MEASURE_TOTAL&&records[POTION_LESSON_ID]?.stage===8&&records[POTION_MEASURES_ID]?.stage>=3);
+ if(hasMeasure&&!(Number.isInteger(record.measureStep)&&record.measureStep>=1&&record.measureStep<=POTION_MEASURE_TOTAL&&records[POTION_LESSON_ID]?.stage===8&&records[POTION_MEASURES_ID]?.stage>=3))return false;
+ return !hasIdentify||(Number.isInteger(record.identifyStep)&&record.identifyStep>=1&&record.identifyStep<=POTION_IDENTIFY_TOTAL&&records[POTION_LESSON_ID]?.stage===8&&records[POTION_MEASURES_ID]?.stage===8&&records[POTION_IDENTIFY_ID]?.stage>=3);
 }
 export const potionPracticeAuthorized=(progress,events)=>validPotionPractice(progress?.potionPractice,progress?.records)&&(progress?.potionPractice===undefined||events?.includes("botany-orientation")===true);
 export function potionPracticeView(progress,id=POTION_LESSON_ID){
  const record=validPotionPractice(progress?.potionPractice,progress?.records)?progress?.potionPractice:undefined;
+ if(id===POTION_IDENTIFY_ID){
+  const ready=progress?.records?.[POTION_LESSON_ID]?.stage===8&&progress?.records?.[POTION_MEASURES_ID]?.stage===8&&progress?.records?.[id]?.stage>=3,step=record?.identifyStep??0;
+  const carried=[2,5].includes(step)?"a":[7,10].includes(step)?"b":step===12?"decoy":null,placed=[3,4].includes(step)?"a":[8,9].includes(step)?"b":null;
+  return {lesson:id,ready,step,total:POTION_IDENTIFY_TOTAL,done:step===POTION_IDENTIFY_TOTAL,carried,placed,confirmed:step>=9?2:step>=4?1:0,quarantined:step===POTION_IDENTIFY_TOTAL,next:POTION_IDENTIFY_ACTIONS[step]??null,objective:!ready?"Conclua Utensílios e Medidas e estude a introdução de Identificação de Ingredientes.":step===POTION_IDENTIFY_TOTAL?"Fichas identificadas, devolvidas e divergência separada.":identifyText[step]};
+ }
  if(id===POTION_MEASURES_ID){
   const ready=progress?.records?.[POTION_LESSON_ID]?.stage===8&&progress?.records?.[id]?.stage>=3,step=record?.measureStep??0;
   const scale=step>=POTION_MEASURE_TOTAL?null:step>=8?"b":step>=2?"a":null,marks=step>=POTION_MEASURE_TOTAL?0:step>=8?Math.min(2,step-8):step>=2?Math.min(3,step-2):0;
@@ -55,8 +68,8 @@ export function potionPracticeView(progress,id=POTION_LESSON_ID){
  return {lesson:POTION_LESSON_ID,ready,step,total:POTION_TOTAL,done:step===POTION_TOTAL,carried:step===2?"a":step===4?"b":null,next:actions[step]??null,objective:!ready?"Conclua as três primeiras etapas teóricas de Segurança no Laboratório.":step===POTION_TOTAL?"Prática física verificada e registrada.":descriptions[step]};
 }
 export function activePotionPracticeView(progress){
- const measures=potionPracticeView(progress,POTION_MEASURES_ID);
- const safety=potionPracticeView(progress);
+ const identity=potionPracticeView(progress,POTION_IDENTIFY_ID),measures=potionPracticeView(progress,POTION_MEASURES_ID),safety=potionPracticeView(progress);
+ if(identity.ready&&(!identity.done||progress.records[POTION_IDENTIFY_ID]?.stage!==8||measures.done&&safety.done))return identity;
  return measures.ready&&(!measures.done||progress.records[POTION_MEASURES_ID]?.stage!==8||safety.done)?measures:safety;
 }
 const contain=(r,x,z,margin=0)=>x>=r.minX+margin&&x<=r.maxX-margin&&z>=r.minZ+margin&&z<=r.maxZ-margin;
@@ -88,12 +101,13 @@ export function applyPotionLabAction(progress,{registered=false,events=[],actorI
  const span=Math.hypot(position.x-actor.x,position.z-actor.z);
  for(let n=1;n<Math.ceil(span/.12);n++){const t=n/Math.ceil(span/.12);if(isBlocked(position.x+(actor.x-position.x)*t,position.z+(actor.z-position.z)*t))return fail("O caminho até o instrumento está bloqueado.");}
  if(view.done)return {handled:true,changed:false,ok:true,completed:true,progress,message:"Esta prática física já está registrada. Nenhuma conquista duplicada."};
- if(actorId===POTION_ACTORS.decoy)return fail("O frasco sem identificação não consta da ficha. Deixe-o na bancada.");
+ if(actorId===POTION_ACTORS.decoy&&view.lesson!==POTION_IDENTIFY_ID)return fail("O frasco sem identificação não consta da ficha. Deixe-o na bancada.");
  if(actorId!==view.next){
   // The card can be re-read without advancing, supporting interrupted play.
-  if(actorId===POTION_ACTORS.card&&view.step>0)return {handled:true,changed:false,ok:true,progress,message:(view.lesson===POTION_MEASURES_ID?measureSuccess[0]:success[0])+" "+view.objective};
+  if(actorId===POTION_ACTORS.card&&view.step>0)return {handled:true,changed:false,ok:true,progress,message:(view.lesson===POTION_IDENTIFY_ID?identifySuccess[0]:view.lesson===POTION_MEASURES_ID?measureSuccess[0]:success[0])+" "+view.objective};
   return fail("Ainda não é o momento desse instrumento. Observe o registro atual: "+view.objective);
  }
- const step=view.step+1,measure=view.lesson===POTION_MEASURES_ID,record=measure?{version:1,step:progress.potionPractice?.step??0,measureStep:step}:{...progress.potionPractice,version:1,step};
- return {handled:true,changed:true,ok:true,completed:step===view.total,progress:{...progress,potionPractice:record},record,lesson:view.lesson,action:actorId,step,message:(measure?measureSuccess:success)[view.step]};
+ const step=view.step+1,measure=view.lesson===POTION_MEASURES_ID,identify=view.lesson===POTION_IDENTIFY_ID;
+ const record={...progress.potionPractice,version:1,step:progress.potionPractice?.step??0,...(identify?{identifyStep:step}:measure?{measureStep:step}:{step})};
+ return {handled:true,changed:true,ok:true,completed:step===view.total,progress:{...progress,potionPractice:record},record,lesson:view.lesson,action:actorId,step,message:(identify?identifySuccess:measure?measureSuccess:success)[view.step]};
 }

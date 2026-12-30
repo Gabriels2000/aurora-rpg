@@ -1,3 +1,4 @@
+import {GARDEN_CLOISTER_GATE,exteriorGateParts} from "./exterior-link-routes.js";
 import {greenhouseFixtureType,greenhouseFixtureArt,foldedLeafGeometry} from "./lote8-greenhouse-model-art.js";
 import {GARDEN_RESERVE_BOUNDS,RESERVE_WALKABLE,RESERVE_OBSTACLES,RESERVE_WATER_AREAS,RESERVE_ACTORS,MONUMENTAL_BRIDGE,reserveLocation} from "./garden-reserve-plan.js";
 import {createBotanicalReserveController} from "./garden-reserve-render.js";
@@ -42,7 +43,7 @@ export function recoverGardenGatewayPosition(x,z,blocked){
 }
 export const GARDEN_GATE_OPEN_MS=560;
 
-export const gardenActors=Object.freeze([gardenReturn,...greenhouses.map((g,i)=>Object.freeze({...g,z:-2.1,radius:2.1,
+export const gardenActors=Object.freeze([gardenReturn,GARDEN_CLOISTER_GATE,...greenhouses.map((g,i)=>Object.freeze({...g,z:-2.1,radius:2.1,
   message:["Estufa de Botânica • Bancadas de observação e mudas de estudo. As atividades práticas serão orientadas pela professora Lysandra Florent.","Estufa de Ervas • Fileiras de vasos e plantas aromáticas. Aproxime-se para observar; os materiais ainda não podem ser coletados.","Estufa de Coleções • Plantas de diferentes habitats são preservadas aqui. O ingresso na estufa não libera os segredos dos anos futuros."][i]})),...gardenExpansionActors,...RESERVE_ACTORS]);
 export function gardenAuthorized(story,wallet){
   return story?.questStep===6 && story.registration===5 && story.spellUnlocked===true &&
@@ -62,7 +63,7 @@ export const gardenPlan=Object.freeze({
   walkable:[...greenhouses.map(({x})=>rect(x-5.3,x+5.3,-7.2,7.2)),...bridges.map(b=>rect(b.x-b.width/2,b.x+b.width/2,b.z-b.depth/2,b.z+b.depth/2)),...gardenExpansion.walkable,...RESERVE_WALKABLE],
   obstacles:[...greenhouseWalls,...planters.map(p=>rect(p.x-.62,p.x+.62,p.z-.87,p.z+.87)),...gardenExpansion.obstacles,...RESERVE_OBSTACLES],
   waterAreas:RESERVE_WATER_AREAS,
-  anchors:Object.fromEntries([...greenhouses,...bridges,...gardenExpansionActors,...gardenExpansion.bridges,...RESERVE_ACTORS,MONUMENTAL_BRIDGE,gardenReturn].map(a=>[a.id,a]))
+  anchors:Object.fromEntries([...greenhouses,...bridges,...gardenExpansionActors,...gardenExpansion.bridges,...RESERVE_ACTORS,MONUMENTAL_BRIDGE,gardenReturn,GARDEN_CLOISTER_GATE].map(a=>[a.id,a]))
 });
 export function gardenBlocked(x,z){
   const contains=(r,m)=>x>=r.minX-m&&x<=r.maxX+m&&z>=r.minZ-m&&z<=r.maxZ+m;
@@ -162,7 +163,7 @@ export function makeGardenGateway(scene){
  const status=()=>({state,progress,hinges:hinges.map(h=>h.pivot.rotation.y),triangles:[staticBatch,...hinges.map(h=>h.mesh)].reduce((n,m)=>n+m.getTotalIndices()/3,0),drawGroups:3});
  return {root,batch:staticBatch,leaves:hinges.map(h=>h.mesh),open,close,update,status,dispose(){root.dispose(false,false);mat.dispose(false,false);}};
 }
-export function makeGreenhouseGarden(scene){
+export function makeGreenhouseGarden(scene,{exteriorLinkAuthorized=false}={}){
   const root=new TransformNode("Jardins • três estufas e pontes",scene),groups=new Map(),overhead=[];
   const finish=(name,hex)=>{const m=new StandardMaterial(name,scene);m.diffuseColor=Color3.FromHexString(hex);m.specularColor=new Color3(.08,.08,.08);groups.set(m,[]);return m;};
   const moss=finish("Musgo","#486a4f"),stone=finish("Cantaria","#84918b"),wood=finish("Cedro","#76533a"),iron=finish("Ferro","#31444a"),water=finish("Canal","#345c67"),glass=finish("Painel translúcido","#91b8af");
@@ -317,6 +318,11 @@ export function makeGreenhouseGarden(scene){
       box(wood,b.x,-.18,z,b.width,.26,.22);
     }
   }
+  // West-side gate joins the existing greenhouse platform; short grounded
+  // framing stays wholly beyond its legacy walkable edge, no added collision.
+  box(stone,-20.54,-.28,4.5,.48,.55,5.20);
+  for(const [a,b] of [[1.9,2.74],[6.26,7.1]]){box(stone,-20.48,.54,(a+b)/2,.34,1.08,b-a);box(wood,-20.48,1.10,(a+b)/2,.41,.10,b-a+.04);}
+  exteriorGateParts(GARDEN_CLOISTER_GATE,(m,x,y,z,w,h,d)=>box(m,x-.12,y,z,w,h,d),{open:exteriorLinkAuthorized,stone,trim:wood,iron,crest:bloom});
   renderGardenExpansion({materials:{moss,stone,wood,iron,water,glass,soil,fern,bloom,leafLight,petal},box,cylinder,leaf,roofBeam});
   for(const [m,parts] of groups){
     if(!parts.length)continue;

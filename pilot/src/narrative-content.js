@@ -29,7 +29,7 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch03_clarus","A lição de Clarus","Domine as dez primeiras aulas canônicas de Magia, incluindo Clarus na décima.",["clarusDone"],["aelFound"]),
       m("y1_ch03_glyph","A segunda leitura do medalhão","Depois de dominar Clarus e registrar Ael, use Clarus para revelar Lun no medalhão.",["lunFound"],["aelFound","clarusDone"])
     ],[
-      m("y1_ch03_patrol","As regras da ronda","Conhecer as regras de circulação noturna e obter autorização de pesquisa."),
+      m("y1_ch03_patrol","As regras da ronda","Consulte o quadro da Orientação Acadêmica, confira horário e percurso, demonstre o ponto de espera no pátio e apresente o pedido a Elowen, sem liberar a noite.",["patrolDone"],["researchAuthorized","libraryAuthorized"]),
       m("y1_ch03_notebook","O desenho do sinal","Depois de revelar Ael e Lun, volte ao medalhão, confira as silhuetas, copie os traços e registre a procedência sem atribuir novos poderes.",["signalNotebookDone"],["aelFound","lunFound","clarusDone","researchAuthorized"])
     ]),
     ch("y1_ch04","As vozes do castelo",[

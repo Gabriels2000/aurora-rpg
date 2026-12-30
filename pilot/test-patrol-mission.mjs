@@ -1,0 +1,37 @@
+import assert from "node:assert/strict";
+import {patrolFixture} from "./patrol-fixture.mjs";
+import {patrolAction,patrolDone,patrolBoardActor,PATROL_SECTOR,PATROL_MISSION} from "./src/lote8-year1-mission-patrol.js";
+import {narrativeFacts,narrativeProgressCoherent,normalizeNarrativeProgress,narrativeView,applyResearchAction} from "./src/narrative-engine.js";
+import {campaignView,campaignAction,CAMPAIGN_COUNTS} from "./src/lote8-campaign.js";
+import {validatePortableJourney} from "./src/journey.js";
+import {academicPlan,academicBlocked} from "./src/academic-sectors.js";
+import {academicStateFromSave} from "./src/academic-access.js";
+const f=patrolFixture(),{story,wallet,position,board}=f,p0=structuredClone(story.narrativeProgress),facts=narrativeFacts(story,wallet);
+let p=structuredClone(p0);
+const plan=academicPlan(PATROL_SECTOR,academicStateFromSave(story,wallet)),block=(x,z)=>academicBlocked(plan.id,x,z,plan),mural={id:"mural",x:8.6,z:-.2,radius:1.5},mentor={id:"elowen",x:0,z:-1.5,radius:2.2},courtBlock=(x,z)=>Math.abs(x)<.92&&Math.abs(z+1.5)<.92;
+function action(a,type,route,room=a===board?PATROL_SECTOR:"court",pos={x:a.x,z:a.z,y:0}){
+ const r=patrolAction(p.patrolBriefing,p,facts,{actor:a,type,plan:route,room,position:pos},room===PATROL_SECTOR?block:courtBlock);if(r.changed)p={...p,patrolBriefing:r.record};return r;
+}
+const file=()=>({format:"Aurora.1",records:[position,{...story,narrativeProgress:p},wallet,null,null]});
+assert.equal(CAMPAIGN_COUNTS.structured,44);assert(campaignAction(undefined,story,wallet,{type:"focus",missionId:PATROL_MISSION}).ok);
+assert(!patrolBoardActor({...plan,accessible:false},block));
+assert(!action(board,"interact",null,PATROL_SECTOR,{x:0,z:0,y:0}).handled);
+assert(!action(board,"interact",null,"court").handled);
+assert(!action(board,"interact",null,PATROL_SECTOR,{x:board.x,z:board.z,y:3}).handled);
+assert(!action(mural,"interact").changed);assert(!action(mentor,"request",null,"court",{x:1.25,z:-1.5,y:0}).changed);
+assert(action(board,"interact").changed);
+assert(!action(board,"submit",{hour:"22",route:"tower"}).changed);
+assert(!action(mural,"interact").changed);
+assert(action(board,"submit",{hour:"21",route:"court-supervised"}).changed);
+assert(!action(mentor,"request",null,"court",{x:1.25,z:-1.5,y:0}).changed);
+assert(action(mural,"interact").changed);assert(!action(mentor,"request",null,"court",{x:5,z:-1.5,y:0}).handled);
+assert(action(mentor,"request",null,"court",{x:1.25,z:-1.5,y:0}).completed);
+assert(patrolDone(p.patrolBriefing));assert(!action(mentor,"request",null,"court",{x:1.25,z:-1.5,y:0}).changed);
+assert.deepEqual(p.research,p0.research);assert(!p.research.night);assert(!applyResearchAction(p,facts,{actor:"elowen",type:"answer",choice:"wait-night"}).changed);
+assert(narrativeProgressCoherent(p,facts));assert.deepEqual(normalizeNarrativeProgress(p,facts),p);assert(validatePortableJourney(file()));
+assert(narrativeView(p,facts).fieldNotes.some(n=>n.title.includes("ronda")));
+assert.equal(campaignView({...story,narrativeProgress:p},wallet).chapters[2].side[0].status,"complete");
+const bad=structuredClone(file());bad.records[1].narrativeProgress.patrolBriefing.plan.hour="19";assert.throws(()=>validatePortableJourney(bad),/incompatível/);assert(!normalizeNarrativeProgress(bad.records[1].narrativeProgress,facts).patrolBriefing);
+const skip=structuredClone(file());skip.records[1].narrativeProgress.patrolBriefing.events.splice(1,1);assert.throws(()=>validatePortableJourney(skip),/incompatível/);
+const unlicensed=structuredClone(file());delete unlicensed.records[1].academicAccess;assert.throws(()=>validatePortableJourney(unlicensed),/incompatível/);
+console.log("PATROL_PHYSICAL_BOARD_COURTYARD_ELowen_CAUSAL_SAVE_NO_NIGHT_GRANT_PASS");
