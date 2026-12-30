@@ -39,6 +39,52 @@ function partsKit(scene){
  function shape(name,rings,n,hex,opts){const m=loft(scene,name,rings,n,hex,opts);parts.push(m);return m;}
  return {parts,ell,box,pipe,shape};
 }
+// The rear yoke has two central facets. Stitch just above their surface,
+// respecting the taper from the shoulder seam to the collar.
+function embroidery(scene,key,accent,shoulder){
+ const points=[],indices=[],colors=[];
+ const rear=(x,y)=>{
+  const t=(y-1.28)/.15;
+  const width=shoulder+.024+t*(shoulder*.96+.014-shoulder-.024);
+  const depth=.224-.02*t;
+  return -depth*(1-Math.abs(x)*Math.tan(Math.PI/14)/width)-.004;
+ };
+ function stitch(x,y,u,v,width=.012){
+  const len=Math.hypot(u-x,v-y),dx=(v-y)*width/(2*len),dy=(x-u)*width/(2*len);
+  const start=points.length/3;
+  for(const [a,b,k] of [[x+dx,y+dy,.78],[u+dx,v+dy,.9],[u-dx,v-dy,1.12],[x-dx,y-dy,1.03]]){
+   points.push(a,b,rear(a,b));colors.push(...toned(accent,k));
+  }
+  indices.push(start,start+1,start+2,start,start+2,start+3);
+ }
+ function diamond(x,y,w,h){
+  for(const s of [-1,1]){
+   stitch(x,y+h,x+s*w,y);stitch(x+s*w,y,x,y-h);
+  }
+ }
+ if(key.startsWith("Aurora")){
+  diamond(0,1.36,.045,.059);
+  for(const s of [-1,1])diamond(s*.092,1.36,.026,.034);
+ }else if(key.startsWith("Brumafria")){
+  diamond(0,1.358,.107,.061);diamond(0,1.358,.054,.031);
+ }else if(key.startsWith("Raizalta")||key.startsWith("service-gardener")){
+  stitch(0,1.294,0,1.414);
+  for(const s of [-1,1]){
+   stitch(0,1.304,s*.089,1.36);stitch(s*.089,1.36,0,1.415);
+   stitch(0,1.339,s*.046,1.369,.009);
+  }
+ }else if(key.startsWith("service-nurse")){
+  for(const s of [-1,1])stitch(0,1.36,s*.052,1.36,.027);stitch(0,1.31,0,1.41,.027);
+ }else{
+  // Open folio with twin page edges.
+  for(const s of [-1,1]){
+   for(const y of [1.304,1.33,1.382])stitch(0,y,s*.105,y+.03);
+   stitch(s*.105,1.334,s*.105,1.412);
+  }
+  stitch(0,1.304,0,1.382);
+ }
+ return sculptMesh(scene,"rear embroidery",points,indices,colors);
+}
 export function createNpcBodyParts(scene,key,palette){
  const [robe,complexion,hair,accent]=palette,alt=key.endsWith("-alt"),teacher=key.startsWith("teacher")||key.startsWith("service-"),service=key.startsWith("service-");
  const {parts,ell,box,pipe,shape}=partsKit(scene);
@@ -54,6 +100,7 @@ export function createNpcBodyParts(scene,key,palette){
    }
  });
  shape("shoulder yoke",[[1.28,shoulder+.024,.224],[1.43,shoulder*.96+.014,.204],[1.50,.248,.170],[1.535,.179,.134]],14,"#34404b");
+ parts.push(embroidery(scene,key,accent,shoulder));
  shape("neck",[[1.49,.104,.091],[1.60,.112,.094],[1.65,.087,.087]],10,complexion);
  shape("under collar",[[1.49,.163,.126],[1.545,.145,.123],[1.58,.114,.101]],10,light);
  for(const s of [-1,1]){

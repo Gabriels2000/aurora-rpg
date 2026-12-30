@@ -1,3 +1,4 @@
+import {weave,dress} from "./wardrobe-textile.js";
 import {facultySeatAssignments,staffMealDuty} from "./lote8-faculty-banquet.js";
 import {CLUB_COOP_ROUTE} from "./club-coop-layout.js";
 import {SERVICE_PALETTES,SERVICE_TEAM_COUNTS,SERVICE_STAFF,serviceAssignments} from "./service-staff.js";
@@ -287,6 +288,7 @@ export function citizenScale(person){
 }
 function createMeshPool(scene,root,serviceOnlyKeys=null){
   const mat=new StandardMaterial("População • cores por vértice",scene);mat.diffuseColor=Color3.White();mat.specularColor=Color3.Black();
+  mat.diffuseTexture=weave(scene);
   const at=(m,x,y,z)=>{m.position.set(x,y,z);return m;};
   const sph=(x,y,z,dx,dy,dz)=>at(MeshBuilder.CreateSphere("forma",{diameterX:dx,diameterY:dy,diameterZ:dz,segments:6},scene),x,y,z);
   const cyl=(x,y,z,dt,db,h)=>at(MeshBuilder.CreateCylinder("forma",{diameterTop:dt,diameterBottom:db,height:h,tessellation:8},scene),x,y,z);
@@ -294,7 +296,7 @@ function createMeshPool(scene,root,serviceOnlyKeys=null){
   const colored=(mesh,hex)=>{const c=Color3.FromHexString(hex),a=new Float32Array(mesh.getTotalVertices()*4);for(let i=0;i<a.length;i+=4){a[i]=c.r;a[i+1]=c.g;a[i+2]=c.b;a[i+3]=1;}mesh.setVerticesData(VertexBuffer.ColorKind,a);return mesh;};
   const instanceMatrices=new WeakMap();
   const prepare=(name,parts,capacity)=>{
-    const mesh=Mesh.MergeMeshes(parts,true,true);mesh.name=name;mesh.material=mat;mesh.parent=root;mesh.isPickable=false;mesh.alwaysSelectAsActiveMesh=true;
+    const mesh=Mesh.MergeMeshes(dress(parts),true,true);mesh.name=name;mesh.material=mat;mesh.parent=root;mesh.isPickable=false;mesh.alwaysSelectAsActiveMesh=true;
     mesh.thinInstanceSetBuffer("matrix",new Float32Array(capacity*16),16,false);instanceMatrices.set(mesh,Array.from({length:capacity},()=>Matrix.Identity()));mesh.thinInstanceCount=0;mesh.setEnabled(false);return mesh;
   };
   // Recovered artisanal silhouettes; retain the same instanced batch budget.
@@ -307,7 +309,7 @@ function createMeshPool(scene,root,serviceOnlyKeys=null){
     for(const key of needed){if(body.has(key))continue;
       const slot=slots.find(s=>!needed.has(s.key));if(!slot)throw Error("Service population exceeded body cap");
       if(!templates.has(slot.key))templates.set(slot.key,VertexData.ExtractFromMesh(slot.mesh,false,true));body.delete(slot.key);
-      let data=templates.get(key);if(!data){const m=Mesh.MergeMeshes(createNpcBodyParts(scene,key,PALETTES[key]),true,true);data=VertexData.ExtractFromMesh(m,false,true);templates.set(key,data);m.dispose(false,false);}
+      let data=templates.get(key);if(!data){const m=Mesh.MergeMeshes(dress(createNpcBodyParts(scene,key,PALETTES[key])),true,true);data=VertexData.ExtractFromMesh(m,false,true);templates.set(key,data);m.dispose(false,false);}
       slot.mesh.thinInstanceCount=0;slot.mesh.setEnabled(false);data.applyToMesh(slot.mesh);slot.mesh.thinInstanceRefreshBoundingInfo(true);
       slot.key=key;slot.mesh.name="População • "+key;body.set(key,slot);rebinds++;
     }
@@ -355,7 +357,7 @@ function createMeshPool(scene,root,serviceOnlyKeys=null){
       }
     }
     for(const m of batches)if(m.isEnabled())m.thinInstanceBufferUpdated("matrix");
-  },stats:()=>({batchMeshes:batches.length,serviceTemplateRebinds:rebinds,activeBatches:batches.filter(m=>m.isEnabled()).length,instances:batches.reduce((sum,m)=>sum+m.thinInstanceCount,0),armInstances:arms.thinInstanceCount,propInstances:Object.values(props).reduce((sum,m)=>sum+m.thinInstanceCount,0)}),dispose(){for(const m of batches)m.dispose(false,false);templates.clear();body.clear();mat.dispose();}};
+  },stats:()=>({batchMeshes:batches.length,serviceTemplateRebinds:rebinds,activeBatches:batches.filter(m=>m.isEnabled()).length,instances:batches.reduce((sum,m)=>sum+m.thinInstanceCount,0),armInstances:arms.thinInstanceCount,propInstances:Object.values(props).reduce((sum,m)=>sum+m.thinInstanceCount,0)}),dispose(){for(const m of batches)m.dispose(false,false);mat.diffuseTexture.dispose();templates.clear();body.clear();mat.dispose();}};
 
 }
 // Lightweight floating tome in the portrait gallery, high enough to leave navigation unobstructed.
