@@ -1,3 +1,4 @@
+import {mountScenicGround} from "./scenic-ground.js";
 import {scaleCast,canReviewForm} from "./scales/rehearsal.js";
 import {galleryHeight} from "./scales/fundamental.js";
 import {mountStudentMotion} from "./diorama-motion.js";
@@ -232,6 +233,8 @@ function applyRenderScale(mode) {
 
 
 const scene = new Scene(engine);
+const scenicGround=mountScenicGround(scene);
+scenicGround.set("court",ARRIVAL_EXTENSION_BOUNDS);
 scene.clearColor = new Color4(0.075, 0.13, 0.18, 1);
 scene.fogMode = Scene.FOGMODE_EXP2;
 scene.fogDensity = 0.0038;
@@ -1680,6 +1683,7 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
     if (hasLocalSector() || activeQualityPreset === "low") { system.stop(); system.reset(); }
     else system.start();
   }
+  scenicGround.set(activeRoom(),localPlan()?.bounds??ARRIVAL_EXTENSION_BOUNDS,isInteriorSector());
   scene.fogMode = hasLocalSector() || activeQualityPreset==="low" ? Scene.FOGMODE_NONE : Scene.FOGMODE_EXP2;
   scene.clearColor = isInteriorSector() ? new Color4(.042,.066,.102,1) : (gardenActive||cloisterActive||districtId)?new Color4(.065,.14,.17,1):new Color4(.075,.13,.18,1);
   applyResearchNight();

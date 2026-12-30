@@ -9,7 +9,7 @@ function round(n,tip){
  return shapes.get(key);
 }
 // Flat-shaded, baked edge shading. One vertex stream per architectural layer.
-function layer(scene,parent,name,mat){
+export function layer(scene,parent,name,mat){
  const positions=[],indices=[],colors=[],normals=[];
  function put(shape,x,y,z,w,h,d,hex,angle=0,roll=0){
    const c=Math.cos(angle),s=Math.sin(angle),a=Math.cos(roll),b=Math.sin(roll),base=positions.length/3;
