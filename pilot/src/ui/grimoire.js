@@ -289,16 +289,18 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
   }
   function bestiary(){
     heading("Bestiário","O guia de criaturas e espécimes só revela entradas efetivamente estudadas.","paw");
-    addEntry(panel,{title:"Nenhuma espécie viva registrada",description:"Os modelos de estudo não representam um encontro com uma criatura viva. Nomes e registros de espécies permanecem ocultos até uma observação legítima.",status:"planned",icon:"paw",locked:true});
+    const observed=list(state.narrativeView?.creatureEntries);
+    if(!observed.length)addEntry(panel,{title:"Nenhuma espécie viva registrada",description:"Os modelos de estudo não representam um encontro com uma criatura viva. Nomes e registros de espécies permanecem ocultos até uma observação legítima.",status:"planned",icon:"paw",locked:true});
+    else {const sectionObserved=section("Observações realizadas no mundo");for(const entry of observed){const card=addEntry(sectionObserved,{title:entry.title,description:entry.detail,meta:entry.place,status:"registered",badge:"Observação presencial",icon:"paw"});card.dataset.creatureEncounter=entry.id;}}
     const practice=section("Práticas de estudo supervisionadas");
     const progress=normalizeLessonProgress(state.lessonProgress);
     for(const [i,id] of CREATURE_STUDY_IDS.entries()){
       const view=creatureStudyView(progress,id);const known=view.ready||view.done||view.step>0;
       const card=addEntry(practice,{title:known?CREATURE_EXERCISES[i].title:"Estudo "+(i+1)+" · pendente",description:known?view.step+" / "+view.total+" ações verificadas em réplicas inanimadas. "+view.objective:"Consulte Morgana Whitethorn na estação temporária da Sala de Estudo Silencioso.",status:view.done?"registered":known?"progress":"locked",badge:view.done?"Prática verificada":known?"Em estudo":"Pendente",icon:"paw",locked:!known});card.dataset.creatureStudy=id;
     }
-    const creatures=section("Criaturas desconhecidas · "+glossary.creatures.length+" registros previstos");
+    const unknown=Math.max(0,glossary.creatures.length-observed.length),creatures=section("Criaturas desconhecidas · "+unknown+" registros previstos");
     const grid=el("div","grim-unknown-grid");creatures.append(grid);
-    for(let i=0;i<glossary.creatures.length;i++)addEntry(grid,{title:"Registro desconhecido "+(i+1),icon:"lock",status:"locked",locked:true});
+    for(let i=0;i<unknown;i++)addEntry(grid,{title:"Registro desconhecido "+(i+1),icon:"lock",status:"locked",locked:true});
     const plants=section("Herbário de consulta");
     const entries=list(state.narrativeView?.herbariumEntries);
     if(!entries.length)note(plants,"Nenhum espécime catalogado. A prática introdutória de Herbologia está no caderno de aulas.");

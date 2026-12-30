@@ -1,0 +1,16 @@
+import {MeshBuilder,Mesh,TransformNode,StandardMaterial,Color3,VertexBuffer} from '@babylonjs/core';
+import {createLumifelisMotion,LUMIFELIS_MARKS} from './creature-encounter.js';
+// Temporary authored functional proxy for Codex's eventual rig/GLB.
+// Keep the small visual and actor anchor separate; do not export it as art approval.
+export function mountLumifelisEncounter(scene,parent,blocked,stage,eligible){
+ const motion=createLumifelisMotion({blocked,stage,eligible});if(!motion)return null;
+ const root=new TransformNode('Lumifelis · proxy de comportamento',scene);root.parent=parent;
+ const mat=new StandardMaterial('Lumifelis · material de prova',scene);mat.diffuseColor=Color3.White();mat.specularColor=new Color3(.08,.05,.08);
+ const pieces=[];function part(kind,x,y,z,w,h,d,color,tilt=0){const m=kind==='box'?MeshBuilder.CreateBox('proxy',{size:1},scene):MeshBuilder.CreateSphere('proxy',{diameter:1,segments:6},scene);m.position.set(x,y,z);m.scaling.set(w,h,d);m.rotation.x=tilt;const c=Color3.FromHexString(color),colors=[];for(let i=0;i<m.getTotalVertices();i++)colors.push(c.r,c.g,c.b,1);m.setVerticesData(VertexBuffer.ColorKind,colors);m.computeWorldMatrix(true);pieces.push(m);}
+ const c='#ac95ca';part('sphere',0,.34,0,.46,.39,.81,c);part('sphere',0,.57,.43,.35,.36,.38,c);for(const side of [-1,1]){part('sphere',side*.115,.78,.40,.13,.26,.12,'#d9b7d4',.06);part('sphere',side*.12,.62,.55,.065,.055,.055,'#345767');for(const z of [-.26,.25])part('sphere',side*.14,.105,z,.15,.20,.17,'#8f79b3');}part('sphere',0,.54,-.52,.13,.13,.52,c,-.65);const mesh=Mesh.MergeMeshes(pieces,true,true,undefined,false,true);mesh.parent=root;mesh.material=mat;mesh.isPickable=false;
+ const marker=MeshBuilder.CreateDisc('Marca segura de observação',{radius:.29,tessellation:12},scene);marker.parent=parent;marker.rotation.x=Math.PI/2;const markerMat=new StandardMaterial('Marca · jardim',scene);markerMat.diffuseColor=new Color3(.76,.63,.33);markerMat.specularColor=Color3.Black();marker.material=markerMat;marker.isPickable=false;root.setEnabled(false);marker.setEnabled(false);
+ let status=motion.snapshot(),near=false,disposed=false;
+ function refresh(stage,eligible){motion.refresh(stage,eligible);}
+ function update(position,now){if(disposed)return;status=motion.update(position,now);near=Math.hypot(position.x-status.position.x,position.z-status.position.z)<13;root.position.set(status.position.x,0,status.position.z);root.rotation.y=status.yaw;root.setEnabled(status.available&&near);const a=LUMIFELIS_MARKS[status.stage];marker.setEnabled(!!a&&status.available&&near&&(status.stage===2||status.visible&&status.settled));if(a)marker.position.set(a.x,.045,a.z);}
+ return {refresh,update,get actors(){const a=LUMIFELIS_MARKS[status.stage];return a&&status.available&&near&&(status.stage===2||status.visible&&status.settled)?[a]:[];},status:()=>({...status,proxy:true,active:root.isEnabled()}),dispose(){disposed=true;root.dispose(false,false);marker.dispose();mat.dispose();markerMat.dispose();}};
+}
