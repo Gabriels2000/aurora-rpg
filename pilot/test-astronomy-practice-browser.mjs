@@ -34,7 +34,7 @@ try{
  for(let i=0;i<3;i++){const r=await interact(A.dial);assert.equal(r.save.astronomyPractice.quarter,(i+2)%4);await p.waitForFunction(()=>!window.__auroraDebug.getAstronomyPracticeStatus().animating,undefined,{timeout:15000});if(i===0){await p.reload({waitUntil:"domcontentloaded"});await ready();assert.equal((await read()).lab.practice.quarter,2);}}
  assert.equal((await read()).lab.practice.step,1);for(const a of [A.check,A.east,A.south,A.west])await interact(a);
  await p.setViewportSize({width:1920,height:1080});await p.locator("#renderCanvas").focus();await p.keyboard.press("c");await p.waitForTimeout(500);await premiumCapture(p,"astronomy-oriented-chart");
- await theory(ASTRONOMY_IDS[1],true);const record=(await read()).save;assert.deepEqual(record.astronomyPractice.steps,[4,5,0,0]);assert(ASTRONOMY_IDS.slice(0,2).every(id=>record.records[id].stage===8));
+ await theory(ASTRONOMY_IDS[1],true);const record=(await read()).save;assert.deepEqual(record.astronomyPractice.steps,[4,5,0,0,0,0,0,0]);assert(ASTRONOMY_IDS.slice(0,2).every(id=>record.records[id].stage===8));
  await p.locator("#journeyButton").tap();const [download]=await Promise.all([p.waitForEvent("download"),p.locator("#exportSave").tap()]);const data=JSON.parse(await readFile(await download.path(),"utf8"));assert.deepEqual(data.records[1].lessonProgress.astronomyPractice,record.astronomyPractice);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  console.log("ASTRONOMY_REAL_TOUCH_CHART_ROTATION_GATE_RELOAD_EXPORT_PASS");
 }finally{await writeFile(out+"/report.json",JSON.stringify({samples,errors,external},null,2));await browser.close();}

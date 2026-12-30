@@ -1,3 +1,4 @@
+import {castPose,strokes} from "./spell-motion.js";
 // Phased original effects built on the existing cast-presentation. The old
 // animation group and hand tracking remain the caller's responsibility.
 import {Color3,Mesh,MeshBuilder,PointLight,StandardMaterial,TransformNode,Vector3} from "@babylonjs/core";
@@ -93,14 +94,22 @@ export function createLote8CastPresentation(scene,{reducedMotion=false,getQualit
   if(supervised)practice.update(hand,target,phase,t);
   const where=responding?target:supervised?practice.tip:hand;
   root.position.copyFrom(where);root.position.y+=responding?(supervised&&current==="aqua"?.18*(1-p)+.025:.06):supervised?.02:.14;
+  if(target&&!supervised&&!reducedMotion&&phase.phase==="release"){
+    const q=ease(p);
+    Vector3.LerpToRef(hand,target,q,root.position);
+    root.position.y+=.14-.08*q+strokes[current][4]*Math.sin(Math.PI*q);
+  }
   const spin=reducedMotion?0:t*(current==="ventus"?5:current==="clarus"?1.5:2);
   m.rotation.set(current==="motus"?.10:0,spin,current==="aqua"?.18:0);
   const scale=Math.max(.015,e*(supervised?(responding?.85+.25*p:.35+.25*p):reducedMotion?.85:phase.phase==="response"?1+p*.45:.75+p*.18));
-  m.scaling.setAll(scale);if(current==="aqua")m.scaling.y*=1.15;
-  material.alpha=(supervised?.88:.54)*e;updateLights(hand,target,e,phase.phase);return true;
+  // A single impulse, continuous at both ends of release and impact.
+  const pulse=reducedMotion?0:Math.sin(Math.PI*p)*(phase.phase==="response"?.19:phase.phase==="release"?.10:0);
+  m.scaling.setAll(scale*(1+pulse));if(current==="aqua")m.scaling.y*=1.15;
+  if(responding){m.scaling.y*=1-pulse; m.scaling.x*=1+pulse*.42; m.scaling.z*=1+pulse*.42;}
+  material.alpha=Math.min(1,(supervised?.88:.54)*e*(1+pulse));updateLights(hand,target,e,phase.phase);return true;
  }
  const status=()=>({...base.status(),phase:phase.phase,phaseEnvelope:phase.envelope,pooledLightsEnabled:lightPool.filter(l=>l.isEnabled()).length,
   supplementalMeshes:all.filter(m=>m.isEnabled()).map(m=>m.name),practice:practice.status(),variant:current??base.status().variant});
  function dispose(){if(disposed)return;stop();disposed=true;base.dispose();practice.dispose();root.dispose(false,false);material.dispose();if(ownsLights)for(const l of lightPool)l.dispose();}
- return {root:base.root,targetRoot:base.targetRoot,play,playAuthorized,update,stop,status,dispose};
+ return {pose(bend){if(current&&!reducedMotion)castPose(bend,current,phase.phase,phase.progress);},root:base.root,targetRoot:base.targetRoot,play,playAuthorized,update,stop,status,dispose};
 }

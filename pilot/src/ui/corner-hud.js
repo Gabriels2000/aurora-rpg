@@ -43,6 +43,14 @@ function injectStyles(doc) {
     #${ROOT_ID}[data-hp-state="mid"] .ch-fill{background:linear-gradient(90deg,#a66d2e,#e8b85d)}
     @media(max-width:600px){#${ROOT_ID}{left:calc(8px + env(safe-area-inset-left));bottom:calc(148px + env(safe-area-inset-bottom));min-height:62px;padding:7px 9px;gap:8px;width:min(265px,calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)));border-radius:13px;backdrop-filter:none;box-shadow:0 5px 16px #0006}#${ROOT_ID} .ch-portrait{width:44px;height:44px;flex-basis:44px}#${ROOT_ID} .ch-crest{width:34px;height:40px;flex-basis:34px}#${ROOT_ID} .ch-main{min-width:0;overflow:visible}#${ROOT_ID} .ch-name-row{flex-wrap:wrap;gap:2px 6px}#${ROOT_ID} .ch-name,#${ROOT_ID} .ch-house{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.2}#${ROOT_ID} .ch-name{font-size:12px}#${ROOT_ID} .ch-house{font-size:10px}}
     @media(pointer:coarse) and (min-width:601px){#${ROOT_ID}{bottom:calc(176px + env(safe-area-inset-bottom));width:min(285px,calc(100vw - 28px));min-height:64px}}
+    #${ROOT_ID} .ch-portrait{position:relative}
+    #${ROOT_ID} .ch-change{position:absolute;inset:0;display:grid;place-items:center;background:#341b26;color:#ffb7ac;font:bold 13px system-ui}
+    #${ROOT_ID} .ch-change:empty{display:none}
+    #${ROOT_ID} .ch-change[data-heal=true]{background:#10332f;color:#9ff4cd}
+    #${ROOT_ID}[data-hp-state=normal] .ch-fill{background:linear-gradient(90deg,#35ad9d,#aff5ce)}
+    #${ROOT_ID}[data-hp-state=low] .ch-fill{background:repeating-linear-gradient(120deg,#ff9384 0 4px,#b83745 4px 7px)}
+    #${ROOT_ID}[data-hp-state=low] .ch-hp-value{color:#ffb7ac}
+    #${ROOT_ID}[data-hp-state=low] .ch-portrait{border-color:#ff9384}
     @media(prefers-reduced-motion:reduce){#${ROOT_ID} .ch-fill{transition:none}}
   `;
   doc.head.append(style);
@@ -77,6 +85,9 @@ export function mountCornerHud({ root = document.body, getState = () => ({}), in
   const fill = host.querySelector('[data-role="fill"]');
   const value = host.querySelector('[data-role="value"]');
   const crest = host.querySelector('[data-role="crest"]');
+  const change = doc.createElement("span");
+  change.className = "ch-change";
+  let previousHp, clearChange;
   let state = { ...initialState };
 
   function update(next = {}) {
@@ -90,7 +101,17 @@ export function mountCornerHud({ root = document.body, getState = () => ({}), in
     house.textContent = houseName;
     host.dataset.house=houseName.toLowerCase().replace(/^casa /,"");
     fill.style.width = percent + "%";
-    value.textContent = Math.round(hp) + "/" + Math.round(maxHp);
+    const reading = Math.round(hp) + "/" + Math.round(maxHp);
+    if (value.textContent !== reading) value.textContent = reading;
+    track.setAttribute("aria-valuetext", reading + (percent <= 25 ? " · Vida baixa" : ""));
+    const delta = Math.round(hp) - previousHp;
+    previousHp = Math.round(hp);
+    if (Number.isFinite(delta) && delta !== 0) {
+      clearTimeout(clearChange);
+      change.dataset.heal = String(delta > 0);
+      change.textContent = (delta > 0 ? "+" : "−") + Math.abs(delta);
+      clearChange = setTimeout(() => { change.textContent = ""; }, 1600);
+    }
     track.setAttribute("aria-valuemax", String(Math.round(maxHp)));
     track.setAttribute("aria-valuenow", String(Math.round(hp)));
     host.dataset.hpState = percent <= 25 ? "low" : percent <= 55 ? "mid" : "normal";
@@ -107,10 +128,11 @@ export function mountCornerHud({ root = document.body, getState = () => ({}), in
     } else {
       const fallback = doc.createElement("span");
       fallback.className = "ch-fallback";
-      fallback.textContent = String(state.initials || "✦").slice(0, 2);
+      fallback.textContent = String(state.initials || (percent <= 25 ? "!" : "♥")).slice(0, 2);
       portrait.append(fallback);
     }
 
+    portrait.append(change);
     const crestUrl = typeof state.crestUrl === "string" ? state.crestUrl : "";
     crest.replaceChildren();
     if (crestUrl) {
@@ -145,7 +167,7 @@ export function mountCornerHud({ root = document.body, getState = () => ({}), in
     update,
     getState: () => ({ ...state }),
     setVisible: visible => { host.hidden = !visible; },
-    destroy: () => host.remove(),
+    destroy: () => { clearTimeout(clearChange); host.remove(); },
     element: host
   };
 }

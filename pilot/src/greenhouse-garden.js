@@ -168,7 +168,7 @@ export function makeGreenhouseGarden(scene,{exteriorLinkAuthorized=false}={}){
   const root=new TransformNode("Jardins • três estufas e pontes",scene),groups=new Map(),overhead=[];
   const finish=(name,hex)=>{const m=new StandardMaterial(name,scene);m.diffuseColor=Color3.FromHexString(hex);m.specularColor=new Color3(.08,.08,.08);groups.set(m,[]);return m;};
   const moss=finish("Musgo","#486a4f"),stone=finish("Cantaria","#84918b"),wood=finish("Cedro","#76533a"),iron=finish("Ferro","#31444a"),water=finish("Canal","#345c67"),glass=finish("Painel translúcido","#91b8af");
-  const soil=finish("Terra dos vasos","#403629"),fern=finish("Folhagem fresca","#5b8350"),bloom=finish("Flores dos jardins","#bd8950"),leafLight=finish("Folhas claras","#87a769"),petal=finish("Flores rubras","#a96068");
+  const soil=finish("Terra dos vasos","#403629"),fern=finish("Folhagem fresca","#276658"),bloom=finish("Flores dos jardins","#bd8950"),leafLight=finish("Folhas claras","#74aa86"),petal=finish("Flores rubras","#a96068");
   glass.alpha=.17;glass.backFaceCulling=false;water.specularColor=new Color3(.18,.24,.25);
   glass.emissiveColor=new Color3(.035,.055,.045);
   function place(m,mesh,x,y,z,rx=0,ry=0,rz=0){mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);mesh.material=m;groups.get(m).push(mesh);return mesh;}
@@ -179,6 +179,16 @@ export function makeGreenhouseGarden(scene,{exteriorLinkAuthorized=false}={}){
   function cylinder(m,x,y,z,top,bottom,height,tessellation=8){return place(m,MeshBuilder.CreateCylinder("vaso",{diameterTop:top,diameterBottom:bottom,height,tessellation},scene),x,y,z);}
   function leaf(m,x,y,z,rx,ry,rz,width=.40,height=.62,depth=.11){
     const mesh=MeshBuilder.CreatePolyhedron("folha",{type:1,size:.5,flat:true},scene);
+    // Taper the tip and fold the blade around a raised central vein.
+    const pos=mesh.getVerticesData(VertexBuffer.PositionKind),normals=[];
+    for(let i=0;i<pos.length;i+=3){
+      const t=pos[i+1]+.5;
+      pos[i]*=1-.34*t;
+      pos[i+2]+=.19-.42*Math.abs(pos[i])-.33*t*t;
+    }
+    VertexData.ComputeNormals(pos,mesh.getIndices(),normals);
+    mesh.setVerticesData(VertexBuffer.PositionKind,pos);
+    mesh.setVerticesData(VertexBuffer.NormalKind,normals);
     mesh.scaling.set(width,height,depth);return place(m,mesh,x,y,z,rx,ry,rz);
   }
   for(const {x} of greenhouses){

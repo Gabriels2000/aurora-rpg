@@ -70,6 +70,8 @@ export function mountPotionLabEnvelope(scene,parent,plan){
  // supports physically meet ceiling and side walls, without floating beams.
  for(const t of [-.35,0,.35]){
    const z=cz+d*t;let lx=minX+.1,ly=3.69;
+   box("bronze",cx,4.34,z,.48,.26,.48);
+   box("cream",cx,4.18,z,.28,.18,.28);
    for(let k=1;k<=8;k++){
      const u=k/8,nx=minX+.1+(w-.2)*u,ny=3.69+.87*Math.sin(Math.PI*u);
      strut("beam",lx,ly,nx,ny,z,.25,.32);strut("copper",lx,ly-.10,nx,ny-.10,z+.13,.075,.075);lx=nx;ly=ny;

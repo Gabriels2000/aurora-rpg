@@ -10,7 +10,25 @@ export function mountPortraitPassage(scene,parent,{wood,trim,painting,initialOpe
   const pivot=new TransformNode("Dobradiça da circulação",scene);pivot.parent=root;pivot.position.set(p.x,2.62,z);
   const box=(name,material,x,y,depth,w,h,d)=>{const mesh=MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);mesh.parent=pivot;mesh.position.set(x,y,depth);mesh.material=material;mesh.isPickable=false;return mesh;};
   box("Painel de passagem",wood,0,-1.29,0,p.half*2,2.58,.20);
-  box("Travessa do painel",trim,0,-2.46,.116,p.half*2-.20,.12,.065);
+  // Build in pivot-local space. One brass batch on each leaf, including
+  // the hinge barrels and the raised frame, follows its physical pivot.
+  const fittings=[];
+  function rail(x,y,w,h,angle=0){
+    const m=box("Friso",trim,x,y,portrait?.139:-.139,w,h,.052);
+    m.parent=null;m.rotation.z=angle;fittings.push(m);
+  }
+  for(const side of [-1,1]){
+    rail(side*.984,-1.24,.078,2.18);
+    rail(side*.87,-.14,.115,.115,Math.PI/4);
+    rail(side*.87,-2.37,.115,.115,Math.PI/4);
+    const pin=MeshBuilder.CreateCylinder("Gonzo",{height:.42,diameter:.105,tessellation:10},scene);
+    pin.rotation.z=Math.PI/2;pin.position.set(side*.72,-.056,portrait?.112:-.112);fittings.push(pin);
+  }
+  rail(0,-.18,2.08,.074);
+  rail(0,-2.33,2.08,.074);
+  rail(0,-2.48,2.17,.048);
+  const frame=Mesh.MergeMeshes(fittings,true,true);
+  frame.name="Moldura e dobradiças";frame.material=trim;frame.parent=pivot;frame.isPickable=false;
   if(portrait){
    const picture=MeshBuilder.CreatePlane("Retrato articulado",{width:1.86,height:2.05,sideOrientation:Mesh.DOUBLESIDE},scene);
    picture.parent=pivot;picture.position.set(0,-1.24,.116);picture.material=painting;picture.isPickable=false;
@@ -22,7 +40,10 @@ export function mountPortraitPassage(scene,parent,{wood,trim,painting,initialOpe
  }
  panel(p.portraitZ,true);panel(p.trophyZ,false);
  let target=!!initialOpen,amount=target?1:0,last=null,disposed=false;
- function draw(){for(const entry of pivots)entry.pivot.rotation.x=entry.sign*amount*Math.PI/2;}
+ function draw(){
+  const eased=amount*amount*(3-2*amount);
+  for(const entry of pivots)entry.pivot.rotation.x=entry.sign*eased*Math.PI/2;
+ }
  draw();
  return {
   root,

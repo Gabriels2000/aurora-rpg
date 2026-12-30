@@ -1,3 +1,4 @@
+import {residenceCanopy} from "./interior-canopies.js";
 // Three original Academy residences. Geometry and navigation share every
 // structural/furniture footprint; only the active house is instantiated.
 import {Color3, Mesh, MeshBuilder, StandardMaterial, TransformNode, VertexData} from "@babylonjs/core";
@@ -179,7 +180,11 @@ export function makeHouseResidence(scene,house,wing=null){
       VertexData.ComputeNormals(p,ix,normals);v.positions=p;v.indices=ix;v.normals=normals;v.uvs=uvs;v.applyToMesh(mesh);
       return part(m,mesh,x,y,z,0,ry,rz);
     }
-    return part(m,MeshBuilder.CreateBox("residence-part",{width,height,depth},scene),x,y,z,0,ry,rz);
+    const solid=MeshBuilder.CreateBox("residence-part",{width,height,depth},scene);
+    // Floor contacts and downward faces below the camera's minimum eye
+    // height have no visible underside, even from the low orbital view.
+    if(!rz&&y-height/2<.36)solid.setIndices(solid.getIndices().slice(0,-6));
+    return part(m,solid,x,y,z,0,ry,rz);
   }
   function cylinder(m,x,y,z,diameter,height,tessellation=8,rx=0,rz=0){
     if(height<=.055&&diameter>.13){
@@ -210,6 +215,11 @@ export function makeHouseResidence(scene,house,wing=null){
     }
     box(wood,x,2.49,head,1.59,.13,.12);
     box(wood,x,2.49,foot,1.59,.13,.12);
+    for(const sign of [-1,1]){
+      if(h.theme==="sol")box(accent,x+sign*.56,2.33,foot,.44,.08,.045,0,sign*.75);
+      else if(h.theme==="cristal")box(linen,x+sign*.74,2.57,foot,.14,.14,.05,0,Math.PI/4);
+      else for(const dy of [0,.18])box(plant,x+sign*.65,2.16+dy,foot,.24,.08,.05,0,-sign*.66);
+    }
     // Half-canopy over the head, drawn back at the center; foot aisle and
     // protagonist remain visible instead of hiding beneath an opaque roof.
     box(fabric,x,2.48,head+direction*.40,1.48,.025,.78);
@@ -224,6 +234,14 @@ export function makeHouseResidence(scene,house,wing=null){
     box(dark,x,y+.19,z,.06,.26,.06);
     box(linen,x,y+.36,z,h.theme==="cristal"?.22:.28,.18,.22,0,h.theme==="cristal"?Math.PI/4:0);
     box(accent,x,y+.255,z,.25,.035,.23);
+    if(h.theme==="sol"){
+      cylinder(accent,x,y+.477,z,.32,.04,10);
+      for(const sign of [-1,1])box(accent,x+sign*.127,y+.365,z,.068,.21,.025);
+    }else if(h.theme==="cristal"){
+      for(const sign of [-1,1])box(accent,x+sign*.086,y+.466,z,.07,.22,.05,0,sign*.72);
+    }else{
+      for(const sign of [-1,1])box(plant,x+sign*.108,y+.47,z,.17,.047,.085,0,sign*.63);
+    }
   }
   const floorInlay=(x,z,w,d)=>box(accent,x,.034,z,w,.009,d);
   // Ornament remains inside existing furniture/wall footprints or flush to floor.
@@ -266,6 +284,11 @@ export function makeHouseResidence(scene,house,wing=null){
     box(trim,x,1.68,-12.49,.24,2.92,.08);
     box(stone,x,.24,-12.42,.40,.32,.10);
     box(accent,x,2.96,-12.43,.35,.10,.12);
+    for(const sign of [-1,1]){
+      const crystal=h.theme==="cristal",sun=h.theme==="sol";
+      box(sun?accent:crystal?linen:plant,x+sign*.14,2.58,-12.38,.09,crystal?.48:.36,.07,0,sign*(sun?.91:crystal?.52:.73));
+      if(!sun)box(crystal?accent:plant,x+sign*.14,crystal?2.97:2.31,-12.38,.09,.34,.07,0,sign*(crystal?-.52:.73));
+    }
   }
   for(const y of [.45,1.04,2.86,3.12])for(const w of wallRuns.filter(w=>w.z===-12.7))box(trim,w.x,y,-12.53,w.width-.05,.045,.03);
   for(const side of [-1,1]){
@@ -471,9 +494,10 @@ export function makeHouseResidence(scene,house,wing=null){
   const stats={house:h.id,rooms:privateWing?4:2,beds:beds.length+privateStats.beds,chests:chests.length+privateStats.chests,
     desks:desks.length+privateStats.desks,privateWing,privateBeds:privateStats.beds,banners:3,batches:root.getChildMeshes().length,surfaceTextures:surfaces.count};
   let disposed=false;
-  return {root,plan:residencePlan(house,wing),stats,dispose(){
+  const upperShell=residenceCanopy(scene,root,h,wallRuns,commonAnnex,dormAnnex,privateResidenceWingPlan(wing));
+  return {root,plan:residencePlan(house,wing),stats,updateCanopy:near=>upperShell.update(near),dispose(){
     if(disposed)return{disposed:true,remainingChildren:0};
-    disposed=true;const before=root.getChildMeshes().length;root.dispose(false,false);
+    disposed=true;upperShell.dispose();const before=root.getChildMeshes().length;root.dispose(false,false);
     for(const m of groups.keys())m.dispose(false,false);groups.clear();surfaces.dispose();
     return{disposed:true,rootChildrenBefore:before,remainingChildren:0};
   }};

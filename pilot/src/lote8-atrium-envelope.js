@@ -175,6 +175,10 @@ function vault(s,b,g){
  }
  // One original suspended sun/star chandelier with emissive visual prisms;
  // keep the actual light budget unchanged. Position well above circulation.
+ for(const z of [-51.2,-45.8]){
+  b.box('brass',0,apex-.46,z,.82,.21,.79);
+  g.box('amber',0,apex-.68,z,.34,.34,.34,0,Math.PI/4);
+ }
  for(const z of [-50.8,-44.9]){b.box('iron',0,28.7,z,.10,4.6,.10);b.cylinder('brass',0,26.42,z,.24,.42,.23,8);g.cylinder('amber',0,26.20,z,.18,.32,.26,8);for(let i=0;i<8;i++){const a=i*Math.PI/4,next=a+Math.PI/4,x=Math.cos(a)*1.02,zz=z+Math.sin(a)*1.02,mx=Math.cos(next)*1.02,mz=z+Math.sin(next)*1.02;b.box('brass',(x+mx)/2,26.37,(zz+mz)/2,Math.hypot(mx-x,mz-zz)+.035,.14,.17,0,0,-Math.atan2(mz-zz,mx-x));if(i%2===0)b.box('brass',x*.5,26.42,z+(zz-z)*.5,1.02,.11,.12,0,0,-a);b.cylinder('brass',x,26.49,zz,.17,.24,.17,6);g.box('amber',x,26.24,zz,.19,.27,.19);}}
 }
 function front(s,b){

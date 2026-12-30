@@ -336,15 +336,17 @@ function createMeshPool(scene,root,serviceOnlyKeys=null){
     count(boots,limbCount);count(arms,limbCount);
     for(const [i,a] of actors.entries()){
       const key=bodyKey(a.person),size=citizenScale(a.person),g=a.gesture,lower=a.seated?.30:0;
-      const world=(lx,lz)=>({x:a.x+(Math.cos(a.yaw)*lx+Math.sin(a.yaw)*lz)*size,z:a.z+(-Math.sin(a.yaw)*lx+Math.cos(a.yaw)*lz)*size});
+      const cosine=Math.cos(a.yaw)*size,sine=Math.sin(a.yaw)*size;
+      const world=(lx,lz)=>({x:a.x+cosine*lx+sine*lz,z:a.z-sine*lx+cosine*lz});
       const bob=.026*(1-Math.cos(2*a.stride))*a.gait+.008*Math.sin(a.gestureTime*2.2)*(1-a.gait);
       // Lift body on a step, but keep feet grounded on the same route surface.
       put(body.get(key).mesh,counts[key]++,a.x,(bob-lower)*size,a.z,a.yaw,g.bodyPitch+.022*Math.sin(a.stride)*a.gait,size,.027*Math.sin(a.stride)*a.gait);
       for(const j of [0,1]){const side=j?1:-1,leg=world(.19*side,a.seated?.31:0),shoulder=world(.33*side,0);
-        const footPitch=Math.sin(a.stride+j*Math.PI)*.32*a.gait;
-        const lift=Math.max(0,Math.sin(a.stride+j*Math.PI))*.095*a.gait;
+        const swing=Math.sin(a.stride+j*Math.PI);
+        const footPitch=swing*.32*a.gait;
+        const lift=Math.max(0,swing)**1.4*.11*a.gait;
         put(boots,i*2+j,leg.x,(soleHeight(footPitch)+lift)*size,leg.z,a.yaw,footPitch,size);
-        const pitch=Math.sin(a.stride+j*Math.PI+Math.PI)*.25*a.gait+(j?g.rightPitch:g.leftPitch)*(1-a.gait);
+        const pitch=-swing*.29*a.gait+(j?g.rightPitch:g.leftPitch)*(1-a.gait);
         put(arms,i*2+j,shoulder.x,(1.34+bob-lower)*size,shoulder.z,a.yaw,pitch,size,j?g.rightRoll:g.leftRoll);
       }
       if(g.prop){

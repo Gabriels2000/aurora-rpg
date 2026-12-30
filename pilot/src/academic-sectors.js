@@ -1,3 +1,8 @@
+import {studyShelf} from "./study-objects.js";
+import {appendFundamental,mountFundamental} from "./scales/fundamental.js";
+import {trainingFittings,trainingBench,workshopStations} from "./training-fittings.js";
+import studyModels from "./defense-cast.json" with {type:"json"};
+import {mountAcademicVaults} from "./academic-vaults.js";
 import {facultyArc} from "./lote8-faculty-banquet.js";
 import {MAINTENANCE_ROOM} from "./maintenance-license.js";
 import {mountPotionLabEnvelope} from "./potion-lab-envelope.js";
@@ -184,7 +189,7 @@ function monumentalFixtures(room){
   return props;
 }
 const layoutCache=new Map();
-function fingerprint(id,state){return JSON.stringify([id,academicArrivalComplete(state),year(state),mastered(state),[...perms(state)].filter(s=>typeof s==="string").sort(),[...permanent(state)].filter(s=>typeof s==="string").sort(),[...(Array.isArray(state?.temporaryRestrictions)?state.temporaryRestrictions:[])].sort(),[...(Array.isArray(state?.seals)?state.seals:[])].sort(),state?.maintenanceLicensed===true]);}
+function fingerprint(id,state){return JSON.stringify([id,academicArrivalComplete(state),year(state),mastered(state),[...perms(state)].filter(s=>typeof s==="string").sort(),[...permanent(state)].filter(s=>typeof s==="string").sort(),[...(Array.isArray(state?.temporaryRestrictions)?state.temporaryRestrictions:[])].sort(),[...(Array.isArray(state?.seals)?state.seals:[])].sort(),state?.maintenanceLicensed===true,state?.fundamentalAdmitted===true]);}
 export function academicPlan(id,state={}){
   const def=academicById(id);if(!def)return null;
   const key=fingerprint(id,state);if(layoutCache.has(key))return layoutCache.get(key);
@@ -209,9 +214,11 @@ export function academicPlan(id,state={}){
     const a=wide?-half:side<0?-half:hallHalf,b=wide?half:side<0?-hallHalf:half;
     const extended=wide&&MONUMENTAL_ROOMS.has(r.id),legacyMinZ=extended?maxZ-legacyWideDepth:minZ;
     const legacyRoom={...r,side,wide,minX:a,maxX:b,minZ:legacyMinZ,maxZ,x:(a+b)/2,z:(legacyMinZ+maxZ)/2,locked:!canAccessAcademicRoom(id,r.id,state)};
-    const room=extended?{...legacyRoom,minZ,monumental:Object.freeze({minZ,legacyMinZ,legacyMaxZ:maxZ,areaRatio:(maxZ-minZ)/(maxZ-legacyMinZ),centerZ:(minZ+maxZ)/2})}:legacyRoom;
+    const room=extended?{...legacyRoom,minZ,monumental:Object.freeze({minZ,legacyMinZ,legacyMaxZ:maxZ,areaRatio:(maxZ-minZ)/(maxZ-legacyMinZ),centerZ:(minZ+maxZ)/2})}:{...legacyRoom};
+    const workshop=r.id==="patio_de_treinamento";
+    if(workshop)room.minX-=10;
     rooms.push(room);
-    walkable.push(rect(a-(wide?0:side>0?.85:0),b+(wide?0:side<0?.85:0),minZ,maxZ+(wide?.85:0)));
+    walkable.push(rect(room.minX-(wide?0:side>0?.85:0),b+(wide?0:side<0?.85:0),minZ,maxZ+(wide?.85:0)));
     const doorWidth=wide?5.6:3.05;
     if(wide){
       const doorZ=maxZ,wallZ=(minZ+maxZ)/2;addWall(-half,wallZ,.34,maxZ-minZ);addWall(half,wallZ,.34,maxZ-minZ);addWall(0,minZ,2*half+.34,.34);
@@ -220,16 +227,18 @@ export function academicPlan(id,state={}){
       if(room.locked)obstacles.push({...boxRect(0,doorZ,doorWidth,.42),id:"locked-"+r.id});
       actor("academic-door-"+r.id,r.label,0,doorZ+1.25,{kind:"door",roomId:r.id,locked:room.locked,message:academicLockReason(id,r.id,state)||("Entrada de "+r.label)});
     }else{
-      const doorX=side*hallHalf;const outer=side*half;addWall(outer,room.z,.34,maxZ-minZ);
+      const doorX=side*hallHalf;const outer=workshop?room.minX:side*half;addWall(outer,room.z,.34,maxZ-minZ);
       addWall(room.x,minZ,half-hallHalf+.34,.34);addWall(room.x,maxZ,half-hallHalf+.34,.34);
+      if(workshop)for(const zz of [minZ,maxZ])addWall(a-5,zz,10,.34);
       const len=(maxZ-minZ-doorWidth)/2;addWall(doorX,minZ+len/2,.36,len);addWall(doorX,maxZ-len/2,.36,len);
       doors.push({roomId:r.id,locked:room.locked,axis:"x",x:doorX,z:room.z,width:doorWidth});
       if(room.locked)obstacles.push({...boxRect(doorX,room.z,.42,doorWidth),id:"locked-"+r.id});
       actor("academic-door-"+r.id,r.label,side*(hallHalf-1.2),room.z,{kind:"door",roomId:r.id,locked:room.locked,message:academicLockReason(id,r.id,state)||("Entrada de "+r.label)});
     }
-    const roomProps=[...furnishings(legacyRoom),...monumentalFixtures(room)];props.push(...roomProps);
+    const roomProps=[...furnishings(legacyRoom),...monumentalFixtures(room),...(workshop?workshopStations(room):[])];props.push(...roomProps);
     for(const p of roomProps)if(p.solid){if(p.facultyCrescent){for(const seg of facultyArc(p).segments)obstacles.push({...rect(seg.minX,seg.maxX,seg.minZ,seg.maxZ),id:p.kind+"-"+r.id});}else obstacles.push({...boxRect(p.x,p.z,p.w,p.d),id:p.kind+"-"+r.id});}
     if(!room.locked){
+      for(const f of roomProps.filter(p=>p.kind==="training-bench"))actor("observe-"+f.key,f.label,f.x,f.z+Math.sign(room.z-f.z)*1.52,{kind:"observation",roomId:r.id,message:f.message,radius:1.14});
       // Every room has an explicit interaction anchor on the clear central axis.
       actor("academic-info-"+r.id,r.label,room.x,room.z,{kind:"info",roomId:r.id,message:r.id===MAINTENANCE_ROOM?"Entrada de manutenção • Confira as placas de serviço e os guardas da passagem. Sua licença permite apenas esta sala; Terraço, Cúpula e Mirante continuam interditados.":MESSAGE[room.kind],radius:1.9});
       if(r.link)actor("academic-link-"+r.link,"Escadaria · "+academicById(r.link).label,room.x,room.z+2.4,{kind:"link",destination:r.link,radius:1.45});
@@ -242,10 +251,17 @@ export function academicPlan(id,state={}){
       if(r)addRoom(r,side,minZ,maxZ);else addWall(side*hallHalf,(minZ+maxZ)/2,.34,depth);
     }
   }
-  if(wideRoom)addRoom(wideRoom,0,north,corridorEnd,true);
+  let fundamental=null;
+  if(id==="academic-floor-4"&&available&&canAccessAcademicRoom(id,"sala_de_magia_i",state)&&state.fundamentalAdmitted===true){
+    for(const side of [-1,1])addWall(side*(hallHalf+2.28)/2,north-.05,hallHalf-2.28,.34);
+    fundamental=appendFundamental(north,walkable,obstacles,actor);
+  }else if(id==="academic-floor-4"&&available&&canAccessAcademicRoom(id,"sala_de_magia_i",state)){
+    addWall(0,corridorEnd-.05,2*hallHalf+.34,.34);
+    actor("fundamental-locked","Escala Fundamental · acesso reservado",0,corridorEnd+1.3,{kind:"info",radius:1.2,message:"Escala Fundamental • Procure Celestine Arvand na Sala de Magia I e conclua as três provas supervisionadas de ingresso."});
+  }else if(wideRoom)addRoom(wideRoom,0,north,corridorEnd,true);
   else addWall(0,corridorEnd-.05,2*hallHalf+.34,.34);
-  const bounds=rect(-half-.6,half+.6,north-.6,8.15);
-  const result={id,definition:def,accessible:available,bounds,walkable,obstacles,walls,doors,rooms,props,anchors,actors,entry};
+  const bounds=rect(Math.min(-half,...rooms.map(r=>r.minX))-.6,half+.6,(fundamental?.minZ??north)-.6,8.15);
+  const result={id,fundamental,definition:def,accessible:available,bounds,walkable,obstacles,walls,doors,rooms,props,anchors,actors,entry};
   // One authoritative immutable plan per set of permissions; render and collision share it.
   for(const items of [walkable,obstacles,walls,doors,rooms,props,actors]){items.forEach(Object.freeze);Object.freeze(items);}
   Object.freeze(bounds);Object.freeze(entry);Object.freeze(anchors);Object.freeze(result);
@@ -258,6 +274,7 @@ export function academicBlocked(id,x,z,stateOrPlan={}){
 }
 export function academicLocation(id,x,z,stateOrPlan={}){
   const p=resolved(id,stateOrPlan),r=p?.rooms.find(r=>!r.locked&&contain(r,x,z,.38));
+  if(p?.fundamental&&contain(p.fundamental,x,z))return {id:p.fundamental.id,label:p.fundamental.label};
   if(r)return {id:r.id,label:r.label};return {id:"academic-corridor",label:p?.definition.label??"Escadaria"};
 }
 export function academicActors(id,stateOrPlan={}){const p=resolved(id,stateOrPlan);return p?.accessible?p.actors:[];}
@@ -358,7 +375,14 @@ export function makeAcademicSector(scene,id,state={}){
       groups.get(m).push(o);
     }
   }
-  function box(m,x,y,z,w,h,d,rz=0,ry=0,rx=0){const o=MeshBuilder.CreateBox("elemento",{width:w,height:h,depth:d},scene);scaledUV(o,m,x,y,z);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.material=m;collect(o,m,y,h);return o;}
+  function box(m,x,y,z,w,h,d,rz=0,ry=0,rx=0){
+    const o=MeshBuilder.CreateBox("elemento",{width:w,height:h,depth:d},scene);
+    // A solid prop resting flush on the complete floor has an unseen underside.
+    // Remove only that face; keep all side/top detail, bounds and collision.
+    const bottom=y-h/2;
+    if(bottom>=-.005&&bottom<=.026&&y+h/2>.10&&Math.abs(rx)<.001&&Math.abs(rz)<.001){const n=o.getVerticesData(VertexBuffer.NormalKind),idx=o.getIndices();if(n&&idx){const kept=[];for(let i=0;i<idx.length;i+=3){const [a,b,c]=[idx[i],idx[i+1],idx[i+2]];if(n[a*3+1]<-.99&&n[b*3+1]<-.99&&n[c*3+1]<-.99)continue;kept.push(a,b,c);}o.setIndices(kept);}}
+    scaledUV(o,m,x,y,z);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.material=m;collect(o,m,y,h);return o;
+  }
   function cyl(m,x,y,z,d,h,tess=8,rx=0,rz=0){const o=MeshBuilder.CreateCylinder("elemento",{diameter:d,height:h,tessellation:tess},scene);scaledUV(o,m,x,y,z);o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.material=m;collect(o,m,y,h);return o;}
   // Shallow book-spine reliefs on the rear wall are painted panels,
   // not invisible back-face boxes. Preserve their visible color and scale
@@ -399,7 +423,7 @@ export function makeAcademicSector(scene,id,state={}){
   }
   function slab(m,r,y,h){box(m,(r.minX+r.maxX)/2,y,(r.minZ+r.maxZ)/2,r.maxX-r.minX,h,r.maxZ-r.minZ);}
   // Hall slabs and decorative mosaic border. Cutaway walls preserve the mobile 3/4 view.
-  for(const r of p.walkable)slab(slate,r,-.19,.38);
+  for(const r of p.walkable)if(!p.fundamental||r.minZ>p.fundamental.minZ)slab(slate,r,-.19,.38);
   for(const r of p.rooms)slab(r.kind==="library"||r.kind==="archive"||r.kind==="mezzanine"?wood:r.kind==="lab"||r.kind==="health"?stone:warm,r,.013,.025);
   const hall=p.walkable[0];for(const side of [-1,1])box(brass,side*2.95,.028,(hall.minZ+hall.maxZ)/2,.07,.025,hall.maxZ-hall.minZ);
   for(let z=hall.minZ+1;z<hall.maxZ-1;z+=3.4)box(dark,0,.032,z,.72,.026,.72,0,Math.PI/4);
@@ -734,7 +758,18 @@ export function makeAcademicSector(scene,id,state={}){
   // not a seamless physical ascent. Their floor boundary is deliberately closed.
   for(let n=0;n<6;n++)box(stone,0,.105+n*.19,8.0+n*.36,3.4,.21+n*.38,.38);
   for(const side of [-1,1]){box(brass,side*1.85,.80,8.85,.12,.12,2.6,-.0,0,-.4);for(let n=0;n<3;n++)box(brass,side*1.85,.76+n*.25,8.0+n*.85,.10,1.2+n*.12,.10);}
-  function table(p,m=wood){box(m,p.x,p.h-.09,p.z,p.w,.18,p.d);for(const sx of [-1,1])for(const sz of [-1,1])box(dark,p.x+sx*(p.w*.4),p.h*.42,p.z+sz*(p.d*.4),.13,p.h*.84,.13);}
+  const shelfObjects={};
+  function table(p,m=wood){
+    const limit={"academic-floor-2":1,"academic-floor-4":1,"academic-floor-6":2}[id]??Infinity;
+    const renderShelf=Object.values(shelfObjects).reduce((n,a)=>n+a.length,0)<limit*5;
+    for(const item of renderShelf?studyShelf(p):[]){
+      const {x,y,z,w,h,d,mat,type}=item;
+      (shelfObjects[roomFor(p)?.id]??=[]).push(type);
+      box({wood,dark,brass}[mat],x,y,z,w,h,d);
+      if(type==="volume")box(ivory,x,y+h*.23,z,w+.003,.031,d+.008);
+      if(type==="arquivo"||type==="estojo")box(brass,x,y,z,w*.13,h+.01,d+.01);
+    }
+    box(m,p.x,p.h-.09,p.z,p.w,.18,p.d);for(const sx of [-1,1])for(const sz of [-1,1])box(dark,p.x+sx*(p.w*.4),p.h*.42,p.z+sz*(p.d*.4),.13,p.h*.84,.13);}
   function shelf(p){
     const alongZ=p.d>p.w,span=alongZ?p.d:p.w,base=alongZ?p.w:p.d;
     const tall=p.kind==="shelf"&&p.h>=2;
@@ -950,12 +985,17 @@ export function makeAcademicSector(scene,id,state={}){
     box(brass,x,y,z+.07,w*.62,.05,.04);
     box(brass,x,y,z+.08,.05,h*.49,.04);
   }
+  for(const r of p.rooms){
+    if(r.locked||!["training","arena"].includes(r.kind))continue;
+    detail(r,"range-markings-and-equipment",()=>trainingFittings(r,p.props.filter(f=>roomFor(f)===r),{box,cyl,taper,foil,shield,palette:disciplinePalette}));
+  }
   // In each room, choose hero furniture by its existing prop index rather
   // than by an added interaction/collider. The rest remain functional.
   for(const f of p.props){
     const {x,z,w,d,h}=f,r=roomFor(f),rid=r?.id??"",kind=r?.kind??"";
     const key=rid+":"+f.kind,i=propCount.get(key)??0;propCount.set(key,i+1);
     switch(f.kind){
+      case "training-bench":trainingBench(f,{box,cyl,shield,palette:disciplinePalette});break;
       case "desk":case "reading":case "rune":case "lab":case "mineral":case "counter":case "demo":{
         if(f.kind==="desk"&&(kind==="guidance"||kind==="staff")){
           if(kind==="staff"){
@@ -1054,7 +1094,27 @@ export function makeAcademicSector(scene,id,state={}){
         }else if(f.kind==="reading"){
           const archive=kind==="archive",cartography=rid.includes("cartografia"),creatures=rid.includes("criaturas");
           if(creatures){
-            taper(leaf,x,h+.28,z,.16,.60,.50,7);taper(wine,x+w*.26,h+.20,z+.20,.13,.35,.36,7);
+            if(i===0){
+              // Inert scale model from the same Blender source as the flight rig.
+              // The plinth and rails stay inside the existing solid reading table.
+              const size=Math.min(.72,w*.39,d*.68);
+              const pigments={"25213d":dark,d69b4b:brass,"6be8d9":glow,"32647a":cloth,"449391":leaf};
+              const cy=h+.48+size*.28;
+              cyl(brass,x,h+.2,z,size*.54,.08,10);
+              cyl(brass,x,h+.36,z,.042,.30,6);
+              for(const [,tone,vertices,faces] of studyModels.winged){
+                const indices=[];
+                for(let k=0;k<faces.length;k+=3)indices.push(faces[k],faces[k+2],faces[k+1]);
+                hallArtMesh(pigments[tone],vertices.map(v=>v*size),indices,x,cy,z,size);
+              }
+              for(const sign of [-1,1]){
+                box(brass,x,h+.23,z+sign*d*.37,w*.8,.05,.035);
+                box(wood,x+sign*w*.39,h+.23,z,.038,.05,d*.75);
+              }
+              mark(r,"winged-study-model");
+            }else{
+              taper(leaf,x,h+.28,z,.16,.60,.50,7);taper(wine,x+w*.26,h+.20,z+.20,.13,.35,.36,7);
+            }
             box(dark,x,h+.09,z,w*.82,.15,d*.80);if(i<2)observationComposition("field-specimen-record",f,r);mark(r,"natural-history-specimens");
           }else if(cartography){
             box(ivory,x,h+.065,z,w*.86,.10,d*.78);box(slate,x,h+.13,z,w*.55,.05,d*.47,0,Math.PI/4);
@@ -1407,6 +1467,8 @@ export function makeAcademicSector(scene,id,state={}){
   // A north-facing view uses an architectural section rather than opaque
   // tall backdrop. Camera/control state remains untouched. Normal south
   // view keeps the entire monumental shell; the low wall always remains.
+  const fundamental=mountFundamental(scene,root,p.fundamental);
+  const vaults=mountAcademicVaults(scene,root,p);
   const magicEnvelope=id==="academic-floor-4"?mountMagicClassroomEnvelope(scene,root,p):null;
   const potionEnvelope=id==="academic-floor-5"?mountPotionLabEnvelope(scene,root,p):null;
   if(potionEnvelope)batches.push(...potionEnvelope.meshes);
@@ -1423,6 +1485,6 @@ export function makeAcademicSector(scene,id,state={}){
     for(const batch of cutawayBatches)batch.setEnabled(!hide);
   }
   const viewObserver=cutawayBatches.length||magicEnvelope||basementEnvelope||potionEnvelope?scene.onBeforeRenderObservable.add(()=>updateCutaway()):null;
-  let disposed=false;const stats={id,rooms:p.rooms.length,batches:batches.length,triangles:batches.reduce((n,m)=>n+m.getTotalIndices()/3,0),surfaceTextures:textures.length,surfaceTextureBytes:Math.ceil(textures.length*128*128*4*4/3),cutawayBatches:cutawayBatches.length,roomDetailCompositions:detailByRoom,roomSetPieces:Object.fromEntries(Object.entries(artByRoom).map(([room,kinds])=>[room,[...kinds]]))};
-  return {id,root,plan:p,actors:p.actors,stats,transfigurationLab:formSpecimen?{...formSpecimen,layout:formLayout,actors:formLayout.actors}:null,ambientStatus:()=>ambient.snapshot(),magicEnvelopeStatus:()=>magicEnvelope?.snapshot()??null,potionEnvelopeStatus:()=>potionEnvelope?.snapshot()??null,basementEnvelopeStatus:()=>basementEnvelope?.snapshot()??null,updateView(position){updateCutaway();const now=performance.now();if(position&&(ambientObjects.meshes.length||formSpecimen))ambient.update(position,now*.001,scene.activeCamera);formSpecimen?.update(now);},dispose(){if(disposed)return {disposed:true,remainingChildren:0};const rootChildrenBefore=root.getChildMeshes(false).length;disposed=true;if(viewObserver)scene.onBeforeRenderObservable.remove(viewObserver);ambient.dispose();formSpecimen?.dispose();ambientObjects.dispose();magicEnvelope?.dispose();basementEnvelope?.dispose();potionEnvelope?.dispose();root.dispose(false,false);for(const m of groups.keys())if(!m.isDisposed)m.dispose(false,false);groups.clear();for(const texture of textures)texture.dispose();textures.length=0;return {disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
+  let disposed=false;const stats={id,shelfObjects,rooms:p.rooms.length,batches:batches.length,triangles:batches.reduce((n,m)=>n+m.getTotalIndices()/3,0),surfaceTextures:textures.length,surfaceTextureBytes:Math.ceil(textures.length*128*128*4*4/3),cutawayBatches:cutawayBatches.length,roomDetailCompositions:detailByRoom,roomSetPieces:Object.fromEntries(Object.entries(artByRoom).map(([room,kinds])=>[room,[...kinds]]))};
+  return {id,root,fundamental,plan:p,actors:p.actors,stats,transfigurationLab:formSpecimen?{...formSpecimen,layout:formLayout,actors:formLayout.actors}:null,ambientStatus:()=>ambient.snapshot(),magicEnvelopeStatus:()=>magicEnvelope?.snapshot()??null,potionEnvelopeStatus:()=>potionEnvelope?.snapshot()??null,basementEnvelopeStatus:()=>basementEnvelope?.snapshot()??null,updateView(position){fundamental?.update(position,performance.now());vaults?.update(scene.activeCamera);updateCutaway();const now=performance.now();if(position&&(ambientObjects.meshes.length||formSpecimen))ambient.update(position,now*.001,scene.activeCamera);formSpecimen?.update(now);},dispose(){if(disposed)return {disposed:true,remainingChildren:0};const rootChildrenBefore=root.getChildMeshes(false).length;disposed=true;if(viewObserver)scene.onBeforeRenderObservable.remove(viewObserver);ambient.dispose();formSpecimen?.dispose();ambientObjects.dispose();fundamental?.dispose();vaults?.dispose();magicEnvelope?.dispose();basementEnvelope?.dispose();potionEnvelope?.dispose();root.dispose(false,false);for(const m of groups.keys())if(!m.isDisposed)m.dispose(false,false);groups.clear();for(const texture of textures)texture.dispose();textures.length=0;return {disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
 }

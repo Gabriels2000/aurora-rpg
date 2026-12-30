@@ -54,15 +54,16 @@ export function createCastPresentation(scene,{reducedMotion=false}={}){
     sparks.scaling.setAll(Math.max(.02,e*(1+.25*(reducedMotion?0:Math.sin(t*4)))));if(wind)sparks.scaling.y*=.45;focus.scaling.setAll(Math.max(.02,e));
     if(point&&!suppressed){
       ripple.position.copyFrom(point);corners.position.copyFrom(point);
-      const response=clamp((t-.18)*5)*clamp((duration-t)*4);
+      const response=clamp((p-.42)*12)*clamp((duration-t)*4);
+      const release=clamp((p-.12)/.30);
       ripple.scaling.setAll(Math.max(.03,(reducedMotion?1:0.55+p*1.0)*response));
       corners.scaling.setAll(Math.max(.03,(reducedMotion?1:1.35-p*.55)*response));
       corners.rotation.y=Math.PI/4;
-      trail.position.copyFrom(root.position.add(point).scale(.5));
+      Vector3.LerpToRef(root.position,point,release*.5,trail.position);
       const distance=Vector3.Distance(root.position,point);
-      trail.scaling.set(Math.max(.03,e*(cold?.8:1.2)),Math.max(.03,e),Math.max(.03,distance));
-      trail.lookAt(point);trail.setEnabled(t<.68&&distance>.10);
-      soft.alpha=.58*response;
+      trail.scaling.set(Math.max(.03,e*(cold?.8:1.2)),Math.max(.03,e),Math.max(.03,distance*release));
+      trail.lookAt(point);trail.setEnabled(release>0&&p<.53&&distance>.10);
+      soft.alpha=.58*Math.max(response,Math.sin(release*Math.PI));
     }
     return true;
   }

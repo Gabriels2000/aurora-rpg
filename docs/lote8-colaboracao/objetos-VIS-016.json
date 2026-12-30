@@ -1,0 +1,1367 @@
+{
+  "scope": "Parcial. Base de equipamentos dos planos e exemplares das alas. Adições decorativas VIS-016. Base desconhecida nas Escalas. Interações e demais setores não aferidos.",
+  "rows": [
+    {
+      "sector": "academic-floor-2",
+      "zone": "orientacao_academica",
+      "baseline": {
+        "objects": 6,
+        "variety": 3,
+        "counts": {
+          "desk": 4,
+          "shelf": 1,
+          "board": 1
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-floor-2",
+      "zone": "sala_dos_professores",
+      "baseline": {
+        "objects": 6,
+        "variety": 3,
+        "counts": {
+          "desk": 4,
+          "shelf": 1,
+          "board": 1
+        }
+      },
+      "added": {
+        "objects": 5,
+        "variety": 3,
+        "counts": {
+          "prateleira": 1,
+          "volume": 3,
+          "arquivo": 1
+        }
+      }
+    },
+    {
+      "sector": "academic-floor-2",
+      "zone": "enfermaria",
+      "baseline": {
+        "objects": 5,
+        "variety": 2,
+        "counts": {
+          "bed": 4,
+          "cabinet": 1
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-floor-2",
+      "zone": "coordenacao_academica",
+      "baseline": {
+        "objects": 6,
+        "variety": 3,
+        "counts": {
+          "desk": 4,
+          "shelf": 1,
+          "board": 1
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-floor-2",
+      "zone": "grande_salao_e_refeitorio",
+      "baseline": {
+        "objects": 11,
+        "variety": 5,
+        "counts": {
+          "banquet": 4,
+          "dais": 1,
+          "house-banquet": 3,
+          "faculty-banquet": 1,
+          "banquet-buffet": 2
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-floor-3",
+      "zone": "sala_de_defesa",
+      "baseline": {
+        "objects": 6,
+        "variety": 3,
+        "counts": {
+          "desk": 4,
+          "board": 1,
+          "demo": 1
+        }
+      },
+      "added": {
+        "objects": 25,
+        "variety": 3,
+        "counts": {
+          "prateleira": 5,
+          "volume": 15,
+          "arquivo": 5
+        }
+      }
+    },
+    {
+      "sector": "academic-floor-3",
+      "zone": "sala_de_defesa_teorica",
+      "baseline": {
+        "objects": 6,
+        "variety": 3,
+        "counts": {
+          "desk": 4,
+          "board": 1,
+          "demo": 1
+        }
+      },
+      "added": {
+        "objects": 25,
+        "variety": 3,
+        "counts": {
+          "prateleira": 5,
+          "volume": 15,
+          "arquivo": 5
+        }
+      }
+    },
+    {
+      "sector": "academic-floor-3",
+      "zone": "patio_de_treinamento",
+      "baseline": {
+        "objects": 9,
+        "variety": 3,
+        "counts": {
+          "dummy": 4,
+          "ring": 1,
+          "training-bench": 4
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-floor-3",
+      "zone": "circuito_de_obstaculos",
+      "baseline": {
+        "objects": 5,
+        "variety": 2,
+        "counts": {
+          "block": 4,
+          "ring": 1
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-floor-3",
+      "zone": "arena_de_duelos",
+      "baseline": {
+        "objects": 5,
+        "variety": 2,
+        "counts": {
+          "dummy": 4,
+          "ring": 1
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-floor-4",
+      "zone": "sala_de_magia_i",
+      "baseline": {
+        "objects": 6,
+        "variety": 3,
+        "counts": {
+          "desk": 4,
+          "board": 1,
+          "demo": 1
+        }
+      },
+      "added": {
+        "objects": 5,
+        "variety": 3,
+        "counts": {
+          "prateleira": 1,
+          "volume": 3,
+          "arquivo": 1
+        }
+      }
+    },
+    {
+      "sector": "academic-floor-4",
+      "zone": "sala_de_demonstracoes",
+      "baseline": {
+        "objects": 6,
+        "variety": 3,
+        "counts": {
+          "desk": 4,
+          "board": 1,
+          "demo": 1
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-floor-4",
+      "zone": "sala_de_pratica_supervisionada",
+      "baseline": {
+        "objects": 9,
+        "variety": 2,
+        "counts": {
+          "dummy": 8,
+          "ring": 1
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-floor-4",
+      "zone": "sala_de_magia_ii",
+      "baseline": {
+        "objects": 6,
+        "variety": 3,
+        "counts": {
+          "desk": 4,
+          "board": 1,
+          "demo": 1
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-floor-4",
+      "zone": "sala_de_encantamentos",
+      "baseline": {
+        "objects": 5,
+        "variety": 2,
+        "counts": {
+          "rune": 4,
+          "rune-board": 1
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-floor-4",
+      "zone": "sala_de_transfiguracao",
+      "baseline": {
+        "objects": 6,
+        "variety": 3,
+        "counts": {
+          "desk": 4,
+          "board": 1,
+          "demo": 1
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-floor-5",
+      "zone": "laboratorio_de_pocoes",
+      "baseline": {
+        "objects": 5,
+        "variety": 2,
+        "counts": {
+          "lab": 4,
+          "cabinet": 1
+        }
+      },
+      "added": {
+        "objects": 20,
+        "variety": 3,
+        "counts": {
+          "prateleira": 4,
+          "volume": 12,
+          "estojo": 4
+        }
+      }
+    },
+    {
+      "sector": "academic-floor-5",
+      "zone": "observatorio_de_criaturas",
+      "baseline": {
+        "objects": 5,
+        "variety": 2,
+        "counts": {
+          "reading": 4,
+          "shelf": 1
+        }
+      },
+      "added": {
+        "objects": 20,
+        "variety": 3,
+        "counts": {
+          "prateleira": 4,
+          "volume": 12,
+          "arquivo": 4
+        }
+      }
+    },
+    {
+      "sector": "academic-floor-5",
+      "zone": "laboratorio_de_alquimia",
+      "baseline": {
+        "objects": 5,
+        "variety": 2,
+        "counts": {
+          "lab": 4,
+          "cabinet": 1
+        }
+      },
+      "added": {
+        "objects": 20,
+        "variety": 3,
+        "counts": {
+          "prateleira": 4,
+          "volume": 12,
+          "estojo": 4
+        }
+      }
+    },
+    {
+      "sector": "academic-floor-5",
+      "zone": "sala_de_minerais_e_cristais",
+      "baseline": {
+        "objects": 5,
+        "variety": 2,
+        "counts": {
+          "mineral": 4,
+          "cabinet": 1
+        }
+      },
+      "added": {
+        "objects": 20,
+        "variety": 3,
+        "counts": {
+          "prateleira": 4,
+          "volume": 12,
+          "estojo": 4
+        }
+      }
+    },
+    {
+      "sector": "academic-floor-6",
+      "zone": "sala_de_estudo_silencioso",
+      "baseline": {
+        "objects": 5,
+        "variety": 2,
+        "counts": {
+          "reading": 4,
+          "shelf": 1
+        }
+      },
+      "added": {
+        "objects": 10,
+        "variety": 3,
+        "counts": {
+          "prateleira": 2,
+          "volume": 6,
+          "arquivo": 2
+        }
+      }
+    },
+    {
+      "sector": "academic-floor-6",
+      "zone": "arquivo_historico",
+      "baseline": {
+        "objects": 8,
+        "variety": 2,
+        "counts": {
+          "shelf": 4,
+          "reading": 4
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-floor-6",
+      "zone": "laboratorio_de_pesquisa_em_grupo",
+      "baseline": {
+        "objects": 5,
+        "variety": 2,
+        "counts": {
+          "reading": 4,
+          "shelf": 1
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-floor-6",
+      "zone": "broken_seals_archive_section",
+      "baseline": {
+        "objects": 8,
+        "variety": 2,
+        "counts": {
+          "shelf": 4,
+          "reading": 4
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-floor-6",
+      "zone": "biblioteca_central",
+      "baseline": {
+        "objects": 21,
+        "variety": 5,
+        "counts": {
+          "shelf": 4,
+          "reading": 4,
+          "rail": 1,
+          "monumental-stack": 8,
+          "monumental-reading": 4
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-floor-7",
+      "zone": "atelie_de_runas_e_artes",
+      "baseline": {
+        "objects": 5,
+        "variety": 2,
+        "counts": {
+          "rune": 4,
+          "rune-board": 1
+        }
+      },
+      "added": {
+        "objects": 20,
+        "variety": 3,
+        "counts": {
+          "prateleira": 4,
+          "volume": 12,
+          "arquivo": 4
+        }
+      }
+    },
+    {
+      "sector": "academic-floor-7",
+      "zone": "sala_de_musica_arcana_visual",
+      "baseline": {
+        "objects": 5,
+        "variety": 2,
+        "counts": {
+          "rune": 4,
+          "rune-board": 1
+        }
+      },
+      "added": {
+        "objects": 20,
+        "variety": 3,
+        "counts": {
+          "prateleira": 4,
+          "volume": 12,
+          "arquivo": 4
+        }
+      }
+    },
+    {
+      "sector": "academic-floor-7",
+      "zone": "sala_de_composicao_visual",
+      "baseline": {
+        "objects": 5,
+        "variety": 2,
+        "counts": {
+          "rune": 4,
+          "rune-board": 1
+        }
+      },
+      "added": {
+        "objects": 20,
+        "variety": 3,
+        "counts": {
+          "prateleira": 4,
+          "volume": 12,
+          "arquivo": 4
+        }
+      }
+    },
+    {
+      "sector": "academic-floor-7",
+      "zone": "arquivo_partituras_visuais",
+      "baseline": {
+        "objects": 8,
+        "variety": 2,
+        "counts": {
+          "shelf": 4,
+          "reading": 4
+        }
+      },
+      "added": {
+        "objects": 20,
+        "variety": 3,
+        "counts": {
+          "prateleira": 4,
+          "volume": 12,
+          "arquivo": 4
+        }
+      }
+    },
+    {
+      "sector": "academic-floor-7",
+      "zone": "base_torre_sul",
+      "baseline": {
+        "objects": 2,
+        "variety": 1,
+        "counts": {
+          "rail": 2
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-floor-8",
+      "zone": "cartografia_celeste",
+      "baseline": {
+        "objects": 5,
+        "variety": 3,
+        "counts": {
+          "telescope": 2,
+          "reading": 2,
+          "ring": 1
+        }
+      },
+      "added": {
+        "objects": 10,
+        "variety": 3,
+        "counts": {
+          "prateleira": 2,
+          "volume": 6,
+          "arquivo": 2
+        }
+      }
+    },
+    {
+      "sector": "academic-floor-8",
+      "zone": "camara_instrumentos",
+      "baseline": {
+        "objects": 5,
+        "variety": 3,
+        "counts": {
+          "telescope": 2,
+          "reading": 2,
+          "ring": 1
+        }
+      },
+      "added": {
+        "objects": 10,
+        "variety": 3,
+        "counts": {
+          "prateleira": 2,
+          "volume": 6,
+          "arquivo": 2
+        }
+      }
+    },
+    {
+      "sector": "academic-floor-8",
+      "zone": "cartografia_rotas",
+      "baseline": {
+        "objects": 5,
+        "variety": 2,
+        "counts": {
+          "reading": 4,
+          "shelf": 1
+        }
+      },
+      "added": {
+        "objects": 20,
+        "variety": 3,
+        "counts": {
+          "prateleira": 4,
+          "volume": 12,
+          "arquivo": 4
+        }
+      }
+    },
+    {
+      "sector": "academic-floor-8",
+      "zone": "observatorio_da_torre_norte",
+      "baseline": {
+        "objects": 5,
+        "variety": 3,
+        "counts": {
+          "telescope": 2,
+          "reading": 2,
+          "ring": 1
+        }
+      },
+      "added": {
+        "objects": 10,
+        "variety": 3,
+        "counts": {
+          "prateleira": 2,
+          "volume": 6,
+          "arquivo": 2
+        }
+      }
+    },
+    {
+      "sector": "academic-basement",
+      "zone": "cozinha_central_do_castelo",
+      "baseline": {
+        "objects": 3,
+        "variety": 2,
+        "counts": {
+          "counter": 2,
+          "hearth": 1
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-basement",
+      "zone": "subsolo_autorizado",
+      "baseline": {
+        "objects": 8,
+        "variety": 2,
+        "counts": {
+          "shelf": 4,
+          "crate": 4
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-basement",
+      "zone": "passagem_contrafortes",
+      "baseline": {
+        "objects": 2,
+        "variety": 1,
+        "counts": {
+          "rail": 2
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-basement",
+      "zone": "estacao_portais",
+      "baseline": {
+        "objects": 5,
+        "variety": 2,
+        "counts": {
+          "dummy": 4,
+          "ring": 1
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-basement",
+      "zone": "camara_da_primeira_luz",
+      "baseline": {
+        "objects": 2,
+        "variety": 2,
+        "counts": {
+          "ring": 1,
+          "pedestal": 1
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-basement",
+      "zone": "altar_dos_oito_selos",
+      "baseline": {
+        "objects": 2,
+        "variety": 2,
+        "counts": {
+          "ring": 1,
+          "pedestal": 1
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-library-mezzanine",
+      "zone": "mezanino_leitura",
+      "baseline": {
+        "objects": 17,
+        "variety": 5,
+        "counts": {
+          "shelf": 4,
+          "reading": 4,
+          "rail": 1,
+          "monumental-stack": 4,
+          "monumental-reading": 4
+        }
+      },
+      "added": {
+        "objects": 40,
+        "variety": 3,
+        "counts": {
+          "prateleira": 8,
+          "volume": 24,
+          "arquivo": 8
+        }
+      }
+    },
+    {
+      "sector": "academic-clock-tower",
+      "zone": "vestibulo_relogio",
+      "baseline": {
+        "objects": 5,
+        "variety": 2,
+        "counts": {
+          "gear": 1,
+          "counter": 4
+        }
+      },
+      "added": {
+        "objects": 20,
+        "variety": 3,
+        "counts": {
+          "prateleira": 4,
+          "volume": 12,
+          "arquivo": 4
+        }
+      }
+    },
+    {
+      "sector": "academic-clock-tower",
+      "zone": "escada_manutencao_relogio",
+      "baseline": {
+        "objects": 2,
+        "variety": 1,
+        "counts": {
+          "rail": 2
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-clock-tower",
+      "zone": "terraco_do_relogio",
+      "baseline": {
+        "objects": 5,
+        "variety": 3,
+        "counts": {
+          "telescope": 2,
+          "reading": 2,
+          "ring": 1
+        }
+      },
+      "added": {
+        "objects": 10,
+        "variety": 3,
+        "counts": {
+          "prateleira": 2,
+          "volume": 6,
+          "arquivo": 2
+        }
+      }
+    },
+    {
+      "sector": "academic-clock-tower",
+      "zone": "cupula_relogio",
+      "baseline": {
+        "objects": 5,
+        "variety": 2,
+        "counts": {
+          "gear": 1,
+          "counter": 4
+        }
+      },
+      "added": {
+        "objects": 20,
+        "variety": 3,
+        "counts": {
+          "prateleira": 4,
+          "volume": 12,
+          "arquivo": 4
+        }
+      }
+    },
+    {
+      "sector": "academic-clock-tower",
+      "zone": "mirante_fundadores",
+      "baseline": {
+        "objects": 2,
+        "variety": 1,
+        "counts": {
+          "rail": 2
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-north-tower",
+      "zone": "base_torre_norte",
+      "baseline": {
+        "objects": 2,
+        "variety": 1,
+        "counts": {
+          "rail": 2
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-north-tower",
+      "zone": "patamar_observacao",
+      "baseline": {
+        "objects": 5,
+        "variety": 3,
+        "counts": {
+          "telescope": 2,
+          "reading": 2,
+          "ring": 1
+        }
+      },
+      "added": {
+        "objects": 10,
+        "variety": 3,
+        "counts": {
+          "prateleira": 2,
+          "volume": 6,
+          "arquivo": 2
+        }
+      }
+    },
+    {
+      "sector": "academic-north-tower",
+      "zone": "observatorio_superior",
+      "baseline": {
+        "objects": 5,
+        "variety": 3,
+        "counts": {
+          "telescope": 2,
+          "reading": 2,
+          "ring": 1
+        }
+      },
+      "added": {
+        "objects": 10,
+        "variety": 3,
+        "counts": {
+          "prateleira": 2,
+          "volume": 6,
+          "arquivo": 2
+        }
+      }
+    },
+    {
+      "sector": "academic-south-tower",
+      "zone": "base_acesso_torre_sul",
+      "baseline": {
+        "objects": 2,
+        "variety": 1,
+        "counts": {
+          "rail": 2
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "academic-south-tower",
+      "zone": "atelie_visual_torre_sul",
+      "baseline": {
+        "objects": 5,
+        "variety": 2,
+        "counts": {
+          "rune": 4,
+          "rune-board": 1
+        }
+      },
+      "added": {
+        "objects": 20,
+        "variety": 3,
+        "counts": {
+          "prateleira": 4,
+          "volume": 12,
+          "arquivo": 4
+        }
+      }
+    },
+    {
+      "sector": "academic-south-tower",
+      "zone": "mirante_protegido_torre_sul",
+      "baseline": {
+        "objects": 2,
+        "variety": 1,
+        "counts": {
+          "rail": 2
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "court-artes",
+      "zone": "artes-plaza",
+      "baseline": {
+        "objects": 2,
+        "variety": 1,
+        "counts": {
+          "practice": 2
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "court-artes",
+      "zone": "artes-west",
+      "baseline": {
+        "objects": 3,
+        "variety": 3,
+        "counts": {
+          "workbench": 1,
+          "bench": 1,
+          "bed": 1
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "court-artes",
+      "zone": "artes-east",
+      "baseline": {
+        "objects": 3,
+        "variety": 3,
+        "counts": {
+          "workbench": 1,
+          "bench": 1,
+          "bed": 1
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "court-artes",
+      "zone": "artes-north",
+      "baseline": {
+        "objects": 6,
+        "variety": 3,
+        "counts": {
+          "column": 4,
+          "workbench": 1,
+          "marker": 1
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "court-artes",
+      "zone": "artes-south",
+      "baseline": {
+        "objects": 2,
+        "variety": 1,
+        "counts": {
+          "lantern": 2
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "court-fundadores",
+      "zone": "founders-memory",
+      "baseline": {
+        "objects": 3,
+        "variety": 1,
+        "counts": {
+          "monolith": 3
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "court-fundadores",
+      "zone": "founders-grove-w",
+      "baseline": {
+        "objects": 5,
+        "variety": 4,
+        "counts": {
+          "grove": 1,
+          "bed": 1,
+          "bench": 1,
+          "column": 2
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "court-fundadores",
+      "zone": "founders-grove-e",
+      "baseline": {
+        "objects": 5,
+        "variety": 4,
+        "counts": {
+          "grove": 1,
+          "bed": 1,
+          "bench": 1,
+          "column": 2
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "court-fundadores",
+      "zone": "founders-plaza",
+      "baseline": {
+        "objects": 3,
+        "variety": 2,
+        "counts": {
+          "lantern": 2,
+          "marker": 1
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "court-fundadores",
+      "zone": "founders-south",
+      "baseline": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "arrival",
+      "zone": "extension",
+      "baseline": {
+        "objects": 31,
+        "variety": 5,
+        "counts": {
+          "pillar": 8,
+          "bench": 6,
+          "tree": 8,
+          "lantern": 8,
+          "planter": 1
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "garden",
+      "zone": "reserve-core-lake",
+      "baseline": {
+        "objects": 27,
+        "variety": 6,
+        "counts": {
+          "bed": 4,
+          "tree": 6,
+          "bench": 8,
+          "entry-pier": 2,
+          "bridge-pier": 4,
+          "sign": 3
+        }
+      },
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "garden",
+      "zone": "garden-canopy-walk",
+      "baseline": {
+        "objects": 37,
+        "variety": 7,
+        "counts": {
+          "tree": 6,
+          "collection": 4,
+          "post": 4,
+          "bench": 1,
+          "instruments": 1,
+          "sign": 1,
+          "flor": 20
+        }
+      },
+      "added": {
+        "objects": 20,
+        "variety": 1,
+        "counts": {
+          "cogumelo": 20
+        }
+      }
+    },
+    {
+      "sector": "garden",
+      "zone": "garden-prism-walk",
+      "baseline": {
+        "objects": 37,
+        "variety": 7,
+        "counts": {
+          "tree": 6,
+          "collection": 4,
+          "post": 4,
+          "bench": 1,
+          "instruments": 1,
+          "sign": 1,
+          "prisma": 20
+        }
+      },
+      "added": {
+        "objects": 20,
+        "variety": 1,
+        "counts": {
+          "broto de cristal": 20
+        }
+      }
+    },
+    {
+      "sector": "Ano 1",
+      "zone": "projeto_escala_1",
+      "baseline": null,
+      "added": {
+        "objects": 30,
+        "variety": 5,
+        "counts": {
+          "frasco": 9,
+          "caderno": 3,
+          "tinteiro": 6,
+          "pena": 6,
+          "estojo": 6
+        }
+      }
+    },
+    {
+      "sector": "projeto",
+      "zone": "projeto_escala_2",
+      "baseline": null,
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "projeto",
+      "zone": "projeto_escala_3",
+      "baseline": null,
+      "added": {
+        "objects": 32,
+        "variety": 2,
+        "counts": {
+          "frasco": 24,
+          "caderno": 8
+        }
+      }
+    },
+    {
+      "sector": "projeto",
+      "zone": "projeto_escala_4",
+      "baseline": null,
+      "added": {
+        "objects": 32,
+        "variety": 2,
+        "counts": {
+          "frasco": 24,
+          "caderno": 8
+        }
+      }
+    },
+    {
+      "sector": "projeto",
+      "zone": "projeto_escala_5",
+      "baseline": null,
+      "added": {
+        "objects": 32,
+        "variety": 2,
+        "counts": {
+          "frasco": 24,
+          "caderno": 8
+        }
+      }
+    },
+    {
+      "sector": "projeto",
+      "zone": "projeto_escala_6",
+      "baseline": null,
+      "added": {
+        "objects": 0,
+        "variety": 0,
+        "counts": {}
+      }
+    },
+    {
+      "sector": "projeto",
+      "zone": "projeto_escala_7",
+      "baseline": null,
+      "added": {
+        "objects": 56,
+        "variety": 2,
+        "counts": {
+          "frasco": 42,
+          "caderno": 14
+        }
+      }
+    },
+    {
+      "sector": "projeto",
+      "zone": "escala_mistica",
+      "baseline": null,
+      "added": {
+        "objects": 304,
+        "variety": 5,
+        "counts": {
+          "tinteiro": 96,
+          "pena": 96,
+          "estojo": 96,
+          "frasco": 12,
+          "caderno": 4
+        }
+      }
+    }
+  ]
+}

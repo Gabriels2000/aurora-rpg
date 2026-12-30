@@ -109,7 +109,7 @@ export function mountDefensePractice(scene,parent,plan,{reducedMotion=false}={})
   // Preserve the completed model through reload even after the lesson closes.
   if((!continuationMode||continuationMode===DEFENSE_REVIEW)&&(progress?.defenseContinuation?.barrier??0)===3){demoRing.setEnabled(false);wardRing.setEnabled(false);barriers.demo?.setEnabled(true);barriers.ward?.setEnabled(true);}
  }
- function refresh(progress){pendingInscription=null;barrierTween=null;step=defensePracticeView(progress).step;activeAction=null;for(const m of [demo,cue,ward,nextCue,counter,demoRing,wardRing,counterRing])m.scaling.setAll(1);committed();configureContinuation(progress);}
+ function refresh(progress){pendingInscription=null;barrierTween=null;counterRing.rotation.x=0;wardRing.rotation.y=0;demoRing.position.y=layout.demo.h+.43;step=defensePracticeView(progress).step;activeAction=null;for(const m of [demo,cue,ward,nextCue,counter,demoRing,wardRing,counterRing])m.scaling.setAll(1);committed();configureContinuation(progress);}
  function animateInscription(prior,next,spell){
   if(!["lumen","clarus"].includes(spell))return;
   pendingInscription={next,spell};refreshInscriptions(prior);
@@ -131,9 +131,10 @@ export function mountDefensePractice(scene,parent,plan,{reducedMotion=false}={})
   }
   if(barrierTween){const b=barrierTween,t=ease((now-b.start)/900);b.mesh.scaling.set(.10+.90*t,.10+.90*t,1);if(t>=1)barrierTween=null;}
   if(!activeAction)return;const t=reducedMotion?1:ease((now-started)/1300);
-  if(activeAction===DEFENSE_ACTORS.demo){demoRing.scaling.setAll(.5+.5*t);demoRing.rotation.y=t*Math.PI*1.5;}
-  if(activeAction===DEFENSE_ACTORS.ward){wardRing.scaling.setAll(.36+.64*t);wardRing.rotation.y=t*Math.PI*2;}
-  if(activeAction===DEFENSE_ACTORS.counter){counter.scaling.setAll(1-.42*t);counterRing.scaling.setAll(1.35-.35*t);}
+  const impulse=Math.sin(Math.PI*t);
+  if(activeAction===DEFENSE_ACTORS.demo){demoRing.scaling.setAll(.5+.5*t);demoRing.rotation.y=t*Math.PI*2;demoRing.position.y=layout.demo.h+.43+.31*impulse;}
+  if(activeAction===DEFENSE_ACTORS.ward){wardRing.scaling.setAll(.36+.64*t+.17*impulse);wardRing.rotation.y=t*Math.PI*2;ward.scaling.set(1+.18*impulse,1-.25*impulse,1+.18*impulse);}
+  if(activeAction===DEFENSE_ACTORS.counter){counter.scaling.setAll(1-.42*t);counter.scaling.y*=1-.32*impulse;counterRing.scaling.setAll(1.35-.35*t);counterRing.rotation.x=impulse*Math.PI*.48;}
   if(t>=1)activeAction=null;
  }
  function snapshot(){return {step,activeAction,continuation:continuationState,inscriptionColors:{...inscriptionColors},inscriptionPending:!!pendingInscription,markVisible,markPosition:markVisible?{x:markMesh.position.x,z:markMesh.position.z}:null,barriers:Object.fromEntries(Object.entries(barriers).map(([key,b])=>[key,{visible:b.isEnabled(),scale:b.scaling.x}])),barrierAnimating:!!barrierTween,wardProtected:wardRing.isEnabled(),counterDissipated:counterRing.isEnabled(),counterScale:counter.scaling.x,neutralUnchanged:neutral.material===neutralMat,

@@ -1,3 +1,4 @@
+import {fundamentalAdmitted} from "./fundamental-admission.js";
 import {hasMaintenanceLicense} from "./maintenance-license.js";
 import {narrativeFacts,narrativeProgressCoherent} from "./narrative-engine.js";
 // Permanent Year 1 academic circulation permissions, granted only through the
@@ -52,7 +53,7 @@ export function academicStateFromSave(story,wallet){
   const academicAccess=normalizeAcademicAccess(story?.academicAccess,state);
   const verifiedStory={...story,academicAccess};
   const coherent=!!story?.narrativeProgress&&narrativeProgressCoherent(story.narrativeProgress,narrativeFacts(verifiedStory,wallet));
-  return academicStateFor(academicAccess,{...state,firstSealEarned:story?.narrativeProgress?.research?.seal===true&&coherent,maintenanceLicensed:coherent&&hasMaintenanceLicense(story.narrativeProgress?.maintenanceLicense)});
+  return academicStateFor(academicAccess,{...state,firstSealEarned:story?.narrativeProgress?.research?.seal===true&&coherent,maintenanceLicensed:coherent&&hasMaintenanceLicense(story.narrativeProgress?.maintenanceLicense),fundamentalAdmitted:coherent&&fundamentalAdmitted(story.narrativeProgress,narrativeFacts(verifiedStory,wallet))});
 }
 export function grantAcademicAccess(progress,state,{sectorId,actorId}={}){
   const current=normalizeAcademicAccess(progress,state);

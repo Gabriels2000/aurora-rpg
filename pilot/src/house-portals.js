@@ -1,3 +1,4 @@
+import {officeBay} from "./administrative-wings.js";
 // Original house entrance models on the existing hall walls. The thresholds
 // are ordinary streamed sector connections, not invented walkable geometry.
 import {Color3,Mesh,MeshBuilder,StandardMaterial,TransformNode,VertexBuffer} from '@babylonjs/core';
@@ -83,6 +84,15 @@ export function mountHousePortals(scene,parent){
     }
     gem(parts,metal,0,emblemY+.10,emblemZ+.067,.084,.084,.036);
    }
+   // Different moving lower panels for each house.
+   if(h.theme==="sol"){
+     for(let i=-2;i<=2;i++)box(parts,metal,i*.16,.62-.055*i*i,.434,.045,.66,.042,-i*.24);
+   }else if(h.theme==="cristal"){
+     for(const y of [.49,.86,1.23])gem(parts,metal,0,y,.448,.28,.28,.045);
+   }else{
+     box(parts,metal,0,.86,.44,.046,1.12,.044);
+     for(let i=0;i<5;i++)gem(parts,metal,i%2?.13:-.13,.5+i*.18,.45,.28,.095,.037,i%2?.56:-.56);
+   }
    batch(parts,n,'Casa '+a.house+' • folha móvel '+side);leaves.push({node:n,side});}
   doors.set(a.house,{node,leaves,progress:0,opening:false});
  }
@@ -94,10 +104,16 @@ export function mountHousePortals(scene,parent){
  const shell=new TransformNode('Raizalta • vestíbulo junto à recepção',scene);shell.parent=root;
  // Outer wall is just outside the real walkable edge; end cap is outside
  // the floor at the end of the same corridor.
- box(low,'#7b8581',v.xMax,.46,mid,.20,.92,span);
+ for(const [a,b] of [[v.zMin,officeBay.min],[officeBay.max,v.zMax]]){
+   const center=(a+b)/2;
+   box(low,'#7b8581',v.xMax,.46,center,.20,.92,b-a);
+   box(low,'#544438',v.xMax-.11,.17,center,.065,.27,b-a);
+   box(low,'#b39d73',v.xMax-.15,.88,center,.13,.10,b-a);
+   box(outside,'#929b96',v.xMax,.92+(v.roofY-.92)/2,center,.20,v.roofY-.92,b-a);
+ }
  box(low,'#7b8581',13.62,-.025,mid,.24,.06,span);
- box(low,'#544438',v.xMax-.11,.17,mid,.065,.27,span);
- box(low,'#b39d73',v.xMax-.15,.88,mid,.13,.10,span);
+
+
  box(low,'#7b8581',(v.xMin+v.xMax)/2,.46,v.zMax,corridorWidth,.92,.17);
  box(low,'#544438',(v.xMin+v.xMax)/2,.17,v.zMax-.10,corridorWidth,.27,.065);
  // Dress the existing solid southern arch wall rather than leaving a dark
@@ -118,7 +134,7 @@ export function mountHousePortals(scene,parent){
  // High surfaces preserve a realistic ceiling in the actual third-person
  // view while they are omitted only if the classic camera ray intersects.
  const upperH=v.roofY-.92;
- box(outside,'#929b96',v.xMax,.92+upperH/2,mid,.20,upperH,span);
+
  box(outside,'#929b96',(v.xMin+v.xMax)/2,.92+upperH/2,v.zMax,corridorWidth,upperH,.17);
  box(outside,'#c4b18c',v.xMax-.14,3.97,mid,.16,.18,span);
  box(outside,'#c4b18c',(v.xMin+v.xMax)/2,3.97,v.zMax-.12,corridorWidth,.18,.12);
@@ -126,6 +142,7 @@ export function mountHousePortals(scene,parent){
  // belongs to the same corridor wall; no false doors or rooms are implied.
  for(let i=0;i<6;i++){
   const z=v.zMin+(i+.5)*span/6;
+  if(z>officeBay.min&&z<officeBay.max)continue;
   box(outside,'#646f6d',v.xMax-.111,2.18,z,.026,2.38,2.67);
   box(outside,'#9ca59b',v.xMax-.143,2.18,z,.033,2.19,2.48);
   box(outside,'#bbac88',v.xMax-.18,3.29,z,.07,.075,2.56);
@@ -139,7 +156,7 @@ export function mountHousePortals(scene,parent){
  // It adds no freestanding footprint inside the navigable strip.
  // A real visual opening aligns with the existing walkable crossing at
  // z=-29.95. No player needs to phase through the prior decorative wall.
- for(const [a,b] of [[v.zMin,v.entryGapMinZ],[v.entryGapMaxZ,v.zMax]]){
+ for(const [a,b] of [[v.zMin,v.entryGapMinZ],[v.entryGapMaxZ,officeBay.min],[officeBay.max,v.zMax]]){
   const z=(a+b)/2,len=b-a;
   box(low,'#705b45',v.xMin+.19,.49,z,.045,.87,len);
   box(low,'#ad9368',v.xMin+.23,.98,z,.075,.095,len);
@@ -166,6 +183,7 @@ export function mountHousePortals(scene,parent){
  box(inside,'#c4b18c',v.xMin+.22,3.97,mid,.10,.18,span);
  for(let i=1;i<6;i++){
   const z=v.zMin+(i+.5)*span/6;
+  if(z>officeBay.min&&z<officeBay.max)continue;
   box(inside,'#a4aaa0',v.xMin+.189,2.40,z,.038,2.44,2.55);
   box(inside,'#c4b18c',v.xMin+.23,3.62,z,.07,.075,2.64);
   box(inside,'#c4b18c',v.xMin+.23,1.19,z,.07,.075,2.64);

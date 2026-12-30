@@ -17,6 +17,14 @@ export function mountAstronomyPractice(scene,parent,plan,{reducedMotion=false}={
   // to that edge, preserving east (+X) and west (-X).
   if(mode===2){ctx.fillStyle="#243343";ctx.fillRect(310,39,183,260);ctx.strokeStyle="#87919d";ctx.setLineDash([7,7]);ctx.strokeRect(310,39,183,260);ctx.setLineDash([]);ctx.font="bold 19px sans-serif";ctx.fillStyle="#e4d9c7";ctx.fillText("ENCOBERTO",400,170);}
   if(mode===3){ctx.fillStyle="#243343";ctx.fillRect(15,40,482,259);const moon=(x,y,kind)=>{ctx.fillStyle="#7d8991";ctx.beginPath();ctx.arc(x,y,32,0,Math.PI*2);ctx.fill();ctx.save();ctx.beginPath();ctx.arc(x,y,32,0,Math.PI*2);ctx.clip();ctx.fillStyle="#f1d38b";if(kind===1)ctx.fillRect(x,y-32,32,64);else{ctx.fillRect(x-32,y-32,64,64);ctx.fillStyle="#7d8991";ctx.beginPath();ctx.ellipse(x+(kind===0?-10:-28),y,kind===0?32:16,32,0,0,Math.PI*2);ctx.fill();}ctx.restore();};moon(104,151,0);moon(256,229,1);moon(408,151,2);ctx.font="bold 18px sans-serif";ctx.fillStyle="#e4d9c7";ctx.fillText("FRAÇÃO APARENTE",256,67);}
+  if(mode>=4){const models=[
+    {title:"MAPA SIMPLIFICADO",pts:[[104,151],[408,151]],edges:[],colors:["#85dde0","#e8c478"]},
+    {title:"CERVO PRATEADO",pts:[[104,112],[146,78],[169,117],[408,112],[366,78],[343,117],[256,245]],edges:[[0,1],[1,2],[2,6],[3,4],[4,5],[5,6]],colors:[]},
+    {title:"COROA BOREAL",pts:[[104,183],[164,113],[256,85],[348,113],[408,183]],edges:[[0,1],[1,2],[2,3],[3,4]],colors:[]},
+    {title:"TRÊS LANTERNAS",pts:[[104,151],[256,250],[408,151]],edges:[[0,1],[1,2],[2,0]],colors:["#e8c478","#85dde0","#b99ad7"]}
+  ],m=models[mode-4];ctx.fillStyle="#243343";ctx.fillRect(15,40,482,259);ctx.strokeStyle="#79919e";ctx.lineWidth=2;
+  for(const [i,j] of m.edges){ctx.beginPath();ctx.moveTo(...m.pts[i]);ctx.lineTo(...m.pts[j]);ctx.stroke();}
+  m.pts.forEach(([x,y],i)=>{ctx.fillStyle=m.colors[i]??"#f1dfb0";ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fill();});ctx.font="bold 18px sans-serif";ctx.fillStyle="#e4d9c7";ctx.fillText(m.title,256,64);}
   tex.update(false);
  }}paintChart();
  const mat=new StandardMaterial("observatory-chart-shared",scene);if(tex)mat.diffuseTexture=tex;else mat.diffuseColor=new Color3(.14,.21,.27);mat.emissiveColor=new Color3(.25,.25,.25);mat.specularColor=Color3.Black();board.material=mat;

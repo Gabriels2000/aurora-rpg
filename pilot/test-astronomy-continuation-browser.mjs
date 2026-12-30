@@ -40,7 +40,7 @@ try{
   }
   await theory(ASTRONOMY_IDS[i],true);assert.equal((await read()).save.records[ASTRONOMY_IDS[i]].stage,8);
  }
- const record=(await read()).save;assert.deepEqual(record.astronomyPractice.steps,[4,5,4,5]);assert.equal(record.astronomyPractice.mistakes,legacy.astronomyPractice.mistakes+2);assert(ASTRONOMY_IDS.every(id=>record.records[id].stage===8));
+ const record=(await read()).save;assert.deepEqual(record.astronomyPractice.steps,[4,5,4,5,0,0,0,0]);assert.equal(record.astronomyPractice.mistakes,legacy.astronomyPractice.mistakes+2);assert(ASTRONOMY_IDS.slice(0,4).every(id=>record.records[id].stage===8));
  await p.locator("#journeyButton").tap();const [download]=await Promise.all([p.waitForEvent("download"),p.locator("#exportSave").tap()]);const data=JSON.parse(await readFile(await download.path(),"utf8"));assert.deepEqual(data.records[1].lessonProgress.astronomyPractice,record.astronomyPractice);assert(validatePortableJourney(data));assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  console.log("ASTRONOMY_CONTINUATION_REAL_TOUCH_OCCLUDED_CHART_PHASES_LEGACY_EXPORT_PASS");
 }finally{await writeFile(out+"/report.json",JSON.stringify({samples,errors,external},null,2));await browser.close();}
