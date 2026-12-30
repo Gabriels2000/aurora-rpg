@@ -3534,15 +3534,18 @@ const codeMap = Object.freeze({KeyW:"w",KeyA:"a",KeyS:"s",KeyD:"d",ArrowUp:"arro
 const normalizeMovementKey = event => codeMap[event.code] || event.key.toLowerCase();
 let lastKeyEvent = null, lastPointerEvent = null;
 const joystickElement = document.getElementById("touch"), joystickKnob = document.getElementById("joystickKnob");
-const joystickVector = {x:0,y:0}, JOYSTICK_DEAD_ZONE = 0.16;
-let joystickPointerId = null, joystickCenter = {x:0,y:0}, joystickRadius = 1;
+const joystickVector = {x:0,y:0}, JOYSTICK_DEAD_ZONE = 0.18;
+let joystickPointerId = null, joystickCenter = {x:0,y:0}, joystickOrigin = {x:0,y:0}, joystickRadius = 1;
 function updateJoystick(clientX,clientY) {
- const dx=clientX-joystickCenter.x, dy=clientY-joystickCenter.y, distance=Math.hypot(dx,dy);
+ // Floating origin: wherever the thumb lands is neutral, so a tablet corner
+ // touch never starts at high magnitude. Origin follows beyond the radius.
+ let dx=clientX-joystickOrigin.x, dy=clientY-joystickOrigin.y, distance=Math.hypot(dx,dy);
+ if(distance>joystickRadius){const excess=distance-joystickRadius;joystickOrigin.x+=dx/distance*excess;joystickOrigin.y+=dy/distance*excess;dx=clientX-joystickOrigin.x;dy=clientY-joystickOrigin.y;distance=joystickRadius;}
  const clamped=Math.min(1,distance/joystickRadius);
- const dead=clamped<=JOYSTICK_DEAD_ZONE?0:(clamped-JOYSTICK_DEAD_ZONE)/(1-JOYSTICK_DEAD_ZONE);
+ const dead=clamped<=JOYSTICK_DEAD_ZONE?0:Math.pow((clamped-JOYSTICK_DEAD_ZONE)/(1-JOYSTICK_DEAD_ZONE),1.3);
  const scale=distance>0?dead/distance:0;
  joystickVector.x=dx*scale; joystickVector.y=dy*scale;
- if(joystickKnob){const limit=joystickRadius*.68, k=distance>limit?limit/distance:.68;joystickKnob.style.transform="translate("+dx*k+"px,"+dy*k+"px)";}
+ if(joystickKnob){const vx=clientX-joystickCenter.x,vy=clientY-joystickCenter.y,vd=Math.hypot(vx,vy),limit=joystickRadius*.68,k=vd>limit?limit/vd:1;joystickKnob.style.transform="translate("+vx*k+"px,"+vy*k+"px)";}
 }
 function resetJoystick(){
  const pointerId=joystickPointerId;
@@ -3562,14 +3565,33 @@ window.addEventListener("keyup",event=>{const key=normalizeMovementKey(event);la
 const clearDirectionalInput=()=>{keys.clear();resetJoystick();};
 window.addEventListener("blur",clearDirectionalInput);
 document.addEventListener("visibilitychange",()=>{if(document.hidden){arrivalLumenLessonUI.cancel();magicReviewRuntime?.skip();clearDirectionalInput();}});
-window.addEventListener("pagehide",()=>{arrivalLumenLessonUI.cancel();magicReviewRuntime?.skip();});
-joystickElement?.addEventListener("pointerdown",event=>{if(event.pointerType==="mouse"&&event.button!==0)return;event.preventDefault();if(joystickPointerId!==null||movementBlockedByUI())return;const rect=joystickElement.getBoundingClientRect();joystickCenter={x:rect.left+rect.width/2,y:rect.top+rect.height/2};joystickRadius=Math.max(1,Math.min(rect.width,rect.height)*.38);joystickPointerId=event.pointerId;joystickElement.classList.add("is-active");try{joystickElement.setPointerCapture(event.pointerId);}catch{}updateJoystick(event.clientX,event.clientY);lastPointerEvent={type:"pointerdown",pointerId:event.pointerId,pointerType:event.pointerType,at:performance.now()};},{passive:false});
+window.addEventListener("pagehide",()=>{arrivalLumenLessonUI.cancel();magicReviewRuntime?.skip();clearDirectionalInput();});
+window.addEventListener("resize",()=>{if(joystickPointerId!==null)resetJoystick();});
+joystickElement?.addEventListener("pointerdown",event=>{if(event.pointerType==="mouse"&&event.button!==0)return;event.preventDefault();if(joystickPointerId!==null||movementBlockedByUI())return;const rect=joystickElement.getBoundingClientRect();joystickCenter={x:rect.left+rect.width/2,y:rect.top+rect.height/2};joystickRadius=Math.max(1,Math.min(rect.width,rect.height)*.38);joystickOrigin={x:event.clientX,y:event.clientY};joystickPointerId=event.pointerId;joystickElement.classList.add("is-active");try{joystickElement.setPointerCapture(event.pointerId);}catch{}updateJoystick(event.clientX,event.clientY);lastPointerEvent={type:"pointerdown",pointerId:event.pointerId,pointerType:event.pointerType,at:performance.now()};},{passive:false});
 joystickElement?.addEventListener("pointermove",event=>{if(event.pointerId!==joystickPointerId)return;event.preventDefault();updateJoystick(event.clientX,event.clientY);},{passive:false});
 function releaseJoystickPointer(event){if(event.pointerId!==joystickPointerId)return;lastPointerEvent={type:event.type,pointerId:event.pointerId,pointerType:event.pointerType,at:performance.now()};resetJoystick();}
 joystickElement?.addEventListener("pointerup",releaseJoystickPointer);
 joystickElement?.addEventListener("pointercancel",releaseJoystickPointer);
 joystickElement?.addEventListener("lostpointercapture",releaseJoystickPointer);
 joystickElement?.addEventListener("contextmenu",event=>event.preventDefault());
+// Whole-screen touch movement: drag anywhere on the scene (not only the
+// left analog) drives the same floating-origin vector. Short taps stay taps
+// for interaction; a second finger cancels movement for pinch zoom.
+let canvasTouchId=null,canvasTouchStart=null;
+canvas.addEventListener("pointerdown",event=>{
+ if(event.pointerType!=="touch"||movementBlockedByUI())return;
+ if(canvasTouchId!==null){canvasTouchId=null;canvasTouchStart=null;resetJoystick();return;}
+ canvasTouchId=event.pointerId;canvasTouchStart={x:event.clientX,y:event.clientY};
+ joystickCenter={x:event.clientX,y:event.clientY};joystickOrigin={x:event.clientX,y:event.clientY};
+ joystickRadius=64;joystickPointerId=event.pointerId;
+},{passive:true});
+canvas.addEventListener("pointermove",event=>{
+ if(event.pointerId!==canvasTouchId||!canvasTouchStart)return;
+ if(Math.hypot(event.clientX-canvasTouchStart.x,event.clientY-canvasTouchStart.y)<10)return;
+ event.preventDefault();updateJoystick(event.clientX,event.clientY);
+},{passive:false});
+const releaseCanvasTouch=event=>{if(event.pointerId!==canvasTouchId)return;canvasTouchId=null;canvasTouchStart=null;resetJoystick();};
+for(const type of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(type,releaseCanvasTouch);
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem("aurora-pilot-v1") || "null"); } catch {}
 if (saved && saved.version === 1 && Number.isFinite(saved.x) && Number.isFinite(saved.z)) {

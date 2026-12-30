@@ -23,7 +23,7 @@ try{
  await p.goto(url,{waitUntil:"domcontentloaded"});await ready(p);
  await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();
  assert.equal(await p.locator("[data-lesson-id]").count(),LESSONS.length);
- await p.locator("#lessonSubjectFilter").selectOption("astronomia");assert.equal(await p.locator("[data-lesson-id]").count(),4);
+ await p.locator("#lessonSubjectFilter").selectOption("astronomia");assert.equal(await p.locator("[data-lesson-id]").count(),LESSONS.filter(l=>l.subjectId==="astronomia").length);
  await p.locator("#lessonStateFilter").selectOption("available");assert.equal(await p.locator("[data-lesson-id]").count(),1);
  await p.locator("#lessonSearch").fill("isOlde");assert.equal(await p.locator("[data-lesson-id]").count(),1);
  await p.locator("#lessonSearch").fill("sem resultado");assert.equal(await p.locator("[data-lesson-id]").count(),0);
