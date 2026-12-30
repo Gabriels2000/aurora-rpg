@@ -12,7 +12,9 @@ const url=process.env.AURORA_PREVIEW_URL||"http://127.0.0.1:4173",out=process.en
 const browser=await chromium.launch({headless:true,...(process.env.AURORA_CHROMIUM_PATH?{executablePath:process.env.AURORA_CHROMIUM_PATH}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--disable-dev-shm-usage","--enable-unsafe-swiftshader"]});
 const ctx=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,acceptDownloads:true}),p=await ctx.newPage(),errors=[],external=[],samples=[];
 p.on("pageerror",e=>errors.push(e.message));p.on("request",r=>{if(!r.url().startsWith("blob:")&&new URL(r.url()).origin!==new URL(url).origin)external.push(r.url());});p.on("dialog",d=>d.accept());
-const story={...visualRhythmStory,academicAccess:visualRhythmAccess,lessonProgress:{version:1,records:{}}};delete story.prepared;
+const continuation=process.env.AURORA_RHYTHM_CONTINUATION==="1";let seed={version:1,records:{}};
+if(continuation){const {applyLessonAction}=await import("./test-lesson-gesture-actions.mjs");for(const id of VISUAL_RHYTHM_IDS.slice(0,3)){const l=LESSONS.find(l=>l.id===id);for(const stage of l.stages)for(const a of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){const r=applyLessonAction(seed,id,{type:stage.type==="dialogue"?"continue":"select",id:a});assert(r.ok,r.message);seed=r.progress;}}seed.visualRhythm.steps=seed.visualRhythm.steps.slice(0,3);}
+const story={...visualRhythmStory,academicAccess:visualRhythmAccess,lessonProgress:seed};delete story.prepared;
 await p.addInitScript(({story,sector})=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:sector,x:-12.15,z:-8.6}));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify(story));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCoins:0,cutsceneCompleted:true,inventory:[]}));},{story,sector:VISUAL_RHYTHM_SECTOR});
 const read=()=>p.evaluate(()=>{const d=window.__auroraDebug,pos=d.player.position,c=d.camera,f=c.target.subtract(c.position);f.y=0;f.normalize();const s=JSON.parse(localStorage.getItem("aurora-rpg-save-v1"));return {x:pos.x,z:pos.z,fx:f.x,fz:f.z,frame:d.frameCount,actor:d.getNearbyActor(),lab:d.getVisualRhythmStatus(),save:s.lessonProgress,quick:d.getQuickSpells(),telemetry:d.telemetry()};});
 async function ready(){await p.waitForFunction(()=>window.__auroraDebug?.getVisualRhythmStatus?.()&&window.__auroraDebug.frameCount>5,undefined,{timeout:90000});await waitMovementReady(p);}
@@ -29,18 +31,19 @@ async function theory(id,final=false){await p.locator("#todayToggle").tap();awai
 try{
  await p.goto(url,{waitUntil:"domcontentloaded"});await ready();const start=await read();
  for(const [i,id] of VISUAL_RHYTHM_IDS.entries()){
+  if(continuation?i<3:i>=3)continue;
   await theory(id);
   for(let n=0;n<20;n++){
    const q=await read(),v=q.lab.practice;if(v.done)break;
    if(v.phase==="select"&&v.filled===0){const wrong=v.next==="circle"?"diamond":"circle",r=await act(wrong);assert.equal(r.lab.practice.step,v.step);assert.equal(r.lab.practice.mistakes,v.mistakes+1);if(v.patternIndex===0)await photo("rhythm-"+(i+1)+"-before");}
    if(v.phase==="verify"&&v.patternIndex===0)await photo("rhythm-"+(i+1)+"-after");
    const r=await act(v.next);assert.equal(r.save.visualRhythm.steps[i],v.step+1);
-   if(v.phase==="select"){assert.deepEqual(r.lab.practice.record,v.pattern.slice(0,v.filled+1));if(i===0&&v.patternIndex===0&&v.filled===1){await p.reload({waitUntil:"domcontentloaded"});await ready();assert.deepEqual((await read()).lab.practice.record,v.pattern.slice(0,v.filled+1));}}
+   if(v.phase==="select"){assert.deepEqual(r.lab.practice.record,v.pattern.slice(0,v.filled+1));if(i===(continuation?3:0)&&v.patternIndex===0&&v.filled===1){await p.reload({waitUntil:"domcontentloaded"});await ready();assert.deepEqual((await read()).lab.practice.record,v.pattern.slice(0,v.filled+1));}}
   }
   assert((await read()).lab.practice.done);await theory(id,true);assert.equal((await read()).save.records[id].stage,8);
   console.log("VISUAL_RHYTHM_REAL_PATTERN_MASTERY",id);
  }
- const end=await read();assert.deepEqual(end.save.visualRhythm.steps,[12,10,11]);assert.equal(end.save.visualRhythm.mistakes,6);assert.deepEqual(end.quick.learned,start.quick.learned);
+ const end=await read();assert.deepEqual(end.save.visualRhythm.steps,continuation?[12,10,11,12,14]:[12,10,11,0,0]);assert.equal(end.save.visualRhythm.mistakes,continuation?4:6);assert.deepEqual(end.quick.learned,start.quick.learned);
  await p.locator("#journeyButton").tap();const [download]=await Promise.all([p.waitForEvent("download"),p.locator("#exportSave").tap()]);const data=JSON.parse(await readFile(await download.path(),"utf8"));assert.deepEqual(data.records[1].lessonProgress.visualRhythm,end.save.visualRhythm);
- assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log("VISUAL_RHYTHM_REAL_TOUCH_SIX_PATTERNS_VISIBLE_REGISTRY_NO_TIMER_WRONG_RETRY_RELOAD_EXPORT_PASS");
+ assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log("VISUAL_RHYTHM_REAL_TOUCH_PATTERNS_VISIBLE_REGISTRY_NO_TIMER_WRONG_RETRY_RELOAD_EXPORT_PASS",{continuation,lessons:continuation?2:3,samples:samples.length});
 }finally{await writeFile(out+"/report.json",JSON.stringify({samples,errors,external},null,2));await browser.close();}

@@ -4,7 +4,7 @@ import {LESSONS,emptyLessonProgress,isValidLessonProgress,normalizeLessonProgres
 import {applyLessonAction} from "./test-lesson-gesture-actions.mjs";
 const canon=JSON.parse(readFileSync(new URL("./data/year1/lessons.json",import.meta.url),"utf8"));
 assert.equal(canon.lessons.length,280);
-assert.equal(LESSONS.length,61);
+assert.equal(LESSONS.length,63);
 assert(LESSONS.some(l=>l.id==="y1_pocoes_09"&&l.title==="Infusão Calmante de Lavanda Lunar")&&LESSONS.some(l=>l.id==="y1_pocoes_10"&&l.title==="Poção de Brilho Suave"));
 assert(LESSONS.some(l=>l.id==="y1_pocoes_07"&&l.title==="Mistura e consistência")&&LESSONS.some(l=>l.id==="y1_pocoes_08"&&l.title==="Temperatura e tempo"));
 assert(LESSONS.some(l=>l.id==="y1_pocoes_05"&&l.title==="Margarida Solar e propriedades")&&LESSONS.some(l=>l.id==="y1_pocoes_06"&&l.title==="Ordem de adição"));

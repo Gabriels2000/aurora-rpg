@@ -38,8 +38,8 @@ export function mountVisualRhythm(scene,parent,plan){
   for(let i=0;i<n;i++){
    const cx=257+cell*(i+.5);
    for(const yy of [126,271]){ctx.fillStyle="#182b37";ctx.fillRect(cx-cell*.4,yy-53,cell*.80,106);ctx.strokeStyle="#7d836f";ctx.lineWidth=3;ctx.strokeRect(cx-cell*.4,yy-53,cell*.80,106);}
-   if(v.index!==2||v.pattern[i]!=="pause")glyph(v.pattern[i],cx,126,92);
-   if(i<v.record.length){if(v.index===2&&v.record[i]==="pause"){ctx.strokeStyle="#e9ce83";ctx.lineWidth=4;ctx.strokeRect(cx-cell*.40,271-53,cell*.80,106);}else glyph(v.record[i],cx,271,92);}
+   if(![2,4].includes(v.index)||v.pattern[i]!=="pause")glyph(v.pattern[i],cx,126,92);
+   if(i<v.record.length){if([2,4].includes(v.index)&&v.record[i]==="pause"){ctx.strokeStyle="#e9ce83";ctx.lineWidth=4;ctx.strokeRect(cx-cell*.40,271-53,cell*.80,106);}else glyph(v.record[i],cx,271,92);}
    else{ctx.strokeStyle=i===v.filled&&v.phase==="select"?"#eac473":"#506571";ctx.lineWidth=3;ctx.strokeRect(cx-17,271-17,34,34);}
   }
   for(const [i,s] of [...RHYTHM_SYMBOLS].reverse().entries()){

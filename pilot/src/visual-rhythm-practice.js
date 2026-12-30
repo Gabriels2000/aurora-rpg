@@ -1,28 +1,31 @@
 // Original academic visual patterns supplied by the Aurora Year 1 lessons.
 // No notes, sound, musical recording, audio clock, tempo, or external service.
-export const VISUAL_RHYTHM_IDS=Object.freeze(["y1_musica_arcana_01","y1_musica_arcana_02","y1_musica_arcana_03"]);
+export const VISUAL_RHYTHM_IDS=Object.freeze(["y1_musica_arcana_01","y1_musica_arcana_02","y1_musica_arcana_03","y1_musica_arcana_04","y1_musica_arcana_05"]);
 export const VISUAL_RHYTHM_SECTOR="academic-floor-7",VISUAL_RHYTHM_ROOM="atelie_de_runas_e_artes";
 export const RHYTHM_SYMBOLS=Object.freeze(["circle","double","pause","diamond"]);
 export const RHYTHM_ACTORS=Object.freeze(Object.fromEntries(["panel",...RHYTHM_SYMBOLS].map(k=>[k,"visual-rhythm-"+k])));
 export const VISUAL_RHYTHM_EXERCISES=Object.freeze([
  Object.freeze({title:"Ritmo como sequência visual",patterns:[["circle","circle","pause","diamond"],["diamond","pause","circle","diamond"]]}),
  Object.freeze({title:"Pulsação por formas",patterns:[["circle","pause","double"],["double","pause","circle"]]}),
- Object.freeze({title:"Padrões de luz",patterns:[["circle","pause","diamond"],["diamond","circle","pause","circle"]]})
+ Object.freeze({title:"Padrões de luz",patterns:[["circle","pause","diamond"],["diamond","circle","pause","circle"]]}),
+ Object.freeze({title:"Símbolos de duração",patterns:[["circle","double","pause","diamond"],["double","pause","circle","diamond"]]}),
+ Object.freeze({title:"Repetição e pausa visual",patterns:[["circle","diamond","pause","circle","diamond"],["double","pause","double","pause","diamond"]]})
 ].map(e=>Object.freeze({...e,patterns:Object.freeze(e.patterns.map(Object.freeze))})));
 const routes=VISUAL_RHYTHM_EXERCISES.map(e=>Object.freeze(e.patterns.flatMap(p=>["panel",...p,"panel"])));
-const empty=()=>({version:1,steps:[0,0,0],mistakes:0});
-const copy=p=>({version:1,steps:[...p.steps],mistakes:p.mistakes});
+const empty=()=>({version:1,steps:VISUAL_RHYTHM_IDS.map(()=>0),mistakes:0});
+const copy=p=>({version:1,steps:VISUAL_RHYTHM_IDS.map((_,i)=>p.steps[i]??0),mistakes:p.mistakes});
 const symbols={circle:"○",double:"○○",pause:"—",diamond:"◇"};
 export const rhythmGlyph=s=>symbols[s]??"";
 export function validVisualRhythm(r,records={}){
- return r===undefined||!!r&&typeof r==="object"&&!Array.isArray(r)&&Object.keys(r).length===3&&r.version===1&&Array.isArray(r.steps)&&r.steps.length===3&&r.steps.every((s,i)=>Number.isInteger(s)&&s>=0&&s<=routes[i].length&&(!s||records[VISUAL_RHYTHM_IDS[i]]?.stage>=3))&&Number.isInteger(r.mistakes)&&r.mistakes>=0&&r.mistakes<=9999;
+ const newMastery=VISUAL_RHYTHM_IDS.slice(3).every((id,i)=>(records[id]?.stage??0)<8||r?.steps?.[i+3]===routes[i+3].length);
+ return newMastery&&(r===undefined||!!r&&typeof r==="object"&&!Array.isArray(r)&&Object.keys(r).length===3&&r.version===1&&Array.isArray(r.steps)&&[3,VISUAL_RHYTHM_IDS.length].includes(r.steps.length)&&r.steps.every((s,i)=>Number.isInteger(s)&&s>=0&&s<=routes[i].length&&(!s||records[VISUAL_RHYTHM_IDS[i]]?.stage>=3))&&Number.isInteger(r.mistakes)&&r.mistakes>=0&&r.mistakes<=9999);
 }
 export const visualRhythmAuthorized=(p,events)=>validVisualRhythm(p?.visualRhythm,p?.records)&&(p?.visualRhythm===undefined||events?.includes("library-guidance")===true);
 export function visualRhythmView(p,id){
  const rec=validVisualRhythm(p?.visualRhythm,p?.records)&&p?.visualRhythm?copy(p.visualRhythm):empty();
  let index=VISUAL_RHYTHM_IDS.indexOf(id);if(index<0)index=VISUAL_RHYTHM_IDS.findIndex((l,i)=>p?.records?.[l]?.stage>=3&&p.records[l].stage<8);
  if(index<0)index=VISUAL_RHYTHM_IDS.findIndex((l,i)=>p?.records?.[l]?.stage>=3&&rec.steps[i]<routes[i].length);
- if(index<0)index=rec.steps[2]===routes[2].length?2:rec.steps[1]===routes[1].length?1:0;
+ if(index<0)index=Math.max(0,rec.steps.findLastIndex((n,i)=>n===routes[i].length));
  const exercise=VISUAL_RHYTHM_EXERCISES[index],step=rec.steps[index],total=routes[index].length,done=step===total,ready=p?.records?.[VISUAL_RHYTHM_IDS[index]]?.stage>=3;
  const split=exercise.patterns[0].length+2,patternIndex=step>=split?1:0,pattern=exercise.patterns[patternIndex],local=step-(patternIndex?split:0),filled=Math.min(pattern.length,Math.max(0,local-1)),next=routes[index][step]??null;
  const objective=done?"Os dois padrões foram comparados. Conclua a avaliação acadêmica.":!ready?"Estude as três primeiras etapas da aula de Música Arcana.":local===0?"Consulte o painel físico para iniciar o padrão "+(patternIndex+1)+".":next==="panel"?"Retorne ao painel e compare todas as posições do registro.":"Selecione a próxima ficha física conforme o modelo. A ordem, não a velocidade, é o critério.";
