@@ -91,9 +91,9 @@ export function mountNarrativeUI({getView,campaignSession=null,canOpen,clearInpu
     const canonical=getView(),view=campaignSession?campaignSession.view():canonical;
     checklist?.refresh();
     followButtons.length=0;
-    const records=node("div");records.id="chronicleRecords";records.hidden=true;
+    const records=node("div");records.id="chronicleRecords";records.hidden=false;
     const toggle=node("button","Caderno de campo · "+view.runes.length+"/"+view.runeTarget+" runas");
-    toggle.type="button";toggle.setAttribute("aria-controls",records.id);toggle.setAttribute("aria-expanded","false");
+    toggle.type="button";toggle.setAttribute("aria-controls",records.id);toggle.setAttribute("aria-expanded","true");
     toggle.addEventListener("click",()=>{records.hidden=!records.hidden;toggle.setAttribute("aria-expanded",String(!records.hidden));});
     content.replaceChildren(node("h3","Capítulos do ano"));
     // Do not reveal future outcomes in the player-facing chronicle. Evidence
@@ -118,7 +118,7 @@ export function mountNarrativeUI({getView,campaignSession=null,canOpen,clearInpu
     if(view.foundationAssessment?.answered)records.append(node("p","Avaliação parcial de fundamentos: "+view.foundationAssessment.answered+" / "+view.foundationAssessment.total+" competências verificadas. Encerramento final do ano permanece pendente."));
     for(const [chapterIndex,chapter] of [...view.chapters.entries()].sort((a,b)=>Number(b[1].status==="active")-Number(a[1].status==="active"))){
       const details=node("details");details.dataset.chapterId=chapter.id;details.dataset.state=chapter.status;
-      details.open=chapter.status==="active";
+      details.open=true;
       const done=chapter.main.filter(m=>m.status==="complete").length;
       details.append(node("summary",chapter.title+" · "+phaseLabels[chapter.status]+" · "+done+"/3 principais"));
       details.append(...list(chapter.main,"MISSÕES PRINCIPAIS",canonical.chapters[chapterIndex]?.main),...list(chapter.side,"OPCIONAIS",canonical.chapters[chapterIndex]?.side));

@@ -224,7 +224,7 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
     stats([["Feitiços aprendidos",String(learnedNames().length),"wand"],["Aulas registradas",complete+" / "+LESSONS.length,"book"],["Descobertas",found().length+" / "+availableDiscoveries.length,"seal"]]);
     const next=section("Próximo passo");addEntry(next,{title:state.nextObjective?.title||"Explore a Academia",description:state.nextObjective?.detail||"",status:"available",badge:"Missão atual",icon:"quill",action:state.nextObjective?.action==="end-arrival"?onArrivalAgenda:undefined,actionLabel:"Abrir agenda Hoje"});
     const shelf=title=>{
-      const group=el("details","grim-shelf");
+      const group=el("details","grim-shelf");group.open=true;
       group.append(el("summary",null,title));panel.append(group);return group;
     };
     achievementCards(shelf("Conquistas e títulos"));
