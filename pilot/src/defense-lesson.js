@@ -85,3 +85,26 @@ DEFENSE_LESSONS_Y1.push(
  choice("Aplicação prática","Qual conclusão respeita a função de Clarus?",[opt("observe","Reconhecer diferenças sem extrapolar o significado.","Correto: a interpretação exige outras evidências."),opt("grant","Desbloquear a dissipação.","Dissipação não foi ensinada."),opt("unlock","Abrir uma passagem selada.","Não existe autorização para isso.")],"observe")
  ])
 );
+
+DEFENSE_LESSONS_Y1.push(
+ continuation("y1_defesa_mistica_07","Alvos, alcance e direção","y1_defesa_mistica_06",[
+ line("Preparação","Voss: somente os objetos didáticos das marcas A e B podem receber Lumen e Clarus já dominados. Esta aula não ensina ataque nem concede um feitiço."),
+ line("Introdução","Escolha a marca de observação e volte o protagonista para a placa indicada. A trajetória autorizada precisa estar livre; uma referência neutra não recebe efeito."),
+ line("Demonstração","Alinhe-se à placa A e ilumine-a com Lumen. Repita a direção e o alcance na placa B usando Clarus. Examine a referência C sem conjurar."),
+ choice("Prática acompanhada","Que condição foi verificada na primeira marca?",[opt("alignment","Alvo, distância e direção do personagem.","Correto: o suporte é a única aplicação autorizada."),opt("force","Qualquer direção é aceitável.","A direção faz parte da verificação."),opt("all","Todas as placas podem receber magia.","Só o alvo indicado." )],"alignment"),
+ choice("Exercício individual","O que fazer se ainda não estiver voltado para a placa B?",[opt("turn","Alinhar o personagem antes de conjurar.","Correto: ajuste a posição sem sair da área de treino."),opt("repeat","Conjurar repetidamente em qualquer direção.","Nenhuma repetição substitui alinhamento."),opt("step","Ultrapassar o limite do suporte.","Mantenha a marca autorizada.")],"turn"),
+ line("Correção e feedback","Voss: as duas aplicações tiveram alcance e direção conferidos. Não se altera uma referência que deve permanecer neutra."),
+ line("Registro no guia","Registre as duas aplicações legítimas e retorne à marca C para observar, sem conjurar."),
+ choice("Aplicação prática","Qual conduta preserva a referência C?",[opt("observe","Examinar sem lançar magia.","Correto: a referência permanece intacta."),opt("cast","Repetir Lumen e Clarus na referência.","A referência não é o alvo autorizado."),opt("approach","Entrar no espaço do suporte.","Mantenha a distância.")],"observe")
+ ]),
+ continuation("y1_defesa_mistica_08","Formação de barreira didática","y1_defesa_mistica_07",[
+ line("Preparação","Voss: vamos construir somente um modelo de barreira no painel pedagógico, sem aprender um escudo pessoal ou alterar os efeitos do castelo."),
+ line("Introdução","Um contorno contínuo e fechado indica a formação do modelo. O painel verifica a forma, a ordem e o retorno ao ponto inicial."),
+ line("Demonstração","Na placa A, siga o contorno guiado até fechá-lo. Na placa C, reproduza o mesmo traçado sem guia. Recuaremos para observar ambos os aros estabilizados."),
+ choice("Prática acompanhada","O que demonstrou a primeira formação?",[opt("closed","O contorno didático foi fechado e conferido.","Correto: a placa reage ao traçado completo."),opt("open","O contorno permanece aberto.","Não é a forma pedida."),opt("personal","O aluno ganhou escudo permanente.","O painel não concede poder pessoal.")],"closed"),
+ choice("Exercício individual","Como repetir na segunda placa?",[opt("repeat","Reproduzir o contorno original sem guia.","Correto: preserve o caminho e o término."),opt("random","Desenhar uma figura aleatória.","A forma precisa corresponder ao modelo."),opt("attack","Usar uma magia contra o painel.","Não há combate nesta prática.")],"repeat"),
+ line("Correção e feedback","Voss: os modelos permaneceram estáveis nos próprios suportes. A formação é apenas demonstração pedagógica."),
+ line("Registro no guia","Registre o traçado guiado e individual. Confira os dois modelos a partir da marca C."),
+ choice("Aplicação prática","Qual é o limite da barreira demonstrada?",[opt("local","O próprio aparelho de treino.","Correto: nenhum escudo pessoal ou feitiço foi concedido."),opt("door","Abrir uma porta do castelo.","A prática não altera permissões."),opt("combat","Usar em duelos livres.","Duelo não foi autorizado.")],"local")
+ ])
+);

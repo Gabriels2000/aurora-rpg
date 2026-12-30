@@ -61,7 +61,7 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch07_practice","O exercício acompanhado","Domine Ael: luz e Vor: proteção nas aulas 02 e 03 de Caligrafia Rúnica.",["runicMeaningDone","runicProtectionDone"],["runicDone","historyVerified"]),
       m("y1_ch07_apply","A inscrição legível","Retorne à inscrição de Vor na Galeria de Clubes. Ilumine-a com Lumen e confirme a leitura com o guia, sem forçar uma proteção.",["runicReviewDone"],["historyVerified","runicMeaningDone","runicProtectionDone"])
     ],[
-      m("y1_ch07_correct","O traçado corrigido","Refazer um exercício depois do feedback do professor."),
+      m("y1_ch07_correct","O traçado corrigido","Examine a lousa incompleta no Ateliê, consulte a nota de feedback da aula de Vor já concluída (ou Elias Runehart no horário de Caligrafia Rúnica), reproduza os três traços de Vor na lousa limpa e confira com o gabarito ou com o professor.",["correctionDone"],["runicReviewDone","runicDone","runicMeaningDone","runicProtectionDone","mezzanineAuthorized"]),
       m("y1_ch07_notebook","O guia rúnico","Registrar a interpretação demonstrada no caderno.")
     ]),
     ch("y1_ch08","Dez runas, uma leitura",[

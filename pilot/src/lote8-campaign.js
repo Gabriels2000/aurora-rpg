@@ -20,6 +20,7 @@ function model(story={},wallet={}){
   elowenConsulted:p.research.consulted,researchAuthorized:p.research.authorized,inspected:p.research.inspected,
   aelFound:p.research.runes.includes("ael"),lunFound:p.research.runes.includes("lun"),
   catalogDone:p.fieldNotes?.catalog===true,herbariumObserved:!!p.herbarium,herbariumDraft:["draft","registered"].includes(p.herbarium?.stage),herbariumRegistered:p.herbarium?.stage==="registered",...facts};
+ stages.correctionObserved=p.runeCorrection?.observed===true;stages.correctionFeedback=!!p.runeCorrection?.feedback;stages.correctionTraced=p.runeCorrection?.traces.length===3;stages.correctionVerified=!!p.runeCorrection?.verification;
  stages.historyReviewStarted=!!p.historyReview;stages.historyReviewPlaced=p.historyReview?.placed.every(Boolean)===true;stages.historyReviewVerified=p.historyReview?.verified===true;
  stages.archiveRequested=!!p.archiveIndex;stages.archiveArchitect=p.archiveIndex?.copies.includes("archive-copy-architect")===true;stages.archiveGuardian=p.archiveIndex?.copies.includes("archive-copy-guardian")===true;stages.archiveFiled=p.archiveIndex?.filed===true;
  stages.coopAccepted=!!p.clubCoop;stages.coopA=["a-verified","b-verified","completed"].includes(p.clubCoop?.stage);stages.coopB=["b-verified","completed"].includes(p.clubCoop?.stage);stages.coopVerified=p.clubCoop?.stage==="completed";

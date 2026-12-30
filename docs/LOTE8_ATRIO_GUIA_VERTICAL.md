@@ -1,0 +1,9 @@
+# Guia vertical do Átrio — melhoria da circulação autorizada (8B/8C/8D)
+
+Falha comprovada em 8ce4bde: o mapa geral representa cada porta dos níveis 3–8 nas mesmas coordenadas X/Z, mas alturas distintas; o guia existente descartava todos os caminhos em y > 0,40m. Assim, o caminho sumia justamente nas escadas ou apontava para a projeção horizontal errada.
+
+A fatia conserva geometria, colisores, cadastro de salas, permissões, saves e menus exatamente como antes. O guia agora seleciona a escadaria correspondente, os patamares e a sequência de lances autorizada. Para subsolo, Torre do Relógio ou outro destino por escadaria principal, o guia primeiro orienta o retorno ao térreo. Para andares 3–8 com circulação contínua conquistada, indica o lance e patamar corretos; caso a sequência física não esteja destrancada, o menu preexistente continua a rota legítima. Nenhuma permissão é criada.
+
+Cada segmento curto (próxima perna) é verificado com o resolvedor real atriumRuntimeStep, X e Z separados como o runtime. A apresentação retém altura e projeta o indicador sobre o patamar, sem mover o protagonista; texto indica subir/descer, e só pede interação quando a porta física atual realmente está ao alcance. Uma posição/caminho incompatível tem guia omitido, não linha falsa. Busca de chão antiga permanece intacta.
+
+Unidade test-lote8-atrium-guide.mjs PASS: 1.062 pernas e 39.651 passos efetivos no resolvedor de movimento (não navegador), ida/volta dos oito níveis, 8→3, recuperação de posições reais em todos os lances/patamares e ponte, gates não consecutivos e restrição temporária, sem avanço artificial. Regressões test-lote8-atrium-high-levels.mjs (2.470 passos, 87 restaurações, altura máxima22,92m) e test-mission-guidance.mjs PASS. Nenhum novo mesh, luz, textura, asset, serviço ou custo. Sem Vite, navegador, CI ou deploy; interface e experiência física iPhone aguardam teste integrado autorizado.

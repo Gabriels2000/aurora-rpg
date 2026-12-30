@@ -35,6 +35,7 @@ try{
   for(const [n,s] of l.stages.entries()){
    await p.waitForFunction(n=>document.querySelector("#lessonBody [data-stage]")?.dataset.stage===String(n),n);
    if(n===7&&l.id==="y1_herbologia_04"){assert(await p.locator("[data-physical-requirement=herbology]").isVisible());break;}
+   if(n===7&&l.id==="y1_criaturas_intro_03"){assert(await p.locator("[data-physical-requirement=creature-study]").isVisible());break;}
    if(n===7&&l.id==="y1_musica_arcana_03"){assert(await p.locator("[data-physical-requirement=visual-rhythm]").isVisible());break;}
    if(n===7&&["y1_transfiguracao_04","y1_pocoes_04"].includes(l.id)){assert(await p.locator(l.id==="y1_pocoes_04"?"[data-physical-requirement=potion]":"[data-physical-requirement=transfiguration]").isVisible());break;}
    if(s.type==="dialogue"){await tap(p,"continue");continue;}
@@ -53,7 +54,7 @@ try{
     }
    }
   }
-  if(["y1_transfiguracao_04","y1_pocoes_04","y1_musica_arcana_03","y1_herbologia_04"].includes(l.id)){assert.equal((await snapshot(p)).lessonProgress.records[l.id].stage,7);continue;}
+  if(["y1_transfiguracao_04","y1_pocoes_04","y1_musica_arcana_03","y1_herbologia_04","y1_criaturas_intro_03"].includes(l.id)){assert.equal((await snapshot(p)).lessonProgress.records[l.id].stage,7);continue;}
   assert.equal((await snapshot(p)).lessonProgress.records[l.id].stage,8);assert((await p.locator("#lessonBody").innerText()).includes("8/8 · Domínio"));console.log("YEAR1_REAL_VISUAL_LESSON_MASTERY_PASS",l.id);
  }
  assert.equal(Object.keys((await snapshot(p)).lessonProgress.records).length,Object.keys(prior.records).length+Y1_PLATE_LESSONS.length);

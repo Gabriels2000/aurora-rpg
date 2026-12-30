@@ -1,5 +1,5 @@
 import {academicBlocked} from "./academic-sectors.js";
-import {DEFENSE_IDENTIFY,DEFENSE_STANCE,DEFENSE_PROTECTION,DEFENSE_LUMEN,DEFENSE_CLARUS,activeDefenseContinuation,defenseContinuationLayout,defenseContinuationActors,defenseContinuationView} from "./defense-continuation.js";
+import {DEFENSE_IDENTIFY,DEFENSE_STANCE,DEFENSE_PROTECTION,DEFENSE_LUMEN,DEFENSE_CLARUS,DEFENSE_AIM,DEFENSE_BARRIER,activeDefenseContinuation,defenseContinuationLayout,defenseContinuationActors,defenseContinuationView} from "./defense-continuation.js";
 // Real supervised apparatus occupying the existing Sala de Defesa tables.
 // Local vertex-colored geometry, shared materials, no dynamic lights/texture/
 // combat logic. The glyphs and simulated manifestation reactions are original.
@@ -56,7 +56,15 @@ export function mountDefensePractice(scene,parent,plan,{reducedMotion=false}={})
  demoRing.rotation.x=Math.PI/2;demoRing.position.set(layout.demo.x,layout.demo.h+.43,layout.demo.z);demoRing.setEnabled(false);
  const counterRing=bind(MeshBuilder.CreateTorus("Defesa · anel de dissipação",{diameter:.64,thickness:.035,tessellation:12},scene),teal);
  counterRing.position.set(layout.counter.x,layout.counter.h+.30,layout.counter.z);counterRing.setEnabled(false);
- let step=0,started=0,activeAction=null,continuationMode=null,continuationState=null,markVisible=false,continuedActors=null;
+ // Same authored closed outline as the gesture board, small and local to
+ // the two existing benches; no additional lights, physics or player shield.
+ const barriers={};for(const [fixture,key] of [[layout.demo,"demo"],[layout.ward,"ward"]]){
+  const trace=continuationLayout?.barriers.find(a=>a.fixture===key&&a.pattern)?.pattern.points??[];
+  const bars=[];for(let i=1;i<trace.length;i++){const a=trace[i-1],b=trace[i],ax=(a[0]-.5)*1.08,ay=(.5-a[1])*.94,bx=(b[0]-.5)*1.08,by=(.5-b[1])*.94;
+   const m=MeshBuilder.CreateBox("Defesa · segmento de contorno",{width:Math.hypot(bx-ax,by-ay)+.026,height:.032,depth:.033},scene);m.position.set((ax+bx)/2,(ay+by)/2,0);m.rotation.z=Math.atan2(by-ay,bx-ax);bars.push(m);}
+  if(bars.length){const m=bind(Mesh.MergeMeshes(bars,true,true),wardMat);m.name="Defesa · barreira pedagógica "+key;m.position.set(fixture.x,fixture.h+.43,fixture.z);m.setEnabled(false);barriers[key]=m;}
+ }
+ let step=0,started=0,activeAction=null,continuationMode=null,continuationState=null,markVisible=false,markMesh=demoRing,continuedActors=null,barrierTween=null;
  const committed=()=>{demoRing.setEnabled(step>=1);wardRing.setEnabled(step>=3);counterRing.setEnabled(step>=5);ward.material=step>=3?teal:amber;counter.material=step>=5?teal:amber;counter.scaling.setAll(step>=5?.58:1);cue.material=step>=2?teal:amber;nextCue.material=step>=4?teal:amber;demo.material=step>=6?teal:amber;};
  function refreshInscriptions(progress){
   const colors=originalGlyphColors.slice(),r=progress?.defenseContinuation??{};
@@ -67,7 +75,7 @@ export function mountDefensePractice(scene,parent,plan,{reducedMotion=false}={})
    const current=continuationMode===DEFENSE_LUMEN||continuationMode===DEFENSE_CLARUS;
    const lumen=(key==="a"&&r.lumen>=1)||(key==="c"&&r.lumen>=2);
    const clarus=(key==="b"&&r.clarus>=1)||(key==="a"&&r.clarus>=2);
-   const hex=clarus?"#a9efff":lumen?"#ffe89e":current?"#766e5d":null;
+   const hex=continuationMode===DEFENSE_AIM?(key==="a"&&r.aim>=1?"#ffe89e":key==="b"&&r.aim>=2?"#a9efff":"#766e5d"):clarus?"#a9efff":lumen?"#ffe89e":current?"#766e5d":null;
    if(!hex)continue;const col=Color3.FromHexString(hex),range=glyphRanges.get(f);if(!range)continue;
    for(let i=range.start;i<range.end;i++){colors[i*4]=col.r;colors[i*4+1]=col.g;colors[i*4+2]=col.b;}
    inscriptionColors[key]=hex;
@@ -76,7 +84,8 @@ export function mountDefensePractice(scene,parent,plan,{reducedMotion=false}={})
  }
  function configureContinuation(progress){
   continuationMode=activeDefenseContinuation(progress);continuedActors=defenseContinuationActors(progress,continuationLayout);
-  continuationState=continuationMode?defenseContinuationView(progress,continuationMode):null;markVisible=false;refreshInscriptions(progress);
+  continuationState=continuationMode?defenseContinuationView(progress,continuationMode):null;markVisible=false;markMesh=demoRing;refreshInscriptions(progress);
+  counterRing.position.set(layout.counter.x,layout.counter.h+.30,layout.counter.z);counterRing.rotation.set(0,0,0);for(const b of Object.values(barriers)){b.setEnabled(false);b.scaling.setAll(1);}
   // Return the same demonstration hoop to its original mount; in lesson
   // 03 it is temporarily the authorized floor marker. Zero extra meshes.
   demoRing.rotation.set(Math.PI/2,0,0);demoRing.position.set(layout.demo.x,layout.demo.h+.43,layout.demo.z);demoRing.scaling.setAll(1);demoRing.setEnabled(step>=1);
@@ -88,12 +97,18 @@ export function mountDefensePractice(scene,parent,plan,{reducedMotion=false}={})
    if(actor?.fixture==="demo"&&actor.pattern){demo.material=amber;demoRing.setEnabled(true);}
    if(actor?.fixture==="ward"&&actor.pattern){ward.material=amber;wardRing.setEnabled(false);}
   }
-  if(continuationMode===DEFENSE_STANCE||continuationMode===DEFENSE_PROTECTION){
-   const actor=(continuationMode===DEFENSE_STANCE?continuationLayout?.marks:continuationLayout?.guards)?.find(a=>a.id===continuationState.next&&a.target);
-   if(actor){demoRing.position.set(actor.x,.075,actor.z);demoRing.rotation.set(0,0,0);demoRing.scaling.setAll(1.05/.76);demoRing.setEnabled(true);markVisible=true;}
+  if([DEFENSE_STANCE,DEFENSE_PROTECTION,DEFENSE_AIM,DEFENSE_BARRIER].includes(continuationMode)){
+   const list=continuationMode===DEFENSE_STANCE?continuationLayout?.marks:continuationMode===DEFENSE_PROTECTION?continuationLayout?.guards:continuationMode===DEFENSE_AIM?continuationLayout?.aim:continuationLayout?.barriers;
+   if(continuationMode===DEFENSE_BARRIER){
+    demoRing.setEnabled(false);wardRing.setEnabled(false);barriers.demo?.setEnabled(continuationState.step>=1);barriers.ward?.setEnabled(continuationState.step>=2);markMesh=counterRing;
+   }
+   const actor=list?.find(a=>a.id===continuationState.next&&a.target);
+   if(actor){markMesh.position.set(actor.x,.075,actor.z);markMesh.rotation.set(0,0,0);markMesh.scaling.setAll(markMesh===demoRing?1.05/.76:1.05/.64);markMesh.setEnabled(true);markVisible=true;}
   }
+  // Preserve the completed model through reload even after the lesson closes.
+  if(!continuationMode&&(progress?.defenseContinuation?.barrier??0)===3){demoRing.setEnabled(false);wardRing.setEnabled(false);barriers.demo?.setEnabled(true);barriers.ward?.setEnabled(true);}
  }
- function refresh(progress){pendingInscription=null;step=defensePracticeView(progress).step;activeAction=null;for(const m of [demo,cue,ward,nextCue,counter,demoRing,wardRing,counterRing])m.scaling.setAll(1);committed();configureContinuation(progress);}
+ function refresh(progress){pendingInscription=null;barrierTween=null;step=defensePracticeView(progress).step;activeAction=null;for(const m of [demo,cue,ward,nextCue,counter,demoRing,wardRing,counterRing])m.scaling.setAll(1);committed();configureContinuation(progress);}
  function animateInscription(prior,next,spell){
   if(!["lumen","clarus"].includes(spell))return;
   pendingInscription={next,spell};refreshInscriptions(prior);
@@ -103,20 +118,25 @@ export function mountDefensePractice(scene,parent,plan,{reducedMotion=false}={})
   if(fx?.active&&fx.variant===pendingInscription.spell&&!["response","dissipate"].includes(fx.phase))return;
   refreshInscriptions(pendingInscription.next);pendingInscription=null;
  }
+ function animateBarrier(result,now=performance.now()){
+  const mesh=barriers[result?.barrierFormation];if(!result?.ok||!mesh||!mesh.isEnabled()||reducedMotion)return;
+  barrierTween={mesh,start:now};mesh.scaling.set(.10,.10,1);
+ }
  function applied(result,now=performance.now()){if(!result?.changed||!result.ok)return;step=result.step;activeAction=result.action;started=now;committed();}
  function update(now){
   const phase=reducedMotion?0:now*.003;
   for(const [m,locked,offset] of [[demo,step>=6,0],[cue,step>=2&&continuationMode!==DEFENSE_IDENTIFY,1],[ward,step>=3,2],[nextCue,step>=4,3],[counter,step>=5,4]]){
    if(!locked){m.scaling.setAll(1+Math.sin(phase+offset)*.12);if(!reducedMotion)m.rotation.y=phase*.55+offset;}else if(m!==counter)m.scaling.setAll(1);
   }
+  if(barrierTween){const b=barrierTween,t=ease((now-b.start)/900);b.mesh.scaling.set(.10+.90*t,.10+.90*t,1);if(t>=1)barrierTween=null;}
   if(!activeAction)return;const t=reducedMotion?1:ease((now-started)/1300);
   if(activeAction===DEFENSE_ACTORS.demo){demoRing.scaling.setAll(.5+.5*t);demoRing.rotation.y=t*Math.PI*1.5;}
   if(activeAction===DEFENSE_ACTORS.ward){wardRing.scaling.setAll(.36+.64*t);wardRing.rotation.y=t*Math.PI*2;}
   if(activeAction===DEFENSE_ACTORS.counter){counter.scaling.setAll(1-.42*t);counterRing.scaling.setAll(1.35-.35*t);}
   if(t>=1)activeAction=null;
  }
- function snapshot(){return {step,activeAction,continuation:continuationState,inscriptionColors:{...inscriptionColors},inscriptionPending:!!pendingInscription,markVisible,markPosition:markVisible?{x:demoRing.position.x,z:demoRing.position.z}:null,wardProtected:wardRing.isEnabled(),counterDissipated:counterRing.isEnabled(),counterScale:counter.scaling.x,neutralUnchanged:neutral.material===neutralMat,
+ function snapshot(){return {step,activeAction,continuation:continuationState,inscriptionColors:{...inscriptionColors},inscriptionPending:!!pendingInscription,markVisible,markPosition:markVisible?{x:markMesh.position.x,z:markMesh.position.z}:null,barriers:Object.fromEntries(Object.entries(barriers).map(([key,b])=>[key,{visible:b.isEnabled(),scale:b.scaling.x}])),barrierAnimating:!!barrierTween,wardProtected:wardRing.isEnabled(),counterDissipated:counterRing.isEnabled(),counterScale:counter.scaling.x,neutralUnchanged:neutral.material===neutralMat,
   wardColor:ward.material===teal?"stable":"pulsing",counterColor:counter.material===teal?"stable":"pulsing",demoVisible:!markVisible&&demoRing.isEnabled(),activeBatches:meshes.filter(m=>m.isEnabled()).length,triangles:meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0)};}
  function dispose(){root.dispose();mats.forEach(m=>m.dispose());}
- return {layout,continuationLayout,actors:layout.actors,continuationActors:()=>continuedActors,refresh,animateInscription,hasPendingInscription:()=>!!pendingInscription,syncInscriptionImpact,applied,update,snapshot,dispose};
+ return {layout,continuationLayout,actors:layout.actors,continuationActors:()=>continuedActors,refresh,animateBarrier,barrierSettled:()=>!barrierTween,animateInscription,hasPendingInscription:()=>!!pendingInscription,syncInscriptionImpact,applied,update,snapshot,dispose};
 }

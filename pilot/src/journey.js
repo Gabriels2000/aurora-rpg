@@ -1,3 +1,4 @@
+import {creatureStudyAuthorized} from "./creature-study.js";
 import {validPortableRecovery} from "./lote8-health-recovery.js";
 import {visualRhythmAuthorized} from "./visual-rhythm-practice.js";
 import {historyStudyAuthorized} from "./history-study.js";
@@ -81,6 +82,7 @@ function check(data) {
   if(story.narrativeProgress!==undefined)
     requireValid(narrativeProgressCoherent(story.narrativeProgress,narrativeFacts(story,wallet)));
   if(story.academicAccess!==undefined)requireValid(isAcademicAccessValid(story.academicAccess,{...story,prepared:wallet?.cutsceneCompleted===true,cutsceneCompleted:wallet?.cutsceneCompleted===true}));
+  if(story.lessonProgress?.creatureStudy)requireValid(creatureStudyAuthorized(story.lessonProgress,story.academicAccess?.events));
   if(story.lessonProgress?.visualRhythm)requireValid(visualRhythmAuthorized(story.lessonProgress,story.academicAccess?.events));
   if(story.lessonProgress?.historyStudy)requireValid(historyStudyAuthorized(story.lessonProgress,story.academicAccess?.events));
   if(story.lessonProgress?.herbologyPractice)requireValid(herbologyPracticeAuthorized(story.lessonProgress,story.academicAccess?.events));

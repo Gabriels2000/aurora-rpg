@@ -8,6 +8,7 @@ import {POTION_ACTORS} from "./src/potion-lab.js";
 import {TRANSFIG_EXERCISES} from "./src/transfiguration-practice.js";
 import {ASTRONOMY_ACTORS} from "./src/astronomy-practice.js";
 import {RHYTHM_ACTORS} from "./src/visual-rhythm-practice.js";
+import {CREATURE_EXERCISES} from "./src/creature-study.js";
 import {grantAcademicAccess,emptyAcademicAccess,ACADEMIC_ACCESS_EVENTS,academicStateFromSave} from "./src/academic-access.js";
 import {RESEARCH_RUNES} from "./src/research-data.js";
 import {canRestoreAcademicPosition} from "./src/academic-sectors.js";
@@ -240,20 +241,23 @@ try{
    y1_pocoes_01:{kind:"potion",returnAction:"potion-lab-return",sector:"academic-floor-5",status:"getPotionLabStatus",actions:[POTION_ACTORS.card,POTION_ACTORS.a,POTION_ACTORS.pot,POTION_ACTORS.b,POTION_ACTORS.pot,POTION_ACTORS.gauge]},
    y1_transfiguracao_01:{kind:"transfiguration",returnAction:"transfiguration-lab-return",sector:"academic-floor-4",status:"getTransfigurationLabStatus",actions:TRANSFIG_EXERCISES[0].actions},
    y1_astronomia_01:{kind:"astronomy",returnAction:"astronomy-world-return",sector:"academic-floor-8",status:"getAstronomyPracticeStatus",actions:[ASTRONOMY_ACTORS.point,ASTRONOMY_ACTORS.reference,ASTRONOMY_ACTORS.chart,ASTRONOMY_ACTORS.return]},
-   y1_musica_arcana_01:{kind:"visual-rhythm",returnAction:"visual-rhythm-return",sector:"academic-floor-7",status:"getVisualRhythmStatus"}
+   y1_musica_arcana_01:{kind:"visual-rhythm",returnAction:"visual-rhythm-return",sector:"academic-floor-7",status:"getVisualRhythmStatus"},
+   y1_criaturas_intro_01:{kind:"creature-study",returnAction:"creature-study-return",sector:"academic-floor-6",status:"getCreatureStudyStatus"}
  };
  async function foundationPhysical(id){
    const rule=physicalFoundation[id];assert(rule,id);assert(await p.locator('[data-physical-requirement="'+rule.kind+'"]').isVisible());
    await tapLessonAction(p,rule.returnAction);if(await p.locator("#todayPanel").isVisible())await p.locator("#todayClose").tap();
    await stairs(rule.sector);await waitMovementReady(p);
    const view=()=>p.evaluate(key=>window.__auroraDebug[key](),rule.status);
-   async function act(actorId){const a=(await view()).actors.find(v=>v.id===actorId);assert(a,actorId);await arrive(p,actorId,a.x,a.z);await tap();await p.locator("#dialogClose").waitFor({state:"visible"});
+   async function act(actorId,answer=null){const a=(await view()).actors.find(v=>v.id===actorId);assert(a,actorId);await arrive(p,actorId,a.x,a.z);await tap();await p.locator("#dialogClose").waitFor({state:"visible"});if(answer)await p.locator('[data-creature-study-answer="'+answer+'"]').tap();
      if(rule.kind==="potion")await p.waitForFunction(()=>!window.__auroraDebug.getPotionLabStatus().pouring,undefined,{timeout:15000});
      if(rule.kind==="transfiguration")await p.waitForFunction(()=>!window.__auroraDebug.getTransfigurationLabStatus().active,undefined,{timeout:15000});
      await close();}
    if(rule.kind==="visual-rhythm"){
      for(let n=0;n<20;n++){const v=(await view()).practice;if(v.done)break;await act(RHYTHM_ACTORS[v.next]);}
      assert((await view()).practice.done);
+   }else if(rule.kind==="creature-study"){
+     const ex=CREATURE_EXERCISES[0];let records=0;for(const key of ex.route){const actor=(await view()).actors.find(a=>a.key===key);assert(actor,key);await act(actor.id,key==="record"?ex.answers[records++][0]:null);}assert((await view()).practice.done);
    }else for(const actorId of rule.actions)await act(actorId);
    const pr=(await snap(p)).lessonProgress;
    if(rule.kind==="potion")assert.equal(pr.potionPractice.step,6);

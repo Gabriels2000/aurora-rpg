@@ -1,3 +1,9 @@
+import {atriumGuideLeg} from "./lote8-atrium-guide.js";
+import {applyCreatureStudyAction,creatureStudyAuthorized} from "./creature-study.js";
+import {mountCreatureStudy} from "./creature-study-world.js";
+import {CORRECTION_SECTOR,correctionEligible,correctionTeacherReady,correctionDone,correctionLayout,correctionAction} from "./lote8-year1-mission-rune-correction.js";
+import {mountRuneCorrection} from "./lote8-rune-correction-world.js";
+import {correctionControls} from "./lote8-rune-correction-ui.js";
 import {facultyMealActive} from "./lote8-faculty-banquet.js";
 import {historyReviewAction,historyReviewLayout,reviewEligible} from "./lote8-year1-mission-history-review.js";
 import {mountHistoryReview} from "./lote8-history-review-world.js";
@@ -747,6 +753,7 @@ try {
     if(closedReady)lessonProgress=normalizeLessonProgress(storySave.lessonProgress);
     if(!potionPracticeAuthorized(lessonProgress,academicAccess.events)){const {potionPractice,...preserved}=lessonProgress;lessonProgress=preserved;}
     if(!visualRhythmAuthorized(lessonProgress,academicAccess.events)){const {visualRhythm,...preserved}=lessonProgress;lessonProgress=preserved;}
+    if(!creatureStudyAuthorized(lessonProgress,academicAccess.events)){const {creatureStudy,...preserved}=lessonProgress;lessonProgress=preserved;}
     if(!historyStudyAuthorized(lessonProgress,academicAccess.events)){const {historyStudy,...preserved}=lessonProgress;lessonProgress=preserved;}
     if(!herbologyPracticeAuthorized(lessonProgress,academicAccess.events)){const {herbologyPractice,...preserved}=lessonProgress;lessonProgress=preserved;}
     if(!astronomyPracticeAuthorized(lessonProgress,academicAccess.events)){const {astronomyPractice,...preserved}=lessonProgress;lessonProgress=preserved;}
@@ -755,7 +762,7 @@ try {
     const verifiedStory=()=>({...storySave,...base,actionDay,actionBlockIndex,arrivalDayClosed:closedReady,lessonProgress,academicAccess,calendarProgress});
     if(closedReady&&storySave.calendarProgress&&calendarProgressValid(storySave.calendarProgress,{...verifiedStory(),calendarProgress:storySave.calendarProgress},wallet))calendarProgress={...storySave.calendarProgress};
     const validNight=closedReady&&actionBlockIndex===12&&!!storySave.narrativeProgress?.research?.night&&
-      narrativeProgressCoherent({...storySave.narrativeProgress,botany:undefined,herbarium:undefined,historyInvestigation:undefined,runicReview:undefined,translation:undefined,castleReview:undefined,foundationAssessment:undefined,spellPractice:undefined,castleMagic:undefined,archiveIndex:undefined,historyReview:undefined,clubCoop:undefined,portraitAccounts:undefined,patrolBriefing:undefined,ghostVoice:undefined,contacts:undefined,ghostObservations:undefined,signalNotebook:undefined,returnTrail:undefined},narrativeFacts(verifiedStory(),wallet));
+      narrativeProgressCoherent({...storySave.narrativeProgress,botany:undefined,herbarium:undefined,historyInvestigation:undefined,runicReview:undefined,translation:undefined,castleReview:undefined,foundationAssessment:undefined,spellPractice:undefined,castleMagic:undefined,archiveIndex:undefined,historyReview:undefined,runeCorrection:undefined,clubCoop:undefined,portraitAccounts:undefined,patrolBriefing:undefined,ghostVoice:undefined,contacts:undefined,ghostObservations:undefined,signalNotebook:undefined,returnTrail:undefined},narrativeFacts(verifiedStory(),wallet));
     if(closedReady&&!calendarProgress&&actionBlockIndex!==0&&!validNight)actionBlockIndex=0;
     actionMinute=actionBlockIndex===storySave.actionBlockIndex?normalizeBlockMinute(actionBlockIndex,storySave.actionMinute):0;
     arrivalDayClosed=closedReady&&(!!calendarProgress||actionBlockIndex===0||validNight);
@@ -1300,7 +1307,7 @@ function storySnapshot(){
   return {version:1,questStep,spellUnlocked,litLanterns,selectedHouse,registration,actionDay,actionBlockIndex,actionMinute,arrivalDayClosed,...(calendarProgress?{calendarProgress}:{}),housingWing,lessonProgress,narrativeProgress,academicAccess:normalizedAcademic,ceremonyProgress,temporusBonded,campaignProgress,...(postCeremonyArrivalPending?{postCeremonyArrivalPending:true}:{}),updatedAt:Date.now()};
 }
 function saveLessonProgress(next){
-  if(restoring||!arrivalDayClosed||!arrivalComplete(getDayState())||!isValidLessonProgress(next)||!potionPracticeAuthorized(next,academicAccess.events)||!defensePracticeAuthorized(next,academicAccess.events)||!transfigurationPracticeAuthorized(next,academicAccess.events)||!astronomyPracticeAuthorized(next,academicAccess.events)||!herbologyPracticeAuthorized(next,academicAccess.events)||!historyStudyAuthorized(next,academicAccess.events)||!visualRhythmAuthorized(next,academicAccess.events))return false;
+  if(restoring||!arrivalDayClosed||!arrivalComplete(getDayState())||!isValidLessonProgress(next)||!potionPracticeAuthorized(next,academicAccess.events)||!defensePracticeAuthorized(next,academicAccess.events)||!transfigurationPracticeAuthorized(next,academicAccess.events)||!astronomyPracticeAuthorized(next,academicAccess.events)||!herbologyPracticeAuthorized(next,academicAccess.events)||!historyStudyAuthorized(next,academicAccess.events)||!visualRhythmAuthorized(next,academicAccess.events)||!creatureStudyAuthorized(next,academicAccess.events))return false;
   try{
     if(!saveProgress())return false;
     const mastered=completedLessons(next).length>completedLessons(lessonProgress).length;
@@ -1311,6 +1318,7 @@ function saveLessonProgress(next){
     actionMinute=minute;lessonProgress=next;
     academic?.visualRhythm?.refresh(next);
     academic?.historyStudy?.refresh(next);
+    academic?.creatureStudy?.refresh(next);
     if(garden?.interactionActors)garden.interactionActors=[...garden.interactionActors.filter(a=>a.kind!=="herbology-practice"),...herbologyActors(HERBOLOGY_LAYOUT,next)];
     academic?.astronomyPractice?.refresh(next,next.astronomyPractice?.quarter!==undefined&&next.astronomyPractice.quarter!==academic.astronomyPractice.status().practice.quarter);
     if(academic?.astronomyPractice)academic.actors=[...academic.actors.filter(a=>a.kind!=="astronomy-practice"),...academic.astronomyPractice.actors];
@@ -1650,10 +1658,16 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
       }
     }
     if(sector.id==="academic-floor-6"){
+      const creatures=mountCreatureStudy(scene,sector.root,sector.plan);
+      if(creatures){sector.creatureStudy=creatures;creatures.refresh(lessonProgress);sector.actors=[...sector.actors,...creatures.actors];const dispose=sector.dispose.bind(sector);sector.dispose=()=>{creatures.dispose();return dispose();};}
       const study=mountHistoryStudy(scene,sector.root,sector.plan);
       if(study){sector.historyStudy=study;study.refresh(lessonProgress);sector.actors=[...sector.actors,...study.actors];
         const dispose=sector.dispose.bind(sector);sector.dispose=()=>{study.dispose();return dispose();};
       }
+    }
+    if(sector.id===CORRECTION_SECTOR&&correctionEligible(narrativeProgress,getNarrativeFacts())){
+      const correction=mountRuneCorrection(scene,sector.root,correctionLayout(sector.plan,populationBlocked));
+      if(correction){sector.runeCorrection=correction;correction.refresh(narrativeProgress.runeCorrection);sector.actors=[...sector.actors,...correction.actors];const dispose=sector.dispose.bind(sector);sector.dispose=()=>{correction.dispose();return dispose();};}
     }
     if(sector.id==="academic-floor-7"){
       const rhythm=mountVisualRhythm(scene,sector.root,sector.plan);
@@ -2098,6 +2112,22 @@ function researchDialogue(action){
   }
   return true;
 }
+function creatureStudyDialogue(actor,action={type:"interact"}){
+ const world=academic?.creatureStudy;
+ if(!world||actor?.kind!=="creature-study"||nearbyActor?.id!==actor.id||action.type!=="interact"&&!dialogOpen)return false;
+ const result=applyCreatureStudyAction(lessonProgress,{...action,registered:arrivalDayClosed&&arrivalComplete(getDayState()),events:academicAccess.events,actorId:actor.id,room:activeRoom(),position:player.position,layout:world.layout,isBlocked:isMovementBlocked});
+ if(!result.handled)return false;
+ if(result.changed&&!saveLessonProgress(result.progress)){speak("Não foi possível registrar a consulta. Tente novamente.");return true;}
+ if(result.changed&&result.ok){const desk=world.layout.desk;player.rotation.y=Math.atan2(desk.x-player.position.x,desk.z-player.position.z);}
+ speak(result.message,result.completed?"success":result.ok?null:"blocked","Introdução às Criaturas · Morgana Whitethorn");
+ if(result.choices){
+   const controls=document.createElement("div");controls.id="narrativeChoices";controls.style.cssText="display:grid;gap:7px;margin:0 0 10px";
+   for(const c of result.choices){const button=document.createElement("button");button.type="button";button.dataset.creatureStudyAnswer=c.id;button.textContent=c.label;button.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";
+    button.addEventListener("click",()=>{if(dialogOpen&&academic?.creatureStudy===world&&nearbyActor?.id===actor.id)creatureStudyDialogue(actor,{type:"submit",answer:c.id});});controls.append(button);}
+   dialog.insertBefore(controls,document.getElementById("dialogClose"));
+ }
+ return true;
+}
 function historyStudyDialogue(actor,action={type:"interact"}){
  const world=academic?.historyStudy;
  if(!world||actor?.kind!=="history-study"||nearbyActor?.id!==actor.id||action.type!=="interact"&&!dialogOpen)return false;
@@ -2264,7 +2294,7 @@ function defenseInscriptionCast(spell){
   const actor=nearbyActor,world=academic?.defensePractice;
   if(actor?.kind!=="defense-continuation"||!world||!world.continuationLayout?.actors.some(a=>a.id===actor.id&&typeof a.spell!=="undefined"))return false;
   if(!canCastSpell()||lumenFx?.status().active)return true;
-  const result=applyDefenseContinuationAction(lessonProgress,{registered:quickSpellState().registered,events:academicAccess.events,actorId:actor.id,room:activeRoom(),position:player.position,layout:world.continuationLayout,isBlocked:isMovementBlocked,type:"cast",spell,spellUnlocked});
+  const result=applyDefenseContinuationAction(lessonProgress,{registered:quickSpellState().registered,events:academicAccess.events,actorId:actor.id,room:activeRoom(),position:player.position,layout:world.continuationLayout,isBlocked:isMovementBlocked,type:"cast",spell,spellUnlocked,yaw:player.rotation.y});
   if(!result.changed)return speak(result.message,"blocked","Theron Voss · inscrição"),true;
   const intent=magicIntent(spell,"defense-inscription",actor,result);
   if(!intent.ok)return blockMagicIntent(intent),true;
@@ -2358,6 +2388,16 @@ function refreshArchiveWorld(sector){
  if(sector?.id!=="academic-floor-6"||sector.archiveIndex||!archiveEligible(narrativeProgress,getNarrativeFacts()))return;
  const layout=archiveLayout(sector.plan,(x,z)=>academicBlocked(sector.id,x,z,sector.plan)),world=mountArchiveWorld(scene,sector.root,layout);
  if(world){sector.archiveIndex=world;sector.actors=[...sector.actors,...world.actors];const update=sector.updateView?.bind(sector),dispose=sector.dispose.bind(sector);sector.updateView=(position,...args)=>{update?.(position,...args);world.update(position,performance.now());};sector.dispose=()=>{world.dispose();return dispose();};}
+}
+function runeCorrectionDialogue(actor,action={type:"interact"}){
+ const world=academic?.runeCorrection;if(!world)return false;
+ const r=correctionAction(narrativeProgress.runeCorrection,narrativeProgress,getNarrativeFacts(),{...action,actor,room:activeRoom(),position:player.position},world.layout,isMovementBlocked);
+ if(!r.handled)return false;
+ if(r.changed){if(!saveNarrativeProgress({...narrativeProgress,runeCorrection:r.record})){speak("Não foi possível registrar a revisão do traçado.");return true;}world.refresh(r.record);}
+ speak(r.message,r.completed?"success":null,"Ateliê · correção de Vor");
+ if(r.verify){const choices=document.createElement("div"),button=document.createElement("button");choices.id="narrativeChoices";button.id="runeCorrectionReferenceVerify";button.type="button";button.textContent="Conferir com o gabarito";button.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";button.onclick=()=>{if(dialogOpen&&nearbyActor?.id===actor.id&&academic?.runeCorrection===world)runeCorrectionDialogue(actor,{type:"verify-reference"});};choices.append(button);dialog.insertBefore(choices,document.getElementById("dialogClose"));}
+ if(r.exercise){const controls=correctionControls(r.exercise,points=>{if(dialogOpen&&nearbyActor?.id===actor.id&&academic?.runeCorrection===world)runeCorrectionDialogue(actor,{type:"trace",points});});dialog.insertBefore(controls,document.getElementById("dialogClose"));}
+ return true;
 }
 function historyReviewDialogue(id,type="interact"){
  const world=academic?.historyReview;if(!world||!world.actors.some(a=>a.id===id))return false;
@@ -2628,6 +2668,13 @@ function socialDialogue(actor){
       choices.append(button);if(!choices.parentElement)dialog.insertBefore(choices,document.getElementById("dialogClose"));
     }
   }
+  if(site&&academic?.runeCorrection&&saved&&correctionTeacherReady(person,getNarrativeFacts())&&correctionEligible(narrativeProgress,getNarrativeFacts())&&!correctionDone(narrativeProgress.runeCorrection)){
+    const record=narrativeProgress.runeCorrection,type=record&&!record.feedback?"feedback":record?.traces.length===3?"verify":null;
+    if(type){const choices=document.getElementById("narrativeChoices")??document.createElement("div"),button=document.createElement("button");
+      choices.id="narrativeChoices";button.id=type==="feedback"?"runeCorrectionFeedback":"runeCorrectionVerify";button.type="button";button.textContent=type==="feedback"?"Pedir feedback sobre a lousa incompleta":"Pedir conferência do traçado de Vor";button.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";
+      button.addEventListener("click",()=>{const confirmed=dialogOpen&&teaching(),current=confirmed&&sector?.engageCitizen?.(person.personId,player.position);if(!current||!runeCorrectionDialogue(current,{type}))speak("Runehart está indisponível agora. Consulte a agenda e retome no Ateliê.");});choices.append(button);if(!choices.parentElement)dialog.insertBefore(choices,document.getElementById("dialogClose"));
+    }
+  }
   if(room==="hall"&&saved&&coopEligible(narrativeProgress,getNarrativeFacts())&&!coopDone(narrativeProgress.clubCoop)&&coopPeerAtStation(person)){
     const existing=narrativeProgress.clubCoop;
     appendCoopOffer(person.id,existing&&existing.partner!==person.personId?"Recomeçar placas com este colega (reinicia só a prática)":"Praticar placas juntos","accept");
@@ -2717,6 +2764,7 @@ function interact() {
   if(socialDialogue(nearbyActor))return;
   if(academicId){
     const actor=nearbyActor;
+    if(actor?.kind==="rune-correction"&&runeCorrectionDialogue(actor))return;
     if(actor&&historyReviewDialogue(actor.id))return;
     if(actor&&archiveDialogue(actor.id))return;
     if(actor?.id===PATROL_BOARD&&patrolDialogue(PATROL_BOARD))return;
@@ -2728,6 +2776,7 @@ function interact() {
         return speak(result.message,result.completed?"success":result.ok?null:"blocked","Música Arcana visual · Lucien Bellamy");
       }
     }
+    if(actor?.kind==="creature-study"&&academic?.creatureStudy){creatureStudyDialogue(actor);return;}
     if(actor?.kind==="history-study"&&academic?.historyStudy){
       historyStudyDialogue(actor);return;
     }
@@ -2755,14 +2804,14 @@ function interact() {
       }
     }
     if(actor?.kind==="defense-continuation"&&academic?.defensePractice){
-      const world=academic.defensePractice,context=()=>({registered:arrivalDayClosed&&arrivalComplete(getDayState()),events:academicAccess.events,actorId:actor.id,room:activeRoom(),position:player.position,layout:world.continuationLayout,isBlocked:isMovementBlocked,spellUnlocked});
+      const world=academic.defensePractice,context=()=>({registered:arrivalDayClosed&&arrivalComplete(getDayState()),events:academicAccess.events,actorId:actor.id,room:activeRoom(),position:player.position,layout:world.continuationLayout,isBlocked:isMovementBlocked,spellUnlocked,settled:world.barrierSettled()});
       const result=applyDefenseContinuationAction(lessonProgress,context());
       if(result.gestureRequired){
         const opened=defensePracticeUI.open(result.pattern,points=>{
           if(restoring||transitionBusy||academic?.defensePractice!==world)return {ok:false,message:"O alvo mudou. Retorne à placa."};
           const attempt=applyDefenseContinuationAction(lessonProgress,{...context(),type:"gesture",points});
           if(attempt.changed&&!saveLessonProgress(attempt.progress))return {ok:false,message:"Não foi possível guardar o exercício. Tente novamente."};
-          if(attempt.ok)queueMicrotask(()=>speak(attempt.message,"success","Theron Voss · gesto de proteção verificado"));
+          if(attempt.ok){world.animateBarrier(attempt,performance.now());queueMicrotask(()=>speak(attempt.message,"success","Theron Voss · gesto didático verificado"));}
           return attempt;
         });
         if(!opened)return speak("Não foi possível abrir a placa didática.");
@@ -3264,7 +3313,9 @@ window.__auroraDebug = {
     };
   },
   getVisualRhythmStatus(){return academic?.visualRhythm?.status()??null;},
+  getRuneCorrectionStatus(){return academic?.runeCorrection?.status()??null;},
   getHistoryReviewStatus(){return academic?.historyReview?.status()??null;},
+  getCreatureStudyStatus(){return academic?.creatureStudy?.status()??null;},
   getHistoryStudyStatus(){return academic?.historyStudy?.status()??null;},
   getAstronomyPracticeStatus(){return academic?.astronomyPractice?.status()??null;},
   getTransfigurationLabStatus(){const lab=academic?.transfigurationLab;return lab?{...lab.status(),actors:lab.actors}:null;},
@@ -3314,6 +3365,7 @@ window.__auroraDebug = {
   get spawnCollision() { const {x,z}=NEW_ARRIVAL_SPAWN;return { blocked: isMovementBlocked(x,z), xProbe: isMovementBlocked(x+.1,z), zProbe: isMovementBlocked(x,z+.1), clear: courtyardMeta !== null && !isMovementBlocked(x,z) }; },
   getHallProbe(x,z) { return { blocked: inside ? (blocked(x,z,hall?.portraitPassage?.passable===true)||hall?.portraitPassage?.blocksSwing(x,z)===true) : true, bounds: plan.bounds }; },
   getHousePortalStatus(){return {returnAnchor:residencePortalReturn,geometry:hall?.housePortals?.snapshot()??null};},
+  getVerticalGuideStatus(){return lastGuidePresentation?{...lastGuidePresentation,path:lastGuidePresentation.path.map(p=>({...p}))}:null;},
   getAtriumRuntimeStatus(){return {surfaceId:atriumSurfaceId,firstRouteOpen:canUseAtriumFirstRoute(getAcademicState()),height:player.position.y,returnFromPhysical:atriumReturn,geometry:hall?.atrium?.snapshot()??null};},
   getPortraitPassageStatus(){return {record:narrativeProgress.portraitPassage??null,geometry:hall?.portraitPassage?.snapshot()??null,atlasVisible:!!currentHallPlan().anchors[PORTRAIT_PASSAGE.id]};},
   getWingDoorStatus(){return hall?.doors?.snapshot()??[];},
@@ -3404,7 +3456,7 @@ const miniMapBaseContext=miniMapBase.getContext("2d");
 let miniMapBaseKey="",miniMapBaseBuilds=0;
 const mapDialog=document.getElementById("castleMap"),atlasCanvas=document.getElementById("atlasCanvas");
 let atlasSector="court",atlasZoom=1,atlasPan={x:0,y:0},atlasLogical={w:1,h:1},atlasDiscoveryRecords=[];
-let guidedSector=null,guideMaster=null,guideMasterKey="",guideCache=null;
+let guidedSector=null,guideMaster=null,guideMasterKey="",guideCache=null,verticalLegCache=null,lastGuidePresentation=null;
 const guideIdentity=Matrix.Identity(),worldGuide=document.getElementById("worldGuide");
 const guideButton=document.getElementById("atlasGuideSector"),clearGuideButton=document.getElementById("atlasClearGuide");
 function liveGuideMaster(){
@@ -3414,15 +3466,37 @@ function liveGuideMaster(){
  }
  return guideMaster;
 }
+function currentVerticalGuide(level){
+ const pos=player.position,state=getAcademicState(),key=JSON.stringify([level,atriumSurfaceId,state,pos.x,pos.y,pos.z]);
+ if(verticalLegCache?.key===key)return verticalLegCache.leg;
+ const leg=atriumGuideLeg({surfaceId:atriumSurfaceId,x:pos.x,y:pos.y,z:pos.z},level,state,isMovementBlocked);
+ verticalLegCache={key,leg};return leg;
+}
 function activeGuideTarget(map){
  const step=objective(),destination=guidedSector??step.sector;
  if(destination&&destination!==activeRoom()){
   const master=liveGuideMaster(),edge=nextSectorEdge(master,activeRoom(),destination);
-  if(edge){const a=edge.mode==="atrium-physical-route"&&!atriumSurfaceId?{x:7.7,z:-48.4,radius:.55}:edge.fromAnchor;return {...a,id:edge.fromActor??edge.to,label:master.sectors.find(s=>s.id===edge.to)?.label??edge.to,manual:true,mode:edge.mode};}
+  if(edge){
+    const level=edge.mode==="atrium-physical-route"?Number(edge.to.split("-").at(-1)):edge.mode==="physical-stair"?2:null;
+    if(inside){
+      const pos=player.position,leg=currentVerticalGuide(level);
+      if(leg){const tip=leg.path.at(-1);return {...tip,id:edge.fromActor??edge.to,label:leg.label,manual:true,mode:edge.mode,verticalPath:leg.path,verticalInteraction:leg.interaction===true};}
+      // Never display a ground-level pointer as though it were an upper
+      // gallery door if a validated physical leg is temporarily unavailable.
+      if(atriumSurfaceId||Math.abs(pos.y)>.4)return null;
+    }
+    const a=edge.mode==="atrium-physical-route"?{x:7.7,z:-48.4,radius:.55}:edge.mode==="physical-stair"?{x:player.position.x>0?7.7:-7.7,z:-48.4,radius:.55}:edge.fromAnchor;
+    return {...a,id:edge.fromActor??edge.to,label:master.sectors.find(s=>s.id===edge.to)?.label??edge.to,manual:true,mode:edge.mode};
+  }
   return null;
  }
  if(guidedSector===activeRoom()){guidedSector=null;guideCache=null;}
  const id=step.target;
+ if(inside&&(atriumSurfaceId||Math.abs(player.position.y)>.4)&&id){
+   const leg=currentVerticalGuide(null);
+   if(leg){return {...leg.path.at(-1),id:"atrium-guide-descent",label:leg.label,verticalPath:leg.path,verticalInteraction:leg.interaction===true};}
+   return null;
+ }
  if(activeRoom()==="hall"&&id==="club-coop-invitation")return {...CLUB_REFERENCE_STATION,id,radius:1.6,label:"Bancada de clubes · colega em estudo"};
  if(activeRoom()==="hall"){const plate=CLUB_COOP_ACTORS.find(a=>a.id===id);if(plate)return plate;}
  if(activeRoom()==="hall"){const portrait=CONTRADICTION_ACTORS.find(a=>a.id===id);if(portrait)return portrait;if(id===PORTRAIT_SOURCE){const source=hall?.exploration?.actors.find(a=>a.id===id);if(source)return source;}}
@@ -3436,6 +3510,7 @@ function activeGuideTarget(map){
  return [...ids,...fallback].map(k=>anchors[k]&&({...anchors[k],id:k})).filter(a=>Number.isFinite(a?.x)&&Number.isFinite(a?.z)).sort((a,b)=>Math.hypot(a.x-player.position.x,a.z-player.position.z)-Math.hypot(b.x-player.position.x,b.z-player.position.z))[0]??null;
 }
 function guidePath(map,target){
+ if(target?.verticalPath){guideCache=null;return target.verticalPath;}
  if(!target||Math.abs(player.position.y)>.4){guideCache=null;return null;}
  const pos={x:player.position.x,z:player.position.z},now=performance.now(),key=[activeRoom(),target.id,target.x,target.z].join("|");
  if(!guideCache||guideCache.key!==key||now-guideCache.time>1800||Math.hypot(pos.x-guideCache.start.x,pos.z-guideCache.start.z)>1.5){
@@ -3453,7 +3528,7 @@ function updateWorldGuide(path){
   setUiHidden(worldGuide,true);return;
  }
  const pos=path[1],w=engine.getRenderWidth(),h=engine.getRenderHeight();
- const projected=Vector3.Project(new Vector3(pos.x,.2,pos.z),guideIdentity,scene.getTransformMatrix(),camera.viewport.toGlobal(w,h));
+ const projected=Vector3.Project(new Vector3(pos.x,Number.isFinite(pos.y)?pos.y+.2:.2,pos.z),guideIdentity,scene.getTransformMatrix(),camera.viewport.toGlobal(w,h));
  const x=projected.x/w*100,y=projected.y/h*100;
  if(!Number.isFinite(x)||!Number.isFinite(y)||projected.z<0||projected.z>1||x<5||x>95||y<8||y>92){setUiHidden(worldGuide,true);return;}
  worldGuide.style.left=x.toFixed(2)+"%";worldGuide.style.top=y.toFixed(2)+"%";setUiHidden(worldGuide,false);
@@ -3631,6 +3706,7 @@ function renderMiniMap() {
   ctx.clearRect(0,0,width,height);
   if(bctx)ctx.drawImage(miniMapBase,0,0);
   const destination=activeGuideTarget(map),path=guidePath(map,destination);
+  lastGuidePresentation=destination?.verticalPath?{room:activeRoom(),target:guidedSector,label:destination.label,path:destination.verticalPath}:null;
   paintGuidePath(ctx,path,point);updateWorldGuide(path);
   if(destination){const p=point(destination.x,destination.z);ctx.beginPath();ctx.arc(p.x,p.y,4.5,0,Math.PI*2);ctx.fillStyle="#efbd6c";ctx.fill();}
   const guidance=document.getElementById("objectiveDirection");
@@ -3638,7 +3714,7 @@ function renderMiniMap() {
     let msg="";
     if(destination){
       const dist=Math.hypot(destination.x-player.position.x,destination.z-player.position.z);
-      msg=dist<Math.min(2.8,(destination.radius??1.4)*.9)?(destination.manual?"Acesso próximo · interaja":"Objetivo próximo · interaja"):destination.manual?(destination.mode==="stairs-menu"?"Escadaria → ":"Siga para ")+destination.label:path?"Siga a trilha":"Objetivo marcado · "+Math.round(dist)+" m em linha reta";
+      msg=destination.verticalPath?(destination.verticalInteraction?"Acesso próximo · interaja":destination.label):dist<Math.min(2.8,(destination.radius??1.4)*.9)?(destination.manual?"Acesso próximo · interaja":"Objetivo próximo · interaja"):destination.manual?(destination.mode==="stairs-menu"?"Escadaria → ":"Siga para ")+destination.label:path?"Siga a trilha":"Objetivo marcado · "+Math.round(dist)+" m em linha reta";
     }else if(guidedSector)msg="Sem conexão autorizada";
     if(guidance.textContent!==msg)guidance.textContent=msg;guidance.hidden=!msg;
   }

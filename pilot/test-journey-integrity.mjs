@@ -320,6 +320,7 @@ rejects("portable malformed unrelated lesson still rejected",backup(pos("academi
 const legacyGuardianLessons=structuredClone(progress);
 delete legacyGuardianLessons.herbologyPractice;
 delete legacyGuardianLessons.historyStudy;
+delete legacyGuardianLessons.creatureStudy;
 accepts("legacy guardian report without research field",backup(pos("hall",0,-12.1),{...base,lessonProgress:legacyGuardianLessons,narrativeProgress:{version:1,guardian}}));
 rejects("new history study receipt without legitimate academic orientation",backup(pos("hall",0,-12.1),{...base,lessonProgress:{...legacyGuardianLessons,historyStudy:progress.historyStudy},narrativeProgress:{version:1,guardian}}));
 rejects("new herbology practice receipt without legitimate botany orientation",backup(pos("hall",0,-12.1),{...base,lessonProgress:progress,narrativeProgress:{version:1,guardian}}));

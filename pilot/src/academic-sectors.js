@@ -1162,7 +1162,14 @@ export function makeAcademicSector(scene,id,state={}){
         mark(r,"infirmary-canopy-bed");break;
       }
       case "shelf":case "cabinet":
-        if(f.kind==="cabinet"&&kind==="health"){
+        if(f.kind==="shelf"&&rid==="sala_de_estudo_silencioso"){
+          // Convert the existing shelf into a display niche inside exactly
+          // its old solid footprint. No formerly valid save point is blocked.
+          box(wood,x,.43,z,w,.86,d);box(dark,x,.895,z,w,.07,d);
+          box(wood,x,h*.73,z-d*.43,w,h*.47,.08);
+          for(const sx of [-1,1])box(wood,x+sx*w*.47,h*.72,z,.12,h*.54,d);
+          box(wood,x,h-.06,z,w,.12,d);mark(r,"creature-study-maquette");
+        }else if(f.kind==="cabinet"&&kind==="health"){
           box(wood,x,h*.48,z,w,h*.95,d);
           for(const sx of [-1,1]){
             box(ivory,x+sx*w*.24,h*.67,z+d*.49,w*.42,h*.54,.055);
