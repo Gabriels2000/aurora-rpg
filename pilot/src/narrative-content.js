@@ -102,7 +102,7 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch12_departure","O encerramento do primeiro ano","Encerramento final planejado: exige as demais aulas e avaliações canônicas, além dos requisitos narrativos. Não abre automaticamente o Ano 2.")
     ],[
       m("y1_ch12_reflection","O caderno da jornada","Após o relatório parcial e o guia de competências, caminhe às fichas de Magia, História e ao volume final. Registre suas reflexões e escolha uma prioridade de estudo, sem certificar o ano.",["reflectionDone"],["foundationReportDone","competencyGuideDone"]),
-      m("y1_ch12_classmates","Os encontros do ano","Despedir-se dos colegas e professores com os vínculos efetivamente construídos.")
+      m("y1_ch12_classmates","Os encontros do ano","Após o caderno parcial, reencontre um colega de primeiro ano com quem construiu uma lembrança ou realizou a cooperação, e um professor de uma aula concluída. Registre os vínculos reais sem certificar o encerramento letivo.",["yearEncountersDone"],["reflectionDone"])
     ])
   ])
 });

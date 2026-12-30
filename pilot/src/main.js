@@ -1,3 +1,4 @@
+import {yearEncounterOffer,yearEncounterAction,yearEncounterTeacherFocus} from "./year1-encounters.js";
 import {creatureEncounterEligible,creatureEncounterStage,creatureEncounterAction,corujalumeEligible,corujalumeStage,corujalumeAction,pirilampoEligible,pirilampoStage,pirilampoAction,raposaEligible,raposaStage,raposaAction} from "./creature-encounter.js";
 import {mountLumifelisEncounter,mountPirilampoEncounter,mountRaposaEncounter} from "./creature-encounter-world.js";
 import {REFLECTION_ACTORS,reflectionReady,reflectionAction} from "./journey-reflection.js";
@@ -823,7 +824,7 @@ function updateHealthRecovery(now){
   if(healthRecoveryPhase==="idle"){
     // Do not call closeDialog, which can advance the arrival flow.
     clearDirectionalInput();releaseResidencePose();arrivalLumenLessonUI.cancel();magicReviewRuntime?.skip();
-    document.querySelectorAll("dialog[open]").forEach(d=>d.close());dialogOpen=false;dialog.style.display="none";document.getElementById("narrativeChoices")?.remove();
+    document.querySelectorAll("dialog[open]").forEach(d=>d.close());dialogOpen=false;dialog.style.display="none";document.getElementById("narrativeChoices")?.remove();document.getElementById("yearEncounterOptions")?.remove();
     academic?.releaseCitizen?.();hall?.releaseCitizen?.();residence?.releaseCitizen?.();cloister?.releaseCitizen?.();district?.releaseCitizen?.();garden?.releaseCitizen?.();
     pauseMovement=true;healthRecoveryOverlay.show("Seus pontos de vida chegaram a zero. Preparando um local seguro para retomar a jornada.");healthRecoveryPhase="waiting";
   }
@@ -1452,7 +1453,7 @@ function closeDialog() {
   releaseResidencePose();
   document.getElementById("residenceChoices")?.remove();
   document.getElementById("temporusChoices")?.remove();
-  document.getElementById("narrativeChoices")?.remove();
+  document.getElementById("narrativeChoices")?.remove();document.getElementById("yearEncounterOptions")?.remove();
   if(!dialogOpen)return;
   academic?.releaseCitizen?.();hall?.releaseCitizen?.();residence?.releaseCitizen?.();cloister?.releaseCitizen?.();district?.releaseCitizen?.();garden?.releaseCitizen?.();
   dialogOpen = false;
@@ -1796,7 +1797,7 @@ function speak(text,tone=null,label=null) {
   releaseResidencePose();
   document.getElementById("residenceChoices")?.remove();
   document.getElementById("temporusChoices")?.remove();
-  document.getElementById("narrativeChoices")?.remove();
+  document.getElementById("narrativeChoices")?.remove();document.getElementById("yearEncounterOptions")?.remove();
   dialogOpen = true;
   const resultLabel=document.getElementById("spellResultLabel");
   if(tone)dialog.dataset.tone=tone;else dialog.removeAttribute("data-tone");
@@ -2755,6 +2756,11 @@ function socialDialogue(actor){
       choices.append(button);
     }
     dialog.insertBefore(choices,document.getElementById("dialogClose"));
+  }
+  const encounter=yearEncounterOffer(narrativeProgress,getNarrativeFacts(),person,room);
+  if(encounter){const group=document.createElement("div");group.id="yearEncounterOptions";group.style.cssText="display:grid;gap:7px;margin-bottom:10px";const label=document.createElement("p");label.textContent=encounter.prompt;group.append(label);
+    for(const option of encounter.choices){const button=document.createElement("button");button.type="button";button.dataset.yearEncounter=option.id;button.textContent=option.label;button.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";button.onclick=()=>{if(!dialogOpen||activeRoom()!==room)return;const current=sector?.engageCitizen?.(person.personId,player.position);if(!current)return speak("Aproxime-se novamente.");const r=yearEncounterAction(narrativeProgress,getNarrativeFacts(),{actor:current,room,choice:option.id,confirmed:true});if(r.changed&&saveNarrativeProgress({...narrativeProgress,yearEncounters:r.record}))speak(r.message,"success","Os encontros do ano");};group.append(button);}
+    dialog.insertBefore(group,document.getElementById("dialogClose"));
   }
   // Only the currently rendered, reachable, scheduled instructor can
   // initiate a presencial class. The notebook remains available for study.
@@ -4110,6 +4116,7 @@ scene.onBeforeRenderObservable.add(() => {
   const ghostActor=atriumSurfaceId?null:ghostController?.interaction(player.position);
   if(ghostActor&&!(preferredId&&nearbyActor?.id===preferredId)&&(!nearbyActor||Math.hypot(ghostActor.x-player.position.x,ghostActor.z-player.position.z)<Math.hypot(nearbyActor.x-player.position.x,nearbyActor.z-player.position.z)))nearbyActor=ghostActor;
   if(!nearbyActor&&!atriumSurfaceId&&(inside||academicId||residenceHouse||cloisterActive||districtId||gardenActive))nearbyActor=socialActorNearby(populationSocialActors(),player.position,isMovementBlocked);
+  if(nearbyActor?.kind==="info"&&narrativeProgress.yearEncounters?.length===1&&!atriumSurfaceId){const teacher=socialActorNearby(populationSocialActors().filter(actor=>yearEncounterTeacherFocus(narrativeProgress,getNarrativeFacts(),actor)),player.position,isMovementBlocked);if(teacher&&teacher.distance<=1.35&&teacher.distance<Math.hypot(nearbyActor.x-player.position.x,nearbyActor.z-player.position.z))nearbyActor=teacher;}
   if(!hasLocalSector()&&actionBlockIndex===12&&narrativeProgress.research?.night){
     if(frameCount%12===0)selectNightLantern();
     const pulse=.9+.25*Math.sin(now*.004);
