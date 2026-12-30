@@ -87,6 +87,8 @@ try{
       assert.equal(upper.length,2);
       cutawayCamera.setPosition(new Vector3(0,12,-20));room.updateView();
       assert(upper.every(m=>!m.isEnabled()),"north-facing monumental shell must cut away");
+      cutawayCamera.mode=0;cutawayCamera.setPosition(new Vector3(0,1.5,-3));room.updateView();
+      assert(upper.every(m=>m.isEnabled()),"near interior must retain monumental shell when looking north");
       cutawayCamera.setPosition(new Vector3(0,12,20));room.updateView();
       assert(upper.every(m=>m.isEnabled()),"south-facing monumental shell must restore");
     }

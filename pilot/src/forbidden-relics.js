@@ -70,15 +70,25 @@ export function mountForbiddenRelics(scene,parent,defs,mats){
    root.setEnabled(false);entries.push({d,root,moving,accent,baseY:moving.position.y});
  }
  return {
+   inspect(id){
+     const a=entries.find(item=>item.d.id===id);
+     if(!a?.root.isEnabled())return false;
+     a.started=null;
+     return true;
+   },
    update(position,near,t,inside){
     for(const a of entries){const visible=inside&&Math.hypot(a.d.x-position.x,a.d.z-position.z)<(near?10:17);
       if(a.root.isEnabled(false)!==visible)a.root.setEnabled(visible);
-      if(!visible)continue;
-      if(a.d.id.endsWith("grimoire")){a.moving.position.y=a.baseY+Math.sin(t*1.4)*.035;a.moving.rotation.y=Math.sin(t*.7)*.075;}
-      else if(a.d.id.endsWith("astrolabe")){a.moving.rotation.z=t*.32;a.accent.rotation.y=t*.54;}
-      else{a.moving.position.y=a.baseY+Math.sin(t*1.1)*.045;a.moving.rotation.y=t*.47;a.accent.rotation.z=t*.23;}
+      if(!visible){a.started=undefined;continue;}
+      if(a.started===null)a.started=t;
+      const phase=a.started===undefined?1:Math.min(1,(t-a.started)/1.45);
+      const pulse=phase===1?0:Math.sin(Math.PI*phase)**2;
+      a.inspection=pulse;
+      if(a.d.id.endsWith("grimoire")){a.moving.position.y=a.baseY+Math.sin(t*1.4)*.035;a.moving.rotation.y=Math.sin(t*.7)*.075+.46*pulse;}
+      else if(a.d.id.endsWith("astrolabe")){a.moving.rotation.z=t*.32+pulse*1.18;a.accent.rotation.y=t*.54-pulse*.78;}
+      else{a.moving.position.y=a.baseY+Math.sin(t*1.1)*.045+.18*pulse;a.moving.rotation.y=t*.47;a.accent.rotation.z=t*.23;}
     }
    },
-   status:()=>entries.map(a=>({id:a.d.id,visible:a.root.isEnabled(),meshes:a.root.getChildMeshes().length,triangles:a.root.getChildMeshes().reduce((n,m)=>n+m.getTotalIndices()/3,0),position:a.moving.position.asArray(),rotation:a.moving.rotation.asArray(),accent:a.accent.rotation.asArray()}))
+   status:()=>entries.map(a=>({id:a.d.id,visible:a.root.isEnabled(),inspection:a.inspection??0,meshes:a.root.getChildMeshes().length,triangles:a.root.getChildMeshes().reduce((n,m)=>n+m.getTotalIndices()/3,0),position:a.moving.position.asArray(),rotation:a.moving.rotation.asArray(),accent:a.accent.rotation.asArray()}))
  };
 }

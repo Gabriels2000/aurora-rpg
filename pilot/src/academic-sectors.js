@@ -1571,7 +1571,7 @@ export function makeAcademicSector(scene,id,state={}){
     const isolate=!!p.forbidden&&camera.mode===1&&camera.target.z<p.forbidden.lower+.7;
     if(isolate!==forbiddenIsolated){forbiddenIsolated=isolate;for(const batch of batches)batch.setEnabled(!isolate);if(!isolate){cutaway=false;for(const batch of cutawayBatches)batch.setEnabled(true);}}
     if(isolate)return;
-    const hide=camera.mode===1&&camera.position.z<camera.target.z-.5;
+    const hide=(camera.mode===1||camera.radius>5.8)&&camera.position.z<camera.target.z-.5;
     if(hide===cutaway)return;cutaway=hide;
     for(const batch of cutawayBatches)batch.setEnabled(!hide);
   }

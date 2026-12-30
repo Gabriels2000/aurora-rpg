@@ -103,11 +103,14 @@ assert(world.animateEcho(final.receipt,1000,completedEcho));
 world.update({x:0,z:north-12},{mode:0},1550,completedEcho);assert(world.echoes.status().remaining>0&&world.echoes.status().remaining<3);
 world.update({x:0,z:north-12},{mode:0},2100,completedEcho);assert.deepEqual(world.echoes.status(),{finished:true,remaining:0,protectedMarkers:2});assert(world.guards.length===2);assert.equal(world.flyingStatus().count,7);assert(world.flyingStatus().minHeadClearance>=2.70);const flightBefore=world.flyingStatus().positions;world.update({x:24,z:layout.stairZ},{mode:0},2200,completedEcho);assert(world.flyingStatus().active>0);assert.notDeepEqual(world.flyingStatus().positions,flightBefore);world.update({x:0,z:north+28},{mode:1},2250,completedEcho);assert(!world.isSectorVisible());world.update({x:24,z:layout.stairZ},{mode:1},2300,completedEcho);assert(world.isSectorVisible());assert(scene.meshes.length<110);assert.equal(world.stackStatus().length,4);world.update({x:0,z:north-10},{mode:0},2325,completedEcho);assert(world.stackStatus().some(z=>z.active===0));world.update({x:0,z:north-68},{mode:0},2350,completedEcho);assert(world.stackStatus().find(z=>z.id==="lower:rear").active>0);assert.equal(scene.lights.length,0);
 const artifactMetrics=[];
+let inspectTime=2400;
 for(const d of layout.relics){
- world.update({x:d.anchor.x,z:d.anchor.z},{mode:0},2400,completedEcho);
+ world.update({x:d.anchor.x,z:d.anchor.z},{mode:0},inspectTime,completedEcho);
+ assert(world.inspectRelic(d.id));
  const before=world.relicStatus().find(a=>a.id===d.id);assert(before.visible&&before.meshes>0&&before.triangles>0);
- world.update({x:d.anchor.x,z:d.anchor.z},{mode:0},2450,completedEcho);
+ for(let step=0;step<12;step++)world.update({x:d.anchor.x,z:d.anchor.z},{mode:0},inspectTime+=50,completedEcho);
  const after=world.relicStatus().find(a=>a.id===d.id);
+ assert(after.inspection>.5);
  assert.notDeepEqual([before.position,before.rotation,before.accent],[after.position,after.rotation,after.accent]);
  artifactMetrics.push({id:d.id,meshes:after.meshes,triangles:after.triangles});
 }

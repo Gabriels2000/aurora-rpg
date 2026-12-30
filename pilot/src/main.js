@@ -3044,6 +3044,7 @@ function forbiddenIndexDialogue(actor,type="interact"){
  const facts=getNarrativeFacts(),result=forbiddenAction(narrativeProgress.forbiddenLibrary,facts,forbiddenContext(actor,type));
  if(!result.handled)return false;
  if(result.changed){if(type==="lumen"&&!freeWandCast("lumen","Lumen revelou a cota N-17."))return true;if(!saveForbidden(result))return speak("Não foi possível salvar a investigação.");world.refresh(result.record);}
+ if(result.ok&&type==="interact")world.inspectRelic(actor.id);
  if(!result.dissipatio){speak(result.message,result.ok?"success":"blocked",result.title??"O Índice Desaparecido");return true;}
  const selection=createDissipatioSelection(),title="Dissipatio Minor · Índice N-17";
  function render(message){speak(message,null,title);const group=document.createElement("div");group.id="narrativeChoices";group.style.cssText="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px";

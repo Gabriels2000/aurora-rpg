@@ -1,3 +1,4 @@
+import {finishGalleryPainting} from "./gallery-painting.js";
 import {galleryCanopy,receptionCanopy} from "./interior-canopies.js";
 import {offices,officeBay,drawOffices,officeRoofs} from "./administrative-wings.js";
 import {facultyMealActive,applyFacultyFixedVisibility} from "./lote8-faculty-banquet.js";
@@ -235,6 +236,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
       ctx.strokeStyle="#a7b78b";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(128,229);ctx.quadraticCurveTo(95,119,145,31);ctx.stroke();
       for(let n=0;n<6;n++){ctx.fillStyle=n%2?"#668b6b":"#b09c60";ctx.beginPath();ctx.ellipse(128+(n%2?30:-26),64+n*25,25,9,n%2?-.55:.55,0,Math.PI*2);ctx.fill();}
     }
+    finishGalleryPainting(ctx,i);
     ctx.restore();
   }
   portraitTexture.update();
