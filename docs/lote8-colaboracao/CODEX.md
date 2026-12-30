@@ -121,3 +121,6 @@ Dot 7697947 e 5b32343 já ancestrais. creature-art, creature-encounter-world, co
 
 ## VIS-020 · 078571d166f3048f23729ffd55ff2df16c9bfdd9
 Local, separado do candidato VIS-019. wardrobe-textile, school-population, lote8-npc-art. Sarja compartilhada por grupo e bordados no dorso. Testes de roupa, NPC, população, equipe de serviço e circulação PASS. Máximo 3.140 triângulos por corpo testado. Vite + manifesto a950a428499c02563c3ce6ba PASS. Pendente inspeção visual e desempenho. Reconciliar correções do Muse antes de enviar.
+
+## VIS-021 · 0fc86f28e4bdc1493606ba7f2a3a69913f5924b1
+Inclui fcd23a4 e Dot 7697947. Galerias acadêmicas, reserva, tecidos, NPCs, criaturas, guia manual. CI 1010 reproduzido no térreo e corrigido em gallery-expansion, reception e enchanted-ambient (duas penas com IDs próprios). Build Vite e ZIP íntegros, 67 entradas offline. Chromium passou pátio inicial sem orbe e galeria animada. Filtro de Astronomia e Caligrafia 06 passaram no diálogo Chromium/WebKit após aguardar persistência do erro. Suíte completa e desempenho pendentes. Sem deploy.
