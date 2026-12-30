@@ -130,7 +130,7 @@ export function makeLote8Camera({camera,getPlayer,getZone,isBlocked,getRoom,stor
   if((entering&&t<.55)||(exiting&&t>=.45)){
    camera.mode=1;const matched=distance*Math.tan(camera.fov/2);
    const half=entering?lerp(transition.half,matched,smooth(t/.55)):lerp(matched,transition.half,smooth((t-.45)/.55));
-   camera.orthoTop=half;camera.orthoBottom=-half;camera.orthoRight=half*saved.aspect;camera.orthoLeft=-camera.orthoRight;
+   camera.orthoTop=half;camera.orthoBottom=-half;camera.orthoRight=half*aspect;camera.orthoLeft=-camera.orthoRight;
   }else camera.mode=0;
   if(transition&&t>=1){if(exiting){restoreClassic("manual",true);return false;}transition=null;announce();}
   return true;

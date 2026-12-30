@@ -1,3 +1,15 @@
+import {HISTORY_MORE_LESSONS} from "./history-more-lessons.js";
+import {POTION_MORE_LESSONS} from "./potion-more-lessons.js";
+import {HERBOLOGY_MORE_LESSONS} from "./herbology-more-lessons.js";
+import {DEFENSE_DISSIPATIO_LESSON} from "./defense-dissipatio-foundation.js";
+import {DEFENSE_INTENSITY_LESSON} from "./defense-intensity-lesson.js";
+import {TRANSFIG_CONTINUATION_LESSONS} from "./transfig-continuation-lessons.js";
+import {RUNIC_CONTINUATION_LESSONS} from "./runic-continuation-lessons.js";
+import {ASTRONOMY_CONTINUATION_LESSONS} from "./astronomy-continuation-lessons.js";
+import {CREATURE_CONTINUATION_LESSONS} from "./creature-continuation-lessons.js";
+import {RHYTHM_CONTINUATION_LESSONS} from "./visual-rhythm-continuation-lessons.js";
+import {HISTORY_CONTINUATION_LESSONS} from "./history-continuation-lessons.js";
+import {POTION_CONTINUATION_LESSONS} from "./potion-continuation.js";
 import {DEFENSE_LESSONS_Y1} from "./defense-lesson.js";
 import {LOTE8_MAGIC_EXTENSION_LESSONS} from "./lote8-magic-lessons-extension.js";
 import {refineAssessment} from "./lesson-assessment.js";
@@ -204,6 +216,18 @@ export const LESSONS=freeze([
   ...Y1_ELECTIVES_INTRO,
   ...Y1_NEXT8,
   ...Y1_PLATE_LESSONS,
+  ...POTION_CONTINUATION_LESSONS,
+  ...POTION_MORE_LESSONS,
   ...LOTE8_MAGIC_EXTENSION_LESSONS,
-  ...DEFENSE_LESSONS_Y1
+  ...HISTORY_CONTINUATION_LESSONS,
+  ...HISTORY_MORE_LESSONS,
+  ...RHYTHM_CONTINUATION_LESSONS,
+  ...CREATURE_CONTINUATION_LESSONS,
+  ...ASTRONOMY_CONTINUATION_LESSONS,
+  ...RUNIC_CONTINUATION_LESSONS,
+  ...TRANSFIG_CONTINUATION_LESSONS,
+  ...HERBOLOGY_MORE_LESSONS,
+  ...DEFENSE_LESSONS_Y1,
+  DEFENSE_INTENSITY_LESSON,
+  DEFENSE_DISSIPATIO_LESSON
 ].map(refineAssessment));

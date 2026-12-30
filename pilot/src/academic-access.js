@@ -1,3 +1,4 @@
+import {fundamentalAdmitted} from "./fundamental-admission.js";
 import {hasMaintenanceLicense} from "./maintenance-license.js";
 import {narrativeFacts,narrativeProgressCoherent} from "./narrative-engine.js";
 // Permanent Year 1 academic circulation permissions, granted only through the
@@ -20,7 +21,7 @@ const byId=new Map(ACADEMIC_ACCESS_EVENTS.map(e=>[e.id,e]));
 const plain=o=>o!==null&&typeof o==="object"&&!Array.isArray(o);
 export const emptyAcademicAccess=()=>({version:1,events:[],permanent:[]});
 const stable=(list)=>[...new Set(list)].sort();
-function basicAreaIds(id){const d=academicById(id);return d?d.rooms.filter(r=>r.year===1&&!r.permission&&!r.restricted&&!r.seal).map(r=>r.id):[];}
+function basicAreaIds(id){const d=academicById(id);return d?d.rooms.filter(r=>r.year===1&&!r.permission&&!r.restricted&&!r.seal&&!r.annex).map(r=>r.id):[];}
 function derive(events,state){
   if(!Array.isArray(events)||events.length>ACADEMIC_ACCESS_EVENTS.length||new Set(events).size!==events.length)return null;
   if(!academicArrivalComplete(state))return events.length?null:emptyAcademicAccess();
@@ -52,7 +53,7 @@ export function academicStateFromSave(story,wallet){
   const academicAccess=normalizeAcademicAccess(story?.academicAccess,state);
   const verifiedStory={...story,academicAccess};
   const coherent=!!story?.narrativeProgress&&narrativeProgressCoherent(story.narrativeProgress,narrativeFacts(verifiedStory,wallet));
-  return academicStateFor(academicAccess,{...state,firstSealEarned:story?.narrativeProgress?.research?.seal===true&&coherent,maintenanceLicensed:coherent&&hasMaintenanceLicense(story.narrativeProgress?.maintenanceLicense)});
+  return academicStateFor(academicAccess,{...state,firstSealEarned:story?.narrativeProgress?.research?.seal===true&&coherent,maintenanceLicensed:coherent&&hasMaintenanceLicense(story.narrativeProgress?.maintenanceLicense),fundamentalAdmitted:coherent&&fundamentalAdmitted(story.narrativeProgress,narrativeFacts(verifiedStory,wallet)),forbiddenLibraryOpen:coherent&&!!story.narrativeProgress.forbiddenLibrary});
 }
 export function grantAcademicAccess(progress,state,{sectorId,actorId}={}){
   const current=normalizeAcademicAccess(progress,state);

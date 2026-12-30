@@ -57,6 +57,13 @@ export function vaultGeometry(plan){
       continue;
     }
     const w=r.maxX-r.minX,d=r.maxZ-r.minZ,x=(r.maxX+r.minX)/2,z=(r.minZ+r.maxZ)/2;
+    if(r.kind==="detention"){
+      // Humble manual workroom: full upper walls, roof and plain timber
+      // beams; no duplicative ornate fanlights/coves from lecture halls.
+      block(x,top+.1,z,w+.1,.25,d+.1,slate);
+      for(const offset of [-.28,.28])block(x,top-.24,z+d*offset,w,.42,.29,oak);
+      continue;
+    }
     const library=["library","archive","mezzanine"].includes(r.kind);
     const banquet=r.kind==="banquet",celestial=["observatory","clock","runes"].includes(r.kind);
     const high=r.monumental?10.6:top;

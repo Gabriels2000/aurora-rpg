@@ -1,8 +1,10 @@
+import {mountSecondaryHudStack} from "./hud-stack.js";
 // Unified real settings disclosure. The original control IDs and listeners
 // remain authoritative, including the separately mounted audio settings.
 export function mountTechnicalHud(root=document,{clearInput=()=>{}}={}){
  const panel=root.getElementById("technicalHud"),toggle=root.getElementById("technicalHudToggle"),controls=root.getElementById("technicalHudControls");
  if(!panel||!toggle||!controls)return;
+ mountSecondaryHudStack(root);
  toggle.setAttribute("aria-label","Opções de jogo");
  const make=(tag,id,text)=>{const e=root.createElement(tag);if(id)e.id=id;if(text)e.textContent=text;return e;};
  const heading=make("h2","technicalHudHeading","Opções");controls.prepend(heading);
@@ -29,7 +31,16 @@ export function mountTechnicalHud(root=document,{clearInput=()=>{}}={}){
   root.getElementById("technicalResolution").textContent=engine?("Render: "+engine.getRenderWidth()+" × "+engine.getRenderHeight()+" · DPR "+(1/engine.getHardwareScalingLevel()).toFixed(2)):"Render: carregando";
  };
  panel.open=false;
- panel.addEventListener("toggle",()=>{if(panel.open){clearInput();update();}});
+ // Native toggle fires asynchronously. Reset while visible on close and
+ // synchronously on summary activation, before a rotated/smaller viewport
+ // can present stale scroll offsets. Keyboard activation of summary also
+ // generates click; programmatic open keeps the toggle fallback below.
+ toggle.addEventListener("click",event=>{
+  event.preventDefault();
+  if(panel.open){controls.scrollTop=0;panel.open=false;}
+  else{panel.open=true;controls.scrollTop=0;clearInput();update();}
+ });
+ panel.addEventListener("toggle",()=>{if(panel.open){controls.scrollTop=0;clearInput();update();}});
  if(fps)new MutationObserver(update).observe(fps,{childList:true,characterData:true,subtree:true});
  const q=root.getElementById("qualityStatus");if(q)new MutationObserver(update).observe(q,{childList:true,characterData:true,subtree:true});
  root.addEventListener("pointerdown",event=>{if(panel.open&&!panel.contains(event.target))panel.open=false;},{capture:true});

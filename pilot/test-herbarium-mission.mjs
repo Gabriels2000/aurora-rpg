@@ -20,7 +20,7 @@ assert(!herbariumAction(undefined,progress,facts,{type:"interact",actor:observe.
 assert(!herbariumAction(undefined,progress,facts,{type:"interact",actor:observe.id,room:"garden",position:{...observe,y:4}},[observe,desk],gardenBlocked).handled);
 assert(!herbariumAction(undefined,progress,facts,{type:"interact",actor:observe.id,room:"garden",position:{...observe,x:observe.x-1,y:0}},[observe,desk],()=>true).handled);
 const initial=campaignView(story,wallet);assert.equal(initial.chapters[4].side[0].id,HERBARIUM_MISSION);assert.equal(initial.chapters[4].side[0].status,"available");assert.equal(initial.chapters[4].side[0].checklist.length,3);
-assert.equal(CAMPAIGN_COUNTS.structured,46);assert.equal(CAMPAIGN_COUNTS.planned,14);
+assert.equal(CAMPAIGN_COUNTS.structured,59);assert.equal(CAMPAIGN_COUNTS.planned,1);
 const focus=campaignAction(undefined,story,wallet,{type:"focus",missionId:HERBARIUM_MISSION});assert(focus.ok);
 const snapshots=[];
 let a=act(undefined,observe,"interact");assert(a.changed&&a.record.stage==="observed");snapshots.push(a.record);
@@ -48,9 +48,9 @@ assert.equal(normalizeNarrativeProgress({...progress,botany:undefined,herbarium:
 // same footprint; folded foliage and the 01 plaque do not add draw groups.
 const herbFixtures=greenhousePlanters.filter(p=>greenhouseFixtureType(p).startsWith("herb-"));assert.equal(herbFixtures.length,4);
 assert(herbFixtures.some(p=>greenhouseFixtureType(p)==="herb-preparation")&&herbFixtures.some(p=>greenhouseFixtureType(p)==="herb-trough"&&p.z> -2&&p.side===1));
-const tagFixture=herbFixtures.find(p=>p.z> -2&&p.side===1),tag=greenhouseFixtureArt(tagFixture).filter(p=>p.kind==="box"&&Math.abs(p.x-(tagFixture.x-.62))<.001);assert.equal(tag.length,6,"actual numeral plaque missing");
+const tagFixture=herbFixtures.find(p=>p.z> -2&&p.side===1),tag=greenhouseFixtureArt(tagFixture).filter(p=>p.kind==="box"&&p.mat==="iron"&&Math.abs(p.x-(tagFixture.x-.62))<.001);assert.equal(tag.length,6,"actual numeral plaque missing");
 // Seen by a student in the west aisle, +Z is the left digit.
 assert.equal(tag.filter(p=>p.z>tagFixture.z).length,4,"left digit must be zero");assert.equal(tag.filter(p=>p.z<tagFixture.z).length,2,"right digit must be one");
 const e=new NullEngine(),s=new Scene(e),c=new ArcRotateCamera("test",1.41,.94,22,new Vector3(0,1.05,5.25),s);s.activeCamera=c;
 const world=makeGreenhouseGarden(s),meshes=world.root.getChildMeshes(),triangles=meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0);assert(meshes.length<=13&&triangles<=40000);assert.equal(s.lights.length,0);assert.equal(s.textures.length,0);world.dispose();assert.equal(world.root.getChildMeshes().length,0);e.dispose();
-console.log("HERBARIUM_CANONICAL_3_PHYSICAL_STAGES_CAUSAL_SAVE_GUIDE_ATLAS_12_BATCH_PASS",{batches:meshes.length,triangles,structured:46});
+console.log("HERBARIUM_CANONICAL_3_PHYSICAL_STAGES_CAUSAL_SAVE_GUIDE_ATLAS_12_BATCH_PASS",{batches:meshes.length,triangles,structured:59});

@@ -16,6 +16,9 @@ try{
  const before=await pos();await page.locator("#miniMapPanel").tap();
  const picker=page.locator("#atlasSectorPicker");assert.equal(await picker.locator("option").count(),23);assert.equal(await picker.inputValue(),"court");
  await page.locator("#atlasCanvas").scrollIntoViewIfNeeded();await shot("atlas-cartografia-retrato");
+ // The open handler paints immediately and once after layout. Capture the
+ // settled canvas, not an intermediate CSS size; reset still requires exact pixels.
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  const baseline=await canvasHash(),bounds=await page.locator("#atlasCanvas").boundingBox(),cdp=await context.newCDPSession(page);
  const cx=bounds.x+bounds.width/2,cy=bounds.y+bounds.height/2,dispatch=(type,touchPoints)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints});
  await dispatch("touchStart",[{x:cx-35,y:cy,id:1},{x:cx+35,y:cy,id:2}]);
@@ -30,7 +33,7 @@ try{
  assert.deepEqual(await pos(),before);
  await picker.selectOption("academic-floor-8");assert.equal(await page.locator('[data-map-sector="academic-floor-8"]').getAttribute("aria-pressed"),"true");assert.match(await page.locator("#atlasLegend").innerText(),/selado/i);assert.equal(await page.locator("#atlasPlacesList li").count(),0);
  await picker.selectOption("academic-floor-2");assert.equal(await page.locator('[data-map-sector="academic-floor-2"]').getAttribute("aria-pressed"),"true");assert(await page.locator("#atlasPlacesList li").count()>0);
- await page.locator("#castleMasterOverview summary").tap();assert.match(await page.locator("#castleMasterOverview").innerText(),/52 recintos acadêmicos/);assert.match(await page.locator("#castleMasterOverview").innerText(),/23 setores modelados/);await shot("atlas-mestre-retrato");
+ await page.locator("#castleMasterOverview > summary").tap();assert.match(await page.locator("#castleMasterOverview").innerText(),/54 recintos acadêmicos/);assert.match(await page.locator("#castleMasterOverview").innerText(),/de 23 setores autorizados nesta etapa da história/);await shot("atlas-mestre-retrato");
  await page.locator("#closeCastleMap").tap();assert.deepEqual(await pos(),before);
  await page.setViewportSize({width:844,height:390});await page.waitForFunction(()=>innerWidth===844&&innerHeight===390);
  await page.locator("#miniMapPanel").tap();await picker.selectOption("hall");await page.locator("#atlasCanvas").scrollIntoViewIfNeeded();await shot("atlas-cartografia-paisagem");

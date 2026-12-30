@@ -22,8 +22,8 @@ function master(story,economy,room="court"){
 }
 const start=master(initial,null);
 assert.equal(start.counts.levels,8);
-assert.equal(start.counts.academicRooms,academicSectors.reduce((n,d)=>n+d.rooms.length,0));
-assert.equal(start.counts.academicRooms,52);
+assert.equal(start.counts.academicRooms,academicSectors.reduce((n,d)=>n+d.rooms.length,0)+1);
+assert.equal(start.counts.academicRooms,54);assert(start.sectors.find(s=>s.id==="academic-floor-2").rooms.some(r=>r.id==="sala_detencao"));
 assert.equal(start.counts.accessibleAcademic,0);
 assert.equal(start.counts.accessibleSectors,1);
 assert(start.edges.every(e=>!e.allowed));
@@ -37,7 +37,7 @@ assert(!ceremonial.edges.some(e=>e.to==="hall"&&e.allowed));
 const enrolled=master(admitted,wallet);
 assert.equal(enrolled.sectors.find(s=>s.id===CORUJAL_ID).status,"locked");
 assert.equal(enrolled.sectors.find(s=>s.id===CEREMONY_ID).status,"locked");
-assert.equal(enrolled.counts.accessibleAcademic,4);
+assert.equal(enrolled.counts.accessibleAcademic,5);
 assert.equal(enrolled.sectors.find(s=>s.id===CLOISTER_ID).status,"locked");
 assert(outdoorDistricts.every(d=>enrolled.sectors.find(s=>s.id===d.id).status==="locked"));
 assert.equal(enrolled.edges.filter(e=>e.mode==="physical-stair"&&e.allowed).length,2);
@@ -51,7 +51,7 @@ for(const e of ACADEMIC_ACCESS_EVENTS){
  assert(result.changed,e.id);access=result.progress;
 }
 const story={...admitted,academicAccess:access},complete=master(story,wallet,"academic-floor-6"),state=academicStateFromSave(story,wallet);
-assert.equal(complete.counts.accessibleAcademic+complete.counts.lockedAcademic,52);
+assert.equal(complete.counts.accessibleAcademic+complete.counts.lockedAcademic,54);
 assert.equal(complete.sectors.find(s=>s.id===CORUJAL_ID).status,"accessible");assert(complete.edges.some(e=>e.from==="academic-floor-2"&&e.to===CORUJAL_ID&&e.allowed));assert.equal(complete.sectors.find(s=>s.id===CORUJAL_ID).rooms.length,3);
 assert.equal(complete.counts.sectors,23);assert.equal(complete.counts.accessibleSectors,20);
 assert(complete.counts.lockedAcademic>0);
@@ -62,7 +62,8 @@ assert.equal(complete.sectors.find(s=>s.id==="academic-basement").rooms.find(r=>
 for(const d of academicSectors){
  const s=complete.sectors.find(s=>s.id===d.id),p=academicPlan(d.id,state);
  assert.deepEqual(s.bounds,p.bounds);
- assert.equal(s.rooms.length,p.rooms.length);
+ assert.equal(s.rooms.length,p.rooms.length+(d.id==="academic-floor-6"?1:0));
+ if(d.id==="academic-floor-6"){const f=s.rooms.find(r=>r.id==="biblioteca_proibida");assert.equal(f.status,"locked");assert.equal(f.bounds,null);assert.equal(f.anchor,null);}
  for(const r of p.rooms){
   const m=s.rooms.find(x=>x.id===r.id);
   assert.deepEqual(m.bounds,{minX:r.minX,maxX:r.maxX,minZ:r.minZ,maxZ:r.maxZ});

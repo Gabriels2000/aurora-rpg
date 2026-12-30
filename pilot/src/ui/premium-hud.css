@@ -124,19 +124,29 @@ body #screenOrientationHelp span{display:block;color:#b6c9ce;margin-top:3px}
 body #interactHint:empty{display:none}
 body:has(dialog[open]) #touchInteract,body:has(#storyDialog[style*="block"]) #touchInteract{visibility:hidden!important}
 
-/* Deixe espaço para a orientação quando ela quebra em várias linhas. */
-body #miniMapPanel { anchor-name: --aurora-map }
-body:has(#objectiveDirection:not([hidden])) :is(#todayToggle,#journeyButton) {
-  top: calc(anchor(--aurora-map bottom) + 6px);
+/* Actual layout-change measurement from hud-stack; conservative static fallback
+   protects browsers that cannot run observer callbacks immediately. */
+body #todayToggle,body #journeyButton{top:var(--aurora-map-controls-top,calc(270px + env(safe-area-inset-top)))}
+body #todayPanel{top:var(--aurora-today-panel-top,calc(320px + env(safe-area-inset-top)));max-height:min(44vh,var(--aurora-agenda-max-height,calc(100dvh - var(--aurora-today-panel-top,320px) - 84px - env(safe-area-inset-bottom))))}
+@media(orientation:landscape) and (max-height:600px){body #todayToggle,body #journeyButton{top:var(--aurora-map-controls-top,calc(205px + env(safe-area-inset-top)))}body #todayPanel{top:var(--aurora-today-panel-top,calc(255px + env(safe-area-inset-top)))}}
+/* A short, horizontal display must expose the four common controls before
+   optional camera instructions and diagnostics; keep 44px touch targets. */
+@media(orientation:landscape) and (max-height:600px){
+ body #technicalHud[open] #technicalHudControls{width:min(440px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+ body #technicalHudControls #technicalHudHeading{order:0}
+ body #technicalHudControls :is(#cameraRotate,#cameraZoom){order:1}
+ body #hud>div:nth-child(2) #technicalHudControls label.chip,body #technicalHudControls #hudComfortLabel{order:2;grid-column:auto;min-width:0;gap:6px;align-items:center}
+ body #technicalHudControls :is(#cameraNearMode,#cameraNearReset,#cameraLookUp,#cameraSensitivityLabel){order:3}
+ body #technicalHudControls #cameraNearNote{order:4}
+ body #technicalHudControls #screenOrientationHelp{order:5}
+ body #technicalHudControls #ambientSettingsOpen{order:6}
+ body #technicalHudControls #technicalDiagnostics{order:10}
+ body #hud>div:nth-child(2) #technicalHudControls select{min-width:90px;max-width:100%;min-height:44px}
 }
-@media (orientation:portrait), (min-height:601px) {
-  body:has(#objectiveDirection:not([hidden])) #todayPanel {
-    top: calc(anchor(--aurora-map bottom) + 56px);
-  }
-}
-@supports not (top:anchor(--aurora-map bottom)) {
-  body:has(#objectiveDirection:not([hidden])) :is(#todayToggle,#journeyButton) { margin-top:40px }
-  @media (orientation:portrait), (min-height:601px) {
-    body:has(#objectiveDirection:not([hidden])) #todayPanel { margin-top:40px }
-  }
+
+/* On a tall wide viewport, guard a stale measured value from the shorter
+   preceding orientation until the new layout measurement arrives. */
+@media(min-width:900px) and (min-height:601px){
+ body #todayToggle,body #journeyButton{top:max(var(--aurora-map-controls-top,0px),calc(270px + env(safe-area-inset-top)))}
+ body #todayPanel{top:max(var(--aurora-today-panel-top,0px),calc(320px + env(safe-area-inset-top)))}
 }

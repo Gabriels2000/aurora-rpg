@@ -12,7 +12,7 @@ try{
  assert.equal(await page.evaluate(()=>window.__auroraDebug.getQuestStep()),0);
  await interact('portal',0,-10.8);assert.equal(await page.evaluate(()=>window.__auroraDebug.getQuestStep()),1);
  await interact('elowen',0,.15);assert.equal(await page.evaluate(()=>window.__auroraDebug.getQuestStep()),2);
- await interact('mural',8.6,1.8);assert.equal(await page.evaluate(()=>window.__auroraDebug.getQuestStep()),3);
+ await interact('mural',8.6,-.2);assert.equal(await page.evaluate(()=>window.__auroraDebug.getQuestStep()),3);
  await move("elowen",0,.15);await page.locator("#touchInteract").tap();await finishArrivalLumen(page);await page.locator("#dialogClose").tap();assert.equal(await page.evaluate(()=>window.__auroraDebug.getQuestStep()),4);
  assert(await page.evaluate(()=>JSON.parse(localStorage.getItem('aurora-rpg-save-v1')).spellUnlocked));
  assert.deepEqual(errors,[]);console.log('MENTOR_CANON_COLLISION_TOUCH_ROUTE_AND_BUDGET_PASS',JSON.stringify({triangles:a.courtyardTriangles,groups:a.courtyardDrawCalls}));

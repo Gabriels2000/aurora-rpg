@@ -30,6 +30,6 @@ try{
  if(process.env.AURORA_ASSESSMENT_SHOTS){await mkdir(process.env.AURORA_ASSESSMENT_SHOTS,{recursive:true});await p.screenshot({path:process.env.AURORA_ASSESSMENT_SHOTS+"/avaliacao-individual-1920.png"});}
  await button("dated").tap();assert.equal((await save()).records.y1_historia_01.stage,4);await button("submit-answer").tap();await stage(5);
  await tapLessonAction(p,"continue");await tapLessonAction(p,"continue");await stage(7);
- await tapLessonAction(p,"compare");assert.equal((await save()).records.y1_historia_01.stage,8);
- assert.deepEqual(errors,[]);console.log("LESSON_ASSESSMENT_TOUCH_CONFIRM_NO_ANSWER_LEAK_REVIEW_MASTERY_AND_VIEWPORTS_PASS");
+ assert(await p.locator("[data-physical-requirement=history-study]").isVisible());assert.equal((await save()).records.y1_historia_01.stage,7);
+ assert.deepEqual(errors,[]);console.log("LESSON_ASSESSMENT_TOUCH_CONFIRM_NO_ANSWER_LEAK_REVIEW_PHYSICAL_GATE_AND_VIEWPORTS_PASS");
 }finally{await browser.close();}

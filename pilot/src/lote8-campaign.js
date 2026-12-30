@@ -20,6 +20,18 @@ function model(story={},wallet={}){
   elowenConsulted:p.research.consulted,researchAuthorized:p.research.authorized,inspected:p.research.inspected,
   aelFound:p.research.runes.includes("ael"),lunFound:p.research.runes.includes("lun"),
   catalogDone:p.fieldNotes?.catalog===true,herbariumObserved:!!p.herbarium,herbariumDraft:["draft","registered"].includes(p.herbarium?.stage),herbariumRegistered:p.herbarium?.stage==="registered",...facts};
+ stages.lightReviewLumen=facts.lightReviewCount>=1;stages.lightReviewClarus=facts.lightReviewCount>=2;
+ for(const [i,k] of ["runeReviewStarted","runeReviewAel","runeReviewLun","runeReviewMor","finalRuneReviewDone"].entries())stages[k]=(p.translation?.review?.length??0)>i;
+ for(const [i,id] of ["competencyMagic","competencyHistory","competencyHerbology","competencyRunic","competencyGuideDone"].entries())stages[id]=(p.castleReview?.guide?.length??0)>i;
+ stages.reflectionMagic=(p.foundationAssessment?.reflection?.length??0)>=1;stages.reflectionHistory=(p.foundationAssessment?.reflection?.length??0)>=2;stages.reflectionDone=(p.foundationAssessment?.reflection?.length??0)===3;
+ stages.fragmentGuardian=(p.fieldNotes?.fragments?.length??0)>=1;stages.fragmentArchitect=(p.fieldNotes?.fragments?.length??0)>=2;stages.foundationFragmentsDone=p.fieldNotes?.fragments?.length===3;
+ stages.altarMapDone=p.castleReview?.mapReference==="altar_dos_oito_selos";
+ stages.counselPrepared=!!p.returnTrail?.counsel;stages.counselDone=p.returnTrail?.counsel==="recorded";
+ stages.runeGuideSource=(p.runeCorrection?.guide?.length??0)>=1;stages.runeGuideCopy=(p.runeCorrection?.guide?.length??0)>=2;stages.runeGuideDone=(p.runeCorrection?.guide?.length??0)===3;
+ stages.correctionObserved=p.runeCorrection?.observed===true;stages.correctionFeedback=!!p.runeCorrection?.feedback;stages.correctionTraced=p.runeCorrection?.traces.length===3;stages.correctionVerified=!!p.runeCorrection?.verification;
+ stages.historyReviewStarted=!!p.historyReview;stages.historyReviewPlaced=p.historyReview?.placed.every(Boolean)===true;stages.historyReviewVerified=p.historyReview?.verified===true;
+ stages.sourceCompareStarted=(p.archiveIndex?.comparison??0)>=1;stages.sourceCompareArchitect=(p.archiveIndex?.comparison??0)>=2;stages.sourceCompareGuardian=(p.archiveIndex?.comparison??0)>=3;stages.sourceComparisonDone=p.archiveIndex?.comparison===4;
+ stages.archiveRequested=!!p.archiveIndex;stages.archiveArchitect=p.archiveIndex?.copies.includes("archive-copy-architect")===true;stages.archiveGuardian=p.archiveIndex?.copies.includes("archive-copy-guardian")===true;stages.archiveFiled=p.archiveIndex?.filed===true;
  stages.coopAccepted=!!p.clubCoop;stages.coopA=["a-verified","b-verified","completed"].includes(p.clubCoop?.stage);stages.coopB=["b-verified","completed"].includes(p.clubCoop?.stage);stages.coopVerified=p.clubCoop?.stage==="completed";
  stages.portraitA=p.portraitAccounts?.heard.includes("portrait-account-a")===true;stages.portraitB=p.portraitAccounts?.heard.includes("portrait-account-b")===true;stages.portraitSource=p.portraitAccounts?.source===true;stages.portraitVerified=!!p.portraitAccounts?.answer;
  for(let i=1;i<=4;i++)stages["patrol:"+i]=(p.patrolBriefing?.events.length??0)>=i;

@@ -53,24 +53,24 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch06_compare","Duas fontes, uma pista","Leve a Anotação da guardiã e a Folha dos primeiros arquitetos ao Mezanino de leitura autorizado para comparar as duas fontes.",["historyCompared"],["historyConsulted","architectPage","guardianPage","mezzanineAuthorized"]),
       m("y1_ch06_verify","Uma anotação verificada","Retorne à Biblioteca Central e relacione as duas fontes ao registro de Sol, sem transformar hipótese em certeza.",["historyVerified"],["historyCompared"])
     ],[
-      m("y1_ch06_sources","O índice do arquivo","Localizar documentos permitidos pela catalogação."),
-      m("y1_ch06_review","Revisão de História","Aplicar o método de pesquisa a registros efetivamente consultados.")
+      m("y1_ch06_sources","O índice do arquivo","Consulte o pedido de duas cotas no índice da Sala de Estudo Silencioso, localize as cópias permitidas nas estantes da Biblioteca e devolva o registro conferido. O Arquivo Histórico permanece restrito.",["archiveDone"],["historyVerified","architectPage","guardianPage","libraryAuthorized"]),
+      m("y1_ch06_review","Revisão de História","No mezanino autorizado, leve as três fichas da mesa de leitura aos encaixes de classificação: observação registrada, fonte escrita e hipótese não comprovada. Confira e corrija a revisão sem acrescentar fatos.",["historyReviewDone"],["historyVerified","architectPage","guardianPage","mezzanineAuthorized"])
     ]),
     ch("y1_ch07","O traçado das runas",[
       m("y1_ch07_lesson","A aula de Caligrafia Rúnica","Complete Postura e Traço com Elias Runehart.",["runicDone"]),
       m("y1_ch07_practice","O exercício acompanhado","Domine Ael: luz e Vor: proteção nas aulas 02 e 03 de Caligrafia Rúnica.",["runicMeaningDone","runicProtectionDone"],["runicDone","historyVerified"]),
       m("y1_ch07_apply","A inscrição legível","Retorne à inscrição de Vor na Galeria de Clubes. Ilumine-a com Lumen e confirme a leitura com o guia, sem forçar uma proteção.",["runicReviewDone"],["historyVerified","runicMeaningDone","runicProtectionDone"])
     ],[
-      m("y1_ch07_correct","O traçado corrigido","Refazer um exercício depois do feedback do professor."),
-      m("y1_ch07_notebook","O guia rúnico","Registrar a interpretação demonstrada no caderno.")
+      m("y1_ch07_correct","O traçado corrigido","Examine a lousa incompleta no Ateliê, consulte a nota de feedback da aula de Vor já concluída (ou Elias Runehart no horário de Caligrafia Rúnica), reproduza os três traços de Vor na lousa limpa e confira com o gabarito ou com o professor.",["correctionDone"],["runicReviewDone","runicDone","runicMeaningDone","runicProtectionDone","mezzanineAuthorized"]),
+      m("y1_ch07_notebook","O guia rúnico","Após conferir Vor, recolha a folha de referência da aula, leve-a à lousa corrigida, recolha a reprodução conferida e reúna ambas no volume do gabarito no Ateliê.",["runeGuideDone"],["correctionDone","runicReviewDone","runicProtectionDone","mezzanineAuthorized"])
     ]),
     ch("y1_ch08","Dez runas, uma leitura",[
       m("y1_ch08_remaining","As runas restantes","Reúna os dez sinais efetivamente colocados no castelo.",["tenRunes"]),
       m("y1_ch08_translation","A sequência dos sinais","Depois da releitura de Vor, retorne ao Ateliê de Runas e associe cada um dos dez glifos observados ao seu significado no caderno.",["translationDone"],["runicReviewDone","tenRunes"]),
       m("y1_ch08_report","O relatório da Primeira Luz","Apresente e valide a leitura com Elowen.",["researchReviewed"])
     ],[
-      m("y1_ch08_sources","A comparação das pistas","Confirmar uma interpretação com duas fontes pertinentes."),
-      m("y1_ch08_training","Luz sob controle","Repetir Lumen e Clarus nos alvos autorizados do treinamento.")
+      m("y1_ch08_sources","A comparação das pistas","Após a leitura das dez runas e a conferência das cotas, prepare a comparação no índice da Biblioteca; verifique P-03 e G-02 nas estantes, depois devolva o relatório com os limites da interpretação.",["sourceComparisonDone"],["translationDone","archiveDone","libraryAuthorized"]),
+      m("y1_ch08_training","Luz sob controle","Depois de dominar a aula Defesa 08, volte às marcas da Sala de Defesa: conjure Lumen na inscrição C e Clarus na A, mantendo a direção correta; confira B sem conjurar.",["lightReviewDone"],["defenseBarrierDone","clarusDone"])
     ]),
     ch("y1_ch09","As permissões e o caminho",[
       m("y1_ch09_permission","A licença de acesso","Confirme a autorização de serviço conquistada na Coordenação Acadêmica, com a investigação das dez runas e a conferência de leitura.",["serviceAuthorized","researchReviewed","translationDone"]),
@@ -78,31 +78,31 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch09_entrance","A entrada esquecida","Identifique fisicamente o mecanismo no corredor e registre as condições que protegem a entrada.",["entranceVerified"],["routeVerified"])
     ],[
       m("y1_ch09_trail","A trilha de retorno","Percorra o corredor autorizado a pé, do patamar aos depósitos e ao limiar. Confira as três marcas na ida e repita o percurso de volta, sem entrar em áreas seladas.",["returnTrailDone"],["entranceVerified","serviceAuthorized"]),
-      m("y1_ch09_counsel","O conselho do guardião","Revisar a hipótese com auxílio de um guardião.")
+      m("y1_ch09_counsel","O conselho do guardião","Após percorrer a trilha de ida e volta, prepare a nota no patamar seguro e apresente-a ao retrato da guardiã na Galeria de Retratos. Discuta os limites da hipótese sem abrir o mecanismo.",["counselDone"],["returnTrailDone","entranceVerified","serviceAuthorized"])
     ]),
     ch("y1_ch10","O limiar da Câmara",[
       m("y1_ch10_mechanism","O mecanismo selado","O mecanismo físico responde a Clarus após os fundamentos, a autorização e a observação noturna. Selo já conquistado permanece válido.",["firstSeal","entranceVerified"],["entranceVerified"]),
       m("y1_ch10_threshold","O desafio do limiar","Visite o Altar dos Oito Selos somente depois da abertura legítima e confira quais selos continuam protegidos.",["altarVerified"],["firstSeal","entranceVerified"]),
       m("y1_ch10_validation","O relato a Elowen","Retorne a Elowen no pátio e registre o resultado da visita e os limites do primeiro selo.",["castleReport"],["altarVerified"])
     ],[
-      m("y1_ch10_map","O ponto de referência","Registrar a localização efetivamente descoberta."),
-      m("y1_ch10_review","Última revisão de símbolos","Verificar os sinais conhecidos antes de qualquer tentativa de ativação.")
+      m("y1_ch10_map","O ponto de referência","Após conferir o Altar dos Oito Selos legitimamente acessível, registre sua posição real na planta do subsolo e consulte o atlas. Nenhuma ala selada é revelada.",["altarMapDone"],["altarVerified","firstSeal","serviceAuthorized"]),
+      m("y1_ch10_review","Última revisão de símbolos","Após traduzir as dez runas, inicie a revisão no medalhão do pátio; use Lumen e Clarus nos sinais Ael, Lun, Mor e Vor nos locais originais, sem ativar selo algum.",["finalRuneReviewDone"],["translationDone","runicReviewDone","entranceVerified"])
     ]),
     ch("y1_ch11","O primeiro selo",[
       m("y1_ch11_mastery","As competências reunidas","Confirme os fundamentos efetivamente dominados em Magia, História, Herbologia e Caligrafia Rúnica.",["clarusDone","historyDone","herbDone","runicDone"],["castleReport"]),
       m("y1_ch11_runes","A validação das dez runas","Confirme as dez inscrições já reunidas e a leitura verificada no Ateliê.",["tenRunes","translationDone","researchReviewed"],["castleReport"]),
       m("y1_ch11_seal","O primeiro selo da Câmara","Abra o mecanismo físico do primeiro selo no subsolo após a observação noturna e os fundamentos.",["firstSeal"])
     ],[
-      m("y1_ch11_foundation","Fragmentos da fundação","Catalogar as páginas ligadas ao primeiro selo que foram efetivamente descobertas."),
-      m("y1_ch11_guide","O guia de competências","Revisar aplicações e registros, sem conceder domínio não demonstrado.")
+      m("y1_ch11_foundation","Fragmentos da fundação","Após a abertura legítima do primeiro selo, revisite o retrato da guardiã e o baú dos arquivistas; confronte as duas páginas já encontradas e organize o relatório com Elowen.",["foundationFragmentsDone"],["firstSeal","castleReport","architectPage","guardianPage"]),
+      m("y1_ch11_guide","O guia de competências","Depois do relato à Mestra Elowen, percorra as quatro mesas de fichas na Coordenação Acadêmica. Confira Magia, História, Herbologia e Caligrafia Rúnica, reunindo apenas competências já demonstradas no volume.",["competencyGuideDone"],["castleReport","clarusDone","historySourceDone","herbObservationDone","runicProtectionDone"])
     ]),
     ch("y1_ch12","O legado do primeiro ano",[
       m("y1_ch12_assessment","Avaliação parcial de fundamentos","Na Coordenação Acadêmica, demonstre nove fundamentos realmente ensinados em exercícios e questões. Não é a avaliação final de todo o Ano 1.",["foundationAssessmentDone"],["castleReport","foundationAssessmentReady"]),
       m("y1_ch12_report","A investigação encerrada","Após a avaliação parcial, registre o relatório da investigação e as competências verificadas com a Coordenação, sem declarar o ano completo.",["foundationReportDone"],["foundationAssessmentDone"]),
       m("y1_ch12_departure","O encerramento do primeiro ano","Encerramento final planejado: exige as demais aulas e avaliações canônicas, além dos requisitos narrativos. Não abre automaticamente o Ano 2.")
     ],[
-      m("y1_ch12_reflection","O caderno da jornada","Refletir sobre as competências e pistas verificadas no ano."),
-      m("y1_ch12_classmates","Os encontros do ano","Despedir-se dos colegas e professores com os vínculos efetivamente construídos.")
+      m("y1_ch12_reflection","O caderno da jornada","Após o relatório parcial e o guia de competências, caminhe às fichas de Magia, História e ao volume final. Registre suas reflexões e escolha uma prioridade de estudo, sem certificar o ano.",["reflectionDone"],["foundationReportDone","competencyGuideDone"]),
+      m("y1_ch12_classmates","Os encontros do ano","Após o caderno parcial, reencontre um colega de primeiro ano com quem construiu uma lembrança ou realizou a cooperação, e um professor de uma aula concluída. Registre os vínculos reais sem certificar o encerramento letivo.",["yearEncountersDone"],["reflectionDone"])
     ])
   ])
 });

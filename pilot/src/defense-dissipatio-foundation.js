@@ -1,6 +1,6 @@
-// Dormant authored module: do not add to LESSONS or quick-spell selector
-// before canonical Defense 02–09 are genuinely playable and passed.
-// No save mutations, permissions, seal effects, live casts, or rewards here.
+// Defense 10: activated after the real Defense 09 touchscreen gate passed.
+// This controller owns ephemeral selection and bounded visual display;
+// the world/lesson engine owns permission, gesture, persistence, and mastery.
 import {Color3,MeshBuilder,StandardMaterial,TransformNode} from "@babylonjs/core";
 export const DEFENSE_DISSIPATIO_LESSON=Object.freeze({
   "id": "y1_defesa_mistica_10",
@@ -229,6 +229,7 @@ export function createDissipatioDisplay(scene,parent=null){
   root,
   begin(receipt,now){if(!verifiedDissipatioSelection(receipt)||!Number.isFinite(now))return false;start=now;finished=false;for(const f of fragments){f.visibility=1;f.scaling.setAll(1);}return true;},
   update(now){if(start===null)return;const t=Math.max(0,Math.min(1,(now-start)/1100)),e=t*t*(3-2*t);fragments.forEach((f,i)=>{const a=Math.max(0,1-Math.max(0,(e-i*.12)/(1-i*.12)));f.visibility=a;f.scaling.setAll(Math.max(.015,a));});if(t===1){start=null;finished=true;}},
+  restoreCleared(cleared){start=null;finished=cleared===true;for(const f of fragments){f.visibility=finished?0:1;f.scaling.setAll(finished?.015:1);}},
   status:()=>({finished,remaining:fragments.reduce((n,f)=>n+f.visibility,0),protectedMarkers:protectedMarkers.filter(m=>m.visibility===1&&m.isEnabled()).length}),
   dispose(){root.dispose(false,false);for(const m of materials)m.dispose();}
  });

@@ -9,7 +9,7 @@ export function cameraHalfHeight(aspect, interior, zoom=1) {
   return base / clampZoom(Number.isFinite(zoom) ? zoom : 1);
 }
 
-export function mountCameraControls({canvas, button, onZoom, allow=()=>true, nearActive=()=>false, onNearZoom=()=>{}, onLook=()=>{}}) {
+export function mountCameraControls({canvas, button, onZoom, allow=()=>true, nearActive=()=>false, onNearZoom=()=>{}, onLook=()=>{}, zeroReserved=()=>false}) {
   let classicScale=1,nearScale=1;
   const currentScale=()=>nearActive()?nearScale:classicScale;
   const touches=new Map();
@@ -27,6 +27,7 @@ export function mountCameraControls({canvas, button, onZoom, allow=()=>true, nea
     const percent=Math.round(currentScale()*100)+"%";
     button.textContent=percent;
     button.setAttribute("aria-label","Zoom da câmera, "+percent+". Alternar aproximação.");
+    button.setAttribute("title","Alternar zoom · roda do mouse / + e − / pinça · Home recentraliza o zoom; 0 antes de concluir a matrícula; depois, Refectio Minor.");
   }
   function distance() {
     const [a,b]=touches.values();
@@ -61,11 +62,14 @@ export function mountCameraControls({canvas, button, onZoom, allow=()=>true, nea
     update(currentScale()*Math.exp(-Math.max(-240,Math.min(240,px))*.0016));
   }
   function keyboard(event) {
-    if (!allow()||event.ctrlKey||event.metaKey||event.altKey) return;
+    if (!allow()||event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey) return;
     const target=event.target;
     if (target && (target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
     const factor=event.key==="+"||event.key==="="?1.12:event.key==="-"||event.key==="_"?1/1.12:null;
-    if (factor===null&&event.key!=="0") return;
+    // Zero is also the tenth spell shortcut. After matriculation,
+    // preserve it for Refectio Minor (including locked feedback); Home always resets the camera zoom.
+    if(event.key==="0"&&zeroReserved())return;
+    if (factor===null&&event.key!=="0"&&event.key!=="Home") return;
     if (event.cancelable) event.preventDefault();
     update(factor===null?1:currentScale()*factor);
   }

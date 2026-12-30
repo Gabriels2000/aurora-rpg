@@ -1,9 +1,11 @@
+import {facultyArcParts} from "./lote8-faculty-banquet.js";
 // Original Grande Salão e Refeitório (academic-floor-2) art kit. No changes
 // to the arrival registration hall or selection ceremony. All food, vessels,
 // seats and windows are scenic: existing academic interaction remains intact.
 const part=(shape,mat,x,y,z,w,h,d,extra={})=>({shape,mat,x,y,z,w,h,d,...extra});
 const toneByHouse={Aurora:"brass",Brumafria:"cloth",Raizalta:"leaf"};
 export function grandHallFurniture(f,variant=0){
+ if(f.facultyCrescent)return facultyArcParts(f);
  const {x,z,w,d,h,kind}=f,items=[];
  const b=(m,dx,y,dz,a,hh,c,ry=0)=>items.push(part("box",m,x+w*dx,y,z+d*dz,a,hh,c,{ry}));
  const plane=(m,dx,y,dz,a,c,ry=0)=>items.push(part("face",m,x+w*dx,y,z+d*dz,a,c,0,{rx:-Math.PI/2,ry}));
@@ -119,4 +121,4 @@ export function grandHallWindowParts(x,z,w,h,bottom,variant=0){
  box("stone",x,spring-.015,z+.15,w*.99,.085,.18);
  return parts;
 }
-export function renderGrandHallParts(parts,api){const {palette,box,face,profile,polygon}=api;for(const a of parts){const m=palette[a.mat];if(!m)throw Error('unknown material '+a.mat);if(a.shape==="face")face(m,a.x,a.y,a.z,a.w,a.h,a.rx??0,a.ry??0);else if(a.shape==="profile")profile(m,a);else if(a.shape==="polygon")polygon(m,a);else box(m,a.x,a.y,a.z,a.w,a.h,a.d,a.rz??0,a.ry??0);}}
+export function renderGrandHallParts(parts,api){const {palette,box,face,profile,polygon,mesh}=api;for(const a of parts){const m=palette[a.mat];if(!m)throw Error('unknown material '+a.mat);if(a.shape==="face")face(m,a.x,a.y,a.z,a.w,a.h,a.rx??0,a.ry??0);else if(a.shape==="profile")profile(m,a);else if(a.shape==="polygon")polygon(m,a);else if(a.shape==="mesh")mesh(m,a);else box(m,a.x,a.y,a.z,a.w,a.h,a.d,a.rz??0,a.ry??0);}}

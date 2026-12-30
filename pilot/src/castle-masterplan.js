@@ -74,7 +74,15 @@ export function buildCastleMasterplan({courtyard,academicState,canEnterHall,canE
   const plans=new Map(academicSectors.map(def=>[def.id,academicPlan(def.id,academicState)]));
   for(const def of academicSectors){
     const p=plans.get(def.id);
-    add(sector(def.id,def.label,def.id.startsWith("academic-floor-")?"floor":"annex",p,p.accessible,p.rooms.map(r=>room(r,p.accessible&&!r.locked,{reason:academicLockReason(def.id,r.id,academicState),restricted:r.restricted===true})),{level:def.floor,parent:def.parent??null,entry:center(p.entry),academic:true}));
+    const rooms=p.rooms.map(r=>room(r,p.accessible&&!r.locked,{reason:academicLockReason(def.id,r.id,academicState),restricted:r.restricted===true}));
+    if(def.id==="academic-floor-6"){
+      // The original 52 remain unchanged. The canonical annex is listed as
+      // sealed without giving away its hidden map or coordinates. Its genuine
+      // floor bounds and accessible station appear only after the ghost clue.
+      const f=p.forbidden;
+      rooms.push({id:"biblioteca_proibida",label:"Biblioteca Proibida · subnível antigo",bounds:f?box(f.bounds):null,anchor:f?center(f.anchors.lamp):null,status:f?"accessible":"locked",geometry:f?"defined":"concealed",restricted:true,kind:"sublevel",reason:f?"Entrada clandestina · sujeita a ronda e advertência.":"Ala proibida · passagem ainda não descoberta.",...(f?{height:f.height,sublevels:[{label:"Acervo inferior",height:f.height,bounds:box(f.chamber)},{label:"Galeria superior",height:f.upperHeight,bounds:box(f.gallery),physicalStair:true}]}:{})});
+    }
+    add(sector(def.id,def.label,def.id.startsWith("academic-floor-")?"floor":"annex",p,p.accessible,rooms,{level:def.floor,parent:def.parent??null,entry:center(p.entry),academic:true}));
   }
   const corujalAllowed=canEnterCorujal(academicState);
   add(sector(CORUJAL_ID,CORUJAL_LABEL,"annex",corujalPlan,corujalAllowed,corujalPlan.rooms.map(r=>room(r,corujalAllowed,{height:r.height})),{level:2,parent:CORUJAL_PARENT,entry:center(corujalPlan.entry)}));

@@ -20,3 +20,13 @@ export function gaitRate(previous,travel,dt,referenceSpeed=5.6){
  const start=Number.isFinite(previous)?clamp(previous,.30,1.15):target;
  return start+(target-start)*(1-Math.exp(-dt*16));
 }
+
+// Follow the shortest angular path smoothly, including settling after input
+// release. The retained movement direction is visual only; no collision or
+// input is changed. A bounded dt keeps low-render-rate turns predictable.
+export function settleTravelYaw(current,target,dt){
+ if(!Number.isFinite(current)||!Number.isFinite(target)||!Number.isFinite(dt)||dt<=0)return current;
+ const delta=Math.atan2(Math.sin(target-current),Math.cos(target-current));
+ if(Math.abs(delta)<.005)return current+delta;
+ return current+delta*(1-Math.exp(-Math.min(.05,dt)*20));
+}

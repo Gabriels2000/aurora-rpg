@@ -1,6 +1,8 @@
+import {year1Coverage} from "../year1-coverage.js";
+import {CREATURE_STUDY_IDS,CREATURE_EXERCISES,creatureStudyView} from "../creature-study.js";
 import {transfigurationPracticeView,TRANSFIG_EXERCISES} from "../transfiguration-practice.js";
 import {defensePracticeView} from "../defense-practice.js";
-import {potionPracticeView,POTION_MEASURES_ID,POTION_IDENTIFY_ID,POTION_LAVENDER_ID} from "../potion-lab.js";
+import {potionPracticeView,POTION_MEASURES_ID,POTION_IDENTIFY_ID,POTION_LAVENDER_ID,POTION_SOLAR_ID,POTION_ORDER_ID,POTION_MIX_ID,POTION_TIME_ID,POTION_INFUSION_ID,POTION_GLOW_ID} from "../potion-lab.js";
 import {notebookEvidenceFigure} from "../lote8-year1-mission-notebook-ui.js";
 // The grimoire is a read-only view of actual journey records. It never awards
 // a title, spell, studied recipe, discovery or lesson; future content is marked.
@@ -159,9 +161,10 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
       const prerequisitesMet=list(lesson.prerequisites).every(id=>lessonRecord(normalizeLessonProgress(state.lessonProgress),id).completed);
       const available=Boolean(state.lessonsAvailable)&&prerequisitesMet;
       const status=record.completed?"registered":!available?"locked":record.stage>0?"progress":"available";
-      addEntry(host,{title:lesson.title,icon:"book",meta:lesson.discipline+" · "+lesson.teacher,status,badge:record.completed?"Domínio":STATUS_LABEL[status],
+      const card=addEntry(host,{title:lesson.title,icon:"book",meta:lesson.discipline+" · "+lesson.teacher,status,badge:record.completed?"Domínio":STATUS_LABEL[status],
         description:record.completed?"Domínio registrado no grimório.":!prerequisitesMet?"Domine as lições anteriores desta disciplina para desbloquear.":!available?"Disponível após encerrar a chegada.":"Progresso guardado; continue a prática no caderno.",bars:[{label:"Etapas",value:record.stage,max:lesson.stages.length}],
         locked:!available&&!record.completed,action:available?()=>onLessonOpen(lesson.id):undefined,actionLabel:record.completed?"Rever aula":record.stage?"Continuar aula":"Abrir aula"});
+      card.dataset.grimLesson=lesson.id;
     }
   }
   function companionCard(host){
@@ -244,15 +247,22 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
   }
   function potions(){
     heading("Caderno de poções","Receitas aparecem somente após estudo ou experimento confirmado.","flask");
-    const practice=potionPracticeView(normalizeLessonProgress(state.lessonProgress));
-    addEntry(panel,{title:"Mistura-luz · prática física",description:practice.step+" / "+practice.total+" etapas. "+practice.objective+" Exercício fictício no Laboratório de Poções, não uma receita ou aula completa.",badge:practice.done?"Verificada":practice.ready?"Prática disponível":"Introdução pendente",status:practice.done?"registered":practice.ready?"available":"planned",icon:"flask",locked:!practice.ready});
-    const measures=potionPracticeView(normalizeLessonProgress(state.lessonProgress),POTION_MEASURES_ID);
-    addEntry(panel,{title:"Utensílios e medidas · prática física",description:measures.step+" / "+measures.total+" etapas. "+measures.objective,badge:measures.done?"Verificada":measures.ready?"Prática disponível":"Introdução pendente",status:measures.done?"registered":measures.ready?"available":"planned",icon:"flask",locked:!measures.ready});
-    const identity=potionPracticeView(normalizeLessonProgress(state.lessonProgress),POTION_IDENTIFY_ID);
-    addEntry(panel,{title:"Identificação de ingredientes · prática física",description:identity.step+" / "+identity.total+" etapas. "+identity.objective,badge:identity.done?"Verificada":identity.ready?"Prática disponível":"Introdução pendente",status:identity.done?"registered":identity.ready?"available":"planned",icon:"flask",locked:!identity.ready});
-    const lavender=potionPracticeView(normalizeLessonProgress(state.lessonProgress),POTION_LAVENDER_ID);
-    addEntry(panel,{title:"Lavanda Lunar e propriedades · prática física",description:lavender.step+" / "+lavender.total+" etapas. "+lavender.objective+" Propriedade curricular fictícia, não receita.",badge:lavender.done?"Verificada":lavender.ready?"Prática disponível":"Introdução pendente",status:lavender.done?"registered":lavender.ready?"available":"planned",icon:"flask",locked:!lavender.ready});
-    addEntry(panel,{title:"Nenhuma receita completa estudada",description:"A prática de segurança não concede uma receita completa. Os demais registros dependem de aulas e experiências efetivamente concluídas.",status:"planned",icon:"flask",locked:true});
+    const progress=normalizeLessonProgress(state.lessonProgress);
+    const practices=[
+      [null,"Mistura-luz"],[POTION_MEASURES_ID,"Utensílios e medidas"],[POTION_IDENTIFY_ID,"Identificação de ingredientes"],
+      [POTION_LAVENDER_ID,"Lavanda Lunar e propriedades"],[POTION_SOLAR_ID,"Margarida Solar e propriedades"],
+      [POTION_ORDER_ID,"Ordem de adição"],[POTION_MIX_ID,"Mistura e consistência"],[POTION_TIME_ID,"Temperatura e tempo"],
+      [POTION_INFUSION_ID,"Infusão Calmante de Lavanda Lunar"],[POTION_GLOW_ID,"Poção de Brilho Suave"]
+    ];
+    for(const [index,[id,title]] of practices.entries()){
+      const physical=id?potionPracticeView(progress,id):potionPracticeView(progress);
+      // The future curriculum is in the lesson catalogue. This discovery
+      // chapter must not reveal ingredient/recipe names before the study.
+      const known=physical.ready||physical.done||physical.step>0;
+      const card=addEntry(panel,{title:known?title+" · prática física":"Prática física "+(index+1)+" · não estudada",description:known?physical.step+" / "+physical.total+" etapas. "+physical.objective+" Registro didático, não uma receita completa.":"Termine a introdução e as práticas anteriores para descobrir esta atividade.",badge:physical.done?"Verificada":physical.ready?"Prática disponível":"Introdução pendente",status:physical.done?"registered":physical.ready?"available":"planned",icon:"flask",locked:!physical.ready});
+      card.dataset.potionPractice=physical.lesson;
+    }
+    addEntry(panel,{title:"Nenhuma receita estudada integralmente",description:"Demonstrações e fichas físicas registram observações, mas não concedem uma receita completa. Os demais registros dependem de experiências efetivamente concluídas.",status:"planned",icon:"flask",locked:true});
     const grid=section("Folhas reservadas · "+glossary.potions.length+" previstas");
     const slots=el("div","grim-unknown-grid");grid.append(slots);
     for(let i=0;i<glossary.potions.length;i++)addEntry(slots,{title:"Receita não estudada "+(i+1),status:"planned",icon:"lock",locked:true});
@@ -260,7 +270,13 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
   function classes(){
     heading("Vida acadêmica","Aulas do primeiro ano registráveis nesta versão. O domínio exige cumprir as práticas e requisitos.","book");
     if(state.registration===5&&!state.arrivalDayClosed)addEntry(panel,{title:"Próximo passo: encerrar a chegada",description:"Sua matrícula está confirmada. Abra a agenda Hoje e encerre o dia para desbloquear as práticas do primeiro ano.",status:"available",icon:"sun",action:onArrivalAgenda,actionLabel:"Abrir agenda Hoje"});
-    const n=lessons().filter(x=>x.record.completed).length;
+    const coverage=year1Coverage(state.lessonProgress,state.semesterMagicGrade);
+    if(state.semesterMagicGrade){const g=state.semesterMagicGrade;addEntry(panel,{title:"Magia · 1º semestre",status:"registered",icon:"book",badge:"Avaliação registrada",description:"Nota "+g.total+"/100 · teoria "+g.theory+"/40 · prática "+g.practice+"/60 · tentativa "+g.attempt});}
+
+    stats([["Aulas concluídas",coverage.completed+" / "+coverage.total,"book"],["Aulas implementadas",coverage.authored+" / "+coverage.total,"quill"],["Provas semestrais",coverage.implementedSemesterExams+" / "+coverage.semesterExams,"shield"]]);
+    const scope=el("details","grim-details");scope.dataset.curriculumCoverage="year1";scope.append(el("summary",null,"Currículo e avaliações por disciplina"));
+    note(scope,"Aulas catalogadas ainda não implementadas não aparecem como jogáveis. A avaliação parcial dos nove fundamentos não é uma prova semestral integral. O primeiro ano não está encerrado.");
+    for(const row of coverage.rows){const line=el("p","grim-note");line.dataset.curriculumSubject=row.id;line.textContent=row.label+" · "+row.category+" · "+row.completed+"/28 concluídas · "+row.authored+"/28 implementadas. "+row.semesters.map((s,i)=>"S"+(i+1)+": "+s.completed+"/14 concluídas · prova: "+({graded:"registrada",implemented:"implementada (ver critérios)", "not-implemented":"pendente"}[s.exam])).join("; ")+ ".";scope.append(line);}panel.append(scope);
     const tr=transfigurationPracticeView(normalizeLessonProgress(state.lessonProgress));
     const forms=section("Transfiguração · prática física independente dos feitiços");
     note(forms,tr.completed+" / 4 exercícios supervisionados. Sala de Demonstrações · 4º nível. A forma muda e retorna sem transformar matéria; nenhum novo feitiço é concedido.");
@@ -268,7 +284,6 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
       const done=tr.steps[i]===ex.actions.length,active=i===tr.index&&tr.ready;
       addEntry(forms,{title:ex.title+" · bancada",description:done?"Forma original e matéria restauradas; prática verificada.":active?tr.objective:i===tr.index?tr.objective:"Aguardando a prática anterior e a introdução da aula canônica.",status:done?"registered":active?"available":"planned",badge:done?"Verificada":active?"Prática disponível":"Pendente",icon:"book",locked:!active&&!done});
     }
-    stats([["Aulas concluídas",n+" / "+LESSONS.length,"book"]]);
     const defense=defensePracticeView(normalizeLessonProgress(state.lessonProgress));
     addEntry(panel,{title:"Defesa · prática com Voss",description:defense.step+" / "+defense.total+" etapas. "+defense.objective+" Sala de Defesa, terceiro nível. Técnicas didáticas sem desbloqueio de feitiço.",badge:defense.done?"Verificada":defense.ready?"Prática disponível":"Introdução pendente",status:defense.done?"registered":defense.ready?"available":"planned",icon:"book",locked:!defense.ready});
     lessonCards(panel);
@@ -276,10 +291,18 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
   }
   function bestiary(){
     heading("Bestiário","O guia de criaturas e espécimes só revela entradas efetivamente estudadas.","paw");
-    addEntry(panel,{title:"Nenhuma criatura estudada",description:"As práticas de estudo de criaturas ainda não estão disponíveis; nomes e registros permanecem ocultos.",status:"planned",icon:"paw",locked:true});
-    const creatures=section("Criaturas desconhecidas · "+glossary.creatures.length+" registros previstos");
+    const observed=list(state.narrativeView?.creatureEntries);
+    if(!observed.length)addEntry(panel,{title:"Nenhuma espécie viva registrada",description:"Os modelos de estudo não representam um encontro com uma criatura viva. Nomes e registros de espécies permanecem ocultos até uma observação legítima.",status:"planned",icon:"paw",locked:true});
+    else {const sectionObserved=section("Observações realizadas no mundo");for(const entry of observed){const card=addEntry(sectionObserved,{title:entry.title,description:entry.detail,meta:entry.place,status:"registered",badge:"Observação presencial",icon:"paw"});card.dataset.creatureEncounter=entry.id;}}
+    const practice=section("Práticas de estudo supervisionadas");
+    const progress=normalizeLessonProgress(state.lessonProgress);
+    for(const [i,id] of CREATURE_STUDY_IDS.entries()){
+      const view=creatureStudyView(progress,id);const known=view.ready||view.done||view.step>0;
+      const card=addEntry(practice,{title:known?CREATURE_EXERCISES[i].title:"Estudo "+(i+1)+" · pendente",description:known?view.step+" / "+view.total+" ações verificadas em réplicas inanimadas. "+view.objective:"Consulte Morgana Whitethorn na estação temporária da Sala de Estudo Silencioso.",status:view.done?"registered":known?"progress":"locked",badge:view.done?"Prática verificada":known?"Em estudo":"Pendente",icon:"paw",locked:!known});card.dataset.creatureStudy=id;
+    }
+    const unknown=Math.max(0,glossary.creatures.length-observed.length),creatures=section("Criaturas desconhecidas · "+unknown+" registros previstos");
     const grid=el("div","grim-unknown-grid");creatures.append(grid);
-    for(let i=0;i<glossary.creatures.length;i++)addEntry(grid,{title:"Registro desconhecido "+(i+1),icon:"lock",status:"locked",locked:true});
+    for(let i=0;i<unknown;i++)addEntry(grid,{title:"Registro desconhecido "+(i+1),icon:"lock",status:"locked",locked:true});
     const plants=section("Herbário de consulta");
     const entries=list(state.narrativeView?.herbariumEntries);
     if(!entries.length)note(plants,"Nenhum espécime catalogado. A prática introdutória de Herbologia está no caderno de aulas.");

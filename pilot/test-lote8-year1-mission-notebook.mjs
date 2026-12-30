@@ -7,9 +7,13 @@ import {LESSONS,emptyLessonProgress} from "./src/lesson-engine.js";
 import {applyLessonAction} from "./test-lesson-gesture-actions.mjs";
 import {emptyNarrativeProgress,narrativeFacts,narrativeView,guardianAction,applyResearchAction,narrativeProgressCoherent,normalizeNarrativeProgress} from "./src/narrative-engine.js";
 import {validatePortableJourney} from "./src/journey.js";
+import {emptyAcademicAccess,grantAcademicAccess} from "./src/academic-access.js";
 import {campaignView} from "./src/lote8-campaign.js";
 const wallet={version:1,studentCoins:8,cutsceneCompleted:true,inventory:[{id:"aurora_page_guardian_secret",name:"Anotação da guardiã",quantity:1}]};
 let story={version:1,questStep:6,registration:5,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],actionDay:2,actionBlockIndex:0,actionMinute:0,arrivalDayClosed:true,lessonProgress:emptyLessonProgress(),narrativeProgress:emptyNarrativeProgress()};
+// New physical History receipts require the same real orientation event as gameplay.
+const orientation=grantAcademicAccess(emptyAcademicAccess(),{...story,prepared:true},{sectorId:"academic-floor-2",actorId:"academic-info-orientacao_academica"});
+assert(orientation.changed);story.academicAccess=orientation.progress;
 const facts=()=>narrativeFacts(story,wallet),context={room:"court",actor:"research-medallion",position:{x:0,z:-8.2}};
 const mission=()=>narrativeView(story.narrativeProgress,facts()).chapters[2].side.find(m=>m.id==="y1_ch03_notebook");
 const backup=(s=story)=>({format:"Aurora.1",records:[{version:1,room:"court",x:0,z:-8.2},s,wallet,{version:1,hp:100,maxHp:100},null]});

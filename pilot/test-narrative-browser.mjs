@@ -3,6 +3,8 @@ import {tapLessonAction} from "./lesson-test-actions.mjs";
 import assert from "node:assert/strict";
 import {chromium,webkit} from "playwright";
 import {LESSONS} from "./src/lesson-engine.js";
+import {HISTORY_STUDY} from "./src/history-study.js";
+import {waitMovementReady} from "./movement-ready.mjs";
 const url="http://127.0.0.1:4173";
 const executablePath=process.env.AURORA_CHROMIUM_PATH;
 const isWebKit=process.env.AURORA_NARRATIVE_ENGINE==="webkit";
@@ -63,10 +65,27 @@ function assertNoResearchAdvance(story){
   assert.equal(research?.seal??false,false);
 }
 const lessonTap=(p,id)=>tapLessonAction(p,id);
+async function finishHistoryPractical(page,lesson){
+  assert(await page.locator('[data-physical-requirement="history-study"]').isVisible());
+  await lessonTap(page,"history-study-return");await page.locator("#todayClose").tap();
+  async function actor(id,x,z){await arrive(page,id,x,z);await page.locator("#touchInteract").tap();}
+  async function stairs(id,fromHall=false){await actor(fromHall?"grand-stairs":"academic-stairs",0,fromHall?-53.2:6.7);await page.locator('[data-academic-sector="'+id+'"]').tap();await ready(page,id);}
+  await stairs("academic-floor-2",true);await actor("academic-info-orientacao_academica",-11.25,-8.6);
+  assert.match(await page.locator("#dialogText").innerText(),/Autorização de circulação concedida/);await page.locator("#dialogClose").tap();
+  await stairs("academic-floor-6");await page.waitForFunction(()=>window.__auroraDebug.getHistoryStudyStatus()?.actors?.length===4);
+  const actors=await page.evaluate(()=>window.__auroraDebug.getHistoryStudyStatus().actors);
+  for(const a of actors.slice(0,3)){await actor(a.id,a.x,a.z);await page.locator("#dialogClose").tap();}
+  const comparison=actors[3];await actor(comparison.id,comparison.x,comparison.z);
+  await page.locator('[data-history-study-answer="'+HISTORY_STUDY[0].correct+'"]').tap();await page.locator("#dialogClose").tap();
+  assert.equal((await snapshot(page)).lessonProgress.historyStudy.verified[0],true);
+  await actor("academic-return",-2.25,5.6);await ready(page,"hall");await waitMovementReady(page);
+  await page.locator("#todayToggle").tap();await page.locator("#lessonOpen").tap();await page.locator("#lessonDialog").waitFor({state:"visible"});await page.locator("#lessonDialog [data-lesson-id='"+lesson.id+"']").tap();
+}
 async function completeLesson(page,lesson){
   await page.locator("#lessonDialog [data-lesson-id='"+lesson.id+"']").tap();
   for(let i=0;i<lesson.stages.length;i++){
     await page.waitForFunction(i=>document.querySelector("#lessonBody [data-stage]")?.dataset.stage===String(i),i);
+    if(lesson.id==="y1_historia_01"&&i===7)await finishHistoryPractical(page,lesson);
     const s=lesson.stages[i];
     if(s.type==="dialogue")await lessonTap(page,"continue");
     else for(const action of s.type==="choice"?[s.correct]:s.order)await lessonTap(page,action);

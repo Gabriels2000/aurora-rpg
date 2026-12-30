@@ -1,4 +1,10 @@
+import {detentionCoherent} from "./detention.js";
+import {validPlayerName} from "./player-profile.js";
+import {creatureStudyAuthorized} from "./creature-study.js";
 import {validPortableRecovery} from "./lote8-health-recovery.js";
+import {visualRhythmAuthorized} from "./visual-rhythm-practice.js";
+import {historyStudyAuthorized} from "./history-study.js";
+import {herbologyPracticeAuthorized} from "./herbology-practice.js";
 import {astronomyPracticeAuthorized} from "./astronomy-practice.js";
 import {transfigurationPracticeAuthorized} from "./transfiguration-practice.js";
 import {defensePracticeAuthorized} from "./defense-practice.js";
@@ -47,6 +53,8 @@ function check(data) {
   requireValid([null,"Aurora","Raizalta","Brumafria"].includes(story.selectedHouse));
   requireValid(Array.isArray(story.litLanterns)&&story.litLanterns.every(x=>["lantern1","lantern2","lantern3"].includes(x))&&new Set(story.litLanterns).size===story.litLanterns.length);
   requireValid(Number.isInteger(story.registration)&&story.registration>=0&&story.registration<=5);
+  requireValid(validPlayerName(story.playerName));
+  requireValid(detentionCoherent(story.detentionProgress,story));
   if(story.questStep===6)requireValid(story.selectedHouse&&story.spellUnlocked&&story.litLanterns.length===3);
   if(pos.room==="hall"||story.registration)requireValid(story.questStep===6&&wallet?.cutsceneCompleted===true);
   requireValid(isCeremonyProgressValid(story.ceremonyProgress,story));
@@ -78,6 +86,10 @@ function check(data) {
   if(story.narrativeProgress!==undefined)
     requireValid(narrativeProgressCoherent(story.narrativeProgress,narrativeFacts(story,wallet)));
   if(story.academicAccess!==undefined)requireValid(isAcademicAccessValid(story.academicAccess,{...story,prepared:wallet?.cutsceneCompleted===true,cutsceneCompleted:wallet?.cutsceneCompleted===true}));
+  if(story.lessonProgress?.creatureStudy)requireValid(creatureStudyAuthorized(story.lessonProgress,story.academicAccess?.events));
+  if(story.lessonProgress?.visualRhythm)requireValid(visualRhythmAuthorized(story.lessonProgress,story.academicAccess?.events));
+  if(story.lessonProgress?.historyStudy)requireValid(historyStudyAuthorized(story.lessonProgress,story.academicAccess?.events));
+  if(story.lessonProgress?.herbologyPractice)requireValid(herbologyPracticeAuthorized(story.lessonProgress,story.academicAccess?.events));
   if(story.lessonProgress?.astronomyPractice)requireValid(astronomyPracticeAuthorized(story.lessonProgress,story.academicAccess?.events));
   if(story.lessonProgress?.transfigurationPractice)requireValid(transfigurationPracticeAuthorized(story.lessonProgress,story.academicAccess?.events));
   if(story.lessonProgress?.potionPractice)requireValid(potionPracticeAuthorized(story.lessonProgress,story.academicAccess?.events));

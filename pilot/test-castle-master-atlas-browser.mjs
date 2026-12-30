@@ -20,8 +20,8 @@ try{
  assert.equal(mapIds.length,24);assert.equal(new Set(mapIds).size,23);assert.equal(mapIds.filter(id=>id==="hall").length,2);
  await overview.locator(":scope > summary").tap();assert.equal(await overview.locator("[data-master-sector]").count(),23);
  for(const id of ["court-artes","court-fundadores","messenger-tower"])assert.match(await overview.locator('[data-master-sector="'+id+'"]').innerText(),/Selado/);
- assert.match(await overview.locator('[data-master-sector="ceremony-selection"]').innerText(),/Cerimônia concluída/);assert.match(await overview.innerText(),/52 recintos acadêmicos/);
- assert.match(await overview.innerText(),/4 de 52 recintos acadêmicos acessíveis agora/);
+ assert.match(await overview.locator('[data-master-sector="ceremony-selection"]').innerText(),/Cerimônia concluída/);assert.match(await overview.innerText(),/54 recintos acadêmicos/);
+ assert.match(await overview.innerText(),/5 de 54 recintos acadêmicos acessíveis agora/);
  assert.match(await overview.locator('[data-master-sector="hall"]').innerText(),/Você está aqui/);
  assert.match(await overview.locator('[data-master-sector="academic-floor-8"]').innerText(),/Selado/);
  assert.match(await overview.locator('[data-master-sector="residence-brumafria"]').innerText(),/Selado/);

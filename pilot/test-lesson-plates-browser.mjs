@@ -3,14 +3,14 @@ import {astronomyAcademicAccess} from "./test-astronomy-fixture.mjs";
 import {potionAcademicAccess} from "./test-potion-lab-fixture.mjs";
 import {tapLessonAction} from "./lesson-test-actions.mjs";
 import assert from "node:assert/strict";import {chromium,webkit} from "playwright";
-import {LESSONS,emptyLessonProgress} from "./src/lesson-engine.js";
+import {LESSONS,emptyLessonProgress,lessonRecord} from "./src/lesson-engine.js";
 import {applyLessonAction} from "./test-lesson-gesture-actions.mjs";
 import {Y1_PLATE_LESSONS} from "./src/lessons-year1-plates.js";
 const url=process.env.AURORA_LESSON_URL||"http://127.0.0.1:4173";
 const useWebKit=process.env.AURORA_LESSON_ENGINE==="webkit",executablePath=process.env.AURORA_CHROMIUM_PATH;
 const browser=useWebKit?await webkit.launch({headless:true}):await chromium.launch({headless:true,...(executablePath?{executablePath}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader"]});
 const newIds=new Set(Y1_PLATE_LESSONS.map(l=>l.id));
-let prior=emptyLessonProgress();for(const l of LESSONS.filter(l=>!newIds.has(l.id)&&!l.id.startsWith("y1_defesa_mistica_")))for(const s of l.stages)for(const id of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order){const r=applyLessonAction(prior,l.id,{type:s.type==="dialogue"?"continue":"select",id});assert(r.ok);prior=r.progress;}
+let prior=emptyLessonProgress();for(const l of LESSONS.filter(l=>!newIds.has(l.id)&&!l.id.startsWith("y1_defesa_mistica_")&&!["y1_pocoes_05","y1_pocoes_06","y1_pocoes_07","y1_pocoes_08","y1_pocoes_09","y1_pocoes_10"].includes(l.id))){if(l.prerequisites.some(id=>!lessonRecord(prior,id)?.completed))continue;for(const s of l.stages)for(const id of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order){const r=applyLessonAction(prior,l.id,{type:s.type==="dialogue"?"continue":"select",id});assert(r.ok);prior=r.progress;}}
 const errors=[];
 const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,acceptDownloads:true});
 const ready=async p=>p.waitForFunction(()=>window.__auroraDebug?.room==="hall"&&window.__auroraAssetStatus?.().metadataLoaded&&!window.__auroraDebug.paused,{},{timeout:90000});
@@ -23,7 +23,7 @@ try{
  await p.goto(url,{waitUntil:"domcontentloaded"});await ready(p);
  await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();
  assert.equal(await p.locator("[data-lesson-id]").count(),LESSONS.length);
- await p.locator("#lessonSubjectFilter").selectOption("astronomia");assert.equal(await p.locator("[data-lesson-id]").count(),3);
+ await p.locator("#lessonSubjectFilter").selectOption("astronomia");assert.equal(await p.locator("[data-lesson-id]").count(),4);
  await p.locator("#lessonStateFilter").selectOption("available");assert.equal(await p.locator("[data-lesson-id]").count(),1);
  await p.locator("#lessonSearch").fill("isOlde");assert.equal(await p.locator("[data-lesson-id]").count(),1);
  await p.locator("#lessonSearch").fill("sem resultado");assert.equal(await p.locator("[data-lesson-id]").count(),0);
@@ -34,6 +34,10 @@ try{
   if(first){await open(p,l.id);first=false;}else{await tap(p,"back");await tap(p,l.id);}
   for(const [n,s] of l.stages.entries()){
    await p.waitForFunction(n=>document.querySelector("#lessonBody [data-stage]")?.dataset.stage===String(n),n);
+   if(n===7&&l.id==="y1_astronomia_03"){assert(await p.locator("[data-physical-requirement=astronomy]").isVisible());break;}
+   if(n===7&&l.id==="y1_herbologia_04"){assert(await p.locator("[data-physical-requirement=herbology]").isVisible());break;}
+   if(n===7&&l.id==="y1_criaturas_intro_03"){assert(await p.locator("[data-physical-requirement=creature-study]").isVisible());break;}
+   if(n===7&&l.id==="y1_musica_arcana_03"){assert(await p.locator("[data-physical-requirement=visual-rhythm]").isVisible());break;}
    if(n===7&&["y1_transfiguracao_04","y1_pocoes_04"].includes(l.id)){assert(await p.locator(l.id==="y1_pocoes_04"?"[data-physical-requirement=potion]":"[data-physical-requirement=transfiguration]").isVisible());break;}
    if(s.type==="dialogue"){await tap(p,"continue");continue;}
    const plate=p.locator('.lesson-plate[data-plate-kind="'+s.plate.kind+'"]');
@@ -51,10 +55,10 @@ try{
     }
    }
   }
-  if(["y1_transfiguracao_04","y1_pocoes_04"].includes(l.id)){assert.equal((await snapshot(p)).lessonProgress.records[l.id].stage,7);continue;}
+  if(["y1_transfiguracao_04","y1_pocoes_04","y1_musica_arcana_03","y1_herbologia_04","y1_criaturas_intro_03","y1_astronomia_03"].includes(l.id)){assert.equal((await snapshot(p)).lessonProgress.records[l.id].stage,7);continue;}
   assert.equal((await snapshot(p)).lessonProgress.records[l.id].stage,8);assert((await p.locator("#lessonBody").innerText()).includes("8/8 · Domínio"));console.log("YEAR1_REAL_VISUAL_LESSON_MASTERY_PASS",l.id);
  }
- assert.equal(Object.keys((await snapshot(p)).lessonProgress.records).length,LESSONS.length-1);
+ assert.equal(Object.keys((await snapshot(p)).lessonProgress.records).length,Object.keys(prior.records).length+Y1_PLATE_LESSONS.length);
  await p.locator("#lessonDialog .lesson-close").first().tap();await p.locator("#compass").tap();
  await p.locator('[data-grim-tab="lessons"]').tap();assert((await p.locator("#bookPages").innerText()).includes("Thal: terra"));await p.locator("#bookClose").tap();
  assert.deepEqual(errors,[]);console.log("YEAR1_MENU_LESSONS_REAL_PLATES_WRONG_ANSWER_RESUME_MOBILE_PASS",useWebKit?"WebKit":"Chromium");

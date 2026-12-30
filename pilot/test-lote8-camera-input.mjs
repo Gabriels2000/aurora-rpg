@@ -10,8 +10,8 @@ class Events {
 }
 globalThis.window=new Events();globalThis.document=new Events();
 const canvas=new Events(),button=new Events(),classic=[],near=[],look=[];
-let nearMode=false,allow=true;
-const controls=mountCameraControls({canvas,button,allow:()=>allow,onZoom:v=>classic.push(v),onNearZoom:v=>near.push(v),nearActive:()=>nearMode,onLook:(x,y)=>look.push([x,y])});
+let nearMode=false,allow=true,zeroReserved=false;
+const controls=mountCameraControls({canvas,button,allow:()=>allow,onZoom:v=>classic.push(v),onNearZoom:v=>near.push(v),nearActive:()=>nearMode,onLook:(x,y)=>look.push([x,y]),zeroReserved:()=>zeroReserved});
 assert.equal(button.textContent,"100%");
 canvas.emit("pointerdown",{pointerId:1,clientX:10});canvas.emit("pointermove",{pointerId:1,clientX:35});
 assert.equal(look.length,0);assert.equal(controls.scale,1);
@@ -27,5 +27,12 @@ allow=false;canvas.emit("pointerdown");assert.equal(canvas.pointer.size,0);asser
 nearMode=false;controls.refresh();assert.equal(controls.scale,old);assert.equal(cameraHalfHeight(1,false,1),9.2);
 button.emit("click");assert.notEqual(controls.scale,old);
 window.emit("keydown",{key:"+",target:{tagName:"INPUT"}});const v=controls.scale;window.emit("keydown",{key:"0"});assert.equal(controls.scale,1);assert.notEqual(v,1);
+// 0 is consumed as reset before mastery; after mastery the camera leaves
+// it to the learned spell handler. Home remains a reset in either case.
+button.emit("click");assert.equal(controls.scale,1.25);zeroReserved=true;
+const spellZero=window.emit("keydown",{key:"0"});assert.equal(controls.scale,1.25);assert.equal(spellZero.prevented,undefined);
+assert.equal(window.emit("keydown",{key:"Home"}).prevented,true);assert.equal(controls.scale,1);
+button.emit("click");zeroReserved=false;assert.equal(window.emit("keydown",{key:"0"}).prevented,true);assert.equal(controls.scale,1);
+button.emit("click");assert.equal(window.emit("keydown",{key:"Home",defaultPrevented:true}).prevented,undefined);assert.equal(controls.scale,1.25);
 controls.dispose();assert.equal(canvas.events.get("pointermove").length,0);assert.equal(window.events.get("keydown").length,0);assert.equal(document.events.get("visibilitychange").length,0);
 console.log("LOTE8_CAMERA_INPUT_PASS",JSON.stringify({classicZoomPreserved:true,nearDrag:true,pinchSeparate:true,modalGuard:true,blurClearsCapture:true,dispose:true}));

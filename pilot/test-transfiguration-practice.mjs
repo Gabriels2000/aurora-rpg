@@ -26,7 +26,7 @@ assert.equal(enter(progress,TRANSFIG_ACTORS.card).changed,false);
 const newLearner={version:1,records:{y1_transfiguracao_01:{stage:7,step:0,mistakes:0}}};
 assert.equal(lessonPhysicalRequirement(newLearner,"y1_transfiguracao_01").kind,"transfiguration");
 assert(!applyLessonAction(newLearner,"y1_transfiguracao_01",{type:"select",id:"stop"}).changed);
-const allTheory={version:1,records:Object.fromEntries(TRANSFIG_EXERCISES.map((d,i)=>[d.lesson,{stage:i===3?3:LESSONS.find(l=>l.id===d.lesson).stages.length,step:0,mistakes:0}]))};
+const allTheory={version:1,records:Object.fromEntries(TRANSFIG_EXERCISES.map((d,i)=>[d.lesson,{stage:i===4?3:LESSONS.find(l=>l.id===d.lesson).stages.length,step:0,mistakes:0}]))};
 assert(isValidLessonProgress(allTheory));assert.equal(lessonPhysicalRequirement(allTheory,"y1_transfiguracao_01"),null);
 progress=allTheory;
 assert.equal(enter(progress,TRANSFIG_ACTORS.card,{events:[]}).changed,false);
@@ -61,20 +61,20 @@ for(const [i,exercise] of TRANSFIG_EXERCISES.entries()){
   at+=1500;
  }
 }
-assert.equal(calls,25);assert.equal(transfigurationPracticeView(progress).completed,4);assert(transfigurationPracticeView(progress).done);
+assert.equal(calls,32);assert.equal(transfigurationPracticeView(progress).completed,5);assert(transfigurationPracticeView(progress).done);
 assert.deepEqual(progress.records,allTheory.records);
 assert.deepEqual(quickSpellAvailability({spellUnlocked:true,registered:true,lessonProgress:progress}).map(s=>[s.id,s.status]),learnedBefore);
 assert(!enter(progress,TRANSFIG_ACTORS.card).changed);
 const legacy=structuredClone(progress);delete legacy.transfigurationPractice;assert(isValidLessonProgress(legacy));assert.equal(transfigurationPracticeView(legacy).completed,0);
 const invalid={...progress,transfigurationPractice:{version:1,steps:[0,6,6,7]}};assert(!isValidLessonProgress(invalid));assert.equal(normalizeLessonProgress(invalid).transfigurationPractice,undefined);
-assert(validTransfigurationPractice(progress.transfigurationPractice,progress.records));assert(!validTransfigurationPractice(progress.transfigurationPractice,{}));
+assert(validTransfigurationPractice(progress.transfigurationPractice,progress.records));assert(validTransfigurationPractice({version:1,steps:progress.transfigurationPractice.steps.slice(0,4)},progress.records));assert(!validTransfigurationPractice(progress.transfigurationPractice,{}));
 const posSave={version:1,room:TRANSFIG_SECTOR,x:layout.actors[0].x,z:layout.actors[0].z};
 const backup={format:"Aurora.1",records:[posSave,{...story,academicAccess:granted.progress,lessonProgress:progress},wallet,null,null]};
 assert.deepEqual(validatePortableJourney(backup),backup);
 assert.throws(()=>validatePortableJourney({...backup,records:[posSave,{...story,lessonProgress:progress},wallet,null,null]}));
-const continued=applyLessonAction(progress,"y1_transfiguracao_04",{type:"select",id:"triangle-b"});assert(continued.changed);assert.deepEqual(continued.progress.transfigurationPractice,progress.transfigurationPractice);
+const continued=applyLessonAction(progress,"y1_transfiguracao_05",{type:"select",id:"inspect"});assert(continued.changed);assert.deepEqual(continued.progress.transfigurationPractice,progress.transfigurationPractice);
 const area=makeAcademicSector(scene,TRANSFIG_SECTOR,state);assert(area.transfigurationLab&&area.stats.batches<=11&&area.stats.triangles<25000);assert.equal(area.root.getChildMeshes(false).length,area.stats.batches);
 assert.equal(scene.lights.length,0);
 const stats=area.stats;area.dispose();specimens.dispose();root.dispose();assert.equal(scene.meshes.length,0);assert.equal(scene.materials.length,0);
 scene.dispose();engine.dispose();
-console.log("TRANSFIGURATION_FOUR_CANON_EXERCISES_25_PHYSICAL_ACTIONS_GRADUAL_MORPH_WRONG_TARGET_RESTORE_PORTABLE_NO_SPELL_PASS",JSON.stringify({steps:calls,batches:stats.batches,triangles:stats.triangles}));
+console.log("TRANSFIGURATION_FIVE_CANON_EXERCISES_32_PHYSICAL_ACTIONS_GRADUAL_MORPH_WRONG_TARGET_RESTORE_PORTABLE_NO_SPELL_PASS",JSON.stringify({steps:calls,batches:stats.batches,triangles:stats.triangles}));

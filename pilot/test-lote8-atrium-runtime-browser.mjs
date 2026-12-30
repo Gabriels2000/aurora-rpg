@@ -43,6 +43,10 @@ async function touchWalk(context,page,x,z,{tolerance=.14,limit=100000}={}){
 }
 async function keyboardWalk(page,x,z){await waitMovementReady(page);let keys=new Set(),frames=0,best=Infinity,stalled=0,start=await read(page),began=Date.now();try{while(Date.now()-began<70000){const q=await read(page),dx=x-q.x,dz=z-q.z,d=Math.hypot(dx,dz);if(d<=.23){moves.push({input:'keyboard',from:start,to:q,target:[x,z],frames});return q;}if(d<best-.02){best=d;stalled=0;}else if(++stalled>70)throw Error('keyboard stalled '+JSON.stringify({q,x,z}));const f=dx*q.fx+dz*q.fz,r=dx*q.fz-dz*q.fx,m=Math.max(Math.abs(f),Math.abs(r)),next=new Set();if(Math.abs(f)>=m*.45)next.add(f>0?'w':'s');if(Math.abs(r)>=m*.45)next.add(r>0?'d':'a');for(const k of keys)if(!next.has(k))await page.keyboard.up(k);for(const k of next)if(!keys.has(k))await page.keyboard.down(k);keys=next;await page.waitForFunction(f=>window.__auroraDebug.frameCount>f,q.frame,{timeout:15000});frames++;}throw Error('keyboard timeout');}finally{for(const k of keys)await page.keyboard.up(k);}}
 async function interact(page,id,room){await page.waitForFunction(id=>window.__auroraDebug.getNearbyActor()===id,id,{timeout:30000});await page.locator('#touchInteract').tap();await ready(page,room);}
+const guideProof=[];
+const guidance=process.env.AURORA_ATRIUM_GUIDANCE==='1';
+async function guideTo(page,sector){if(!guidance)return;await page.locator('#miniMapPanel').tap();await page.locator('#atlasSectorPicker').selectOption(sector);assert(await page.locator('#atlasGuideSector').isEnabled());await page.locator('#atlasGuideSector').tap();await waitMovementReady(page);}
+async function verifyGuide(page,sector,label){if(!guidance)return;await page.waitForFunction(sector=>{const d=window.__auroraDebug,g=d.getVerticalGuideStatus();return g?.room==='hall'&&g?.target===sector&&g.path.length>0&&Math.abs(g.path[0].y-d.player.position.y)<.15;},sector,{timeout:15000});const proof=await page.evaluate(()=>({guide:window.__auroraDebug.getVerticalGuideStatus(),text:document.getElementById('objectiveDirection').textContent,position:window.__auroraDebug.player.position.asArray()}));assert(proof.guide.path.every(p=>Number.isFinite(p.y)));assert.match(proof.text,/Escadaria|patamar|nível|Ponte|Acesso próximo|Descer|Patamar|subir|descer/);guideProof.push({label,...proof});}
 let context,page;
 try{
  // Locked route: valid registration and first orientation, but not Defense
@@ -51,10 +55,11 @@ try{
  const q0=await read(page),direction=q0.fz<0?'a':'d';await page.keyboard.down(direction);try{const frame=q0.frame;await page.waitForFunction(f=>window.__auroraDebug.frameCount>=f+12,frame,{timeout:30000});}finally{await page.keyboard.up(direction);}
  const sealed=await snapshot(page,'01-sealed-bridge');assert(!sealed.vertical.surfaceId&&sealed.x<9.59);await context.close();
  ({context,page}=await open(authorized,{x:7.7,z:-48.4}));assert((await read(page)).firstRouteOpen);assert.equal((await read(page)).y,0);
- await keyboardWalk(page,7.7,-51.4);await touchWalk(context,page,7.7,-55.35);const east=await snapshot(page,'02-legacy-east-landing');assert(Math.abs(east.y-2.86)<.04&&!east.vertical.surfaceId);
+ await guideTo(page,"academic-floor-8");await verifyGuide(page,"academic-floor-8","from-ground");
+ await keyboardWalk(page,7.7,-51.4);await touchWalk(context,page,7.7,-55.35);const east=await snapshot(page,'02-legacy-east-landing');assert(Math.abs(east.y-2.86)<.04&&!east.vertical.surfaceId);await verifyGuide(page,"academic-floor-8","east-landing");
  await touchWalk(context,page,11.34,-55.35);assert.equal((await read(page)).surfaceId,ATRIUM_BRIDGE.id);
  await touchWalk(context,page,11.34,-54.4);assert.equal((await read(page)).surfaceId,atriumSpineId(2));
- await touchWalk(context,page,11.34,-52.2);let middle=await snapshot(page,'03-first-flight');assert.equal(middle.vertical.surfaceId,ATRIUM_UPPER_FLIGHTS[0].lower.id);assert(middle.y>2.86&&middle.y<4.49);
+ await touchWalk(context,page,11.34,-52.2);let middle=await snapshot(page,'03-first-flight');assert.equal(middle.vertical.surfaceId,ATRIUM_UPPER_FLIGHTS[0].lower.id);assert(middle.y>2.86&&middle.y<4.49);await verifyGuide(page,"academic-floor-8","middle-flight");
  // Real UI export while stopped on a tread and real document reload.
  await page.locator('#journeyButton').tap();const [download]=await Promise.all([page.waitForEvent('download',{timeout:30000}),page.locator('#exportSave').tap()]);const file=await download.path();const bytes=await readFile(file),backup=JSON.parse(bytes);assert.equal(backup.format,'Aurora.1');assert.equal(backup.records[0].x,ATRIUM_BACKUP_FALLBACK.x);assert.equal(backup.records[0].atrium.surfaceId,middle.vertical.surfaceId);
  await page.locator('#journey form button').tap();await page.reload({waitUntil:'domcontentloaded'});await ready(page,'hall');const reloaded=await snapshot(page,'04-reload-on-flight');assert.equal(reloaded.vertical.surfaceId,middle.vertical.surfaceId);assert(Math.hypot(reloaded.x-middle.x,reloaded.z-middle.z)<.15&&Math.abs(reloaded.y-middle.y)<.10);await context.close();
@@ -64,17 +69,20 @@ try{
  await touchWalk(context,page,12.87,-50.34);await touchWalk(context,page,12.87,-54.40);const third=await snapshot(page,'07-level-three-gallery');assert.equal(third.vertical.surfaceId,atriumSpineId(3));assert(Math.abs(third.y-6.12)<.04);
  await touchWalk(context,page,12.12,-55.4);await interact(page,ATRIUM_FIRST_DOOR.id,'academic-floor-3');assert((await read(page)).returnFromPhysical);await snapshot(page,'08-authorized-sector-three');
  // Walk to the actual academic return actor, without any debug position.
- await touchWalk(context,page,-2.25,5.6,{tolerance:.21});await interact(page,'academic-return','hall');const returned=await snapshot(page,'09-return-upper-gallery');assert.equal(returned.vertical.surfaceId,atriumSpineId(3));assert.equal(returned.y,6.12);
+ await touchWalk(context,page,-2.25,5.6,{tolerance:.21});await interact(page,'academic-return','hall');const returned=await snapshot(page,'09-return-upper-gallery');assert.equal(returned.vertical.surfaceId,atriumSpineId(3));assert.equal(returned.y,6.12);await guideTo(page,"academic-floor-8");await verifyGuide(page,"academic-floor-8","third-gallery");
  if(process.env.AURORA_ATRIUM_ALL_LEVELS==='1'){
   for(let n=3;n<=7;n++){
    await touchWalk(context,page,11.34,-55.4);await touchWalk(context,page,11.34,-54.4);await touchWalk(context,page,11.34,-50.34);assert.equal((await read(page)).surfaceId,ATRIUM_UPPER_FLIGHTS[n-2].landing.id);
-   await touchWalk(context,page,12.87,-50.34);await touchWalk(context,page,12.87,-54.4);const upper=await snapshot(page,`upper-level-${n+1}`,false);assert.equal(upper.vertical.surfaceId,atriumSpineId(n+1));
+   await touchWalk(context,page,12.87,-50.34);await touchWalk(context,page,12.87,-54.4);const upper=await snapshot(page,`upper-level-${n+1}`,false);assert.equal(upper.vertical.surfaceId,atriumSpineId(n+1));await verifyGuide(page,"academic-floor-8","upper-"+(n+1));
   }
-  const peak=await snapshot(page,'level-eight-gallery');assert(Math.abs(peak.y-22.92)<.04);
+  const peak=await snapshot(page,'level-eight-gallery');assert(Math.abs(peak.y-22.92)<.04);await guideTo(page,"academic-floor-2");await verifyGuide(page,"academic-floor-2","descent-from-eight");
   await page.locator('#journeyButton').tap();const [highDownload]=await Promise.all([page.waitForEvent('download',{timeout:30000}),page.locator('#exportSave').tap()]);const highBytes=await readFile(await highDownload.path());assert.equal(JSON.parse(highBytes).records[0].atriumHigh.surfaceId,atriumSpineId(8));await page.locator('#journey form button').tap();await page.reload({waitUntil:'domcontentloaded'});await ready(page,'hall');assert.equal((await read(page)).surfaceId,atriumSpineId(8));
-  for(let n=7;n>=3;n--){await touchWalk(context,page,12.87,-54.4);await touchWalk(context,page,12.87,-50.34);await touchWalk(context,page,11.34,-50.34);await touchWalk(context,page,11.34,-54.4);assert.equal((await read(page)).surfaceId,atriumSpineId(n));if(n>3)await touchWalk(context,page,12.87,-54.4);}
+  // Guide selection is session UI state, not a saved permission. Select it
+  // again after verifying the persisted physical position.
+  await guideTo(page,'academic-floor-2');await verifyGuide(page,'academic-floor-2','reload-descent');
+  for(let n=7;n>=3;n--){await touchWalk(context,page,12.87,-54.4);await touchWalk(context,page,12.87,-50.34);await touchWalk(context,page,11.34,-50.34);await touchWalk(context,page,11.34,-54.4);assert.equal((await read(page)).surfaceId,atriumSpineId(n));await verifyGuide(page,"academic-floor-2","descending-"+n);if(n>3)await touchWalk(context,page,12.87,-54.4);}
  }
  await touchWalk(context,page,12.87,-54.4);await touchWalk(context,page,12.87,-50.34);await touchWalk(context,page,11.34,-50.34);await touchWalk(context,page,11.34,-54.4);await touchWalk(context,page,11.34,-55.35);await touchWalk(context,page,8.5,-55.35);assert(!(await read(page)).surfaceId);
  await touchWalk(context,page,7.7,-55.35);await touchWalk(context,page,7.7,-48.4);const bottom=await snapshot(page,'10-return-ground');assert(!bottom.vertical.surfaceId&&bottom.y<.05);assert.deepEqual(bottom.access.events,authorized.academicAccess.events);
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log('LOTE8_ATRIUM_REAL_INPUT_BRIDGE_ASCENT_RETURN_RELOAD_PORTABLE_BUDGET_PASS',JSON.stringify(samples.map(s=>({label:s.label,y:s.y,surface:s.vertical.surfaceId,draws:s.telemetry.drawCalls,lights:s.telemetry.activeLights,mib:s.telemetry.estimatedSceneResourceMiB}))));
-}finally{await writeFile(`${out}/metrics.json`,JSON.stringify({samples,moves,errors,external},null,2));await context?.close().catch(()=>{});await browser.close();}
+}finally{await writeFile(`${out}/metrics.json`,JSON.stringify({samples,moves,guideProof,errors,external},null,2));await context?.close().catch(()=>{});await browser.close();}

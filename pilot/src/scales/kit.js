@@ -1,8 +1,9 @@
 import {Mesh,VertexData,StandardMaterial,Color3,TransformNode} from "@babylonjs/core";
 import {firstStations} from "./plans.js";
+import {enrichFundamental} from "./fundamental-detail.js";
 const tau=Math.PI*2,stone="75828c",slate="293949",wood="724333",oak="a6643e",gold="ddac5f",ivory="f6d89d",teal="318d8c",red="903c51",light="8debdc";
 const pigments=[teal,red,"385681","c68040","49754e"];
-const unit=VertexData.CreateBox({size:1}),shapes=new Map();
+const unit=VertexData.CreateBox({size:1}),flat=VertexData.CreateGround({width:1,height:1,subdivisions:1}),panel=VertexData.CreatePlane({size:1,sideOrientation:Mesh.DOUBLESIDE}),shapes=new Map();
 function round(n,tip){
  const key=n+"/"+tip;
  if(!shapes.has(key))shapes.set(key,VertexData.CreateCylinder({height:1,diameterTop:tip,diameterBottom:1,tessellation:n}));
@@ -26,6 +27,12 @@ export function layer(scene,parent,name,mat){
  }
  const box=(...args)=>put(unit,...args);
  const cyl=(x,y,z,d,h,color,n=10,tip=1)=>put(round(n,tip),x,y,z,d,h,d,color);
+ const detailBox=(x,y,z,w,h,d,col,yaw=0,roll=0,vertical=false)=>{
+   if(vertical&&d<=.06)put(panel,x+Math.sin(yaw)*d*.5,y,z+Math.cos(yaw)*d*.5,w,h,1,col,yaw,roll);
+   else if(h<=.045&&!roll)put(flat,x,y+h*.5,z,w,1,d,col,yaw);
+   else if(d<=.05)put(panel,x+Math.sin(yaw)*d*.5,y,z+Math.cos(yaw)*d*.5,w,h,1,col,yaw,roll);
+   else box(x,y,z,w,h,d,col,yaw,roll);
+ };
  function finish(){
    if(!positions.length)return null;
    const mesh=new Mesh(name,scene),v=new VertexData();
@@ -33,11 +40,12 @@ export function layer(scene,parent,name,mat){
    mesh.parent=parent;mesh.material=mat;mesh.isPickable=false;
    return mesh;
  }
- return {box,cyl,finish};
+ return {box,cyl,detailBox,finish};
 }
 export function buildScale(scene,plan,parent=null){
  const root=new TransformNode(plan.name,scene);root.parent=parent;
  const mat=new StandardMaterial(plan.id,scene);mat.specularColor.set(.065,.059,.045);mat.maxSimultaneousLights=3;
+ if(plan.year===1)mat.emissiveColor.set(.035,.024,.013); // restrained warm bounce, no fourth light
  const base=layer(scene,root,"Pavimento e instrumentos",mat),walls=layer(scene,root,"Cantaria",mat),front=layer(scene,root,"Fachada",mat),roof=layer(scene,root,"Cobertura",mat);
  const {box,cyl}=base,{year,accent,teachers,zones,height:H}=plan,X=plan.width/2,Z=plan.depth/2;
  const supplies=[];
@@ -148,6 +156,7 @@ export function buildScale(scene,plan,parent=null){
    cyl(x,y+.47,z,1.12,.94,wood,8,.73);cyl(x,y+.95,z,.98,.12,gold);
    for(let j=0;j<8;j++)box(x+.38*Math.sin(j),y+1.44+j*.073,z+.38*Math.cos(j),.23,1.33,.31,j%2?"548b61":"386854",j,-.44);
  }
+ let detail=null,detailGlowMat=null,detailGlowMesh=null;
  const roundHall=year===8;
  if(roundHall){
    cyl(0,-.47,0,54,.94,slate,64);cyl(0,-.06,0,53.8,.12,stone,64);
@@ -247,6 +256,13 @@ export function buildScale(scene,plan,parent=null){
      const node=piece.finish();node.position.set(x,1.65,z);
      motions.push({node,spell,started:null});
    }
+   detailGlowMat=new StandardMaterial("Fundamental · bronze e âmbar",scene);
+   detailGlowMat.emissiveColor.set(.36,.24,.09);detailGlowMat.specularColor.set(0,0,0);detailGlowMat.maxSimultaneousLights=3;
+   const glow=layer(scene,root,"Pingentes de âmbar",detailGlowMat);
+   const details=l=>({box:l.detailBox,cyl:l.cyl});
+   const wallDetails={box:(x,y,z,w,h,d,col,yaw=0,roll=0)=>walls.detailBox(x,y,z,w,h,d,col,yaw,roll,true),cyl:walls.cyl};
+   detail=enrichFundamental({base:details(base),walls:wallDetails,roof:details(roof),glow,stations:firstStations});
+   detailGlowMesh=glow.finish();
  }
  if(year===2){
    for(const s of [-1,1]){
@@ -311,6 +327,7 @@ export function buildScale(scene,plan,parent=null){
  base.finish();walls.finish();const facade=front.finish(),ceiling=roof.finish();
  function view(classic){
    ceiling?.setEnabled(!classic);
+   detailGlowMesh?.setEnabled(!classic);
    facade?.setEnabled(!classic);
  }
  function trigger(spell,now){
@@ -333,5 +350,5 @@ export function buildScale(scene,plan,parent=null){
      if(t===1)m.started=null;
    }
  }
- return {root,supplies,stops,obstacles,stairs,seats,trigger,update,view,dispose(){root.dispose();mat.dispose();}};
+ return {root,supplies,stops,obstacles,stairs,seats,detail,trigger,update,view,dispose(){root.dispose();mat.dispose();detailGlowMat?.dispose();}};
 }

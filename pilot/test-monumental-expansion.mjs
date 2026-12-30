@@ -25,15 +25,19 @@ for(const old of fixture.sectors){
   assert(Math.abs(e.areaRatio-3)<1e-9);assert.equal(room.maxX-room.minX,before.maxX-before.minX);
   assert(Math.abs((room.maxZ-room.minZ)-(before.maxZ-before.minZ)*3)<1e-8);
   assert.equal(e.legacyMinZ,before.minZ);assert.equal(room.z,before.z);assert.equal(room.x,before.x);
-  assert.deepEqual(p.doors,old.doors);
+  const isDetention=id==="academic-floor-2";
+  assert.deepEqual(p.doors.filter(d=>d.roomId!=="sala_detencao"),old.doors);
+  if(isDetention)assert.deepEqual(p.doors.find(d=>d.roomId==="sala_detencao"),{roomId:"sala_detencao",locked:false,axis:"x",x:-4.95,z:4,width:3});
   // Only the formerly inactive infirmary sign changes its explanatory copy;
   // the legacy actor ID, coordinate, radius and every unrelated actor stay exact.
   const expectedActors=old.actors.map(a=>a.id==="academic-info-enfermaria"?{...a,message:"Enfermaria • Leitos e materiais de apoio. Converse com Ivena Salgueiral ou Noemi Alvarenga para recuperar os pontos de vida do jogo."}:a);
-  assert.deepEqual(p.actors,expectedActors);
+  assert.deepEqual(p.actors.filter(a=>a.id!=="academic-door-sala_detencao"),expectedActors);
+  if(isDetention)assert(p.actors.some(a=>a.id==="academic-door-sala_detencao"&&a.roomId==="sala_detencao"));
   const expectedAnchors={...old.anchors};
   if(expectedAnchors["academic-info-enfermaria"])expectedAnchors["academic-info-enfermaria"]={...expectedAnchors["academic-info-enfermaria"],message:expectedActors.find(a=>a.id==="academic-info-enfermaria").message};
-  assert.deepEqual(p.anchors,expectedAnchors);assert.deepEqual(p.entry,old.entry);
-  assert.deepEqual(p.props.filter(f=>!f.extension),old.props);
+  const {["academic-door-sala_detencao"]:detentionDoor,...legacyAnchors}=p.anchors;
+  if(isDetention)assert(detentionDoor);assert.deepEqual(legacyAnchors,expectedAnchors);assert.deepEqual(p.entry,old.entry);
+  assert.deepEqual(p.props.filter(f=>!f.extension&&!f.detentionFurniture),old.props);
   for(const r of old.rooms.filter(r=>r.id!==room.id))assert.deepEqual(p.rooms.find(s=>s.id===r.id),r);
   // Every previously valid sampled legacy save coordinate must remain valid
   // in the same room, including the corridor, old furniture aisles and links.
@@ -55,7 +59,12 @@ for(const old of fixture.sectors){
   assert(canRestoreAcademicPosition(id,deep.x,deep.z,state));assert.equal(academicLocation(id,deep.x,deep.z,p).id,room.id);
   assert(academicBlocked(id,0,e.minZ-1,p));assert(academicBlocked(id,room.maxX+.75,deep.z,p));
   const routes=academicPopulationRoutes(p,(x,z)=>academicBlocked(id,x,z,p));
-  for(const legacy of old.routes)assert.deepEqual(routes.find(r=>r.id===legacy.id),legacy,"legacy NPC route changed "+legacy.id);
+  for(const legacy of old.routes){
+    // Preserve all physical route coordinates and the identity of the existing
+    // route; the teaching presence pass binds this one route to its actual professor.
+    const expected=legacy.id==="biblioteca_central-teacher"?{...legacy,teachingSubject:"História da Magia",preferredId:"faculty-magnus-everhart"}:legacy;
+    assert.deepEqual(routes.find(r=>r.id===legacy.id),expected,"legacy NPC route changed "+legacy.id);
+  }
   const newRoutes=routes.filter(r=>r.id.includes("-north-")&&!old.routes.some(o=>o.id===r.id));
   assert(newRoutes.length>=5);assert.equal(validPopulationRoutes(newRoutes,(x,z)=>academicBlocked(id,x,z,p)).length,newRoutes.length);
   for(const route of newRoutes)for(const [x,z] of route.waypoints){assert(z<e.legacyMinZ);assert(!academicBlocked(id,x,z,p));}

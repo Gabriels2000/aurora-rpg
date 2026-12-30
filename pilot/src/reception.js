@@ -1,5 +1,6 @@
 import {galleryCanopy} from "./interior-canopies.js";
 import {offices,officeBay,drawOffices,officeRoofs} from "./administrative-wings.js";
+import {facultyMealActive,applyFacultyFixedVisibility} from "./lote8-faculty-banquet.js";
 import {CONTRADICTION_FRAMES} from "./lote8-year1-mission-portraits.js";
 import {WEST_WING_CLOISTER_GATE,exteriorGateParts} from "./exterior-link-routes.js";
 import {HOUSE_PORTALS,mountHousePortals,RAIZALTA_VESTIBULE} from "./house-portals.js";
@@ -839,8 +840,20 @@ export function makeHall(scene,textures={},populationOptions={}) {
     }
     orb(ember,x,1.32,z+.39,.2,.22,.12);
   }
-  person(0,-17,wine,shadow,false);
-  person(7,-20.84,blue,ivory,true);
+  // The two fixed registration characters retain their exact geometry and
+  // materials. Track their vertex ranges before the normal material merge;
+  // hide only those ranges during a post-enrolment meal, not the hall batch.
+  const fixedStaffRanges=new Map(),fixedStaffMeshes=[];
+  function fixedStaffPerson(...args){
+    const starts=new Map([...groups].map(([m,parts])=>[m,parts.length]));
+    person(...args);
+    for(const [m,parts] of groups){const start=starts.get(m)??0;if(parts.length===start)continue;
+      const first=parts.slice(0,start).reduce((n,p)=>n+p.getTotalVertices(),0),count=parts.slice(start).reduce((n,p)=>n+p.getTotalVertices(),0);
+      const ranges=fixedStaffRanges.get(m)??[];ranges.push({first,count});fixedStaffRanges.set(m,ranges);
+    }
+  }
+  fixedStaffPerson(0,-17,wine,shadow,false);
+  fixedStaffPerson(7,-20.84,blue,ivory,true);
   const livingNpcs=[];
   function livingPerson(x,z,m,hair){
     const before=new Map([...groups].map(([mat,parts])=>[mat,parts.length]));
@@ -864,6 +877,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
     if(!items.length)continue;
     const batch=Mesh.MergeMeshes(items,true,true);
     batch.name="Térreo • "+m.name;batch.parent=root;batch.isPickable=false;
+    const ranges=fixedStaffRanges.get(m);if(ranges?.length){const data=Float32Array.from(batch.getVerticesData(VertexBuffer.PositionKind));const ys=ranges.map(r=>Float32Array.from({length:r.count},(_,i)=>data[(r.first+i)*3+1]));batch.setVerticesData(VertexBuffer.PositionKind,data,true,3);fixedStaffMeshes.push({batch,data,ranges,ys});}
     batch.freezeWorldMatrix();
   }
   // Extend actual office walls to full height too; low base is visible
@@ -876,9 +890,11 @@ export function makeHall(scene,textures={},populationOptions={}) {
   const atrium=mountLote8Atrium(scene,root);
   const housePortals=mountHousePortals(scene,root);
   let housePortalTime=performance.now()*.001;
-  let disposed=false,sealLit=false;
+  let disposed=false,sealLit=false,fixedStaffAtMeal=false;
+  function refreshFixedStaff(){const c=populationOptions.getClock?.()??{},meal=facultyMealActive(c);if(meal===fixedStaffAtMeal)return;fixedStaffAtMeal=meal;for(const {batch,data,ranges,ys} of fixedStaffMeshes){applyFacultyFixedVisibility(data,ranges,ys,meal);batch.updateVerticesData(VertexBuffer.PositionKind,data,false,false);}}
+  refreshFixedStaff();
   return {
-    root,doors,portraitPassage,atrium,housePortals,
+    root,doors,portraitPassage,atrium,housePortals,fixedStaffAtMeal:()=>fixedStaffAtMeal,
     lifeStatus:()=>castleLife.snapshot(),
     ambientStatus:()=>({...ambient.snapshot(),portraitAtlas:portraitMotion.snapshot(),meshCount:ambientObjects.meshes.length}),
     socialActors:()=>castleLife.socialActors(),engageCitizen:(id,player)=>castleLife.engageCitizen(id,player),releaseCitizen:()=>castleLife.releaseCitizen(),
@@ -892,7 +908,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
       housePortals.update(now-housePortalTime);housePortalTime=now;housePortals.updateView(position,camera,options);
       doors.update(position,now);
       portraitPassage.update(now);
-      castleLife.update(position,now);
+      refreshFixedStaff();castleLife.update(position,now);
       ambient.update(position,now,scene.activeCamera);
       if(sealLit){gem.position.y=1.30+Math.sin(now*2.2)*.13;gem.rotation.y=now*.8;}
       for(const npc of livingNpcs){

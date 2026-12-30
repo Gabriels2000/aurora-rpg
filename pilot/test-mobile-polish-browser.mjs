@@ -19,9 +19,10 @@ try{
   assert.match(await page.locator("#storySummary").innerText(),/Matrícula confirmada · 6\/6/);
   await screenshot("before");console.log("REPRODUCED_POST_MATRICULA_COURT_WRONG_6_OF_6"); 
  }else{
-  const story=await page.locator("#storySummary").innerText();assert.match(story,/Matrícula confirmada/);
-  assert.equal(await page.locator("#storyProgressCount").innerText(),"5/5");
-  assert.match(await page.locator("#questProgress").textContent(),/MATRÍCULA · 5 \/ 5 ETAPAS/);
+  const story=await page.locator("#storySummary").innerText();assert.match(story,/Uma anotação à luz/);
+  assert.equal(await page.locator("#storyProgressCount").innerText(),"1/12");
+  assert.equal(await page.locator("#storyProgressCount").getAttribute("aria-label"),"CAPÍTULOS: 1 de 12 etapas");
+  assert.match(await page.locator("#questProgress").textContent(),/CAPÍTULOS · 1 \/ 12 CAPÍTULOS/);
   const prior=await page.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")));
   assert.equal(prior.questStep,6);assert.equal(prior.registration,5);
   for(const [w,h] of [[390,844],[320,640],[844,390]]){

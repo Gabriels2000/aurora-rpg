@@ -97,6 +97,7 @@ try{
   if(i===0){
    await page.reload({waitUntil:"domcontentloaded"});await ready();const resumed=await read();assert.equal(resumed.lab.shapes.a,"circle");assert.equal(resumed.stored.steps[0],ex.applyStep);
   }
+  if(ex.stableStep)await interact(TRANSFIG_ACTORS.reverse);
   const restored=await interact(TRANSFIG_ACTORS[ex.target],{label:"transfig-"+(i+1)+"-restaurar",photo:false,morph:true,restore:true});assert.equal(restored.after.lab.shapes[ex.target],ex.original);
   await interact(TRANSFIG_ACTORS.card);assert.equal((await read()).stored.steps[i],ex.actions.length);
   await theory(ex,true);
@@ -108,7 +109,7 @@ try{
  await page.locator("#journeyButton").tap();
  const [download]=await Promise.all([page.waitForEvent("download"),page.locator("#exportSave").tap()]);
  const saved=JSON.parse(await readFile(await download.path(),"utf8"));assert.deepEqual(saved.records[1].lessonProgress.transfigurationPractice,(await read()).stored);
- for(const ex of TRANSFIG_EXERCISES.slice(0,process.env.AURORA_TRANSFIG_FIRST_ONLY==="1"?1:4))assert.equal(saved.records[1].lessonProgress.records[ex.lesson].stage,8);
+ for(const ex of TRANSFIG_EXERCISES.slice(0,process.env.AURORA_TRANSFIG_FIRST_ONLY==="1"?1:TRANSFIG_EXERCISES.length))assert.equal(saved.records[1].lessonProgress.records[ex.lesson].stage,8);
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  console.log("TRANSFIGURATION_REAL_TOUCH_WRONG_OBJECT_MODEL_GRADUAL_RESTORE_RELOAD_EXPORT_NO_SPELL_PASS",JSON.stringify({steps:(await read()).stored.steps,moves:moves.length,samples:samples.map(s=>({label:s.label,blend:s.lab.blend,target:s.lab.target,shape:s.lab.shapes,draw:s.telemetry.drawCalls,mem:s.telemetry.estimatedSceneResourceMiB,lights:s.telemetry.activeLights}))}));
 }finally{await writeFile(out+"/report.json",JSON.stringify({samples,moves,errors,external},null,2));await browser.close();}

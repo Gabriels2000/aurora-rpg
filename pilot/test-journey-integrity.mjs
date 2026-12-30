@@ -314,7 +314,16 @@ const noClarus=structuredClone(sealed);delete noClarus.lessonProgress.records.y1
 rejects("seal with broken Clarus chain",backup(pos("academic-basement",0,5.9),noClarus));
 rejects("seal without guardian evidence",backup(pos("academic-basement",0,5.9),sealed,{...wallet,inventory:[]}));
 rejects("portable malformed unrelated lesson still rejected",backup(pos("academic-basement",...point),{...sealed,lessonProgress:{version:1,records:{...sealed.lessonProgress.records,y1_pocoes_01:{stage:99,step:0,mistakes:0}}}}));
-accepts("legacy guardian report without research field",backup(pos("hall",0,-12.1),{...base,lessonProgress:progress,narrativeProgress:{version:1,guardian}}));
+// The legacy physical-practice format contained completed lesson stages
+// but no physical receipt or sector authorization. Preserve that exact legacy
+// fixture; the new receipt WITH absent authorization must remain rejected.
+const legacyGuardianLessons=structuredClone(progress);
+delete legacyGuardianLessons.herbologyPractice;
+delete legacyGuardianLessons.historyStudy;
+delete legacyGuardianLessons.creatureStudy;
+accepts("legacy guardian report without research field",backup(pos("hall",0,-12.1),{...base,lessonProgress:legacyGuardianLessons,narrativeProgress:{version:1,guardian}}));
+rejects("new history study receipt without legitimate academic orientation",backup(pos("hall",0,-12.1),{...base,lessonProgress:{...legacyGuardianLessons,historyStudy:progress.historyStudy},narrativeProgress:{version:1,guardian}}));
+rejects("new herbology practice receipt without legitimate botany orientation",backup(pos("hall",0,-12.1),{...base,lessonProgress:progress,narrativeProgress:{version:1,guardian}}));
 rejects("truthy forged preparation",backup(pos("hall",0,-12.1),base,{...wallet,cutsceneCompleted:"yes"}));
 const events=[{id:"event",objectives:[{id:"o"}],completionTitle:"Title"}];
 let raw=null;const storage={getItem:()=>raw,setItem:(_,v)=>{raw=v;}};

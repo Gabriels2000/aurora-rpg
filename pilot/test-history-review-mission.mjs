@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import {NullEngine,Scene,TransformNode,Vector3} from "@babylonjs/core";
+import {historyReviewFixture} from "./history-review-fixture.mjs";
+import {HISTORY_REVIEW_MISSION,REVIEW_SECTOR,historyReviewLayout,reviewEligible,validHistoryReview,historyReviewAction,historyReviewDone} from "./src/lote8-year1-mission-history-review.js";
+import {mountHistoryReview} from "./src/lote8-history-review-world.js";
+import {academicPlan,academicBlocked,academicLocation} from "./src/academic-sectors.js";
+import {clearGuideSegment} from "./src/mission-guidance.js";
+import {narrativeFacts,narrativeProgressCoherent,normalizeNarrativeProgress,narrativeView} from "./src/narrative-engine.js";
+import {campaignView,campaignAction,CAMPAIGN_COUNTS} from "./src/lote8-campaign.js";
+import {validatePortableJourney} from "./src/journey.js";
+const f=historyReviewFixture(),{story,wallet,position}=f,p=story.narrativeProgress,facts=narrativeFacts(story,wallet),plan=academicPlan(REVIEW_SECTOR,f.state),blocked=(x,z)=>academicBlocked(REVIEW_SECTOR,x,z,plan),layout=historyReviewLayout(plan,blocked),[architect,hypothesis,sol]=layout.cardActors,[observed,written,maybe]=layout.slotActors,confirm=layout.confirm;
+assert.equal(layout.actors.length,7);assert.equal(CAMPAIGN_COUNTS.structured,59);assert(reviewEligible(p,facts));assert(!reviewEligible(p,{...facts,accessEvents:["orientation-first-year"]}));assert(!reviewEligible({...p,historyInvestigation:undefined},facts));
+for(const a of layout.actors){assert(!blocked(a.x,a.z));assert.equal(academicLocation(REVIEW_SECTOR,a.x,a.z,plan).id,"mezanino_leitura");}
+assert(clearGuideSegment(architect,maybe,blocked));const route=[maybe,{x:8.1,z:maybe.z},{x:8.1,z:confirm.z},confirm];assert(route.slice(1).every((q,i)=>clearGuideSegment(route[i],q,blocked)));
+const e=new NullEngine(),scene=new Scene(e),parent=new TransformNode("test",scene),world=mountHistoryReview(scene,parent,layout);assert.equal(world.root.getChildMeshes().length,5);assert.equal(scene.lights.length,0);assert.equal(scene.textures.length,0);
+const act=(record,actor,type="interact",pos={x:actor.x,z:actor.z,y:0},room=REVIEW_SECTOR,collision=blocked)=>historyReviewAction(record,p,facts,{type,actor:actor.id,position:pos,room},layout,collision);
+const focus=campaignAction(undefined,story,wallet,{type:"focus",missionId:HISTORY_REVIEW_MISSION});assert(focus.ok);
+assert(!act(undefined,confirm,"verify").changed);assert(!act(undefined,observed,"place").changed);assert(!act(undefined,architect,"take",{...architect,y:4}).handled);assert(!act(undefined,architect,"take",{...architect,y:0},"hall").handled);assert(!act(undefined,architect,"take",{...architect,y:0},REVIEW_SECTOR,()=>true).handled);
+let r=act(undefined,architect);assert(r.take);r=act(undefined,architect,"take");assert(r.changed);assert(!act(r.record,hypothesis,"take").changed);
+world.snap(r.record);world.update({x:1,z:2,y:0},new Vector3(1,1,2));assert.deepEqual(world.status().cards.find(c=>c.id==="architect").position,[1,1.12,2]);assert.equal(world.status().held,"architect");
+const states=[r.record];r=act(r.record,maybe,"place");assert(r.changed);assert(!act(r.record,maybe,"place").changed);
+r=act(r.record,hypothesis,"take");assert(r.changed);r=act(r.record,written,"place");assert(r.changed);
+r=act(r.record,sol,"take");assert(r.changed);r=act(r.record,observed,"place");assert(r.changed);states.push(r.record);
+assert(!act(r.record,confirm,"verify").changed);
+r=act(r.record,written,"take-slot");assert.equal(r.record.held,"hypothesis");assert(!act(r.record,maybe,"place").changed);
+r=act(r.record,hypothesis,"return");assert(r.changed);r=act(r.record,maybe,"take-slot");assert(r.changed);r=act(r.record,written,"place");assert(r.changed);
+r=act(r.record,hypothesis,"take");assert(r.changed);r=act(r.record,maybe,"place");assert(r.changed);states.push(r.record);
+r=act(r.record,confirm,"verify");assert(r.completed&&historyReviewDone(r.record));states.push(r.record);assert(!act(r.record,confirm,"verify").changed);world.snap(r.record);
+assert.deepEqual(world.status().placed,["sol","architect","hypothesis"]);assert(world.status().cards.every(c=>c.position[0]>0));
+for(let i=0;i<states.length;i++){const q={...p,historyReview:states[i]},next={...story,narrativeProgress:q},file={format:"Aurora.1",records:[position,next,wallet,null,null]};assert(narrativeProgressCoherent(q,facts));assert.deepEqual(normalizeNarrativeProgress(q,facts).historyReview,states[i]);assert(validatePortableJourney(file));const v=campaignView(next,wallet,focus.record).chapters[5].side[1];assert.equal(v.status,i===3?"complete":"in_progress");assert.equal(narrativeView(q,facts).fieldNotes.filter(n=>n.title.startsWith("Revisão de História")).length,i===3?1:0);}
+assert(!validHistoryReview({...r.record,placed:["sol","sol","hypothesis"]}));assert(!validHistoryReview({...r.record,held:"architect"}));assert(!validHistoryReview({...r.record,placed:["architect","sol","hypothesis"]}));assert(!narrativeProgressCoherent({...p,historyInvestigation:undefined,historyReview:r.record},facts));
+assert.throws(()=>validatePortableJourney({format:"Aurora.1",records:[position,{...story,narrativeProgress:{...p,historyReview:{...r.record,placed:["sol","architect",null]}}},wallet,null,null]}));assert.deepEqual(normalizeNarrativeProgress({...p,historyReview:{...r.record,placed:["sol","architect",null]}},facts),p);
+world.dispose();parent.dispose();scene.dispose();e.dispose();
+console.log("HISTORY_REVIEW_REAL_SOURCE_CARDS_CARRY_SORT_WRONG_CLASSIFICATION_RECOVERY_PORTABLE_PASS");

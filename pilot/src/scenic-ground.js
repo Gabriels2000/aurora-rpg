@@ -12,7 +12,7 @@ export function mountScenicGround(scene){
    if(![minX,maxX,minZ,maxZ].every(Number.isFinite))return;
    const x=(minX+maxX)/2,z=(minZ+maxZ)/2,w=maxX-minX,d=maxZ-minZ;
    const {cyl,box,finish}=layer(scene,null,"Aurora • embasamento e horizonte",mat);
-   const floor=id==="garden"?-1.68:interior?-1.12:-1.32;
+   const floor=id==="academic-floor-6-forbidden-depth"?-4.15:id==="garden"?-1.68:interior?-1.12:-1.32;
    const base=interior?"242e39":"233e37";
    // Broad stepped strata below the walkable geometry avoid obstructing
    // playable water surfaces and preserve the silhouette of the upper floors.

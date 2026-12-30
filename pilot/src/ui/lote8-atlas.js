@@ -1,3 +1,4 @@
+import {altarMapDone} from "../castle-review.js";
 import {castleMagicAtlasRecords} from "../castle-magic-progress.js";
 // Lightweight, read-only architectural atlas. No extra render camera,
 // world mutation, travel, permissions, persistent save schema or asset.
@@ -10,8 +11,9 @@ const byId=(master,id)=>master?.sectors?.find(s=>s.id===id);
 const MODE_LABEL=Object.freeze({"house-portal":"Entrada da comunal","house-portal-return":"Retorno pela comunal","physical-stair":"Escada física","atrium-physical-route":"Escadaria física do Átrio","atrium-physical-return":"Retorno físico do Átrio","physical-stair-return":"Escada física de retorno","stairs-menu":"Menu de escadaria","orientation-door":"Porta de orientação","room-link":"Passagem da sala","ceremony-portal":"Portal da cerimônia",portal:"Portal",gate:"Portão","exterior-threshold":"Porta física exterior",return:"Retorno"});
 const compactLabel=s=>String(s.label).replace(/^\d+º nível\s*·\s*/,"");
 const knownModes=Object.keys(MODE_LABEL);
-export function recordedAtlasDiscoveries({items=[],portraitPassage,fieldNotes,castleMagic,herbarium}={}){
+export function recordedAtlasDiscoveries({items=[],portraitPassage,fieldNotes,castleMagic,herbarium,castleReview,altarAnchor}={}){
  const found=[...castleMagicAtlasRecords(castleMagic)];
+ if(altarMapDone(castleReview)&&altarAnchor?.id==="academic-info-altar_dos_oito_selos"&&Number.isFinite(altarAnchor.x)&&Number.isFinite(altarAnchor.z))found.push({id:"altar-reference",sector:"academic-basement",label:"Altar dos Oito Selos · 1º selo",x:altarAnchor.x,z:altarAnchor.z,type:"Ponto confirmado"});
  if(herbariumDone(herbarium)){const a=herbariumActors(greenhousePlanters,gardenBlocked).find(a=>a.id==="herbarium-desk");if(a)found.push({id:a.id,sector:"garden",label:"Herbário · espécime 01 catalogado",x:a.x,z:a.z,type:"Observação registrada"});}
  const ids=new Set((Array.isArray(items)?items:[]).map(x=>x?.id));
  for(const d of discoveries)if(ids.has(d.id))found.push({id:d.id,sector:"hall",label:d.item.name,x:d.x,z:d.z,type:"Registro encontrado"});
