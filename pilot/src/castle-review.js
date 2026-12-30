@@ -24,9 +24,11 @@ const stages=Object.freeze([
 ]);
 export const CASTLE_REVIEW_STEPS=stages;
 export function validCastleReview(record){
-  return record===undefined||!!record&&typeof record==="object"&&!Array.isArray(record)&&Object.keys(record).length===2&&record.version===1&&
-    Array.isArray(record.evidence)&&record.evidence.length>=1&&record.evidence.length<=stages.length&&record.evidence.every((id,i)=>id===stages[i].id);
+  return record===undefined||!!record&&typeof record==="object"&&!Array.isArray(record)&&[2,3].includes(Object.keys(record).length)&&Object.keys(record).every(k=>["version","evidence","mapReference"].includes(k))&&record.version===1&&
+    Array.isArray(record.evidence)&&record.evidence.length>=1&&record.evidence.length<=stages.length&&record.evidence.every((id,i)=>id===stages[i].id)&&(record.mapReference===undefined||record.evidence.length>=3&&record.mapReference==="altar_dos_oito_selos");
 }
+export const altarMapDone=r=>validCastleReview(r)&&r?.mapReference==="altar_dos_oito_selos";
+export const altarMapNote=r=>altarMapDone(r)?{title:"O ponto de referência",place:"Altar dos Oito Selos",detail:"O altar visitado foi registrado no atlas do subsolo. A marca indica apenas o local do primeiro selo legitimamente aberto; os outros sete permanecem fechados."}:null;
 export const castleReviewCount=record=>validCastleReview(record)?record?.evidence.length??0:0;
 const ready=(translation,research,facts)=>translation?.solved?.length===10&&research?.reviewed===true&&facts.registered===true&&facts.accessEvents?.includes("coordination-service-routes");
 export function castleReviewCoherent(record,translation,research,facts){
@@ -36,11 +38,21 @@ export function castleReviewAction(record,translation,research,facts,action){
   const unhandled={handled:false,changed:false,castleReview:record,message:""};
   if(!ready(translation,research,facts)||!castleReviewCoherent(record,translation,research,facts))return unhandled;
   const index=castleReviewCount(record),step=stages[index];
+  // Record only the physical altar already inspected; never invent a point,
+  // teleport, or reveal a sealed wing. Canonical anchor comes from the plan.
+  if(index>=3&&research.seal===true&&action?.actor==="academic-info-altar_dos_oito_selos"&&action.room==="academic-basement"&&["interact","map-record"].includes(action.type)){
+   if(altarMapDone(record))return {...unhandled,handled:true,message:"O altar visitado já está registrado no atlas. Os demais selos permanecem fechados."};
+   const a=action.anchor,pos=action.position,blocked=action.isBlocked;
+   if(a?.id!==action.actor||![a?.x,a?.z,a?.radius,pos?.x,pos?.y,pos?.z].every(Number.isFinite)||Math.abs(pos.y)>.25||typeof blocked!=="function"||Math.hypot(pos.x-a.x,pos.z-a.z)>a.radius||blocked(pos.x,pos.z))return unhandled;
+   const n=Math.max(1,Math.ceil(Math.hypot(pos.x-a.x,pos.z-a.z)/.15));for(let i=1;i<=n;i++){const t=i/n;if(blocked(pos.x+(a.x-pos.x)*t,pos.z+(a.z-pos.z)*t))return unhandled;}
+   if(action.type==="interact")return {...unhandled,handled:true,mapOffer:true,message:"Você confirmou a situação do altar. Registre a posição observada na planta do subsolo, sem marcar áreas seladas."};
+   return {...unhandled,handled:true,changed:true,castleReview:{...record,mapReference:"altar_dos_oito_selos"},message:"Altar registrado como ponto descoberto no atlas do subsolo. Consulte a planta para conferir a marca."};
+  }
   // Never intercept the existing real casting/opening action or another NPC.
   if(!step||action?.actor!==step.actor||action.room!==step.room||action.type==="cast"||(index>=2&&!research.seal))return unhandled;
   const respond=(message,extra={})=>({handled:true,changed:false,castleReview:record,message,...extra});
   if(action.type==="interact")return respond(step.question,{choices:step.choices});
   if(action.type!=="answer"||!step.choices.some(x=>x.id===action.choice))return unhandled;
   if(action.choice!==step.correct)return respond("Ainda não: diferencie a área realmente autorizada do que permanece protegido. "+step.question,{choices:step.choices});
-  return {...respond(step.success),changed:true,completed:index===stages.length-1,castleReview:{version:1,evidence:stages.slice(0,index+1).map(x=>x.id)}};
+  return {...respond(step.success),changed:true,completed:index===stages.length-1,castleReview:{...record,version:1,evidence:stages.slice(0,index+1).map(x=>x.id)}};
 }

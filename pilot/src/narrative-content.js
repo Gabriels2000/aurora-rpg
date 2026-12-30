@@ -85,7 +85,7 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch10_threshold","O desafio do limiar","Visite o Altar dos Oito Selos somente depois da abertura legítima e confira quais selos continuam protegidos.",["altarVerified"],["firstSeal","entranceVerified"]),
       m("y1_ch10_validation","O relato a Elowen","Retorne a Elowen no pátio e registre o resultado da visita e os limites do primeiro selo.",["castleReport"],["altarVerified"])
     ],[
-      m("y1_ch10_map","O ponto de referência","Registrar a localização efetivamente descoberta."),
+      m("y1_ch10_map","O ponto de referência","Após conferir o Altar dos Oito Selos legitimamente acessível, registre sua posição real na planta do subsolo e consulte o atlas. Nenhuma ala selada é revelada.",["altarMapDone"],["altarVerified","firstSeal","serviceAuthorized"]),
       m("y1_ch10_review","Última revisão de símbolos","Verificar os sinais conhecidos antes de qualquer tentativa de ativação.")
     ]),
     ch("y1_ch11","O primeiro selo",[

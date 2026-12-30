@@ -13,7 +13,7 @@ import {campaignView,campaignAction,CAMPAIGN_COUNTS} from "./src/lote8-campaign.
 import {validatePortableJourney} from "./src/journey.js";
 import {clearGuideSegment} from "./src/mission-guidance.js";
 const f=runeCorrectionFixture(),{story,wallet,position}=f,p=story.narrativeProgress,facts=narrativeFacts(story,wallet),plan=academicPlan(CORRECTION_SECTOR,f.state),blocked=(x,z)=>academicBlocked(CORRECTION_SECTOR,x,z,plan),layout=correctionLayout(plan,blocked),[example,note,practice,reference]=layout.actors;
-assert.equal(CAMPAIGN_COUNTS.structured,53);assert(correctionEligible(p,facts));assert(!correctionEligible({...p,runicReview:undefined},facts));assert(!correctionEligible(p,{...facts,runicProtectionDone:false}));assert.equal(story.actionBlockIndex,12);
+assert.equal(CAMPAIGN_COUNTS.structured,54);assert(correctionEligible(p,facts));assert(!correctionEligible({...p,runicReview:undefined},facts));assert(!correctionEligible(p,{...facts,runicProtectionDone:false}));assert.equal(story.actionBlockIndex,12);
 for(const a of layout.actors){assert(!blocked(a.x,a.z));assert.equal(academicLocation(CORRECTION_SECTOR,a.x,a.z,plan).id,"atelie_de_runas_e_artes");}
 const music=visualRhythmLayout(plan);assert(music.desk!==layout.example&&music.desk!==layout.practice);assert(music.actors.every(a=>layout.actors.every(b=>Math.hypot(a.x-b.x,a.z-b.z)>2)));
 function around(a,b){return [a,{x:-10,z:a.z},{x:-10,z:b.z},b];}

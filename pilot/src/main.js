@@ -2187,7 +2187,7 @@ function herbariumDialogue(action){
 }
 function fieldInvestigationDialogue(kind,action){
   const room=activeRoom(),history=kind==="history",runic=kind==="runic",translation=kind==="translation",castle=kind==="castle",assessment=kind==="assessment",apply=history?applyHistoryInvestigationAction:runic?applyRunicReviewAction:translation?applyTranslationAction:castle?applyCastleReviewAction:assessment?applyFoundationAssessmentAction:applyBotanyAction;
-  const result=apply(narrativeProgress,getNarrativeFacts(),{...action,room});
+  const result=apply(narrativeProgress,getNarrativeFacts(),{...action,room,...(castle?{anchor:nearbyActor,position:player.position,isBlocked:isMovementBlocked}:{})});
   if(!result.handled)return false;
   const intent=result.cast?magicIntent(result.cast,"research",nearbyActor,result):null;
   if(intent&&!intent.ok){blockMagicIntent(intent);return true;}
@@ -2196,6 +2196,7 @@ function fieldInvestigationDialogue(kind,action){
   }
   if(result.cast)playLumen(false,result.cast,intent.target,intent,true);
   speak(result.message,result.completed?"success":result.cast??null,result.completed?(history?"Registros da fundação · concluído":runic?"O traçado das runas · concluído":translation?"Dez runas · leitura conferida":castle?"Relato da Primeira Luz · confirmado":assessment?"Relatório de fundamentos · registrado":"Ecos nas Estufas · concluído"):result.cast?"Lumen · observação":null);
+  if(result.mapOffer){const group=document.createElement("div"),b=document.createElement("button");group.id="narrativeChoices";b.id="altarMapRecord";b.type="button";b.textContent="Registrar ponto no atlas";b.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";b.onclick=()=>{if(dialogOpen&&activeRoom()===room&&nearbyActor?.id===action.actor)fieldInvestigationDialogue("castle",{type:"map-record",actor:action.actor});};group.append(b);dialog.insertBefore(group,document.getElementById("dialogClose"));}
   if(result.choices){
     const choices=document.createElement("div");choices.id="narrativeChoices";
     choices.style.cssText="display:grid;gap:7px;margin:0 0 10px;max-height:42vh;overflow:auto";
@@ -3663,7 +3664,7 @@ function openAtlas(){
   if(pauseMovement||dialogOpen||book.open||document.getElementById("journey").open||mapDialog.open||lessonUI?.dialog.open||narrativeUI?.dialog.open)return;
   clearDirectionalInput();
   document.getElementById("castleMapLocation").textContent="Você está em: "+currentAreaLocation().label;
-  atlasDiscoveryRecords=recordedAtlasDiscoveries({items:readDiscoveryItems(localStorage),portraitPassage:narrativeProgress.portraitPassage,fieldNotes:narrativeProgress.fieldNotes,castleMagic:narrativeProgress.castleMagic,herbarium:narrativeProgress.herbarium});
+  atlasDiscoveryRecords=recordedAtlasDiscoveries({items:readDiscoveryItems(localStorage),portraitPassage:narrativeProgress.portraitPassage,fieldNotes:narrativeProgress.fieldNotes,castleMagic:narrativeProgress.castleMagic,herbarium:narrativeProgress.herbarium,castleReview:narrativeProgress.castleReview,altarAnchor:narrativeProgress.research?.seal&&canVisitAcademic("academic-basement")?academicPlan("academic-basement",getAcademicState()).anchors["academic-info-altar_dos_oito_selos"]:null});
   const master=updateMasterAtlas(mapDialog,{ceremonyCompleted:questStep===6,atlasDiscoveryRecords,courtyard:courtyardMeta,academicState:getAcademicState(),canEnterHall:canEnter(),canEnterCeremony:canVisitCeremony(),canEnterGarden:canVisitGarden(),canEnterCloister:canVisitCloister(),canEnterDistrict:canVisitDistrict,canEnterResidence:canVisitResidence,privateWingFor,currentSector:activeRoom(),atriumSurfaceId,atriumReturn,residencePortalReturn,currentPosition:player.position});
   atlasCartography.setInventory(master);guideMaster=master;guideMasterKey="";
   const panoramaButton=document.getElementById("castleVistaButton"),profile=getPanoramaProfile();panoramaButton.hidden=!profile||!todayPanel.hidden;if(profile)panoramaButton.textContent=profile.button;
