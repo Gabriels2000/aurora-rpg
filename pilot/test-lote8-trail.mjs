@@ -3,7 +3,8 @@ import {NullEngine,Scene,TransformNode} from "@babylonjs/core";
 import {trailFixture} from "./trail-fixture.mjs";
 import {academicPlan,academicBlocked,academicLocation} from "./src/academic-sectors.js";
 import {narrativeFacts,narrativeProgressCoherent,normalizeNarrativeProgress,narrativeView} from "./src/narrative-engine.js";
-import {trailActors,trailAction,trailAtlas,trailDone,TRAIL_STEPS} from "./src/lote8-year1-mission-trail.js";
+import {trailActors,trailAction,trailAtlas,trailDone,TRAIL_STEPS,counselAction,counselDone,validTrail} from "./src/lote8-year1-mission-trail.js";
+import {blocked as hallBlocked} from "./src/reception.js";
 import {mountTrailLandmarks} from "./src/lote8-trail-world.js";
 import {validatePortableJourney} from "./src/journey.js";
 import {campaignView,campaignAction} from "./src/lote8-campaign.js";
@@ -41,6 +42,11 @@ const nightOnly={...story.narrativeProgress,botany:undefined,historyInvestigatio
 assert(!narrativeProgressCoherent(nightOnly,facts));
 assert(narrativeProgressCoherent({...nightOnly,returnTrail:undefined},facts));
 assert(!act(actors[0].id,actors[0],record).changed);
+const prepare=trailAction(record,base,facts,{type:"prepare-counsel",actor:actors[0].id,room:p.id,position:actors[0]},p,academicBlocked,academicLocation);assert(prepare.changed&&prepare.record.counsel==="prepared");
+const prepared=prepare.record,guardian={x:-26.6,z:-37.6,y:0};const counsel=(r,type="interact",choice,pos=guardian)=>counselAction(r,{...base,returnTrail:r},facts,{type,choice,actor:"portrait",room:"hall",position:pos},hallBlocked);
+assert(!validTrail({...record,visits:record.visits.slice(0,3),counsel:"prepared"}));assert(!counsel(record).handled);assert(!counsel(prepared,"answer","bounded",{...guardian,x:0}).handled);
+assert(counsel(prepared).choices.length===3);assert(!counsel(prepared,"answer","route").changed);const resolved=counsel(prepared,"answer","bounded");assert(resolved.completed&&counselDone(resolved.record));assert(!counsel(resolved.record,"answer","bounded").changed);
+for(const r of [prepared,resolved.record]){const q={...base,returnTrail:r},next={...f.story,narrativeProgress:q};assert(narrativeProgressCoherent(q,facts));assert.deepEqual(normalizeNarrativeProgress(q,facts).returnTrail,r);assert(validatePortableJourney({...f.file,records:[f.position,next,...f.file.records.slice(2)]}));assert.equal(campaignView(next,f.wallet).chapters[8].side[1].status,counselDone(r)?"complete":"in_progress");}
 const atlas=trailAtlas(record,p,academicBlocked,academicLocation);assert(atlas.path.length>10);
 assert(atlas.path.every(a=>!academicBlocked(p.id,a.x,a.z,p)));
 for(let i=1;i<atlas.path.length;i++){const a=atlas.path[i-1],b=atlas.path[i];for(let t=0;t<=1;t+=.1)assert(!academicBlocked(p.id,a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t,p));}

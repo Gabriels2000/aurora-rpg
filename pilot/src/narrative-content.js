@@ -78,7 +78,7 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch09_entrance","A entrada esquecida","Identifique fisicamente o mecanismo no corredor e registre as condições que protegem a entrada.",["entranceVerified"],["routeVerified"])
     ],[
       m("y1_ch09_trail","A trilha de retorno","Percorra o corredor autorizado a pé, do patamar aos depósitos e ao limiar. Confira as três marcas na ida e repita o percurso de volta, sem entrar em áreas seladas.",["returnTrailDone"],["entranceVerified","serviceAuthorized"]),
-      m("y1_ch09_counsel","O conselho do guardião","Revisar a hipótese com auxílio de um guardião.")
+      m("y1_ch09_counsel","O conselho do guardião","Após percorrer a trilha de ida e volta, prepare a nota no patamar seguro e apresente-a ao retrato da guardiã na Galeria de Retratos. Discuta os limites da hipótese sem abrir o mecanismo.",["counselDone"],["returnTrailDone","entranceVerified","serviceAuthorized"])
     ]),
     ch("y1_ch10","O limiar da Câmara",[
       m("y1_ch10_mechanism","O mecanismo selado","O mecanismo físico responde a Clarus após os fundamentos, a autorização e a observação noturna. Selo já conquistado permanece válido.",["firstSeal","entranceVerified"],["entranceVerified"]),

@@ -39,7 +39,7 @@ import {mountPracticeChallenge} from "./ui/practice-challenge-ui.js";
 import {castleMagicAction,castleMagicTarget} from "./castle-magic-progress.js";
 import {mountCastleMagic} from "./castle-magic-world.js";
 import {HOUSE_PORTALS,housePortalByHouse,housePortalById,housePortalAvailable,housePortalAtlasEntries,paintHousePortalPins,syncHousePortalLegend} from "./house-portals.js";
-import {trailAction,trailActors,paintTrailAtlas} from "./lote8-year1-mission-trail.js";
+import {trailAction,trailActors,paintTrailAtlas,counselAction} from "./lote8-year1-mission-trail.js";
 import {mountTrailLandmarks} from "./lote8-trail-world.js";
 import {mountLanternGlass} from "./audit-lantern-glass.js";
 import {citizenBodyBlocksStep} from "./audit-citizen-contact.js";
@@ -1964,6 +1964,14 @@ function residenceEntranceChoice(){
   appendAcademicRoutes(choices);
   dialog.insertBefore(choices,document.getElementById("dialogClose"));
 }
+function guardianCounsel(choice){
+ const result=counselAction(narrativeProgress.returnTrail,narrativeProgress,getNarrativeFacts(),{type:choice?"answer":"interact",choice,room:activeRoom(),actor:"portrait",position:player.position},isMovementBlocked);
+ if(!result.handled)return false;
+ if(result.changed&&!saveNarrativeProgress({...narrativeProgress,returnTrail:result.record}))return speak("Não foi possível guardar o conselho."),true;
+ speak(result.message,result.completed?"success":null,"O conselho do guardião");
+ if(result.choices){const group=document.createElement("div");group.id="narrativeChoices";for(const option of result.choices){const b=document.createElement("button");b.type="button";b.dataset.counselChoice=option.id;b.textContent=option.label;b.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";b.onclick=()=>{if(inside&&dialogOpen&&nearbyActor?.id==="portrait")guardianCounsel(option.id);};group.append(b);}dialog.insertBefore(group,document.getElementById("dialogClose"));}
+ return true;
+}
 function portraitNarrative(action){
   const result=guardianAction(narrativeProgress,getNarrativeFacts(),action);
   if(!result.handled)return false;
@@ -1976,7 +1984,9 @@ function portraitNarrative(action){
     const b=document.createElement("button");b.type="button";b.id="catalogFieldNotes";b.textContent="Catalogar a procedência das páginas";
     b.style.cssText="min-height:44px;width:100%;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";
     b.addEventListener("click",()=>{if(inside&&nearbyActor?.id==="portrait"&&dialogOpen)catalogFieldDialogue();});
-    choices.append(b);dialog.insertBefore(choices,document.getElementById("dialogClose"));
+    choices.append(b);
+    if(narrativeProgress.returnTrail?.counsel==="prepared"){const counsel=document.createElement("button");counsel.id="guardianCounsel";counsel.type="button";counsel.textContent="Pedir conselho sobre a rota";counsel.style.cssText=b.style.cssText;counsel.onclick=()=>{if(inside&&nearbyActor?.id==="portrait"&&dialogOpen)guardianCounsel();};choices.append(counsel);}
+    dialog.insertBefore(choices,document.getElementById("dialogClose"));
   }
   if(result.prompt){
     const choices=document.createElement("div");choices.id="narrativeChoices";
@@ -2869,7 +2879,9 @@ function interact() {
       const result=trailAction(narrativeProgress.returnTrail,narrativeProgress,getNarrativeFacts(),{type:"interact",actor:actor.id,room:activeRoom(),position:{x:player.position.x,z:player.position.z}},academic.plan,academicBlocked,academicLocation);
       if(!result.handled)return speak("Aproxime-se da marca por uma rota autorizada.");
       if(result.changed&&!saveNarrativeProgress({...narrativeProgress,returnTrail:result.record}))return speak("Não foi possível guardar a marca. Tente novamente.");
-      return speak(result.message,result.completed?"success":null,result.completed?"A trilha de retorno · concluída":null);
+      speak(result.message,result.completed?"success":null,result.completed?"A trilha de retorno · concluída":null);
+      if(result.counselOffer){const group=document.createElement("div"),b=document.createElement("button");group.id="narrativeChoices";b.id="prepareCounsel";b.type="button";b.textContent="Anotar o limite do percurso";b.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";b.onclick=()=>{if(!dialogOpen||nearbyActor?.id!==actor.id||activeRoom()!=="academic-basement")return;const r=trailAction(narrativeProgress.returnTrail,narrativeProgress,getNarrativeFacts(),{type:"prepare-counsel",actor:actor.id,room:activeRoom(),position:player.position},academic.plan,academicBlocked,academicLocation);if(r.changed&&saveNarrativeProgress({...narrativeProgress,returnTrail:r.record}))speak(r.message,"success");};group.append(b);dialog.insertBefore(group,document.getElementById("dialogClose"));}
+      return;
     }
     if(actor?.id===CORUJAL_LINK.id)return canVisitCorujal()?changeRoom(false,false,null,CORUJAL_ID):speak("A Torre dos Mensageiros está selada. Conclua a Orientação Acadêmica nesta sala.");
     const station=contextualPractice(actor?.id);if(station)return castPractice(station.spell);
