@@ -42,6 +42,7 @@ function completeDefenseContinuation(progress,id,required){
   const common={registered:true,events:f.events,actorId:actor.id,room:DEFENSE_SECTOR,position:actor,layout:f.continuationLayout,isBlocked:f.isBlocked};
   let result=applyDefenseContinuationAction(progress,common);
   if(id===DEFENSE_IDENTIFY)result=applyDefenseContinuationAction(progress,{...common,type:"classify",answer:["source","manifestation","effect"][view.step]});
+  if(result.gestureRequired)result=applyDefenseContinuationAction(progress,{...common,type:"gesture",points:traceSample(result.pattern)});
   if(!result.ok||!result.changed)throw Error("Physical Defense continuation fixture rejected: "+result.message);
   progress=result.progress;
  }

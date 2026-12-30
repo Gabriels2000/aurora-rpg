@@ -1,3 +1,4 @@
+import {CONTRADICTION_FRAMES} from "./lote8-year1-mission-portraits.js";
 import {WEST_WING_CLOISTER_GATE,exteriorGateParts} from "./exterior-link-routes.js";
 import {HOUSE_PORTALS,mountHousePortals,RAIZALTA_VESTIBULE} from "./house-portals.js";
 import {mountLote8Atrium} from "./lote8-atrium.js";
@@ -489,7 +490,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
     const end=r.z<-45?WING_LAYOUT.north+.28:WING_LAYOUT.south-.25;
     // Artwork faces the gallery from the north end; south walls are cutaway.
     if(r.z<-45)picture(x,2.13,end+.10,r.side<0?2:3,1.7,2.0);
-    else if(r.side<0){picture(x-1.3,2.05,r.minZ+.24,0);picture(x+1.0,2.05,r.minZ+.24,1);}
+    else if(r.side<0){for(const f of CONTRADICTION_FRAMES)picture(f.x,f.y,f.z,f.index);}
     else picture(x,2.0,r.minZ+.24,3);
     lantern(r.side*(WING_LAYOUT.outerX-.8),2.1,r.z);
     // Wall-mounted joinery gives every wing room a distinct silhouette while

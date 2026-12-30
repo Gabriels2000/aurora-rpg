@@ -1,5 +1,5 @@
 import {academicBlocked} from "./academic-sectors.js";
-import {DEFENSE_IDENTIFY,DEFENSE_STANCE,activeDefenseContinuation,defenseContinuationLayout,defenseContinuationActors,defenseContinuationView} from "./defense-continuation.js";
+import {DEFENSE_IDENTIFY,DEFENSE_STANCE,DEFENSE_PROTECTION,activeDefenseContinuation,defenseContinuationLayout,defenseContinuationActors,defenseContinuationView} from "./defense-continuation.js";
 // Real supervised apparatus occupying the existing Sala de Defesa tables.
 // Local vertex-colored geometry, shared materials, no dynamic lights/texture/
 // combat logic. The glyphs and simulated manifestation reactions are original.
@@ -64,8 +64,13 @@ export function mountDefensePractice(scene,parent,plan,{reducedMotion=false}={})
   // Existing cue shows a perceptible manifestation; source and guard
   // result remain steady and unchanged during identification.
   if(continuationMode===DEFENSE_IDENTIFY)cue.material=amber;
-  if(continuationMode===DEFENSE_STANCE){
-   const actor=continuationLayout?.marks.find(a=>a.id===continuationState.next);
+  if(continuationMode===DEFENSE_PROTECTION){
+   const actor=continuationLayout?.guards.find(a=>a.id===continuationState.next);
+   if(actor?.fixture==="demo"&&actor.pattern){demo.material=amber;demoRing.setEnabled(true);}
+   if(actor?.fixture==="ward"&&actor.pattern){ward.material=amber;wardRing.setEnabled(false);}
+  }
+  if(continuationMode===DEFENSE_STANCE||continuationMode===DEFENSE_PROTECTION){
+   const actor=(continuationMode===DEFENSE_STANCE?continuationLayout?.marks:continuationLayout?.guards)?.find(a=>a.id===continuationState.next&&a.target);
    if(actor){demoRing.position.set(actor.x,.075,actor.z);demoRing.rotation.set(0,0,0);demoRing.scaling.setAll(1.05/.76);demoRing.setEnabled(true);markVisible=true;}
   }
  }

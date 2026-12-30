@@ -1,6 +1,6 @@
 import {transfigurationPracticeView,TRANSFIG_EXERCISES} from "../transfiguration-practice.js";
 import {defensePracticeView} from "../defense-practice.js";
-import {potionPracticeView,POTION_MEASURES_ID,POTION_IDENTIFY_ID} from "../potion-lab.js";
+import {potionPracticeView,POTION_MEASURES_ID,POTION_IDENTIFY_ID,POTION_LAVENDER_ID} from "../potion-lab.js";
 import {notebookEvidenceFigure} from "../lote8-year1-mission-notebook-ui.js";
 // The grimoire is a read-only view of actual journey records. It never awards
 // a title, spell, studied recipe, discovery or lesson; future content is marked.
@@ -250,6 +250,8 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
     addEntry(panel,{title:"Utensílios e medidas · prática física",description:measures.step+" / "+measures.total+" etapas. "+measures.objective,badge:measures.done?"Verificada":measures.ready?"Prática disponível":"Introdução pendente",status:measures.done?"registered":measures.ready?"available":"planned",icon:"flask",locked:!measures.ready});
     const identity=potionPracticeView(normalizeLessonProgress(state.lessonProgress),POTION_IDENTIFY_ID);
     addEntry(panel,{title:"Identificação de ingredientes · prática física",description:identity.step+" / "+identity.total+" etapas. "+identity.objective,badge:identity.done?"Verificada":identity.ready?"Prática disponível":"Introdução pendente",status:identity.done?"registered":identity.ready?"available":"planned",icon:"flask",locked:!identity.ready});
+    const lavender=potionPracticeView(normalizeLessonProgress(state.lessonProgress),POTION_LAVENDER_ID);
+    addEntry(panel,{title:"Lavanda Lunar e propriedades · prática física",description:lavender.step+" / "+lavender.total+" etapas. "+lavender.objective+" Propriedade curricular fictícia, não receita.",badge:lavender.done?"Verificada":lavender.ready?"Prática disponível":"Introdução pendente",status:lavender.done?"registered":lavender.ready?"available":"planned",icon:"flask",locked:!lavender.ready});
     addEntry(panel,{title:"Nenhuma receita completa estudada",description:"A prática de segurança não concede uma receita completa. Os demais registros dependem de aulas e experiências efetivamente concluídas.",status:"planned",icon:"flask",locked:true});
     const grid=section("Folhas reservadas · "+glossary.potions.length+" previstas");
     const slots=el("div","grim-unknown-grid");grid.append(slots);

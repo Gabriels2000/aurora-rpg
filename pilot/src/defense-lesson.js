@@ -53,3 +53,13 @@ DEFENSE_LESSONS_Y1.push(
   choice("Aplicação prática","Se a marca de observação deixar de estar livre, como agir?",[opt("report","Interromper e solicitar orientação.","Correto: não improvise uma posição."),opt("step","Entrar na área do alvo.","Mantenha a distância indicada."),opt("cast","Conjurar para liberar a marca.","A prática de observação não requer magia.")],"report")
  ])
 );
+DEFENSE_LESSONS_Y1.push(continuation("y1_defesa_mistica_04","Gesto de proteção inicial","y1_defesa_mistica_03",[
+ line("Preparação","Theron Voss: a postura e a distância já foram verificadas. Agora você poderá ensaiar um gesto original de proteção nas placas autorizadas."),
+ line("Introdução","O movimento é um exercício de coordenação fictício, não um feitiço de circulação. Execute o traçado contínuo com início, direção e término definidos."),
+ line("Demonstração","Na placa A, siga o traçado guiado. Depois repita o mesmo gesto na placa C sem guia. Por fim, recue até a marca C e confirme a postura de repouso."),
+ choice("Prática acompanhada","Na primeira placa, o que demonstra execução controlada?",[opt("trace","Respeitar o início, a trajetória e o término.","Correto: a placa conferiu seu traçado."),opt("force","Aumentar a força indefinidamente.","Força não substitui controle."),opt("ignore","Ignorar os pontos de referência.","A referência faz parte da demonstração.")],"trace"),
+ choice("Exercício individual","O que o segundo ensaio verifica?",[opt("repeat","A reprodução independente do mesmo gesto.","Correto: o gesto não muda."),opt("spell","A aprendizagem de um feitiço livre.","Nenhum feitiço foi concedido."),opt("speed","Somente a velocidade máxima.","A trajetória precisa ser controlada.")],"repeat"),
+ line("Correção e feedback","Voss: observe a resposta do aparelho e termine o gesto. Retorne à posição de repouso, mantendo distância do suporte."),
+ line("Registro no guia","Registre o ensaio guiado, a reprodução independente e o retorno à marca. A última etapa exige a recuperação física."),
+ choice("Aplicação prática","Após o exercício, como confirmar a recuperação?",[opt("return","Voltar à marca autorizada e não repetir a conjuração.","Correto: a postura final também foi verificada."),opt("continue","Manter o gesto indefinidamente.","O exercício deve ser encerrado."),opt("touch","Tocar a projeção para testá-la.","Mantenha a distância autorizada.")],"return")
+]));
