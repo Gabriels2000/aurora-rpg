@@ -124,3 +124,7 @@ Local, separado do candidato VIS-019. wardrobe-textile, school-population, lote8
 
 ## VIS-021 · 0fc86f28e4bdc1493606ba7f2a3a69913f5924b1
 Inclui fcd23a4 e Dot 7697947. Galerias acadêmicas, reserva, tecidos, NPCs, criaturas, guia manual. CI 1010 reproduzido no térreo e corrigido em gallery-expansion, reception e enchanted-ambient (duas penas com IDs próprios). Build Vite e ZIP íntegros, 67 entradas offline. Chromium passou pátio inicial sem orbe e galeria animada. Filtro de Astronomia e Caligrafia 06 passaram no diálogo Chromium/WebKit após aguardar persistência do erro. Suíte completa e desempenho pendentes. Sem deploy.
+
+## VIS-022/023 · adb4adf0cadac67b5b55e8a72e10fe98eb66aa16
+Base Muse fcd23a4 e Dot 7697947. UI de crônicas, aulas e grimório, rotas de aula, controle por toque, zoom, cortes acadêmicos, vitrais, arandelas, pinturas, inspeção de três relíquias. Testes adicionais em 640816d52061311a054cb6f2514104669a6b2732.
+CI 1011 falhou em comentário de wardrobe-textile. Verificador passou após correção. npm run build local parou no corte distante. Corrigido e retestado com câmera próxima e distante. Pátio inicialmente acima de 60 mil triângulos, corrigido para 59.503 e 25 chamadas do pátio. Fachada, rotação móvel e descarte interior passaram no Chromium. Grimório em quatro formatos, campanha, biblioteca proibida, câmera e diálogos Astronomia/Caligrafia Chromium/WebKit passaram nos testes específicos. Vite + manifesto offline e ZIP local íntegro. Suíte integral e dispositivos físicos pendentes. Sem deploy. Confirmar demais seis artefatos com Dot.
