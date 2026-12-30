@@ -1,6 +1,6 @@
 // Year 1 academic exercise only. All records are fictional training examples
 // explicitly named in the canon lessons, never new Aurora historical facts.
-export const HISTORY_STUDY_IDS=Object.freeze(["y1_historia_01","y1_historia_02","y1_historia_03"]);
+export const HISTORY_STUDY_IDS=Object.freeze(["y1_historia_01","y1_historia_02","y1_historia_03","y1_historia_05","y1_historia_06"]);
 export const HISTORY_STUDY_SECTOR="academic-floor-6",HISTORY_STUDY_ROOM="sala_de_estudo_silencioso";
 export const HISTORY_STUDY_ACTORS=Object.freeze(["a","b","c","record"].map(k=>"history-study-"+k));
 const source=(title,lines)=>Object.freeze({title,lines:Object.freeze(lines)});
@@ -20,20 +20,31 @@ export const HISTORY_STUDY=Object.freeze([
   source("Fragmento · réplica",["Marcas descontínuas e desgaste.","Procedência: ficha de treino A.","Data e autoria desconhecidas.","Não restaurar nem completar marcas."]),
   source("Cerâmica · réplica",["Peça cerâmica de estudo.","Procedência: ficha de achado B.","O contexto está documentado.","O formato isolado não prova origem."]),
   source("Atribuição posterior",["Um comentário sugere um fundador.","Não cita prova de autoria.","Não apresenta data verificável.","Atribuição permanece em estudo."])
- ]),question:"Como deve constar a atribuição do fragmento no registro de conservação?",choices:Object.freeze([choice("hypothesis","Hipótese de autoria a verificar; data desconhecida. A descrição e a procedência da cerâmica permanecem registradas."),choice("claim","Atribuição e data confirmadas pela opinião posterior."),choice("alter","Completar as marcas do fragmento para obter certeza.")]),correct:"hypothesis"})
+ ]),question:"Como deve constar a atribuição do fragmento no registro de conservação?",choices:Object.freeze([choice("hypothesis","Hipótese de autoria a verificar; data desconhecida. A descrição e a procedência da cerâmica permanecem registradas."),choice("claim","Atribuição e data confirmadas pela opinião posterior."),choice("alter","Completar as marcas do fragmento para obter certeza.")]),correct:"hypothesis"}),
+ Object.freeze({title:"Objetos históricos e contexto",cards:Object.freeze([
+  source("Fivela F-2 · fac-símile",["Catálogo: caixa F-2.","Proveniência vinculada à ficha.","A data da peça não consta."]),
+  source("Segunda fivela · fac-símile",["Forma semelhante à primeira.","Etiqueta não vinculada.","Procedência em conferência."]),
+  source("Etiqueta avulsa",["Encontrada separadamente.","Refere-se à caixa F-2.","Não identifica a segunda peça."])
+ ]),question:"Que registro deve entrar no catálogo didático após conferir as réplicas?",choices:Object.freeze([choice("both","As duas peças pertencem à caixa F-2; data incerta."),choice("linked","A primeira peça tem contexto F-2 documentado; a segunda permanece com procedência não verificada."),choice("label","A etiqueta avulsa confirma a procedência da segunda peça.")]),correct:"linked"}),
+ Object.freeze({title:"Cronologia e evidência",cards:Object.freeze([
+  source("Ficha da oficina · ciclo 2",["Registro datado: ciclo 2.","Menciona uma reparação.","Não indica quando ocorreu."]),
+  source("Cópia · ciclo 5",["Registro datado: ciclo 5.","Cita a ficha da oficina.","Não data a reparação."]),
+  source("Testemunho sem data",["Relata entrega antes da cópia.","Data de escrita desconhecida.","Sem documento independente."])
+ ]),question:"Qual sequência pode ser sustentada sem converter uma alegação em data?",choices:Object.freeze([choice("events","Reparação e entrega: ciclo 2; cópia: ciclo 5."),choice("equal","Ficha: ciclo 2; cópia e testemunho: ciclo 5."),choice("bounded","Ficha ciclo 2 antes da cópia ciclo 5; entrega apenas relatada e data do testemunho desconhecida.")]),correct:"bounded"})
 ]);
-const empty=()=>({version:1,observed:[0,0,0],verified:[false,false,false],mistakes:0});
-const safeCopy=r=>({version:1,observed:[...r.observed],verified:[...r.verified],mistakes:r.mistakes});
+const empty=()=>({version:1,observed:HISTORY_STUDY_IDS.map(()=>0),verified:HISTORY_STUDY_IDS.map(()=>false),mistakes:0});
+const safeCopy=r=>({version:1,observed:HISTORY_STUDY_IDS.map((_,i)=>r.observed[i]??0),verified:HISTORY_STUDY_IDS.map((_,i)=>r.verified[i]??false),mistakes:r.mistakes});
 const count=m=>(m&1?1:0)+(m&2?1:0)+(m&4?1:0);
 export function validHistoryStudy(r,records={}){
- return r===undefined||!!r&&typeof r==="object"&&!Array.isArray(r)&&Object.keys(r).length===4&&r.version===1&&Array.isArray(r.observed)&&r.observed.length===3&&Array.isArray(r.verified)&&r.verified.length===3&&r.observed.every((m,i)=>Number.isInteger(m)&&m>=0&&m<=7&&typeof r.verified[i]==="boolean"&&(!r.verified[i]||m===7)&&(!m||records[HISTORY_STUDY_IDS[i]]?.stage>=3))&&Number.isInteger(r.mistakes)&&r.mistakes>=0&&r.mistakes<=9999;
+ const newMastery=HISTORY_STUDY_IDS.slice(3).every((id,i)=>(records[id]?.stage??0)<8||r?.verified?.[i+3]===true);
+ return newMastery&&(r===undefined||!!r&&typeof r==="object"&&!Array.isArray(r)&&Object.keys(r).length===4&&r.version===1&&Array.isArray(r.observed)&&[3,HISTORY_STUDY_IDS.length].includes(r.observed.length)&&Array.isArray(r.verified)&&r.verified.length===r.observed.length&&r.observed.every((m,i)=>Number.isInteger(m)&&m>=0&&m<=7&&typeof r.verified[i]==="boolean"&&(!r.verified[i]||m===7)&&(!m||records[HISTORY_STUDY_IDS[i]]?.stage>=3))&&Number.isInteger(r.mistakes)&&r.mistakes>=0&&r.mistakes<=9999);
 }
 export const historyStudyAuthorized=(p,events)=>validHistoryStudy(p?.historyStudy,p?.records)&&(p?.historyStudy===undefined||events?.includes("orientation-first-year")===true);
 export function historyStudyView(progress,id){
  const rec=validHistoryStudy(progress?.historyStudy,progress?.records)&&progress?.historyStudy?safeCopy(progress.historyStudy):empty();
  let index=HISTORY_STUDY_IDS.indexOf(id);if(index<0)index=HISTORY_STUDY_IDS.findIndex((l,i)=>progress?.records?.[l]?.stage>=3&&progress.records[l].stage<8&&!rec.verified[i]);
  if(index<0)index=HISTORY_STUDY_IDS.findIndex((l,i)=>progress?.records?.[l]?.stage>=3&&!rec.verified[i]);
- if(index<0)index=rec.verified[2]?2:rec.verified[1]?1:0;
+ if(index<0)index=Math.max(0,rec.verified.lastIndexOf(true));
  const n=count(rec.observed[index]),done=rec.verified[index],ready=progress?.records?.[HISTORY_STUDY_IDS[index]]?.stage>=3;
  return {...rec,index,id:HISTORY_STUDY_IDS[index],step:n+Number(done),total:4,done,ready,sources:HISTORY_STUDY[index].cards,
   objective:done?"Comparação didática verificada. Conclua a avaliação acadêmica.":!ready?"Estude as três primeiras etapas da aula de História.":n<3?"Leia presencialmente os três documentos ou réplicas nas mesas A, B e C; a ordem é livre ("+n+"/3).":"Compare as três fontes na mesa D, sem extrapolar a evidência."};

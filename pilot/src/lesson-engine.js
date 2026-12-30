@@ -44,6 +44,7 @@ export function normalizeLessonProgress(progress){
     let added=0;
     for(const l of LESSONS){
       const r=progress.records[l.id];
+      if(HISTORY_STUDY_IDS.slice(3).includes(l.id)&&r?.stage===8&&!validHistoryStudy(progress.historyStudy,progress.records))continue;
       if(l.id===DEFENSE_LESSON_ID&&!validDefensePractice(progress.defensePractice,{[l.id]:r}))continue;
       if(Object.hasOwn(records,l.id)||!validRecord(l,r)||!l.prerequisites.every(id=>find(id)&&records[id]?.stage===find(id).stages.length))continue;
       records[l.id]=recordCopy(r);added++;
