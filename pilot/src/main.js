@@ -2355,21 +2355,7 @@ function completePortalArrival(){
   advanceScheduleBlock();
   completeSchoolEventObjective("year1_arrival_ceremony", "arrive_at_portal");
   saveStory();saveProgress();updateStoryUI();
-    if(actor?.kind==="transfiguration-lab"&&academic?.transfigurationLab){
-      const lab=academic.transfigurationLab;
-      const result=applyTransfigurationAction(lessonProgress,{registered:arrivalDayClosed&&arrivalComplete(getDayState()),events:academicAccess.events,actorId:actor.id,room:activeRoom(),position:player.position,layout:lab.layout,isBlocked:isMovementBlocked,animating:lab.busy()});
-      if(result.handled){
-        if(result.changed&&!saveLessonProgress(result.progress))return speak("Não foi possível registrar a prática. Confira o armazenamento e tente novamente.");
-        if(result.changed){
-          if(result.action==="apply"||result.action==="restore"){
-            const bench=lab.layout.bench,targetX=result.target==="a"?bench.x-bench.w*.27:bench.x;
-            player.rotation.y=Math.atan2(targetX-player.position.x,bench.z-player.position.z);
-          }
-          lab.apply(result,performance.now());
-        }
-        return speak(result.message,result.practiceCompleted?"success":result.ok?null:"blocked",result.practiceCompleted?"Transfiguração · prática física verificada":result.ok?null:"Prática de Transfiguração");
-      }
-    }
+
   return true;
 }
 function interact() {
@@ -2395,6 +2381,21 @@ function interact() {
   if(socialDialogue(nearbyActor))return;
   if(academicId){
     const actor=nearbyActor;
+    if(actor?.kind==="transfiguration-lab"&&academic?.transfigurationLab){
+      const lab=academic.transfigurationLab;
+      const result=applyTransfigurationAction(lessonProgress,{registered:arrivalDayClosed&&arrivalComplete(getDayState()),events:academicAccess.events,actorId:actor.id,room:activeRoom(),position:player.position,layout:lab.layout,isBlocked:isMovementBlocked,animating:lab.busy()});
+      if(result.handled){
+        if(result.changed&&!saveLessonProgress(result.progress))return speak("Não foi possível registrar a prática. Confira o armazenamento e tente novamente.");
+        if(result.changed){
+          if(result.action==="apply"||result.action==="restore"){
+            const bench=lab.layout.bench,targetX=result.target==="a"?bench.x-bench.w*.27:bench.x;
+            player.rotation.y=Math.atan2(targetX-player.position.x,bench.z-player.position.z);
+          }
+          lab.apply(result,performance.now());
+        }
+        return speak(result.message,result.practiceCompleted?"success":result.ok?null:"blocked",result.practiceCompleted?"Transfiguração · prática física verificada":result.ok?null:"Prática de Transfiguração");
+      }
+    }
     if(actor?.kind==="defense-practice"&&academic?.defensePractice){
       const world=academic.defensePractice,context=()=>({registered:arrivalDayClosed&&arrivalComplete(getDayState()),events:academicAccess.events,actorId:actor.id,room:activeRoom(),position:player.position,layout:world.layout,isBlocked:isMovementBlocked});
       const result=applyDefensePracticeAction(lessonProgress,context());

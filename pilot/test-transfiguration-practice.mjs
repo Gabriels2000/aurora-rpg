@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {NullEngine,Scene,VertexBuffer,TransformNode} from "@babylonjs/core";
 import {TRANSFIG_EXERCISES,TRANSFIG_ACTORS,TRANSFIG_SECTOR,transfigurationLabLayout,transfigurationPracticeView,applyTransfigurationAction,validTransfigurationPractice} from "./src/transfiguration-practice.js";
 import {academicPlan,academicBlocked,makeAcademicSector} from "./src/academic-sectors.js";
@@ -7,6 +8,12 @@ import {LESSONS,emptyLessonProgress,normalizeLessonProgress,isValidLessonProgres
 import {createClassroomFormSpecimens} from "./src/lote8-form-specimen.js";
 import {validatePortableJourney} from "./src/journey.js";
 import {quickSpellAvailability} from "./src/quick-spells.js";
+// Browser integration fence: the action must be dispatched from the academic
+// interaction handler, never from the unrelated arrival portal action.
+const mainSource=readFileSync(new URL("./src/main.js",import.meta.url),"utf8");
+const arrivalStart=mainSource.indexOf("function completePortalArrival(){"),interactStart=mainSource.indexOf("function interact() {"),dispatch=mainSource.indexOf('if(actor?.kind==="transfiguration-lab"&&academic?.transfigurationLab)');
+assert(arrivalStart>=0&&interactStart>arrivalStart&&dispatch>interactStart&&dispatch<mainSource.indexOf("function getArrivalLumenContext()"));
+assert(!mainSource.slice(arrivalStart,interactStart).includes("applyTransfigurationAction("));
 const story={version:1,questStep:6,registration:5,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],actionDay:2,actionBlockIndex:0,arrivalDayClosed:true};
 const wallet={version:1,cutsceneCompleted:true,studentCoins:0,inventory:[]};
 const granted=grantAcademicAccess(emptyAcademicAccess(),{...story,prepared:true},{sectorId:"academic-floor-2",actorId:"academic-info-orientacao_academica"});assert(granted.changed);
