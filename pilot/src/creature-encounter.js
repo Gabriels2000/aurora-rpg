@@ -17,13 +17,18 @@ export const CORUJALUME_ID='corujalume';
 const OWL_EVENTS=F(['perch','flight','recorded']);
 const recordValid=(r,events)=>Array.isArray(r)&&r.length>=1&&r.length<=events.length&&r.every((id,i)=>id===events[i]);
 export const corujalumeEligible=f=>f?.registered===true&&f?.corujalumeStudy===true&&f?.accessEvents?.includes('orientation-first-year')===true&&f?.accessEvents?.includes('library-guidance')===true;
-export const validCreatureEncounters=r=>r===undefined||plain(r)&&r.version===1&&[2,3].includes(Object.keys(r).length)&&Object.keys(r).every(k=>['version','lumifelis','corujalume'].includes(k))&&(r.lumifelis!==undefined||r.corujalume!==undefined)&&(r.lumifelis===undefined||recordValid(r.lumifelis,EVENTS))&&(r.corujalume===undefined||recordValid(r.corujalume,OWL_EVENTS));
-export const creatureEncountersCoherent=(r,f)=>validCreatureEncounters(r)&&(r===undefined||(!r.lumifelis||creatureEncounterEligible(f))&&(!r.corujalume||corujalumeEligible(f)));
-export const creatureEncountersClone=(r,f)=>creatureEncountersCoherent(r,f)&&r?{version:1,...(r.lumifelis?{lumifelis:[...r.lumifelis]}:{}),...(r.corujalume?{corujalume:[...r.corujalume]}:{})}:undefined;
-export function salvageCreatureEncounters(r,f){if(!plain(r)||r.version!==1)return undefined;const o={version:1};if(recordValid(r.lumifelis,EVENTS)&&creatureEncounterEligible(f))o.lumifelis=[...r.lumifelis];if(recordValid(r.corujalume,OWL_EVENTS)&&corujalumeEligible(f))o.corujalume=[...r.corujalume];return Object.keys(o).length>1?o:undefined;}
+export const PIRILAMPO_ID='pirilampo-real';
+const FIREFLY_EVENTS=F(['three-visible','two-visible','recorded']);
+export const pirilampoEligible=f=>f?.registered===true&&f?.pirilampoStudy===true&&f?.accessEvents?.includes('botany-orientation')===true;
+const schema=F({lumifelis:[EVENTS,creatureEncounterEligible],corujalume:[OWL_EVENTS,corujalumeEligible],pirilampo:[FIREFLY_EVENTS,pirilampoEligible]});
+export const validCreatureEncounters=r=>r===undefined||plain(r)&&r.version===1&&Object.keys(r).length>=2&&Object.keys(r).every(k=>k==='version'||Object.hasOwn(schema,k)&&recordValid(r[k],schema[k][0]));
+export const creatureEncountersCoherent=(r,f)=>validCreatureEncounters(r)&&(r===undefined||Object.entries(schema).every(([k,[,eligible]])=>!r[k]||eligible(f)));
+export const creatureEncountersClone=(r,f)=>creatureEncountersCoherent(r,f)&&r?salvageCreatureEncounters(r,f):undefined;
+export function salvageCreatureEncounters(r,f){if(!plain(r)||r.version!==1)return undefined;const o={version:1};for(const [k,[events,eligible]] of Object.entries(schema))if(recordValid(r[k],events)&&eligible(f))o[k]=[...r[k]];return Object.keys(o).length>1?o:undefined;}
 export const creatureEncounterStage=r=>validCreatureEncounters(r)?r?.lumifelis?.length??0:0;
 export const corujalumeStage=r=>validCreatureEncounters(r)?r?.corujalume?.length??0:0;
-export const creatureEncounterNotes=r=>[...(creatureEncounterStage(r)===3?[{id:LUMIFELIS_ID,title:'Lumifelis',place:'Reserva Botânica',detail:'Observado nos dois pontos seguros da trilha, com deslocamento registrado. Não houve contato, captura ou identificação de poderes.'}]:[]),...(corujalumeStage(r)===3?[{id:CORUJALUME_ID,title:'Corujalume',place:'Patamar superior do Corujal',detail:'Observado em repouso e em um voo curto com retorno ao poleiro. Não houve captura, favor de correspondência, vínculo ou poder concedido.'}]:[])];
+export const pirilampoStage=r=>validCreatureEncounters(r)?r?.pirilampo?.length??0:0;
+export const creatureEncounterNotes=r=>[...(creatureEncounterStage(r)===3?[{id:LUMIFELIS_ID,title:'Lumifelis',place:'Reserva Botânica',detail:'Observado nos dois pontos seguros da trilha, com deslocamento registrado. Não houve contato, captura ou identificação de poderes.'}]:[]),...(corujalumeStage(r)===3?[{id:CORUJALUME_ID,title:'Corujalume',place:'Patamar superior do Corujal',detail:'Observado em repouso e em um voo curto com retorno ao poleiro. Não houve captura, favor de correspondência, vínculo ou poder concedido.'}]:[]),...(pirilampoStage(r)===3?[{id:PIRILAMPO_ID,title:'Pirilampo-real',place:'Reserva Botânica · caminho do lago',detail:'Três sinais luminosos observados na primeira marca e dois na segunda. Regiões ocultas não foram contadas; nenhum espécime recolhido.'}]:[])];
 const choices=F([{id:'contact',label:'Aproximação e vínculo confirmados.'},{id:'observed',label:'Duas posições e deslocamento observados; sem contato ou vínculo.'},{id:'power',label:'Poder arcano identificado pelo formato.'}]);
 function clear(a,b,blocked){const n=Math.max(1,Math.ceil(dist(a,b)/.12));for(let i=0;i<=n;i++){const t=i/n;if(blocked(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t))return false;}return true;}
 export function creatureEncounterAction(record,f,action,{blocked,visible,settled,creaturePosition}={}){
@@ -68,4 +73,26 @@ export function corujalumeAction(record,f,action,{blocked,height,owl,replayLande
  if(action.type==='observe')return reply('O que a observação comprovou?',{choices:options});
  if(action.type!=='answer'||!options.some(c=>c.id===action.choice))return no;
  if(action.choice!=='flight')return reply('Apenas repouso e voo foram demonstrados; não houve vínculo ou uso mágico.',{choices:options});return change('Corujalume registrado no bestiário. Nenhum vínculo ou autorização de correspondência concedidos.');
+}
+
+// Two distinct live observation positions, not a timed memory quiz. The
+// visible number is derived from the mounted moving group and never from a
+// button alone; the hidden region is deliberately not extrapolated.
+export const PIRILAMPO_MARKS=F([
+ F({id:'pirilampo-first',kind:'creature-encounter',label:'Pirilampo-real · observar sinais A',x:0,z:-41,radius:.72}),
+ F({id:'pirilampo-second',kind:'creature-encounter',label:'Pirilampo-real · observar sinais B',x:0,z:-43.1,radius:.72}),
+ F({id:'pirilampo-report',kind:'creature-encounter',label:'Pirilampo-real · registrar observação',x:0,z:-45.6,radius:.72})
+]);
+export const PIRILAMPO_GROUPS=F([F({x:1.3,z:-41,count:3}),F({x:1.15,z:-43.1,count:2})]);
+const COUNT_CHOICES=F([F({id:'two',label:'Dois sinais visíveis'}),F({id:'three',label:'Três sinais visíveis'}),F({id:'all',label:'A população inteira foi vista'})]);
+const REPORT_CHOICES=F([F({id:'total',label:'São exatamente cinco indivíduos.'}),F({id:'limits',label:'Três sinais em A, dois em B; total da população desconhecido.'}),F({id:'catch',label:'Recolher os indivíduos para confirmar.'})]);
+export function pirilampoAction(record,f,action,{blocked,observation}={}){
+ const no={handled:false,changed:false,record},i=pirilampoStage(record),a=PIRILAMPO_MARKS[i],p=action?.position;
+ if(!a||!pirilampoEligible(f)||!creatureEncountersCoherent(record,f)||action?.room!=='garden'||action.actor!==a.id||![p?.x,p?.y,p?.z].every(Number.isFinite)||Math.abs(p.y)>.25||typeof blocked!=='function'||dist(p,a)>a.radius||!clear(p,a,blocked))return no;
+ const reply=(message,extra={})=>({...no,handled:true,message,...extra}),choices=i<2?COUNT_CHOICES:REPORT_CHOICES;
+ if(i<2){const group=PIRILAMPO_GROUPS[i];if(observation?.stage!==i||observation.count!==group.count||!observation.visible||!clear(p,group,blocked))return reply('Permaneça na marca e observe os sinais luminosos antes de anotar.');}
+ if(action.type==='observe')return reply(i<2?'Quantos sinais luminosos distintos você observa na marca?':'O que as duas contagens realmente demonstraram?',{choices});
+ if(action.type!=='answer'||!choices.some(c=>c.id===action.choice))return no;
+ const expected=['three','two','limits'][i];if(action.choice!==expected)return reply('Conte somente os sinais visíveis nesta posição. Não presuma quantos indivíduos existem.',{choices});
+ return reply(i===0?'Primeira contagem registrada. Caminhe até a segunda marca.':i===1?'Segunda contagem registrada. Vá à ficha na entrada da ponte.':'Pirilampo-real registrado no bestiário sem captura ou coleta.',{changed:true,record:{...(record??{version:1}),pirilampo:FIREFLY_EVENTS.slice(0,i+1)},completed:i===2});
 }

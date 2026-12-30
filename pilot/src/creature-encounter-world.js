@@ -14,3 +14,22 @@ export function mountLumifelisEncounter(scene,parent,blocked,stage,eligible){
  function update(position,now){if(disposed)return;status=motion.update(position,now);near=Math.hypot(position.x-status.position.x,position.z-status.position.z)<13;root.position.set(status.position.x,0,status.position.z);root.rotation.y=status.yaw;root.setEnabled(status.available&&near);const a=LUMIFELIS_MARKS[status.stage];marker.setEnabled(!!a&&status.available&&near&&(status.stage===2||status.visible&&status.settled));if(a)marker.position.set(a.x,.045,a.z);}
  return {refresh,update,get actors(){const a=LUMIFELIS_MARKS[status.stage];return a&&status.available&&near&&(status.stage===2||status.visible&&status.settled)?[a]:[];},status:()=>({...status,proxy:true,active:root.isEnabled()}),dispose(){disposed=true;root.dispose(false,false);marker.dispose();mat.dispose();markerMat.dispose();}};
 }
+
+import {PIRILAMPO_MARKS,PIRILAMPO_GROUPS} from './creature-encounter.js';
+// Original simplified live sprites as 3D emissive faceted insects. One
+// shared material, one batch per group, one active; never a dynamic light.
+export function mountPirilampoEncounter(scene,parent,blocked,initialStage,initialEligible,reducedMotion=false){
+ if([...PIRILAMPO_MARKS,...PIRILAMPO_GROUPS].some(a=>blocked(a.x,a.z)))return null;
+ const root=new TransformNode('Pirilampo-real · observação viva',scene);root.parent=parent;
+ const mat=new StandardMaterial('Pirilampo-real · material emissivo compartilhado',scene);mat.diffuseColor=new Color3(.75,.70,.27);mat.emissiveColor=new Color3(.70,.60,.12);mat.specularColor=Color3.Black();
+ const groups=PIRILAMPO_GROUPS.map((g,index)=>{const pieces=[];for(let i=0;i<g.count;i++){const m=MeshBuilder.CreateSphere('Pirilampo · sinal',{diameter:.22,segments:5},scene);m.position.set((i-(g.count-1)/2)*.54,.83+(i%2)*.13,(i%2)*.31);m.scaling.set(.85,1,1.2);m.computeWorldMatrix(true);pieces.push(m);}const mesh=Mesh.MergeMeshes(pieces,true,true);mesh.name='Pirilampo · grupo '+index;mesh.parent=root;mesh.material=mat;mesh.isPickable=false;mesh.setEnabled(false);return mesh;});
+ const marker=MeshBuilder.CreateDisc('Marca de observação do pirilampo',{radius:.25,tessellation:12},scene);marker.parent=root;marker.rotation.x=Math.PI/2;marker.material=mat;marker.isPickable=false;marker.setEnabled(false);
+ let stage=initialStage,eligible=initialEligible,visible=false,near=false,disposed=false;
+ const status=()=>({stage,available:eligible,visible,count:visible?PIRILAMPO_GROUPS[stage]?.count??0:0,proxy:true});
+ function refresh(s,e){stage=s;eligible=e;visible=false;groups.forEach(m=>m.setEnabled(false));}
+ function update(p,now){if(disposed)return;const a=PIRILAMPO_MARKS[stage];near=!!a&&Math.hypot(p.x-a.x,p.z-a.z)<8;const g=PIRILAMPO_GROUPS[stage];visible=!!g&&eligible&&near;
+  groups.forEach((m,i)=>{m.setEnabled(visible&&stage===i);if(m.isEnabled()){const q=PIRILAMPO_GROUPS[i];m.position.set(q.x,reducedMotion?0:Math.sin(now*.002)*.10,q.z);m.rotation.y=reducedMotion?0:Math.sin(now*.001)*.12;}});
+  marker.setEnabled(eligible&&near);if(a)marker.position.set(a.x,.045,a.z);
+ }
+ return {refresh,update,status,get actors(){const a=PIRILAMPO_MARKS[stage];return a&&eligible&&near?[a]:[];},dispose(){disposed=true;root.dispose(false,false);mat.dispose();}};
+}

@@ -1,5 +1,5 @@
-import {creatureEncounterEligible,creatureEncounterStage,creatureEncounterAction,corujalumeEligible,corujalumeStage,corujalumeAction} from "./creature-encounter.js";
-import {mountLumifelisEncounter} from "./creature-encounter-world.js";
+import {creatureEncounterEligible,creatureEncounterStage,creatureEncounterAction,corujalumeEligible,corujalumeStage,corujalumeAction,pirilampoEligible,pirilampoStage,pirilampoAction} from "./creature-encounter.js";
+import {mountLumifelisEncounter,mountPirilampoEncounter} from "./creature-encounter-world.js";
 import {REFLECTION_ACTORS,reflectionReady,reflectionAction} from "./journey-reflection.js";
 import {competencyGuideReady,competencyGuideLayout,competencyGuideAction} from "./competency-guide.js";
 import {mountCompetencyGuide} from "./competency-guide-world.js";
@@ -1326,7 +1326,7 @@ function saveLessonProgress(next){
     academic?.visualRhythm?.refresh(next);
     academic?.historyStudy?.refresh(next);
     academic?.creatureStudy?.refresh(next);
-    garden?.lumifelis?.refresh(creatureEncounterStage(narrativeProgress.creatureEncounters),creatureEncounterEligible(getNarrativeFacts()));
+    garden?.lumifelis?.refresh(creatureEncounterStage(narrativeProgress.creatureEncounters),creatureEncounterEligible(getNarrativeFacts()));garden?.pirilampo?.refresh(pirilampoStage(narrativeProgress.creatureEncounters),pirilampoEligible(getNarrativeFacts()));
     corujal?.refreshEncounter(corujalumeStage(narrativeProgress.creatureEncounters),corujalumeEligible(getNarrativeFacts()));
     if(garden?.interactionActors)garden.interactionActors=[...garden.interactionActors.filter(a=>a.kind!=="herbology-practice"),...herbologyActors(HERBOLOGY_LAYOUT,next)];
     academic?.astronomyPractice?.refresh(next,next.astronomyPractice?.quarter!==undefined&&next.astronomyPractice.quarter!==academic.astronomyPractice.status().practice.quarter);
@@ -1347,7 +1347,7 @@ function saveNarrativeProgress(next,block=actionBlockIndex){
     const minute=block===actionBlockIndex?actionMinute:0;
     localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({...nextStory,actionMinute:minute}));
     if(block!==actionBlockIndex)actionMinuteCarry=0;actionMinute=minute;
-    narrativeProgress=next;actionBlockIndex=block;calendarProgress=nextCalendar;garden?.lumifelis?.refresh(creatureEncounterStage(next.creatureEncounters),creatureEncounterEligible(getNarrativeFacts()));corujal?.refreshEncounter(corujalumeStage(next.creatureEncounters),corujalumeEligible(getNarrativeFacts()));refreshResearchGlyphs();refreshArchiveWorld(academic);narrativeUI?.refresh();renderScheduleBlock();applyResearchNight();updateStoryUI();return true;
+    narrativeProgress=next;actionBlockIndex=block;calendarProgress=nextCalendar;garden?.lumifelis?.refresh(creatureEncounterStage(next.creatureEncounters),creatureEncounterEligible(getNarrativeFacts()));garden?.pirilampo?.refresh(pirilampoStage(next.creatureEncounters),pirilampoEligible(getNarrativeFacts()));corujal?.refreshEncounter(corujalumeStage(next.creatureEncounters),corujalumeEligible(getNarrativeFacts()));refreshResearchGlyphs();refreshArchiveWorld(academic);narrativeUI?.refresh();renderScheduleBlock();applyResearchNight();updateStoryUI();return true;
   }catch{return false;}
 }
 function saveStory() {
@@ -1602,10 +1602,11 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
     sector.exterior=makeCastleExterior(scene,{sector:"garden",parent:sector.root});
     sector.castleMagic=mountCastleMagic(scene,sector.root,"garden",{reducedMotion:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true});
     sector.lumifelis=mountLumifelisEncounter(scene,sector.root,gardenBlocked,creatureEncounterStage(narrativeProgress.creatureEncounters),creatureEncounterEligible(getNarrativeFacts()));
+    sector.pirilampo=mountPirilampoEncounter(scene,sector.root,gardenBlocked,pirilampoStage(narrativeProgress.creatureEncounters),pirilampoEligible(getNarrativeFacts()),window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true);
     sector.castleMagic.refresh(narrativeProgress.castleMagic);sector.interactionActors=[...gardenActors,...sector.castleMagic.actors,...HERBARIUM_ACTORS,...herbologyActors(HERBOLOGY_LAYOUT,lessonProgress)];
     const services=mountSchoolPopulation(scene,sector.root,{area:"garden",routes:canVisitGarden()?GARDEN_TEACHING_ROUTES:[],serviceRoutes:serviceRoutesFor({sector:"garden",blocked:gardenBlocked,authorized:canVisitGarden()}),blocked:gardenBlocked,getClock:()=>({actionDay,actionBlockIndex,registered:arrivalDayClosed&&registration===5}),includeGhost:false,includeFloatingTome:false});
     sector.serviceStatus=()=>services.snapshot();sector.lifeStatus=()=>services.snapshot();sector.socialActors=()=>services.socialActors();sector.engageCitizen=(id,pos)=>services.engageCitizen(id,pos);sector.releaseCitizen=()=>services.releaseCitizen();sector.updateServices=(position,now)=>services.update(position,now*.001);
-    const dispose=sector.dispose.bind(sector);sector.dispose=()=>{services.dispose();sector.lumifelis?.dispose();sector.castleMagic.dispose();sector.exterior.dispose();sector.research.dispose();return dispose();};return sector;
+    const dispose=sector.dispose.bind(sector);sector.dispose=()=>{services.dispose();sector.lumifelis?.dispose();sector.pirilampo?.dispose();sector.castleMagic.dispose();sector.exterior.dispose();sector.research.dispose();return dispose();};return sector;
   });
   if(destination&&!residence)residence=sectorManager.load(destination.sector,()=>{
     const sector=makeHouseResidence(scene,destination.id,privateWing),blocked=(x,z)=>residenceBlocked(destination.id,x,z,privateWing);
@@ -2200,6 +2201,14 @@ function lumifelisDialogue(actor,choice=null){
  if(r.changed&&!saveNarrativeProgress({...narrativeProgress,creatureEncounters:r.record}))return speak("Não foi possível guardar a observação."),true;
  speak(r.message,r.completed?"success":null,"Observação · Lumifelis");
  if(r.choices){const group=document.createElement("div");group.id="narrativeChoices";group.style.cssText="display:grid;gap:7px";for(const c of r.choices){const b=document.createElement("button");b.type="button";b.dataset.creatureEncounterAnswer=c.id;b.textContent=c.label;b.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";b.onclick=()=>{if(dialogOpen&&garden?.lumifelis===world&&nearbyActor?.id===actor.id)lumifelisDialogue(actor,c.id);};group.append(b);}dialog.insertBefore(group,document.getElementById("dialogClose"));}return true;
+}
+function pirilampoDialogue(actor,choice=null){
+ const world=garden?.pirilampo;if(!gardenActive||!world||actor?.kind!=="creature-encounter"||nearbyActor?.id!==actor.id)return false;
+ const status=world.status(),r=pirilampoAction(narrativeProgress.creatureEncounters,getNarrativeFacts(),{actor:actor.id,room:activeRoom(),position:player.position,type:choice?"answer":"observe",choice},{blocked:gardenBlocked,observation:status});
+ if(!r.handled)return false;
+ if(r.changed&&!saveNarrativeProgress({...narrativeProgress,creatureEncounters:r.record}))return speak("Não foi possível guardar a observação."),true;
+ speak(r.message,r.completed?"success":null,"Observação · Pirilampo-real");
+ if(r.choices){const group=document.createElement("div");group.id="narrativeChoices";group.style.cssText="display:grid;gap:7px";for(const c of r.choices){const b=document.createElement("button");b.type="button";b.dataset.pirilampoAnswer=c.id;b.textContent=c.label;b.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";b.onclick=()=>{if(dialogOpen&&garden?.pirilampo===world&&nearbyActor?.id===actor.id)pirilampoDialogue(actor,c.id);};group.append(b);}dialog.insertBefore(group,document.getElementById("dialogClose"));}return true;
 }
 function creatureStudyDialogue(actor,action={type:"interact"}){
  const world=academic?.creatureStudy;
@@ -3018,7 +3027,7 @@ function interact() {
     return speak(nearbyActor?.message||"Claustro dos Arcos • Siga as galerias ou volte pelo arco sul.");
   }
   if(gardenActive){
-    if(lumifelisDialogue(nearbyActor))return;
+    if(lumifelisDialogue(nearbyActor)||pirilampoDialogue(nearbyActor))return;
     if(herbologyDialogue({type:"interact"}))return;
     if(herbariumDialogue({type:"interact"}))return;
     const fieldNote=recordGreenhouseFieldNote(nearbyActor);
@@ -3415,6 +3424,7 @@ window.__auroraDebug = {
   getRuneCorrectionStatus(){return academic?.runeCorrection?.status()??null;},
   getHistoryReviewStatus(){return academic?.historyReview?.status()??null;},
   getCreatureStudyStatus(){return academic?.creatureStudy?.status()??null;},
+  getPirilampoStatus(){return gardenActive?garden?.pirilampo?.status()??null:null;},
   getLumifelisStatus(){return gardenActive?garden?.lumifelis?.status()??null:null;},
   getCorujalumeStatus(){return corujalActive?corujal?.encounterStatus()??null:null;},
   getHistoryStudyStatus(){return academic?.historyStudy?.status()??null;},
@@ -4057,10 +4067,10 @@ scene.onBeforeRenderObservable.add(() => {
   updateLumen(now,dt);
   updateTemporus(pauseMovement||dialogOpen?0:dt,now);
   if (frameCount % 6 === 0) {renderMiniMap();hybridCameraMenu?.refresh();}
-  if(gardenActive)garden?.lumifelis?.update(player.position,now);
+  if(gardenActive){garden?.lumifelis?.update(player.position,now);garden?.pirilampo?.update(player.position,now);}
   nearbyActor = null;
   const verticalActor=inside&&atriumSurfaceId?atriumDoorAvailable(atriumSurfaceId,player.position.x,player.position.z,getAcademicState()):null;
-  const baseActors=inside&&atriumSurfaceId?(verticalActor?[verticalActor]:[]):corujalActive?[...corujalPlan.actors,...(corujal?.encounterActors??[])]:ceremonyActive?ceremonyPlan.actors:academicId?academicLocalActors():residenceHouse?residenceInteractions(residenceHouse,privateWingFor(residenceHouse)):districtId?districtById(districtId).actors:cloisterActive?cloisterActors:gardenActive?[...(garden?.interactionActors||gardenActors),...(garden?.lumifelis?.actors??[])]:inside?activeHallInteractionActors():storyActors;
+  const baseActors=inside&&atriumSurfaceId?(verticalActor?[verticalActor]:[]):corujalActive?[...corujalPlan.actors,...(corujal?.encounterActors??[])]:ceremonyActive?ceremonyPlan.actors:academicId?academicLocalActors():residenceHouse?residenceInteractions(residenceHouse,privateWingFor(residenceHouse)):districtId?districtById(districtId).actors:cloisterActive?cloisterActors:gardenActive?[...(garden?.interactionActors||gardenActors),...(garden?.lumifelis?.actors??[]),...(garden?.pirilampo?.actors??[])]:inside?activeHallInteractionActors():storyActors;
   const preferredId=inside&&!atriumSurfaceId&&registration<5?errands[registration]?.target:null;
   nearbyActor=contextualActor(temporusInteractionActors(researchInteractionActors(baseActors,frameCount)),player.position,{
     preferredId,blocked:isMovementBlocked,eligible:actor=>actor.kind!=="grand-stair-landing"||grandStairLandingAvailable(actor,player.position.x,player.position.z)
