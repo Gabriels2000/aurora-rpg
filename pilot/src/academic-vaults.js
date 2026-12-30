@@ -1,3 +1,4 @@
+import {fanlight} from "./academic-fanlights.js";
 import {Camera,Color3,Mesh,StandardMaterial,VertexData} from "@babylonjs/core";
 
 // Upper masonry follows the authoritative segments, including door gaps.
@@ -56,6 +57,16 @@ export function vaultGeometry(plan){
       }
     }
     block(x,high+.1,z,w+.1,.25,d+.1,celestial?"#172843":library?"#69472f":"#596474");
+    const glass=library?["9b4052","367e83","c78748"]:celestial?["575797","3c9da4","edbe75"]:
+      banquet?["335575","b15a52","cf984d"]:r.kind==="health"?["91d6c1","6693ac","efe3be"]:
+      ["356d85","9c4558","68aa9d","ce984b"];
+    const radius=high>top?1.62:1.04;
+    const center=high>top?7.65:4.47;
+    for(const offset of (r.wide?[-.29,0,.29]:[-.21,.21])){
+      const px=x+w*offset;
+      fanlight({pos,norm,colors,idx},px,center,r.minZ+.21,radius,glass);
+      block(px,center-radius*1.14,r.minZ+.29,2.35*radius,.14,.42,oak);
+    }
     const bays=Math.ceil(d/(library?4:5));
     for(let i=0;i<bays;i++){
       const zz=r.minZ+(i+.5)*d/bays;

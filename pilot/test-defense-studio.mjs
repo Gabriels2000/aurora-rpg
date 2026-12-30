@@ -10,7 +10,7 @@ import {createDefenseCast} from "./src/defense-cast.js";
 import {defenseFeedback} from "./src/defense-feedback.js";
 const scene=new Scene(new Engine(document.querySelector("canvas"),true,{preserveDrawingBuffer:true}));
 scene.clearColor=new Color4(.055,.09,.15,1);
-const camera=new ArcRotateCamera("studio",Math.PI*.5,1.47,4.46,Vector3.Zero(),scene);
+const camera=new ArcRotateCamera("studio",Math.PI*.5,1.47,5.65,Vector3.Zero(),scene);
 camera.fov=.62;
 new HemisphericLight("sky",new Vector3(0,1,1),scene).intensity=.94;
 new DirectionalLight("rim",new Vector3(-1,-1,-1),scene).intensity=.65;
@@ -18,7 +18,7 @@ const items=["book","instrument","armor","winged"].map(kind=>({kind,cast:createD
 const ui=defenseFeedback(scene,null,document.body);
 window.draw=i=>{
  const phase=["idle","flight","telegraph","charge","impact","stunned","neutralized"][Math.floor(i/8)];
- items.forEach(({kind,cast},j)=>cast.draw({kind,position:new Vector3((1.5-j)*1.19,0,0),seconds:i/12,yaw:.21*Math.sin(i/8),progress:i%8/7,phase}));
+ items.forEach(({kind,cast},j)=>cast.draw({kind,position:new Vector3([2.37,1.06,-.36,-2.04][j],0,0),seconds:i/12,yaw:.21*Math.sin(i/8),progress:i%8/7,phase}));
  scene.render();
  return document.querySelector("canvas").toDataURL();
 };

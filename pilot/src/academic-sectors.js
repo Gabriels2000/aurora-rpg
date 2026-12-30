@@ -1,3 +1,4 @@
+import studyModels from "./defense-cast.json" with {type:"json"};
 import {mountAcademicVaults} from "./academic-vaults.js";
 import {MAINTENANCE_ROOM} from "./maintenance-license.js";
 import {mountPotionLabEnvelope} from "./potion-lab-envelope.js";
@@ -1047,7 +1048,27 @@ export function makeAcademicSector(scene,id,state={}){
         }else if(f.kind==="reading"){
           const archive=kind==="archive",cartography=rid.includes("cartografia"),creatures=rid.includes("criaturas");
           if(creatures){
-            taper(leaf,x,h+.28,z,.16,.60,.50,7);taper(wine,x+w*.26,h+.20,z+.20,.13,.35,.36,7);
+            if(i===0){
+              // Inert scale model from the same Blender source as the flight rig.
+              // The plinth and rails stay inside the existing solid reading table.
+              const size=Math.min(.72,w*.39,d*.68);
+              const pigments={"25213d":dark,d69b4b:brass,"6be8d9":glow,"32647a":cloth,"449391":leaf};
+              const cy=h+.48+size*.28;
+              cyl(brass,x,h+.2,z,size*.54,.08,10);
+              cyl(brass,x,h+.36,z,.042,.30,6);
+              for(const [,tone,vertices,faces] of studyModels.winged){
+                const indices=[];
+                for(let k=0;k<faces.length;k+=3)indices.push(faces[k],faces[k+2],faces[k+1]);
+                hallArtMesh(pigments[tone],vertices.map(v=>v*size),indices,x,cy,z,size);
+              }
+              for(const sign of [-1,1]){
+                box(brass,x,h+.23,z+sign*d*.37,w*.8,.05,.035);
+                box(wood,x+sign*w*.39,h+.23,z,.038,.05,d*.75);
+              }
+              mark(r,"winged-study-model");
+            }else{
+              taper(leaf,x,h+.28,z,.16,.60,.50,7);taper(wine,x+w*.26,h+.20,z+.20,.13,.35,.36,7);
+            }
             box(dark,x,h+.09,z,w*.82,.15,d*.80);if(i<2)observationComposition("field-specimen-record",f,r);mark(r,"natural-history-specimens");
           }else if(cartography){
             box(ivory,x,h+.065,z,w*.86,.10,d*.78);box(slate,x,h+.13,z,w*.55,.05,d*.47,0,Math.PI/4);
