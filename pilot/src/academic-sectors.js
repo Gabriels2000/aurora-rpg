@@ -1,3 +1,4 @@
+import {studyShelf} from "./study-objects.js";
 import {appendFundamental,mountFundamental} from "./scales/fundamental.js";
 import {trainingFittings,trainingBench,workshopStations} from "./training-fittings.js";
 import studyModels from "./defense-cast.json" with {type:"json"};
@@ -748,7 +749,18 @@ export function makeAcademicSector(scene,id,state={}){
   // not a seamless physical ascent. Their floor boundary is deliberately closed.
   for(let n=0;n<6;n++)box(stone,0,.105+n*.19,8.0+n*.36,3.4,.21+n*.38,.38);
   for(const side of [-1,1]){box(brass,side*1.85,.80,8.85,.12,.12,2.6,-.0,0,-.4);for(let n=0;n<3;n++)box(brass,side*1.85,.76+n*.25,8.0+n*.85,.10,1.2+n*.12,.10);}
-  function table(p,m=wood){box(m,p.x,p.h-.09,p.z,p.w,.18,p.d);for(const sx of [-1,1])for(const sz of [-1,1])box(dark,p.x+sx*(p.w*.4),p.h*.42,p.z+sz*(p.d*.4),.13,p.h*.84,.13);}
+  const shelfObjects={};
+  function table(p,m=wood){
+    const limit={"academic-floor-2":1,"academic-floor-4":1,"academic-floor-6":2}[id]??Infinity;
+    const renderShelf=Object.values(shelfObjects).reduce((n,a)=>n+a.length,0)<limit*5;
+    for(const item of renderShelf?studyShelf(p):[]){
+      const {x,y,z,w,h,d,mat,type}=item;
+      (shelfObjects[roomFor(p)?.id]??=[]).push(type);
+      box({wood,dark,brass}[mat],x,y,z,w,h,d);
+      if(type==="volume")box(ivory,x,y+h*.23,z,w+.003,.031,d+.008);
+      if(type==="arquivo"||type==="estojo")box(brass,x,y,z,w*.13,h+.01,d+.01);
+    }
+    box(m,p.x,p.h-.09,p.z,p.w,.18,p.d);for(const sx of [-1,1])for(const sz of [-1,1])box(dark,p.x+sx*(p.w*.4),p.h*.42,p.z+sz*(p.d*.4),.13,p.h*.84,.13);}
   function shelf(p){
     const alongZ=p.d>p.w,span=alongZ?p.d:p.w,base=alongZ?p.w:p.d;
     const tall=p.kind==="shelf"&&p.h>=2;
@@ -1440,6 +1452,6 @@ export function makeAcademicSector(scene,id,state={}){
     for(const batch of cutawayBatches)batch.setEnabled(!hide);
   }
   const viewObserver=cutawayBatches.length||magicEnvelope||basementEnvelope||potionEnvelope?scene.onBeforeRenderObservable.add(()=>updateCutaway()):null;
-  let disposed=false;const stats={id,rooms:p.rooms.length,batches:batches.length,triangles:batches.reduce((n,m)=>n+m.getTotalIndices()/3,0),surfaceTextures:textures.length,surfaceTextureBytes:Math.ceil(textures.length*128*128*4*4/3),cutawayBatches:cutawayBatches.length,roomDetailCompositions:detailByRoom,roomSetPieces:Object.fromEntries(Object.entries(artByRoom).map(([room,kinds])=>[room,[...kinds]]))};
+  let disposed=false;const stats={id,shelfObjects,rooms:p.rooms.length,batches:batches.length,triangles:batches.reduce((n,m)=>n+m.getTotalIndices()/3,0),surfaceTextures:textures.length,surfaceTextureBytes:Math.ceil(textures.length*128*128*4*4/3),cutawayBatches:cutawayBatches.length,roomDetailCompositions:detailByRoom,roomSetPieces:Object.fromEntries(Object.entries(artByRoom).map(([room,kinds])=>[room,[...kinds]]))};
   return {id,root,fundamental,plan:p,actors:p.actors,stats,transfigurationLab:formSpecimen?{...formSpecimen,layout:formLayout,actors:formLayout.actors}:null,ambientStatus:()=>ambient.snapshot(),magicEnvelopeStatus:()=>magicEnvelope?.snapshot()??null,potionEnvelopeStatus:()=>potionEnvelope?.snapshot()??null,basementEnvelopeStatus:()=>basementEnvelope?.snapshot()??null,updateView(position){fundamental?.update(position,performance.now());vaults?.update(scene.activeCamera);updateCutaway();const now=performance.now();if(position&&(ambientObjects.meshes.length||formSpecimen))ambient.update(position,now*.001,scene.activeCamera);formSpecimen?.update(now);},dispose(){if(disposed)return {disposed:true,remainingChildren:0};const rootChildrenBefore=root.getChildMeshes(false).length;disposed=true;if(viewObserver)scene.onBeforeRenderObservable.remove(viewObserver);ambient.dispose();formSpecimen?.dispose();ambientObjects.dispose();fundamental?.dispose();vaults?.dispose();magicEnvelope?.dispose();basementEnvelope?.dispose();potionEnvelope?.dispose();root.dispose(false,false);for(const m of groups.keys())if(!m.isDisposed)m.dispose(false,false);groups.clear();for(const texture of textures)texture.dispose();textures.length=0;return {disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
 }

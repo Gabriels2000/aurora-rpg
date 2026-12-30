@@ -1,3 +1,4 @@
+import {understory} from "./study-objects.js";
 // All teaching props are inert. Routing, save validation, labels and scenery
 // consume the same footprints. The old botanical beds stay in place.
 export const wings=[-1,1].map(side=>{
@@ -45,6 +46,15 @@ export function renderWing(wing,{box,cyl,ico,leaf,bench,sign,C}){
    }
    if(p.kind==="collection"){
      box(w,.48,d,x,.24,z,C.stone);box(w-.16,.12,d-.16,x,.5,z,C.soil);
+     for(const {x:px,z:pz,height:h} of understory(p,i,west)){
+       if(west){
+         cyl(h,.067,.096,px,.56+h/2,pz,C.stone,5);
+         cyl(.12,.054,.27,px,.60+h,pz,i%2?C.bloom:C.petal,6);
+       }else{
+         cyl(h,.14,.10,px,.56+h/2,pz,hue,5);
+         cyl(.105,.01,.14,px,.61+h,pz,"#dfc6ff",5);
+       }
+     }
      for(let j=0;j<5;j++){
        const px=x+(j-2)*.53,pz=z+(j%2?-.38:.36),h=.42+.17*((i+j)%4);
        cyl(h,.05,.08,px,.55+h/2,pz,C.fern,5);

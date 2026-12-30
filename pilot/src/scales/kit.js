@@ -40,6 +40,7 @@ export function buildScale(scene,plan,parent=null){
  const mat=new StandardMaterial(plan.id,scene);mat.specularColor.set(.065,.059,.045);mat.maxSimultaneousLights=3;
  const base=layer(scene,root,"Pavimento e instrumentos",mat),walls=layer(scene,root,"Cantaria",mat),front=layer(scene,root,"Fachada",mat),roof=layer(scene,root,"Cobertura",mat);
  const {box,cyl}=base,{year,accent,teachers,zones,height:H}=plan,X=plan.width/2,Z=plan.depth/2;
+ const supplies=[];
  const stops=[],obstacles=[],stairs=[],motions=[],seats=[];
  function reserve(x,z,w,d){obstacles.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});}
  function locale(target,x,z,yaw,y=0){
@@ -96,6 +97,12 @@ export function buildScale(scene,plan,parent=null){
  }
  function desk(x,z,yaw,i,y=0){
    const b=locale(base,x,z,yaw,y);
+   const side=(i+Math.round(x))%2?1:-1;
+   b(side*.51,1.09,-.15,.16,.16,.16,slate);
+   b(side*.51,1.19,-.15,.11,.045,.11,gold);
+   b(side*.51,1.34,-.15,.033,.36,.03,ivory,side*.28);
+   b(-side*.51,1.05,.05,.15,.08,.49,wood,0,.09);
+   supplies.push("tinteiro","pena","estojo");
    b(0,.94,0,1.51,.135,.85,oak);b(0,.72,-.32,1.38,.36,.11,wood);
    b(0,1.04,0,.61,.09,.42,pigments[i%5],0,.14);
    b(0,1.10,0,.53,.035,.37,ivory,0,.14);
@@ -109,6 +116,16 @@ export function buildScale(scene,plan,parent=null){
  }
  function table(x,z,yaw,i,y=0){
    const b=locale(base,x,z,yaw,y);
+   const shift=(i%2)*.08;
+   for(let k=0;k<3;k++){
+     const px=-1.27+shift+k*.3;
+     b(px,1.38,-.44,.21,.20,.24,pigments[(year+k)%5]);
+     b(px,1.51,-.44,.13,.06,.13,gold);
+     supplies.push("frasco");
+   }
+   b(1.47,1.33,.21,.27,.10,.69,teal);
+   b(1.47,1.39,.21,.23,.033,.64,ivory);
+   supplies.push("caderno");
    b(0,.59,0,3.2,1.18,1.34,wood);b(0,1.21,0,3.48,.14,1.56,oak);
    b(0,.58,.69,2.96,.83,.055,accent);b(0,.58,.75,.49,.49,.06,gold,.785);
    for(const u of [-1.53,1.53])b(u,.57,.71,.096,1.13,.11,gold);
@@ -316,5 +333,5 @@ export function buildScale(scene,plan,parent=null){
      if(t===1)m.started=null;
    }
  }
- return {root,stops,obstacles,stairs,seats,trigger,update,view,dispose(){root.dispose();mat.dispose();}};
+ return {root,supplies,stops,obstacles,stairs,seats,trigger,update,view,dispose(){root.dispose();mat.dispose();}};
 }
