@@ -291,8 +291,20 @@ let panoramaMode=null;
 let hybridCamera=null,hybridCameraMenu=null,magicReviewRuntime=null;
 const setOrtho = () => {
   if(magicReviewRuntime?.active){magicReviewRuntime.resize();return;}
-  if(hybridCamera?.ownsProjection)return;
-  const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
+  // Match the visible canvas, not an earlier render buffer. Native evidence
+  // and orientation changes can resize the backing buffer between RAFs.
+  const aspect = canvas.clientWidth>0&&canvas.clientHeight>0
+    ? canvas.clientWidth/canvas.clientHeight
+    : engine.getRenderWidth()/Math.max(1,engine.getRenderHeight());
+  if(hybridCamera?.ownsProjection){
+    // During projection blending preserve the vertical framing while matching
+    // the *current* aspect, even when the viewport changes mid-transition.
+    if(camera.mode===ArcRotateCamera.ORTHOGRAPHIC_CAMERA&&Number.isFinite(camera.orthoTop)){
+      camera.orthoRight=camera.orthoTop*aspect;
+      camera.orthoLeft=-camera.orthoRight;
+    }
+    return;
+  }
   const halfH = panoramaMode
     ? panoramaHalfHeight(panoramaMode.profile,aspect)
     : cameraHalfHeight(aspect,interiorCamera,cameraZoomScale);
@@ -302,6 +314,9 @@ const setOrtho = () => {
   camera.orthoRight = halfH * aspect;
 };
 setOrtho();
+// Babylon emits this synchronously for actual resolution changes, including
+// adaptive scale, native evidence frames and orientation. No per-frame DOM poll.
+engine.onResizeObservable.add(setOrtho);
 const cameraGestureControls=mountCameraControls({
   nearActive:()=>hybridCamera?.near===true,onNearZoom:value=>hybridCamera?.setZoom(value),onLook:(dx,dy)=>hybridCamera?.look(dx,dy),
   canvas,button:document.getElementById("cameraZoom"),
