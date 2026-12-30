@@ -1,3 +1,4 @@
+import {CORUJALUME_MARKS} from "./creature-encounter.js";
 // Original tower annex. No new spells, pet, correspondence, or calendar grants.
 // Three physical levels use a non-overlapping heightfield, so the existing
 // X/Z save and deterministic player collision remain authoritative.
@@ -179,13 +180,20 @@ export function makeCorujal(scene,{reducedMotion=false}={}){
    node.setEnabled(false);owls.push({node,head,wings,x,z,i});
  }
  let closeOwls=0,disposed=false,upperHidden=false,activeFlight=null,armed=true,completedFlights=0,flightPhase="perched",lastTime=0;
+ let encounterStage=0,encounterEnabled=false,observationLanded=false,upperNow=false;
+ const observationMark=MeshBuilder.CreateDisc('corujalume-observation-marker',{radius:.28,tessellation:12},scene);observationMark.parent=root;observationMark.rotation.x=Math.PI/2;observationMark.material=brass;observationMark.isPickable=false;observationMark.setEnabled(false);
+ function refreshEncounter(stage,enabled){encounterStage=stage;encounterEnabled=enabled;}
+ function requestObservationFlight(position){const a=CORUJALUME_MARKS[encounterStage];if(!encounterEnabled||encounterStage!==1||activeFlight||!position||position.y<5.75||!owls[0].node.isEnabled()||!a||corujalBlocked(position.x,position.z)||![CORUJALUME_MARKS[0],CORUJALUME_MARKS[1]].some(m=>Math.hypot(m.x-position.x,m.z-position.z)<=m.radius))return false;
+ observationLanded=false;activeFlight={owl:owls[0],start:lastTime,observation:true};armed=false;return true;}
+ const encounterStatus=()=>({enabled:encounterEnabled,stage:encounterStage,landed:observationLanded,canStart:encounterEnabled&&encounterStage===1&&upperNow&&!activeFlight,owl:{visible:upperNow&&owls[0].node.isEnabled(),perched:activeFlight?.owl!==owls[0]},proxy:true});
+
  function resetOwl(owl){owl.node.position.set(owl.x,7.53,owl.z);owl.node.rotation.y=owl.x<7?Math.PI/2:-Math.PI/2;owl.node.rotation.x=0;for(const w of owl.wings)w.node.rotation.z=0;}
  function updateView(position,now=0,cameraPosition=null){
    if(disposed)return;if(Number.isFinite(now))lastTime=now;
    const hide=!!cameraPosition&&cameraPosition.z<position.z-.7;if(hide!==upperHidden){upperHidden=hide;for(const m of cutaway)m.setEnabled(!hide);}
-   const upper=position.y>5.7;
+   const upper=position.y>5.7;upperNow=upper;const mark=CORUJALUME_MARKS[encounterStage];observationMark.setEnabled(!!mark&&encounterEnabled&&upper);if(mark)observationMark.position.set(mark.x,6.052,mark.z);
    if(!upper){if(activeFlight){resetOwl(activeFlight.owl);activeFlight=null;}if(position.y<3.8)armed=true;flightPhase="perched";}
-   if(upper&&armed&&!activeFlight&&!reducedMotion){
+   if(upper&&armed&&!activeFlight&&!reducedMotion&&!(encounterEnabled&&encounterStage<=1)){
      const near=owls.map(o=>({owl:o,d:Math.hypot(position.x-o.x,position.z-o.z)})).sort((a,b)=>a.d-b.d)[0];
      if(near.d<3.9){activeFlight={owl:near.owl,start:lastTime};armed=false;}
    }
@@ -195,16 +203,16 @@ export function makeCorujal(scene,{reducedMotion=false}={}){
      if(!show)continue;closeOwls++;
      owl.head.rotation.y=reducedMotion?0:.26*Math.sin(lastTime*.0012+owl.i);
      if(activeFlight?.owl===owl){
-       const t=clamp((lastTime-activeFlight.start)/OWL_FLIGHT_MS,0,1),pose=owlFlightPose(owl,t);
+       const t=clamp((lastTime-activeFlight.start)/OWL_FLIGHT_MS,0,1),pose=owlFlightPose(owl,reducedMotion&&activeFlight.observation?t===1?1:t>=.35?.5:0:t);
        owl.node.position.set(pose.x,pose.y,pose.z);owl.node.rotation.y=pose.yaw;owl.node.rotation.x=pose.pitch;
        for(const w of owl.wings)w.node.rotation.z=w.side*pose.wing;
        flightPhase=pose.phase;
-       if(t===1){resetOwl(owl);activeFlight=null;completedFlights++;flightPhase="perched";}
+       if(t===1){if(activeFlight.observation&&upper&&Math.hypot(position.x-owl.x,position.z-owl.z)<7.0)observationLanded=true;resetOwl(owl);activeFlight=null;completedFlights++;flightPhase="perched";}
      }else if(!reducedMotion){for(const w of owl.wings)w.node.rotation.z=w.side*.028*Math.sin(lastTime*.0017+owl.i);}
    }
  }
  const stats=()=>({room:CORUJAL_ID,batches:batches.length,owlDrawGroups:owls.reduce((n,o)=>n+o.node.getChildMeshes(false).length,0),triangles:root.getChildMeshes(false).reduce((n,m)=>n+m.getTotalIndices()/3,0),owls:owls.length,activeOwls:closeOwls,upperHidden,levels:3,flyingOwls:activeFlight?1:0,flightOwl:activeFlight?.owl.i??null,flightPhase,completedFlights,textureBytes:textures.length*128*128*4*4/3});
- return {id:CORUJAL_ID,root,plan:corujalPlan,actors,updateView,stats,dispose(){if(disposed)return {disposed:true,remainingChildren:0};disposed=true;const rootChildrenBefore=root.getChildMeshes(false).length;root.dispose(false,false);for(const m of materials)m.dispose(false,false);for(const t of textures)t.dispose();return {disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
+ return {id:CORUJAL_ID,root,plan:corujalPlan,actors,updateView,stats,refreshEncounter,requestObservationFlight,encounterStatus,get encounterActors(){const a=CORUJALUME_MARKS[encounterStage];return a&&encounterEnabled&&upperNow?[a]:[];},dispose(){if(disposed)return {disposed:true,remainingChildren:0};disposed=true;const rootChildrenBefore=root.getChildMeshes(false).length;root.dispose(false,false);for(const m of materials)m.dispose(false,false);for(const t of textures)t.dispose();return {disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
 }
 
 // A visible original door relief sits on the existing orientation west wall.

@@ -1,4 +1,4 @@
-import {creatureEncounterEligible,creatureEncounterStage,creatureEncounterAction} from "./creature-encounter.js";
+import {creatureEncounterEligible,creatureEncounterStage,creatureEncounterAction,corujalumeEligible,corujalumeStage,corujalumeAction} from "./creature-encounter.js";
 import {mountLumifelisEncounter} from "./creature-encounter-world.js";
 import {REFLECTION_ACTORS,reflectionReady,reflectionAction} from "./journey-reflection.js";
 import {competencyGuideReady,competencyGuideLayout,competencyGuideAction} from "./competency-guide.js";
@@ -1327,6 +1327,7 @@ function saveLessonProgress(next){
     academic?.historyStudy?.refresh(next);
     academic?.creatureStudy?.refresh(next);
     garden?.lumifelis?.refresh(creatureEncounterStage(narrativeProgress.creatureEncounters),creatureEncounterEligible(getNarrativeFacts()));
+    corujal?.refreshEncounter(corujalumeStage(narrativeProgress.creatureEncounters),corujalumeEligible(getNarrativeFacts()));
     if(garden?.interactionActors)garden.interactionActors=[...garden.interactionActors.filter(a=>a.kind!=="herbology-practice"),...herbologyActors(HERBOLOGY_LAYOUT,next)];
     academic?.astronomyPractice?.refresh(next,next.astronomyPractice?.quarter!==undefined&&next.astronomyPractice.quarter!==academic.astronomyPractice.status().practice.quarter);
     if(academic?.astronomyPractice)academic.actors=[...academic.actors.filter(a=>a.kind!=="astronomy-practice"),...academic.astronomyPractice.actors];
@@ -1346,7 +1347,7 @@ function saveNarrativeProgress(next,block=actionBlockIndex){
     const minute=block===actionBlockIndex?actionMinute:0;
     localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({...nextStory,actionMinute:minute}));
     if(block!==actionBlockIndex)actionMinuteCarry=0;actionMinute=minute;
-    narrativeProgress=next;actionBlockIndex=block;calendarProgress=nextCalendar;garden?.lumifelis?.refresh(creatureEncounterStage(next.creatureEncounters),creatureEncounterEligible(getNarrativeFacts()));refreshResearchGlyphs();refreshArchiveWorld(academic);narrativeUI?.refresh();renderScheduleBlock();applyResearchNight();updateStoryUI();return true;
+    narrativeProgress=next;actionBlockIndex=block;calendarProgress=nextCalendar;garden?.lumifelis?.refresh(creatureEncounterStage(next.creatureEncounters),creatureEncounterEligible(getNarrativeFacts()));corujal?.refreshEncounter(corujalumeStage(next.creatureEncounters),corujalumeEligible(getNarrativeFacts()));refreshResearchGlyphs();refreshArchiveWorld(academic);narrativeUI?.refresh();renderScheduleBlock();applyResearchNight();updateStoryUI();return true;
   }catch{return false;}
 }
 function saveStory() {
@@ -1612,7 +1613,7 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
     const dispose=sector.dispose.bind(sector);sector.lifeStatus=()=>population.snapshot();sector.socialActors=()=>population.socialActors();sector.engageCitizen=(id,pos)=>population.engageCitizen(id,pos);sector.releaseCitizen=()=>population.releaseCitizen();
     sector.updateView=position=>population.update(position,performance.now()*.001);sector.dispose=()=>{population.dispose();return dispose();};return sector;
   });
-  if(corujalEnabled&&!corujal)corujal=sectorManager.load(CORUJAL_ID,()=>makeCorujal(scene,{reducedMotion:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true}));
+  if(corujalEnabled&&!corujal)corujal=sectorManager.load(CORUJAL_ID,()=>{const sector=makeCorujal(scene,{reducedMotion:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true});sector.refreshEncounter(corujalumeStage(narrativeProgress.creatureEncounters),corujalumeEligible(getNarrativeFacts()));return sector;});
   if(academicDestination&&!academic)academic=sectorManager.load(academicDestination.id,()=>{
     const sector=makeAcademicSector(scene,academicDestination.id,getAcademicState());
     if(academicDestination.id===CORUJAL_PARENT){const portal=mountCorujalPortal(scene,sector.root),dispose=sector.dispose.bind(sector);sector.dispose=()=>{portal.dispose();return dispose();};}
@@ -2182,6 +2183,15 @@ function researchDialogue(action){
   }
   if(action.type==="interact"&&action.actor==="elowen")appendFoundationFragments("elowen");
   return true;
+}
+function corujalumeDialogue(actor,choice=null){
+ const world=corujal;if(!corujalActive||!world||actor?.kind!=="creature-encounter"||nearbyActor?.id!==actor.id)return false;
+ const status=world.encounterStatus(),r=corujalumeAction(narrativeProgress.creatureEncounters,getNarrativeFacts(),{actor:actor.id,room:activeRoom(),position:player.position,type:choice?"answer":"observe",choice},{blocked:corujalBlocked,height:corujalHeight,owl:status.owl,replayLanded:status.landed,canStart:status.canStart||status.stage===0&&status.owl.perched});
+ if(!r.handled)return false;
+ if(r.changed&&!saveNarrativeProgress({...narrativeProgress,creatureEncounters:r.record}))return speak("Não foi possível guardar a observação."),true;
+ if(r.start)world.requestObservationFlight(player.position);
+ speak(r.message,r.completed?"success":null,"Observação · Corujalume");
+ if(r.choices){const group=document.createElement("div");group.id="narrativeChoices";group.style.cssText="display:grid;gap:7px";for(const c of r.choices){const b=document.createElement("button");b.type="button";b.dataset.corujalumeAnswer=c.id;b.textContent=c.label;b.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";b.onclick=()=>{if(dialogOpen&&corujal===world&&nearbyActor?.id===actor.id)corujalumeDialogue(actor,c.id);};group.append(b);}dialog.insertBefore(group,document.getElementById("dialogClose"));}return true;
 }
 function lumifelisDialogue(actor,choice=null){
  const world=garden?.lumifelis;if(!gardenActive||!world||actor?.kind!=="creature-encounter"||nearbyActor?.id!==actor.id)return false;
@@ -2830,6 +2840,7 @@ function interact() {
     return speak("Grande Átrio • Siga pelos patamares. Os níveis seguintes exigem as permissões correspondentes; retorne pela mesma escada.");
   }
   if(corujalActive){
+    if(corujalumeDialogue(nearbyActor))return;
     if(nearbyActor?.id==="corujal-exit")return changeRoom(false,false,null,CORUJAL_PARENT);
     return speak(nearbyActor?.message||"Torre dos Mensageiros • Suba os patamares e observe as corujas. A correspondência permanece indisponível.");
   }
@@ -3405,6 +3416,7 @@ window.__auroraDebug = {
   getHistoryReviewStatus(){return academic?.historyReview?.status()??null;},
   getCreatureStudyStatus(){return academic?.creatureStudy?.status()??null;},
   getLumifelisStatus(){return gardenActive?garden?.lumifelis?.status()??null:null;},
+  getCorujalumeStatus(){return corujalActive?corujal?.encounterStatus()??null:null;},
   getHistoryStudyStatus(){return academic?.historyStudy?.status()??null;},
   getAstronomyPracticeStatus(){return academic?.astronomyPractice?.status()??null;},
   getTransfigurationLabStatus(){const lab=academic?.transfigurationLab;return lab?{...lab.status(),actors:lab.actors}:null;},
@@ -4048,7 +4060,7 @@ scene.onBeforeRenderObservable.add(() => {
   if(gardenActive)garden?.lumifelis?.update(player.position,now);
   nearbyActor = null;
   const verticalActor=inside&&atriumSurfaceId?atriumDoorAvailable(atriumSurfaceId,player.position.x,player.position.z,getAcademicState()):null;
-  const baseActors=inside&&atriumSurfaceId?(verticalActor?[verticalActor]:[]):corujalActive?corujalPlan.actors:ceremonyActive?ceremonyPlan.actors:academicId?academicLocalActors():residenceHouse?residenceInteractions(residenceHouse,privateWingFor(residenceHouse)):districtId?districtById(districtId).actors:cloisterActive?cloisterActors:gardenActive?[...(garden?.interactionActors||gardenActors),...(garden?.lumifelis?.actors??[])]:inside?activeHallInteractionActors():storyActors;
+  const baseActors=inside&&atriumSurfaceId?(verticalActor?[verticalActor]:[]):corujalActive?[...corujalPlan.actors,...(corujal?.encounterActors??[])]:ceremonyActive?ceremonyPlan.actors:academicId?academicLocalActors():residenceHouse?residenceInteractions(residenceHouse,privateWingFor(residenceHouse)):districtId?districtById(districtId).actors:cloisterActive?cloisterActors:gardenActive?[...(garden?.interactionActors||gardenActors),...(garden?.lumifelis?.actors??[])]:inside?activeHallInteractionActors():storyActors;
   const preferredId=inside&&!atriumSurfaceId&&registration<5?errands[registration]?.target:null;
   nearbyActor=contextualActor(temporusInteractionActors(researchInteractionActors(baseActors,frameCount)),player.position,{
     preferredId,blocked:isMovementBlocked,eligible:actor=>actor.kind!=="grand-stair-landing"||grandStairLandingAvailable(actor,player.position.x,player.position.z)
