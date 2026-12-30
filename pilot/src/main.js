@@ -1,3 +1,5 @@
+import {scaleCast,canReviewForm} from "./scales/rehearsal.js";
+import {galleryHeight} from "./scales/fundamental.js";
 import {mountStudentMotion} from "./diorama-motion.js";
 import {CLUB_REFERENCE_STATION,CLUB_COOP_ACTORS} from "./club-coop-layout.js";
 import {coopEligible,coopDone,coopPeerAtStation,coopAction,coopRelationship} from "./lote8-year1-mission-coop.js";
@@ -1447,7 +1449,7 @@ function playLumen(learning=false,variant="lumen",target=null,intent=null,commit
   lumenLearning=learning;
   if(variant==="clarus")clarusPlayCount++;else if(variant==="lumen")lumenPlayCount++;
   const now=performance.now();
-  if(intent)lumenFx.playAuthorized(now,intent,{committed,learning});else lumenFx.play(now,{spell:variant,learning,target});
+  if(intent)lumenFx.playAuthorized(now,intent,{committed,learning,target});else lumenFx.play(now,{spell:variant,learning,target});
   if(learning)document.getElementById("spellLearnedNotice").hidden=false;
 }
 function updateLumen(now,dt){
@@ -2191,6 +2193,16 @@ function defenseInscriptionCast(spell){
   speak(result.message,spell,"Theron Voss · inscrição verificada");return true;
 }
 function dispatchLearnedSpell(spell){
+  if(academicId==="academic-floor-4"&&nearbyActor?.kind==="scale-station"){
+    if(!canCastSpell()||lumenFx?.status().active)return;
+    const action=scaleCast(academic.plan.fundamental,nearbyActor,player.position,spell,quickSpellState(),isMovementBlocked);
+    if(!action)return speak("Aproxime-se e use a técnica correspondente já dominada.","blocked");
+    const {review,target}=action;
+    playLumen(false,spell,target,review);
+    practiceFacing=Math.atan2(target.x-player.position.x,target.z-player.position.z);
+    academic.fundamental.trigger(spell,performance.now()+420);
+    return;
+  }
   if(defenseInscriptionCast(spell))return;
   if(castleMagicDialogue("cast",spell))return;
   if(spell==="lumen")return castLume();
@@ -2518,6 +2530,11 @@ function interact() {
   if(socialDialogue(nearbyActor))return;
   if(academicId){
     const actor=nearbyActor;
+    if(actor?.kind==="scale-form"&&academicId==="academic-floor-4"){
+      if(!canReviewForm(quickSpellState()))return speak("Conclua a primeira prática de Transfiguração com Thorne antes de rever a forma.");
+      academic.fundamental.trigger("form",performance.now());
+      return;
+    }
     if(actor?.id===PATROL_BOARD&&patrolDialogue(PATROL_BOARD))return;
     if(actor?.kind==="astronomy-practice"&&academic?.astronomyPractice){
       const world=academic.astronomyPractice;
@@ -2939,7 +2956,7 @@ if (saved && saved.version === 1 && Number.isFinite(saved.x) && Number.isFinite(
   } else if (!saved.room || saved.room === "court") {
     player.position.set(Math.max(-19.2, Math.min(19.2, saved.x)), 0, Math.max(-15.2, Math.min(ARRIVAL_EXTENSION_BOUNDS.maxZ, saved.z)));
   }
-  player.position.y=corujalActive?corujalHeight(player.position.x,player.position.z):inside?(atriumSurfaceId?atriumFirstHeight(atriumSurfaceId,player.position.x,player.position.z)??0:grandStairHeight(player.position.x,player.position.z)):0;
+  player.position.y=academicId==="academic-floor-4"?galleryHeight(academic?.plan.fundamental,player.position.x,player.position.z):corujalActive?corujalHeight(player.position.x,player.position.z):inside?(atriumSurfaceId?atriumFirstHeight(atriumSurfaceId,player.position.x,player.position.z)??0:grandStairHeight(player.position.x,player.position.z)):0;
   collider.position.set(player.position.x,player.position.y+.86,player.position.z);
 }
 // Start centered on the authoritative spawn/restored position; subsequent
@@ -3647,7 +3664,7 @@ scene.onBeforeRenderObservable.add(() => {
     atriumSurfaceId=null;player.position.x=ATRIUM_BACKUP_FALLBACK.x;player.position.z=ATRIUM_BACKUP_FALLBACK.z;collider.position.x=player.position.x;collider.position.z=player.position.z;
     clearDirectionalInput();
   }
-  player.position.y=corujalActive?corujalHeight(player.position.x,player.position.z):inside?(atriumSurfaceId?atriumFirstHeight(atriumSurfaceId,player.position.x,player.position.z)??0:grandStairHeight(player.position.x,player.position.z)):0;
+  player.position.y=academicId==="academic-floor-4"?galleryHeight(academic?.plan.fundamental,player.position.x,player.position.z):corujalActive?corujalHeight(player.position.x,player.position.z):inside?(atriumSurfaceId?atriumFirstHeight(atriumSurfaceId,player.position.x,player.position.z)??0:grandStairHeight(player.position.x,player.position.z)):0;
   collider.position.y=player.position.y+.86;
   // Smoothly keep the protagonist in frame without changing camera rotation,
   // input basis, collision resolution, action-block time, or render quality.

@@ -1,6 +1,6 @@
 # Auditoria espacial do Lote 8
 
-181 itens, incluindo 177 da referência e 2 extensões administrativas físicas e duas alas botânicas. A numeração identifica o escopo de revisão. A presença na lista não comprova acesso, acabamento ou teste no jogo. Identificadores residenciais são índices de auditoria.
+182 itens, incluindo 177 da referência e 2 extensões administrativas físicas e duas alas botânicas, além da Escala Fundamental. A numeração identifica o escopo de revisão. A presença na lista não comprova acesso, acabamento ou teste no jogo. Identificadores residenciais são índices de auditoria.
 
 Os testes de cada fatia estão no CODEX.md. Cada visita ainda requer conferência de câmera, colisões, permissões, interação, retorno do save e desempenho.
 
@@ -187,7 +187,18 @@ Os testes de cada fatia estão no CODEX.md. Cada visita ainda requer conferênci
 | 179 | Anexos administrativos | Térreo | Diretoria · Gabinete | `director-annex` |
 | 180 | Exterior | Reserva Botânica | Bosque das Copas | `garden-canopy-walk` |
 | 181 | Exterior | Reserva Botânica | Alameda dos Prismas | `garden-prism-walk` |
+| 182 | Projeto integrado | 4º nível | Escala Fundamental · 36 × 34 m | `escala-fundamental` |
 
 ## Expansões futuras
 
 Sala do Conclave dos Arquimagos, 8º ano. Planejada, fora da contagem. Aguardar validação narrativa das demais passagens pelo Dot.
+
+| Ano | Estudo modular fora da campanha | Piso previsto | L × P × H (m) |
+|---|---|---|---|
+| 2 | Escala Elementar | 5 | 40 × 38 × 15 |
+| 3 | Escala dos Encantamentos | 7 | 34 × 42 × 16 |
+| 4 | Escala das Relíquias | 6 | 44 × 38 × 16 |
+| 5 | Escala Superior | 4 | 42 × 44 × 18 |
+| 6 | Escala Transcendente | 8 | 40 × 46 × 22 |
+| 7 | Escala Arcana | a confirmar | 70 × 60 × 28 |
+| 8 | Escala Mística | 8 | 54 × 54 × 23 |

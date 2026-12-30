@@ -1,3 +1,4 @@
+import {appendFundamental,mountFundamental} from "./scales/fundamental.js";
 import {trainingFittings,trainingBench,workshopStations} from "./training-fittings.js";
 import studyModels from "./defense-cast.json" with {type:"json"};
 import {mountAcademicVaults} from "./academic-vaults.js";
@@ -250,10 +251,14 @@ export function academicPlan(id,state={}){
       if(r)addRoom(r,side,minZ,maxZ);else addWall(side*hallHalf,(minZ+maxZ)/2,.34,depth);
     }
   }
-  if(wideRoom)addRoom(wideRoom,0,north,corridorEnd,true);
+  let fundamental=null;
+  if(id==="academic-floor-4"&&available&&canAccessAcademicRoom(id,"sala_de_magia_i",state)){
+    for(const side of [-1,1])addWall(side*(hallHalf+2.28)/2,north-.05,hallHalf-2.28,.34);
+    fundamental=appendFundamental(north,walkable,obstacles,actor);
+  }else if(wideRoom)addRoom(wideRoom,0,north,corridorEnd,true);
   else addWall(0,corridorEnd-.05,2*hallHalf+.34,.34);
-  const bounds=rect(Math.min(-half,...rooms.map(r=>r.minX))-.6,half+.6,north-.6,8.15);
-  const result={id,definition:def,accessible:available,bounds,walkable,obstacles,walls,doors,rooms,props,anchors,actors,entry};
+  const bounds=rect(Math.min(-half,...rooms.map(r=>r.minX))-.6,half+.6,(fundamental?.minZ??north)-.6,8.15);
+  const result={id,fundamental,definition:def,accessible:available,bounds,walkable,obstacles,walls,doors,rooms,props,anchors,actors,entry};
   // One authoritative immutable plan per set of permissions; render and collision share it.
   for(const items of [walkable,obstacles,walls,doors,rooms,props,actors]){items.forEach(Object.freeze);Object.freeze(items);}
   Object.freeze(bounds);Object.freeze(entry);Object.freeze(anchors);Object.freeze(result);
@@ -266,6 +271,7 @@ export function academicBlocked(id,x,z,stateOrPlan={}){
 }
 export function academicLocation(id,x,z,stateOrPlan={}){
   const p=resolved(id,stateOrPlan),r=p?.rooms.find(r=>!r.locked&&contain(r,x,z,.38));
+  if(p?.fundamental&&contain(p.fundamental,x,z))return {id:p.fundamental.id,label:p.fundamental.label};
   if(r)return {id:r.id,label:r.label};return {id:"academic-corridor",label:p?.definition.label??"Escadaria"};
 }
 export function academicActors(id,stateOrPlan={}){const p=resolved(id,stateOrPlan);return p?.accessible?p.actors:[];}
@@ -407,7 +413,7 @@ export function makeAcademicSector(scene,id,state={}){
   }
   function slab(m,r,y,h){box(m,(r.minX+r.maxX)/2,y,(r.minZ+r.maxZ)/2,r.maxX-r.minX,h,r.maxZ-r.minZ);}
   // Hall slabs and decorative mosaic border. Cutaway walls preserve the mobile 3/4 view.
-  for(const r of p.walkable)slab(slate,r,-.19,.38);
+  for(const r of p.walkable)if(!p.fundamental||r.minZ>p.fundamental.minZ)slab(slate,r,-.19,.38);
   for(const r of p.rooms)slab(r.kind==="library"||r.kind==="archive"||r.kind==="mezzanine"?wood:r.kind==="lab"||r.kind==="health"?stone:warm,r,.013,.025);
   const hall=p.walkable[0];for(const side of [-1,1])box(brass,side*2.95,.028,(hall.minZ+hall.maxZ)/2,.07,.025,hall.maxZ-hall.minZ);
   for(let z=hall.minZ+1;z<hall.maxZ-1;z+=3.4)box(dark,0,.032,z,.72,.026,.72,0,Math.PI/4);
@@ -1416,6 +1422,7 @@ export function makeAcademicSector(scene,id,state={}){
   // A north-facing view uses an architectural section rather than opaque
   // tall backdrop. Camera/control state remains untouched. Normal south
   // view keeps the entire monumental shell; the low wall always remains.
+  const fundamental=mountFundamental(scene,root,p.fundamental);
   const vaults=mountAcademicVaults(scene,root,p);
   const magicEnvelope=id==="academic-floor-4"?mountMagicClassroomEnvelope(scene,root,p):null;
   const potionEnvelope=id==="academic-floor-5"?mountPotionLabEnvelope(scene,root,p):null;
@@ -1434,5 +1441,5 @@ export function makeAcademicSector(scene,id,state={}){
   }
   const viewObserver=cutawayBatches.length||magicEnvelope||basementEnvelope||potionEnvelope?scene.onBeforeRenderObservable.add(()=>updateCutaway()):null;
   let disposed=false;const stats={id,rooms:p.rooms.length,batches:batches.length,triangles:batches.reduce((n,m)=>n+m.getTotalIndices()/3,0),surfaceTextures:textures.length,surfaceTextureBytes:Math.ceil(textures.length*128*128*4*4/3),cutawayBatches:cutawayBatches.length,roomDetailCompositions:detailByRoom,roomSetPieces:Object.fromEntries(Object.entries(artByRoom).map(([room,kinds])=>[room,[...kinds]]))};
-  return {id,root,plan:p,actors:p.actors,stats,transfigurationLab:formSpecimen?{...formSpecimen,layout:formLayout,actors:formLayout.actors}:null,ambientStatus:()=>ambient.snapshot(),magicEnvelopeStatus:()=>magicEnvelope?.snapshot()??null,potionEnvelopeStatus:()=>potionEnvelope?.snapshot()??null,basementEnvelopeStatus:()=>basementEnvelope?.snapshot()??null,updateView(position){vaults?.update(scene.activeCamera);updateCutaway();const now=performance.now();if(position&&(ambientObjects.meshes.length||formSpecimen))ambient.update(position,now*.001,scene.activeCamera);formSpecimen?.update(now);},dispose(){if(disposed)return {disposed:true,remainingChildren:0};const rootChildrenBefore=root.getChildMeshes(false).length;disposed=true;if(viewObserver)scene.onBeforeRenderObservable.remove(viewObserver);ambient.dispose();formSpecimen?.dispose();ambientObjects.dispose();vaults?.dispose();magicEnvelope?.dispose();basementEnvelope?.dispose();potionEnvelope?.dispose();root.dispose(false,false);for(const m of groups.keys())if(!m.isDisposed)m.dispose(false,false);groups.clear();for(const texture of textures)texture.dispose();textures.length=0;return {disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
+  return {id,root,fundamental,plan:p,actors:p.actors,stats,transfigurationLab:formSpecimen?{...formSpecimen,layout:formLayout,actors:formLayout.actors}:null,ambientStatus:()=>ambient.snapshot(),magicEnvelopeStatus:()=>magicEnvelope?.snapshot()??null,potionEnvelopeStatus:()=>potionEnvelope?.snapshot()??null,basementEnvelopeStatus:()=>basementEnvelope?.snapshot()??null,updateView(position){fundamental?.update(position,performance.now());vaults?.update(scene.activeCamera);updateCutaway();const now=performance.now();if(position&&(ambientObjects.meshes.length||formSpecimen))ambient.update(position,now*.001,scene.activeCamera);formSpecimen?.update(now);},dispose(){if(disposed)return {disposed:true,remainingChildren:0};const rootChildrenBefore=root.getChildMeshes(false).length;disposed=true;if(viewObserver)scene.onBeforeRenderObservable.remove(viewObserver);ambient.dispose();formSpecimen?.dispose();ambientObjects.dispose();fundamental?.dispose();vaults?.dispose();magicEnvelope?.dispose();basementEnvelope?.dispose();potionEnvelope?.dispose();root.dispose(false,false);for(const m of groups.keys())if(!m.isDisposed)m.dispose(false,false);groups.clear();for(const texture of textures)texture.dispose();textures.length=0;return {disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
 }

@@ -1,3 +1,4 @@
+import {plans as scaleProjects} from "./src/scales/plans.js";
 // Developer inventory only. Never imported into the in-game atlas.
 import {academicSectors} from "./src/academic-sectors.js";
 import {ATRIUM_VERTICAL_SURFACES} from "./src/lote8-vertical-nav.js";
@@ -47,12 +48,15 @@ add("Anexos administrativos","Térreo",offices.map(o=>{
   return {id:loc.id+"-annex",label:loc.label};
 }));
 add("Exterior","Reserva Botânica",botanicalWings);
+add("Projeto integrado","4º nível",[{id:"escala-fundamental",label:"Escala Fundamental · 36 × 34 m"}]);
 assert.equal(new Set(items.map(i=>i.area+"/"+i.id)).size,items.length);
 
 assert(referenceCount>=177,"Conferir redução da cobertura");
 console.log("# Auditoria espacial do Lote 8\n");
-console.log(items.length+" itens, incluindo "+referenceCount+" da referência e "+offices.length+" extensões administrativas físicas e duas alas botânicas. A numeração identifica o escopo de revisão. A presença na lista não comprova acesso, acabamento ou teste no jogo. Identificadores residenciais são índices de auditoria.\n");
+console.log(items.length+" itens, incluindo "+referenceCount+" da referência e "+offices.length+" extensões administrativas físicas e duas alas botânicas, além da Escala Fundamental. A numeração identifica o escopo de revisão. A presença na lista não comprova acesso, acabamento ou teste no jogo. Identificadores residenciais são índices de auditoria.\n");
 console.log("Os testes de cada fatia estão no CODEX.md. Cada visita ainda requer conferência de câmera, colisões, permissões, interação, retorno do save e desempenho.\n");
 console.log("| Nº | Grupo | Área | Espaço | Chave |\n|---:|---|---|---|---|");
 items.forEach(({group,area,id,label},i)=>console.log(`| ${i+1} | ${group} | ${area} | ${label} | \`${id}\` |`));
 console.log("\n## Expansões futuras\n\nSala do Conclave dos Arquimagos, 8º ano. Planejada, fora da contagem. Aguardar validação narrativa das demais passagens pelo Dot.");
+console.log("\n| Ano | Estudo modular fora da campanha | Piso previsto | L × P × H (m) |\n|---|---|---|---|");
+for(const p of scaleProjects.slice(1))console.log(`| ${p.year} | ${p.name} | ${p.floor??"a confirmar"} | ${p.width} × ${p.depth} × ${p.height} |`);
