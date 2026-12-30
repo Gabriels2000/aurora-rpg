@@ -1,3 +1,4 @@
+import {DEFENSE_CONTINUATION_IDS,defenseContinuationView,defenseContinuationRequiredStep} from "../defense-continuation.js";
 import {DEFENSE_LESSON_ID,defensePracticeView,defenseRequiredStep} from "../defense-practice.js";
 import {lessonGesture,gesturePatternForStage} from "../lesson-gesture.js";
 import {lessonGestureBoard,LESSON_GESTURE_CSS} from "./lesson-gesture-board.js";
@@ -5,7 +6,7 @@ import {isIndependentStage,assessmentOptions} from "../lesson-assessment.js";
 import {lessonPlate,lessonOptionArt} from "./lesson-plates.js";
 import {magicPracticeDiagram} from "./magic-practice-diagram.js";
 import {TRANSFIG_EXERCISES,transfigurationPracticeView} from "../transfiguration-practice.js";
-import {POTION_LESSON_ID,potionPracticeView} from "../potion-lab.js";
+import {POTION_LESSON_ID,POTION_MEASURES_ID,potionPracticeView} from "../potion-lab.js";
 import { LESSONS, applyLessonAction, lessonRecord, completedLessons, lessonPhysicalRequirement } from "../lesson-engine.js";
 export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearInput,doc=document}) {
   const element=(tag,text,cls)=>{
@@ -162,7 +163,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
     if(record.completed){
       body.append(element("p",lesson.stages.length+"/"+lesson.stages.length+" · Domínio registrado no grimório.","lesson-phase"),
         element("p","Prática acompanhada, exercício individual, feedback e aplicação final concluídos. A conquista está registrada no Grimório.","lesson-mastery"));
-      if(lesson.id===POTION_LESSON_ID&&!potionPracticeView(getProgress()).done)body.append(element("p","Seu domínio anterior permanece válido. A nova prática física do Laboratório de Poções está disponível separadamente.","lesson-phase"));
+      if([POTION_LESSON_ID,POTION_MEASURES_ID].includes(lesson.id)&&!potionPracticeView(getProgress(),lesson.id).done)body.append(element("p","Seu domínio anterior permanece válido. A nova prática física do Laboratório de Poções está disponível separadamente.","lesson-phase"));
       return;
     }
     const stage=lesson.stages[record.stage];
@@ -176,7 +177,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
     }
     body.append(element("p",stage.text));
     if(transfigIndex>=0&&record.stage>=3&&transfigurationPracticeView(getProgress()).steps[transfigIndex]<TRANSFIG_EXERCISES[transfigIndex].actions.length)body.append(element("p","A aplicação final exige transformar, restaurar e verificar a ficha na Sala de Demonstrações (4º nível).","lesson-phase"));
-    if(lesson.id===POTION_LESSON_ID&&record.stage>=3&&!potionPracticeView(getProgress()).done)body.append(element("p","Para a aplicação final será necessário verificar a mistura-luz na bancada física do Laboratório de Poções (5º nível).","lesson-phase"));
+    if([POTION_LESSON_ID,POTION_MEASURES_ID].includes(lesson.id)&&record.stage>=3&&!potionPracticeView(getProgress(),lesson.id).done)body.append(element("p",lesson.id===POTION_LESSON_ID?"Para a aplicação final será necessário verificar a mistura-luz na bancada física do Laboratório de Poções (5º nível).":"Para a aplicação final, confira as escalas A e B no medidor físico do Laboratório de Poções (5º nível).","lesson-phase"));
     const independent=isIndependentStage(stage);
     if(independent){
       body.append(element("p","Avaliação individual · sem indicação da resposta. "+(record.mistakes?"Tentativas incorretas acumuladas: "+record.mistakes+".":"Observe o cenário e decida antes de responder."),"lesson-phase"));
@@ -191,6 +192,13 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
       notice.append(element("strong","Sala de Defesa · prática física "+practice.step+"/"+practice.total),
         element("p",(practice.step<gate?"Etapa aguardando prática física. ":"")+practice.objective));
       if(practice.step<gate)notice.append(control("Voltar ao castelo",()=>{dialog.close();doc.getElementById("todayClose")?.click();},"lesson-close","defense-go-world"));
+      body.append(notice);
+    }
+    if(DEFENSE_CONTINUATION_IDS.includes(lesson.id)&&record.stage>=3){
+      const practice=defenseContinuationView(getProgress(),lesson.id),gate=defenseContinuationRequiredStep(record.stage);
+      const notice=element("section",undefined,"lesson-workbench");notice.style.display="block";
+      notice.append(element("strong","Sala de Defesa · observação física "+practice.step+"/"+practice.total),element("p",(practice.step<gate?"Etapa aguardando prática física. ":"")+practice.objective));
+      if(practice.step<gate)notice.append(control("Voltar ao castelo",()=>{dialog.close();doc.getElementById("todayClose")?.click();},"lesson-close","defense-continuation-go-world"));
       body.append(notice);
     }
     if(stage.simulation){

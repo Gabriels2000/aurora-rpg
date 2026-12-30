@@ -1,6 +1,6 @@
 import {transfigurationPracticeView,TRANSFIG_EXERCISES} from "../transfiguration-practice.js";
 import {defensePracticeView} from "../defense-practice.js";
-import {potionPracticeView} from "../potion-lab.js";
+import {potionPracticeView,POTION_MEASURES_ID} from "../potion-lab.js";
 import {notebookEvidenceFigure} from "../lote8-year1-mission-notebook-ui.js";
 // The grimoire is a read-only view of actual journey records. It never awards
 // a title, spell, studied recipe, discovery or lesson; future content is marked.
@@ -246,6 +246,8 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
     heading("Caderno de poções","Receitas aparecem somente após estudo ou experimento confirmado.","flask");
     const practice=potionPracticeView(normalizeLessonProgress(state.lessonProgress));
     addEntry(panel,{title:"Mistura-luz · prática física",description:practice.step+" / "+practice.total+" etapas. "+practice.objective+" Exercício fictício no Laboratório de Poções, não uma receita ou aula completa.",badge:practice.done?"Verificada":practice.ready?"Prática disponível":"Introdução pendente",status:practice.done?"registered":practice.ready?"available":"planned",icon:"flask",locked:!practice.ready});
+    const measures=potionPracticeView(normalizeLessonProgress(state.lessonProgress),POTION_MEASURES_ID);
+    addEntry(panel,{title:"Utensílios e medidas · prática física",description:measures.step+" / "+measures.total+" etapas. "+measures.objective,badge:measures.done?"Verificada":measures.ready?"Prática disponível":"Introdução pendente",status:measures.done?"registered":measures.ready?"available":"planned",icon:"flask",locked:!measures.ready});
     addEntry(panel,{title:"Nenhuma receita completa estudada",description:"A prática de segurança não concede uma receita completa. Os demais registros dependem de aulas e experiências efetivamente concluídas.",status:"planned",icon:"flask",locked:true});
     const grid=section("Folhas reservadas · "+glossary.potions.length+" previstas");
     const slots=el("div","grim-unknown-grid");grid.append(slots);

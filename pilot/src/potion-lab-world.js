@@ -2,7 +2,7 @@ import {createPotionPourPose,quaternionFromTo} from "./potion-pour-pose.js";
 // Actual room-space fictional training apparatus. No ingredients leave the
 // lesson, no real chemistry, no extra dynamic lights, no texture/CDN/audio.
 import {Color3,Mesh,MeshBuilder,Quaternion,StandardMaterial,TransformNode,Vector3,VertexBuffer} from "@babylonjs/core";
-import {potionLabLayout,potionPracticeView,POTION_ACTORS} from "./potion-lab.js";
+import {potionLabLayout,potionPracticeView,activePotionPracticeView,POTION_ACTORS,POTION_MEASURES_ID} from "./potion-lab.js";
 const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
 const colors={base:"#547278",a:"#d5b15f",b:"#3faed6",stable:"#55d4ec"};
@@ -69,8 +69,29 @@ export function mountPotionLab(scene,parent,plan,{reducedMotion=false}={}){
  const bubbles=bound(Mesh.MergeMeshes(bubbleParts,true,true),bubblesRoot,bubblesMat);bubbles.name="Poções · seis motes reutilizados";
  bubblesRoot.setEnabled(false);
  const stream=bound(MeshBuilder.CreateCylinder("Poções · fio da boca do frasco",{diameter:.042,height:1,tessellation:6},scene),root,bubblesMat);stream.setEnabled(false);
+ // The next lesson exposes a real marked dial on the existing bench;
+ // each interaction moves the pointer one mark. No new UI scene or lights.
+ const measureRoot=new TransformNode("Poções · medidor de marcas",scene);measureRoot.parent=root;
+ const dialX=pot.x+pot.w*.29,dialY=pot.h+.63,dialZ=pot.z+pot.d*.22;
+ const dialParts=[];box(dialParts,"#8b714d",dialX-.20,pot.h+.235,dialZ,.065,.43,.085);box(dialParts,"#8b714d",dialX+.20,pot.h+.235,dialZ,.065,.43,.085);box(dialParts,"#6b4e38",dialX,dialY,dialZ,.61,.46,.09);box(dialParts,"#244d5e",dialX,dialY,dialZ+.058,.55,.397,.032);
+ for(let j=0;j<4;j++){const x=dialX-.19+j*.126;box(dialParts,j?"#e2cb89":"#7299a5",x,dialY+.072,dialZ+.087,.026,j?.12:.19,.020);}
+ // Two low-poly measuring scoops aligned to their original A/B vials.
+ for(const bench of [a,b]){box(dialParts,"#bb9b57",bench.x+.32,bench.h+.065,bench.z,.065,.06,.37);box(dialParts,"#9c824f",bench.x+.32,bench.h+.07,bench.z+.21,.16,.065,.17);}
+ merge(dialParts,"Poções · régua de símbolos 0–3 e colheres de treino",measureRoot);
+ const needlePieces=[];box(needlePieces,"#f0ba49",0,0,0,.037,.22,.025);const needle=merge(needlePieces,"Poções · indicador móvel",measureRoot);needle.position.set(dialX-.19,dialY,dialZ+.114);
+ const trayCards=[];for(let j=0;j<2;j++){const pp=[];box(pp,j?"#436f92":"#bf9246",card.x-.24+j*.48,card.h+.065,card.z+.19,.36,.065,.27);trayCards.push(merge(pp,"Poções · ficha arquivada "+j,measureRoot));}
+ const labels=Object.fromEntries(layout.actors.map(a=>[a.id,a.label]));
+ function setMeasure(view){
+  const on=view.lesson===POTION_MEASURES_ID;measureRoot.setEnabled(on);
+  const names={ [POTION_ACTORS.card]:"Cartão de medição / bandeja", [POTION_ACTORS.a]:"Selecionar escala A", [POTION_ACTORS.b]:"Selecionar escala B", [POTION_ACTORS.pot]:view.step===12?"Devolver utensílio e limpar bancada":"Ajustar uma marca no medidor", [POTION_ACTORS.gauge]:"Conferir a medida observada", [POTION_ACTORS.decoy]:"Frasco fora da ficha"};
+  for(const actor of layout.actors)actor.label=on?names[actor.id]:labels[actor.id];
+  if(on){for(const [id,obj] of Object.entries(bottles)){obj.node.setEnabled(true);obj.node.position.copyFrom(obj.origin);obj.node.rotationQuaternion=null;obj.node.rotation.setAll(0);}
+   surface.setEnabled(false);needle.position.x=dialX-.19+view.marks*.126;trayCards.forEach((m,j)=>m.setEnabled(view.archived>j));
+   tintLiquid(view.verified?colors.stable:view.scale==="a"?colors.a:view.scale==="b"?colors.b:colors.base);
+  }else surface.setEnabled(true);
+ }
  const handFallback=new Vector3(),bowl=new Vector3(impact.x,impact.y,impact.z);
- let step=0,pouring=null,disposed=false,enabled=true,lastColor=colors.base,pourPose=null,gripPoint=null,mouthPoint=null;
+ let currentView={lesson:"y1_pocoes_01",step:0},step=0,pouring=null,disposed=false,enabled=true,lastColor=colors.base,pourPose=null,gripPoint=null,mouthPoint=null;
  const tintLiquid=(color,intensity=.24)=>{
   const c=typeof color==="string"?Color3.FromHexString(color):color;
   liquid.diffuseColor.copyFrom(c);liquid.emissiveColor.copyFrom(c.scale(intensity));
@@ -84,9 +105,9 @@ export function mountPotionLab(scene,parent,plan,{reducedMotion=false}={}){
     if(!picked){obj.node.position.copyFrom(obj.origin);obj.node.rotationQuaternion=null;obj.node.rotation.setAll(0);}
   }
  }
- function refresh(progress){pourPose?.end();pourPose=null;step=potionPracticeView(progress).step;pouring=null;setBottleStates();tintLiquid(colorFor(step));bubblesRoot.setEnabled(false);stream.setEnabled(false);}
+ function refresh(progress){pourPose?.end();pourPose=null;currentView=activePotionPracticeView(progress);step=currentView.step;pouring=null;setBottleStates();tintLiquid(colorFor(step));bubblesRoot.setEnabled(false);stream.setEnabled(false);setMeasure(currentView);}
  function applied(result,hand,now,poseContext=null){
-  if(!result?.changed)return;const before=step;step=result.step;
+  if(!result?.changed)return;if(result.lesson===POTION_MEASURES_ID){refresh(result.progress);return;}const before=step;step=result.step;currentView=activePotionPracticeView(result.progress);
   if(step===3||step===5){
     const id=step===3?"a":"b";
     pourPose?.end();pourPose=createPotionPourPose(poseContext?.handNode,poseContext?.groups);
@@ -96,7 +117,7 @@ export function mountPotionLab(scene,parent,plan,{reducedMotion=false}={}){
   setBottleStates();
  }
  function update(now,position,hand=null,yaw=0){
-  if(disposed||!enabled)return;
+  if(disposed||!enabled||currentView.lesson===POTION_MEASURES_ID)return;
   const carrying=step===2?"a":step===4?"b":null;
   if(carrying){
     handFallback.set(position.x+Math.sin(yaw)*.40,.95,position.z+Math.cos(yaw)*.40);
@@ -122,8 +143,8 @@ export function mountPotionLab(scene,parent,plan,{reducedMotion=false}={}){
   if(t>.50&&t<1){bubblesRoot.setEnabled(true);bubblesRoot.position.y=impact.y+(reducedMotion?0:.22*response);bubblesRoot.scaling.setAll(.6+.6*Math.sin(Math.PI*response));}
   if(t>=1){v.setEnabled(false);bubblesRoot.setEnabled(false);stream.setEnabled(false);pouring=null;pourPose?.end();pourPose=null;gripPoint=null;mouthPoint=null;tintLiquid(colorFor(step),step>=5?.44:.20);}
  }
- const snapshot=()=>({step,carrying:step===2?"a":step===4?"b":null,pouring:pouring?.id??null,poseActive:pourPose?.active===true,gripPoint:gripPoint?.asArray()??null,mouthPoint:mouthPoint?.asArray()??null,stream:stream.isEnabled(),liquidColor:lastColor,bubbles:bubblesRoot.isEnabled(),gauge:gauge.isEnabled(),gaugeColor:lastColor,
+ const snapshot=()=>({lesson:currentView.lesson,measure:currentView.lesson===POTION_MEASURES_ID?{scale:currentView.scale,marks:currentView.marks,archived:currentView.archived,verified:currentView.verified,pointerX:needle.position.x}:null,step,carrying:currentView.lesson===POTION_MEASURES_ID?null:step===2?"a":step===4?"b":null,pouring:pouring?.id??null,poseActive:pourPose?.active===true,gripPoint:gripPoint?.asArray()??null,mouthPoint:mouthPoint?.asArray()??null,stream:stream.isEnabled(),liquidColor:lastColor,bubbles:bubblesRoot.isEnabled(),gauge:gauge.isEnabled(),gaugeColor:lastColor,
     vessels:Object.fromEntries(Object.entries(bottles).map(([id,v])=>[id,{visible:v.node.isEnabled(),position:v.node.position.asArray(),rotation:v.node.rotation.asArray()}])),
     actors:layout.actors.map(a=>({...a})),activeBatches:meshes.filter(m=>m.isEnabled()).length,triangles:meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0)});
- return {root,layout,actors:layout.actors,refresh,applied,update,snapshot,dispose(){if(disposed)return;disposed=true;enabled=false;pourPose?.end();root.dispose(false,false);for(const m of mats)m.dispose();}};
+ measureRoot.setEnabled(false);return {root,layout,actors:layout.actors,refresh,applied,update,snapshot,dispose(){if(disposed)return;disposed=true;enabled=false;pourPose?.end();root.dispose(false,false);for(const m of mats)m.dispose();}};
 }

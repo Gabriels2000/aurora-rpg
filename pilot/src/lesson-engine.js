@@ -1,6 +1,7 @@
+import {DEFENSE_CONTINUATION_IDS,defenseContinuationView,defenseContinuationRequiredStep,validDefenseContinuation,recoverDefenseContinuationTheory} from "./defense-continuation.js";
 import {validTransfigurationPractice,transfigurationPracticeView,TRANSFIG_EXERCISES} from "./transfiguration-practice.js";
 import {DEFENSE_LESSON_ID,defenseRequiredStep,defensePracticeView,validDefensePractice,recoverDefenseTheory} from "./defense-practice.js";
-import {validPotionPractice,POTION_LESSON_ID,potionPracticeView} from "./potion-lab.js";
+import {validPotionPractice,POTION_LESSON_ID,POTION_MEASURES_ID,potionPracticeView} from "./potion-lab.js";
 import {lessonGesture,evaluateLessonGesture} from "./lesson-gesture.js";
 import {isIndependentStage,independentFeedback} from "./lesson-assessment.js";
 import {LESSONS} from "./lesson-content.js";
@@ -17,7 +18,7 @@ const validRecord=(l,r)=>{
 const transfigurationCopy=p=>({version:1,steps:[...p.steps]});
 const recordCopy=r=>({stage:r.stage,step:r.step,mistakes:r.mistakes});
 export function isValidLessonProgress(progress){
-  if(!plainRecord(progress)||progress.version!==1||!plainRecord(progress.records)||!validPotionPractice(progress.potionPractice,progress.records)||!validDefensePractice(progress.defensePractice,progress.records)||!validTransfigurationPractice(progress.transfigurationPractice,progress.records))return false;
+  if(!plainRecord(progress)||progress.version!==1||!plainRecord(progress.records)||!validPotionPractice(progress.potionPractice,progress.records)||!validDefensePractice(progress.defensePractice,progress.records)||!validDefenseContinuation(progress.defenseContinuation,progress.records)||!validTransfigurationPractice(progress.transfigurationPractice,progress.records))return false;
   return Object.entries(progress.records).every(([id,r])=>{
     const l=find(id);
     return validRecord(l,r)&&l.prerequisites.every(p=>find(p)&&validRecord(find(p),progress.records[p])&&progress.records[p].stage===find(p).stages.length);
@@ -28,8 +29,9 @@ export function normalizeLessonProgress(progress){
   // data conservatively: preserve demonstrably valid unrelated lessons and
   // their prerequisite chains instead of deleting the entire school record.
   if(!plainRecord(progress)||progress.version!==1||!plainRecord(progress.records))return emptyLessonProgress();
-  if(isValidLessonProgress(progress))return {version:1,records:Object.fromEntries(Object.entries(progress.records).map(([id,r])=>[id,recordCopy(r)])),...(progress.potionPractice?{potionPractice:{...progress.potionPractice}}:{}),...(progress.transfigurationPractice?{transfigurationPractice:transfigurationCopy(progress.transfigurationPractice)}:{}),...(progress.defensePractice?{defensePractice:{...progress.defensePractice}}:{})};
+  if(isValidLessonProgress(progress))return {version:1,records:Object.fromEntries(Object.entries(progress.records).map(([id,r])=>[id,recordCopy(r)])),...(progress.potionPractice?{potionPractice:{...progress.potionPractice}}:{}),...(progress.transfigurationPractice?{transfigurationPractice:transfigurationCopy(progress.transfigurationPractice)}:{}),...(progress.defensePractice?{defensePractice:{...progress.defensePractice}}:{}),...(progress.defenseContinuation?{defenseContinuation:{...progress.defenseContinuation}}:{})};
   if(!validDefensePractice(progress.defensePractice,progress.records))progress=recoverDefenseTheory(progress);
+  if(!validDefenseContinuation(progress.defenseContinuation,progress.records))progress=recoverDefenseContinuationTheory(progress);
   const records={};
   // Multiple passes tolerate data reorder; invalid prerequisites can never
   // be skipped. Each successful pass adds a known lesson or terminates.
@@ -43,7 +45,7 @@ export function normalizeLessonProgress(progress){
     }
     if(!added)break;
   }
-  return {version:1,records,...(progress.potionPractice&&validPotionPractice(progress.potionPractice,records)?{potionPractice:{...progress.potionPractice}}:{}),...(progress.transfigurationPractice&&validTransfigurationPractice(progress.transfigurationPractice,records)?{transfigurationPractice:transfigurationCopy(progress.transfigurationPractice)}:{}),...(progress.defensePractice&&validDefensePractice(progress.defensePractice,records)?{defensePractice:{...progress.defensePractice}}:{})};
+  return {version:1,records,...(progress.potionPractice&&validPotionPractice(progress.potionPractice,records)?{potionPractice:{...progress.potionPractice}}:{}),...(progress.transfigurationPractice&&validTransfigurationPractice(progress.transfigurationPractice,records)?{transfigurationPractice:transfigurationCopy(progress.transfigurationPractice)}:{}),...(progress.defensePractice&&validDefensePractice(progress.defensePractice,records)?{defensePractice:{...progress.defensePractice}}:{}),...(progress.defenseContinuation&&validDefenseContinuation(progress.defenseContinuation,records)?{defenseContinuation:{...progress.defenseContinuation}}:{})};
 }
 export function lessonRecord(progress,id){
   const l=find(id);if(!l)return null;
@@ -57,7 +59,7 @@ export function completedLessons(progress){return isValidLessonProgress(progress
 export function lessonPhysicalRequirement(progress,id){
   const record=lessonRecord(progress,id);
   if(!record||record.completed||record.stage!==7)return null;
-  if(id===POTION_LESSON_ID){const physical=potionPracticeView(progress);return physical.done?null:{...physical,kind:"potion"};}
+  if(id===POTION_LESSON_ID||id===POTION_MEASURES_ID){const physical=potionPracticeView(progress,id);return physical.done?null:{...physical,kind:"potion"};}
   const index=TRANSFIG_EXERCISES.findIndex(ex=>ex.lesson===id);
   if(index<0)return null;
   const physical=transfigurationPracticeView(progress),total=TRANSFIG_EXERCISES[index].actions.length;
@@ -71,7 +73,7 @@ export function applyLessonAction(progress,id,action){
   if(r.completed)return {changed:false,ok:true,completed:true,progress,message:"Domínio já registrado no grimório."};
   if(l.prerequisites.some(p=>!lessonRecord(progress,p)?.completed))return {changed:false,ok:false,progress,message:"Complete primeiro a aula anterior."};
   const physical=lessonPhysicalRequirement(progress,id);
-  if(physical)return {changed:false,ok:false,progress,message:physical.kind==="transfiguration"?"Conclua a prática física na Sala de Demonstrações (4º nível), restaurando e verificando a ficha.":"Conclua a prática física no Laboratório de Poções (5º nível). A aplicação final espera sua verificação do instrumento de estabilidade."};
+  if(physical)return {changed:false,ok:false,progress,message:physical.kind==="transfiguration"?"Conclua a prática física na Sala de Demonstrações (4º nível), restaurando e verificando a ficha.":"Conclua a prática física no Laboratório de Poções (5º nível). A aplicação final espera a verificação dos instrumentos da prática correspondente."};
   const stage=l.stages[r.stage];
   let next={stage:r.stage,step:r.step,mistakes:r.mistakes};
   const advance=()=>{next.stage++;next.step=0;};
@@ -83,6 +85,9 @@ export function applyLessonAction(progress,id,action){
     const expected=stage.type==="choice"?stage.correct:stage.order[r.step];
     if(l.id===DEFENSE_LESSON_ID&&action?.type==="select"&&action.id===expected&&defensePracticeView(progress).step<defenseRequiredStep(r.stage)){
       return {changed:false,ok:false,progress,message:"A etapa exige a prática física na Sala de Defesa do terceiro nível. "+defensePracticeView(progress).objective};
+    }
+    if(DEFENSE_CONTINUATION_IDS.includes(l.id)&&action?.type==="select"&&action.id===expected&&defenseContinuationView(progress,l.id).step<defenseContinuationRequiredStep(r.stage)){
+      return {changed:false,ok:false,progress,message:"A etapa exige a observação física na Sala de Defesa do terceiro nível. "+defenseContinuationView(progress,l.id).objective};
     }
     const gesture=lessonGesture(l.id,r.stage,r.step,expected);
     if(gesture&&action?.type==="gesture"&&action.id===expected){
@@ -105,5 +110,5 @@ export function applyLessonAction(progress,id,action){
   }
   const completed=next.stage===l.stages.length;
   if(completed)message="Domínio registrado no grimório: "+l.title+".";
-  return {changed:true,ok,completed,message,progress:{version:1,records:{...progress.records,[id]:next},...(progress.potionPractice?{potionPractice:{...progress.potionPractice}}:{}),...(progress.transfigurationPractice?{transfigurationPractice:transfigurationCopy(progress.transfigurationPractice)}:{}),...(progress.defensePractice?{defensePractice:{...progress.defensePractice}}:{})}};
+  return {changed:true,ok,completed,message,progress:{version:1,records:{...progress.records,[id]:next},...(progress.potionPractice?{potionPractice:{...progress.potionPractice}}:{}),...(progress.transfigurationPractice?{transfigurationPractice:transfigurationCopy(progress.transfigurationPractice)}:{}),...(progress.defensePractice?{defensePractice:{...progress.defensePractice}}:{}),...(progress.defenseContinuation?{defenseContinuation:{...progress.defenseContinuation}}:{})}};
 }

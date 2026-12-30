@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import {NullEngine,Scene,TransformNode} from "@babylonjs/core";
+import {LESSONS,emptyLessonProgress,applyLessonAction,lessonRecord,isValidLessonProgress,normalizeLessonProgress} from "./src/lesson-engine.js";
+import {applyLessonAction as fixtureAction} from "./test-lesson-gesture-actions.mjs";
+import {DEFENSE_LESSON_ID,DEFENSE_SECTOR,defensePracticeAuthorized,defensePracticeView} from "./src/defense-practice.js";
+import {DEFENSE_IDENTIFY,DEFENSE_STANCE,defenseContinuationView,applyDefenseContinuationAction,defenseContinuationActors} from "./src/defense-continuation.js";
+import {academicPlan,academicBlocked,academicLocation} from "./src/academic-sectors.js";
+import {academicStateFromSave,emptyAcademicAccess,grantAcademicAccess} from "./src/academic-access.js";
+import {mountDefensePractice} from "./src/defense-practice-world.js";
+import {validatePortableJourney} from "./src/journey.js";
+import {learnedQuickSpells} from "./src/quick-spells.js";
+const base={version:1,questStep:6,registration:5,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],actionDay:2,actionBlockIndex:0,arrivalDayClosed:true,prepared:true},wallet={version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]};
+let access=emptyAcademicAccess();for(const [sectorId,actorId] of [["academic-floor-2","academic-info-orientacao_academica"],["academic-floor-4","academic-info-sala_de_magia_i"]]){const r=grantAcademicAccess(access,base,{sectorId,actorId});assert(r.changed);access=r.progress;}
+const plan=academicPlan(DEFENSE_SECTOR,academicStateFromSave({...base,academicAccess:access},wallet)),blocked=(x,z)=>academicBlocked(plan.id,x,z,plan);
+assert(plan.rooms.find(r=>r.id==="arena_de_duelos").locked);
+let progress=emptyLessonProgress();assert(!applyLessonAction(progress,DEFENSE_IDENTIFY,{type:"continue"}).changed);
+for(const stage of LESSONS.find(l=>l.id===DEFENSE_LESSON_ID).stages)for(const id of stage.type==="dialogue"?["continue"]:[stage.correct]){const r=fixtureAction(progress,DEFENSE_LESSON_ID,{type:stage.type==="dialogue"?"continue":"select",id});assert(r.ok);progress=r.progress;}
+assert(lessonRecord(progress,DEFENSE_LESSON_ID).completed);assert.equal(defensePracticeView(progress).step,6);
+const original=structuredClone(progress.defensePractice),e=new NullEngine(),s=new Scene(e),world=mountDefensePractice(s,new TransformNode("defesa",s),plan);assert(world?.continuationLayout);
+const layout=world.continuationLayout,report=[];
+for(const actor of layout.actors){assert(!blocked(actor.x,actor.z));assert.equal(academicLocation(plan.id,actor.x,actor.z,plan).id,"sala_de_defesa");}
+let hp=100; // educational actions never consume or return HP.
+const action=(actor,override={})=>applyDefenseContinuationAction(progress,{registered:true,events:access.events,actorId:actor.id,room:DEFENSE_SECTOR,position:actor,layout,isBlocked:blocked,...override});
+function theory(id){for(let i=0;i<3;i++){const r=applyLessonAction(progress,id,{type:"continue"});assert(r.ok);progress=r.progress;}world.refresh(progress);}
+function select(id){const stage=LESSONS.find(l=>l.id===id).stages[lessonRecord(progress,id).stage];const r=applyLessonAction(progress,id,{type:stage.type==="dialogue"?"continue":"select",id:stage.correct});assert(r.ok);progress=r.progress;world.refresh(progress);}
+function prevent(id){const stage=LESSONS.find(l=>l.id===id).stages[lessonRecord(progress,id).stage];assert(!applyLessonAction(progress,id,{type:"select",id:stage.correct}).changed);}
+const first=layout.identify[0];assert(!action(first).changed);
+theory(DEFENSE_IDENTIFY);prevent(DEFENSE_IDENTIFY);assert.equal(world.continuationActors()[0].id,first.id);
+assert(!action(first,{events:[]}).changed);assert(!action(first,{position:{x:0,z:0}}).changed);assert(!action(layout.identify[1],{type:"classify",answer:"manifestation"}).changed);
+const prompt=action(first);assert(prompt.choices?.length===3&&!prompt.changed);const bad=action(first,{type:"classify",answer:"effect"});assert(bad.changed&&!bad.ok&&bad.progress.defenseContinuation.mistakes===1&&bad.progress.defenseContinuation.identify===0);progress=bad.progress;assert(isValidLessonProgress(progress));world.refresh(progress);
+for(const [i,answer] of ["source","manifestation","effect"].entries()){
+ if(i===2){select(DEFENSE_IDENTIFY);select(DEFENSE_IDENTIFY);prevent(DEFENSE_IDENTIFY);}
+ const actor=layout.identify[i];assert.equal(world.continuationActors()[0].id,actor.id);
+ const r=action(actor,{type:"classify",answer});assert(r.ok&&r.changed);progress=r.progress;world.refresh(progress);assert.equal(defenseContinuationView(progress,DEFENSE_IDENTIFY).step,i+1);assert.deepEqual(progress.defensePractice,original);assert(isValidLessonProgress(progress));report.push({id:actor.id,x:actor.x,z:actor.z,step:i+1});select(DEFENSE_IDENTIFY);
+ if(i===0)prevent(DEFENSE_IDENTIFY);
+}
+assert(lessonRecord(progress,DEFENSE_IDENTIFY).completed);assert.deepEqual(progress.defensePractice,original);assert.equal(hp,100);
+theory(DEFENSE_STANCE);prevent(DEFENSE_STANCE);assert(world.snapshot().markVisible);
+for(const [i,actor] of layout.marks.entries()){
+ if(i===2){select(DEFENSE_STANCE);select(DEFENSE_STANCE);prevent(DEFENSE_STANCE);}
+ assert.equal(world.continuationActors()[0].id,actor.id);assert.deepEqual(world.snapshot().markPosition,{x:actor.x,z:actor.z});
+ assert(!action(actor,{position:{x:actor.x,z:actor.z+.9}}).changed);assert(!action(actor,{type:"cast"}).changed);
+ const r=action(actor);assert(r.ok&&r.changed);progress=r.progress;world.refresh(progress);assert(isValidLessonProgress(progress));report.push({id:actor.id,x:actor.x,z:actor.z,distance:Math.hypot(actor.x-actor.target.x,actor.z-actor.target.z),step:i+1});select(DEFENSE_STANCE);
+ if(i===0)prevent(DEFENSE_STANCE);
+}
+assert(lessonRecord(progress,DEFENSE_STANCE).completed);assert(!world.snapshot().markVisible);
+assert(world.snapshot().wardProtected&&world.snapshot().counterDissipated);assert.equal(hp,100);assert(defensePracticeAuthorized(progress,access.events));assert(!defensePracticeAuthorized(progress,[]));
+assert(!progress.records["y1_defesa_mistica_10"]);assert.deepEqual(learnedQuickSpells({spellUnlocked:true,registered:true,lessonProgress:progress,accessEvents:access.events}).map(s=>s.id),["lumen"]);
+const pos={version:1,room:DEFENSE_SECTOR,x:layout.marks[2].x,z:layout.marks[2].z},story={...base,academicAccess:access,lessonProgress:progress};delete story.prepared;
+const portable={format:"Aurora.1",records:[pos,story,wallet,{version:1,hp,maxHp:100},null]};assert.deepEqual(validatePortableJourney(structuredClone(portable)),portable);
+const malformed=structuredClone(progress);malformed.defenseContinuation.stance=99;assert(!isValidLessonProgress(malformed));const recovered=normalizeLessonProgress(malformed);assert(lessonRecord(recovered,DEFENSE_IDENTIFY).completed);assert.equal(lessonRecord(recovered,DEFENSE_STANCE).stage,3);assert.equal(recovered.defenseContinuation.identify,3);assert.equal(recovered.defenseContinuation.stance,0);assert.deepEqual(recovered.defensePractice,original);
+const forged=structuredClone(portable);delete forged.records[1].lessonProgress.defenseContinuation;assert.throws(()=>validatePortableJourney(forged),/incompatível/);
+assert(world.snapshot().triangles<5000&&world.snapshot().activeBatches<=10);assert.equal(s.lights.length,0);world.dispose();assert.equal(s.meshes.length,0);e.dispose();
+console.log("DEFENSE_02_THREE_REAL_OBJECTS_03_THREE_SAFE_MARKS_NO_DAMAGE_NO_SPELL_PORTABLE_PASS",JSON.stringify({report,record:progress.defenseContinuation,original, hp}));

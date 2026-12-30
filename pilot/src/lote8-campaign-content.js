@@ -14,6 +14,7 @@ export const CAMPAIGN_COUNTS=Object.freeze({
 // The first chapters are actual gates in the existing game. No new mission is
 // inferred from a heading or a proposed scene in the production script.
 export const CAMPAIGN_GUIDES=Object.freeze({
+ y1_ch02_ghost:{steps:[["ghostVoice:1","Solicite autorização ao Guardião da Casa Brumafria","hall","ghost_brumafria"],["ghostVoice:2","Ouça o primeiro fragmento presencialmente","hall","ghost_brumafria"],["ghostVoice:3","Ouça o segundo fragmento presencialmente","hall","ghost_brumafria"],["ghostVoice:4","Confronte os testemunhos com o relevo da guardiã","hall","discovery-guardian-seal"],["ghostVoice:5","Registre somente o que foi sustentado","hall","discovery-guardian-seal"]]},
  y1_ch05_herbarium:{steps:[["herbariumObserved","Examine a calha da Estufa de Ervas","garden","herbarium-observe"],["herbariumDraft","Preencha a ficha na bancada","garden","herbarium-desk"],["herbariumRegistered","Confira e aceite a ficha","garden","herbarium-desk"]]},
  y1_ch09_trail:{steps:[
   ["returnTrail:1","Identifique o patamar de retorno","academic-basement","trail-landing"],

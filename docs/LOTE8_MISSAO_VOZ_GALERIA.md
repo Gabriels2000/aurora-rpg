@@ -1,0 +1,14 @@
+# Ano 1 — Uma voz na galeria (C02.5)
+Fatia implementada e validada em navegador automatizado (Chromium/SwiftShader), sem validação física. Preservado o ID `y1_ch02_ghost` e objetivo do roteiro executivo.
+
+O Guardião da Casa Brumafria já circula na Ala Oeste do térreo. A tarefa exige matrícula e a obtenção legítima da Anotação da guardiã. Ao localizar o fantasma, o jogador solicita autorização e escuta separadamente dois fragmentos. Depois, percorre a galeria até o relevo físico já encontrado e compara o texto com o relato. A consulta separa a convergência (importância da observação) do que não foi comprovado (autoria e data). Resposta precipitada não conclui a tarefa. A versão validada é registrada como testemunho no diário e grimório.
+
+Não substitui o Guardião Aurora, não antecipa Lun nem `ghostConsulted`, não revela nova pista ou passagem, não concede acesso, dinheiro, XP, feitiço ou inventário. As interações revalidam manifestação física, setor, alcance, altura, linha livre de colisões. O percurso do guardião e o relevo existente são alvos indicados pela orientação da missão. O registro opcional de quatro etapas prévias e verificação final é causal, idempotente, compatível com Aurora.1; dados incoerentes não apagam investigações legítimas anteriores.
+
+Testes: `node pilot/test-ghost-voice-mission.mjs`; também campanha, narrativa, jornada, herbário, roteiro de sinais, fantasmas e orientação. `pilot/test-ghost-voice-browser.mjs` preparado para navegador real: toque/joystick, manifestação real, percurso físico, resposta incorreta, reload, resposta válida, repetição e exportação. O fixture representa checkpoint anterior à missão, sem nenhum objetivo desta fatia concluído.
+
+
+## Prova automatizada
+Runtime isolado 68f670d; captura nativa 1920×1080 durante inspeção. Primeira execução reprovou a navegação do harness na borda do vão, após concluir a autorização e os dois fragmentos. A colisão impediu atravessar a parede. Reteste pela abertura existente, em z=-39,5, sem modificar geometria, colisão ou progresso. Segunda execução aprovada: 8 deslocamentos por joystick, autorização, dois relatos do guardião real, visita ao relevo, resposta inadequada rejeitada, retomada após reload, conclusão, repetição sem duplicação e exportação Aurora.1. Zero erros JS e zero requisições externas. Os dois logs e conjuntos de evidências foram preservados separadamente.
+
+Amostra de recursos: 71 draw calls, 32,86 MiB estimados e 3 luzes. 10,65 FPS no fallback emulado de 58×126 pixels; p95 de 120,4 ms, p99 de 958,6 ms e pico de 1.225,5 ms não constituem aprovação do protocolo de desempenho nem medição em iPhone/tablet físico. Capturas 1920×1080 são exclusivamente evidência visual real, em resolução de inspeção, não resolução da amostra de desempenho. A arte do fantasma e galeria permanece sujeita ao refinamento visual integrado.
