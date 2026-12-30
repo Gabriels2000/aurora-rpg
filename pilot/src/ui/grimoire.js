@@ -1,3 +1,4 @@
+import {year1Coverage} from "../year1-coverage.js";
 import {CREATURE_STUDY_IDS,CREATURE_EXERCISES,creatureStudyView} from "../creature-study.js";
 import {transfigurationPracticeView,TRANSFIG_EXERCISES} from "../transfiguration-practice.js";
 import {defensePracticeView} from "../defense-practice.js";
@@ -269,7 +270,11 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
   function classes(){
     heading("Vida acadêmica","Aulas do primeiro ano registráveis nesta versão. O domínio exige cumprir as práticas e requisitos.","book");
     if(state.registration===5&&!state.arrivalDayClosed)addEntry(panel,{title:"Próximo passo: encerrar a chegada",description:"Sua matrícula está confirmada. Abra a agenda Hoje e encerre o dia para desbloquear as práticas do primeiro ano.",status:"available",icon:"sun",action:onArrivalAgenda,actionLabel:"Abrir agenda Hoje"});
-    const n=lessons().filter(x=>x.record.completed).length;
+    const coverage=year1Coverage(state.lessonProgress);
+    stats([["Aulas concluídas",coverage.completed+" / "+coverage.total,"book"],["Aulas implementadas",coverage.authored+" / "+coverage.total,"quill"],["Provas semestrais",coverage.implementedSemesterExams+" / "+coverage.semesterExams,"shield"]]);
+    const scope=el("details","grim-details");scope.dataset.curriculumCoverage="year1";scope.append(el("summary",null,"Currículo e avaliações por disciplina"));
+    note(scope,"Aulas catalogadas ainda não implementadas não aparecem como jogáveis. A avaliação parcial dos nove fundamentos não é uma prova semestral integral. O primeiro ano não está encerrado.");
+    for(const row of coverage.rows){const line=el("p","grim-note");line.dataset.curriculumSubject=row.id;line.textContent=row.label+" · "+row.category+" · "+row.completed+"/28 concluídas · "+row.authored+"/28 implementadas. "+row.semesters.map((s,i)=>"S"+(i+1)+": "+s.completed+"/14 concluídas").join("; ")+". Provas semestrais ainda não implementadas.";scope.append(line);}panel.append(scope);
     const tr=transfigurationPracticeView(normalizeLessonProgress(state.lessonProgress));
     const forms=section("Transfiguração · prática física independente dos feitiços");
     note(forms,tr.completed+" / 4 exercícios supervisionados. Sala de Demonstrações · 4º nível. A forma muda e retorna sem transformar matéria; nenhum novo feitiço é concedido.");
@@ -277,7 +282,6 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
       const done=tr.steps[i]===ex.actions.length,active=i===tr.index&&tr.ready;
       addEntry(forms,{title:ex.title+" · bancada",description:done?"Forma original e matéria restauradas; prática verificada.":active?tr.objective:i===tr.index?tr.objective:"Aguardando a prática anterior e a introdução da aula canônica.",status:done?"registered":active?"available":"planned",badge:done?"Verificada":active?"Prática disponível":"Pendente",icon:"book",locked:!active&&!done});
     }
-    stats([["Aulas concluídas",n+" / "+LESSONS.length,"book"]]);
     const defense=defensePracticeView(normalizeLessonProgress(state.lessonProgress));
     addEntry(panel,{title:"Defesa · prática com Voss",description:defense.step+" / "+defense.total+" etapas. "+defense.objective+" Sala de Defesa, terceiro nível. Técnicas didáticas sem desbloqueio de feitiço.",badge:defense.done?"Verificada":defense.ready?"Prática disponível":"Introdução pendente",status:defense.done?"registered":defense.ready?"available":"planned",icon:"book",locked:!defense.ready});
     lessonCards(panel);

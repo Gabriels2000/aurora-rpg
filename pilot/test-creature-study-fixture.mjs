@@ -8,7 +8,7 @@ export function completeCreatureStudyFixture(progress,id){
  for(let n=0;n<7;n++){
  const v=creatureStudyView(progress,id);if(v.done)break;
  const a=creatureLab.actors.find(a=>a.key===v.next),args={registered:true,events:historyStudyAccess.events,actorId:a.id,room:CREATURE_SECTOR,position:a,layout:creatureLab,isBlocked:(x,z)=>academicBlocked(CREATURE_SECTOR,x,z,historyStudyPlan)};
- const result=applyCreatureStudyAction(progress,v.next==="record"?{...args,type:"submit",answer:CREATURE_EXERCISES[v.index].answers[v.index===0&&v.step===4?1:0][0]}:args);assert(result.ok,result.message);progress=result.progress;
+ const result=applyCreatureStudyAction(progress,v.next==="record"?{...args,type:"submit",answer:CREATURE_EXERCISES[v.index].answers[(v.index===0||v.index===3)&&v.step===CREATURE_EXERCISES[v.index].route.length-1?1:0][0]}:args);assert(result.ok,result.message);progress=result.progress;
  }
  assert(creatureStudyView(progress,id).done);return progress;
 }

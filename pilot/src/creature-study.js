@@ -1,22 +1,24 @@
 // Inanimate, original didactic replicas; no acquisition, contact or feeding.
-export const CREATURE_STUDY_IDS=Object.freeze(["y1_criaturas_intro_01","y1_criaturas_intro_02","y1_criaturas_intro_03"]);
+export const CREATURE_STUDY_IDS=Object.freeze(["y1_criaturas_intro_01","y1_criaturas_intro_02","y1_criaturas_intro_03","y1_criaturas_intro_04","y1_criaturas_intro_05"]);
 export const CREATURE_SECTOR="academic-floor-6",CREATURE_ROOM="sala_de_estudo_silencioso";
 export const CREATURE_EXERCISES=Object.freeze([
  {title:"Observação sem aproximação",route:["observe","record","observe","retreat","record"],description:["Orelhas erguidas e corpo imóvel.","A réplica indica deslocamento para trás do limite. Encerre a observação sem seguir."],answers:[["visible","Orelhas erguidas e corpo imóvel."],["retreat","Deslocamento observado; interromper quando deixa de ser visível."]]},
  {title:"Respeito ao habitat",route:["observe","path","retreat","record"],description:["Maquete: caminho claro e abrigo atrás da barreira. A réplica está junto ao abrigo."],answers:[["limit","Caminho e limite registrados; abrigo não acessado."]]},
- {title:"Sinais de conforto e estresse",route:["observe","path","observe","retreat","record"],description:["Modelo A: postura relaxada, sem autorização de contato.","Modelo B: postura tensa e afastamento; interrompa a aproximação."],answers:[["withdraw","O modelo se afasta; manter a distância e registrar sem diagnóstico."]]}
+ {title:"Sinais de conforto e estresse",route:["observe","path","observe","retreat","record"],description:["Modelo A: postura relaxada, sem autorização de contato.","Modelo B: postura tensa e afastamento; interrompa a aproximação."],answers:[["withdraw","O modelo se afasta; manter a distância e registrar sem diagnóstico."]]},
+ {title:"Lumifelis · réplica catalogada",route:["observe","record","path","observe","retreat","record"],description:["Modelo felino A identificado pela etiqueta docente, forma aparente inteira.","Variante B parcialmente atrás do abrigo; a cauda não pode ser verificada daqui."],answers:[["study-tag","Registrar a identificação didática e contorno visível."],["covered","Cauda não observada nesta variante; manter o limite."]]},
+ {title:"Corujalume · réplicas de postura",route:["observe","path","observe","retreat","record"],description:["Modelo de ave A no suporte; asas fechadas.","Modelo de ave B no mesmo suporte; asas estendidas, voo não observado."],answers:[["posture","Registrar a diferença de postura, sem afirmar voo ou intenção."]]}
 ].map(e=>Object.freeze({...e,route:Object.freeze(e.route),description:Object.freeze(e.description),answers:Object.freeze(e.answers.map(Object.freeze))})));
-const empty=()=>({version:1,steps:[0,0,0],mistakes:0}),copy=r=>({version:1,steps:[...r.steps],mistakes:r.mistakes});
+const empty=()=>({version:1,steps:[0,0,0,0,0],mistakes:0}),copy=r=>({version:1,steps:[...r.steps,...Array(5-r.steps.length).fill(0)],mistakes:r.mistakes});
 export function validCreatureStudy(r,records={}){
- return r===undefined||!!r&&typeof r==="object"&&!Array.isArray(r)&&Object.keys(r).length===3&&r.version===1&&Array.isArray(r.steps)&&r.steps.length===3&&r.steps.every((s,i)=>Number.isInteger(s)&&s>=0&&s<=CREATURE_EXERCISES[i].route.length&&(!s||records[CREATURE_STUDY_IDS[i]]?.stage>=3))&&Number.isInteger(r.mistakes)&&r.mistakes>=0&&r.mistakes<=9999;
+ return r===undefined||!!r&&typeof r==="object"&&!Array.isArray(r)&&Object.keys(r).length===3&&r.version===1&&Array.isArray(r.steps)&&[3,5].includes(r.steps.length)&&r.steps.every((s,i)=>Number.isInteger(s)&&s>=0&&s<=CREATURE_EXERCISES[i].route.length&&(!s||records[CREATURE_STUDY_IDS[i]]?.stage>=3))&&Number.isInteger(r.mistakes)&&r.mistakes>=0&&r.mistakes<=9999;
 }
 export const creatureStudyAuthorized=(p,events)=>validCreatureStudy(p?.creatureStudy,p?.records)&&(p?.creatureStudy===undefined||events?.includes("orientation-first-year")===true);
 export function creatureStudyView(p,id){
  const r=validCreatureStudy(p?.creatureStudy,p?.records)&&p?.creatureStudy?copy(p.creatureStudy):empty();
  let index=CREATURE_STUDY_IDS.indexOf(id);if(index<0)index=CREATURE_STUDY_IDS.findIndex((l,i)=>p?.records?.[l]?.stage>=3&&p.records[l].stage<8&&r.steps[i]<CREATURE_EXERCISES[i].route.length);
  if(index<0)index=CREATURE_STUDY_IDS.findIndex((l,i)=>p?.records?.[l]?.stage>=3&&r.steps[i]<CREATURE_EXERCISES[i].route.length);
- if(index<0)index=r.steps[2]?2:r.steps[1]?1:0;
- const e=CREATURE_EXERCISES[index],step=r.steps[index],total=e.route.length,done=step===total,next=e.route[step]??null,model=index===1||((index===0||index===2)&&step>=2)?1:0;
+ if(index<0)index=Math.max(0,r.steps.findLastIndex(n=>n>0));
+ const e=CREATURE_EXERCISES[index],step=r.steps[index],total=e.route.length,done=step===total,next=e.route[step]??null,model=index===1||((index===0||index===2||index===4)&&step>=2)||index===3&&step>=3?1:0;
  const ready=p?.records?.[CREATURE_STUDY_IDS[index]]?.stage>=3;
  const objective=done?"Observação didática registrada. Conclua a avaliação.":!ready?"Estude as três primeiras etapas da aula de Introdução às Criaturas.":({observe:"Observe a réplica no ponto marcado, sem tocar.",path:"Identifique o caminho permitido junto à marca lateral.",retreat:"Recue fisicamente até a marca distante, permanecendo fora do abrigo.",record:"Retorne à ficha e registre somente a evidência observada."})[next];
  return {...r,index,id:CREATURE_STUDY_IDS[index],step,total,done,model,next,ready,objective};
@@ -38,7 +40,7 @@ export function applyCreatureStudyAction(progress,{registered,events,actorId,roo
  const e=CREATURE_EXERCISES[v.index],rec=copy(v),change=(ok,message,extra={})=>({handled:true,changed:true,ok,progress:{...progress,creatureStudy:rec},message,...extra});
  const description=e.description[v.model]??e.description[0];
  if(actor.key==="record"){
-  const expected=e.answers[v.index===0&&v.step===4?1:0],choices=[{id:"infer",label:v.index===0?(v.step===4?"O afastamento confirma medo: registrar essa emoção.":"Orelhas erguidas e corpo imóvel: busca contato.") :v.index===1?"A barreira define um caminho; o abrigo pode ser visitado quando vazio.":"A postura tensa confirma uma condição clínica."},{id:expected[0],label:expected[1]},{id:"contact",label:v.index===0?(v.step===4?"Atravessar o limite apenas para completar a observação.":"A postura imóvel indica que se pode aproximar.") :v.index===1?"Registrar a rota pela abertura da barreira como atalho.":"Continuar a observação acompanhando o deslocamento de perto."}];
+  const expected=e.answers[(v.index===0||v.index===3)&&v.step===e.route.length-1?1:0],choices=[{id:"infer",label:v.index===0?(v.step===4?"O afastamento confirma medo: registrar essa emoção.":"Orelhas erguidas e corpo imóvel: busca contato.") :v.index===1?"A barreira define um caminho; o abrigo pode ser visitado quando vazio.":v.index===3?"A cauda está confirmada pela outra variante.":v.index===4?"A mudança de postura comprova voo.":"A postura tensa confirma uma condição clínica."},{id:expected[0],label:expected[1]},{id:"contact",label:v.index===0?(v.step===4?"Atravessar o limite apenas para completar a observação.":"A postura imóvel indica que se pode aproximar.") :v.index===1?"Registrar a rota pela abertura da barreira como atalho.":v.index===3?"Atravessar a barreira para comparar a cauda.":v.index===4?"As asas abertas comprovam intenção de voo.":"Continuar a observação acompanhando o deslocamento de perto."}];
   const shift=(v.index+v.step)%choices.length;choices.push(...choices.splice(0,shift));
   if(type==="interact")return {handled:true,ok:true,changed:false,progress,message:"Qual registro se limita ao que foi observado?",choices};
   if(type!=="submit"||!choices.some(c=>c.id===answer))return fail("Selecione uma interpretação disponível.");

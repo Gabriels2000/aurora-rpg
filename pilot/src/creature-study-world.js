@@ -25,16 +25,21 @@ export function mountCreatureStudy(scene,parent,plan){
  b(x-.24,y+.15,z,.13,.13,.13,c,"sphere"),b(x+.10,y+.023,z+.09,.13,.06,.10,"#907758"),b(x+.10,y+.023,z-.09,.13,.06,.10,"#907758"),b(x+.32,head+.025,z+.08,.035,.035,.035,"#3e392c","sphere")
  ]);}
  const calm=replica("creature-study-replica-a",d.x+.31,d.z-.21,false),withdrawn=replica("creature-study-replica-b",d.x-.70,d.z-.20,true);
+ // Separate original maquettes for the two canonical study names, not live
+ // species assets. Exactly one replica is enabled for the current exercise.
+ const cat=(name,x,z,covered)=>{const y=base+.11,col="#a98cbd",head=y+.34;return build(name,[b(x,y+.18,z,.48,.29,.29,col,"sphere"),b(x+.25,head,z,.24,.25,.25,col,"sphere"),b(x+.22,head+.16,z-.08,.09,.19,.09,"#ddc19d","sphere",-.14),b(x+.22,head+.16,z+.08,.09,.19,.09,"#ddc19d","sphere",-.14),b(x+.32,head+.025,z+.10,.045,.04,.04,"#344c55","sphere"),b(x+.12,y+.022,z-.09,.115,.08,.095,"#d6b7cd"),b(x+.12,y+.022,z+.09,.115,.08,.095,"#d6b7cd"),...(!covered?[b(x-.35,y+.29,z,.29,.09,.09,"#b49dca","sphere",-.55)]:[])]);};
+ const owl=(name,x,z,open)=>{const y=base+.12,col="#b99766";return build(name,[b(x,y+.23,z,.35,.45,.29,col,"sphere"),b(x+.02,y+.51,z,.32,.30,.28,"#e2c990","sphere"),b(x+.09,y+.54,z+.105,.083,.083,.055,"#34454e","sphere"),b(x-.07,y+.54,z+.105,.083,.083,.055,"#34454e","sphere"),b(x+.01,y+.47,z+.18,.085,.09,.07,"#dda457","sphere"),b(x-.15-(open?.15:0),y+.26,z,.19+(open?.32:0),.34,.065,"#8b7452","sphere",open?-.7:0),b(x+.15+(open?.15:0),y+.26,z,.19+(open?.32:0),.34,.065,"#8b7452","sphere",open?.7:0),b(x,y+.01,z,.45,.09,.33,"#6a624c")]);};
+ const catA=cat("Lumifelis · modelo A",d.x+.31,d.z-.21,false),catB=cat("Lumifelis · modelo B",d.x-.70,d.z-.20,true),owlA=owl("Corujalume · modelo A",d.x+.31,d.z-.21,false),owlB=owl("Corujalume · modelo B",d.x+.31,d.z-.21,true),replicas=[calm,withdrawn,catA,catB,owlA,owlB];
  const page=new Mesh("creature-study-ficha",scene);page.parent=parent;const x=d.x+1.19*sx,z=d.z;
  const vd=new VertexData();vd.positions=[x-.42*sx,base+.018,z-.48*sz,x+.42*sx,base+.018,z-.48*sz,x+.42*sx,base+.018,z+.48*sz,x-.42*sx,base+.018,z+.48*sz];vd.indices=[0,1,2,0,2,3];vd.normals=[0,1,0,0,1,0,0,1,0,0,1,0];vd.uvs=[1,0,0,0,0,1,1,1];vd.applyToMesh(page);
  const tex=typeof document!=="undefined"?new DynamicTexture("creature-study-local-sign",{width:512,height:512},scene,false):null,ctx=tex?.getContext();
  const paper=new StandardMaterial("creature-study-ficha-material",scene);paper.diffuseColor=Color3.White();paper.specularColor=Color3.Black();paper.emissiveColor=new Color3(.18,.18,.16);if(tex)paper.diffuseTexture=tex;page.material=paper;
  let progress=null,last="";
  function refresh(p){progress=p;const v=creatureStudyView(p),k=v.index+":"+v.step;if(k===last)return;last=k;
- calm.setEnabled(v.index!==1&&v.model===0);withdrawn.setEnabled(v.index===1||v.model===1);if(!ctx)return;
+ const active=v.index===3?2+v.model:v.index===4?4+v.model:v.model;replicas.forEach((m,i)=>m.setEnabled(i===active));if(!ctx)return;
  ctx.fillStyle="#e1d3a8";ctx.fillRect(0,0,512,512);ctx.strokeStyle="#6d7757";ctx.lineWidth=8;ctx.strokeRect(15,15,482,482);
- ctx.fillStyle="#263a38";ctx.font="bold 32px sans-serif";ctx.fillText("WHITETHORN",40,67);ctx.font="bold 27px sans-serif";ctx.fillText("RÉPLICAS DE ESTUDO",40,105);ctx.fillRect(40,122,432,5);
+ ctx.fillStyle="#263a38";ctx.font="bold 32px sans-serif";ctx.fillText("WHITETHORN",40,67);ctx.font="bold 27px sans-serif";ctx.fillText(v.index===3?"LUMIFELIS · MODELOS":v.index===4?"CORUJALUME · MODELOS":"RÉPLICAS DE ESTUDO",40,105);ctx.fillRect(40,122,432,5);
  ctx.font="25px sans-serif";const lines=["Observar sem tocar","Caminho permitido","Abrigo preservado","Modelo "+(v.model===0?"A":"B"),"Registro "+v.step+" / "+v.total];lines.forEach((l,i)=>ctx.fillText(l,40,178+i*58));tex.update(false);
  }
- return {layout,actors:layout.actors,refresh,status(){return {practice:creatureStudyView(progress),actors:layout.actors,replica:calm.isEnabled()?"A":"B",inanimate:true};},dispose(){for(const m of [fixed,calm,withdrawn,page])m.dispose();mat.dispose();paper.dispose();tex?.dispose();}};
+ return {layout,actors:layout.actors,refresh,status(){return {practice:creatureStudyView(progress),actors:layout.actors,replica:creatureStudyView(progress).model===0?"A":"B",activeReplicas:replicas.filter(m=>m.isEnabled()).map(m=>m.name),inanimate:true};},dispose(){for(const m of [fixed,...replicas,page])m.dispose();mat.dispose();paper.dispose();tex?.dispose();}};
 }

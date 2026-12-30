@@ -34,15 +34,15 @@ try{
   await theory(id);const premature=await interact("retreat");assert.equal(premature.state.lab.practice.step,0);
   const ex=CREATURE_EXERCISES[i];
   for(const [n,key] of ex.route.entries()){
-   const answers=key==="record"?["infer",ex.answers[i===0&&n===4?1:0][0]]:[];
+   const answers=key==="record"?["infer",ex.answers[(i===0||i===3)&&n===ex.route.length-1?1:0][0]]:[];
    const r=await interact(key,answers);assert.equal(r.state.lab.practice.step,n+1);
    if(i===0&&n===0){await p.reload({waitUntil:"domcontentloaded"});await ready();assert.equal((await read()).lab.practice.steps[0],1);}
    if(key==="observe"||i===1&&key==="path"||i===2&&key==="retreat")await photo("creature-model-"+(i+1)+"-step-"+(n+1));
   }
   await theory(id,true);assert.equal((await read()).save.records[id].stage,8);
  }
- const end=await read();assert.deepEqual(end.save.creatureStudy.steps,[5,4,5]);assert.equal(end.save.creatureStudy.mistakes,4);assert.deepEqual(end.narrative,start.narrative);assert.deepEqual(end.quick.learned,start.quick.learned);
- await p.locator("#compass").tap();await p.locator('[data-grim-tab="bestiary"]').tap();assert.equal(await p.locator('[data-creature-study][data-status="registered"]').count(),3);assert.equal(await p.locator('.grim-unknown-grid .grim-card').count(),5);assert.match(await p.locator('#grimPanel').innerText(),/Nenhuma espécie viva registrada/);await p.locator("#bookClose").tap();
+ const end=await read();assert.deepEqual(end.save.creatureStudy.steps,[5,4,5,6,5]);assert.equal(end.save.creatureStudy.mistakes,7);assert.deepEqual(end.narrative,start.narrative);assert.deepEqual(end.quick.learned,start.quick.learned);
+ await p.locator("#compass").tap();await p.locator('[data-grim-tab="bestiary"]').tap();assert.equal(await p.locator('[data-creature-study][data-status="registered"]').count(),5);assert.equal(await p.locator('.grim-unknown-grid .grim-card').count(),5);assert.match(await p.locator('#grimPanel').innerText(),/Nenhuma espécie viva registrada/);await p.locator("#bookClose").tap();
  await p.locator("#journeyButton").tap();const [download]=await Promise.all([p.waitForEvent("download"),p.locator("#exportSave").tap()]);const data=JSON.parse(await readFile(await download.path(),"utf8"));assert.deepEqual(data.records[1].lessonProgress.creatureStudy,end.save.creatureStudy);
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log("CREATURE_STUDY_REAL_TOUCH_REPLICA_HABITAT_RETREAT_WRONG_RELOAD_EXPORT_PASS");
 }finally{await writeFile(out+"/report.json",JSON.stringify({samples,errors,external},null,2));await browser.close();}
