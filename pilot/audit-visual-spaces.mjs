@@ -14,6 +14,7 @@ import {gardenAnnexes,gardenTerraces,gardenRearBridges} from "./src/garden-expan
 import {offices} from "./src/administrative-wings.js";
 import {corujalPlan} from "./src/corujal.js";
 import assert from "node:assert/strict";
+import {wings as botanicalWings} from "./src/reserve-wings.js";
 const items=[];
 function add(group,area,list){
   for(const {id,label} of list){
@@ -45,11 +46,12 @@ add("Anexos administrativos","Térreo",offices.map(o=>{
   const loc=hallLocation(o.side*19.7,-17.7);
   return {id:loc.id+"-annex",label:loc.label};
 }));
+add("Exterior","Reserva Botânica",botanicalWings);
 assert.equal(new Set(items.map(i=>i.area+"/"+i.id)).size,items.length);
 
 assert(referenceCount>=177,"Conferir redução da cobertura");
 console.log("# Auditoria espacial do Lote 8\n");
-console.log(items.length+" itens, incluindo "+referenceCount+" da referência e "+offices.length+" extensões administrativas físicas. A numeração identifica o escopo de revisão. A presença na lista não comprova acesso, acabamento ou teste no jogo. Identificadores residenciais são índices de auditoria.\n");
+console.log(items.length+" itens, incluindo "+referenceCount+" da referência e "+offices.length+" extensões administrativas físicas e duas alas botânicas. A numeração identifica o escopo de revisão. A presença na lista não comprova acesso, acabamento ou teste no jogo. Identificadores residenciais são índices de auditoria.\n");
 console.log("Os testes de cada fatia estão no CODEX.md. Cada visita ainda requer conferência de câmera, colisões, permissões, interação, retorno do save e desempenho.\n");
 console.log("| Nº | Grupo | Área | Espaço | Chave |\n|---:|---|---|---|---|");
 items.forEach(({group,area,id,label},i)=>console.log(`| ${i+1} | ${group} | ${area} | ${label} | \`${id}\` |`));

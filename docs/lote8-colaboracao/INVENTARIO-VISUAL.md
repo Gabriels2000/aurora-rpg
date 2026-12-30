@@ -1,6 +1,6 @@
 # Auditoria espacial do Lote 8
 
-179 itens, incluindo 177 da referência e 2 extensões administrativas físicas. A numeração identifica o escopo de revisão. A presença na lista não comprova acesso, acabamento ou teste no jogo. Identificadores residenciais são índices de auditoria.
+181 itens, incluindo 177 da referência e 2 extensões administrativas físicas e duas alas botânicas. A numeração identifica o escopo de revisão. A presença na lista não comprova acesso, acabamento ou teste no jogo. Identificadores residenciais são índices de auditoria.
 
 Os testes de cada fatia estão no CODEX.md. Cada visita ainda requer conferência de câmera, colisões, permissões, interação, retorno do save e desempenho.
 
@@ -185,6 +185,8 @@ Os testes de cada fatia estão no CODEX.md. Cada visita ainda requer conferênci
 | 177 | Circulação | Corredores | Torre Sul | `academic-south-tower` |
 | 178 | Anexos administrativos | Térreo | Secretaria · Atendimento | `registry-annex` |
 | 179 | Anexos administrativos | Térreo | Diretoria · Gabinete | `director-annex` |
+| 180 | Exterior | Reserva Botânica | Bosque das Copas | `garden-canopy-walk` |
+| 181 | Exterior | Reserva Botânica | Alameda dos Prismas | `garden-prism-walk` |
 
 ## Expansões futuras
 

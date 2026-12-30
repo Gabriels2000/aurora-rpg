@@ -2310,7 +2310,7 @@
           "observationTerraces": ["Pátio Botânico · observação", "Pátio da Fonte", "Mirante dos Jardins"],
           "existingBridges": 2,
           "additionalBridges": 2,
-          "bounds": { "minX": -22, "maxX": 22, "minZ": -62.8, "maxZ": 7.7 },
+          "bounds": { "minX": -34.5, "maxX": 34.5, "minZ": -62.8, "maxZ": 7.7 },
           "preReserveBounds": { "minX": -22, "maxX": 22, "minZ": -26.1, "maxZ": 7.7 },
           "botanicalReserveAndLake": {
             "reserve": "Reserva Botânica · trilhas e canteiros de observação",

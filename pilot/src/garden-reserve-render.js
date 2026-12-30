@@ -1,16 +1,19 @@
+import {wings,renderWing} from "./reserve-wings.js";
 // Lightweight original observation grounds. The existing greenhouse batches,
 // roof observer, lights and permission stay intact. Two lazy chunks only.
 import {Color3,Mesh,MeshBuilder,StandardMaterial,TransformNode,VertexBuffer,VertexData} from "@babylonjs/core";
 import {RESERVE_FIXTURES,ORNAMENTAL_LAKE as L,MONUMENTAL_BRIDGE as BR,RESERVE_CHUNK_BUDGET as B} from "./garden-reserve-plan.js";
 const C={moss:"#486a4f",mossDark:"#3e5947",stone:"#84918b",cut:"#a3aaa0",shadow:"#586761",iron:"#31444a",wood:"#76533a",soil:"#403629",fern:"#5b8350",leaf:"#87a769",pine:"#345948",pineLight:"#527761",bloom:"#bd8950",petal:"#a96068",ivory:"#c6b994",water:"#345c67",waterLight:"#527784",waterDeep:"#294a59",brass:"#ac8f56"};
-const chunkIds=["reserve","lake"];
+const chunkIds=["reserve","lake","west","east"];
 function makeChunk(scene,parent,id){
  const root=new TransformNode("Jardins · "+id,scene);root.parent=parent;
  const groups={opaque:[],water:[]};
  const createMaterial=(name,water=false)=>{const m=new StandardMaterial(name,scene);m.diffuseColor=Color3.White();m.specularColor=water?new Color3(.16,.20,.22):new Color3(.055,.06,.055);m.specularPower=water?46:22;return m;};
  const opaqueMat=createMaterial("Jardins · reserva cantaria/folhagem "+id),waterMat=id==="lake"?createMaterial("Jardins · lago estático",true):null;
  function tint(mesh,color,group="opaque"){const rgb=Color3.FromHexString(color),a=new Float32Array(mesh.getTotalVertices()*4);for(let i=0;i<a.length;i+=4){a[i]=rgb.r;a[i+1]=rgb.g;a[i+2]=rgb.b;a[i+3]=1;}mesh.setVerticesData(VertexBuffer.ColorKind,a);groups[group].push(mesh);return mesh;}
- function box(w,h,d,x,y,z,color,group="opaque"){const m=MeshBuilder.CreateBox("garden reserve detail",{width:w,height:h,depth:d},scene);m.position.set(x,y,z);return tint(m,color,group);}
+ function box(w,h,d,x,y,z,color,group="opaque"){const m=MeshBuilder.CreateBox("garden reserve detail",{width:w,height:h,depth:d},scene);m.position.set(x,y,z);
+ if(y-h/2<=.001){const n=m.getVerticesData(VertexBuffer.NormalKind);m.setIndices(Array.from(m.getIndices()).filter(i=>n[3*i+1]>-.99));}
+ return tint(m,color,group);}
  function cyl(h,top,bottom,x,y,z,color,n=8,group="opaque"){const m=MeshBuilder.CreateCylinder("garden reserve stone/pot",{height:h,diameterTop:top,diameterBottom:bottom,tessellation:n},scene);m.position.set(x,y,z);return tint(m,color,group);}
  function ico(x,y,z,sx,sy,sz,color,sub=1){const m=MeshBuilder.CreateIcoSphere("garden reserve leaves",{radius:1,subdivisions:sub,flat:true},scene);m.position.set(x,y,z);m.scaling.set(sx/2,sy/2,sz/2);return tint(m,color);}
  function leaf(x,y,z,ry,lean,w,h,d,color){const m=MeshBuilder.CreatePolyhedron("garden reserve leaf",{type:1,size:.5,flat:true},scene);m.position.set(x,y,z);m.scaling.set(w,h,d);m.rotation.set(lean,ry,.35*Math.sin(ry));return tint(m,color);}
@@ -37,9 +40,18 @@ function makeChunk(scene,parent,id){
  function railLine(x,z,w,d,alongZ){box(w,.24,d,x,.12,z,C.stone);box(w+.04,.08,d+.04,x,.27,z,C.cut);const long=alongZ?d:w;for(let n=.35;n<long;n+=1.75){const xx=alongZ?x:x-w/2+n,zz=alongZ?z-d/2+n:z;box(.15,.82,.15,xx,.64,zz,C.iron);}box(alongZ?.10:w,.11,alongZ?d:.10,x,1.04,z,C.wood);}
  if(id==="reserve"){
    // New floor seams begin at the real old terrace edge, never on the old GLB.
-   slab(-3.5,3.5,-29.3,-25.5);slab(-13.5,13.5,-43.4,-29.3);
+   slab(-3.5,3.5,-29.3,-25.5);slab(-34,34,-43.4,-29.3);
    path(0,-27.4,4.15,3.8);path(0,-36.35,3.65,14.1);path(0,-36.1,25.6,1.7);
-   for(const side of [-1,1]){railLine(side*3.35,-27.60,.24,3.5,true);path(side*10.0,-36.35,1.7,13.2);railLine(side*13.33,-36.35,.28,14.1,true);railLine(side*8.48,-29.43,9.62,.27,false);}
+   for(const side of [-1,1]){railLine(side*3.35,-27.60,.24,3.5,true);path(side*10.0,-36.35,1.7,13.2);railLine(side*13.33,-40.7,.28,5.4,true);railLine(side*13.33,-31.15,.28,3.7,true);railLine(side*8.48,-29.43,9.62,.27,false);}
+   // Evergreen skyline stays present when the detailed lateral strip unloads.
+   for(const wing of wings){
+     for(const item of wing.items.filter(p=>p.kind==="tree")){
+       const h=wing.side<0?4.42:3.34;
+       cyl(h,.15,1.32,item.x,h/2,item.z,C.pine,5);
+     }
+     for(const z of [-43.25,-29.45])box(20.5,.41,.24,wing.side*23.75,.205,z,C.shadow);
+     box(.22,.41,14.1,wing.side*33.83,.205,-36.35,C.shadow);
+   }
    // Thin flat planting labels/stone bands are scenic, not collectible.
    for(const p of RESERVE_FIXTURES.filter(p=>p.z>=-43.4)){
      if(p.kind==="bed"){
@@ -50,6 +62,14 @@ function makeChunk(scene,parent,id){
        for(const side of [-1,1])for(let i=0;i<3;i++)box(.17,.012,.22,p.x+side*.82,.412,p.z+(i-1)*.89,C.mossDark);
      }else if(p.kind==="tree")tree(p);else if(p.kind==="bench")bench(p);else if(p.kind==="sign")sign(p);else if(p.kind==="entry-pier")pier(p);
    }
+ }
+ if(id==="west"||id==="east"){
+   renderWing(wings[id==="west"?0:1],{box,cyl,ico,leaf,bench,sign,C});
+   // Distant lake silhouette while the camera is beside the lateral groves.
+   box(27,.56,18.8,0,-1.28,-52.8,C.water);
+   for(const side of [-1,1])box(5.3,.98,18.8,side*10.85,-.49,-52.8,C.moss);
+   box(16.4,.98,4.6,0,-.49,-59.9,C.stone);
+   box(4.6,.44,14.2,0,-.22,-50.5,C.stone);
  }
  if(id==="lake"){
    // Disjoint banks precisely match the walkable geometry; quiet water is
@@ -100,8 +120,11 @@ function makeChunk(scene,parent,id){
  return {root,triangles,groups:count,dispose};
 }
 export function createBotanicalReserveController(scene,parent){
- const chunks=new Map(),disposed={reserve:0,lake:0};let dead=false;
+ const chunks=new Map(),disposed={reserve:0,lake:0,west:0,east:0};let dead=false;
  function update(position){if(dead||!position)return;const z=position.z,want=new Set([...(z<=-22.8||chunks.has("reserve")&&z<=-18.0?["reserve"]:[]),...(z<=-36.0||chunks.has("lake")&&z<=-31.5?["lake"]:[])]);
+  if(Math.abs(position.x)>8.2&&z>=-43.4&&z< -27){
+    want.delete("lake");want.add(position.x<0?"west":"east");
+  }
   let changed=false;
   for(const [id,chunk] of chunks)if(!want.has(id)){chunk.dispose();chunks.delete(id);disposed[id]++;changed=true;}
   for(const id of chunkIds)if(want.has(id)&&!chunks.has(id)){chunks.set(id,makeChunk(scene,parent,id));changed=true;}

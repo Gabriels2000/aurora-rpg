@@ -11,14 +11,19 @@ let access=emptyAcademicAccess();
 for(const [sectorId,actorId] of [["academic-floor-2","academic-info-orientacao_academica"],["academic-floor-4","academic-info-sala_de_magia_i"]]){
  const grant=grantAcademicAccess(access,{...base,prepared:true},{sectorId,actorId});assert(grant.changed);access=grant.progress;
 }
+const tag=process.env.AURORA_SCENE||"patio";
+const [room,x,z]=({
+ patio:["academic-floor-3",-12.15,-21.8],oficina:["academic-floor-3",-25.3,-21.8],
+ bosque:["garden",-24,-34.6],prismas:["garden",24,-34.6]
+})[tag];
 const story={...base,academicAccess:access};
 try{
  const page=await browser.newPage({viewport:{width:1920,height:1080}});
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
-await page.addInitScript(({story,wallet})=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"academic-floor-3",x:-12.15,z:-21.8}));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify(story));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify(wallet));},{story,wallet});
+await page.addInitScript(({story,wallet,room,x,z})=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room,x,z}));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify(story));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify(wallet));},{story,wallet,room,x,z});
  await page.goto(url,{waitUntil:"domcontentloaded",timeout:90000});
- await page.waitForFunction(()=>{const d=window.__auroraDebug;return d?.room==="academic-floor-3"&&d.frameCount>8},null,{timeout:120000});
- const tag="patio";
+ await page.waitForFunction(room=>{const d=window.__auroraDebug;return d?.room===room&&d.frameCount>8},room,{timeout:120000});
+
 async function capture(label){
  const [png,w,h,mode]=await page.evaluate(()=>new Promise(resolve=>{
    const d=window.__auroraDebug,e=d.scene.getEngine();
@@ -35,6 +40,6 @@ await capture('classic');
  await page.waitForFunction(()=>{const m=window.__auroraDebug.getCameraModeStatus();return m.mode==="near"&&!m.transition},null,{timeout:150000});
  await capture("near");
  const result=await page.evaluate(()=>{const d=window.__auroraDebug;return {position:d.player.position.asArray(),mode:d.getCameraModeStatus(),metrics:d.telemetry(),sha:document.querySelector("#buildCommit").textContent};});
- await writeFile(out+"/patio.json",JSON.stringify(result,null,2));
+ await writeFile(out+"/"+tag+".json",JSON.stringify(result,null,2));
  assert.deepEqual(errors,[]);
 }finally{await browser.close();}
