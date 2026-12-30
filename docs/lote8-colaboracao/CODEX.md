@@ -115,3 +115,6 @@ court-collections, outdoor-districts, audit-objects e test-outdoor-districts. Ar
 
 ## VIS-018 · 856d906ecd949ceb3123e698a638afab3d73a2fc
 d01bf57 integra Dot 5b32343 e VIS-017. surface-patina, greenhouse-garden, garden-reserve-render, forbidden-library e forbidden-relics. Folhagem, pedra, latão, detalhes do grimório e astrolábio. Testes locais forbidden-library, garden-reserve-lake, reserve-wings, outdoor-districts e player-profile PASS. Vite + manifesto 67bc922dc151ec93304713fe PASS. smoke-test espera o nome padrão Gabriel. Seis falhas de navegador no CI anterior, sem validação integral deste SHA. Ver MUSE-VIS-018.md. Sem deploy.
+
+## VIS-019 · 955f44737a429be573c0277a7fd5daac9efe6549
+Dot 7697947 e 5b32343 já ancestrais. creature-art, creature-encounter-world, corujal, lote8-book-trial, main e art/creatures. Quatro encontros e livro preservados, cinco GLBs animados sem novos encontros. Testes locais de arte, encontros, Corujal e livro PASS. Vite e 67 entradas do manifesto 1708a2b3815c4d9b78f2e189 PASS. CI 52778223400 iniciado, pendentes validação visual, desempenho e aprovações. Sem deploy. Ver MUSE-VIS-019.md.
