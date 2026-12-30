@@ -905,7 +905,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
         const center=vertical?z:x,half=(vertical?d:w)/2;
         const facadeCut=!options.nearMode&&Math.abs(x)===20&&position.z>-32&&
           ((z===-14.12&&camera.z>z)||(z===-25.88&&camera.z<z));
-        const hit=facadeCut||t>0&&t<.98&&Math.abs(cross-center)<half+.72&&Math.abs(t)*Math.hypot(dx,dz)<9;
+        const hit=facadeCut||!options.nearMode&&t>0&&t<.98&&Math.abs(cross-center)<half+.72&&Math.abs(t)*Math.hypot(dx,dz)<9;
         if(mesh.isEnabled()===hit)mesh.setEnabled(!hit);
       }
     },

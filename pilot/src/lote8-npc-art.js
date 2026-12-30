@@ -116,8 +116,9 @@ export function createNpcBodyParts(scene,key,palette){
 }
 export function createNpcArmParts(scene){
  const {parts,shape,ell,box}=partsKit(scene);const cloth="#34404b",cuff="#b4b3a5",hand="#ba9474";
- shape("sleeve",[[ -.422,.092,.091],[-.32,.106,.105],[-.16,.103,.104],[.006,.112,.107],[.058,.081,.080],[.085,.035,.045]],7,cloth);
- shape("cuff",[[ -.448,.085,.083],[-.412,.102,.098]],8,cuff);
+ shape("sleeve",[[ -.422,.092,.091],[-.32,.106,.105],[-.16,.103,.104],[.006,.112,.107],[.058,.081,.080],[.085,.035,.045]],6,cloth);
+ shape("cuff",[[ -.448,.085,.083],[-.412,.102,.098]],6,cuff);
+ box(0,-.376,.101,.081,.029,.021,"#d6ac65");
  ell(0,-.496,.020,.142,.128,.112,hand,4);
  ell(-.054,-.489,.043,.045,.074,.055,hand,3);
  shape("four joined fingers",[[ -.562,.049,.033,.028],[-.536,.054,.039,.024],[-.515,.049,.041,.022]],6,shade(hand,.94));

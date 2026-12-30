@@ -81,13 +81,22 @@ export function drawOffices({box,cone,orb,picture,stone,oak,brass,walnut,shadow,
         for(const a of [-.48,.48])box(brass,x,1.54,z,.06,1.12,.06).rotation.z=a;
       }else if(kind==="bench"||kind==="chair"){
         const front=z<-23?1:-1;
-        box(walnut,x,.25,z,w*.92,.50,d*.91);
+        for(const sx of [-1,1])for(const sz of [-1,1])
+          box(walnut,x+sx*(w/2-.10),.24,z+sz*d*.36,.12,.48,.12);
+        box(oak,x,.42,z,w*.98,.12,d*.97);
+        box(cloth,x,.92,z-front*d*.35,w-.17,.51,.08);
         box(cloth,x,.54,z,w,.18,d);
         box(oak,x,.88,z-front*d*.44,w,kind==="chair"?1.11:.73,.13);
         box(brass,x,kind==="chair"?1.44:1.25,z-front*d*.44,w,.05,.16);
       }else{
         box(walnut,x,.55,z,w-.14,1.1,d-.1);
         box(oak,x,1.14,z,w,.14,d);
+        for(const sign of [-1,1]){
+          const px=x+sign*w*.31;
+          box(oak,px,.57,z+d/2-.028,w*.26,.64,.067);
+          box(walnut,px,.57,z+d/2+.016,w*.26-.13,.5,.036);
+        }
+        box(walnut,x,1.036,z,w+.07,.064,d+.07);
         for(const y of [.17,.98])box(brass,x,y,z+d/2,w,.047,.046);
         for(const sign of [-1,1]){
           box(ivory,x+sign*.45,1.23,z,.75,.04,.54).rotation.y=sign*.12;
@@ -99,6 +108,14 @@ export function drawOffices({box,cone,orb,picture,stone,oak,brass,walnut,shadow,
         }
       }
     }
+    // Recessed side bays with stepped capitals and paired sconces.
+    for(const z of [-24.38,-21.5,-18.5,-15.62]){
+      box(walnut,side*26,3.25,z,.23,6.5,.38);
+      for(const y of [1.18,4.85,5.13])box(brass,side*25.96,y,z,.34,.11,.53);
+      box(oak,side*25.91,5.42,z,.44,.48,.68);
+      box(brass,side*25.75,2.8,z,.56,.1,.15);
+      cone(ember,side*25.54,3.1,z,.25,.38,.55,8);
+    }
     for(const dx of [-3.8,3.8])picture(side*20+dx,4.66,-25.58,director?(dx>0?1:0):2,1.45,1.94);
     for(const dx of [-1.5,0,1.5]){
       const x=side*20+dx;
@@ -106,6 +123,12 @@ export function drawOffices({box,cone,orb,picture,stone,oak,brass,walnut,shadow,
       box(director?ember:ice,x,5,-25.45,1.14,2.71,.11);
       box(brass,x,5,-25.36,.07,2.74,.07);
       for(const y of [4.26,5.36])box(walnut,x,y,-25.36,1.16,.079,.06);
+      for(const sign of [-1,1]){
+        box(walnut,x+sign*.62,4.92,-25.29,.095,2.89,.13);
+        box(brass,x+sign*.29,5.97,-25.25,.07,.94,.075).rotation.z=sign*.67;
+        box(cloth,x+sign*.29,4.79,-25.35,.31,.31,.09).rotation.z=Math.PI/4;
+      }
+      box(oak,x,3.53,-25.34,1.48,.13,.37);
       box(brass,x,5.34,-25.30,.27,.27,.08).rotation.z=Math.PI/4;
     }
   }

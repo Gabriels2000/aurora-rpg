@@ -38,6 +38,8 @@ export function vaultGeometry(plan){
   block(0,top, (end+7.75)/2,8.1,.26,7.95-end,slate);
   for(let z=6.8;z>end;z-=3.3){
     block(0,5.78,z,7.85,.31,.32,oak);
+    block(0,5.56,z,.56,.16,.51,gold);
+    block(0,5.41,z,.32,.18,.32,"#ffd491");
     for(const sign of [-1,1])block(sign*3.23,5.19,z,1.66,.2,.23,oak,-sign*.8);
   }
   for(const r of plan.rooms){

@@ -3,6 +3,7 @@
 // permissions, portals and collision plans remain the existing sector system.
 import {Color3,Mesh,MeshBuilder,PBRMaterial,TransformNode,VertexBuffer,VertexData} from "@babylonjs/core";
 
+import {offices} from "./administrative-wings.js";
 const PALETTE=Object.freeze({
   stone:["#1c2a37","#22313d","#1a2936","#243543"],
   trim:"#111e2b",pale:"#354653",slate:"#091525",ridge:"#17283c",earth:"#101b17",
@@ -65,7 +66,10 @@ function createParts(scene,{sector,scale,offsetX,offsetY,offsetZ}){
     const nd=i=>depth-(i>=levels-2?.60:0);
     for(let i=0;i<levels;i++){
       const w=widths[i],d=nd(i),y=(i+.5)*levelH;
-      box(x,y,z,w,levelH-.008,d,PALETTE.stone[(i+phase)%PALETTE.stone.length]);
+      const shell=box(x,y,z,w,levelH,d,PALETTE.stone[(i+phase)%PALETTE.stone.length]);
+      // Cull buried undersides and tops covered by continuous stone courses.
+      const indices=shell.getIndices(), normals=shell.getVerticesData(VertexBuffer.NormalKind);
+      shell.setIndices(Array.from(indices).filter(i=>normals[3*i+1]>-.99&&(!detail||normals[3*i+1]<.99)));
       // A continuous shallow stone course marks every physical storey.
       if(detail||i%2===1||i===levels-1)box(x,(i+1)*levelH-.035,z,w+.15,.11,d+.15,PALETTE.trim);
       const front=z+d/2+.038,bays=detail?frontBays:Math.max(2,frontBays-2);
@@ -105,6 +109,16 @@ function createParts(scene,{sector,scale,offsetX,offsetY,offsetZ}){
   // A connected, setback stone terrace underpins the expanded rear volume.
   box(0,-.38,-26.5,65.6,.72,22.1,PALETTE.earth);
   box(0,2.5,-15.85,13.8,5,2.0,PALETTE.stone[0]);
+  // Project the annexes from the same perimeter used for indoor navigation.
+  for(const {floor,side} of offices){
+    const x=(floor.minX+floor.maxX)/2,w=floor.maxX-floor.minX;
+    const front=floor.maxZ,back=-18.4;
+    const height=side>0?8.3:7.25;
+    box(x,height/2,(front+back)/2,w,height,front-back,PALETTE.stone[1]);
+    box(x,height,(front+back)/2,w+.24,.24,front-back+.24,PALETTE.trim);
+    for(const dx of (detail?[-4,-2,0,2,4]:[-4,0,4]))
+      pane(x+dx,4.6,front+.035,1.16,2.85,side>0?PALETTE.glass:PALETTE.glassDim,0,luminous);
+  }
   storeys({x:0,z:-24.6,widths:EXTERIOR_PROFILE.coreLevels,depth:17.8,frontBays:5,sideBays:2,phase:0,roofRise:3.35});
   storeys({x:-20.0,z:-24.25,widths:[15.7,15.7,15.7,15.3,15.0,14.2],depth:14.0,frontBays:3,sideBays:1,phase:1,roofRise:2.65});
   storeys({x:20.5,z:-25.6,widths:[16.8,16.8,16.8,16.4,16.0,15.4,14.6],depth:15.0,frontBays:4,sideBays:1,phase:2,roofRise:2.85});
@@ -178,7 +192,7 @@ export function makeCastleExterior(scene,{sector="court",parent=null}={}){
   const garden=sector==="garden";
   // Garden expansion's north playable limit is -26.1m. The scaled distant
   // academy starts beyond -29m, not on any bridge, path, greenhouse or gate.
-  const scale=garden ? .60 : 1,offsetZ=garden?-20.2:0,offsetX=0,offsetY=0;
+  const scale=garden ? .60 : 1,offsetZ=garden?-21.0:0,offsetX=0,offsetY=0;
   const {opaque,luminous}=createParts(scene,{sector,scale,offsetX,offsetY,offsetZ});
   function boxBounds(parts){
     let minX=Infinity,minY=Infinity,minZ=Infinity,maxX=-Infinity,maxY=-Infinity,maxZ=-Infinity;

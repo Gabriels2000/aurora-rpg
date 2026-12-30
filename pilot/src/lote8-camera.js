@@ -121,7 +121,11 @@ export function makeLote8Camera({camera,getPlayer,getZone,isBlocked,getRoom,stor
   // Immediate inward collision correction; outward recovery biased slow.
   distance=safe<distance?safe:lerp(distance,safe,1-Math.exp(-NEAR_CAMERA.recovery*dt));
   camera.alpha=a;camera.beta=b;camera.radius=distance;
-  const pose=nearPose(p,a,b,distance,nearProfile);camera.target.set(pose.target.x,pose.target.y,pose.target.z);camera.fov=nearProfile===ATRIUM_NEAR_PROFILE?lerp(NEAR_CAMERA.fov,1.18,clamp((b-1.43)/.89,0,1)):NEAR_CAMERA.fov;
+  const pose=nearPose(p,a,b,distance,nearProfile);camera.target.set(pose.target.x,pose.target.y,pose.target.z);// Preserve vertical context as the collision sweep retracts the boom.
+  const aspect=Math.abs(camera.getEngine?.().getAspectRatio?.(camera)||saved.aspect);
+  const span=2.32+.24*clamp(1-aspect,0,1);
+  const framing=clamp(2*Math.atan(span/distance),NEAR_CAMERA.fov,1.68);
+  camera.fov=nearProfile===ATRIUM_NEAR_PROFILE?lerp(framing,Math.max(framing,1.18),clamp((b-1.43)/.89,0,1)):framing;
   const entering=transition?.kind==="enter",exiting=transition?.kind==="exit";
   if((entering&&t<.55)||(exiting&&t>=.45)){
    camera.mode=1;const matched=distance*Math.tan(camera.fov/2);

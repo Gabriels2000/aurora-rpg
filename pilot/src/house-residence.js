@@ -283,6 +283,11 @@ export function makeHouseResidence(scene,house,wing=null){
     box(trim,x,1.68,-12.49,.24,2.92,.08);
     box(stone,x,.24,-12.42,.40,.32,.10);
     box(accent,x,2.96,-12.43,.35,.10,.12);
+    for(const sign of [-1,1]){
+      const crystal=h.theme==="cristal",sun=h.theme==="sol";
+      box(sun?accent:crystal?linen:plant,x+sign*.14,2.58,-12.38,.09,crystal?.48:.36,.07,0,sign*(sun?.91:crystal?.52:.73));
+      if(!sun)box(crystal?accent:plant,x+sign*.14,crystal?2.97:2.31,-12.38,.09,.34,.07,0,sign*(crystal?-.52:.73));
+    }
   }
   for(const y of [.45,1.04,2.86,3.12])for(const w of wallRuns.filter(w=>w.z===-12.7))box(trim,w.x,y,-12.53,w.width-.05,.045,.03);
   for(const side of [-1,1]){

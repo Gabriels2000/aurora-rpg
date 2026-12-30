@@ -99,6 +99,7 @@ export function createLote8CastPresentation(scene,{reducedMotion=false,getQualit
   // A single impulse, continuous at both ends of release and impact.
   const pulse=reducedMotion?0:Math.sin(Math.PI*p)*(phase.phase==="response"?.19:phase.phase==="release"?.10:0);
   m.scaling.setAll(scale*(1+pulse));if(current==="aqua")m.scaling.y*=1.15;
+  if(responding){m.scaling.y*=1-pulse; m.scaling.x*=1+pulse*.42; m.scaling.z*=1+pulse*.42;}
   material.alpha=Math.min(1,(supervised?.88:.54)*e*(1+pulse));updateLights(hand,target,e,phase.phase);return true;
  }
  const status=()=>({...base.status(),phase:phase.phase,phaseEnvelope:phase.envelope,pooledLightsEnabled:lightPool.filter(l=>l.isEnabled()).length,
