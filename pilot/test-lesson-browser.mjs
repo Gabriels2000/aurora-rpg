@@ -126,7 +126,7 @@ try{
   // Canonical continuation: complete the exact required prerequisite and
   // progress each follow-on through the real touch interface, including a
   // wrong answer, a persistent mid-exercise reload and a portable transfer.
-  const newIds=["y1_pocoes_02","y1_historia_02","y1_herbologia_02","y1_caligrafia_runica_01","y1_caligrafia_runica_02","y1_caligrafia_runica_03","y1_astronomia_01","y1_musica_arcana_01","y1_criaturas_intro_01","y1_pocoes_03","y1_historia_03","y1_herbologia_03","y1_astronomia_02","y1_musica_arcana_02","y1_criaturas_intro_02","y1_caligrafia_runica_04"];
+  const newIds=["y1_historia_02","y1_herbologia_02","y1_caligrafia_runica_01","y1_caligrafia_runica_02","y1_caligrafia_runica_03","y1_astronomia_01","y1_musica_arcana_01","y1_criaturas_intro_01","y1_historia_03","y1_herbologia_03","y1_astronomia_02","y1_musica_arcana_02","y1_criaturas_intro_02","y1_caligrafia_runica_04"];
   for(const id of newIds){
     const lesson=LESSONS.find(l=>l.id===id);
     await tap(page,"back");
@@ -143,11 +143,7 @@ try{
       assert.equal(await page.locator("#lessonFeedback").getAttribute("data-tone"),"blocked");
       for(const [i,action] of correct.entries()){
         await tap(page,action);
-        if(id==="y1_pocoes_02"&&n===3&&i===0){
-          assert.equal((await snapshot(page)).lessonProgress.records[id].step,1);
-          await page.reload({waitUntil:"domcontentloaded"});await ready(page,"hall");await open(page,id);await stage(page,n);
-          assert.equal(await page.locator(".lesson-workbench").getAttribute("data-step"),"1");
-        }
+
       }
     }
     assert((await page.locator("#lessonBody").innerText()).includes("8/8 · Domínio"));

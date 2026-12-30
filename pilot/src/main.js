@@ -1,3 +1,6 @@
+import {VOICE_GHOST,VOICE_SOURCE,ghostVoiceAction} from "./lote8-year1-mission-ghost-voice.js";
+import {voiceControls} from "./lote8-ghost-voice-ui.js";
+import {applyDefenseContinuationAction,DEFENSE_CONTINUATION_IDS} from "./defense-continuation.js";
 import {trainingPulseLayout,mountTrainingPulse,PULSE_ACTOR} from "./lote8-training-pulse.js";
 import {normalizePlayerVitals,applyDamageToVitals,applyHealToVitals,applyCommittedGameplayDamage,recoveryDestination,finalizeRecovery} from "./lote8-health-recovery.js";
 import {mountHealthRecoveryOverlay} from "./ui/lote8-health-recovery.js";
@@ -23,7 +26,7 @@ import {buildCastleMasterplan} from "./castle-masterplan.js";
 import {createFrameWindow,setUiText,setUiDisplay,setUiHidden,setUiAttribute,gaitRate} from "./lote8-frame-care.js";
 import {ATRIUM_BACKUP_FALLBACK,canUseAtriumFirstRoute,isAtriumRuntimeApproach,atriumFirstLocation,atriumFirstHeight,atriumDoorAvailable,atriumRuntimeStep,makeAtriumRuntimeSave,recoverAtriumRuntimeSave,isAtriumReturnValid,atriumPhysicalMaxLevel,atriumReturnTarget,isAtriumReturnAnchor,atriumRuntimeSaveFields,atriumRuntimeRecord,atriumReturnSaveFields,isAtriumPortableRecordValid} from "./lote8-atrium-runtime.js";
 import {attachGhostSector} from "./lote8-ghost-runtime.js";
-import {observeGhost} from "./lote8-ghost-canon.js";
+import {observeGhost,GHOST_CATALOG} from "./lote8-ghost-canon.js";
 import {calibrateCourtyardSurface} from "./court-surface-calibration.js";
 import {RESERVE_ATLAS} from "./garden-reserve-plan.js";
 import {CORUJAL_ID,CORUJAL_LABEL,CORUJAL_PARENT,CORUJAL_LINK,corujalPlan,corujalHeight,corujalBlocked,corujalLocation,canEnterCorujal,canRestoreCorujalPosition,makeCorujal,mountCorujalPortal} from "./corujal.js";
@@ -81,7 +84,7 @@ import {publicSeatTarget,canStartPublicSeat} from "./public-seats.js";
 import {postArrivalObjective} from "./arrival-objective.js";
 import {calendarProgressValid,calendarAction,academicPeriodStatus,academicRestStatus,calendarForNightStart,advanceAcademicExploration} from "./lote8-calendar.js";
 import { arrivalComplete, endDayStatus, nextScheduleBlock, nextArrivalDay, normalizeBlockMinute, addBlockMinutes, formatGameTime, advanceExplorationClock } from "./school-day.js";
-import {applyPotionLabAction,potionPracticeAuthorized} from "./potion-lab.js";
+import {applyPotionLabAction,potionPracticeAuthorized,activePotionPracticeView,POTION_MEASURES_ID} from "./potion-lab.js";
 import {applyTransfigurationAction,transfigurationPracticeAuthorized} from "./transfiguration-practice.js";
 import {mountPotionLab} from "./potion-lab-world.js";
 import {applyDefensePracticeAction,defensePracticeAuthorized,recoverDefenseTheory} from "./defense-practice.js";
@@ -623,7 +626,7 @@ function privateWingFor(house){
 function academicBaseState(){return {questStep,registration,selectedHouse,prepared:prepared||narrativeWallet()?.cutsceneCompleted===true,spellUnlocked,litLanterns};}
 function getAcademicState(){return academicStateFor(academicAccess,{...academicBaseState(),firstSealEarned:narrativeProgress.research?.seal===true,maintenanceLicensed:hasMaintenanceLicense(narrativeProgress.maintenanceLicense)});}
 function canVisitCorujal(){return canEnterCorujal(getAcademicState());}
-function academicLocalActors(){const base=academic?.actors??[],actors=academic?.trail?.visible?[...base,...academic.trail.actors]:base;return academicId===CORUJAL_PARENT?[...actors,CORUJAL_LINK]:actors;}
+function academicLocalActors(){const base=academic?.actors??[],continuation=academic?.defensePractice?.continuationActors?.(),visible=continuation===null||continuation===undefined?base:[...base.filter(a=>a.kind!=="defense-practice"),...continuation],actors=academic?.trail?.visible?[...visible,...academic.trail.actors]:visible;return academicId===CORUJAL_PARENT?[...actors,CORUJAL_LINK]:actors;}
 function canVisitAcademic(id){return canAccessAcademicSector(id,getAcademicState());}
 const academicLessonByActor=Object.freeze({
   "academic-info-sala_de_magia_i":"y1_magia_01",
@@ -718,7 +721,7 @@ try {
     const verifiedStory=()=>({...storySave,...base,actionDay,actionBlockIndex,arrivalDayClosed:closedReady,lessonProgress,academicAccess,calendarProgress});
     if(closedReady&&storySave.calendarProgress&&calendarProgressValid(storySave.calendarProgress,{...verifiedStory(),calendarProgress:storySave.calendarProgress},wallet))calendarProgress={...storySave.calendarProgress};
     const validNight=closedReady&&actionBlockIndex===12&&!!storySave.narrativeProgress?.research?.night&&
-      narrativeProgressCoherent({...storySave.narrativeProgress,botany:undefined,herbarium:undefined,historyInvestigation:undefined,runicReview:undefined,translation:undefined,castleReview:undefined,foundationAssessment:undefined,spellPractice:undefined,castleMagic:undefined,contacts:undefined,ghostObservations:undefined,signalNotebook:undefined,returnTrail:undefined},narrativeFacts(verifiedStory(),wallet));
+      narrativeProgressCoherent({...storySave.narrativeProgress,botany:undefined,herbarium:undefined,historyInvestigation:undefined,runicReview:undefined,translation:undefined,castleReview:undefined,foundationAssessment:undefined,spellPractice:undefined,castleMagic:undefined,ghostVoice:undefined,contacts:undefined,ghostObservations:undefined,signalNotebook:undefined,returnTrail:undefined},narrativeFacts(verifiedStory(),wallet));
     if(closedReady&&!calendarProgress&&actionBlockIndex!==0&&!validNight)actionBlockIndex=0;
     actionMinute=actionBlockIndex===storySave.actionBlockIndex?normalizeBlockMinute(actionBlockIndex,storySave.actionMinute):0;
     arrivalDayClosed=closedReady&&(!!calendarProgress||actionBlockIndex===0||validNight);
@@ -1266,7 +1269,11 @@ function saveLessonProgress(next){
     const mastered=completedLessons(next).length>completedLessons(lessonProgress).length;
     const minute=mastered?addBlockMinutes(actionBlockIndex,actionMinute,2):actionMinute;
     localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({...storySnapshot(),lessonProgress:next,actionMinute:minute}));
-    actionMinute=minute;lessonProgress=next;renderClockChip();
+    const priorPotion=activePotionPracticeView(lessonProgress).lesson;
+    const defenseChanged=DEFENSE_CONTINUATION_IDS.some(id=>next.records?.[id]?.stage!==lessonProgress.records?.[id]?.stage)||next.defenseContinuation!==lessonProgress.defenseContinuation;
+    actionMinute=minute;lessonProgress=next;
+    if(priorPotion!==activePotionPracticeView(next).lesson)academic?.potionLab?.refresh(next);
+    if(defenseChanged)academic?.defensePractice?.refresh(next);renderClockChip();
     updateStoryUI();narrativeUI?.refresh();
     return true;
   }catch{return false;}
@@ -2156,6 +2163,7 @@ function visit(useLight = false) {
   if(id==="grand-stairs"&&!useLight&&canVisitResidence(selectedHouse))return residenceEntranceChoice();
   if (id === "exit" && !useLight) return changeRoom(false);
   const discovery=hall?.exploration?.actors.find(actor=>actor.id===id);
+  if(!useLight&&id===VOICE_SOURCE&&narrativeProgress.ghostVoice?.events.length>=3&&ghostVoiceDialogue(id))return;
   if(discovery){
     const lightDiscovery=useLight&&discovery.requiresLight&&!hall.exploration.isClaimed(id);
     const intent=lightDiscovery?magicIntent("lumen","discovery",nearbyActor,null,{discoveryClaimed:false}):null;
@@ -2241,12 +2249,25 @@ function currentGhostController(){
     reducedMotion:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true});
   return sector.ghostManifestations;
 }
+function ghostVoiceDialogue(actorId,action={type:"interact"}){
+ if(activeRoom()!=="hall"||atriumSurfaceId||restoring||transitionBusy)return false;
+ const actor=actorId===VOICE_GHOST?currentGhostController()?.interaction(player.position):hall?.exploration?.actors.find(a=>a.id===VOICE_SOURCE&&hall.exploration.isClaimed(a.id));
+ if(!actor||actor.id!==actorId)return false;
+ const result=ghostVoiceAction(narrativeProgress.ghostVoice,narrativeProgress,getNarrativeFacts(),{...action,actor,room:activeRoom(),position:player.position},isMovementBlocked);
+ if(!result.handled)return false;
+ if(result.changed&&!saveNarrativeProgress({...narrativeProgress,ghostVoice:result.record})){speak("Não foi possível guardar o testemunho. Tente novamente.");return true;}
+ speak(result.message,result.completed?"success":null,result.completed?"Uma voz na galeria · concluída":null);
+ const choices=voiceControls(result,next=>{if(dialogOpen&&!ghostVoiceDialogue(actorId,next))speak("Aproxime-se novamente para retomar a consulta.");});
+ if(choices)dialog.insertBefore(choices,document.getElementById("dialogClose"));
+ return true;
+}
 function ghostDialogue(actor){
   if(actor?.kind!=="lote8-ghost")return false;
   const current=currentGhostController()?.interaction(player.position);
   if(!current||current.id!==actor.id){speak("A manifestação se afastou. Aproxime-se para conversar.");return true;}
   const result=observeGhost(narrativeProgress.ghostObservations,getNarrativeFacts(),{type:"observe-ghost",actor:current,room:activeRoom()});
   if(result.changed&&!saveNarrativeProgress({...narrativeProgress,ghostObservations:result.observations})){speak("Não foi possível registrar o relato. Tente novamente.");return true;}
+  if(current.id===VOICE_GHOST&&getNarrativeFacts().guardianPage&&ghostVoiceDialogue(current.id))return true;
   speak((result.message||"O relato não está disponível nesta etapa.")+(result.changed?" Relato observado registrado.":""));return true;
 }
 function trainingPulseAuthorized(){return academicId==="academic-floor-3"&&canVisitAcademic(academicId)&&arrivalDayClosed&&arrivalComplete(getDayState())&&academicAccess.events.includes("defense-orientation");}
@@ -2396,6 +2417,25 @@ function interact() {
         return speak(result.message,result.practiceCompleted?"success":result.ok?null:"blocked",result.practiceCompleted?"Transfiguração · prática física verificada":result.ok?null:"Prática de Transfiguração");
       }
     }
+    if(actor?.kind==="defense-continuation"&&academic?.defensePractice){
+      const world=academic.defensePractice,context=()=>({registered:arrivalDayClosed&&arrivalComplete(getDayState()),events:academicAccess.events,actorId:actor.id,room:activeRoom(),position:player.position,layout:world.continuationLayout,isBlocked:isMovementBlocked});
+      const result=applyDefenseContinuationAction(lessonProgress,context());
+      if(result.choices){
+        speak(result.message,null,"Theron Voss · identificação");
+        const choices=document.createElement("div");choices.id="narrativeChoices";choices.style.cssText="display:grid;gap:7px;margin:0 0 10px";
+        for(const option of result.choices){const button=document.createElement("button");button.type="button";button.dataset.defenseClassify=option.id;button.textContent=option.label;button.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";
+          button.addEventListener("click",()=>{
+            if(!dialogOpen||restoring||transitionBusy||academic?.defensePractice!==world)return;
+            const answer=applyDefenseContinuationAction(lessonProgress,{...context(),type:"classify",answer:option.id});
+            if(answer.changed&&!saveLessonProgress(answer.progress)){speak("Não foi possível guardar a observação. Tente novamente.");return;}
+            if(answer.ok){speak(answer.message,"success","Defesa · observação verificada");return;}
+            document.getElementById("dialogText").textContent=answer.message+" "+result.message;
+          });choices.append(button);}
+        dialog.insertBefore(choices,document.getElementById("dialogClose"));return;
+      }
+      if(result.handled){if(result.changed&&!saveLessonProgress(result.progress))return speak("Não foi possível guardar a observação. Tente novamente.");
+        return speak(result.message,result.ok?"success":null,result.completed?"Defesa · prática física verificada":"Theron Voss · observação");}
+    }
     if(actor?.kind==="defense-practice"&&academic?.defensePractice){
       const world=academic.defensePractice,context=()=>({registered:arrivalDayClosed&&arrivalComplete(getDayState()),events:academicAccess.events,actorId:actor.id,room:activeRoom(),position:player.position,layout:world.layout,isBlocked:isMovementBlocked});
       const result=applyDefensePracticeAction(lessonProgress,context());
@@ -2421,10 +2461,10 @@ function interact() {
       if(result.handled){
         if(result.changed&&!saveLessonProgress(result.progress))return speak("Não foi possível registrar a prática. Confira o armazenamento e tente novamente.");
         if(result.changed){
-          if(result.step===3||result.step===5){const target=academic.potionLab.layout.impact;facingYaw=Math.atan2(target.x-player.position.x,target.z-player.position.z);player.rotation.y=facingYaw;lumenHand?.computeWorldMatrix?.(true);}
+          if(result.lesson!==POTION_MEASURES_ID&&(result.step===3||result.step===5)){const target=academic.potionLab.layout.impact;facingYaw=Math.atan2(target.x-player.position.x,target.z-player.position.z);player.rotation.y=facingYaw;lumenHand?.computeWorldMatrix?.(true);}
           academic.potionLab.applied(result,lumenHand?.getAbsolutePosition?.(),performance.now(),{handNode:lumenHand,player,groups:{idle:protagonistIdleGroup,walk:protagonistWalkGroup,cast:protagonistCastGroup}});
         }
-        return speak(result.message,result.completed?"success":result.ok?null:"blocked",result.completed?"Mistura-luz · prática física verificada":result.ok?null:"Prática de Poções");
+        return speak(result.message,result.completed?"success":result.ok?null:"blocked",result.completed?(result.lesson===POTION_MEASURES_ID?"Medidas · prática física verificada":"Mistura-luz · prática física verificada"):result.ok?null:"Prática de Poções");
       }
     }
     if(actor?.kind==="return-trail"){
@@ -3023,6 +3063,8 @@ function activeGuideTarget(map){
  }
  if(guidedSector===activeRoom()){guidedSector=null;guideCache=null;}
  const id=step.target;
+ if(activeRoom()==="hall"&&id===VOICE_GHOST){const g=GHOST_CATALOG.find(g=>g.id===VOICE_GHOST),pt=g?.waypoints?.[0];if(pt)return {id,x:pt[0],z:pt[1],radius:1.7,label:"Percurso do Guardião na Ala Oeste"};}
+ if(activeRoom()==="hall"&&id===VOICE_SOURCE){const source=hall?.exploration?.actors.find(a=>a.id===id);if(source)return {...source};}
  const ids=hasLocalSector()?[id]:id==="portal"?["portal"]:id==="elowen"?["elowen"]:id==="mural"?["noticeboard"]:id==="lanterns"?lanternTargets.filter(l=>!l.lit).map(l=>l.id):[];
  // After leaving the hall mid-registration, direct the student to its real portal.
  const fallback=!hasLocalSector()&&id&&["veyr","register","director","seal"].includes(id)?["portal"]:[];

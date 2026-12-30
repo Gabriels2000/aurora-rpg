@@ -30,3 +30,26 @@ export const DEFENSE_LESSONS_Y1=[{
   ],"observe")
  ]
 }];
+const continuation=(id,title,prerequisite,stages)=>({id,subjectId:"defesa_mistica",discipline:"Defesa Contra as Artes Místicas",teacher:"Theron Voss",title,year:1,prerequisites:[prerequisite],stages});
+DEFENSE_LESSONS_Y1.push(
+ continuation("y1_defesa_mistica_02","Identificação de efeitos místicos",DEFENSE_LESSON_ID,[
+  line("Preparação","Voss: você já reconheceu sinais de proteção. Hoje vamos distinguir três aspectos do mesmo fenômeno nos aparelhos da Sala de Defesa, sem conjurar."),
+  line("Introdução","A fonte é a origem do fenômeno; a manifestação é o sinal que percebemos; o efeito é a alteração produzida. Um brilho ou uma cor não determina sozinho a causa."),
+  line("Demonstração","Observe o aparelho A: sua peça cristalina é a origem. No objeto B, o pulso é o sinal. No objeto C, o aro estável depois da guarda mostra a alteração produzida. A classificação deve ser feita fisicamente nos três aparelhos."),
+  choice("Prática acompanhada","Após a observação A, o que caracteriza a fonte?",[opt("source","A origem do fenômeno.","Correto: identifique a origem antes de concluir."),opt("glow","O brilho observado.","O brilho é a manifestação."),opt("result","A alteração no outro objeto.","A alteração é o efeito.")],"source"),
+  choice("Exercício individual","O objeto B emite um pulso perceptível. Como classificar o sinal?",[opt("manifestation","Manifestação.","Correto: é o sinal perceptível."),opt("source","Fonte.","A fonte é de onde parte o fenômeno."),opt("effect","Efeito.","O efeito é o resultado produzido.")],"manifestation"),
+  line("Correção e feedback","Voss: você identificou duas categorias sem interferir nos aparelhos. Falta observar o resultado no objeto C e distinguir a alteração do sinal."),
+  line("Registro no guia","Registre fonte, manifestação e efeito separadamente. Para a confirmação final, observe o terceiro aparelho."),
+  choice("Aplicação prática","O aro passou do pulso à estabilidade depois da guarda didática. Que aspecto foi observado?",[opt("effect","O efeito da intervenção.","Correto: o resultado não é a fonte."),opt("source","A origem da manifestação.","A origem não é demonstrada por essa mudança."),opt("signal","Apenas o sinal inicial.","A alteração final é o efeito.")],"effect")
+ ]),
+ continuation("y1_defesa_mistica_03","Postura e distância segura","y1_defesa_mistica_02",[
+  line("Preparação","Voss: a identificação vem antes da intervenção. Nesta aula, praticaremos somente a postura e a observação das projeções a partir de marcas autorizadas."),
+  line("Introdução","Fique dentro da marca, mantenha o espaço livre e observe sem se aproximar da peça. A distância segura do exercício é indicada no chão. Não é necessário correr nem conjurar."),
+  line("Demonstração","Caminhe até a marca A, observe o primeiro aparelho e confirme a distância. Depois repita nas marcas B e C com os outros aparelhos, mantendo a passagem livre."),
+  choice("Prática acompanhada","Onde se posicionar para a primeira observação?",[opt("mark","Dentro da marca autorizada.","Correto: observe da posição indicada."),opt("touch","Encostar no aparelho.","A marca preserva distância do suporte."),opt("shortcut","Atravessar a bancada.","Mantenha a circulação livre.")],"mark"),
+  choice("Exercício individual","Qual conduta preserva a observação na segunda marca?",[opt("distance","Manter a distância e a linha de visão livre.","Correto: evite se aproximar do alvo."),opt("approach","Aproximar-se até tocar.","Não é necessário tocar."),opt("cast","Conjurar para compensar a distância.","Esta prática não exige feitiço.")],"distance"),
+  line("Correção e feedback","Voss: uma boa observação exige paciência e posicionamento, não força. Repita a postura na última marca sem alterar o aparelho."),
+  line("Registro no guia","Anote o posicionamento, a distância e a linha de visão. A confirmação final depende da terceira marca física."),
+  choice("Aplicação prática","Se a marca de observação deixar de estar livre, como agir?",[opt("report","Interromper e solicitar orientação.","Correto: não improvise uma posição."),opt("step","Entrar na área do alvo.","Mantenha a distância indicada."),opt("cast","Conjurar para liberar a marca.","A prática de observação não requer magia.")],"report")
+ ])
+);

@@ -79,7 +79,7 @@ function check(data) {
   if(story.academicAccess!==undefined)requireValid(isAcademicAccessValid(story.academicAccess,{...story,prepared:wallet?.cutsceneCompleted===true,cutsceneCompleted:wallet?.cutsceneCompleted===true}));
   if(story.lessonProgress?.transfigurationPractice)requireValid(transfigurationPracticeAuthorized(story.lessonProgress,story.academicAccess?.events));
   if(story.lessonProgress?.potionPractice)requireValid(potionPracticeAuthorized(story.lessonProgress,story.academicAccess?.events));
-  if(story.lessonProgress?.defensePractice)requireValid(defensePracticeAuthorized(story.lessonProgress,story.academicAccess?.events));
+  if(story.lessonProgress?.defensePractice||story.lessonProgress?.defenseContinuation)requireValid(defensePracticeAuthorized(story.lessonProgress,story.academicAccess?.events));
   if(academic)requireValid(canRestoreAcademicPosition(academic.id,pos.x,pos.z,academicState));
   requireValid(isAtriumPortableRecordValid(pos,academicState)&&isAtriumReturnValid(pos,academicState));
   requireValid(isValidTemporusBond(story,wallet));

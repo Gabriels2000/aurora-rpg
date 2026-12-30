@@ -1,3 +1,4 @@
+import {validDefenseContinuation,DEFENSE_CONTINUATION_IDS} from "./defense-continuation.js";
 // Original supervised, noncombat classroom exercise. All manifestations and
 // gestures are fictional and may only be applied to the dedicated room props.
 import {DEFENSE_LESSON_ID} from "./defense-lesson.js";
@@ -34,12 +35,13 @@ export function validDefensePractice(record,records={}){
  if(record===undefined)return min===0;
  return !!record&&typeof record==="object"&&!Array.isArray(record)&&Object.keys(record).length===3&&record.version===1&&Number.isInteger(record.step)&&record.step>=Math.max(1,min)&&record.step<=DEFENSE_TOTAL&&Number.isInteger(record.mistakes)&&record.mistakes>=0&&record.mistakes<=9999&&Number.isInteger(stage)&&stage>=3;
 }
-export const defensePracticeAuthorized=(progress,events)=>validDefensePractice(progress?.defensePractice,progress?.records)&&(progress?.defensePractice===undefined||events?.includes("defense-orientation")===true);
+export const defensePracticeAuthorized=(progress,events)=>validDefensePractice(progress?.defensePractice,progress?.records)&&validDefenseContinuation(progress?.defenseContinuation,progress?.records)&&((progress?.defensePractice===undefined&&progress?.defenseContinuation===undefined)||events?.includes("defense-orientation")===true);
 // Local recovery preserves valid theoretical progress if a malformed record
 // or an impossible circulation grant is found, without keeping mastery.
 export function recoverDefenseTheory(progress){
- const {defensePractice,...preserved}=progress,record=preserved.records?.[DEFENSE_LESSON_ID];
+ const {defensePractice,defenseContinuation,...preserved}=progress,record=preserved.records?.[DEFENSE_LESSON_ID];
  if(Number.isInteger(record?.stage)&&record.stage>=4)preserved.records={...preserved.records,[DEFENSE_LESSON_ID]:{stage:3,step:0,mistakes:record.mistakes}};
+ if(preserved.records){preserved.records={...preserved.records};for(const id of DEFENSE_CONTINUATION_IDS)delete preserved.records[id];}
  return preserved;
 }
 export function defensePracticeView(progress){

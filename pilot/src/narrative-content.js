@@ -22,7 +22,7 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch02_authorization","A autorização de pesquisa","Converse novamente com Elowen e demonstre um procedimento autorizado e seguro.",["researchAuthorized"],["elowenConsulted"])
     ],[
       m("y1_ch02_catalog","Notas de procedência","Converse com o retrato da guardiã depois de descobrir as duas páginas. Registre suas origens sem tratá-las como prova definitiva.",["catalogDone"],["guardianReport","architectPage","guardianPage"]),
-      m("y1_ch02_ghost","Uma voz na galeria","Investigar com permissão a memória de um guardião.")
+      m("y1_ch02_ghost","Uma voz na galeria","Solicite autorização ao Guardião da Casa Brumafria na Ala Oeste, escute dois fragmentos e volte ao relevo da guardiã para distinguir testemunho de prova.",["ghostVoiceDone"],["registered","guardianPage"])
     ]),
     ch("y1_ch03","O medalhão desperta",[
       m("y1_ch03_first_glyph","O primeiro sinal iluminado","Examine o medalhão autorizado do pátio, depois use Lumen para revelar Ael.",["aelFound"],["researchAuthorized"]),

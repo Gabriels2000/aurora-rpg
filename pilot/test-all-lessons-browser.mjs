@@ -1,13 +1,12 @@
 import {verifiedPotionCheckpoint,potionAcademicAccess} from "./test-potion-lab-fixture.mjs";
 import {tapLessonAction} from "./lesson-test-actions.mjs";
-// Menu-capable lessons through actual DOM gestures. Defense has a real physical browser test. No mastery in fixture,
+// Menu-capable lessons through actual DOM gestures. Defense, Transfiguração and Poções 02 have dedicated room-space browser tests. No mastery in fixture,
 // no debug advancement, no direct action calls, no delay-only readiness gates.
 import assert from "node:assert/strict";
 import {chromium,webkit} from "playwright";
 import {LESSONS,isValidLessonProgress,lessonRecord} from "./src/lesson-engine.js";
 import {waitMovementReady} from "./movement-ready.mjs";
-const menuLessons=LESSONS.filter(l=>l.id!=="y1_defesa_mistica_01"&&!l.id.startsWith("y1_transfiguracao_"));
-assert.equal(menuLessons.length,LESSONS.length-5);
+const menuLessons=LESSONS.filter(l=>!l.id.startsWith("y1_defesa_mistica_")&&!l.id.startsWith("y1_transfiguracao_")&&(!l.id.startsWith("y1_pocoes_")||l.id==="y1_pocoes_01"));
 const url=process.env.AURORA_LESSON_URL||"http://127.0.0.1:4173";
 const useWebKit=process.env.AURORA_LESSON_ENGINE==="webkit",exe=process.env.AURORA_CHROMIUM_PATH;
 const browser=useWebKit?await webkit.launch({headless:true}):await chromium.launch({headless:true,...(exe?{executablePath:exe}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader"]});

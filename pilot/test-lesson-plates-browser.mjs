@@ -9,7 +9,7 @@ const url=process.env.AURORA_LESSON_URL||"http://127.0.0.1:4173";
 const useWebKit=process.env.AURORA_LESSON_ENGINE==="webkit",executablePath=process.env.AURORA_CHROMIUM_PATH;
 const browser=useWebKit?await webkit.launch({headless:true}):await chromium.launch({headless:true,...(executablePath?{executablePath}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader"]});
 const newIds=new Set(Y1_PLATE_LESSONS.map(l=>l.id));
-let prior=emptyLessonProgress();for(const l of LESSONS.filter(l=>!newIds.has(l.id)&&l.id!=="y1_defesa_mistica_01"))for(const s of l.stages)for(const id of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order){const r=applyLessonAction(prior,l.id,{type:s.type==="dialogue"?"continue":"select",id});assert(r.ok);prior=r.progress;}
+let prior=emptyLessonProgress();for(const l of LESSONS.filter(l=>!newIds.has(l.id)&&!l.id.startsWith("y1_defesa_mistica_")))for(const s of l.stages)for(const id of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order){const r=applyLessonAction(prior,l.id,{type:s.type==="dialogue"?"continue":"select",id});assert(r.ok);prior=r.progress;}
 const errors=[];
 const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,acceptDownloads:true});
 const ready=async p=>p.waitForFunction(()=>window.__auroraDebug?.room==="hall"&&window.__auroraAssetStatus?.().metadataLoaded&&!window.__auroraDebug.paused,{},{timeout:90000});
