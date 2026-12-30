@@ -12,9 +12,11 @@ const url=process.env.AURORA_TEST_URL||"http://127.0.0.1:4173",out=process.env.A
 await mkdir(out,{recursive:true});process.env.AURORA_CAPTURE_DIR=out;process.env.AURORA_NATIVE_SHOTS="1";
 const b=await chromium.launch({headless:true,...(process.env.AURORA_CHROMIUM_PATH?{executablePath:process.env.AURORA_CHROMIUM_PATH}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--disable-dev-shm-usage"]});
 const errors=[],external=[],metrics=[];
-const starts=[[30.85,-53.7],[-31.4,-55.65],[-.4,-22.6]];
+const starts=[[30.85,-53.7],[-31.4,-55.65],[-.4,-22.6],[44.75,-34.90],[39.72,-53.8]];
+const focus=(process.env.AURORA_CASTLE_MAGIC_FOCUS||"").split(",").filter(Boolean);
 try{
  for(const [i,t] of CASTLE_MAGIC_TARGETS.entries()){
+ if(focus.length&&!focus.includes(t.spell)&&!focus.includes(t.id))continue;
  const [x,z]=starts[i],fixture=castleMagicFixture({version:1,room:t.room,x,z});
  const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,acceptDownloads:true,deviceScaleFactor:1}),p=await ctx.newPage(),cdp=await ctx.newCDPSession(p);
  p.on("pageerror",e=>errors.push(e.message));p.on("request",r=>{if(!r.url().startsWith("blob:")&&new URL(r.url()).origin!==new URL(url).origin)external.push(r.url());});
@@ -31,7 +33,7 @@ try{
   let prior=first;await send("touchStart",[{x:cx,y:cy,id:1}]);try{
    const begin=Date.now();while(Date.now()-begin<90000){const q=await read(),dx=t.x-q.x,dz=t.z-q.z,dist=Math.hypot(dx,dz);if(dist<.24)return {start:first,end:q};
     const forward=(dx*q.fx+dz*q.fz)/dist,right=(dx*q.fz-dz*q.fx)/dist,amp=Math.min(.88,Math.max(.25,dist*.95+.15));await send("touchMove",[{x:cx+right*R*amp,y:cy-forward*R*amp,id:1}]);
-    await p.waitForFunction(k=>window.__auroraDebug.frameCount>k,q.frame,{timeout:15000,polling:40});const next=await read();assert(Math.hypot(next.x-prior.x,next.z-prior.z)<1.2);prior=next;
+    await p.waitForFunction(k=>window.__auroraDebug.frameCount>k,q.frame,{timeout:15000,polling:40});const next=await read();assert(Math.hypot(next.x-prior.x,next.z-prior.z)<=.28*Math.max(1,next.frame-prior.frame)+.08&&Math.abs(next.y)<.1);prior=next;
    }throw Error("Route failed "+t.id+" "+JSON.stringify(await read()));
   }finally{await send("touchEnd",[]);}
  }
@@ -42,15 +44,20 @@ try{
  await p.locator("#touchInteract").tap();assert.match(await p.locator("#dialogText").innerText(),new RegExp(t.name));await close();
  const before=await saved();
  await use("lumen");await p.waitForFunction(()=>document.querySelector("#dialogText").textContent.includes("não corresponde"),null,{timeout:15000});assert.equal((await world()).record,null);await close();
- await p.setViewportSize({width:1920,height:1080});await p.keyboard.press("c");await p.waitForFunction(()=>window.__auroraDebug.getCameraModeStatus().mode==="near"&&!window.__auroraDebug.getCameraModeStatus().transition,null,{timeout:15000});
+ await p.setViewportSize({width:1920,height:1080});await waitMovementReady(p);
+ const cam=await p.evaluate(()=>window.__auroraDebug.getCameraModeStatus());if(cam.mode!=="near"){if(await p.locator("#technicalHud").getAttribute("open")===null)await p.locator("#technicalHudToggle").tap();await p.locator("#cameraNearMode").tap();}
+ await p.waitForFunction(()=>window.__auroraDebug.getCameraModeStatus().mode==="near"&&!window.__auroraDebug.getCameraModeStatus().transition,null,{timeout:15000});
  await premiumCapture(p,t.id+"-before");
  await use(t.spell);await p.waitForFunction(id=>window.__auroraDebug.getCastleMagicStatus().record?.completed.includes(id),t.id,{timeout:15000});
+ if(t.spell==="refectio_minor"||t.spell==="aeris_levitas")await p.waitForFunction(({id,spell})=>{const d=window.__auroraDebug,e=d.getCastleMagicStatus().geometry.entries.find(o=>o.id===id),fx=d.getCastPresentation();return fx?.variant===spell&&fx.active&&e&&(spell==="aeris_levitas"?e.level>.11:e.fragmentGap>.06&&e.fragmentGap<.35);},{id:t.id,spell:t.spell},{timeout:20000});
  await premiumCapture(p,t.id+"-response");
  await p.waitForFunction(id=>window.__auroraDebug.getCastleMagicStatus().geometry.entries.find(e=>e.id===id)?.amount===1,t.id,{timeout:30000});
  const after=await world(),entry=after.geometry.entries.find(e=>e.id===t.id);assert(entry.amount===1);
  if(t.spell==="ventus")assert(entry.rotation>12&&entry.markY>.3);
  if(t.spell==="motus")assert(entry.offset>.25);
  if(t.spell==="aqua")assert(entry.markY>.14&&entry.level>-.02);
+ if(t.spell==="refectio_minor")assert(entry.fragmentGap<.001&&entry.fragmentCount===3);
+ if(t.spell==="aeris_levitas")assert(entry.level<.001&&entry.peakHeight>.12&&entry.markY>.21);
  const finalStory=await saved();assert.deepEqual(finalStory.narrativeProgress.castleMagic.completed,[t.id]);assert.deepEqual(finalStory.narrativeProgress.spellPractice,before.narrativeProgress.spellPractice);assert.deepEqual(finalStory.narrativeProgress.research,before.narrativeProgress.research);assert.deepEqual(finalStory.academicAccess,before.academicAccess);
  const tele=await p.evaluate(()=>window.__auroraDebug.telemetry());assert(tele.drawCalls<=150&&tele.estimatedSceneResourceMiB<=105&&tele.activeLights<=3);
  await premiumCapture(p,t.id+"-done");await close();
@@ -61,10 +68,10 @@ try{
  await p.locator("#compass").tap();await p.locator('[data-grim-tab="history"]').tap();assert((await p.locator("#grimPanel").innerText()).includes(t.label));await p.locator("#bookClose").tap();await waitMovementReady(p);
  await p.locator("#miniMapPanel").tap();if(await p.locator("#castleMasterOverview").getAttribute("open")===null)await p.locator("#castleMasterOverview > summary").tap();assert((await p.locator("#l8VerticalAtlas .l8-atlas-discoveries").innerText()).includes(t.label));await p.locator("#closeCastleMap").tap();await waitMovementReady(p);
  await p.locator("#journeyButton").tap();const [download]=await Promise.all([p.waitForEvent("download",{timeout:30000}),p.locator("#exportSave").tap()]);
- const exported=JSON.parse(await readFile(await download.path()));assert.deepEqual(exported.records[1].narrativeProgress.castleMagic.completed,[t.id]);await p.locator("#journey form button").tap();
+ const exported=JSON.parse(await readFile(await download.path()));await writeFile(out+"/"+t.id+"-export.json",JSON.stringify(exported));assert.deepEqual(exported.records[1].narrativeProgress.castleMagic.completed,[t.id]);await p.locator("#journey form button").tap();
  metrics.push({target:t.id,room:t.room,movement,entry,telemetry:tele});console.log("CASTLE_MAGIC_REAL_TOUCH_TARGET_PASS",t.id,JSON.stringify({entry,draws:tele.drawCalls,mem:tele.estimatedSceneResourceMiB,lights:tele.activeLights}));
  }finally{await ctx.close();}
  }
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
- console.log("CASTLE_MAGIC_REAL_TOUCH_3_TARGETS_WRONG_SPELL_RESTORE_EXPORT_BUDGET_PASS");
+ assert(metrics.length>0);console.log("CASTLE_MAGIC_REAL_TOUCH_TARGETS_WRONG_SPELL_RESTORE_EXPORT_BUDGET_PASS",metrics.length);
 }finally{await writeFile(out+"/report.json",JSON.stringify({metrics,errors,external},null,2));await b.close();}

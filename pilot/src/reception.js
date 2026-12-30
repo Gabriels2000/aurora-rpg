@@ -1,3 +1,4 @@
+import {WEST_WING_CLOISTER_GATE,exteriorGateParts} from "./exterior-link-routes.js";
 import {HOUSE_PORTALS,mountHousePortals,RAIZALTA_VESTIBULE} from "./house-portals.js";
 import {mountLote8Atrium} from "./lote8-atrium.js";
 import {GRAND_STAIR,staircaseObstacles,staircaseLandings,stairFlightAt} from "./grand-staircase.js";
@@ -22,7 +23,7 @@ export const stops = [
   ["monitor","Monitora da Academia",26.1,-52.8,2.0],
   ["student","Estudante da Academia",26.1,-37.4,2.0],
   ["exit","Voltar ao pátio",0,-10.8,3.4]
- ].map(([id,label,x,z,radius])=>({id,label,x,z,radius:radius || 2.15,...(["register","director"].includes(id)?{approach:true}:{})})).concat(staircaseLandings,HOUSE_PORTALS);
+ ].map(([id,label,x,z,radius])=>({id,label,x,z,radius:radius || 2.15,...(["register","director"].includes(id)?{approach:true}:{})})).concat(staircaseLandings,HOUSE_PORTALS,WEST_WING_CLOISTER_GATE);
 
 export const errands = [
   ["veyr","Fale com Seraphina","Encontre a vice-diretora no tapete azul da recepção.",
@@ -429,10 +430,14 @@ export function makeHall(scene,textures={},populationOptions={}) {
     // Keep occluding wall caps local so an interior camera can reveal the player.
     for(let i=0;i<4;i++)upperWall({x:side*WING_LAYOUT.outerX,z:WING_LAYOUT.north+(i+.5)*depth/4,w:.44,d:depth/4},1.06,3.35);
     for(const z of [WING_LAYOUT.north,WING_LAYOUT.south]){
-      box(stone,cx,.53,z,wingWallWidth,1.06,.44);
-      box(walnut,cx,.36,z,wingWallWidth,.72,.5);
-      box(brass,cx,1.08,z,wingWallWidth-.1,.06,.52);
-      for(let i=0;i<4;i++)upperWall({x:side*(14.35+(i+.5)*wingWallWidth/4),z,w:wingWallWidth/4,d:.44},1.06,3.35);
+      const runs=side<0&&z===WING_LAYOUT.south?[[-WING_LAYOUT.outerX,WEST_WING_CLOISTER_GATE.x-1.6],[WEST_WING_CLOISTER_GATE.x+1.6,-14.35]]:[[cx-wingWallWidth/2,cx+wingWallWidth/2]];
+      for(const [a,b] of runs){const mid=(a+b)/2,w=b-a;box(stone,mid,.53,z,w,1.06,.44);box(walnut,mid,.36,z,w,.72,.5);box(brass,mid,1.08,z,w-.1,.06,.52);
+        const n=Math.max(1,Math.ceil(w/(wingWallWidth/4)));for(let i=0;i<n;i++)upperWall({x:a+(i+.5)*w/n,z,w:w/n,d:.44},1.06,3.35);
+      }
+      if(side<0&&z===WING_LAYOUT.south){exteriorGateParts(WEST_WING_CLOISTER_GATE,box,{open:populationOptions.exteriorLinkAuthorized===true,stone,trim:brass,iron:shadow,crest:brass});
+        // Small grounded vestibule on the far face, no added walkable cell.
+        box(stone,-47,-.20,-29.66,3.82,.40,.88);for(const dx of [-1.76,1.76])box(stone,-47+dx,.45,-29.67,.32,.9,.86);
+      }
     }
     for(const x of [side*16.2,side*28.15]){
       for(const z of [-52,-45.25,-37.0]){

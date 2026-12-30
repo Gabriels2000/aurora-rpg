@@ -1,3 +1,4 @@
+import {EXTERIOR_LINKS} from "./exterior-link-routes.js";
 import {HOUSE_PORTALS,housePortalByHouse} from "./house-portals.js";
 import {ATRIUM_RUNTIME_DOORS,ATRIUM_RUNTIME_RETURNS,atriumReturnTarget,canUseAtriumSurface,atriumFirstHeight,atriumFirstLocation} from "./lote8-atrium-runtime.js";
 import {BOTANICAL_RESERVE,MONUMENTAL_BRIDGE,LAKE_LOOKOUT} from "./garden-reserve-plan.js";
@@ -89,6 +90,7 @@ export function buildCastleMasterplan({courtyard,academicState,canEnterHall,canE
   route("court",CLOISTER_ID,cloisterGate,cloisterReturn,"gate");
   route(CLOISTER_ID,"court",cloisterReturn,cloisterGate,"gate");
   for(const d of outdoorDistricts){route(CLOISTER_ID,d.id,d.gate,d.ret,"gate");route(d.id,CLOISTER_ID,d.ret,d.gate,"gate");}
+  for(const l of EXTERIOR_LINKS)route(l.from.room,l.to.room,l.from,l.to,"exterior-threshold",true,{condition:"Porta física de circulação · passagem pareada"});
   for(const h of houseResidences){
     const p=residencePlan(h.id);
     const portal=housePortalByHouse(h.id);

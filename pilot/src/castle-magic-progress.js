@@ -1,4 +1,4 @@
-// Original environmental applications of three already mastered first-year
+// Original environmental applications of already mastered first-year
 // spells. Observation only: no new abilities, currencies, keys or permissions.
 const F=Object.freeze;
 function target(id,spell,name,label,room,place,x,z,tx,ty,tz,yaw,detail,clue,response){
@@ -20,7 +20,17 @@ export const CASTLE_MAGIC_TARGETS=F([
   -2.40,-22.6,-3.02,.75,-22.6,Math.PI/2,
   "A pequena quantidade de água elevou a boia até a marca do recipiente. O desenho registra a posição de referência dos instrumentos do pátio.",
   "Junto à fonte há um pequeno recipiente vazio com uma boia e uma marca de referência. Não é necessário alterar a fonte inteira.",
-  "O recipiente recebe água. A boia sobe e alinha seu símbolo à marca de aferição.")
+  "O recipiente recebe água. A boia sobe e alinha seu símbolo à marca de aferição."),
+ target("castle-refectio-reading-disc","refectio_minor","Refectio Minor","Rosácea de leitura fragmentada","hall","Salão de Convivência",
+  44.75,-37.1,45.65,.99,-37.1,-Math.PI/2,
+  "Os três fragmentos da pequena rosácea do salão voltaram a formar seu disco. A marca é uma referência de conservação dos instrumentos de leitura, não uma chave.",
+  "Sobre a mesa há três bordas complementares de uma rosácea inanimada. A ficha de conservação autoriza reparar somente o pequeno disco.",
+  "As três partes se alinham e reconstroem a rosácea sobre sua bandeja."),
+ target("castle-aeris-calibration","aeris_levitas","Aeris Levitas","Aferidor de leveza","hall","Galeria de Clubes",
+  39.72,-55.9,40.65,.99,-55.9,-Math.PI/2,
+  "A ficha leve subiu até o limite do aferidor e retornou à base. O marcador mecânico conserva o registro da altura verificada; nenhum acesso foi liberado.",
+  "O clube deixou uma ficha inanimada numa pequena armação de aferição. Eleve apenas a ficha correspondente ao limite marcado e observe seu retorno.",
+  "A ficha eleva-se até o limite de aferição, aciona o marcador de registro e retorna à base.")
 ]);
 export const castleMagicTarget=id=>CASTLE_MAGIC_TARGETS.find(t=>t.id===id)??null;
 export function validCastleMagic(record){
