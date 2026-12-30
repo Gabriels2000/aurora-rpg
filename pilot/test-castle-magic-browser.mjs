@@ -1,5 +1,5 @@
 // Actual player input after a prior engine-produced authorized checkpoint.
-// Three independent cases start outside the interaction radius, then walk,
+// Independent cases start outside the interaction radius, then walk,
 // inspect, choose a spell, cast, verify physical response + restore/export.
 import assert from "node:assert/strict";
 import {mkdir,readFile,writeFile} from "node:fs/promises";
@@ -12,7 +12,7 @@ const url=process.env.AURORA_TEST_URL||"http://127.0.0.1:4173",out=process.env.A
 await mkdir(out,{recursive:true});process.env.AURORA_CAPTURE_DIR=out;process.env.AURORA_NATIVE_SHOTS="1";
 const b=await chromium.launch({headless:true,...(process.env.AURORA_CHROMIUM_PATH?{executablePath:process.env.AURORA_CHROMIUM_PATH}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--disable-dev-shm-usage"]});
 const errors=[],external=[],metrics=[];
-const starts=[[30.85,-53.7],[-31.4,-55.65],[-.4,-22.6],[44.75,-34.90],[39.72,-53.8]];
+const starts=[[30.85,-53.7],[-31.4,-55.65],[-.4,-22.6],[44.75,-34.90],[39.72,-53.8],[45.4,-54.35],[43.87,-48.67],[49.1,-35.1]];
 const focus=(process.env.AURORA_CASTLE_MAGIC_FOCUS||"").split(",").filter(Boolean);
 try{
  for(const [i,t] of CASTLE_MAGIC_TARGETS.entries()){
@@ -49,7 +49,7 @@ try{
  await p.waitForFunction(()=>window.__auroraDebug.getCameraModeStatus().mode==="near"&&!window.__auroraDebug.getCameraModeStatus().transition,null,{timeout:15000});
  await premiumCapture(p,t.id+"-before");
  await use(t.spell);await p.waitForFunction(id=>window.__auroraDebug.getCastleMagicStatus().record?.completed.includes(id),t.id,{timeout:15000});
- if(t.spell==="refectio_minor"||t.spell==="aeris_levitas")await p.waitForFunction(({id,spell})=>{const d=window.__auroraDebug,e=d.getCastleMagicStatus().geometry.entries.find(o=>o.id===id),fx=d.getCastPresentation();return fx?.variant===spell&&fx.active&&e&&(spell==="aeris_levitas"?e.level>.11:e.fragmentGap>.06&&e.fragmentGap<.35);},{id:t.id,spell:t.spell},{timeout:20000});
+ if(["refectio_minor","aeris_levitas","flamma_minor","sphaera","custodia_minor"].includes(t.spell))await p.waitForFunction(({id,spell})=>{const d=window.__auroraDebug,e=d.getCastleMagicStatus().geometry.entries.find(o=>o.id===id),fx=d.getCastPresentation();return fx?.variant===spell&&fx.active&&e&&(spell==="aeris_levitas"?e.level>.11:spell==="flamma_minor"?e.indicatorLevel>.20&&e.indicatorLevel<.90:spell==="sphaera"?e.shapeX>.65&&e.shapeX<.96:spell==="custodia_minor"?e.shieldVisible&&e.pulseZ<.08:e.fragmentGap>.06&&e.fragmentGap<.35);},{id:t.id,spell:t.spell},{timeout:20000});
  await premiumCapture(p,t.id+"-response");
  await p.waitForFunction(id=>window.__auroraDebug.getCastleMagicStatus().geometry.entries.find(e=>e.id===id)?.amount===1,t.id,{timeout:30000});
  const after=await world(),entry=after.geometry.entries.find(e=>e.id===t.id);assert(entry.amount===1);
@@ -58,6 +58,9 @@ try{
  if(t.spell==="aqua")assert(entry.markY>.14&&entry.level>-.02);
  if(t.spell==="refectio_minor")assert(entry.fragmentGap<.001&&entry.fragmentCount===3);
  if(t.spell==="aeris_levitas")assert(entry.level<.001&&entry.peakHeight>.12&&entry.markY>.21);
+ if(t.spell==="flamma_minor")assert(entry.indicatorLevel===1);
+ if(t.spell==="sphaera")assert(entry.shapeX===1&&entry.shapeY===1&&entry.shapeZ===1);
+ if(t.spell==="custodia_minor")assert(!entry.shieldVisible&&entry.deflected&&entry.pulseZ>.14&&entry.markX>.06);
  const finalStory=await saved();assert.deepEqual(finalStory.narrativeProgress.castleMagic.completed,[t.id]);assert.deepEqual(finalStory.narrativeProgress.spellPractice,before.narrativeProgress.spellPractice);assert.deepEqual(finalStory.narrativeProgress.research,before.narrativeProgress.research);assert.deepEqual(finalStory.academicAccess,before.academicAccess);
  const tele=await p.evaluate(()=>window.__auroraDebug.telemetry());assert(tele.drawCalls<=150&&tele.estimatedSceneResourceMiB<=105&&tele.activeLights<=3);
  await premiumCapture(p,t.id+"-done");await close();

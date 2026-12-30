@@ -22,7 +22,7 @@ export function mountCastleMagic(scene,parent,room,{reducedMotion=false}={}){
  function mechanismAnchor(t){const n=new TransformNode(t.label,scene);n.parent=root;n.position.set(t.target.x,t.target.y,t.target.z);n.rotation.y=t.yaw;return n;}
  function child(parent,name){const n=new TransformNode(name,scene);n.parent=parent;return n;}
  for(const t of CASTLE_MAGIC_TARGETS.filter(t=>t.room===room)){
-  const anchor=mechanismAnchor(t),solid=child(anchor,"Estrutura"),moving=child(anchor,"Elemento móvel"),revealer=child(anchor,"Marca de aferição"),parts=[],mov=[],rev=[],fragments=[];
+  const anchor=mechanismAnchor(t),solid=child(anchor,"Estrutura"),moving=child(anchor,"Elemento móvel"),revealer=child(anchor,"Marca de aferição"),parts=[],mov=[],rev=[],fragments=[];let shield=null;
   if(t.spell==="ventus"){
    // Cata-vento vertical on the worktable, spindle spins in its own local
    // plane while a mechanical plate lifts to expose the craftsman's mark.
@@ -63,6 +63,23 @@ export function mountCastleMagic(scene,parent,room,{reducedMotion=false}={}){
    parts.push(box(solid,brass,0,.36,0,.42,.030,.075),box(solid,brass,-.19,.312,.06,.08,.020,.055));
    mov.push(cylinder(moving,leaf,0,.06,0,.18,.045),box(moving,ivory,0,.09,0,.055,.014,.055));
    rev.push(box(revealer,brass,.19,.055,.10,.075,.035,.06),box(revealer,deep,.19,.073,.10,.042,.016,.035));
+  }else if(t.spell==="flamma_minor"){
+   // A fictional colour indicator, never ambient heat, flame or fuel.
+   parts.push(box(solid,wood,0,-.055,0,.50,.09,.43),box(solid,deep,0,.008,0,.46,.035,.39),box(solid,brass,0,.045,.01,.38,.026,.27));
+   parts.push(box(solid,deep,0,.063,.01,.31,.023,.16));
+   mov.push(box(moving,"#eeab57",0,.080,.01,.28,.025,.125));
+  }else if(t.spell==="sphaera"){
+   // The same low-poly didactic model changes shape, not a model swap.
+   parts.push(box(solid,wood,0,-.055,0,.42,.08,.42),box(solid,brass,0,-.005,0,.36,.024,.36),box(solid,deep,0,.016,0,.30,.023,.30));
+   mov.push(part(moving,"#aedbd6",MeshBuilder.CreateIcoSphere("Modelo de aferição",{radius:.125,subdivisions:2},scene),0,0,0));
+  }else if(t.spell==="custodia_minor"){
+   // The pulse is a tiny self-contained fictional test token and the
+   // barrier is a short-lived outline. No protection on a person or gate.
+   parts.push(box(solid,wood,0,-.055,0,.45,.08,.55),box(solid,deep,0,-.005,0,.40,.020,.50),box(solid,brass,0,.072,-.15,.31,.155,.045));
+   mov.push(box(moving,ivory,0,.06,0,.070,.070,.070));
+   const outline=child(anchor,"Película temporária");const bars=[box(outline,"#99e2df",0,.145,-.07,.29,.024,.024),box(outline,"#99e2df",-.145,.078,-.07,.024,.155,.024),box(outline,"#99e2df",.145,.078,-.07,.024,.155,.024)];
+   shield=group(outline,t.label+" · película",bars);shield.setEnabled(false);
+   rev.push(box(revealer,leaf,.16,.033,.13,.055,.018,.055));
   }else{
    // A small cup on the edge of the existing fountain, no change to the
    // fountain's static water or the player's navigation footprint.
@@ -73,7 +90,7 @@ export function mountCastleMagic(scene,parent,room,{reducedMotion=false}={}){
    rev.push(box(revealer,brass,.20,-.08,.034,.115,.035,.025));
   }
   group(solid,t.label+" · estrutura",parts);group(moving,t.label+" · movimento",mov);group(revealer,t.label+" · marca",rev);
-  entries.push({t,anchor,moving,revealer,fragments,peakHeight:0,amount:0,start:null});
+  entries.push({t,anchor,moving,revealer,fragments,shield,deflected:false,peakHeight:0,amount:0,start:null});
  }
  function pose(e,amount){
   e.amount=amount;const u=smooth(amount);
@@ -83,6 +100,9 @@ export function mountCastleMagic(scene,parent,room,{reducedMotion=false}={}){
    for(const f of e.fragments){f.node.position.set(f.dx*(1-u),.035*Math.sin(Math.PI*u),f.dz*(1-u));f.node.rotation.y=f.a+.24*(1-u);}
   }
   else if(e.t.spell==="aeris_levitas"){e.moving.position.y=.24*Math.sin(Math.PI*u);e.revealer.position.y=.22*u;if(e.start!==null)e.peakHeight=Math.max(e.peakHeight,e.moving.position.y);}
+  else if(e.t.spell==="flamma_minor"){e.moving.scaling.x=.035+.965*u;e.moving.position.x=-.135*(1-u);}
+  else if(e.t.spell==="sphaera"){e.moving.scaling.set(.58+.42*u,1.42-.42*u,.82+.18*u);e.moving.position.y=.028+.125*e.moving.scaling.y;}
+  else if(e.t.spell==="custodia_minor"){const active=amount>0&&amount<1;e.shield.setEnabled(active);e.moving.position.z=amount<.5?.15-.20*(amount*2):-.05+.20*((amount-.5)*2);e.revealer.position.x=.065*u;if(e.start!==null&&amount>=.5)e.deflected=true;}
   else{e.moving.position.y=-.16+.15*u;e.moving.scaling.x=.9+u*.20;e.moving.scaling.z=.9+u*.20;e.revealer.position.y=.15*u;}
  }
  for(const e of entries)pose(e,0);
@@ -90,9 +110,9 @@ export function mountCastleMagic(scene,parent,room,{reducedMotion=false}={}){
   const ids=validCastleMagic(record)?record?.completed??[]:[];
   for(const e of entries){if(e.start!==null)continue;pose(e,ids.includes(e.t.id)?1:0);}
  }
- function animate(id,now){const e=entries.find(e=>e.t.id===id);if(e){e.peakHeight=0;e.start=reducedMotion?null:now;pose(e,reducedMotion?1:0);}}
- function update(now){for(const e of entries){if(e.start===null)continue;const delay=["refectio_minor","aeris_levitas"].includes(e.t.spell)?SUPERVISED_RESPONSE_DELAY_MS:0,u=Math.min(1,Math.max(0,(now-e.start-delay)/1350));pose(e,u);if(u===1)e.start=null;}}
+ function animate(id,now){const e=entries.find(e=>e.t.id===id);if(e){e.peakHeight=0;e.deflected=false;e.start=reducedMotion?null:now;pose(e,reducedMotion?1:0);}}
+ function update(now){for(const e of entries){if(e.start===null)continue;const delay=["refectio_minor","aeris_levitas","flamma_minor","sphaera","custodia_minor"].includes(e.t.spell)?SUPERVISED_RESPONSE_DELAY_MS:0,u=Math.min(1,Math.max(0,(now-e.start-delay)/1350));pose(e,u);if(u===1)e.start=null;}}
  const actors=entries.map(({t})=>t);
- function snapshot(){const meshes=root.getChildMeshes(false);return {room,actors:actors.map(t=>t.id),meshes:meshes.length,triangles:meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0),lights:0,entries:entries.map(e=>({id:e.t.id,amount:e.amount,rotation:e.moving.rotation.z,offset:e.moving.position.x,level:e.moving.position.y,markY:e.revealer.position.y,...(e.t.spell==="refectio_minor"?{fragmentGap:e.fragments.reduce((sum,f)=>sum+Math.hypot(f.node.position.x,f.node.position.z),0),fragmentCount:e.fragments.length}:{}),...(e.t.spell==="aeris_levitas"?{peakHeight:e.peakHeight}: {})}))};}
+ function snapshot(){const meshes=root.getChildMeshes(false);return {room,actors:actors.map(t=>t.id),meshes:meshes.length,triangles:meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0),lights:0,entries:entries.map(e=>({id:e.t.id,amount:e.amount,rotation:e.moving.rotation.z,offset:e.moving.position.x,level:e.moving.position.y,markY:e.revealer.position.y,...(e.t.spell==="refectio_minor"?{fragmentGap:e.fragments.reduce((sum,f)=>sum+Math.hypot(f.node.position.x,f.node.position.z),0),fragmentCount:e.fragments.length}:{}),...(e.t.spell==="aeris_levitas"?{peakHeight:e.peakHeight}: {}),...(e.t.spell==="flamma_minor"?{indicatorLevel:e.moving.scaling.x}:{}),...(e.t.spell==="sphaera"?{shapeX:e.moving.scaling.x,shapeY:e.moving.scaling.y,shapeZ:e.moving.scaling.z}:{}),...(e.t.spell==="custodia_minor"?{shieldVisible:e.shield.isEnabled(),deflected:e.deflected,pulseZ:e.moving.position.z,markX:e.revealer.position.x}:{})}))};}
  let disposed=false;return {root,actors,refresh,animate,update,snapshot,dispose(){if(disposed)return;disposed=true;root.dispose(false,false);material.dispose(false,false);}};
 }

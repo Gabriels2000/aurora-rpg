@@ -30,7 +30,22 @@ export const CASTLE_MAGIC_TARGETS=F([
   39.72,-55.9,40.65,.99,-55.9,-Math.PI/2,
   "A ficha leve subiu até o limite do aferidor e retornou à base. O marcador mecânico conserva o registro da altura verificada; nenhum acesso foi liberado.",
   "O clube deixou uma ficha inanimada numa pequena armação de aferição. Eleve apenas a ficha correspondente ao limite marcado e observe seu retorno.",
-  "A ficha eleva-se até o limite de aferição, aciona o marcador de registro e retorna à base.")
+  "A ficha eleva-se até o limite de aferição, aciona o marcador de registro e retorna à base."),
+ target("castle-flamma-club-disc","flamma_minor","Flamma Minor","Mostrador arcano de bancada","hall","Galeria de Clubes",
+  45.4,-56.45,44.20,.99,-56.45,Math.PI/2,
+  "O mostrador didático registrou uma resposta arcana dourada. A observação não altera temperatura real de materiais, objetos próximos nem acessos.",
+  "A placa didática autorizada do clube contém um indicador fictício de cor. Observe apenas a resposta arcana da placa; nenhuma chama ou calor é produzido no ambiente.",
+  "O indicador âmbar da placa ocupa o campo marcado e registra a resposta arcana."),
+ target("castle-sphaera-club-model","sphaera","Sphaera","Modelo esférico de aferição","hall","Galeria de Clubes",
+  43.87,-50.77,44.94,.99,-50.77,-Math.PI/2,
+  "O modelo didático manteve a forma esférica regular dentro de sua base. O registro é apenas de geometria observada, não uma transformação de objetos livres.",
+  "Um modelo didático inanimado foi deixado no suporte de aferição. Sua forma é irregular: estabilize exclusivamente esse modelo autorizado.",
+  "As proporções do modelo se ajustam gradualmente até formar uma esfera estável."),
+ target("castle-custodia-reading-plate","custodia_minor","Custodia Minor","Placa demonstrativa de conservação","hall","Salão de Convivência",
+  49.1,-37.2,48.10,.99,-37.2,Math.PI/2,
+  "A película arcana temporária protegeu a placa demonstrativa de seu próprio pulso fictício. O marcador conserva a observação, mas a película desapareceu: não protege pessoas, portas ou travessias.",
+  "A placa de conservação é um instrumento didático autorizado. Sua pequena ficha de teste simula um pulso arcano contido no suporte. Não há proteção sobre o personagem.",
+  "A película temporária surge, a ficha de teste retorna e o marcador da placa registra a observação.")
 ]);
 export const castleMagicTarget=id=>CASTLE_MAGIC_TARGETS.find(t=>t.id===id)??null;
 export function validCastleMagic(record){
