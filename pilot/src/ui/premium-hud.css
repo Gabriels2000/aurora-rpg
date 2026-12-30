@@ -123,3 +123,20 @@ body #screenOrientationHelp span{display:block;color:#b6c9ce;margin-top:3px}
 
 body #interactHint:empty{display:none}
 body:has(dialog[open]) #touchInteract,body:has(#storyDialog[style*="block"]) #touchInteract{visibility:hidden!important}
+
+/* Deixe espaço para a orientação quando ela quebra em várias linhas. */
+body #miniMapPanel { anchor-name: --aurora-map }
+body:has(#objectiveDirection:not([hidden])) :is(#todayToggle,#journeyButton) {
+  top: calc(anchor(--aurora-map bottom) + 6px);
+}
+@media (orientation:portrait), (min-height:601px) {
+  body:has(#objectiveDirection:not([hidden])) #todayPanel {
+    top: calc(anchor(--aurora-map bottom) + 56px);
+  }
+}
+@supports not (top:anchor(--aurora-map bottom)) {
+  body:has(#objectiveDirection:not([hidden])) :is(#todayToggle,#journeyButton) { margin-top:40px }
+  @media (orientation:portrait), (min-height:601px) {
+    body:has(#objectiveDirection:not([hidden])) #todayPanel { margin-top:40px }
+  }
+}
