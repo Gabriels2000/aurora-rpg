@@ -1,3 +1,4 @@
+import {fragmentsEligible,fragmentTarget,fragmentAction} from "./field-notes.js";
 import {finalRuneReviewAction,runeReviewEligible,runeReviewDone} from "./rune-translation.js";
 import {atriumGuideLeg} from "./lote8-atrium-guide.js";
 import {applyCreatureStudyAction,creatureStudyAuthorized} from "./creature-study.js";
@@ -1965,6 +1966,19 @@ function residenceEntranceChoice(){
   appendAcademicRoutes(choices);
   dialog.insertBefore(choices,document.getElementById("dialogClose"));
 }
+function foundationFragmentsDialogue(id,choice=null){
+ const r=fragmentAction(narrativeProgress,getNarrativeFacts(),{type:choice?"answer":"collect",choice,actor:id,room:activeRoom(),position:player.position},isMovementBlocked);
+ if(!r.handled)return false;
+ if(r.changed&&!saveNarrativeProgress({...narrativeProgress,fieldNotes:r.record}))return speak("Não foi possível guardar a conferência."),true;
+ speak(r.message,r.completed?"success":null,"Fragmentos da fundação");
+ if(r.choices){const choices=document.createElement("div");choices.id="narrativeChoices";for(const c of r.choices){const b=document.createElement("button");b.type="button";b.dataset.fragmentChoice=c.id;b.textContent=c.label;b.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";b.onclick=()=>{if(dialogOpen&&nearbyActor?.id===id)foundationFragmentsDialogue(id,c.id);};choices.append(b);}dialog.insertBefore(choices,document.getElementById("dialogClose"));}
+ return true;
+}
+function appendFoundationFragments(id){
+ const a=fragmentTarget(narrativeProgress.fieldNotes);
+ if(!a||a.id!==id||a.room!==activeRoom()||!fragmentsEligible(narrativeProgress.guardian,narrativeProgress.research,getNarrativeFacts()))return;
+ const choices=document.getElementById("narrativeChoices")??document.createElement("div"),b=document.createElement("button");if(document.getElementById("foundationFragments"))return;choices.id="narrativeChoices";b.id="foundationFragments";b.type="button";b.textContent=id==="elowen"?"Catalogar os fragmentos":id==="portrait"?"Reexaminar a anotação da guardiã":"Reexaminar a folha dos arquitetos";b.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";b.onclick=()=>{if(dialogOpen&&nearbyActor?.id===id)foundationFragmentsDialogue(id);};choices.append(b);if(!choices.parentNode)dialog.insertBefore(choices,document.getElementById("dialogClose"));
+}
 function guardianCounsel(choice){
  const result=counselAction(narrativeProgress.returnTrail,narrativeProgress,getNarrativeFacts(),{type:choice?"answer":"interact",choice,room:activeRoom(),actor:"portrait",position:player.position},isMovementBlocked);
  if(!result.handled)return false;
@@ -2004,6 +2018,7 @@ function portraitNarrative(action){
     }
     dialog.insertBefore(choices,document.getElementById("dialogClose"));
   }
+  if(action.type==="interact")appendFoundationFragments("portrait");
   return true;
 }
 function catalogFieldDialogue(choice){
@@ -2134,6 +2149,7 @@ function researchDialogue(action){
     choices.id="narrativeChoices";button.type="button";button.id="patrolReview";button.textContent="Revisar pedido da ronda";button.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";
     button.addEventListener("click",()=>{if(dialogOpen&&nearbyActor?.id===PATROL_MENTOR)patrolDialogue(PATROL_MENTOR);});choices.append(button);if(!choices.parentNode)dialog.insertBefore(choices,document.getElementById("dialogClose"));
   }
+  if(action.type==="interact"&&action.actor==="elowen")appendFoundationFragments("elowen");
   return true;
 }
 function creatureStudyDialogue(actor,action={type:"interact"}){
@@ -2458,6 +2474,7 @@ function portraitAccountsDialogue(id,action={type:"interact"}){
  speak(result.message,result.completed?"success":null,result.completed?"Retratos contraditórios · concluída":actor.label);
  const controls=portraitAccountControls(result,next=>{if(dialogOpen&&nearbyActor?.id===id&&!portraitAccountsDialogue(id,next))speak("Aproxime-se novamente para conferir a fonte.");});
  if(controls)dialog.insertBefore(controls,document.getElementById("dialogClose"));
+ if(action.type==="interact")appendFoundationFragments(id);
  return true;
 }
 function visit(useLight = false) {
@@ -2486,7 +2503,7 @@ function visit(useLight = false) {
       if(useLight&&intent)playLumen(false,"lumen",intent.target,intent,true);
       return speak("Descoberta registrada no grimório! "+discovery.item.name+" • "+discovery.item.detail);
     }
-    if(result.status==="claimed")return speak("Você já registrou esta descoberta no grimório.");
+    if(result.status==="claimed"){speak("Você já registrou esta descoberta no grimório.");if(!useLight)appendFoundationFragments(id);return;}
     if(result.status==="light-needed")return speak("O relevo esconde uma anotação. Use Lumen para revelar o que está gravado.");
     if(result.status==="interact-needed")return speak("Aproxime-se e interaja para abrir o baú.");
     return speak("Não foi possível guardar a descoberta agora. Confira o armazenamento e tente novamente.");

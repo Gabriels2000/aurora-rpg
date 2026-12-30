@@ -93,7 +93,7 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch11_runes","A validação das dez runas","Confirme as dez inscrições já reunidas e a leitura verificada no Ateliê.",["tenRunes","translationDone","researchReviewed"],["castleReport"]),
       m("y1_ch11_seal","O primeiro selo da Câmara","Abra o mecanismo físico do primeiro selo no subsolo após a observação noturna e os fundamentos.",["firstSeal"])
     ],[
-      m("y1_ch11_foundation","Fragmentos da fundação","Catalogar as páginas ligadas ao primeiro selo que foram efetivamente descobertas."),
+      m("y1_ch11_foundation","Fragmentos da fundação","Após a abertura legítima do primeiro selo, revisite o retrato da guardiã e o baú dos arquivistas; confronte as duas páginas já encontradas e organize o relatório com Elowen.",["foundationFragmentsDone"],["firstSeal","castleReport","architectPage","guardianPage"]),
       m("y1_ch11_guide","O guia de competências","Revisar aplicações e registros, sem conceder domínio não demonstrado.")
     ]),
     ch("y1_ch12","O legado do primeiro ano",[
