@@ -1,3 +1,4 @@
+import {validCompetencyGuide,competencyGuideReady} from "./competency-guide.js";
 // Chapter 9–10 route and threshold review. Existing legitimate seal progress
 // stays valid; these records never grant permissions or force a second opening.
 const stages=Object.freeze([
@@ -24,15 +25,15 @@ const stages=Object.freeze([
 ]);
 export const CASTLE_REVIEW_STEPS=stages;
 export function validCastleReview(record){
-  return record===undefined||!!record&&typeof record==="object"&&!Array.isArray(record)&&[2,3].includes(Object.keys(record).length)&&Object.keys(record).every(k=>["version","evidence","mapReference"].includes(k))&&record.version===1&&
-    Array.isArray(record.evidence)&&record.evidence.length>=1&&record.evidence.length<=stages.length&&record.evidence.every((id,i)=>id===stages[i].id)&&(record.mapReference===undefined||record.evidence.length>=3&&record.mapReference==="altar_dos_oito_selos");
+  return record===undefined||!!record&&typeof record==="object"&&!Array.isArray(record)&&[2,3,4].includes(Object.keys(record).length)&&Object.keys(record).every(k=>["version","evidence","mapReference","guide"].includes(k))&&record.version===1&&
+    Array.isArray(record.evidence)&&record.evidence.length>=1&&record.evidence.length<=stages.length&&record.evidence.every((id,i)=>id===stages[i].id)&&(record.mapReference===undefined||record.evidence.length>=3&&record.mapReference==="altar_dos_oito_selos")&&validCompetencyGuide(record.guide)&&(record.guide===undefined||record.evidence.length===4);
 }
 export const altarMapDone=r=>validCastleReview(r)&&r?.mapReference==="altar_dos_oito_selos";
 export const altarMapNote=r=>altarMapDone(r)?{title:"O ponto de referência",place:"Altar dos Oito Selos",detail:"O altar visitado foi registrado no atlas do subsolo. A marca indica apenas o local do primeiro selo legitimamente aberto; os outros sete permanecem fechados."}:null;
 export const castleReviewCount=record=>validCastleReview(record)?record?.evidence.length??0:0;
 const ready=(translation,research,facts)=>translation?.solved?.length===10&&research?.reviewed===true&&facts.registered===true&&facts.accessEvents?.includes("coordination-service-routes");
 export function castleReviewCoherent(record,translation,research,facts){
-  return validCastleReview(record)&&(record===undefined||ready(translation,research,facts)&&(castleReviewCount(record)<3||research.seal===true));
+  return validCastleReview(record)&&(record===undefined||ready(translation,research,facts)&&(castleReviewCount(record)<3||research.seal===true)&&(record.guide===undefined||competencyGuideReady(record,facts)));
 }
 export function castleReviewAction(record,translation,research,facts,action){
   const unhandled={handled:false,changed:false,castleReview:record,message:""};

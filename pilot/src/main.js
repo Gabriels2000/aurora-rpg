@@ -1,3 +1,5 @@
+import {competencyGuideReady,competencyGuideLayout,competencyGuideAction} from "./competency-guide.js";
+import {mountCompetencyGuide} from "./competency-guide-world.js";
 import {fragmentsEligible,fragmentTarget,fragmentAction} from "./field-notes.js";
 import {finalRuneReviewAction,runeReviewEligible,runeReviewDone} from "./rune-translation.js";
 import {atriumGuideLeg} from "./lote8-atrium-guide.js";
@@ -1636,6 +1638,10 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
       sector.updateView=(...args)=>{update?.(...args);const now=performance.now();practice.update(now);sector.transfigurationLab?.update(now);};
       sector.dispose=()=>{practice.dispose();return dispose();};
     }
+    if(sector.id==="academic-floor-2"&&competencyGuideReady(narrativeProgress.castleReview,getNarrativeFacts())){
+      const guide=mountCompetencyGuide(scene,sector.root,competencyGuideLayout(sector.plan,populationBlocked));
+      if(guide){sector.competencyGuide=guide;guide.refresh(narrativeProgress.castleReview);sector.actors=[...sector.actors,...guide.actors];const dispose=sector.dispose.bind(sector);sector.dispose=()=>{guide.dispose();return dispose();};}
+    }
     if(sector.id==="academic-floor-3"){
       const pulseLayout=trainingPulseLayout(sector.plan,(x,z)=>academicBlocked(sector.id,x,z,sector.plan));
       const pulse=mountTrainingPulse(scene,sector.root,pulseLayout,{blocked:(x,z)=>academicBlocked(sector.id,x,z,sector.plan),onStatus:setStatus,onHit:receipt=>damagePlayerFromGameplay(receipt).changed===true});
@@ -1965,6 +1971,16 @@ function residenceEntranceChoice(){
   }
   appendAcademicRoutes(choices);
   dialog.insertBefore(choices,document.getElementById("dialogClose"));
+}
+function competencyGuideDialogue(actor,type="interact",choice=null){
+ const world=academic?.competencyGuide;if(!world)return false;
+ const r=competencyGuideAction(narrativeProgress.castleReview,getNarrativeFacts(),{actor:actor.id,type,choice,room:activeRoom(),position:player.position},world.layout,isMovementBlocked);
+ if(!r.handled)return false;
+ if(r.changed&&!saveNarrativeProgress({...narrativeProgress,castleReview:r.record}))return speak("Não foi possível guardar a ficha de competência."),true;
+ if(r.changed)world.refresh(r.record);
+ speak(r.message,r.completed?"success":null,"O guia de competências");
+ if(r.choices||r.bind){const group=document.createElement("div");group.id="narrativeChoices";for(const c of r.bind?[{id:"bind",label:"Encadernar o guia"}]:r.choices){const b=document.createElement("button");b.type="button";b.dataset.competencyGuide=c.id;b.textContent=c.label;b.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";b.onclick=()=>{if(dialogOpen&&nearbyActor?.id===actor.id&&academic?.competencyGuide===world)competencyGuideDialogue(actor,r.bind?"bind":"answer",c.id);};group.append(b);}dialog.insertBefore(group,document.getElementById("dialogClose"));}
+ return true;
 }
 function foundationFragmentsDialogue(id,choice=null){
  const r=fragmentAction(narrativeProgress,getNarrativeFacts(),{type:choice?"answer":"collect",choice,actor:id,room:activeRoom(),position:player.position},isMovementBlocked);
@@ -2908,6 +2924,7 @@ function interact() {
         return speak(result.message,result.completed?"success":result.ok?null:"blocked",result.completed?(result.lesson===POTION_GLOW_ID?"Brilho Suave · prática física verificada":result.lesson===POTION_INFUSION_ID?"Infusão Calmante · prática física verificada":result.lesson===POTION_TIME_ID?"Temperatura e tempo · prática física verificada":result.lesson===POTION_MIX_ID?"Mistura e consistência · prática física verificada":result.lesson===POTION_ORDER_ID?"Ordem de adição · prática física verificada":result.lesson===POTION_SOLAR_ID?"Margarida Solar · prática física verificada":result.lesson===POTION_LAVENDER_ID?"Lavanda Lunar · prática física verificada":result.lesson===POTION_IDENTIFY_ID?"Identificação · prática física verificada":result.lesson===POTION_MEASURES_ID?"Medidas · prática física verificada":"Mistura-luz · prática física verificada"):result.ok?null:"Prática de Poções");
       }
     }
+    if(actor?.kind==="competency-guide"&&competencyGuideDialogue(actor))return;
     if(actor?.kind==="return-trail"){
       const result=trailAction(narrativeProgress.returnTrail,narrativeProgress,getNarrativeFacts(),{type:"interact",actor:actor.id,room:activeRoom(),position:{x:player.position.x,z:player.position.z}},academic.plan,academicBlocked,academicLocation);
       if(!result.handled)return speak("Aproxime-se da marca por uma rota autorizada.");

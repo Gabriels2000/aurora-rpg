@@ -94,7 +94,7 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch11_seal","O primeiro selo da Câmara","Abra o mecanismo físico do primeiro selo no subsolo após a observação noturna e os fundamentos.",["firstSeal"])
     ],[
       m("y1_ch11_foundation","Fragmentos da fundação","Após a abertura legítima do primeiro selo, revisite o retrato da guardiã e o baú dos arquivistas; confronte as duas páginas já encontradas e organize o relatório com Elowen.",["foundationFragmentsDone"],["firstSeal","castleReport","architectPage","guardianPage"]),
-      m("y1_ch11_guide","O guia de competências","Revisar aplicações e registros, sem conceder domínio não demonstrado.")
+      m("y1_ch11_guide","O guia de competências","Depois do relato à Mestra Elowen, percorra as quatro mesas de fichas na Coordenação Acadêmica. Confira Magia, História, Herbologia e Caligrafia Rúnica, reunindo apenas competências já demonstradas no volume.",["competencyGuideDone"],["castleReport","clarusDone","historySourceDone","herbObservationDone","runicProtectionDone"])
     ]),
     ch("y1_ch12","O legado do primeiro ano",[
       m("y1_ch12_assessment","Avaliação parcial de fundamentos","Na Coordenação Acadêmica, demonstre nove fundamentos realmente ensinados em exercícios e questões. Não é a avaliação final de todo o Ano 1.",["foundationAssessmentDone"],["castleReport","foundationAssessmentReady"]),
