@@ -101,7 +101,7 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch12_report","A investigação encerrada","Após a avaliação parcial, registre o relatório da investigação e as competências verificadas com a Coordenação, sem declarar o ano completo.",["foundationReportDone"],["foundationAssessmentDone"]),
       m("y1_ch12_departure","O encerramento do primeiro ano","Encerramento final planejado: exige as demais aulas e avaliações canônicas, além dos requisitos narrativos. Não abre automaticamente o Ano 2.")
     ],[
-      m("y1_ch12_reflection","O caderno da jornada","Refletir sobre as competências e pistas verificadas no ano."),
+      m("y1_ch12_reflection","O caderno da jornada","Após o relatório parcial e o guia de competências, caminhe às fichas de Magia, História e ao volume final. Registre suas reflexões e escolha uma prioridade de estudo, sem certificar o ano.",["reflectionDone"],["foundationReportDone","competencyGuideDone"]),
       m("y1_ch12_classmates","Os encontros do ano","Despedir-se dos colegas e professores com os vínculos efetivamente construídos.")
     ])
   ])

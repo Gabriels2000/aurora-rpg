@@ -1,3 +1,4 @@
+import {validReflection} from "./journey-reflection.js";
 import {RESEARCH_RUNES} from "./research-data.js";
 // A partial foundation assessment, NEVER the final full-year exam or a year unlock.
 // Each question requires its actually taught canonical lesson.
@@ -36,7 +37,7 @@ const FINAL_CHOICES=Object.freeze([
 ]);
 export function validFoundationAssessment(record){
   if(record===undefined)return true;
-  if(!record||typeof record!=="object"||Array.isArray(record)||Object.keys(record).length!==5||record.version!==1||
+  if(!record||typeof record!=="object"||Array.isArray(record)||![5,6].includes(Object.keys(record).length)||!Object.keys(record).every(k=>["version","answers","step","mistakes","reported","reflection"].includes(k))||!validReflection(record.reflection)||record.reflection!==undefined&&!record.reported||record.version!==1||
      !Array.isArray(record.answers)||record.answers.length>FOUNDATION_QUESTIONS.length||
      !record.answers.every((id,i)=>id===FOUNDATION_QUESTIONS[i].id)||
      !Number.isSafeInteger(record.step)||record.step<0||!Number.isSafeInteger(record.mistakes)||record.mistakes<0||record.mistakes>9999||typeof record.reported!=="boolean")return false;
@@ -45,7 +46,7 @@ export function validFoundationAssessment(record){
 }
 const ready=(castle,research,facts)=>castle?.evidence?.length===4&&research?.seal===true&&facts.registered===true&&facts.foundationAssessmentReady===true;
 export function foundationAssessmentCoherent(record,castle,research,facts){
-  return validFoundationAssessment(record)&&(record===undefined||ready(castle,research,facts));
+  return validFoundationAssessment(record)&&(record===undefined||ready(castle,research,facts)&&(record.reflection===undefined||castle?.guide?.length===5));
 }
 export function foundationAssessmentAction(record,castle,research,facts,action){
   const unhandled={handled:false,changed:false,assessment:record,message:""};

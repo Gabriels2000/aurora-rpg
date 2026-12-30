@@ -23,6 +23,7 @@ function model(story={},wallet={}){
  stages.lightReviewLumen=facts.lightReviewCount>=1;stages.lightReviewClarus=facts.lightReviewCount>=2;
  for(const [i,k] of ["runeReviewStarted","runeReviewAel","runeReviewLun","runeReviewMor","finalRuneReviewDone"].entries())stages[k]=(p.translation?.review?.length??0)>i;
  for(const [i,id] of ["competencyMagic","competencyHistory","competencyHerbology","competencyRunic","competencyGuideDone"].entries())stages[id]=(p.castleReview?.guide?.length??0)>i;
+ stages.reflectionMagic=(p.foundationAssessment?.reflection?.length??0)>=1;stages.reflectionHistory=(p.foundationAssessment?.reflection?.length??0)>=2;stages.reflectionDone=(p.foundationAssessment?.reflection?.length??0)===3;
  stages.fragmentGuardian=(p.fieldNotes?.fragments?.length??0)>=1;stages.fragmentArchitect=(p.fieldNotes?.fragments?.length??0)>=2;stages.foundationFragmentsDone=p.fieldNotes?.fragments?.length===3;
  stages.altarMapDone=p.castleReview?.mapReference==="altar_dos_oito_selos";
  stages.counselPrepared=!!p.returnTrail?.counsel;stages.counselDone=p.returnTrail?.counsel==="recorded";

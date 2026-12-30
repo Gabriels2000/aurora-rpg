@@ -1,3 +1,4 @@
+import {REFLECTION_ACTORS,reflectionReady,reflectionAction} from "./journey-reflection.js";
 import {competencyGuideReady,competencyGuideLayout,competencyGuideAction} from "./competency-guide.js";
 import {mountCompetencyGuide} from "./competency-guide-world.js";
 import {fragmentsEligible,fragmentTarget,fragmentAction} from "./field-notes.js";
@@ -1640,7 +1641,7 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
     }
     if(sector.id==="academic-floor-2"&&competencyGuideReady(narrativeProgress.castleReview,getNarrativeFacts())){
       const guide=mountCompetencyGuide(scene,sector.root,competencyGuideLayout(sector.plan,populationBlocked));
-      if(guide){sector.competencyGuide=guide;guide.refresh(narrativeProgress.castleReview);sector.actors=[...sector.actors,...guide.actors];const dispose=sector.dispose.bind(sector);sector.dispose=()=>{guide.dispose();return dispose();};}
+      if(guide){sector.competencyGuide=guide;guide.refresh(narrativeProgress.castleReview,narrativeProgress.foundationAssessment);sector.actors=[...sector.actors,...guide.actors];const dispose=sector.dispose.bind(sector);sector.dispose=()=>{guide.dispose();return dispose();};}
     }
     if(sector.id==="academic-floor-3"){
       const pulseLayout=trainingPulseLayout(sector.plan,(x,z)=>academicBlocked(sector.id,x,z,sector.plan));
@@ -1972,13 +1973,23 @@ function residenceEntranceChoice(){
   appendAcademicRoutes(choices);
   dialog.insertBefore(choices,document.getElementById("dialogClose"));
 }
+function journeyReflectionDialogue(actor,type="interact",choice=null){
+ const world=academic?.competencyGuide;if(!world)return false;
+ const r=reflectionAction(narrativeProgress.foundationAssessment,narrativeProgress.castleReview,getNarrativeFacts(),{actor:actor.id,type,choice,room:activeRoom(),position:player.position},world.layout,isMovementBlocked);
+ if(!r.handled)return false;
+ if(r.changed&&!saveNarrativeProgress({...narrativeProgress,foundationAssessment:r.record}))return speak("Não foi possível guardar a reflexão."),true;
+ if(r.changed)world.refresh(narrativeProgress.castleReview,r.record);
+ speak(r.message,r.completed?"success":null,"O caderno da jornada");
+ if(r.choices){const group=document.createElement("div");group.id="narrativeChoices";group.style.cssText="display:grid;gap:7px";for(const c of r.choices){const b=document.createElement("button");b.type="button";b.dataset.journeyReflection=c.id;b.textContent=c.label;b.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";b.onclick=()=>{if(dialogOpen&&nearbyActor?.id===actor.id&&academic?.competencyGuide===world)journeyReflectionDialogue(actor,"record",c.id);};group.append(b);}dialog.insertBefore(group,document.getElementById("dialogClose"));}return true;
+}
 function competencyGuideDialogue(actor,type="interact",choice=null){
  const world=academic?.competencyGuide;if(!world)return false;
  const r=competencyGuideAction(narrativeProgress.castleReview,getNarrativeFacts(),{actor:actor.id,type,choice,room:activeRoom(),position:player.position},world.layout,isMovementBlocked);
  if(!r.handled)return false;
  if(r.changed&&!saveNarrativeProgress({...narrativeProgress,castleReview:r.record}))return speak("Não foi possível guardar a ficha de competência."),true;
- if(r.changed)world.refresh(r.record);
+ if(r.changed)world.refresh(r.record,narrativeProgress.foundationAssessment);
  speak(r.message,r.completed?"success":null,"O guia de competências");
+ if(type==="interact"&&r.record?.guide?.length===5&&reflectionReady(narrativeProgress.foundationAssessment)&&REFLECTION_ACTORS[narrativeProgress.foundationAssessment.reflection?.length??0]===actor.id){const group=document.createElement("div"),b=document.createElement("button");group.id="narrativeChoices";b.id="journeyReflectionOpen";b.type="button";b.textContent="Registrar reflexão no caderno";b.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";b.onclick=()=>{if(dialogOpen&&nearbyActor?.id===actor.id&&academic?.competencyGuide===world)journeyReflectionDialogue(actor);};group.append(b);dialog.insertBefore(group,document.getElementById("dialogClose"));}
  if(r.choices||r.bind){const group=document.createElement("div");group.id="narrativeChoices";for(const c of r.bind?[{id:"bind",label:"Encadernar o guia"}]:r.choices){const b=document.createElement("button");b.type="button";b.dataset.competencyGuide=c.id;b.textContent=c.label;b.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";b.onclick=()=>{if(dialogOpen&&nearbyActor?.id===actor.id&&academic?.competencyGuide===world)competencyGuideDialogue(actor,r.bind?"bind":"answer",c.id);};group.append(b);}dialog.insertBefore(group,document.getElementById("dialogClose"));}
  return true;
 }
@@ -2240,6 +2251,7 @@ function fieldInvestigationDialogue(kind,action){
   if(result.changed&&!saveNarrativeProgress(result.progress)){
     speak("Não foi possível guardar a observação. Verifique o armazenamento e tente novamente.");return true;
   }
+  if(assessment&&result.changed)academic?.competencyGuide?.refresh(narrativeProgress.castleReview,narrativeProgress.foundationAssessment);
   if(result.cast)playLumen(false,result.cast,intent.target,intent,true);
   speak(result.message,result.completed?"success":result.cast??null,result.completed?(history?"Registros da fundação · concluído":runic?"O traçado das runas · concluído":translation?"Dez runas · leitura conferida":castle?"Relato da Primeira Luz · confirmado":assessment?"Relatório de fundamentos · registrado":"Ecos nas Estufas · concluído"):result.cast?"Lumen · observação":null);
   if(result.mapOffer){const group=document.createElement("div"),b=document.createElement("button");group.id="narrativeChoices";b.id="altarMapRecord";b.type="button";b.textContent="Registrar ponto no atlas";b.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";b.onclick=()=>{if(dialogOpen&&activeRoom()===room&&nearbyActor?.id===action.actor)fieldInvestigationDialogue("castle",{type:"map-record",actor:action.actor});};group.append(b);dialog.insertBefore(group,document.getElementById("dialogClose"));}
