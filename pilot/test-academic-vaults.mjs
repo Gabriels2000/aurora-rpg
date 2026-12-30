@@ -30,3 +30,16 @@ for(const def of academicSectors){
 assert(max<6000);
 console.log({count,max});
 scene.dispose();engine.dispose();
+
+// Babylon's clockwise faces must remain visible from below on BOTH sides.
+const {addCoves}=await import('./src/vault-coves.js');
+const {Vector3}=await import('@babylonjs/core');
+const buffer={pos:[],norm:[],colors:[],idx:[]};
+addCoves(buffer,{minX:-6,maxX:6,minZ:-7,maxZ:7},6.2,[.4,.49,.59]);
+assert.equal(buffer.idx.length,84);
+for(let i=0;i<buffer.idx.length;i+=3){
+  const [a,b,c]=buffer.idx.slice(i,i+3).map(k=>Vector3.FromArray(buffer.pos,k*3));
+  const normal=Vector3.Cross(c.subtract(a),b.subtract(a)).normalize();
+  assert(normal.y<0 && normal.x*a.x<0);
+  assert(Vector3.Dot(normal,Vector3.FromArray(buffer.norm,buffer.idx[i]*3))>.95);
+}

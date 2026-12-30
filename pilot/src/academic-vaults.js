@@ -1,3 +1,4 @@
+import {addCoves} from "./vault-coves.js";
 import {fanlight} from "./academic-fanlights.js";
 import {Camera,Color3,Mesh,StandardMaterial,VertexData} from "@babylonjs/core";
 
@@ -60,6 +61,8 @@ export function vaultGeometry(plan){
     const banquet=r.kind==="banquet",celestial=["observatory","clock","runes"].includes(r.kind);
     const high=r.monumental?10.6:top;
     const rib=library||banquet?oak:celestial?gold:slate;
+    addCoves({pos,norm,colors,idx},r,high,library?[.57,.36,.24]:celestial?[.22,.27,.51]:
+      banquet?[.47,.19,.23]:r.kind==="health"?[.43,.68,.65]:[.4,.49,.59]);
     if(high>top){
       for(const sign of [-1,1]){
         block(x+sign*w/2,(high+top)/2,z,.31,high-top,d,stone);
