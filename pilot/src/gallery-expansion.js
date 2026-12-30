@@ -1,3 +1,4 @@
+import {CLUB_COOP_ROUTE,CLUB_REFERENCE_STATION} from "./club-coop-layout.js";
 // Lote 7: additive lateral gallery extension. Coordinates < 36.85 preserve
 // the approved G0 footprint and all existing actors, furniture and doors.
 // Every new freestanding prop declares its collision in the same list.
@@ -29,7 +30,7 @@ export const GALLERY_EXTENSION_FURNITURE=Object.freeze([
 ]);
 export const GALLERY_EXTENSION_ROUTES=Object.freeze([
  {id:"l7-gallery-west-trophy",role:"student",behavior:"read",waypoints:[[-38.5,-56],[-38.5,-49],[-40,-49],[-40,-52],[-38.5,-52]],speed:.85,phase:1,idle:{x:-38.5,z:-50.1,yaw:-1.15}},
- {id:"l7-gallery-east-club",role:"student",waypoints:[[38.5,-56],[38.5,-49],[40,-49],[40,-52],[38.5,-52]],speed:.9,phase:2},
+ {id:CLUB_COOP_ROUTE,role:"student",preferredYear:1,behavior:"read",idle:CLUB_REFERENCE_STATION,waypoints:[[38.5,-56],[38.5,-49],[40,-49],[40,-52],[38.5,-52]],speed:.9,phase:2},
  {id:"l7-gallery-west-portrait",role:"student",behavior:"read",waypoints:[[-38.5,-41],[-38.5,-33],[-40,-33],[-40,-36],[-38.5,-36]],speed:.85,phase:3,idle:{x:-38.5,z:-34.8,yaw:.6}},
  {id:"l7-gallery-east-common",role:"student",waypoints:[[38.5,-41],[38.5,-33],[40,-33],[40,-37],[38.5,-37]],speed:.88,phase:4}
 ]);
