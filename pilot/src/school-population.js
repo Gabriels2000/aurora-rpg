@@ -41,6 +41,26 @@ export function createFacultyRoster(data=facultyData){
   return Object.freeze([...byName.values()].map(p=>Object.freeze({...p,subjects:Object.freeze(p.subjects)})));
 }
 const subjectArea={"Magia":"charms","Poções":"potions","Transfiguração":"transfiguration","História da Magia":"history","Herbologia":"herbology","Defesa Contra as Artes Místicas":"defense","Astronomia":"astronomy","Música Arcana":"music","Introdução às Criaturas":"creatures","Caligrafia Rúnica":"runes","Estudos e projetos":"library"};
+// Year-one curriculum reconciled with already authorized rooms. Two
+// introductory electives use temporary study stations; their dedicated
+// year-two rooms remain locked and never receive a first-year cohort.
+const teachingSite=(subject,teacher,sector,room,label,introductory=false)=>Object.freeze({subject,teacher,sector,room,label,introductory});
+export const YEAR1_TEACHING_SITES=Object.freeze([
+ teachingSite("Magia","Celestine Arvand","academic-floor-4","sala_de_magia_i","Sala de Magia I"),
+ teachingSite("Poções","Dorian Ashcombe","academic-floor-5","laboratorio_de_pocoes","Laboratório de Poções"),
+ teachingSite("Transfiguração","Eveline Thorne","academic-floor-4","sala_de_demonstracoes","Sala de Demonstrações"),
+ teachingSite("História da Magia","Magnus Everhart","academic-floor-6","biblioteca_central","Biblioteca Central"),
+ teachingSite("Herbologia","Lysandra Florent","garden","greenhouse-1","Estufa de Botânica"),
+ teachingSite("Defesa Contra as Artes Místicas","Theron Voss","academic-floor-3","sala_de_defesa","Sala de Defesa Contra as Artes Místicas"),
+ teachingSite("Astronomia","Isolde Ravenshade","academic-floor-8","observatorio_da_torre_norte","Observatório da Torre Norte"),
+ teachingSite("Música Arcana","Lucien Bellamy","academic-floor-7","atelie_de_runas_e_artes","Ateliê de Runas e Artes",true),
+ teachingSite("Introdução às Criaturas","Morgana Whitethorn","academic-floor-6","sala_de_estudo_silencioso","Sala de Estudo Silencioso",true),
+ teachingSite("Caligrafia Rúnica","Elias Runehart","academic-floor-7","atelie_de_runas_e_artes","Ateliê de Runas e Artes")
+]);
+export function scheduledTeachingSite(actor,sector,clock,authorized){
+ if(!authorized||!actor?.teaching||actor.kind!=="teacher"||clock?.arrival||actor.subject!==clock?.subject)return null;
+ return YEAR1_TEACHING_SITES.find(site=>site.subject===actor.subject&&site.teacher===actor.label&&actor.personId===("faculty-"+slug(site.teacher))&&site.sector===sector&&site.room===actor.roomId)??null;
+}
 const electiveSubject={"Eletiva 1":"Astronomia","Eletiva 2":"Música Arcana","Eletiva 3":"Introdução às Criaturas","Eletiva 4":"Caligrafia Rúnica"};
 export function schoolClock(clock={},data=scheduleData){
   const day=Math.max(1,Number.isSafeInteger(clock.actionDay)?clock.actionDay:1),block=Math.max(0,Math.min(12,Number.isInteger(clock.actionBlockIndex)?clock.actionBlockIndex:2));
@@ -121,6 +141,9 @@ export const FLOOR2_POPULATION_ROUTES=Object.freeze([
   lane("f2-banquet-far-west",[[-18,-32],[-18,-42],[-17,-42],[-17,-32]],.9,7,"banquet",{behavior:"eat",idle:{x:-16,z:-39.8,yaw:Math.PI/2}}),
   lane("f2-banquet-far-east",[[17,-32],[17,-42],[18,-42],[18,-32]],.9,8,"banquet",{behavior:"eat",idle:{x:16,z:-39.8,yaw:-Math.PI/2}}),
 ]);
+export const GARDEN_TEACHING_ROUTES=Object.freeze([
+ lane("greenhouse-1-teacher",[[-15,-5.0],[-15,-4.65]],.7,0,"herbology",{role:"teacher",behavior:"demonstrate",roomId:"greenhouse-1",teachingSubject:"Herbologia",preferredId:"faculty-lysandra-florent",idle:{x:-15,z:-5.0,yaw:0}})
+]);
 function compileRouteSampler(route){
   const w=route.waypoints,segments=w.map((a,i)=>{const b=w[(i+1)%w.length];return {a,b,len:Math.hypot(b[0]-a[0],b[1]-a[1]),yaw:Math.atan2(b[0]-a[0],b[1]-a[1])};}),total=segments.reduce((sum,s)=>sum+s.len,0);
   return seconds=>{let distance=((seconds*route.speed+route.phase)%total+total)%total;for(const {a,b,len,yaw} of segments){if(distance<=len){const f=len?distance/len:0;return {x:a[0]+(b[0]-a[0])*f,z:a[1]+(b[1]-a[1])*f,yaw};}distance-=len;}return {x:w[0][0],z:w[0][1],yaw:0};};
@@ -130,7 +153,7 @@ export function validPopulationRoutes(routes,blocked){
 }
 // Additional academic routes are generated only from actually open, authoritative room plans.
 // They never introduce permission or change the map; central corridors are validated as usual.
-const classroomAreas=Object.freeze({sala_de_magia_i:"charms",sala_de_demonstracoes:"transfiguration",laboratorio_de_pocoes:"potions",biblioteca_central:"history",atelie_de_runas_e_artes:"runes",sala_de_defesa:"defense",observatorio_de_criaturas:"creatures",observatorio_da_torre_norte:"astronomy",sala_de_musica_arcana_visual:"music",sala_de_estudo_silencioso:"library",mezanino_leitura:"library"});
+const classroomAreas=Object.freeze({sala_de_magia_i:"charms",sala_de_demonstracoes:"transfiguration",laboratorio_de_pocoes:"potions",biblioteca_central:"history",atelie_de_runas_e_artes:"runes",sala_de_defesa:"defense",observatorio_da_torre_norte:"astronomy",sala_de_estudo_silencioso:"library",mezanino_leitura:"library"});
 function pointNear(room,x,z,blocked,used){
   const candidates=[];
   for(let px=room.minX+1;px<room.maxX-1;px+=.65)for(let pz=room.minZ+1;pz<room.maxZ-1;pz+=.65){if(!blocked(px,pz)&&used.every(a=>Math.hypot(a.x-px,a.z-pz)>1.4))candidates.push({x:px,z:pz,dist:Math.hypot(px-x,pz-z)});}
@@ -174,9 +197,11 @@ export function academicPopulationRoutes(plan,blocked){
     // Preserve the old route grid and teaching/reading anchors even if
     // the logical room has acquired a north extension.
     const legacyRoom=room.monumental?{...room,minZ:room.monumental.legacyMinZ}:room;
-    if(classroom||area==="history"){const p=pointNear(legacyRoom,room.x,legacyRoom.minZ+3.6,blocked,used),w=p&&smallLoop(p,blocked);if(w){used.push(p);routes.push(lane(`${room.id}-teacher`,w,.8,0,area,{role:"teacher",behavior:"demonstrate",roomId:room.id,idle:{x:p.x,z:p.z,yaw:0}}));}}
+    const sites=YEAR1_TEACHING_SITES.filter(s=>s.sector===plan.id&&s.room===room.id);
+    if(sites.length){const p=pointNear(legacyRoom,room.x,legacyRoom.minZ+3.6,blocked,used),w=p&&smallLoop(p,blocked);if(w){used.push(p);for(const site of sites){const subject=subjectArea[site.subject],suffix=site.introductory?"-intro-"+subject:"";
+      routes.push(lane(`${room.id}-teacher${suffix}`,w,.8,0,subject,{role:"teacher",behavior:"demonstrate",roomId:room.id,teachingSubject:site.subject,preferredId:"faculty-"+slug(site.teacher),idle:{x:p.x,z:p.z,yaw:0}}));}}}
     const count=classroom?3:reading?4:2;
-    for(let i=0;i<count;i++){const sign=i%2?1:-1,p=pointNear(legacyRoom,room.x+sign*(1.4+(i>1?2:0)),room.z+1.6+(i>1?2:0),blocked,used),w=p&&smallLoop(p,blocked);if(!w)continue;used.push(p);routes.push(lane(`${room.id}-student-${i}`,w,.8,i,area,{role:"student",behavior:"read",roomId:room.id,idle:{x:p.x,z:p.z,yaw:Math.PI}}));}
+    for(let i=0;i<count;i++){const sign=i%2?1:-1,p=pointNear(legacyRoom,room.x+sign*(1.4+(i>1?2:0)),room.z+1.6+(i>1?2:0),blocked,used),w=p&&smallLoop(p,blocked);if(!w)continue;used.push(p);routes.push(lane(`${room.id}-student-${i}`,w,.8,i,area,{role:"student",behavior:"read",roomId:room.id,idle:{x:p.x,z:p.z,yaw:Math.PI}}));for(const site of sites.filter(s=>s.introductory))routes.push(lane(`${room.id}-student-${i}-intro-${subjectArea[site.subject]}`,w,.8,i,subjectArea[site.subject],{role:"student",behavior:"read",roomId:room.id,idle:{x:p.x,z:p.z,yaw:Math.PI}}));}
   }
   return validPopulationRoutes([...routes,...monumentalPopulationRoutes(plan,blocked)],blocked);
 }
@@ -358,7 +383,8 @@ export function mountSchoolPopulation(scene,parent,{blocked,area="ground",getClo
   const candidates=validPopulationRoutes(routes,blocked),validServices=validPopulationRoutes(serviceRoutes,blocked),students=createStudentRoster(studentsPerYear),faculty=createFacultyRoster();
   const root=new TransformNode("População da Academia • "+area,scene);root.parent=parent;
   const serviceKeys=[...new Set(serviceAssignments(validServices,{block:0}).map(a=>a.person.appearance))];
-  const pool=createMeshPool(scene,root,!candidates.length&&serviceKeys.length?serviceKeys:null),excluded=new Set(excludedIds);
+  const staffOnly=candidates.length>0&&candidates.every(r=>r.role==="teacher");
+  const pool=createMeshPool(scene,root,staffOnly?[...serviceKeys,"teacher","teacher-alt"]:!candidates.length&&serviceKeys.length?serviceKeys:null),excluded=new Set(excludedIds);
   const ghostRoutes=includeGhost?validPopulationRoutes(castleLifeRoutes.filter(r=>r.kind==="ghost"),blocked):[];
   const ghost=ghostRoutes.length?mountCastleLife(scene,root,{blocked,routes:ghostRoutes}):null;
   const tome=includeFloatingTome&&!blocked(-27.8,-42)?mountFloatingTome(scene,root):null;
@@ -374,7 +400,7 @@ export function mountSchoolPopulation(scene,parent,{blocked,area="ground",getClo
       const assigned=new Map();
       const clubPartner=getClubPartner(),preferred=r=>r.id===CLUB_COOP_ROUTE&&clubPartner?clubPartner:r.preferredId;
       const priority=r=>r.id===CLUB_COOP_ROUTE&&clubPartner?4:r.preferredId?3:r.preferredYear?2:r.role?1:0;
-      for(const route of [...candidates].sort((a,b)=>priority(b)-priority(a))){const list=peopleByArea.get(route.area||area)||[];const wanted=preferred(route);let i=wanted?list.findIndex(x=>x.person.id===wanted):-1;if(i<0&&route.preferredYear)i=list.findIndex(x=>x.person.kind==="student"&&x.person.year===route.preferredYear);if(i<0)i=route.role?list.findIndex(x=>x.person.kind===route.role):0;if(i<0)continue;const chosen=list.splice(i,1)[0];if(chosen)assigned.set(route.id,{route,sample:compileRouteSampler(route),person:chosen.person,duty:chosen.duty,walk:0,phase:(hash(chosen.person.id)%628)/100});}
+      for(const route of [...candidates].sort((a,b)=>priority(b)-priority(a))){const list=peopleByArea.get(route.area||area)||[];const wanted=preferred(route);let i=wanted?list.findIndex(x=>x.person.id===wanted):-1;if(route.teachingSubject&&(i<0||list[i].duty.activity!=="teaching"||list[i].duty.subject!==route.teachingSubject))continue;if(i<0&&route.preferredYear)i=list.findIndex(x=>x.person.kind==="student"&&x.person.year===route.preferredYear);if(i<0)i=route.role?list.findIndex(x=>x.person.kind===route.role):0;if(i<0)continue;const chosen=list.splice(i,1)[0];if(chosen)assigned.set(route.id,{route,sample:compileRouteSampler(route),person:chosen.person,duty:chosen.duty,walk:0,phase:(hash(chosen.person.id)%628)/100});}
       byRoute=candidates.map(route=>assigned.get(route.id)).filter(Boolean);
       for(const a of byRoute){a.routine=dailyRoutine(a.person,a.duty,a.route,current);if(a.routine==="converse"&&byRoute.filter(other=>other.route.pair===a.route.pair).length<2)a.routine="read";}
       byRoute.push(...serviceAssignments(validServices,current).map(a=>({...a,sample:compileRouteSampler(a.route),walk:0,phase:(hash(a.person.id)%628)/100})));
@@ -401,7 +427,7 @@ export function mountSchoolPopulation(scene,parent,{blocked,area="ground",getClo
       if(updated.distance<18)nearby.push({...updated,person:a.person,duty:a.duty,route:a.route,routine,gesture,gestureTime});
 
     }
-    active=nearby.sort((a,b)=>a.distance-b.distance).slice(0,CAP);pool.render(active);ghost?.update(player,now);tome?.update(player,time);
+    active=nearby.sort((a,b)=>Number(b.duty.activity==="teaching")-Number(a.duty.activity==="teaching")||a.distance-b.distance).slice(0,CAP);pool.render(active);ghost?.update(player,now);tome?.update(player,time);
   }
   function socialActors(){return citizenActors(active);}
   function engageCitizen(id,player){

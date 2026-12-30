@@ -2,7 +2,7 @@ import {createPotionPourPose,quaternionFromTo} from "./potion-pour-pose.js";
 // Actual room-space fictional training apparatus. No ingredients leave the
 // lesson, no real chemistry, no extra dynamic lights, no texture/CDN/audio.
 import {Color3,Mesh,MeshBuilder,Quaternion,StandardMaterial,TransformNode,Vector3,VertexBuffer,VertexData} from "@babylonjs/core";
-import {potionLabLayout,potionPracticeView,activePotionPracticeView,POTION_ACTORS,POTION_MEASURES_ID,POTION_IDENTIFY_ID,POTION_LAVENDER_ID,POTION_SOLAR_ID,POTION_ORDER_ID} from "./potion-lab.js";
+import {potionLabLayout,potionPracticeView,activePotionPracticeView,POTION_ACTORS,POTION_MEASURES_ID,POTION_IDENTIFY_ID,POTION_LAVENDER_ID,POTION_SOLAR_ID,POTION_ORDER_ID,POTION_MIX_ID,POTION_TIME_ID,POTION_LESSON_ID} from "./potion-lab.js";
 const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
 const colors={base:"#547278",a:"#d5b15f",b:"#3faed6",stable:"#55d4ec"};
@@ -83,7 +83,7 @@ export function mountPotionLab(scene,parent,plan,{reducedMotion=false}={}){
  const trayOrigins=trayCards.map(m=>m.position.clone());
  const labels=Object.fromEntries(layout.actors.map(a=>[a.id,a.label]));
  function setMeasure(view){
-  const on=view.lesson===POTION_MEASURES_ID;measureRoot.setEnabled(on);trayCards.forEach((m,i)=>m.position.copyFrom(trayOrigins[i]));
+  const on=view.lesson===POTION_MEASURES_ID;measureRoot.setEnabled(on);needle.position.set(dialX-.19,dialY,dialZ+.114);needle.rotation.setAll(0);trayCards.forEach((m,i)=>m.position.copyFrom(trayOrigins[i]));
   const names={ [POTION_ACTORS.card]:"Cartão de medição / bandeja", [POTION_ACTORS.a]:"Selecionar escala A", [POTION_ACTORS.b]:"Selecionar escala B", [POTION_ACTORS.pot]:view.step===12?"Devolver utensílio e limpar bancada":"Ajustar uma marca no medidor", [POTION_ACTORS.gauge]:"Conferir a medida observada", [POTION_ACTORS.decoy]:"Frasco fora da ficha"};
   for(const actor of layout.actors)actor.label=on?names[actor.id]:labels[actor.id];
   if(on){dialMesh.setEnabled(true);needle.setEnabled(true);for(const [id,obj] of Object.entries(bottles)){obj.node.setEnabled(true);obj.node.position.copyFrom(obj.origin);obj.node.rotationQuaternion=null;obj.node.rotation.setAll(0);}
@@ -158,6 +158,31 @@ export function mountPotionLab(scene,parent,plan,{reducedMotion=false}={}){
   }else{trayCards[0].setEnabled(view.archived||!order&&(view.step===4||view.step===5));trayCards[1].setEnabled(false);}
   surface.setEnabled(false);tintLiquid(view.property||view.verified?colors.stable:colors.base);
  }
+ // Separate instruments reuse existing motes, ring, dial, pointer and archive
+ // cards. The symbols are entirely fictional, not a real heating or mixing process.
+ function setInstrument(view){
+  const mix=view.lesson===POTION_MIX_ID,time=view.lesson===POTION_TIME_ID;if(!mix&&!time)return;
+  for(const obj of Object.values(identityObjects)){obj.node.setEnabled(true);obj.node.position.copyFrom(obj.origin);obj.node.rotationQuaternion=null;obj.node.rotation.setAll(0);}
+  const names=mix?{[POTION_ACTORS.card]:view.step===5?"Arquivar observação":"Cartão de consistência",[POTION_ACTORS.a]:"Frasco fechado · não utilizado",[POTION_ACTORS.b]:"Frasco fechado · não utilizado",[POTION_ACTORS.decoy]:"Recipiente não autorizado",[POTION_ACTORS.pot]:view.step<2?"Acionar modelo de luz":"Comando de circulação fictício",[POTION_ACTORS.gauge]:"Conferir padrão de consistência"}:
+   {[POTION_ACTORS.card]:view.step===7?"Arquivar leituras":"Cartão de faixa e ciclos",[POTION_ACTORS.a]:"Frasco fechado · não utilizado",[POTION_ACTORS.b]:"Contador de ciclos simbólicos",[POTION_ACTORS.decoy]:"Recipiente não autorizado",[POTION_ACTORS.pot]:"Ajustar seletor simbólico",[POTION_ACTORS.gauge]:"Conferir marcadores"};
+  for(const actor of layout.actors)actor.label=names[actor.id];
+  measureRoot.setEnabled(true);trayCards.forEach(m=>m.setEnabled(false));
+  bubblesRoot.rotation.setAll(0);bubblesRoot.position.set(impact.x,impact.y,impact.z);bubblesRoot.scaling.setAll(1);
+  if(mix){
+   dialMesh.setEnabled(false);needle.setEnabled(view.step>=2&&view.step<5);surface.setEnabled(true);
+   needle.position.set(impact.x+.12,impact.y+.15,impact.z);needle.rotation.z=.45;
+   const disturbed=view.step===2||view.step===3;bubblesRoot.setEnabled(disturbed);bubblesRoot.scaling.setAll(view.step===2?1.4:.75);
+   tintLiquid(view.step<2?colors.base:view.step===2?"#625485":view.step===3?"#668faf":colors.stable);
+   bubblesMat.diffuseColor=Color3.FromHexString("#e7cf8d");bubblesMat.emissiveColor=bubblesMat.diffuseColor.scale(.72);
+   if(view.archived)trayCards[0].setEnabled(true);
+  }else{
+   surface.setEnabled(false);dialMesh.setEnabled(true);needle.setEnabled(true);
+   const mark=view.band==="azul"?2:view.band==="intermediária"?1:0;needle.position.x=dialX-.19+mark*.126;
+   tintLiquid(view.band==="azul"?colors.stable:view.band==="intermediária"?"#d5a65d":colors.base);
+   if(view.archived)trayCards[0].setEnabled(true);
+   else for(let j=0;j<2;j++){const m=trayCards[j];m.position.copyFrom(trayOrigins[j]);m.position.x+=b.x-(card.x-.24+j*.48)+j*.39;m.position.z+=b.z-(card.z+.19);m.position.y+=b.h-card.h;m.setEnabled(j<view.cycles);}
+  }
+ }
  const handFallback=new Vector3(),bowl=new Vector3(impact.x,impact.y,impact.z);
  let currentView={lesson:"y1_pocoes_01",step:0},step=0,pouring=null,disposed=false,enabled=true,lastColor=colors.base,pourPose=null,gripPoint=null,mouthPoint=null;
  const tintLiquid=(color,intensity=.24)=>{
@@ -173,9 +198,9 @@ export function mountPotionLab(scene,parent,plan,{reducedMotion=false}={}){
     if(!picked){obj.node.position.copyFrom(obj.origin);obj.node.rotationQuaternion=null;obj.node.rotation.setAll(0);}
   }
  }
- function refresh(progress){pourPose?.end();pourPose=null;currentView=activePotionPracticeView(progress);step=currentView.step;pouring=null;setBottleStates();tintLiquid(colorFor(step));bubblesRoot.setEnabled(false);stream.setEnabled(false);setMeasure(currentView);setIdentity(currentView);setLavender(currentView);}
+ function refresh(progress){pourPose?.end();pourPose=null;currentView=activePotionPracticeView(progress);step=currentView.step;pouring=null;setBottleStates();tintLiquid(colorFor(step));bubblesRoot.setEnabled(false);bubblesRoot.rotation.setAll(0);bubblesRoot.scaling.setAll(1);stream.setEnabled(false);setMeasure(currentView);setIdentity(currentView);setLavender(currentView);setInstrument(currentView);}
  function applied(result,hand,now,poseContext=null){
-  if(!result?.changed)return;if(result.lesson===POTION_MEASURES_ID||result.lesson===POTION_IDENTIFY_ID||result.lesson===POTION_LAVENDER_ID||result.lesson===POTION_SOLAR_ID||result.lesson===POTION_ORDER_ID){refresh(result.progress);return;}const before=step;step=result.step;currentView=activePotionPracticeView(result.progress);
+  if(!result?.changed)return;if(result.lesson!==POTION_LESSON_ID){refresh(result.progress);return;}const before=step;step=result.step;currentView=activePotionPracticeView(result.progress);
   if(step===3||step===5){
     const id=step===3?"a":"b";
     pourPose?.end();pourPose=createPotionPourPose(poseContext?.handNode,poseContext?.groups);
@@ -185,7 +210,11 @@ export function mountPotionLab(scene,parent,plan,{reducedMotion=false}={}){
   setBottleStates();
  }
  function update(now,position,hand=null,yaw=0){
-  if(disposed||!enabled||currentView.lesson===POTION_MEASURES_ID)return;
+  if(disposed||!enabled||currentView.lesson===POTION_MEASURES_ID||currentView.lesson===POTION_TIME_ID)return;
+  if(currentView.lesson===POTION_MIX_ID){
+   if(!reducedMotion&&currentView.step>=2&&currentView.step<4){const angle=now*.002;bubblesRoot.rotation.y=angle;needle.position.x=impact.x+Math.cos(angle)*.12;needle.position.z=impact.z+Math.sin(angle)*.12;needle.rotation.y=angle;}
+   return;
+  }
   if(currentView.lesson===POTION_IDENTIFY_ID||currentView.lesson===POTION_LAVENDER_ID||currentView.lesson===POTION_SOLAR_ID||currentView.lesson===POTION_ORDER_ID){
    if(currentView.carried){handFallback.set(position.x+Math.sin(yaw)*.40,.95,position.z+Math.cos(yaw)*.40);const node=identityObjects[currentView.carried].node;node.position.copyFrom(hand??handFallback);node.position.y-=.09;node.rotation.set(0,yaw,.05);}
    return;
@@ -215,7 +244,7 @@ export function mountPotionLab(scene,parent,plan,{reducedMotion=false}={}){
   if(t>.50&&t<1){bubblesRoot.setEnabled(true);bubblesRoot.position.y=impact.y+(reducedMotion?0:.22*response);bubblesRoot.scaling.setAll(.6+.6*Math.sin(Math.PI*response));}
   if(t>=1){v.setEnabled(false);bubblesRoot.setEnabled(false);stream.setEnabled(false);pouring=null;pourPose?.end();pourPose=null;gripPoint=null;mouthPoint=null;tintLiquid(colorFor(step),step>=5?.44:.20);}
  }
- const snapshot=()=>({lesson:currentView.lesson,measure:currentView.lesson===POTION_MEASURES_ID?{scale:currentView.scale,marks:currentView.marks,archived:currentView.archived,verified:currentView.verified,pointerX:needle.position.x}:null,identity:currentView.lesson===POTION_IDENTIFY_ID?{confirmed:currentView.confirmed,placed:currentView.placed,quarantined:currentView.quarantined,objects:Object.fromEntries(Object.entries(identityObjects).map(([id,obj])=>[id,obj.node.position.asArray()])),labels:idLabels.every(m=>m.isEnabled())}:null,lavender:currentView.lesson===POTION_LAVENDER_ID?{symbol:labelMode,property:currentView.property,placed:currentView.placed,archived:currentView.archived,objects:Object.fromEntries(Object.entries(identityObjects).map(([id,obj])=>[id,obj.node.position.asArray()])),tags:idLabels.map(m=>({name:m.name,visible:m.isEnabled()}))}:null,continuation:[POTION_SOLAR_ID,POTION_ORDER_ID].includes(currentView.lesson)?{mode:labelMode,property:currentView.property,placed:currentView.placed,verified:currentView.verified,archived:currentView.archived,objects:Object.fromEntries(Object.entries(identityObjects).map(([id,obj])=>[id,obj.node.position.asArray()])),tags:idLabels.map(m=>({name:m.name,visible:m.isEnabled()}))}:null,step,carrying:currentView.lesson===POTION_IDENTIFY_ID||currentView.lesson===POTION_LAVENDER_ID||currentView.lesson===POTION_SOLAR_ID||currentView.lesson===POTION_ORDER_ID?currentView.carried:currentView.lesson===POTION_MEASURES_ID?null:step===2?"a":step===4?"b":null,pouring:pouring?.id??null,poseActive:pourPose?.active===true,gripPoint:gripPoint?.asArray()??null,mouthPoint:mouthPoint?.asArray()??null,stream:stream.isEnabled(),liquidColor:lastColor,bubbles:bubblesRoot.isEnabled(),gauge:gauge.isEnabled(),gaugeColor:lastColor,
+ const snapshot=()=>({lesson:currentView.lesson,measure:currentView.lesson===POTION_MEASURES_ID?{scale:currentView.scale,marks:currentView.marks,archived:currentView.archived,verified:currentView.verified,pointerX:needle.position.x}:null,identity:currentView.lesson===POTION_IDENTIFY_ID?{confirmed:currentView.confirmed,placed:currentView.placed,quarantined:currentView.quarantined,objects:Object.fromEntries(Object.entries(identityObjects).map(([id,obj])=>[id,obj.node.position.asArray()])),labels:idLabels.every(m=>m.isEnabled())}:null,lavender:currentView.lesson===POTION_LAVENDER_ID?{symbol:labelMode,property:currentView.property,placed:currentView.placed,archived:currentView.archived,objects:Object.fromEntries(Object.entries(identityObjects).map(([id,obj])=>[id,obj.node.position.asArray()])),tags:idLabels.map(m=>({name:m.name,visible:m.isEnabled()}))}:null,continuation:[POTION_SOLAR_ID,POTION_ORDER_ID].includes(currentView.lesson)?{mode:labelMode,property:currentView.property,placed:currentView.placed,verified:currentView.verified,archived:currentView.archived,objects:Object.fromEntries(Object.entries(identityObjects).map(([id,obj])=>[id,obj.node.position.asArray()])),tags:idLabels.map(m=>({name:m.name,visible:m.isEnabled()}))}:null,instrument:[POTION_MIX_ID,POTION_TIME_ID].includes(currentView.lesson)?{distribution:currentView.distribution,band:currentView.band,cycles:currentView.cycles,verified:currentView.verified,archived:currentView.archived,pointer:needle.position.asArray(),motes:bubblesRoot.isEnabled(),surface:surface.isEnabled()}:null,step,carrying:currentView.lesson===POTION_MIX_ID||currentView.lesson===POTION_TIME_ID?null:currentView.lesson===POTION_IDENTIFY_ID||currentView.lesson===POTION_LAVENDER_ID||currentView.lesson===POTION_SOLAR_ID||currentView.lesson===POTION_ORDER_ID?currentView.carried:currentView.lesson===POTION_MEASURES_ID?null:step===2?"a":step===4?"b":null,pouring:pouring?.id??null,poseActive:pourPose?.active===true,gripPoint:gripPoint?.asArray()??null,mouthPoint:mouthPoint?.asArray()??null,stream:stream.isEnabled(),liquidColor:lastColor,bubbles:bubblesRoot.isEnabled(),gauge:gauge.isEnabled(),gaugeColor:lastColor,
     vessels:Object.fromEntries(Object.entries(bottles).map(([id,v])=>[id,{visible:v.node.isEnabled(),position:v.node.position.asArray(),rotation:v.node.rotation.asArray()}])),
     actors:layout.actors.map(a=>({...a})),activeBatches:meshes.filter(m=>m.isEnabled()).length,triangles:meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0)});
  measureRoot.setEnabled(false);idLabels.forEach(m=>m.setEnabled(false));return {root,layout,actors:layout.actors,refresh,applied,update,snapshot,dispose(){if(disposed)return;disposed=true;enabled=false;pourPose?.end();root.dispose(false,false);for(const m of mats)m.dispose();}};

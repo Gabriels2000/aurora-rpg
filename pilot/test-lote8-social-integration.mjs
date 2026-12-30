@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {emptyNarrativeProgress,narrativeFacts,applyContactAction,normalizeNarrativeProgress,narrativeView} from "./src/narrative-engine.js";
 import {validatePortableJourney} from "./src/journey.js";
+import {emptyAcademicAccess,grantAcademicAccess} from "./src/academic-access.js";
 import {LESSONS,emptyLessonProgress} from "./src/lesson-engine.js";
 import {applyLessonAction} from "./test-lesson-gesture-actions.mjs";
 let lessons=emptyLessonProgress();
@@ -14,6 +15,9 @@ let story={version:1,questStep:6,registration:5,selectedHouse:"Aurora",spellUnlo
 const wallet={version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]};
 const actor={personId:"student-lyra",id:"school-citizen-student-lyra"};
 const backup=(s)=>({format:"Aurora.1",records:[{version:1,room:"hall",x:0,z:-40},s,wallet,{version:1,hp:76,maxHp:100},null]});
+// New physical History receipts require the same real orientation event as gameplay.
+const orientation=grantAcademicAccess(emptyAcademicAccess(),{...story,prepared:true},{sectorId:"academic-floor-2",actorId:"academic-info-orientacao_academica"});
+assert(orientation.changed);story.academicAccess=orientation.progress;
 const facts=()=>narrativeFacts(story,wallet);
 const met=applyContactAction(story.narrativeProgress,facts(),{type:"meet",personId:actor.personId,room:"hall"});
 assert(met.changed);story.narrativeProgress=met.progress;

@@ -14,7 +14,7 @@ function action(actor,type="interact",answer,pos={x:actor.x,z:actor.z,y:0},room=
  const r=portraitsAction(p.portraitAccounts,p,facts,{actor,type,answer,position:pos,room},collision);if(r.changed)p={...p,portraitAccounts:r.record};return r;
 }
 const file=()=>({format:"Aurora.1",records:[position,{...story,narrativeProgress:p},wallet,null,null]});
-assert.equal(CAMPAIGN_COUNTS.structured,46);assert(campaignAction(undefined,story,wallet,{type:"focus",missionId:PORTRAIT_MISSION}).ok);
+assert.equal(CAMPAIGN_COUNTS.structured,47);assert(campaignAction(undefined,story,wallet,{type:"focus",missionId:PORTRAIT_MISSION}).ok);
 assert(!action(a,"interact",null,{x:0,z:0,y:0}).handled);
 assert(!action(a,"interact",null,{x:a.x,z:a.z,y:3}).handled);
 assert(!action(a,"interact",null,{x:a.x,z:a.z,y:0},"garden").handled);

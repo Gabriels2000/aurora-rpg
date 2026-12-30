@@ -55,7 +55,12 @@ for(const old of fixture.sectors){
   assert(canRestoreAcademicPosition(id,deep.x,deep.z,state));assert.equal(academicLocation(id,deep.x,deep.z,p).id,room.id);
   assert(academicBlocked(id,0,e.minZ-1,p));assert(academicBlocked(id,room.maxX+.75,deep.z,p));
   const routes=academicPopulationRoutes(p,(x,z)=>academicBlocked(id,x,z,p));
-  for(const legacy of old.routes)assert.deepEqual(routes.find(r=>r.id===legacy.id),legacy,"legacy NPC route changed "+legacy.id);
+  for(const legacy of old.routes){
+    // Preserve all physical route coordinates and the identity of the existing
+    // route; the teaching presence pass binds this one route to its actual professor.
+    const expected=legacy.id==="biblioteca_central-teacher"?{...legacy,teachingSubject:"História da Magia",preferredId:"faculty-magnus-everhart"}:legacy;
+    assert.deepEqual(routes.find(r=>r.id===legacy.id),expected,"legacy NPC route changed "+legacy.id);
+  }
   const newRoutes=routes.filter(r=>r.id.includes("-north-")&&!old.routes.some(o=>o.id===r.id));
   assert(newRoutes.length>=5);assert.equal(validPopulationRoutes(newRoutes,(x,z)=>academicBlocked(id,x,z,p)).length,newRoutes.length);
   for(const route of newRoutes)for(const [x,z] of route.waypoints){assert(z<e.legacyMinZ);assert(!academicBlocked(id,x,z,p));}

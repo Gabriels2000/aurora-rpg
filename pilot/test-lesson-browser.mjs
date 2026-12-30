@@ -68,8 +68,7 @@ try{
   await stage(page,3);await tap(page,"comment");await stage(page,3);
   assert((await page.locator("#lessonFeedback").innerText()).includes("secundária"));
   await tap(page,"register");await stage(page,4);await tap(page,"dated");await stage(page,5);
-  await tap(page,"continue");await stage(page,6);await tap(page,"continue");await stage(page,7);await tap(page,"compare");
-  assert((await page.locator("#lessonBody").innerText()).includes("8/8 · Domínio"));
+  await tap(page,"continue");await stage(page,6);await tap(page,"continue");await stage(page,7);assert(await page.locator("[data-physical-requirement=history-study]").isVisible());
   // Poções: use the simulated mixing bench, then resume the partially
   // completed order after reload instead of restarting or granting mastery.
   await tap(page,"back");await page.locator("#lessonDialog [data-lesson-id='y1_pocoes_01']").tap();
@@ -124,7 +123,7 @@ try{
   // Canonical continuation: complete the exact required prerequisite and
   // progress each follow-on through the real touch interface, including a
   // wrong answer, a persistent mid-exercise reload and a portable transfer.
-  const newIds=["y1_historia_02","y1_caligrafia_runica_01","y1_caligrafia_runica_02","y1_caligrafia_runica_03","y1_musica_arcana_01","y1_criaturas_intro_01","y1_historia_03","y1_musica_arcana_02","y1_criaturas_intro_02","y1_caligrafia_runica_04"];
+  const newIds=["y1_caligrafia_runica_01","y1_caligrafia_runica_02","y1_caligrafia_runica_03","y1_musica_arcana_01","y1_criaturas_intro_01","y1_musica_arcana_02","y1_criaturas_intro_02","y1_caligrafia_runica_04"];
   for(const id of newIds){
     const lesson=LESSONS.find(l=>l.id===id);
     await tap(page,"back");
@@ -153,14 +152,14 @@ try{
   const after=await snapshot(page);
   assert.equal(after.actionDay,2);assert.equal(after.actionBlockIndex,0);
   assert.equal(after.lessonProgress.records.y1_magia_01.stage,8);
-  assert.equal(after.lessonProgress.records.y1_historia_01.stage,8);
+  assert.equal(after.lessonProgress.records.y1_historia_01.stage,7);
   for(const id of ["y1_pocoes_01"]){
     assert.equal(after.lessonProgress.records[id].stage,8);assert(after.lessonProgress.records[id].mistakes>=1);
   }
   await page.locator("#lessonDialog .lesson-close").first().tap();await page.locator("#todayClose").tap();
   await page.locator("#compass").tap();
   const journal=await page.locator("#bookPages").innerText();
-  for(const topic of ["A segurança no uso da magia","Como estudar fontes mágicas","Regras do laboratório e segurança"])assert(journal.includes(topic));
+  for(const topic of ["A segurança no uso da magia","Regras do laboratório e segurança"])assert(journal.includes(topic));
   await page.locator("#bookClose").tap();await page.locator("#journeyButton").tap();
   const [download]=await Promise.all([page.waitForEvent("download"),page.locator("#exportSave").tap()]);
   const file=await download.path();

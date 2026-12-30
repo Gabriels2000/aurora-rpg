@@ -1,6 +1,7 @@
 // Canonical titles/IDs from data/year1/lessons.json. No new potion formula,
 // dosage, plant effect or medicinal claim: all objects are sealed study models.
 export const POTION_SOLAR_ID="y1_pocoes_05",POTION_ORDER_ID="y1_pocoes_06";
+export const POTION_MIX_ID="y1_pocoes_07",POTION_TIME_ID="y1_pocoes_08";
 const line=(phase,text)=>({phase,type:"dialogue",text});
 const opt=(id,label,feedback)=>({id,label,feedback});
 const board=(label,states)=>({kind:"potion",label,states});
@@ -26,5 +27,25 @@ export const POTION_CONTINUATION_LESSONS=[
   line("Correção e feedback","Cada sequência responde ao cartão autorizado, não à memória de uma execução anterior. Uma divergência exige interromper e corrigir o arranjo, nunca improvisar."),
   line("Registro no guia","Leia o modelo, compare a posição e confira a sequência antes de registrar. Guarde as peças de treino separadamente."),
   choice("Aplicação prática","O cartão indica A → B, mas o suporte contém B → A. Qual conduta preserva a evidência e o controle?",[opt("fix","Interromper, conferir o modelo e recolocar as peças","Correto: a disposição deve corresponder ao cartão."),opt("ignore","Aceitar porque ambos os símbolos estão presentes","A posição faz parte da comparação."),opt("add","Adicionar um terceiro símbolo","O cartão não autoriza essa peça.")],"fix","Divergência de ordem","Modelo A → B · disposição B → A.")
+ ]},
+ {id:POTION_MIX_ID,subjectId:"pocoes",discipline:"Poções",teacher:"Dorian Ashcombe",title:"Mistura e consistência",year:1,prerequisites:[POTION_ORDER_ID],stages:[
+  line("Preparação","Ashcombe: os movimentos de hoje são exibidos por motes de luz em um simulador fechado. Nenhum ingrediente real, preparo, proporção ou substância."),
+  line("Introdução","A consistência do modelo é representada pela distribuição dos motes de luz. Quando ainda se distinguem regiões desiguais, não registre uniformidade; a observação prevalece sobre a expectativa."),
+  line("Demonstração","No modelo didático, o comando de circulação reorganiza os motes. Observe o desenho passar de disperso a uniforme. O indicador final compara o padrão com o cartão de treinamento."),
+  choice("Prática acompanhada","Motes de luz aparecem em regiões desiguais. O que a observação permite registrar?",[opt("uneven","Distribuição desigual","Correto: o desenho ainda não está uniforme."),opt("ready","Modelo uniforme","O desenho não corresponde."),opt("effect","Efeito de poção aprendido","O modelo não constitui uma receita.")],"uneven","Modelo de luz","Distribuição desigual."),
+  seq("Exercício individual","Acompanhe as fases do modelo sem abrir recipientes.",[opt("observe","Observar a distribuição inicial","Observe antes de acionar."),opt("control","Acionar o comando de circulação fictício","Compare a configuração inicial."),opt("check","Conferir o padrão no indicador","O indicador exige a observação do modelo."),opt("assume","Presumir a uniformidade sem observar","A aparência esperada não prova o resultado.")],["observe","control","check"],false,"Modelo de consistência",["Motes dispersos.","Desenho inicial observado.","Distribuição reorganizada.","Padrão registrado."]),
+  line("Correção e feedback","Uma transformação visível no simulador não significa domínio de uma preparação. Registre o padrão comparado ao cartão autorizado."),
+  line("Registro no guia","Consistência didática: observe distribuição, acione o mecanismo autorizado e confira a uniformidade; não extrapole o exercício de luz."),
+  choice("Aplicação prática","O indicador de circulação confirma movimento, mas a distribuição observada continua desigual. Qual registro é responsável?",[opt("hold","Registrar que a uniformidade ainda não foi confirmada","Correto: movimento e uniformidade são distintos."),opt("ignore","Confirmar uniformidade por causa do indicador de movimento","São observações diferentes."),opt("invent","Acrescentar uma substância","O simulador não permite substâncias.")],"hold","Comparação final","Movimento confirmado · padrão desigual.")
+ ]},
+ {id:POTION_TIME_ID,subjectId:"pocoes",discipline:"Poções",teacher:"Dorian Ashcombe",title:"Temperatura e tempo",year:1,prerequisites:[POTION_MIX_ID],stages:[
+  line("Preparação","Ashcombe: usaremos uma faixa simbólica de treinamento e um contador de ciclos fictícios. Não existe fonte de calor, temperatura física, unidade real de tempo ou instrução de preparo."),
+  line("Introdução","A faixa representada no instrumento e o número de ciclos didáticos são informações independentes. Observe cada marcador e compare com o cartão; uma coincidência não comprova a outra."),
+  line("Demonstração","O cartão de treino mostra uma faixa azul e dois marcos de ciclo. Movo o seletor simbólico à faixa azul, confiro a leitura e marco os ciclos com o contador. Não é necessário esperar no mundo real."),
+  choice("Prática acompanhada","A faixa coincide com o cartão, mas o contador não foi conferido. Qual informação está validada?",[opt("band","A leitura da faixa, apenas","Correto: os dois indicadores são independentes."),opt("both","Faixa e ciclos","O segundo indicador ainda não foi lido."),opt("recipe","Uma preparação aprendida","Trata-se exclusivamente de um modelo didático.")],"band","Dois instrumentos","Faixa coincidente · ciclos não conferidos."),
+  seq("Exercício individual","Organize a conferência dos dois marcadores fictícios.",[opt("read","Ler o cartão didático","Comece pela referência."),opt("band","Conferir a faixa simbólica","Compare a faixa indicada."),opt("cycles","Conferir o contador de ciclos","Leia ambos antes do registro."),opt("record","Registrar a comparação","Somente após as leituras."),opt("guess","Estimar o segundo indicador pela cor do primeiro","Um indicador não prova o outro.")],["read","band","cycles","record"],false,"Conferência dos marcadores",["Cartão de treino.","Referência lida.","Faixa conferida.","Ciclos conferidos.","Registro concluído."]),
+  line("Correção e feedback","Identifique separadamente a leitura da faixa e os ciclos. Os valores são símbolos da Academia, nunca parâmetros de preparação real."),
+  line("Registro no guia","Compare os dois marcadores com a referência, registre os resultados e deixe os instrumentos em repouso."),
+  choice("Aplicação prática","O marcador de ciclos coincide com o cartão, mas a faixa está divergente. Como agir?",[opt("review","Registrar a divergência e solicitar conferência","Correto: nenhuma correspondência completa foi demonstrada."),opt("accept","Aceitar porque os ciclos estão corretos","A faixa precisa ser observada."),opt("heat","Improvisar uma fonte de calor","O modelo não utiliza calor físico.")],"review","Comparação final","Ciclos coincidentes · faixa divergente.")
  ]}
 ];

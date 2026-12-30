@@ -4,6 +4,7 @@ import {PORTRAIT_PASSAGE as p,passageActors,passageThreshold,passageSweep,portra
 import {blocked,hallPlanWithPassage,hallLocation} from "./src/reception.js";
 import {mountPortraitPassage} from "./src/portrait-passage.js";
 import {validatePortableJourney} from "./src/journey.js";
+import {emptyAcademicAccess,grantAcademicAccess} from "./src/academic-access.js";
 import {LESSONS,emptyLessonProgress} from "./src/lesson-engine.js";
 import {applyLessonAction} from "./test-lesson-gesture-actions.mjs";
 import {emptyNarrativeProgress,narrativeFacts,normalizeNarrativeProgress,narrativeProgressCoherent} from "./src/narrative-engine.js";
@@ -15,6 +16,10 @@ for(const l of LESSONS.filter(l=>["y1_magia_01","y1_historia_01"].includes(l.id)
 }
 const wallet={version:1,studentCoins:8,cutsceneCompleted:true,inventory:[{id:"aurora_page_guardian_secret",name:"Anotação da guardiã",quantity:1},{id:"aurora_page_first_architects",name:"Folha dos primeiros arquitetos",quantity:1}]};
 const story={version:1,questStep:6,registration:5,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],actionDay:2,actionBlockIndex:0,actionMinute:0,arrivalDayClosed:true,lessonProgress:lessons};
+// The fixture now legitimately earns the physical History receipt. Its
+// associated academic orientation must accompany the portable record.
+const orientation=grantAcademicAccess(emptyAcademicAccess(),{...story,prepared:true},{sectorId:"academic-floor-2",actorId:"academic-info-orientacao_academica"});
+assert(orientation.changed);story.academicAccess=orientation.progress;
 const progress={...emptyNarrativeProgress(),guardian:{accepted:true,reported:true},research:{...emptyNarrativeProgress().research,consulted:true,authorized:true},fieldNotes:{version:1,catalog:true,greenhouses:[]}};
 const facts=narrativeFacts(story,wallet),[portrait,trophy]=passageActors,act=(a,position=a)=>({type:"toggle",room:"hall",actor:a.id,position});
 assert(narrativeProgressCoherent(progress,facts));assert(eligiblePortraitPassage(progress,facts));

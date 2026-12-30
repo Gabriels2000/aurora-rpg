@@ -5,10 +5,11 @@ import {lessonGestureBoard,LESSON_GESTURE_CSS} from "./lesson-gesture-board.js";
 import {isIndependentStage,assessmentOptions} from "../lesson-assessment.js";
 import {lessonPlate,lessonOptionArt} from "./lesson-plates.js";
 import {magicPracticeDiagram} from "./magic-practice-diagram.js";
+import {HISTORY_STUDY_IDS,historyStudyView} from "../history-study.js";
 import {HERBOLOGY_IDS,herbologyPracticeView} from "../herbology-practice.js";
 import {ASTRONOMY_IDS,astronomyPracticeView} from "../astronomy-practice.js";
 import {TRANSFIG_EXERCISES,transfigurationPracticeView} from "../transfiguration-practice.js";
-import {POTION_LESSON_ID,POTION_MEASURES_ID,POTION_IDENTIFY_ID,POTION_LAVENDER_ID,POTION_SOLAR_ID,POTION_ORDER_ID,POTION_PHYSICAL_IDS,potionPracticeView} from "../potion-lab.js";
+import {POTION_LESSON_ID,POTION_MEASURES_ID,POTION_IDENTIFY_ID,POTION_LAVENDER_ID,POTION_SOLAR_ID,POTION_ORDER_ID,POTION_MIX_ID,POTION_TIME_ID,POTION_PHYSICAL_IDS,potionPracticeView} from "../potion-lab.js";
 import { LESSONS, applyLessonAction, lessonRecord, completedLessons, lessonPhysicalRequirement } from "../lesson-engine.js";
 export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearInput,doc=document}) {
   const element=(tag,text,cls)=>{
@@ -99,7 +100,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
   const close=element("button","Fechar","lesson-close");close.type="button";close.setAttribute("aria-label","Fechar caderno de aulas");
   header.append(title,close);dialog.append(header);
   const body=element("div");body.id="lessonBody";dialog.append(body);doc.body.append(dialog);
-  let active=null,feedback="",feedbackTone=null,selectedAnswer=null,reviewOpen=false,subjectFilter="all",stateFilter="all",searchQuery="";
+  let attendance=null,active=null,feedback="",feedbackTone=null,selectedAnswer=null,reviewOpen=false,subjectFilter="all",stateFilter="all",searchQuery="";
   const prerequisitesMet=lesson=>lesson.prerequisites.every(id=>lessonRecord(getProgress(),id)?.completed);
   function refresh(){
     const count=completedLessons(getProgress()).length;
@@ -159,6 +160,8 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
     const lesson=LESSONS.find(l=>l.id===active),record=lessonRecord(getProgress(),active);
     body.append(control("← Voltar às aulas",()=>{active=null;feedback="";feedbackTone=null;selectedAnswer=null;reviewOpen=false;render();},"lesson-close","back"));
     body.append(element("h3",lesson.discipline+" · "+lesson.title),element("p",lesson.teacher,"lesson-teacher"));
+    const presencial=attendance?.lessonId===lesson.id&&attendance.teacherName===lesson.teacher;
+    const context=element("p",presencial?"Iniciada presencialmente · "+attendance.place+(attendance.introductory?" · estação introdutória do Ano 1":""):"Estudo pelo caderno · consulte a agenda para a aula presencial.","lesson-phase");context.dataset.lessonAttendance=presencial?"present":"notebook";body.append(context);
     const track=element("div",undefined,"lesson-stage-track");track.setAttribute("role","progressbar");track.setAttribute("aria-label","Etapas da aula");track.setAttribute("aria-valuenow",String(record.stage));track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax",String(lesson.stages.length));
     for(let i=0;i<lesson.stages.length;i++){const dot=element("span");dot.dataset.state=i<record.stage?"done":i===record.stage?"current":"pending";track.append(dot);}
     body.append(track);
@@ -175,13 +178,14 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
     const physical=lessonPhysicalRequirement(getProgress(),lesson.id);
     if(physical){
       const requirement=element("section",undefined,"lesson-workbench");requirement.style.display="block";requirement.dataset.physicalRequirement=physical.kind;requirement.dataset.stage=String(record.stage);
-      requirement.append(element("strong","Prática física obrigatória"),element("p",physical.kind==="herbology"?"Estufa de Botânica · Jardins. Receba a orientação da estufa antes de manipular o fichário didático.":physical.kind==="astronomy"?"Observatório da Torre Norte · 8º nível. Confirme a orientação no Ateliê de Runas para obter circulação.":physical.kind==="transfiguration"?"Sala de Demonstrações · 4º nível. Se não tiver acesso, conclua a Orientação Acadêmica.":"Laboratório de Poções · 5º nível. Se não tiver acesso, conclua a orientação na Estufa de Botânica."),element("p",physical.step+" / "+physical.total+" ações verificadas · "+physical.objective),control(physical.kind==="herbology"?"Voltar à exploração · ir à estufa":physical.kind==="astronomy"?"Voltar à exploração · ir ao observatório":"Voltar à exploração · ir ao laboratório",()=>dialog.close(),"lesson-close",physical.kind==="herbology"?"herbology-world-return":physical.kind==="astronomy"?"astronomy-world-return":physical.kind==="transfiguration"?"transfiguration-lab-return":"potion-lab-return"));body.append(requirement);return;
+      requirement.append(element("strong","Prática física obrigatória"),element("p",physical.kind==="history-study"?"Sala de Estudo Silencioso · 6º nível. A Orientação Acadêmica concede a circulação na Biblioteca; não entre no Arquivo Histórico restrito.":physical.kind==="herbology"?"Estufa de Botânica · Jardins. Receba a orientação da estufa antes de manipular o fichário didático.":physical.kind==="astronomy"?"Observatório da Torre Norte · 8º nível. Confirme a orientação no Ateliê de Runas para obter circulação.":physical.kind==="transfiguration"?"Sala de Demonstrações · 4º nível. Se não tiver acesso, conclua a Orientação Acadêmica.":"Laboratório de Poções · 5º nível. Se não tiver acesso, conclua a orientação na Estufa de Botânica."),element("p",physical.step+" / "+physical.total+" ações verificadas · "+physical.objective),control(physical.kind==="history-study"?"Voltar à exploração · consultar as fontes":physical.kind==="herbology"?"Voltar à exploração · ir à estufa":physical.kind==="astronomy"?"Voltar à exploração · ir ao observatório":"Voltar à exploração · ir ao laboratório",()=>dialog.close(),"lesson-close",physical.kind==="history-study"?"history-study-return":physical.kind==="herbology"?"herbology-world-return":physical.kind==="astronomy"?"astronomy-world-return":physical.kind==="transfiguration"?"transfiguration-lab-return":"potion-lab-return"));body.append(requirement);return;
     }
     body.append(element("p",stage.text));
+    if(HISTORY_STUDY_IDS.includes(lesson.id)&&record.stage>=3&&!historyStudyView(getProgress(),lesson.id).done)body.append(element("p","A avaliação final exige consultar e comparar três fontes físicas na Sala de Estudo Silencioso. São exercícios didáticos, não fatos novos da fundação.","lesson-phase"));
     if(HERBOLOGY_IDS.includes(lesson.id)&&record.stage>=3&&!herbologyPracticeView(getProgress(),lesson.id).done)body.append(element("p","A avaliação final exige a observação física das réplicas na Estufa de Botânica. Nenhuma planta será recolhida.","lesson-phase"));
     if(ASTRONOMY_IDS.includes(lesson.id)&&record.stage>=3&&!astronomyPracticeView(getProgress(),lesson.id).done)body.append(element("p","A avaliação final exige observar e registrar a carta física no Observatório da Torre Norte (8º nível).","lesson-phase"));
     if(transfigIndex>=0&&record.stage>=3&&transfigurationPracticeView(getProgress()).steps[transfigIndex]<TRANSFIG_EXERCISES[transfigIndex].actions.length)body.append(element("p","A aplicação final exige transformar, restaurar e verificar a ficha na Sala de Demonstrações (4º nível).","lesson-phase"));
-    if(POTION_PHYSICAL_IDS.includes(lesson.id)&&record.stage>=3&&!potionPracticeView(getProgress(),lesson.id).done)body.append(element("p",lesson.id===POTION_LESSON_ID?"Para a aplicação final será necessário verificar a mistura-luz na bancada física do Laboratório de Poções (5º nível).":lesson.id===POTION_IDENTIFY_ID?"Para a aplicação final, confronte as etiquetas dos exemplares físicos e isole a divergência no Laboratório de Poções (5º nível).":lesson.id===POTION_LAVENDER_ID?"Para a aplicação final, compare a réplica lacrada da Lavanda Lunar com o índice e arquive a propriedade no Laboratório de Poções (5º nível).":lesson.id===POTION_SOLAR_ID?"Para a aplicação final, arquive as observações documentadas da Margarida Solar no Laboratório de Poções (5º nível).":lesson.id===POTION_ORDER_ID?"Para a aplicação final, confira a ordem das peças de treino em suportes separados no Laboratório de Poções (5º nível).":"Para a aplicação final, confira as escalas A e B no medidor físico do Laboratório de Poções (5º nível).","lesson-phase"));
+    if(POTION_PHYSICAL_IDS.includes(lesson.id)&&record.stage>=3&&!potionPracticeView(getProgress(),lesson.id).done)body.append(element("p",lesson.id===POTION_LESSON_ID?"Para a aplicação final será necessário verificar a mistura-luz na bancada física do Laboratório de Poções (5º nível).":lesson.id===POTION_IDENTIFY_ID?"Para a aplicação final, confronte as etiquetas dos exemplares físicos e isole a divergência no Laboratório de Poções (5º nível).":lesson.id===POTION_LAVENDER_ID?"Para a aplicação final, compare a réplica lacrada da Lavanda Lunar com o índice e arquive a propriedade no Laboratório de Poções (5º nível).":lesson.id===POTION_SOLAR_ID?"Para a aplicação final, arquive as observações documentadas da Margarida Solar no Laboratório de Poções (5º nível).":lesson.id===POTION_ORDER_ID?"Para a aplicação final, confira a ordem das peças de treino em suportes separados no Laboratório de Poções (5º nível).":lesson.id===POTION_MIX_ID?"Para a aplicação final, observe e confirme o padrão de consistência no simulador fechado do Laboratório de Poções (5º nível).":lesson.id===POTION_TIME_ID?"Para a aplicação final, confira a faixa simbólica e os ciclos didáticos no Laboratório de Poções (5º nível).":"Para a aplicação final, confira as escalas A e B no medidor físico do Laboratório de Poções (5º nível).","lesson-phase"));
     const independent=isIndependentStage(stage);
     if(independent){
       body.append(element("p","Avaliação individual · sem indicação da resposta. "+(record.mistakes?"Tentativas incorretas acumuladas: "+record.mistakes+".":"Observe o cenário e decida antes de responder."),"lesson-phase"));
@@ -264,9 +268,9 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
       const submit=control("Registrar resposta",()=>selectedAnswer&&perform({type:"select",id:selectedAnswer}),undefined,"submit-answer");submit.disabled=!selectedAnswer;submit.style.width="100%";submit.style.marginTop="9px";body.append(submit);
     }
   }
-  function open(id=null){
+  function open(id=null,context=null){
     if(!available()||!canOpen())return false;
-    clearInput();subjectFilter="all";stateFilter="all";searchQuery="";const requested=LESSONS.find(l=>l.id===id);active=requested&&prerequisitesMet(requested)?id:null;feedback="";feedbackTone=null;selectedAnswer=null;reviewOpen=false;render();dialog.showModal();return true;
+    clearInput();subjectFilter="all";stateFilter="all";searchQuery="";const requested=LESSONS.find(l=>l.id===id);active=requested&&prerequisitesMet(requested)?id:null;attendance=active&&context?.teacherName===requested.teacher?{lessonId:active,...context}:null;feedback="";feedbackTone=null;selectedAnswer=null;reviewOpen=false;render();dialog.showModal();return true;
   }
   button.addEventListener("click",()=>open());
   close.addEventListener("click",()=>dialog.close());

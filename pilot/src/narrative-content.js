@@ -53,7 +53,7 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch06_compare","Duas fontes, uma pista","Leve a Anotação da guardiã e a Folha dos primeiros arquitetos ao Mezanino de leitura autorizado para comparar as duas fontes.",["historyCompared"],["historyConsulted","architectPage","guardianPage","mezzanineAuthorized"]),
       m("y1_ch06_verify","Uma anotação verificada","Retorne à Biblioteca Central e relacione as duas fontes ao registro de Sol, sem transformar hipótese em certeza.",["historyVerified"],["historyCompared"])
     ],[
-      m("y1_ch06_sources","O índice do arquivo","Localizar documentos permitidos pela catalogação."),
+      m("y1_ch06_sources","O índice do arquivo","Consulte o pedido de duas cotas no índice da Sala de Estudo Silencioso, localize as cópias permitidas nas estantes da Biblioteca e devolva o registro conferido. O Arquivo Histórico permanece restrito.",["archiveDone"],["historyVerified","architectPage","guardianPage","libraryAuthorized"]),
       m("y1_ch06_review","Revisão de História","Aplicar o método de pesquisa a registros efetivamente consultados.")
     ]),
     ch("y1_ch07","O traçado das runas",[

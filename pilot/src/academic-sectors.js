@@ -1069,7 +1069,7 @@ export function makeAcademicSector(scene,id,state={}){
             }
           }else{
             if(rid==="biblioteca_central"&&i===1)disciplineComposition("history-folio",f,r);
-            else if(!(id==="academic-floor-8"&&rid==="observatorio_da_torre_norte"&&x<0&&!r.locked))book(x,h+.04,z,Math.min(w*.48,.76),Math.min(d*.60,.57));
+            else if(!(id==="academic-floor-8"&&rid==="observatorio_da_torre_norte"&&x<0&&!r.locked)&&!(id==="academic-floor-6"&&rid==="sala_de_estudo_silencioso"&&!r.locked))book(x,h+.04,z,Math.min(w*.48,.76),Math.min(d*.60,.57));
             if(kind==="library"||kind==="mezzanine"){
               // Tall lamps in the central library, lower individual atlas
               // stand and reading partition in the gallery.
@@ -1088,7 +1088,17 @@ export function makeAcademicSector(scene,id,state={}){
               box(ivory,x-w*.29,h+.07,z,.52,.08,.38);box(ivory,x+w*.29,h+.07,z,.52,.08,.38);
               box(slate,x,h+.16,z+.28,w*.75,.13,d*.29);mark(r,"group-research-workboard");
             }else{
-              box(wood,x-w*.34,h+.38,z,.11,.74,d*.78);box(wood,x+w*.32,h+.14,z,.40,.22,.32);box(ivory,x+w*.32,h+.28,z,.35,.07,.29);
+              box(wood,x-w*.34,h+.38,z,.11,.74,d*.78);
+              if(id==="academic-floor-6"&&rid==="sala_de_estudo_silencioso"&&!r.locked){box(wood,x+(i===3?-.30:0),h+.025,z,i===3?.86:1.16,.05,.98);mark(r,"history-study-bound-folio");}
+              if(id==="academic-floor-6"&&rid==="sala_de_estudo_silencioso"&&!r.locked&&i<2){
+                // Two study reproductions, not newly discovered historical objects.
+                const xx=x+w*.32;
+                if(i===0){box(dark,xx,h+.035,z,.48,.06,.50);box(slate,xx,h+.10,z,.42,.11,.33,.08,.20);
+                  box(slate,xx-.12,h+.095,z+.17,.19,.07,.13,-.12,.35);
+                  for(const [dx,dz,ry] of [[-.08,-.07,.15],[.04,-.02,-.4],[.10,.08,.30]])box(dark,xx+dx,h+.168,z+dz,.12,.008,.018,0,ry);
+                  mark(r,"history-study-fragment-replica");
+                }else{cyl(dark,xx,h+.025,z,.44,.045,10);taper(wood,xx,h+.145,z,.37,.25,.22,12);cyl(dark,xx,h+.258,z,.28,.018,12);mark(r,"history-study-ceramic-replica");}
+              }else{box(wood,x+w*.32,h+.14,z,.40,.22,.32);box(ivory,x+w*.32,h+.28,z,.35,.07,.29);}
               mark(r,"silent-study-carrel");
             }
           }

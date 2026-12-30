@@ -1,6 +1,6 @@
 import {transfigurationPracticeView,TRANSFIG_EXERCISES} from "../transfiguration-practice.js";
 import {defensePracticeView} from "../defense-practice.js";
-import {potionPracticeView,POTION_MEASURES_ID,POTION_IDENTIFY_ID,POTION_LAVENDER_ID,POTION_SOLAR_ID,POTION_ORDER_ID} from "../potion-lab.js";
+import {potionPracticeView,POTION_MEASURES_ID,POTION_IDENTIFY_ID,POTION_LAVENDER_ID,POTION_SOLAR_ID,POTION_ORDER_ID,POTION_MIX_ID,POTION_TIME_ID} from "../potion-lab.js";
 import {notebookEvidenceFigure} from "../lote8-year1-mission-notebook-ui.js";
 // The grimoire is a read-only view of actual journey records. It never awards
 // a title, spell, studied recipe, discovery or lesson; future content is marked.
@@ -252,7 +252,7 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
     addEntry(panel,{title:"Identificação de ingredientes · prática física",description:identity.step+" / "+identity.total+" etapas. "+identity.objective,badge:identity.done?"Verificada":identity.ready?"Prática disponível":"Introdução pendente",status:identity.done?"registered":identity.ready?"available":"planned",icon:"flask",locked:!identity.ready});
     const lavender=potionPracticeView(normalizeLessonProgress(state.lessonProgress),POTION_LAVENDER_ID);
     addEntry(panel,{title:"Lavanda Lunar e propriedades · prática física",description:lavender.step+" / "+lavender.total+" etapas. "+lavender.objective+" Propriedade curricular fictícia, não receita.",badge:lavender.done?"Verificada":lavender.ready?"Prática disponível":"Introdução pendente",status:lavender.done?"registered":lavender.ready?"available":"planned",icon:"flask",locked:!lavender.ready});
-    for(const [id,title] of [[POTION_SOLAR_ID,"Margarida Solar e propriedades"],[POTION_ORDER_ID,"Ordem de adição"]]){
+    for(const [id,title] of [[POTION_SOLAR_ID,"Margarida Solar e propriedades"],[POTION_ORDER_ID,"Ordem de adição"],[POTION_MIX_ID,"Mistura e consistência"],[POTION_TIME_ID,"Temperatura e tempo"]]){
       const physical=potionPracticeView(normalizeLessonProgress(state.lessonProgress),id);
       addEntry(panel,{title:title+" · prática física",description:physical.step+" / "+physical.total+" etapas. "+physical.objective,badge:physical.done?"Verificada":physical.ready?"Prática disponível":"Introdução pendente",status:physical.done?"registered":physical.ready?"available":"planned",icon:"flask",locked:!physical.ready});
     }

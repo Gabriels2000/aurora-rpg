@@ -20,6 +20,7 @@ function model(story={},wallet={}){
   elowenConsulted:p.research.consulted,researchAuthorized:p.research.authorized,inspected:p.research.inspected,
   aelFound:p.research.runes.includes("ael"),lunFound:p.research.runes.includes("lun"),
   catalogDone:p.fieldNotes?.catalog===true,herbariumObserved:!!p.herbarium,herbariumDraft:["draft","registered"].includes(p.herbarium?.stage),herbariumRegistered:p.herbarium?.stage==="registered",...facts};
+ stages.archiveRequested=!!p.archiveIndex;stages.archiveArchitect=p.archiveIndex?.copies.includes("archive-copy-architect")===true;stages.archiveGuardian=p.archiveIndex?.copies.includes("archive-copy-guardian")===true;stages.archiveFiled=p.archiveIndex?.filed===true;
  stages.coopAccepted=!!p.clubCoop;stages.coopA=["a-verified","b-verified","completed"].includes(p.clubCoop?.stage);stages.coopB=["b-verified","completed"].includes(p.clubCoop?.stage);stages.coopVerified=p.clubCoop?.stage==="completed";
  stages.portraitA=p.portraitAccounts?.heard.includes("portrait-account-a")===true;stages.portraitB=p.portraitAccounts?.heard.includes("portrait-account-b")===true;stages.portraitSource=p.portraitAccounts?.source===true;stages.portraitVerified=!!p.portraitAccounts?.answer;
  for(let i=1;i<=4;i++)stages["patrol:"+i]=(p.patrolBriefing?.events.length??0)>=i;
