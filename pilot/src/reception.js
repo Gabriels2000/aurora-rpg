@@ -193,6 +193,17 @@ export function makeHall(scene,textures={},populationOptions={}) {
     const u=(i%2)*256,v=Math.floor(i/2)*256;ctx.save();ctx.translate(u,v);
     const grad=ctx.createLinearGradient(0,0,256,256);grad.addColorStop(0,["#253d43","#514049","#283b50","#263c37"][i]);grad.addColorStop(1,"#121c26");
     ctx.fillStyle=grad;ctx.fillRect(0,0,256,256);ctx.strokeStyle="#ac8d5766";ctx.lineWidth=2;ctx.strokeRect(13,13,230,230);
+    // Celestial border inside each tile, outside the animated eyes.
+    ctx.strokeStyle="#e4bc72";ctx.lineWidth=2;
+    for(const x of [25,231])for(const y of [25,231]){
+      ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);
+      ctx.strokeRect(-6,-6,12,12);ctx.restore();
+    }
+    for(let k=0;k<32;k++){
+      const x=33+(k*71)%190,y=36+(k*31)%91;
+      ctx.fillStyle=k%3?"#f0d38c88":"#ffebbc";
+      ctx.fillRect(x,y,1+k%3,1+k%3);
+    }
     if(i<2){
       ctx.fillStyle=i===0?"#6a3440":"#254b61";ctx.beginPath();ctx.moveTo(32,244);ctx.quadraticCurveTo(37,155,104,146);ctx.lineTo(152,146);ctx.quadraticCurveTo(219,156,226,244);ctx.fill();
       ctx.fillStyle="#b49b6a";ctx.beginPath();ctx.moveTo(99,150);ctx.lineTo(128,208);ctx.lineTo(157,150);ctx.fill();
@@ -201,6 +212,12 @@ export function makeHall(scene,textures={},populationOptions={}) {
       ctx.fillStyle="#322b2a";ctx.beginPath();ctx.ellipse(111,103,5,3,0,0,Math.PI*2);ctx.ellipse(145,103,5,3,0,0,Math.PI*2);ctx.fill();
       ctx.strokeStyle="#754e43";ctx.beginPath();ctx.moveTo(117,131);ctx.quadraticCurveTo(128,136,139,130);ctx.stroke();
       ctx.fillStyle=i===0?"#47322b":"#bbb2a2";ctx.beginPath();ctx.ellipse(128,66,48,25,0,Math.PI,2*Math.PI);ctx.fill();
+      ctx.strokeStyle="#eec377";ctx.lineWidth=3;
+      for(const side of [-1,1]){
+        ctx.beginPath();ctx.moveTo(128+side*71,219);
+        ctx.quadraticCurveTo(128+side*64,168,128+side*39,165);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(128+side*40,165);ctx.lineTo(128,217);ctx.stroke();
+      }
       ctx.fillStyle="#bb985e";ctx.beginPath();ctx.arc(128,208,9,0,Math.PI*2);ctx.fill();
     }else if(i===2){
       ctx.fillStyle="#c4ac78";ctx.beginPath();ctx.arc(186,58,22,0,Math.PI*2);ctx.fill();
@@ -228,6 +245,10 @@ export function makeHall(scene,textures={},populationOptions={}) {
   function picture(x,y,z,index,width=1.65,height=2.1){
     box(walnut,x,y,z,width+.26,height+.26,.18);
     box(brass,x,y,z+.11,width+.10,height+.10,.07);
+    for(const side of [-1,1]){
+      box(oak,x+side*(width/2+.095),y,z+.105,.07,height+.24,.12);
+      box(brass,x,y+side*(height/2+.102),z+.105,width+.26,.046,.12);
+    }
     const plane=part(painted,x,y,z+.155,MeshBuilder.CreatePlane("pintura",{width,height,sideOrientation:Mesh.DOUBLESIDE},scene));
     const uv=plane.getVerticesData(VertexBuffer.UVKind).slice();
     for(let j=0;j<uv.length;j+=2){uv[j]=(uv[j]*.94+.03+index%2)/2;uv[j+1]=(uv[j+1]*.94+.03+1-Math.floor(index/2))/2;}
@@ -289,7 +310,11 @@ export function makeHall(scene,textures={},populationOptions={}) {
     box(oak,x,1.08,-20,3.48,.14,1.54);
     for(const y of [.12,.96])box(brass,x,y,-19.28,3.27,.045,.045);
     for(let j=-2;j<=2;j++)box(brass,x+j*.67,.55,-19.26,.035,.8,.04);
-    for(let j=-5;j<=5;j++) box([blue,wine,leaf,ivory][(j+6)%4],x+j*.35,1.57,-23.38,.30,1+(j%3)*.1,.3);
+    for(let j=-5;j<=5;j++){
+      const bx=x+j*.35,h=1+(j%3)*.1;
+      box([blue,wine,leaf,ivory][(j+6)%4],bx,1.57,-23.38,.30,h,.3);
+      box(brass,bx,1.57+h*.28,-23.222,.26,.045,.018);
+    }
     for(const y of [1,2.18])box(oak,x,y,-23.37,4.4,.1,.6);
     for(const j of [-1,1])box(ivory,x+j*.28,1.2,-19.81,.54,.07,.68).rotation.z=j*.12;
     cone(brass,x+1.17,1.44,-20,.085,.14,.61);
@@ -724,6 +749,10 @@ export function makeHall(scene,textures={},populationOptions={}) {
       for(const e of [-1,1]){
         box(brass,cx+e*1.04,h+.084,z,.034,.015,.41);
         box(brass,cx+e*1.04,h-rise/2+.005,z+.241,.034,rise-.015,.012);
+      }
+      if(i%3===1){
+        const inset=box(brass,cx,h+.087,z,.17,.009,.17);
+        inset.rotation.y=Math.PI/4;
       }
       for(const edge of [-1,1]){
         const px=cx+edge*2.37;

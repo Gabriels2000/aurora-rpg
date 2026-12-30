@@ -96,8 +96,10 @@ export function createLote8CastPresentation(scene,{reducedMotion=false,getQualit
   const spin=reducedMotion?0:t*(current==="ventus"?5:current==="clarus"?1.5:2);
   m.rotation.set(current==="motus"?.10:0,spin,current==="aqua"?.18:0);
   const scale=Math.max(.015,e*(supervised?(responding?.85+.25*p:.35+.25*p):reducedMotion?.85:phase.phase==="response"?1+p*.45:.75+p*.18));
-  m.scaling.setAll(scale);if(current==="aqua")m.scaling.y*=1.15;
-  material.alpha=(supervised?.88:.54)*e;updateLights(hand,target,e,phase.phase);return true;
+  // A single impulse, continuous at both ends of release and impact.
+  const pulse=reducedMotion?0:Math.sin(Math.PI*p)*(phase.phase==="response"?.19:phase.phase==="release"?.10:0);
+  m.scaling.setAll(scale*(1+pulse));if(current==="aqua")m.scaling.y*=1.15;
+  material.alpha=Math.min(1,(supervised?.88:.54)*e*(1+pulse));updateLights(hand,target,e,phase.phase);return true;
  }
  const status=()=>({...base.status(),phase:phase.phase,phaseEnvelope:phase.envelope,pooledLightsEnabled:lightPool.filter(l=>l.isEnabled()).length,
   supplementalMeshes:all.filter(m=>m.isEnabled()).map(m=>m.name),practice:practice.status(),variant:current??base.status().variant});

@@ -34,14 +34,15 @@ export function makeCourtyardFacade(scene) {
   function beam(a,b,thick,depth,color){
     const dx=b[0]-a[0],dy=b[1]-a[1];
     const m=box(thick,Math.hypot(dx,dy)+thick*.25,depth,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,color);
+    // Intersecting frame rails conceal both end caps.
+    if(a[2]===-12.73||a[2]===-12.65)m.setIndices(m.getIndices().slice(0,-12));
     m.rotation.z=-Math.atan2(dx,dy);return m;
   }
   function polygon(points,z,color,depth=.07,target=opaque){
     const pos=[],idx=[];
     for(const d of [-depth/2,depth/2]) for(const [x,y] of points)pos.push(x,y,z+d);
     const n=points.length;
-    for(let i=1;i<n-1;i++)idx.push(n,n+i,n+i+1);
-    if(z===0)for(let i=1;i<n-1;i++)idx.push(0,i+1,i);
+    for(let i=1;i<n-1;i++)idx.push(0,i+1,i,n,n+i,n+i+1);
     for(let i=0;i<n;i++){const j=(i+1)%n;idx.push(i,j,n+i,j,n+j,n+i);}
     const mesh=new Mesh("facade-relief",scene);
     mesh.setVerticesData(VertexBuffer.PositionKind,pos);

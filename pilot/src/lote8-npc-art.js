@@ -46,7 +46,13 @@ export function createNpcBodyParts(scene,key,palette){
  // Long but not cylindrical uniform: finished hem, waist, chest and sloping
  // shoulder transition. Variations retain exact existing house palette.
  const hem=teacher?.405:alt?.37:.35,shoulder=teacher?.365:.345;
- shape("robe",[ [.315,hem,.234],[.53,hem*.96,.221],[.91,.276,.186],[1.09,.258,.178],[1.31,shoulder,.207],[1.45,shoulder*.94,.175],[1.53,.176,.125] ],14,robe);
+ shape("robe",[ [.315,hem,.234],[.53,hem*.96,.221],[.91,.276,.186],[1.09,.258,.178],[1.31,shoulder,.207],[1.45,shoulder*.94,.175],[1.53,.176,.125] ],14,robe,{
+   // Pleats narrow at the waist without moving the shoulder or hand sockets.
+   warp:(a,j)=>{
+     const fold=(j===0?.026:j===1?.018:j===2?.007:0)*Math.cos(6*a);
+     return [Math.sin(a)*fold,-Math.abs(fold)*.32,Math.cos(a)*fold];
+   }
+ });
  shape("shoulder yoke",[[1.28,shoulder+.024,.224],[1.43,shoulder*.96+.014,.204],[1.50,.248,.170],[1.535,.179,.134]],14,"#34404b");
  shape("neck",[[1.49,.104,.091],[1.60,.112,.094],[1.65,.087,.087]],10,complexion);
  shape("under collar",[[1.49,.163,.126],[1.545,.145,.123],[1.58,.114,.101]],10,light);
