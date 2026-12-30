@@ -2420,13 +2420,14 @@ function historyReviewDialogue(id,type="interact"){
  if(options.some(o=>o[0])){const controls=document.createElement("div");controls.id="narrativeChoices";for(const [show,buttonId,label,next] of options){if(!show)continue;const button=document.createElement("button");button.id=buttonId;button.type="button";button.textContent=label;button.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";button.onclick=()=>{if(dialogOpen&&nearbyActor?.id===id&&academic?.historyReview===world)historyReviewDialogue(id,next);};controls.append(button);}dialog.insertBefore(controls,document.getElementById("dialogClose"));}
  return true;
 }
-function archiveDialogue(id,type="interact"){
+function archiveDialogue(id,type="interact",choice=null){
  const world=academic?.archiveIndex;if(!world||!world.actors.some(a=>a.id===id))return false;
- const r=archiveAction(narrativeProgress.archiveIndex,narrativeProgress,getNarrativeFacts(),{type,actor:id,room:activeRoom(),position:player.position},world.actors,isMovementBlocked);
+ const r=archiveAction(narrativeProgress.archiveIndex,narrativeProgress,getNarrativeFacts(),{type,choice,actor:id,room:activeRoom(),position:player.position},world.actors,isMovementBlocked);
  if(!r.handled)return false;
  if(r.changed&&!saveNarrativeProgress({...narrativeProgress,archiveIndex:r.record})){speak("Não foi possível registrar a consulta.");return true;}
  if(r.inspect)world.inspect(id,performance.now());
  speak(r.message,r.completed?"success":null,"Biblioteca · índice de cotas");
+ if(r.compareStart||r.compareChoices){const controls=document.createElement("div");controls.id="narrativeChoices";const options=r.compareStart?[{id:"start",label:"Preparar comparação das pistas"}]:r.compareChoices;for(const c of options){const button=document.createElement("button");button.type="button";button.dataset.sourceCompare=c.id;button.textContent=c.label;button.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";button.onclick=()=>{if(dialogOpen&&nearbyActor?.id===id&&academic?.archiveIndex===world)archiveDialogue(id,r.compareStart?"compare-start":"compare-answer",c.id);};controls.append(button);}dialog.insertBefore(controls,document.getElementById("dialogClose"));}
  if(r.collate||r.file){const controls=document.createElement("div"),button=document.createElement("button");
  controls.id="narrativeChoices";button.id=r.file?"archiveFile":"archiveCollate";button.type="button";button.textContent=r.file?"Devolver o pedido conferido":"Cotejar esta cota com o pedido";button.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";
  button.onclick=()=>{if(dialogOpen&&nearbyActor?.id===id)archiveDialogue(id,r.file?"file":"collate");};controls.append(button);dialog.insertBefore(controls,document.getElementById("dialogClose"));}

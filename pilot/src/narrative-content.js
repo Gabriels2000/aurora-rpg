@@ -69,7 +69,7 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch08_translation","A sequência dos sinais","Depois da releitura de Vor, retorne ao Ateliê de Runas e associe cada um dos dez glifos observados ao seu significado no caderno.",["translationDone"],["runicReviewDone","tenRunes"]),
       m("y1_ch08_report","O relatório da Primeira Luz","Apresente e valide a leitura com Elowen.",["researchReviewed"])
     ],[
-      m("y1_ch08_sources","A comparação das pistas","Confirmar uma interpretação com duas fontes pertinentes."),
+      m("y1_ch08_sources","A comparação das pistas","Após a leitura das dez runas e a conferência das cotas, prepare a comparação no índice da Biblioteca; verifique P-03 e G-02 nas estantes, depois devolva o relatório com os limites da interpretação.",["sourceComparisonDone"],["translationDone","archiveDone","libraryAuthorized"]),
       m("y1_ch08_training","Luz sob controle","Depois de dominar a aula Defesa 08, volte às marcas da Sala de Defesa: conjure Lumen na inscrição C e Clarus na A, mantendo a direção correta; confira B sem conjurar.",["lightReviewDone"],["defenseBarrierDone","clarusDone"])
     ]),
     ch("y1_ch09","As permissões e o caminho",[

@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {mkdir,writeFile,readFile} from "node:fs/promises";
 import {chromium} from "playwright";
+import {trailFixture} from "./trail-fixture.mjs";
 import {archiveIndexFixture} from "./archive-index-fixture.mjs";
 import {ARCHIVE_MISSION,ARCHIVE_SECTOR,archiveLayout} from "./src/lote8-year1-mission-archive.js";
 import {academicPlan,academicBlocked} from "./src/academic-sectors.js";
@@ -10,7 +11,8 @@ import {waitMovementReady} from "./movement-ready.mjs";
 import {premiumCapture} from "./premium-capture.mjs";
 const url=process.env.AURORA_TEST_URL||"http://127.0.0.1:4173",out=process.env.AURORA_ARCHIVE_ARTIFACTS||"archive-index-evidence";
 await mkdir(out,{recursive:true});process.env.AURORA_CAPTURE_DIR=out;process.env.AURORA_NATIVE_SHOTS="1";
-const f=archiveIndexFixture(),b=await chromium.launch({headless:true,...(process.env.AURORA_CHROMIUM_PATH?{executablePath:process.env.AURORA_CHROMIUM_PATH}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--disable-dev-shm-usage"]});
+const comparison=process.env.AURORA_SOURCE_COMPARISON==="1",f=archiveIndexFixture();if(comparison){const full=trailFixture(),{castleReview,...prior}=full.story.narrativeProgress;f.story={...f.story,narrativeProgress:prior};assert(validatePortableJourney({format:"Aurora.1",records:[f.position,f.story,f.wallet,null,null]}));}
+const b=await chromium.launch({headless:true,...(process.env.AURORA_CHROMIUM_PATH?{executablePath:process.env.AURORA_CHROMIUM_PATH}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--disable-dev-shm-usage"]});
 const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1,acceptDownloads:true}),p=await ctx.newPage(),cdp=await ctx.newCDPSession(p);
 const errors=[],external=[],moves=[],steps=[];
 p.on("pageerror",e=>errors.push(e.message));p.on("console",m=>{if(m.type()==="error")errors.push(m.text());});p.on("request",r=>{if(!r.url().startsWith("blob:")&&new URL(r.url()).origin!==new URL(url).origin)external.push(r.url());});
@@ -46,9 +48,16 @@ try{
  await p.reload({waitUntil:"domcontentloaded"});await ready();assert.deepEqual((await saved()).narrativeProgress.archiveIndex.copies,[a.id]);
  await walk(other.x,other.z,.15);await inspect(other);await p.locator("#archiveCollate").tap();assert.match(await p.locator("#dialogText").innerText(),/não corresponde/);assert.deepEqual((await saved()).narrativeProgress.archiveIndex.copies,[a.id]);steps.push("wrong-copy-rejected");await close();
  await walk(bookB.x,bookB.z,.15);await inspect(bookB);await p.locator("#archiveCollate").tap();assert.deepEqual((await saved()).narrativeProgress.archiveIndex.copies,[a.id,bookB.id]);steps.push("guardian");await shot("03-cota-g02");await close();
- await route(pathToLibrary.slice().reverse());await walk(index.x,index.z,.15);await act(index.id);await p.locator("#archiveFile").tap();const final=await saved();assert(final.narrativeProgress.archiveIndex.filed);steps.push("filed");await shot("04-indice-concluido");await close();
+ await route(pathToLibrary.slice().reverse());await walk(index.x,index.z,.15);await act(index.id);await p.locator("#archiveFile").tap();let final=await saved();assert(final.narrativeProgress.archiveIndex.filed);steps.push("filed");await shot("04-indice-concluido");await close();
  await act(index.id);assert.match(await p.locator("#dialogText").innerText(),/já foram conferidas/);await close();
  assert.deepEqual((await saved()).narrativeProgress.archiveIndex,final.narrativeProgress.archiveIndex);assert.deepEqual(final.narrativeProgress.research,f.story.narrativeProgress.research);assert.deepEqual(final.academicAccess,f.story.academicAccess);
+ if(comparison){
+  await act(index.id);await p.locator('[data-source-compare="start"]').tap();assert.equal((await saved()).narrativeProgress.archiveIndex.comparison,1);steps.push("comparison-start");await close();
+  await route(pathToLibrary);await walk(a.x,a.z,.15);await act(a.id);await p.locator('[data-source-compare="authors"]').tap();assert.equal((await saved()).narrativeProgress.archiveIndex.comparison,1);await p.locator('[data-source-compare="architecture"]').tap();assert.equal((await saved()).narrativeProgress.archiveIndex.comparison,2);steps.push("comparison-architect");await shot("05-comparacao-P03");await close();
+  await p.reload({waitUntil:"domcontentloaded"});await ready();assert.equal((await saved()).narrativeProgress.archiveIndex.comparison,2);steps.push("comparison-restored");
+  await walk(bookB.x,bookB.z,.15);await act(bookB.id);await p.locator('[data-source-compare="seal"]').tap();assert.equal((await saved()).narrativeProgress.archiveIndex.comparison,2);await p.locator('[data-source-compare="light"]').tap();assert.equal((await saved()).narrativeProgress.archiveIndex.comparison,3);steps.push("comparison-guardian");await shot("06-comparacao-G02");await close();
+  await route(pathToLibrary.slice().reverse());await walk(index.x,index.z,.15);await act(index.id);await p.locator('[data-source-compare="bounded"]').tap();final=await saved();assert.equal(final.narrativeProgress.archiveIndex.comparison,4);assert.deepEqual(final.narrativeProgress.research,f.story.narrativeProgress.research);assert.deepEqual(final.academicAccess,f.story.academicAccess);steps.push("comparison-filed");await shot("07-comparacao-concluida");await close();
+ }
  const tele=await p.evaluate(()=>window.__auroraDebug.telemetry());assert(tele.drawCalls<=150&&tele.estimatedSceneResourceMiB<=105&&tele.activeLights<=3);
  await p.locator("#journeyButton").tap();const [dl]=await Promise.all([p.waitForEvent("download",{timeout:30000}),p.locator("#exportSave").tap()]);const exported=JSON.parse(await readFile(await dl.path()));assert(validatePortableJourney(exported));assert.deepEqual(exported.records[1].narrativeProgress.archiveIndex,final.narrativeProgress.archiveIndex);assert.deepEqual(exported.records[2].inventory,f.wallet.inventory);await p.locator("#journey form button").tap();
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log("ARCHIVE_INDEX_REAL_TOUCH_LIBRARY_WRONG_COPY_REJECTED_RELOAD_EXPORT_PASS",JSON.stringify({steps,moves:moves.length,telemetry:tele}));

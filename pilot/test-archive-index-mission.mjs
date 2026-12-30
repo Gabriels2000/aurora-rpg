@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import {NullEngine,Scene,TransformNode} from "@babylonjs/core";
+import {trailFixture} from "./trail-fixture.mjs";
 import {archiveIndexFixture} from "./archive-index-fixture.mjs";
-import {ARCHIVE_SECTOR,ARCHIVE_MISSION,archiveAction,archiveLayout,archiveEligible,archiveDone,validArchive} from "./src/lote8-year1-mission-archive.js";
+import {ARCHIVE_SECTOR,ARCHIVE_MISSION,archiveAction,archiveLayout,archiveEligible,archiveDone,validArchive,comparisonDone,comparisonEligible} from "./src/lote8-year1-mission-archive.js";
 import {mountArchiveWorld} from "./src/lote8-archive-world.js";
 import {academicPlan,academicBlocked,academicLocation} from "./src/academic-sectors.js";
 import {narrativeFacts,narrativeProgressCoherent,normalizeNarrativeProgress,narrativeView} from "./src/narrative-engine.js";
@@ -19,7 +20,7 @@ assert.equal(world.root.getChildMeshes().length,4);assert.equal(scene.lights.len
 world.inspect(a.id,100);world.update({x:a.x,z:a.z},450);assert(world.snapshot().find(x=>x.id===a.id).z>world.snapshot().find(x=>x.id===a.id).rest);world.update({x:a.x,z:a.z},800);assert.equal(world.snapshot().find(x=>x.id===a.id).z,world.snapshot().find(x=>x.id===a.id).rest);
 const act=(r,target,type="interact",pos={x:target.x,z:target.z,y:0},room=ARCHIVE_SECTOR,collision=blocked)=>archiveAction(r,p,facts,{actor:target.id,type,position:pos,room},layout,collision);
 assert(archiveEligible(p,facts));assert(!archiveEligible({...p,historyInvestigation:undefined},facts));assert(!archiveEligible(p,{...facts,guardianPage:false}));
-assert.equal(CAMPAIGN_COUNTS.structured,52);const focus=campaignAction(undefined,story,wallet,{type:"focus",missionId:ARCHIVE_MISSION});assert(focus.ok);
+assert.equal(CAMPAIGN_COUNTS.structured,53);const focus=campaignAction(undefined,story,wallet,{type:"focus",missionId:ARCHIVE_MISSION});assert(focus.ok);
 assert(!act(undefined,a,"collate").changed);assert(!act(undefined,index,"file").changed);assert(!act(undefined,index,"interact",{...index,y:4}).handled);assert(!act(undefined,index,"interact",{...index,y:0},"court").handled);assert(!act(undefined,index,"interact",{...index,y:0},ARCHIVE_SECTOR,()=>true).handled);
 let r=act(undefined,index);assert(r.changed);const stages=[r.record];assert(!act(r.record,index,"file").changed);assert(!act(r.record,other,"collate").changed);
 assert(act(r.record,a).collate);r=act(r.record,a,"collate");assert(r.changed);assert(!act(r.record,a,"collate").changed);stages.push(r.record);assert(!act(r.record,index,"file").changed);
@@ -27,5 +28,11 @@ r=act(r.record,b,"collate");assert(r.changed);stages.push(r.record);assert(act(r
 for(let i=0;i<stages.length;i++){const q={...p,archiveIndex:stages[i]},next={...story,narrativeProgress:q},file={format:"Aurora.1",records:[position,next,wallet,null,null]};assert(narrativeProgressCoherent(q,facts));assert.deepEqual(normalizeNarrativeProgress(q,facts).archiveIndex,stages[i]);assert(validatePortableJourney(file));const v=campaignView(next,wallet,focus.record).chapters[5].side[0];assert.equal(v.checklist.filter(s=>s.done).length,i+1);assert.equal(v.status,i===3?"complete":"in_progress");assert.equal(narrativeView(q,facts).fieldNotes.filter(n=>n.title.startsWith("O índice")).length,i===3?1:0);}
 assert(!validArchive({...r.record,copies:[a.id,a.id]}));assert(!validArchive({...r.record,copies:[other.id,b.id]}));assert(!validArchive({...r.record,copies:[b.id]}));assert(!narrativeProgressCoherent({...p,historyInvestigation:undefined,archiveIndex:r.record},facts));assert.throws(()=>validatePortableJourney({format:"Aurora.1",records:[position,{...story,narrativeProgress:{...p,archiveIndex:{...r.record,copies:[other.id]}}},wallet,null,null]}));
 assert.deepEqual(normalizeNarrativeProgress({...p,archiveIndex:{...r.record,copies:[other.id]}},facts),p);
+const full=trailFixture(),fullP={...full.story.narrativeProgress,archiveIndex:r.record},fullFacts=narrativeFacts(full.story,full.wallet);
+assert(comparisonEligible(fullP,fullFacts));assert(!comparisonEligible(p,facts));assert(!act(r.record,index,"compare-start").changed);
+const cmp=(r,target,type,choice,position={x:target.x,y:0,z:target.z})=>archiveAction(r,fullP,fullFacts,{actor:target.id,type,choice,room:ARCHIVE_SECTOR,position},layout,blocked);
+let c=cmp(r.record,index,"compare-start");assert(c.changed&&c.record.comparison===1);assert(!cmp(c.record,b,"compare-answer","light").changed);assert(!cmp(c.record,a,"compare-answer","authors").changed);
+for(const [i,target,answer] of [[2,a,"architecture"],[3,b,"light"],[4,index,"bounded"]]){assert(cmp(c.record,target,"interact").compareChoices);c=cmp(c.record,target,"compare-answer",answer);assert(c.changed&&c.record.comparison===i);const q={...fullP,archiveIndex:c.record},next={...full.story,narrativeProgress:q};assert(narrativeProgressCoherent(q,fullFacts));assert.deepEqual(normalizeNarrativeProgress(q,fullFacts).archiveIndex,c.record);assert(validatePortableJourney({format:"Aurora.1",records:[position,next,full.wallet,null,null]}));assert.equal(campaignView(next,full.wallet).chapters[7].side[0].status,i===4?"complete":"in_progress");}
+assert(comparisonDone(c.record));assert(!cmp(c.record,index,"compare-answer","bounded").changed);assert(!validArchive({...r.record,comparison:5}));assert(!narrativeProgressCoherent({...p,archiveIndex:c.record},facts));assert.deepEqual(normalizeNarrativeProgress({...p,archiveIndex:c.record},facts).archiveIndex,r.record);
 world.dispose();parent.dispose();scene.dispose();e.dispose();
 console.log("ARCHIVE_INDEX_PHYSICAL_COTAS_OFFICIAL_SOURCES_WRONG_COPY_REJECTION_NO_UNLOCK_PORTABLE_PASS");
