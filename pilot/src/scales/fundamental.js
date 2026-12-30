@@ -1,7 +1,15 @@
 import {Camera} from "@babylonjs/core";
 import {firstStations,plans} from "./plans.js";
 import {buildScale} from "./kit.js";
+import {fundamentalFixtures,fundamentalFixtureFootprint} from "./fundamental-fixtures.js";
 const plan=plans[0];
+const studyNotes=Object.freeze({
+ lumen:"O suporte de âmbar e o círculo de luz identificam a Lanterna de Iniciação. Reveja Lumen e observe o crescimento temporário da lanterna.",
+ motus:"A régua de bronze, os fins de curso e o trilho orientam o deslocamento da peça inanimada. Reveja Motus e observe a peça mover-se dentro do trilho.",
+ clarus:"O aro de observação e a lente de inscrição são usados para comparar a orientação da inscrição. Reveja Clarus e observe a rotação da lente.",
+ custodia_minor:"A placa central e as marcas da moldura indicam o ponto protegido. Reveja Custodia Minor e observe o escudo didático expandir-se temporariamente.",
+ aeris_levitas:"O cristal e o aro de aferição marcam a posição neutra. Reveja Aeris Levitas e observe a elevação limitada com retorno à posição inicial."
+});
 export function appendFundamental(north,walkable,obstacles,actor){
  const z=north-plan.depth/2;
  const rect=(x,dz,w,d)=>({minX:x-w/2,maxX:x+w/2,minZ:z+dz-d/2,maxZ:z+dz+d/2});
@@ -23,10 +31,11 @@ export function appendFundamental(north,walkable,obstacles,actor){
  solid(-15.58,-6,.16,12);solid(-12.42,-6,.16,12);
  solid(2.44,-12,29.69,.26);
  for(let j=-1;j<=1;j++)solid(j*4.5,-13.65,3.48,1.56);
+ for(const f of fundamentalFixtures){const {w,d}=fundamentalFixtureFootprint(f);solid(f.x,f.z,w,d);}
  for(const station of firstStations){
    const {x,z:dz,id,label,spell}=station;
    solid(x,dz,spell==="motus"?3.1:1.42,1.42);
-   actor(id,label,x,z+dz+1.62,{kind:"scale-station",spell,radius:1.12,message:label+" · Use a magia correspondente já dominada. A prática não concede habilidades."});
+   actor(id,label,x,z+dz+1.62,{kind:"scale-station",spell,radius:1.12,message:label+" · "+studyNotes[spell]+" Use somente a magia correspondente já dominada. Esta revisão não concede habilidades."});
  }
  actor("scale-form","Examinar a placa de transformação",0,z+2.1,{kind:"scale-form",radius:1.26});
  return Object.freeze({...area,id:"escala-fundamental",label:plan.name,z});

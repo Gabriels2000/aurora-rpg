@@ -15,6 +15,9 @@ for(const plan of plans){
  if(plan.year===8)assert.equal(hall.seats.length,96);
  if(plan.year===7)assert.equal(hall.stairs.length,2);
  if(plan.year===1){
+  assert(hall.detail.furnishings===166);assert(hall.detail.symbols>=26);assert.equal(hall.detail.lightsAdded,0);assert.equal(hall.detail.newFootprints,20);assert.equal(hall.detail.libraryVolumes,200);assert.equal(hall.detail.studyObjects,60);
+  assert(scene.meshes.length<=11);assert(scene.meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0)<58000);
+  const pendants=scene.getMeshByName("Pingentes de âmbar");assert(pendants);hall.view(true);assert(!pendants.isEnabled());hall.view(false);assert(pendants.isEnabled());
   for(const station of firstStations){
    const node=scene.getMeshByName(station.spell),p=node.position.clone();
    hall.trigger(station.spell,0);hall.update(1600);

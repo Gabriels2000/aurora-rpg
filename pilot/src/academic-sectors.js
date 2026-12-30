@@ -1,3 +1,5 @@
+import {appendForbiddenLibrary,inForbidden,forbiddenLevel,FORBIDDEN_ROOM} from "./forbidden-library.js";
+import {DETENTION_SECTOR,DETENTION_ROOM} from "./detention.js";
 import {studyShelf} from "./study-objects.js";
 import {appendFundamental,mountFundamental} from "./scales/fundamental.js";
 import {trainingFittings,trainingBench,workshopStations} from "./training-fittings.js";
@@ -29,7 +31,7 @@ export const academicSectors=Object.freeze([
   F(ID(2),"2º nível · Vida acadêmica e convivência",2,[
     R("orientacao_academica","Orientação Acadêmica","guidance"),R("sala_dos_professores","Sala dos Professores","staff",1,{permission:true}),
     R("enfermaria","Enfermaria","health"),R("coordenacao_academica","Coordenação Acadêmica","guidance"),
-    R("grande_salao_e_refeitorio","Grande Salão e Refeitório","banquet",1,{wide:true})],{arrivalAccess:true}),
+    R("grande_salao_e_refeitorio","Grande Salão e Refeitório","banquet",1,{wide:true}),R(DETENTION_ROOM,"Sala de Detenção","detention",1,{annex:true})],{arrivalAccess:true}),
   F(ID(3),"3º nível · Combate e treinamento",3,[
     R("sala_de_defesa","Sala de Defesa Contra as Artes Místicas","classroom"),R("sala_de_defesa_teorica","Sala de Defesa Teórica","classroom"),
     R("patio_de_treinamento","Pátio de Treinamento","training"),R("circuito_de_obstaculos","Circuito de Obstáculos","obstacles",2),
@@ -88,6 +90,7 @@ export function canAccessAcademicSector(id,state){
   return hasPermission(state,d.id); // A calendar date or academic year alone never grants entry.
 }
 export function canAccessAcademicRoom(sectorId,roomId,state){
+  if(sectorId==="academic-floor-6"&&roomId===FORBIDDEN_ROOM)return canAccessAcademicSector(sectorId,state)&&state?.forbiddenLibraryOpen===true&&!restrictedNow(state,roomId);
   const s=academicById(sectorId),r=s?.rooms.find(r=>r.id===roomId);
   if(!r||!canAccessAcademicSector(sectorId,state)||r.restricted||restrictedNow(state,roomId))return false; // protected archive has no public route
   if(r.id===MAINTENANCE_ROOM)return state?.maintenanceLicensed===true; // explicit narrative service permit, never a generic permanent grant
@@ -189,12 +192,12 @@ function monumentalFixtures(room){
   return props;
 }
 const layoutCache=new Map();
-function fingerprint(id,state){return JSON.stringify([id,academicArrivalComplete(state),year(state),mastered(state),[...perms(state)].filter(s=>typeof s==="string").sort(),[...permanent(state)].filter(s=>typeof s==="string").sort(),[...(Array.isArray(state?.temporaryRestrictions)?state.temporaryRestrictions:[])].sort(),[...(Array.isArray(state?.seals)?state.seals:[])].sort(),state?.maintenanceLicensed===true,state?.fundamentalAdmitted===true]);}
+function fingerprint(id,state){return JSON.stringify([id,academicArrivalComplete(state),year(state),mastered(state),[...perms(state)].filter(s=>typeof s==="string").sort(),[...permanent(state)].filter(s=>typeof s==="string").sort(),[...(Array.isArray(state?.temporaryRestrictions)?state.temporaryRestrictions:[])].sort(),[...(Array.isArray(state?.seals)?state.seals:[])].sort(),state?.maintenanceLicensed===true,state?.fundamentalAdmitted===true,state?.forbiddenLibraryOpen===true]);}
 export function academicPlan(id,state={}){
   const def=academicById(id);if(!def)return null;
   const key=fingerprint(id,state);if(layoutCache.has(key))return layoutCache.get(key);
   const half=def.compact?12.4:20.4,hallHalf=3.9,depth=def.compact?10.8:13.2;
-  const sideRooms=def.rooms.filter(r=>!r.wide),wideRoom=def.rooms.find(r=>r.wide),rows=Math.ceil(sideRooms.length/2);
+  const sideRooms=def.rooms.filter(r=>!r.wide&&!r.annex),wideRoom=def.rooms.find(r=>r.wide),rows=Math.ceil(sideRooms.length/2);
   const corridorEnd=-2-rows*depth,legacyWideDepth=wideRoom?(def.compact?13.0:18.0):0;
   const wideDepth=wideRoom&&MONUMENTAL_ROOMS.has(wideRoom.id)?legacyWideDepth*3:legacyWideDepth;
   const north=corridorEnd-wideDepth,walkable=[rect(-hallHalf-.65,hallHalf+.65,corridorEnd-.85,7.6)],obstacles=[],walls=[],rooms=[],props=[],doors=[],actors=[],anchors={};
@@ -221,7 +224,7 @@ export function academicPlan(id,state={}){
     walkable.push(rect(room.minX-(wide?0:side>0?.85:0),b+(wide?0:side<0?.85:0),minZ,maxZ+(wide?.85:0)));
     const doorWidth=wide?5.6:3.05;
     if(wide){
-      const doorZ=maxZ,wallZ=(minZ+maxZ)/2;addWall(-half,wallZ,.34,maxZ-minZ);addWall(half,wallZ,.34,maxZ-minZ);addWall(0,minZ,2*half+.34,.34);
+      const doorZ=maxZ,wallZ=(minZ+maxZ)/2;addWall(-half,wallZ,.34,maxZ-minZ);addWall(half,wallZ,.34,maxZ-minZ);if(r.id==="biblioteca_central"&&canAccessAcademicRoom(id,FORBIDDEN_ROOM,state)){for(const sign of [-1,1])addWall(sign*(half+2.05)/2,minZ,half-2.05,.34);}else addWall(0,minZ,2*half+.34,.34);
       addWall((-half-doorWidth/2)/2,doorZ,half-doorWidth/2,.36);addWall((half+doorWidth/2)/2,doorZ,half-doorWidth/2,.36);
       doors.push({roomId:r.id,locked:room.locked,axis:"z",x:0,z:doorZ,width:doorWidth});
       if(room.locked)obstacles.push({...boxRect(0,doorZ,doorWidth,.42),id:"locked-"+r.id});
@@ -260,8 +263,30 @@ export function academicPlan(id,state={}){
     actor("fundamental-locked","Escala Fundamental · acesso reservado",0,corridorEnd+1.3,{kind:"info",radius:1.2,message:"Escala Fundamental • Procure Celestine Arvand na Sala de Magia I e conclua as três provas supervisionadas de ingresso."});
   }else if(wideRoom)addRoom(wideRoom,0,north,corridorEnd,true);
   else addWall(0,corridorEnd-.05,2*hallHalf+.34,.34);
-  const bounds=rect(Math.min(-half,...rooms.map(r=>r.minX))-.6,half+.6,(fundamental?.minZ??north)-.6,8.15);
-  const result={id,fundamental,definition:def,accessible:available,bounds,walkable,obstacles,walls,doors,rooms,props,anchors,actors,entry};
+  // Sala de Detenção: west annex of the existing level-2 entrance, beside
+  // the Orientation office. No existing classroom/banquet coordinates move.
+  if(id===DETENTION_SECTOR){
+    const defRoom=def.rooms.find(r=>r.id===DETENTION_ROOM);
+    const r={...defRoom,side:-1,wide:false,minX:-20.4,maxX:-4.95,minZ:-2,maxZ:7.75,x:-12.675,z:2.875,locked:!available};
+    rooms.push(r);walkable.push(rect(r.minX,r.maxX+1.20,r.minZ,r.maxZ));
+    addWall(r.minX,r.z,.34,r.maxZ-r.minZ);
+    addWall(r.x,r.maxZ,r.maxX-r.minX+.34,.34);
+    // The shared Orientation wall at z=-2 is already present.
+    const doorZ=4.0,doorWidth=3.0;
+    addWall(r.maxX,.25,.34,4.50);addWall(r.maxX,6.625,.34,2.25);
+    doors.push({roomId:r.id,locked:false,axis:"x",x:r.maxX,z:doorZ,width:doorWidth});
+    actor("academic-door-"+r.id,r.label,-3.3,doorZ,{kind:"door",roomId:r.id,message:"Sala de Detenção • entrada junto à Orientação. Procure o zelador quando houver uma detenção atribuída."});
+    // Existing low-cost furniture kit, separate shelves and physical manual stations.
+    const annexProps=[
+      fixture("desk",-9,-.70,2.15,1.10,.84),fixture("reading",-13.2,-.70,2.45,1.10,.84),
+      fixture("cabinet",-19.40,.45,.82,1.01,1.80),fixture("shelf",-19.40,1.66,.82,1.01,1.80),fixture("crate",-19.40,2.87,.82,1.01,.86),
+      fixture("desk",-9,6.45,2.35,1.05,.84),fixture("desk",-13.2,6.45,2.35,1.05,.84),fixture("desk",-16.6,6.45,2.35,1.05,.84),
+      fixture("board",-6.2,-.70,2.3,.28,1.75),fixture("crate",-19.1,6.25,1.2,1.1,.88)
+    ];props.push(...annexProps.map(f=>({...f,detentionFurniture:true})));for(const f of annexProps)if(f.solid)obstacles.push({...boxRect(f.x,f.z,f.w,f.d),id:f.kind+"-"+r.id});
+  }
+  const forbidden=id==="academic-floor-6"&&available&&canAccessAcademicRoom(id,FORBIDDEN_ROOM,state)?appendForbiddenLibrary(north,walkable,obstacles,actor):null;
+  const bounds=rect(Math.min(-half,...rooms.map(r=>r.minX))-.6,Math.max(half,forbidden?.bounds.maxX??half)+.6,(forbidden?.back??fundamental?.minZ??north)-.6,8.15);
+  const result={id,fundamental,forbidden,definition:def,accessible:available,bounds,walkable,obstacles,walls,doors,rooms,props,anchors,actors,entry};
   // One authoritative immutable plan per set of permissions; render and collision share it.
   for(const items of [walkable,obstacles,walls,doors,rooms,props,actors]){items.forEach(Object.freeze);Object.freeze(items);}
   Object.freeze(bounds);Object.freeze(entry);Object.freeze(anchors);Object.freeze(result);
@@ -274,6 +299,7 @@ export function academicBlocked(id,x,z,stateOrPlan={}){
 }
 export function academicLocation(id,x,z,stateOrPlan={}){
   const p=resolved(id,stateOrPlan),r=p?.rooms.find(r=>!r.locked&&contain(r,x,z,.38));
+  if(inForbidden(p?.forbidden,x,z))return {id:FORBIDDEN_ROOM,label:forbiddenLevel(p.forbidden,x,z)==="upper"?"Biblioteca Proibida · galeria superior":"Biblioteca Proibida · subnível antigo"};
   if(p?.fundamental&&contain(p.fundamental,x,z))return {id:p.fundamental.id,label:p.fundamental.label};
   if(r)return {id:r.id,label:r.label};return {id:"academic-corridor",label:p?.definition.label??"Escadaria"};
 }
@@ -423,7 +449,7 @@ export function makeAcademicSector(scene,id,state={}){
   }
   function slab(m,r,y,h){box(m,(r.minX+r.maxX)/2,y,(r.minZ+r.maxZ)/2,r.maxX-r.minX,h,r.maxZ-r.minZ);}
   // Hall slabs and decorative mosaic border. Cutaway walls preserve the mobile 3/4 view.
-  for(const r of p.walkable)if(!p.fundamental||r.minZ>p.fundamental.minZ)slab(slate,r,-.19,.38);
+  for(const r of p.walkable)if(!r.forbidden&&(!p.fundamental||r.minZ>p.fundamental.minZ))slab(slate,r,-.19,.38);
   for(const r of p.rooms)slab(r.kind==="library"||r.kind==="archive"||r.kind==="mezzanine"?wood:r.kind==="lab"||r.kind==="health"?stone:warm,r,.013,.025);
   const hall=p.walkable[0];for(const side of [-1,1])box(brass,side*2.95,.028,(hall.minZ+hall.maxZ)/2,.07,.025,hall.maxZ-hall.minZ);
   for(let z=hall.minZ+1;z<hall.maxZ-1;z+=3.4)box(dark,0,.032,z,.72,.026,.72,0,Math.PI/4);
@@ -454,7 +480,7 @@ export function makeAcademicSector(scene,id,state={}){
   // Floors have masonry, a shadow-line border and a recurring eight-point
   // academy motif. All remain flat geometry, never collision obstacles.
   for(const r of p.rooms){
-    if(r.kind==="mezzanine")continue;
+    if(r.kind==="mezzanine"||r.kind==="detention")continue;
     border(r,dark,.73);border(r,brass,.91,.065);
     for(const sx of [-1,1])for(const sz of [-1,1]){
       medallion(r.x+sx*((r.maxX-r.minX)*.5-1.16),(r.minZ+r.maxZ)/2+sz*((r.maxZ-r.minZ)*.5-1.16),.58,slate,.076);
@@ -510,6 +536,7 @@ export function makeAcademicSector(scene,id,state={}){
   for(const r of p.rooms){
     const w=r.maxX-r.minX,d=r.maxZ-r.minZ,north=r.minZ-.01,centerZ=(r.minZ+r.maxZ)/2;
     const legacyD=r.monumental?r.maxZ-r.monumental.legacyMinZ:d;
+    if(r.kind==="detention")continue;
     if(r.kind==="banquet"){
       // Principal facing is the outer north wall, so the near cutaway
       // remains low and the walking space is visible from the normal camera.
@@ -538,7 +565,7 @@ export function makeAcademicSector(scene,id,state={}){
       // Decorative gallery above the ground-level walk mesh. Existing
       // mezzanine remains a separately loaded, authorized stair transition.
       backdrop=true;
-      box(stone,r.x,3.2,north,w,3.4,.30);
+      if(p.forbidden){for(const sign of [-1,1])box(stone,r.x+sign*(w/2+2.05)/2,3.2,north,w/2-2.05,3.4,.30);box(stone,r.x,4.03,north,4.10,1.75,.30);box(brass,r.x,3.13,north+.15,4.3,.15,.38);for(const sign of [-1,1])box(wood,r.x+sign*1.95,1.54,north+.12,.25,3.08,.38);}else box(stone,r.x,3.2,north,w,3.4,.30);
       for(const side of [-1,1]){
         // The upper walkway is carried by the existing exterior wall and
         // visible, overhead timber ribs; no columns project into navigation.
@@ -564,6 +591,14 @@ export function makeAcademicSector(scene,id,state={}){
         }
         box(brass,x,2.56,north+.20,span,.08,.31);
       }
+      // Original hidden index hinged shelf. Its closed face occupies the
+      // already-solid rear wall; after the Guardian clue the shelf is parked
+      // beside the traversable opening (no fabricated collision passage).
+      const hiddenShelfX=p.forbidden?4.3:0;
+      box(dark,hiddenShelfX,1.38,north+.13,3.9,2.7,.20);
+      for(const sx of [-1,1])box(wood,hiddenShelfX+sx*1.87,1.37,north+.26,.14,2.7,.27);
+      for(let level=0;level<4;level++){const y=.20+level*.63;box(wood,hiddenShelfX,y,north+.29,3.85,.10,.27);for(let i=0;i<9;i++)panel(tones[(i+level)%tones.length],hiddenShelfX-1.64+.41*i,y+.32,north+.44,.32,.45,Mesh.BACKSIDE);}
+      box(brass,hiddenShelfX,2.76,north+.25,4.07,.12,.34);
       box(wood,r.x,3.04,north+.93,w-.6,.26,1.56);
       box(brass,r.x,4.09,north+1.69,w-.64,.12,.12);
       for(let n=0;n<30;n++)box(brass,r.minX+.55+n*(w-1.1)/29,3.58,north+1.69,.08,.96,.08);
@@ -700,7 +735,7 @@ export function makeAcademicSector(scene,id,state={}){
     }
   }
   for(const r of p.rooms){
-    if(["banquet","library","mezzanine"].includes(r.kind))continue;
+    if(["banquet","library","mezzanine","detention"].includes(r.kind))continue;
     const icon=iconSet[r.kind]??"diamond",m=iconTint[icon]??cloth;
     let signature=0;for(const c of r.id)signature=(Math.imul(signature,31)+c.charCodeAt(0))>>>0;
     // Low wall is preserved. Signboard pigmented inset projects no more than
@@ -733,7 +768,7 @@ export function makeAcademicSector(scene,id,state={}){
     box(brass,d.x,3.22,d.z,d.axis==="z"?d.width+.45:.49,.10,d.axis==="x"?d.width+.45:.49);
     // Crown springs from the original lintel ends rather than floating.
     // Its stone voussoirs span the full portal and do not reduce headroom.
-    for(const side of [-1,1])for(let n=0;n<4;n++){
+    if(d.roomId!==DETENTION_ROOM)for(const side of [-1,1])for(let n=0;n<4;n++){
       const a=n*Math.PI/8,b=(n+1)*Math.PI/8,rad=d.width*.50,archH=d.width>4?.86:.55;
       const q=(Math.cos(a)+Math.cos(b))*.5*rad*side,y=3.23+(Math.sin(a)+Math.sin(b))*.5*archH;
       const span=Math.hypot((Math.cos(a)-Math.cos(b))*rad,(Math.sin(a)-Math.sin(b))*archH);
@@ -789,6 +824,7 @@ export function makeAcademicSector(scene,id,state={}){
   const artByRoom=Object.fromEntries(p.rooms.map(r=>[r.id,new Set()]));
   const mark=(r,kind)=>{if(r)artByRoom[r.id].add(kind);};
   const roomFor=f=>p.rooms.find(r=>contain(r,f.x,f.z));
+  for(const r of p.rooms.filter(r=>r.kind==="detention")){box(wood,r.x,.99,r.minZ+.23,2.6,1.1,.14);box(ivory,r.x,.99,r.minZ+.32,2.35,.88,.035);mark(r,"manual-discipline-rules-plaque");}
   for(const r of p.rooms.filter(r=>r.kind==="banquet")){mark(r,"l8-leaded-five-lancet-glass");mark(r,"l8-open-vault-rib-brass-trim");}
   const propCount=new Map();
   const disciplinePalette={stone,slate,warm,dark,wood,brass,cloth,ivory,wine,leaf,glow};
@@ -992,6 +1028,7 @@ export function makeAcademicSector(scene,id,state={}){
   // In each room, choose hero furniture by its existing prop index rather
   // than by an added interaction/collider. The rest remain functional.
   for(const f of p.props){
+    if(f.detentionFurniture)continue; // independently culled, manually modelled fixture kit
     const {x,z,w,d,h}=f,r=roomFor(f),rid=r?.id??"",kind=r?.kind??"";
     const key=rid+":"+f.kind,i=propCount.get(key)??0;propCount.set(key,i+1);
     switch(f.kind){
@@ -1380,6 +1417,7 @@ export function makeAcademicSector(scene,id,state={}){
   // attached to their existing rear wall and a flat compass mosaic. It is
   // not an actionable gate, switch, NPC, or newly invented permission.
   for(const r of p.rooms){
+    if(r.kind==="detention")continue;
     rearAccents(r);
     if(id==="academic-basement"&&["kitchen","storage"].includes(r.kind))basementComposition("l8-basement-stone-arch-reliefs",basementWallParts(r),r);
     if(r.kind==="landing"){
@@ -1475,11 +1513,17 @@ export function makeAcademicSector(scene,id,state={}){
   if(magicEnvelope)batches.push(...magicEnvelope.meshes);
   const basementEnvelope=id==="academic-basement"?mountBasementEnvelope(scene,root,p,stone.diffuseTexture):null;
   if(basementEnvelope)batches.push(...basementEnvelope.meshes);
-  let cutaway=false;
+  let cutaway=false,forbiddenIsolated=false;
   function updateCutaway(camera=scene.activeCamera){
     magicEnvelope?.update(camera);potionEnvelope?.update(camera);
     basementEnvelope?.update(camera);
     if(!cutawayBatches.length||!camera?.position||!camera?.target)return;
+    // An orthographic camera at the -3m lower annex must not be occluded
+    // by the main library's higher floor, gallery and front wall. Geometry
+    // and collision remain intact; only original render batches are hidden.
+    const isolate=!!p.forbidden&&camera.mode===1&&camera.target.z<p.forbidden.lower+.7;
+    if(isolate!==forbiddenIsolated){forbiddenIsolated=isolate;for(const batch of batches)batch.setEnabled(!isolate);if(!isolate){cutaway=false;for(const batch of cutawayBatches)batch.setEnabled(true);}}
+    if(isolate)return;
     const hide=camera.position.z<camera.target.z-.5;
     if(hide===cutaway)return;cutaway=hide;
     for(const batch of cutawayBatches)batch.setEnabled(!hide);

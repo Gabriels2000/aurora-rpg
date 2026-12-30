@@ -413,7 +413,7 @@ export function mountSchoolPopulation(scene,parent,{blocked,area="ground",getClo
     const current=schoolClock(getClock()),key=`${current.day}:${current.block}`;
     if(key!==clockKey||registeredKey!==current.registered){
       clockKey=key;registeredKey=current.registered;engaged=null;const peopleByArea=new Map();
-      seatOccupants=facultySeats.filter(a=>a.person&&staffMealDuty(a.person,current,current.registered));const seatedIds=new Set(seatOccupants.map(a=>a.person.id));
+      seatOccupants=facultySeats.filter(a=>a.person&&!validServices.some(r=>r.detentionSupervisor&&r.serviceId===a.person.id)&&staffMealDuty(a.person,current,current.registered));const seatedIds=new Set(seatOccupants.map(a=>a.person.id));
       for(const route of candidates){const routeArea=route.area||area;if(!peopleByArea.has(routeArea))peopleByArea.set(routeArea,residentCandidates(students,faculty,current,routeArea).filter(p=>!excluded.has(p.person.id)&&!seatedIds.has(p.person.id)));}
       // Reserve requested teacher/student slots before generic circulation draws from the list.
       const assigned=new Map();

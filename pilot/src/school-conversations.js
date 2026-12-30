@@ -3,7 +3,7 @@
 export function citizenActors(active){
  return (active||[]).filter(a=>a?.person?.name&&Number.isFinite(a.x)&&Number.isFinite(a.z)).map(a=>({
   id:"school-citizen-"+a.person.id,personId:a.person.id,label:a.person.name,kind:a.person.kind,role:a.person.role??null,
-  house:a.person.house??null,year:a.person.year??null,x:a.x,z:a.z,radius:1.55,
+  house:a.person.house??null,year:a.person.year??null,x:a.x,z:a.z,radius:a.route?.detentionSupervisor===true?2.10:1.55,
   routine:a.routine,subject:a.duty?.subject??null,routeId:a.route?.id??null,roomId:a.route?.roomId??null,teaching:a.duty?.activity==="teaching"&&a.route?.teachingSubject===a.duty?.subject
  }));
 }

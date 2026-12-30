@@ -8,6 +8,7 @@ import {Scene,NullEngine,ArcRotateCamera,Vector3} from "@babylonjs/core";
 import {academicPlan,academicLocation,academicBlocked,makeAcademicSector} from "./src/academic-sectors.js";
 import {galleryHeight} from "./src/scales/fundamental.js";
 import {firstStations} from "./src/scales/plans.js";
+import {fundamentalFixtures,fundamentalFixtureFootprint} from "./src/scales/fundamental-fixtures.js";
 import {grantAcademicAccess,emptyAcademicAccess,academicStateFromSave} from "./src/academic-access.js";
 import {validatePortableJourney} from "./src/journey.js";
 const id="academic-floor-4",base={version:1,questStep:6,registration:5,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],actionDay:2,actionBlockIndex:0,arrivalDayClosed:true};
@@ -34,6 +35,7 @@ for(const [a,b] of queue)for(const [x,z] of [[a-1,b],[a+1,b],[a,b-1],[a,b+1]]){
  const key=x+","+z;
  if(!seen.has(key)&&!blocked(x*.25,z*.25)){queue.push([x,z]);seen.add(key);}
 }
+const notes=plan.actors.filter(a=>a.kind==="scale-station").map(a=>a.message);assert.equal(new Set(notes).size,5);assert(notes.every(n=>n.length>140&&n.includes("não concede habilidades")));
 for(const a of plan.actors.filter(a=>a.kind?.startsWith("scale-"))){
  assert(seen.has(Math.round(a.x*4)+","+Math.round(a.z*4)),a.id);
  assert.equal(academicLocation(id,a.x,a.z,plan).id,area.id);
@@ -50,6 +52,12 @@ for(let n=0;n<=48;n++){
  const z=area.z-n*.25;assert(!blocked(-14,z));assert.equal(galleryHeight(area,-14,z),n*.125);
 }
 assert(seen.has("-56,"+Math.round((area.z-14)*4)));
+for(const f of fundamentalFixtures){
+  assert(blocked(f.x,area.z+f.z),f.id);
+  const {w,d}=fundamentalFixtureFootprint(f),targets=[[f.x+w/2+.65,area.z+f.z],[f.x-w/2-.65,area.z+f.z],[f.x,area.z+f.z+d/2+.65],[f.x,area.z+f.z-d/2-.65]];
+  assert(targets.some(([x,z])=>seen.has(Math.round(x*4)+","+Math.round(z*4))),f.id+" has reachable side");
+}
+for(let dz=-9;dz<17;dz+=.25)if(Math.abs(dz)>1.25)assert(!blocked(1.65,area.z+dz),"central aisle remains clear");
 const engine=new NullEngine(),scene=new Scene(engine);
 new ArcRotateCamera("cam",1.2,1.3,3.55,Vector3.Zero(),scene);
 const world=makeAcademicSector(scene,id,state),prior=scene.meshes.length;

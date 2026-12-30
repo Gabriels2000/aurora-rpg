@@ -1,4 +1,8 @@
+import {FORBIDDEN_SECTOR,FORBIDDEN_ROOM,FORBIDDEN_GHOST,FORBIDDEN_IDS,eligibleForbidden,forbiddenNote,forbiddenAction,forbiddenHeight,inForbidden,detectedByPatrol,mountForbiddenLibrary} from "./forbidden-library.js";
+import {DETENTION_ROOM,DETENTION_SECTOR,DETENTION_SUPERVISOR,DETENTION_SUPERVISOR_POINT,emptyDetention,restoreDetention,detentionCoherent,detentionView,detentionSummary,currentDetention,assignDetentionRecord,detentionAction,detentionTaskActor} from "./detention.js";
+import {mountDetentionWorld} from "./detention-world.js";
 import {DEFAULT_PLAYER_NAME,PLAYER_PORTRAIT,restorePlayerName,mountPlayerNameDialog} from "./player-profile.js";
+import {lumenDarkArea,createSustainedLumen} from "./lumen-orb.js";
 import {DISSIPATIO_LIBRARY_SECTOR,dissipatioLibraryLayout,dissipatioLibraryAction,mountDissipatioLibrary} from "./dissipatio-ambient.js";
 import {semesterExamView,semesterExamTeacherAction,semesterExamGrade} from "./year1-semester-exams.js";
 import {createDissipatioSelection} from "./defense-dissipatio-foundation.js";
@@ -558,6 +562,8 @@ function syncMagicLightPolicy(){
  return policy;
 }
 const gameplayLights = new Set([skyFill, sun, ...lanternLights,...experimentalMagicPool]);
+const sustainedLumen=createSustainedLumen(scene,lanternLights,{reducedMotion:window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true});
+function lumenDarkNow(){return lumenDarkArea({sector:activeRoom(),area:currentAreaLocation()?.id,night:actionBlockIndex===12});}
 function enforceLightBudget() {
   // Imported GLBs may contain KHR_lights_punctual entries. Remove them before
   // any imported PBR material is allowed to compile its first shader.
@@ -628,6 +634,7 @@ let selectedHouse = null;
 const sectorManager = new SectorManager();
 let atriumSurfaceId=null,atriumReturn=false,residencePortalReturn=null;
 let playerName=DEFAULT_PLAYER_NAME;
+let detentionProgress=emptyDetention();
 let hall = null, inside = false, garden = null, gardenActive = false, residence = null, residenceHouse = null, registration = 0, prepared = false;
 let academic=null,academicId=null,academicAccess=emptyAcademicAccess();
 let cloister=null,cloisterActive=false,lastCloisterDisposal=null;
@@ -700,11 +707,11 @@ function liveFundamentalGate(){
  if(prior&&prior.key.every((v,i)=>v===key[i]))return prior.value;
  const value=fundamentalAdmitted(narrativeProgress,getNarrativeFacts());fundamentalGateMemo={key,value};return value;
 }
-function getAcademicState(){return academicStateFor(academicAccess,{...academicBaseState(),firstSealEarned:narrativeProgress.research?.seal===true,maintenanceLicensed:hasMaintenanceLicense(narrativeProgress.maintenanceLicense),fundamentalAdmitted:liveFundamentalGate()});}
+function getAcademicState(){return academicStateFor(academicAccess,{...academicBaseState(),firstSealEarned:narrativeProgress.research?.seal===true,maintenanceLicensed:hasMaintenanceLicense(narrativeProgress.maintenanceLicense),fundamentalAdmitted:liveFundamentalGate(),forbiddenLibraryOpen:!!narrativeProgress.forbiddenLibrary});}
 function canVisitCorujal(){return canEnterCorujal(getAcademicState());}
 let cachedPatrolPlan=null,cachedPatrolBoard=null;
 function currentPatrolBoard(){if(academicId!==PATROL_SECTOR||!academic?.plan||!arrivalDayClosed||!narrativeProgress.research?.authorized||!academicAccess.events.includes("orientation-first-year"))return null;if(cachedPatrolPlan!==academic.plan){cachedPatrolPlan=academic.plan;cachedPatrolBoard=patrolBoardActor(academic.plan,isMovementBlocked);}return cachedPatrolBoard;}
-function academicLocalActors(){const board=currentPatrolBoard();const base=board?[...(academic?.actors??[]),board]:academic?.actors??[],continuation=academic?.defensePractice?.continuationActors?.(),visible=continuation===null||continuation===undefined?base:[...base.filter(a=>a.kind!=="defense-practice"),...continuation],actors=academic?.trail?.visible?[...visible,...academic.trail.actors]:visible;return academicId===CORUJAL_PARENT?[...actors,CORUJAL_LINK]:actors;}
+function academicLocalActors(){const board=currentPatrolBoard(),detention=academicId===DETENTION_SECTOR&&detentionTaskActor(detentionProgress);const base=board?[...(academic?.actors??[]),board]:academic?.actors??[],continuation=academic?.defensePractice?.continuationActors?.(),visible=continuation===null||continuation===undefined?base:[...base.filter(a=>a.kind!=="defense-practice"),...continuation],actors=academic?.trail?.visible?[...visible,...academic.trail.actors]:visible;const all=detention?[...actors,detention]:actors;return academicId===CORUJAL_PARENT?[...all,CORUJAL_LINK]:all;}
 function canVisitAcademic(id){return canAccessAcademicSector(id,getAcademicState());}
 const academicLessonByActor=Object.freeze({
   "academic-info-sala_de_magia_i":"y1_magia_01",
@@ -757,6 +764,8 @@ function objective() {
   if(ceremonyActive)return {target:"ceremony-basin",title:"A Bacia da Primeira Luz",detail:"Aproxime-se da Bacia. Reflita sobre "+(3-ceremonyProgress.answers.length)+" pergunta(s) restante(s); depois escolha explicitamente sua casa. Antes da escolha, a saída retorna ao pátio."};
   if(questStep===4&&!hasLocalSector())return {target:"lanterns",...arrivalLumenObjective(litLanterns)};
   if(canVisitCeremony())return {target:"portal",title:"Entre na cerimônia",detail:"As três lanternas foram acesas. Volte ao portal e entre na Câmara da Cerimônia de Seleção, antes da matrícula."};
+  const order=detentionProgress.receipts.length?detentionView(detentionProgress).active:null;
+  if(order)return {target:detentionTaskActor(detentionProgress)?.id??"school-citizen-"+DETENTION_SUPERVISOR,sector:DETENTION_SECTOR,title:"Detenção · "+order.title,detail:"Sala de Detenção, 2º nível. "+(order.status==="queued"?"Apresente-se ao zelador Breno Fendral.":order.step+"/"+order.total+" · "+order.next)};
   const arrivalState={questStep,registration,prepared,selectedHouse,spellUnlocked,litLanterns,arrivalDayClosed};
   if(arrivalComplete(arrivalState)){const next=postArrivalObjective(arrivalState,arrivalDayClosed?currentCampaignGuide():null);if(next)return next;}
   if(academicId)return {target:"academic-stairs",title:"Explore a Academia",detail:"Visite as salas abertas e converse com os pontos de orientação. Retorne à escadaria para seguir outros andares autorizados."};
@@ -783,6 +792,7 @@ try {
     if (questStep === 6 && Number.isInteger(storySave.registration))
       registration = Math.max(0, Math.min(errands.length - 1, storySave.registration));
     selectedHouse = ["Aurora","Raizalta","Brumafria"].includes(storySave.selectedHouse) ? storySave.selectedHouse : null;
+    if(detentionCoherent(storySave.detentionProgress,storySave))detentionProgress=restoreDetention(storySave.detentionProgress,selectedHouse);
     if(questStep===6&&!selectedHouse){questStep=5;registration=0;}
     ceremonyProgress=normalizeCeremonyProgress(storySave.ceremonyProgress,ceremonyState());
     postCeremonyArrivalPending=storySave.postCeremonyArrivalPending===true&&questStep===6&&registration===0&&!!selectedHouse&&spellUnlocked&&litLanterns.length===3&&ceremonyProgress.answers.length===3;
@@ -811,6 +821,13 @@ try {
     arrivalDayClosed=closedReady&&(!!calendarProgress||actionBlockIndex===0||validNight);
     temporusBonded=restoreTemporusBond(verifiedStory(),wallet);
     narrativeProgress=normalizeNarrativeProgress(storySave.narrativeProgress,narrativeFacts({...verifiedStory(),arrivalDayClosed},wallet));
+    // Reconcile a committed, valid library catch if its subsequent discipline
+    // write failed. The authoritative infraction stays in narrative; receipts
+    // are idempotent so refreshing cannot add a second five-point penalty.
+    const catches=narrativeProgress.forbiddenLibrary?.infraction;
+    if(arrivalDayClosed&&registration===5&&selectedHouse&&Number.isInteger(catches)&&catches>=1&&catches<=20){
+      for(let n=1;n<=catches;n++){const result=assignDetentionRecord(detentionProgress,{offenseId:"forbidden-library:attempt-"+n,house:selectedHouse,day:actionDay});if(result.changed)detentionProgress=result.record;}
+    }
     campaignProgress=normalizeCampaignProgress(storySave.campaignProgress,{...verifiedStory(),arrivalDayClosed,narrativeProgress},wallet);
   }
 } catch {}
@@ -1158,7 +1175,7 @@ function renderTodayPanel() {
     const activity = document.createElement("span"); activity.textContent = block.activity;
     item.append(time, activity); return item;
   }));
-  document.getElementById("todaySideQuest").textContent = canVisitGarden()?"Exploração opcional: Jardins e três estufas, acesso pelo pátio.":"Missões secundárias: ainda não há tarefas extras desbloqueadas nesta etapa.";
+  document.getElementById("todaySideQuest").textContent = narrativeProgress.forbiddenLibrary&&narrativeProgress.forbiddenLibrary.stage<5?"Missão opcional · O Índice Desaparecido: "+(narrativeProgress.forbiddenLibrary.retreat?"Retorne à Biblioteca Central pela escadaria.":forbiddenNote(narrativeProgress.forbiddenLibrary).detail):canVisitGarden()?"Exploração opcional: Jardins e três estufas, acesso pelo pátio.":"Missões secundárias: ainda não há tarefas extras desbloqueadas nesta etapa.";
   refreshPremiumDiary();
   renderEndDayStatus();
   lessonUI?.refresh();
@@ -1339,7 +1356,7 @@ function updateStoryUI() {
     questStep === 4 ? step.detail + " (" + litLanterns.length + "/3)" : step.detail;
   document.getElementById("spellState").textContent =
     (spellUnlocked ? "✦ Feitiço aprendido: LUMEN · tecla 1" : "Feitiços: ainda não aprendidos") +
-    (selectedHouse ? " · Casa: " + selectedHouse : "");
+    (selectedHouse ? " · Casa: " + selectedHouse : "") + (selectedHouse&&detentionSummary(detentionProgress).housePointAdjustment[selectedHouse]<0?" · Pontos retirados em detenções: "+(-detentionSummary(detentionProgress).housePointAdjustment[selectedHouse]):"");
   const progress = document.getElementById("questProgress");
   // Arrival and enrollment use independent progress counters. The completed
   // enrollment remains the displayed phase even when returning outdoors.
@@ -1362,7 +1379,7 @@ function updateStoryUI() {
 let progressRestoreComplete = false;
 function storySnapshot(){
   const normalizedAcademic=normalizeAcademicAccess(academicAccess,academicBaseState());
-  return {version:1,playerName,questStep,spellUnlocked,litLanterns,selectedHouse,registration,actionDay,actionBlockIndex,actionMinute,arrivalDayClosed,...(calendarProgress?{calendarProgress}:{}),housingWing,lessonProgress,narrativeProgress,academicAccess:normalizedAcademic,ceremonyProgress,temporusBonded,campaignProgress,...(postCeremonyArrivalPending?{postCeremonyArrivalPending:true}:{}),updatedAt:Date.now()};
+  return {version:1,playerName,detentionProgress,questStep,spellUnlocked,litLanterns,selectedHouse,registration,actionDay,actionBlockIndex,actionMinute,arrivalDayClosed,...(calendarProgress?{calendarProgress}:{}),housingWing,lessonProgress,narrativeProgress,academicAccess:normalizedAcademic,ceremonyProgress,temporusBonded,campaignProgress,...(postCeremonyArrivalPending?{postCeremonyArrivalPending:true}:{}),updatedAt:Date.now()};
 }
 function saveLessonProgress(next){
   if(restoring||!arrivalDayClosed||!arrivalComplete(getDayState())||!isValidLessonProgress(next)||!potionPracticeAuthorized(next,academicAccess.events)||!defensePracticeAuthorized(next,academicAccess.events)||!transfigurationPracticeAuthorized(next,academicAccess.events)||!astronomyPracticeAuthorized(next,academicAccess.events)||!herbologyPracticeAuthorized(next,academicAccess.events)||!historyStudyAuthorized(next,academicAccess.events)||!visualRhythmAuthorized(next,academicAccess.events)||!creatureStudyAuthorized(next,academicAccess.events))return false;
@@ -1566,6 +1583,8 @@ function researchCastTarget(action,result){
 }
 let lastHallDisposal=null, lastGardenDisposal=null, lastResidenceDisposal=null,lastAcademicDisposal=null,lastCeremonyDisposal=null;
 let exteriorLights=null, currentHallLocation=null, roomNoticeUntil=0;
+let forbiddenDarkLights=false;
+function applyForbiddenLighting(dark){if(dark===forbiddenDarkLights)return;forbiddenDarkLights=dark;if(!exteriorLights)return;skyFill.intensity=dark?.46:.93;sun.intensity=dark?.22:.53;scene.ambientColor=dark?new Color3(.11,.135,.18):new Color3(.17,.215,.27);}
 const roomNotice=document.getElementById("roomNotice");
 function updateHallLocation(now,force=false){
   const location=currentAreaLocation();
@@ -1609,6 +1628,7 @@ function placeAtEntrance(enabled,gardenEnabled=false,residenceEnabled=null,acade
 }
 
 function selectNightLantern(){
+  if(sustainedLumen.borrowed)return;
   let nearest=null,best=Infinity;
   for(const light of lanternLights){if(!lanternTargets.some(t=>t.glowLight===light&&t.lit))continue;const d=Math.hypot(light.position.x-player.position.x,light.position.z-player.position.z);if(d<best){best=d;nearest=light;}}
   for(const light of lanternLights){const enabled=light===nearest;if(light.isEnabled()!==enabled)light.setEnabled(enabled);}
@@ -1620,6 +1640,8 @@ function applyResearchNight(){
   selectNightLantern();
 }
 function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnabled=null,cloisterEnabled=false,ceremonyEnabled=false,districtEnabled=null) {
+  sustainedLumen.beforeSectorChange();
+  if(forbiddenDarkLights)applyForbiddenLighting(false);
   magicReviewRuntime?.skip();
   if(panoramaMode)closePanorama();
   hybridCamera?.relinquish("sector-transition");
@@ -1671,7 +1693,13 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
     const sector=makeAcademicSector(scene,academicDestination.id,getAcademicState());
     if(academicDestination.id===CORUJAL_PARENT){const portal=mountCorujalPortal(scene,sector.root),dispose=sector.dispose.bind(sector);sector.dispose=()=>{portal.dispose();return dispose();};}
     const populationBlocked=(x,z)=>academicBlocked(sector.id,x,z,sector.plan),populationRoutes=academicPopulationRoutes(sector.plan,populationBlocked);
-    const serviceRoutes=serviceRoutesFor({sector:sector.id,plan:sector.plan,blocked:populationBlocked,authorized:canVisitAcademic(sector.id)});
+    const serviceRoutes=serviceRoutesFor({sector:sector.id,plan:sector.plan,blocked:populationBlocked,authorized:canVisitAcademic(sector.id),detentionDuty:!!currentDetention(detentionProgress)});
+    if(academicDestination.id===DETENTION_SECTOR){
+      const manualWorld=mountDetentionWorld(scene,sector.root,sector.plan),dispose=sector.dispose.bind(sector),update=sector.updateView?.bind(sector);
+      manualWorld.refresh(detentionProgress);sector.detentionWorld=manualWorld;
+      sector.dispose=()=>{manualWorld.dispose();return dispose();};
+      sector.updateView=(pos,cam)=>{manualWorld.setVisible(pos.x<2&&pos.z>=-8&&pos.z<=8);manualWorld.updateHand(lumenHand?.getAbsolutePosition?.(),player.rotation.y);return update?.(pos,cam);};
+    }
     if(populationRoutes.length||serviceRoutes.length){
       const population=mountSchoolPopulation(scene,sector.root,{area:"academic",routes:populationRoutes,serviceRoutes,facultyFixture:sector.plan.props.find(f=>f.facultyCrescent),blocked:populationBlocked,getClock:()=>({actionDay,actionBlockIndex,registered:arrivalDayClosed&&registration===5}),includeGhost:false,includeFloatingTome:false});
       const dispose=sector.dispose.bind(sector),update=sector.updateView?.bind(sector);sector.lifeStatus=()=>population.snapshot();sector.socialActors=()=>population.socialActors();sector.engageCitizen=(id,pos)=>population.engageCitizen(id,pos);sector.releaseCitizen=()=>population.releaseCitizen();
@@ -1679,6 +1707,12 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
       sector.dispose=()=>{population.dispose();return dispose();};
     }
     refreshArchiveWorld(sector);
+    if(sector.plan.forbidden){
+      const forbidden=mountForbiddenLibrary(scene,sector.root,sector.plan.forbidden,narrativeProgress.forbiddenLibrary);sector.forbiddenLibrary=forbidden;
+      const update=sector.updateView?.bind(sector),dispose=sector.dispose.bind(sector);
+      sector.updateView=(position,camera)=>{update?.(position,camera);forbidden.update(position,scene.activeCamera,performance.now(),narrativeProgress.forbiddenLibrary);};
+      sector.dispose=()=>{forbidden.dispose();return dispose();};
+    }
     if(sector.id===DISSIPATIO_LIBRARY_SECTOR){
       const world=mountDissipatioLibrary(scene,sector.root,dissipatioLibraryLayout(sector.plan,populationBlocked),narrativeProgress.dissipatioLibrary);
       if(world){sector.dissipatioLibrary=world;sector.actors=[...sector.actors,world.actor];
@@ -1818,7 +1852,7 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
     if (hasLocalSector() || activeQualityPreset === "low") { system.stop(); system.reset(); }
     else system.start();
   }
-  scenicGround.set(activeRoom(),localPlan()?.bounds??ARRIVAL_EXTENSION_BOUNDS,isInteriorSector());
+  scenicGround.set(academic?.plan.forbidden?"academic-floor-6-forbidden-depth":activeRoom(),localPlan()?.bounds??ARRIVAL_EXTENSION_BOUNDS,isInteriorSector());
   scene.fogMode = hasLocalSector() || activeQualityPreset==="low" ? Scene.FOGMODE_NONE : Scene.FOGMODE_EXP2;
   scene.clearColor = isInteriorSector() ? new Color4(.042,.066,.102,1) : (gardenActive||cloisterActive||districtId)?new Color4(.065,.14,.17,1):new Color4(.075,.13,.18,1);
   applyResearchNight();
@@ -2428,10 +2462,13 @@ function premiumPanelOpen(){return document.body.classList.contains("story-journ
 // dialogues, settings, transitions and native modals blocking world movement.
 function movementBlockedByUI(){return !!playerVitals.recovery||healthRecoveryPhase==="explanation"||hybridCamera?.transitionBusy||pauseMovement||dialogOpen||restoring||transitionBusy||document.getElementById("technicalHud")?.open===true||Boolean(document.querySelector("dialog[open]"));}
 
-function canCastSpell(){return !playerVitals.recovery&&healthRecoveryPhase!=="explanation"&&!dialogOpen&&!pauseMovement&&!transitionBusy&&!restoring&&todayPanel.hidden&&!document.getElementById("technicalHud")?.open&&!document.querySelector("dialog[open]");}
+function canCastSpell(){if(detentionSummary(detentionProgress).serving){quickSpellUI?.feedback("Detenção: as tarefas devem ser feitas à mão.","blocked");return false;}return !playerVitals.recovery&&healthRecoveryPhase!=="explanation"&&!dialogOpen&&!pauseMovement&&!transitionBusy&&!restoring&&todayPanel.hidden&&!document.getElementById("technicalHud")?.open&&!document.querySelector("dialog[open]");}
 function freeWandCast(spell,message){
   if(lumenFx?.status().active){quickSpellUI?.feedback("Aguarde o gesto anterior terminar.","blocked");return false;}
   const intent=magicIntent(spell,"free",null);if(!intent.ok){quickSpellUI?.feedback(intent.message,"blocked");return false;}
+  if(spell==="lumen"&&lumenDarkNow()){
+    const on=sustainedLumen.toggle(true,spellUnlocked);playLumen(false,spell,null,intent,false);quickSpellUI?.feedback(on?"Lumen sustentado · três orbes acompanham Gabriel. Conjure Lumen novamente sem alvo para apagar.":"Lumen sustentado apagado.");return true;
+  }
   playLumen(false,spell,null,intent,false);quickSpellUI?.feedback(message);return true;
 }
 function castPractice(spell){
@@ -2670,6 +2707,7 @@ function visit(useLight = false) {
   }
 }
 function castLume() {
+  if(nearbyActor?.id===FORBIDDEN_IDS.lamp&&academic?.forbiddenLibrary&&canCastSpell()&&spellUnlocked)return forbiddenIndexDialogue(nearbyActor,"lumen");
   if(inside&&atriumSurfaceId){if(!canCastSpell()||!spellUnlocked)return;return freeWandCast("lumen","Lumen · luz na varinha, sem alvo neste patamar.");}
   if(!canCastSpell())return;
   if(!spellUnlocked)return speak("Lumen ainda não foi aprendido. Converse com Mestra Elowen.","blocked","Feitiço ainda bloqueado");
@@ -2738,6 +2776,7 @@ function ghostDialogue(actor){
   if(!current||current.id!==actor.id){speak("A manifestação se afastou. Aproxime-se para conversar.");return true;}
   const result=observeGhost(narrativeProgress.ghostObservations,getNarrativeFacts(),{type:"observe-ghost",actor:current,room:activeRoom()});
   if(result.changed&&!saveNarrativeProgress({...narrativeProgress,ghostObservations:result.observations})){speak("Não foi possível registrar o relato. Tente novamente.");return true;}
+  if(current.id===FORBIDDEN_GHOST&&eligibleForbidden(getNarrativeFacts())&&forbiddenGhostDialogue(current))return true;
   if(current.id===VOICE_GHOST&&getNarrativeFacts().guardianPage&&ghostVoiceDialogue(current.id))return true;
   speak((result.message||"O relato não está disponível nesta etapa.")+(result.changed?" Relato observado registrado.":""));return true;
 }
@@ -2780,6 +2819,27 @@ function trainingPulseDialogue(actor){
   if(!pulse.start(player.position,true)){speak("Aproxime-se do ponto de treino autorizado.");return;}
   closeDialog();
  });choice.append(button);dialog.insertBefore(choice,document.getElementById("dialogClose"));return true;
+}
+function saveDetentionProgress(next){
+ if(restoring||transitionBusy||!detentionCoherent(next,storySnapshot()))return false;
+ try{if(!saveProgress())return false;localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({...storySnapshot(),detentionProgress:next}));}catch{return false;}
+ detentionProgress=next;academic?.detentionWorld?.refresh(next);updateStoryUI();return true;
+}
+// Called only by a committed, physically detected narrative infraction.
+// Stable offense receipt means a reload or repeated guard interaction never
+// deducts house points twice. No debug/DOM action can assign a penalty.
+function assignDetention(offenseId,type){
+ if(!arrivalDayClosed||registration!==5||!selectedHouse)return {ok:false,changed:false,message:"Detenção disponível após matrícula."};
+ const result=assignDetentionRecord(detentionProgress,{offenseId,type,house:selectedHouse,day:actionDay});
+ if(result.changed&&!saveDetentionProgress(result.record))return {ok:false,changed:false,message:"Não foi possível guardar a consequência disciplinar."};
+ return result;
+}
+function detentionDialogue(actor){
+ const current=actor?.id==="school-citizen-"+DETENTION_SUPERVISOR&&academicId===DETENTION_SECTOR?academic?.engageCitizen?.(DETENTION_SUPERVISOR,player.position):actor;
+ const result=detentionAction(detentionProgress,{actor:current,position:player.position,blocked:isMovementBlocked,room:activeRoom(),registered:arrivalDayClosed&&registration===5});
+ if(!result.handled)return false;if(result.changed&&!saveDetentionProgress(result.record)){speak("Não foi possível guardar a tarefa. Tente novamente.","blocked","Sala de Detenção");return true;}
+ speak(result.message,result.ok?"success":"blocked","Sala de Detenção · Breno Fendral");
+ return true;
 }
 function staffSector(){return gardenActive?garden:academicId?academic:null;}
 function serviceStaffDialogue(actor){
@@ -2962,6 +3022,48 @@ function completePortalArrival(){
 
   return true;
 }
+function forbiddenContext(actor,type,extra={}){
+ return {type,actor,position:player.position,room:activeRoom(),layout:academic?.forbiddenLibrary?.layout,blocked:isMovementBlocked,...extra};
+}
+function saveForbidden(result){return !result.changed||saveNarrativeProgress({...narrativeProgress,forbiddenLibrary:result.record});}
+function forbiddenGhostDialogue(actor){
+ const facts=getNarrativeFacts(),result=forbiddenAction(narrativeProgress.forbiddenLibrary,facts,forbiddenContext(actor,"interact"));
+ speak(result.message,null,"O Índice Desaparecido · Guardião");
+ if(result.offer){const group=document.createElement("div"),button=document.createElement("button");group.id="narrativeChoices";button.type="button";button.id="forbidden-index-"+result.offer;button.textContent=result.offer==="accept"?"Aceitar a investigação clandestina":"Relatar a cota N-17";button.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";
+ button.onclick=()=>{const current=currentGhostController()?.interaction(player.position);if(!dialogOpen||current?.id!==FORBIDDEN_GHOST||activeRoom()!==FORBIDDEN_SECTOR)return;
+   const next=forbiddenAction(narrativeProgress.forbiddenLibrary,getNarrativeFacts(),forbiddenContext(current,result.offer));if(!next.changed||!saveForbidden(next))return speak("Não foi possível registrar a investigação.");
+   if(result.offer==="accept"){closeDialog();lastAcademicDisposal=sectorManager.unload();academic=null;showRoom(false,false,null,FORBIDDEN_SECTOR);}
+   speak(next.message,"success","O Índice Desaparecido");
+ };group.append(button);dialog.insertBefore(group,document.getElementById("dialogClose"));}
+ return true;
+}
+function forbiddenIndexDialogue(actor,type="interact"){
+ const world=academic?.forbiddenLibrary;if(!world||!actor)return false;
+ const facts=getNarrativeFacts(),result=forbiddenAction(narrativeProgress.forbiddenLibrary,facts,forbiddenContext(actor,type));
+ if(!result.handled)return false;
+ if(result.changed){if(type==="lumen"&&!freeWandCast("lumen","Lumen revelou a cota N-17."))return true;if(!saveForbidden(result))return speak("Não foi possível salvar a investigação.");world.refresh(result.record);}
+ if(!result.dissipatio){speak(result.message,result.ok?"success":"blocked","O Índice Desaparecido");return true;}
+ const selection=createDissipatioSelection(),title="Dissipatio Minor · Índice N-17";
+ function render(message){speak(message,null,title);const group=document.createElement("div");group.id="narrativeChoices";group.style.cssText="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px";
+ const snapshot=selection.snapshot(),ref=document.createElement("p");ref.style.gridColumn="1/-1";ref.textContent="Referência "+(snapshot.round+1)+"/2: "+snapshot.definition.reference;group.append(ref);
+ for(const n of snapshot.definition.nodes){const b=document.createElement("button");b.type="button";b.dataset.forbiddenEcho=n.id;b.textContent=n.glyph;b.disabled=snapshot.cleared.includes(n.id);b.style.cssText="min-height:48px;font-size:22px;color:#ffe8bf;background:#18344a;border:1px solid #d9b677;border-radius:8px";b.onclick=()=>{if(!dialogOpen||academic?.forbiddenLibrary!==world)return;
+ const pick=selection.select(n.id);if(!pick.receipt){render(pick.message);return;}closeDialog();queueMicrotask(()=>defensePracticeUI.open(result.pattern,points=>{
+ if(academic?.forbiddenLibrary!==world)return {ok:false,message:"Retorne ao suporte."};const next=forbiddenAction(narrativeProgress.forbiddenLibrary,getNarrativeFacts(),forbiddenContext(actor,"dissipatio",{points,selectionReceipt:pick.receipt}));if(next.changed&&!saveForbidden(next))return {ok:false,message:"Não foi possível salvar."};if(next.changed){world.animateEcho(pick.receipt,performance.now(),next.record);queueMicrotask(()=>speak(next.message,"success",title));}return next;
+ }));};group.append(b);}dialog.insertBefore(group,document.getElementById("dialogClose"));}
+ render(result.message);return true;
+}
+function updateForbiddenPatrol(){
+ const world=academic?.forbiddenLibrary,r=narrativeProgress.forbiddenLibrary;if(!world||!r||movementBlockedByUI())return;
+ const f=world.layout;
+ if(r.retreat&&player.position.z>=f.north+.4){const next=forbiddenAction(r,getNarrativeFacts(),forbiddenContext(null,"retreat"));if(next.changed&&saveForbidden(next))setStatus(next.message);return;}
+ if(r.retreat||player.position.y>-2.85||!inForbidden(f,player.position.x,player.position.z))return;
+ const guard=detectedByPatrol(player.position,world.guards,isMovementBlocked);if(!guard)return;
+ const next=forbiddenAction(r,getNarrativeFacts(),forbiddenContext(null,"caught",{guards:world.guards}));if(next.changed&&saveForbidden(next)){
+  clearDirectionalInput();
+  if(next.record.infraction>r.infraction&&typeof assignDetention==="function")assignDetention("forbidden-library:attempt-"+next.record.infraction);
+  speak(guard.name+" viu Gabriel. "+next.message,"blocked","Advertência · Biblioteca Proibida");
+ }
+}
 function dissipatioLibraryDialogue(actor){
  const world=academic?.dissipatioLibrary;if(!world)return false;
  const context=()=>({layout:world.layout,position:player.position,room:activeRoom(),actorId:actor.id,blocked:isMovementBlocked});
@@ -3013,6 +3115,7 @@ function interact() {
   if(wingTrialDialogue(nearbyActor))return;
   if(bookTrialDialogue(nearbyActor))return;
   if(trainingPulseDialogue(nearbyActor))return;
+  if(detentionDialogue(nearbyActor))return;
   if(serviceStaffDialogue(nearbyActor))return;
   if(socialDialogue(nearbyActor))return;
   if(academicId){
@@ -3057,6 +3160,7 @@ function interact() {
         return speak(result.message,result.practiceCompleted?"success":result.ok?null:"blocked",result.practiceCompleted?"Transfiguração · prática física verificada":result.ok?null:"Prática de Transfiguração");
       }
     }
+    if(actor?.kind==="forbidden-index"&&forbiddenIndexDialogue(actor))return;
     if(actor?.kind==="dissipatio-library"&&dissipatioLibraryDialogue(actor))return;
     if(actor?.kind==="defense-continuation"&&academic?.defensePractice){
       const world=academic.defensePractice,context=()=>({registered:arrivalDayClosed&&arrivalComplete(getDayState()),events:academicAccess.events,actorId:actor.id,room:activeRoom(),position:player.position,layout:world.continuationLayout,isBlocked:isMovementBlocked,spellUnlocked,settled:world.barrierSettled(),dissipatioSettled:world.dissipatioSettled()});
@@ -3403,7 +3507,7 @@ window.addEventListener("keydown", event => {
 lessonUI=mountLessonUI({
   getProgress:()=>lessonProgress,saveProgress:saveLessonProgress,
   available:()=>arrivalDayClosed&&arrivalComplete(getDayState()),
-  canOpen:()=>!pauseMovement&&!dialogOpen&&!restoring&&!transitionBusy&&!document.querySelector("dialog[open]"),
+  canOpen:()=>!detentionSummary(detentionProgress).serving&&!pauseMovement&&!dialogOpen&&!restoring&&!transitionBusy&&!document.querySelector("dialog[open]"),
   clearInput:()=>clearDirectionalInput()
 });
 narrativeUI=mountNarrativeUI({
@@ -3506,7 +3610,7 @@ if (saved && saved.version === 1 && Number.isFinite(saved.x) && Number.isFinite(
   } else if (!saved.room || saved.room === "court") {
     player.position.set(Math.max(-19.2, Math.min(19.2, saved.x)), 0, Math.max(-15.2, Math.min(ARRIVAL_EXTENSION_BOUNDS.maxZ, saved.z)));
   }
-  player.position.y=academicId==="academic-floor-4"?galleryHeight(academic?.plan.fundamental,player.position.x,player.position.z):corujalActive?corujalHeight(player.position.x,player.position.z):inside?(atriumSurfaceId?atriumFirstHeight(atriumSurfaceId,player.position.x,player.position.z)??0:grandStairHeight(player.position.x,player.position.z)):0;
+  player.position.y=academicId===FORBIDDEN_SECTOR?forbiddenHeight(academic?.plan,player.position.x,player.position.z):academicId==="academic-floor-4"?galleryHeight(academic?.plan.fundamental,player.position.x,player.position.z):corujalActive?corujalHeight(player.position.x,player.position.z):inside?(atriumSurfaceId?atriumFirstHeight(atriumSurfaceId,player.position.x,player.position.z)??0:grandStairHeight(player.position.x,player.position.z)):0;
   collider.position.set(player.position.x,player.position.y+.86,player.position.z);
 }
 // Start centered on the authoritative spawn/restored position; subsequent
@@ -3566,7 +3670,7 @@ const ambient=mountAmbientSettings({getState:()=>{
   return {sector,area,hour,occupancy,waterDistance,activeOwls,owlDistance};
 },clearInput:()=>clearDirectionalInput()});
 window.__auroraDebug = {
-  getAmbientStatus(){return ambient?.status()??null;}, player, collider, camera, keys, scene, saveProgress, saveStory, cornerHud,
+  getAmbientStatus(){return ambient?.status()??null;}, getDetentionStatus(){return {...detentionView(detentionProgress),visual:academic?.detentionWorld?.status()??null};}, player, collider, camera, keys, scene, saveProgress, saveStory, cornerHud,
   get schoolEvents() { return schoolEventEngine; },
   setStoryStateForTest(state = {}) {
     questStep = Math.max(0, Math.min(6, Number.isInteger(state.questStep) ? state.questStep : questStep));
@@ -3637,7 +3741,7 @@ window.__auroraDebug = {
   get lastKeyEvent() { return lastKeyEvent; }, get lastPointerEvent() { return lastPointerEvent; }, get activePointers() { return joystickPointerId===null?[]:[[joystickPointerId,{...joystickVector}]]; },
   get room() { return activeRoom(); },
   get registration() { return registration; },
-  getLumenVisual(){return {plays:lumenPlayCount,learning:lumenLearning,visible:!!lumenFx?.root.isEnabled()};},
+  getLumenVisual(){return {plays:lumenPlayCount,learning:lumenLearning,visible:!!lumenFx?.root.isEnabled(),orb:sustainedLumen.status()};},
   getArrivalLumenTeaching(){return arrivalLumenDemo?.status()??{active:false};},
   getClarusVisual(){return {plays:clarusPlayCount,mastered:clarusMastered()};},
   getCastPresentation(){return lumenFx?.status()??null;},
@@ -3693,6 +3797,7 @@ window.__auroraDebug = {
   getDistrictProbe(id,x,z){return {blocked:districtBlocked(id,x,z),bounds:districtById(id)?.plan.bounds??null};},
   getCloisterProbe(x,z){return {blocked:cloisterBlocked(x,z),bounds:cloisterPlan.bounds};},
   getArrivalExtensionStatus(){return arrivalExtension?.snapshot()??null;},
+  getForbiddenLibrary(){const w=academic?.forbiddenLibrary;return {record:narrativeProgress.forbiddenLibrary??null,layout:w?.layout??null,guards:w?.guards.map(g=>({name:g.name,x:g.x,z:g.z,fx:g.fx,fz:g.fz}))??[],flying:w?.flyingStatus?.()??null,height:player.position.y};},
   getAcademicProbe(x,z){return {blocked:!academicId||academicBlocked(academicId,x,z,localPlan()),bounds:academicId?localPlan().bounds:null};},
   getAcademicAccess(){return normalizeAcademicAccess(academicAccess,academicBaseState());},
   getCorujalStatus(){return {active:corujalActive,allowed:canVisitCorujal(),visual:corujal?.stats()??null,height:corujalActive?corujalHeight(player.position.x,player.position.z):null};},
@@ -3802,6 +3907,14 @@ function activeGuideTarget(map){
  }
  if(guidedSector===activeRoom()){guidedSector=null;guideCache=null;}
  const id=step.target;
+ if(activeRoom()===DETENTION_SECTOR&&currentDetention(detentionProgress)){
+  const next=detentionTaskActor(detentionProgress);
+  if(next&&id===next.id)return {...next};
+  if(id==="school-citizen-"+DETENTION_SUPERVISOR){
+   const visible=populationSocialActors().find(a=>a.personId===DETENTION_SUPERVISOR&&a.roomId===DETENTION_ROOM);
+   return visible?{...visible,label:"Breno Fendral · supervisor"}:{id,x:DETENTION_SUPERVISOR_POINT.x-1.35,z:DETENTION_SUPERVISOR_POINT.z,radius:.55,label:"Breno Fendral · supervisor"};
+  }
+ }
  if(inside&&(atriumSurfaceId||Math.abs(player.position.y)>.4)&&id){
    const leg=currentVerticalGuide(null);
    if(leg){return {...leg.path.at(-1),id:"atrium-guide-descent",label:leg.label,verticalPath:leg.path,verticalInteraction:leg.interaction===true};}
@@ -3904,6 +4017,7 @@ function drawAtlas(){
     }
     return entries;
   }):atlasLabels[atlasSector]??Object.values(map.anchors).filter(a=>a.label).map(a=>[a.label,a.x,a.z]);
+  if(map.forbidden)labels.push(["Biblioteca Proibida · subnível",0,(map.forbidden.lower+map.forbidden.back)/2,18]);
   const corujalLabel=atlasSector===CORUJAL_PARENT?[["Corujal",CORUJAL_LINK.x,CORUJAL_LINK.z]]:[];
   const passageLabel=atlasSector==="hall"&&map.anchors?.[PORTRAIT_PASSAGE.id]?[ [PORTRAIT_PASSAGE.label,PORTRAIT_PASSAGE.x,(PORTRAIT_PASSAGE.portraitZ+PORTRAIT_PASSAGE.trophyZ)/2] ]:[];
   const playerPoint=activeRoom()===atlasSector?project(player.position.x,player.position.z):null;
@@ -4256,7 +4370,7 @@ scene.onBeforeRenderObservable.add(() => {
     atriumSurfaceId=null;player.position.x=ATRIUM_BACKUP_FALLBACK.x;player.position.z=ATRIUM_BACKUP_FALLBACK.z;collider.position.x=player.position.x;collider.position.z=player.position.z;
     clearDirectionalInput();
   }
-  player.position.y=academicId==="academic-floor-4"?galleryHeight(academic?.plan.fundamental,player.position.x,player.position.z):corujalActive?corujalHeight(player.position.x,player.position.z):inside?(atriumSurfaceId?atriumFirstHeight(atriumSurfaceId,player.position.x,player.position.z)??0:grandStairHeight(player.position.x,player.position.z)):0;
+  player.position.y=academicId===FORBIDDEN_SECTOR?forbiddenHeight(academic?.plan,player.position.x,player.position.z):academicId==="academic-floor-4"?galleryHeight(academic?.plan.fundamental,player.position.x,player.position.z):corujalActive?corujalHeight(player.position.x,player.position.z):inside?(atriumSurfaceId?atriumFirstHeight(atriumSurfaceId,player.position.x,player.position.z)??0:grandStairHeight(player.position.x,player.position.z)):0;
   collider.position.y=player.position.y+.86;
   // Smoothly keep the protagonist in frame without changing camera rotation,
   // input basis, collision resolution, action-block time, or render quality.
@@ -4290,7 +4404,7 @@ scene.onBeforeRenderObservable.add(() => {
     updateHallLocation(now);
   } else if(corujalActive){corujal?.updateView(player.position,now,camera.position);lanternLights[0].position.set(player.position.x,4.1+player.position.y,player.position.z-1.8);updateHallLocation(now);}
   else if(ceremonyActive){ceremony?.updateView(camera,now);lanternLights[0].position.set(player.position.x,4.1,player.position.z-1.8);updateHallLocation(now);}
-  else if(academicId||residenceHouse){academic?.updateView(player.position,camera.position);if(academic?.trainingPulse?.isActive())academic.trainingPulse.update(player.position,dt,trainingPulseAuthorized(),movementBlockedByUI());if(academic?.bookTrial?.isActive())academic.bookTrial.update(player.position,dt,bookTrialLiveAuthorized(),movementBlockedByUI());if(academic?.wingTrial?.isActive())academic.wingTrial.update(player.position,dt,wingTrialLiveAuthorized(),movementBlockedByUI());residence?.updateView?.(player.position,camera.position);residence?.updateCanopy?.(hybridCamera?.near===true);lanternLights[0].position.set(player.position.x,4.1+player.position.y,player.position.z-1.8);updateHallLocation(now);}
+  else if(academicId||residenceHouse){academic?.updateView(player.position,camera.position);if(academic?.forbiddenLibrary)applyForbiddenLighting(inForbidden(academic.forbiddenLibrary.layout,player.position.x,player.position.z));if(frameCount%8===0&&academic?.forbiddenLibrary)updateForbiddenPatrol();if(academic?.trainingPulse?.isActive())academic.trainingPulse.update(player.position,dt,trainingPulseAuthorized(),movementBlockedByUI());if(academic?.bookTrial?.isActive())academic.bookTrial.update(player.position,dt,bookTrialLiveAuthorized(),movementBlockedByUI());if(academic?.wingTrial?.isActive())academic.wingTrial.update(player.position,dt,wingTrialLiveAuthorized(),movementBlockedByUI());residence?.updateView?.(player.position,camera.position);residence?.updateCanopy?.(hybridCamera?.near===true);lanternLights[0].position.set(player.position.x,4.1+player.position.y,player.position.z-1.8);updateHallLocation(now);}
   else if(districtId){district?.updateView(player.position,camera.position);updateHallLocation(now);}
   else if(cloisterActive){cloister?.updateView(player.position,camera.position);updateHallLocation(now);}
   else if(gardenActive){garden?.updateReserve?.(player.position);garden?.castleMagic?.update(now);garden?.updateServices?.(player.position,now);updateHallLocation(now);}
@@ -4299,13 +4413,24 @@ scene.onBeforeRenderObservable.add(() => {
   const ghostActor=atriumSurfaceId?null:ghostController?.interaction(player.position);
   if(ghostActor&&!(preferredId&&nearbyActor?.id===preferredId)&&(!nearbyActor||Math.hypot(ghostActor.x-player.position.x,ghostActor.z-player.position.z)<Math.hypot(nearbyActor.x-player.position.x,nearbyActor.z-player.position.z)))nearbyActor=ghostActor;
   if(!nearbyActor&&!atriumSurfaceId&&(inside||academicId||residenceHouse||cloisterActive||districtId||gardenActive))nearbyActor=socialActorNearby(populationSocialActors(),player.position,isMovementBlocked);
+  // When reporting for or finishing detention, favor the actual visible
+  // supervising caretaker over unrelated social/door interactions. The tutor
+  // must still be physically nearby, inside the mapped workroom and in sight.
+  if(academicId===DETENTION_SECTOR&&detentionProgress.receipts.length&&currentAreaLocation()?.id===DETENTION_ROOM){
+   const order=currentDetention(detentionProgress);
+   if(order&&!detentionTaskActor(detentionProgress)){
+    const supervisor=socialActorNearby(populationSocialActors().filter(a=>a.personId===DETENTION_SUPERVISOR&&a.roomId===DETENTION_ROOM),player.position,isMovementBlocked);
+    if(supervisor)nearbyActor=supervisor;
+   }
+  }
   if(nearbyActor?.kind==="info"&&!atriumSurfaceId&&(narrativeProgress.yearEncounters?.length===1||academicId==="academic-floor-4")){const candidates=populationSocialActors().filter(actor=>actor.kind==="teacher");const facts=candidates.length?getNarrativeFacts():null;const teacher=socialActorNearby(candidates.filter(actor=>yearEncounterTeacherFocus(narrativeProgress,facts,actor)||fundamentalTeacherOffer(narrativeProgress,facts,actor,activeRoom())),player.position,isMovementBlocked);if(teacher&&teacher.distance<=1.35&&teacher.distance<Math.hypot(nearbyActor.x-player.position.x,nearbyActor.z-player.position.z))nearbyActor=teacher;}
   if(!hasLocalSector()&&actionBlockIndex===12&&narrativeProgress.research?.night){
-    if(frameCount%12===0)selectNightLantern();
+    if(!sustainedLumen.borrowed){if(frameCount%12===0)selectNightLantern();
     const pulse=.9+.25*Math.sin(now*.004);
-    lanternLights.forEach((light,i)=>light.intensity=lanternTargets[i]?.lit?pulse+.12*i:0);
+    lanternLights.forEach((light,i)=>light.intensity=lanternTargets[i]?.lit?pulse+.12*i:0);}
     outdoorResearch?.pulse(now);
   }
+  sustainedLumen.update({dark:sustainedLumen.active&&lumenDarkNow(),authorized:spellUnlocked&&!(sustainedLumen.active&&detentionSummary(detentionProgress).serving),player:player.position,now,blocked:isMovementBlocked,suspended:restoring||transitionBusy||!!playerVitals.recovery});
   const hint=frameHint;
   const promptBlocked=movementBlockedByUI()||!todayPanel.hidden;
   if (promptBlocked) {setUiText(hint,"");setUiDisplay(touchInteract,"none");}

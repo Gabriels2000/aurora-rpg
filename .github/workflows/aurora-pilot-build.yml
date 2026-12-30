@@ -344,6 +344,12 @@ jobs:
             echo "::endgroup::"
           }
           run_gate desktop-webkit-smoke npm run test:browser
+          run_gate lote8-player-profile env AURORA_TEST_URL=http://127.0.0.1:4173 AURORA_CAPTURE_DIR=../artifacts/review/gabriel-profile node test-player-profile-browser.mjs
+          run_gate lote8-lumen-orb env AURORA_TEST_URL=http://127.0.0.1:4173 AURORA_CAPTURE_DIR=../artifacts/review/lumen-orb node test-lumen-orb-browser.mjs
+          run_gate lote8-fundamental-refinement env AURORA_TEST_URL=http://127.0.0.1:4173 AURORA_CAPTURE_DIR=../artifacts/review/fundamental-refinement node test-fundamental-art-browser.mjs
+          run_gate lote8-forbidden-library env AURORA_REQUIRE_DETENTION=1 AURORA_PREVIEW_URL=http://127.0.0.1:4173 AURORA_CAPTURE_DIR=../artifacts/review/forbidden-library node test-forbidden-library-browser.mjs
+          run_gate lote8-manual-detention env AURORA_TEST_URL=http://127.0.0.1:4173 AURORA_CAPTURE_DIR=../artifacts/review/detention node test-detention-browser.mjs
+          run_gate lote8-performance-18 env AURORA_TEST_URL=http://127.0.0.1:4173 AURORA_CAPTURE_DIR=../artifacts/review/performance-18 node test-preview-performance-18.mjs
           run_gate test-residence-browser env RESIDENCE_TEST_URL=http://127.0.0.1:4173 node test-residence-browser.mjs
           run_gate test-residence-wings-browser env RESIDENCE_TEST_URL=http://127.0.0.1:4173 node test-residence-wings-browser.mjs
           run_gate test-residence-wings-touch env RESIDENCE_TEST_URL=http://127.0.0.1:4173 node test-residence-wings-touch.mjs
