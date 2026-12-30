@@ -1,7 +1,8 @@
-import {DEFENSE_CONTINUATION_IDS,DEFENSE_IDENTIFY,defenseContinuationRequiredStep,defenseContinuationLayout,defenseContinuationView,applyDefenseContinuationAction} from "./src/defense-continuation.js";
+import {DEFENSE_CONTINUATION_IDS,DEFENSE_IDENTIFY,DEFENSE_CLARUS,defenseContinuationRequiredStep,defenseContinuationLayout,defenseContinuationView,applyDefenseContinuationAction} from "./src/defense-continuation.js";
 // Test helper: replay geometric samples through the real evaluator, rather
 // than granting the expected action or editing a lesson record.
 import {LESSONS,applyLessonAction as actualAction,lessonRecord,lessonPhysicalRequirement} from "./src/lesson-engine.js";
+import {completeAstronomyFixture} from "./test-astronomy-fixture.mjs";
 import {completeTransfigurationFixture} from "./test-transfiguration-lab-fixture.mjs";
 import {completePotionLabFixture} from "./test-potion-lab-fixture.mjs";
 import {lessonGesture} from "./src/lesson-gesture.js";
@@ -39,9 +40,10 @@ function completeDefenseContinuation(progress,id,required){
  const f=defenseFixture();
  while(defenseContinuationView(progress,id).step<required){
   const view=defenseContinuationView(progress,id),actor=f.continuationLayout.actors.find(a=>a.id===view.next);
-  const common={registered:true,events:f.events,actorId:actor.id,room:DEFENSE_SECTOR,position:actor,layout:f.continuationLayout,isBlocked:f.isBlocked};
+  const common={registered:true,events:f.events,actorId:actor.id,room:DEFENSE_SECTOR,position:actor,layout:f.continuationLayout,isBlocked:f.isBlocked,spellUnlocked:true};
   let result=applyDefenseContinuationAction(progress,common);
   if(id===DEFENSE_IDENTIFY)result=applyDefenseContinuationAction(progress,{...common,type:"classify",answer:["source","manifestation","effect"][view.step]});
+  if(actor.spell)result=applyDefenseContinuationAction(progress,{...common,type:"cast",spell:actor.spell});
   if(result.gestureRequired)result=applyDefenseContinuationAction(progress,{...common,type:"gesture",points:traceSample(result.pattern)});
   if(!result.ok||!result.changed)throw Error("Physical Defense continuation fixture rejected: "+result.message);
   progress=result.progress;
@@ -58,7 +60,7 @@ export function traceSample(pattern){
  return [...dense,pattern.points.at(-1).slice()];
 }
 export function applyLessonAction(progress,id,action){
- const physical=lessonPhysicalRequirement(progress,id);if(physical&&action?.type==="select")progress=physical.kind==="transfiguration"?completeTransfigurationFixture(progress,id):completePotionLabFixture(progress,id);
+ const physical=lessonPhysicalRequirement(progress,id);if(physical&&action?.type==="select")progress=physical.kind==="astronomy"?completeAstronomyFixture(progress,id):physical.kind==="transfiguration"?completeTransfigurationFixture(progress,id):completePotionLabFixture(progress,id);
  const r=lessonRecord(progress,id),s=LESSONS.find(l=>l.id===id)?.stages[r?.stage];
  if(id===DEFENSE_LESSON_ID&&s?.type==="choice"&&action?.type==="select"&&action.id===s.correct&&defenseRequiredStep(r.stage)>0)progress=completeDefensePractice(progress,defenseRequiredStep(r.stage));
  if(DEFENSE_CONTINUATION_IDS.includes(id)&&s?.type==="choice"&&action?.type==="select"&&action.id===s.correct&&defenseContinuationRequiredStep(r.stage)>0)progress=completeDefenseContinuation(progress,id,defenseContinuationRequiredStep(r.stage));

@@ -30,7 +30,7 @@ export const DEFENSE_LESSONS_Y1=[{
   ],"observe")
  ]
 }];
-const continuation=(id,title,prerequisite,stages)=>({id,subjectId:"defesa_mistica",discipline:"Defesa Contra as Artes Místicas",teacher:"Theron Voss",title,year:1,prerequisites:[prerequisite],stages});
+const continuation=(id,title,prerequisite,stages)=>({id,subjectId:"defesa_mistica",discipline:"Defesa Contra as Artes Místicas",teacher:"Theron Voss",title,year:1,prerequisites:Array.isArray(prerequisite)?prerequisite:[prerequisite],stages});
 DEFENSE_LESSONS_Y1.push(
  continuation("y1_defesa_mistica_02","Identificação de efeitos místicos",DEFENSE_LESSON_ID,[
   line("Preparação","Voss: você já reconheceu sinais de proteção. Hoje vamos distinguir três aspectos do mesmo fenômeno nos aparelhos da Sala de Defesa, sem conjurar."),
@@ -63,3 +63,25 @@ DEFENSE_LESSONS_Y1.push(continuation("y1_defesa_mistica_04","Gesto de proteção
  line("Registro no guia","Registre o ensaio guiado, a reprodução independente e o retorno à marca. A última etapa exige a recuperação física."),
  choice("Aplicação prática","Após o exercício, como confirmar a recuperação?",[opt("return","Voltar à marca autorizada e não repetir a conjuração.","Correto: a postura final também foi verificada."),opt("continue","Manter o gesto indefinidamente.","O exercício deve ser encerrado."),opt("touch","Tocar a projeção para testá-la.","Mantenha a distância autorizada.")],"return")
 ]));
+DEFENSE_LESSONS_Y1.push(
+ continuation("y1_defesa_mistica_05","Lumen aplicado à defesa",["y1_defesa_mistica_04","y1_magia_04"],[
+ line("Preparação","Voss: use somente o Lumen já aprendido na chegada. Hoje a luz serve para observar inscrições em placas didáticas, não para atacar ou dissipar."),
+ line("Introdução","Uma inscrição precisa de iluminação para ser examinada. Lumen ilumina; não muda a natureza da manifestação nem concede proteção."),
+ line("Demonstração","Aproxime-se da inscrição A e use Lumen pelo seletor de feitiços. Depois faça o mesmo na inscrição C. A placa B é sua referência sem intervenção."),
+ choice("Prática acompanhada","Que função a primeira aplicação demonstrou?",[opt("light","Iluminar a inscrição autorizada.","Correto: a luz permite observar."),opt("damage","Danificar uma manifestação.","Lumen não é ataque."),opt("shield","Formar uma barreira pessoal.","Não foi concedida proteção pessoal.")],"light"),
+ choice("Exercício individual","O que deve ocorrer na segunda placa?",[opt("repeat","Iluminação do mesmo tipo, sem alterar o alvo.","Correto: preserve a função de Lumen."),opt("clear","Dissipação do suporte.","Esse efeito não pertence a Lumen."),opt("launch","Aplicação em todos os objetos.","Somente a placa autorizada.")],"repeat"),
+ line("Correção e feedback","Voss: compare as duas inscrições iluminadas com a terceira, que permanece intacta."),
+ line("Registro no guia","Registre as duas aplicações reais e observe a placa B sem conjuração."),
+ choice("Aplicação prática","O que permite concluir esta observação?",[opt("compare","Comparar a placa de referência intacta.","Correto: não se alterou a referência."),opt("light","Iluminar também a referência.","A referência deve ficar intacta."),opt("remove","Remover os sinais da placa.","Lumen não remove inscrições.")],"compare")
+ ]),
+ continuation("y1_defesa_mistica_06","Clarus e reconhecimento de sinais",["y1_defesa_mistica_05","y1_magia_10"],[
+ line("Preparação","Voss: somente utilize Clarus depois de dominar a décima aula de Magia. Se ainda não concluiu o estudo, retorne à disciplina de Magia."),
+ line("Introdução","Clarus permite reconhecer contornos de inscrições autorizadas. Nitidez não é prova automática de significado nem abertura de um selo."),
+ line("Demonstração","Aplique Clarus pelo seletor na inscrição B e depois na A. Compare com a inscrição C, que permanecerá sem nova aplicação."),
+ choice("Prática acompanhada","O que indicou o primeiro uso de Clarus?",[opt("contour","O contorno da inscrição tornou-se nítido.","Correto: é reconhecimento."),opt("seal","O selo de acesso foi aberto.","Não há selo neste exercício."),opt("attack","Uma manifestação sofreu dano.","Clarus não é ataque.")],"contour"),
+ choice("Exercício individual","O que observar na segunda inscrição?",[opt("recognize","Os limites do sinal e suas diferenças de forma.","Correto: compare o que realmente vê."),opt("invent","Um significado completo sem evidência.","A nitidez não basta para interpretar."),opt("all","Todos os sinais da academia.","A prática é local.")],"recognize"),
+ line("Correção e feedback","Voss: a comparação de contornos não concede nova magia, e o terceiro suporte deve permanecer intacto."),
+ line("Registro no guia","Registre as duas aplicações e examine a inscrição C sem usar Clarus."),
+ choice("Aplicação prática","Qual conclusão respeita a função de Clarus?",[opt("observe","Reconhecer diferenças sem extrapolar o significado.","Correto: a interpretação exige outras evidências."),opt("grant","Desbloquear a dissipação.","Dissipação não foi ensinada."),opt("unlock","Abrir uma passagem selada.","Não existe autorização para isso.")],"observe")
+ ])
+);

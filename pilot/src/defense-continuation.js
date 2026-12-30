@@ -1,9 +1,10 @@
 // Defense 02/03 build on the same three physical devices. No combat,
 // HP penalty, spell unlock, new room or authority is created here.
 import {evaluateLessonGesture} from "./lesson-gesture.js";
+export const DEFENSE_LUMEN="y1_defesa_mistica_05",DEFENSE_CLARUS="y1_defesa_mistica_06";
 export const DEFENSE_PROTECTION="y1_defesa_mistica_04";
 export const DEFENSE_IDENTIFY="y1_defesa_mistica_02",DEFENSE_STANCE="y1_defesa_mistica_03";
-export const DEFENSE_CONTINUATION_IDS=Object.freeze([DEFENSE_IDENTIFY,DEFENSE_STANCE,DEFENSE_PROTECTION]);
+export const DEFENSE_CONTINUATION_IDS=Object.freeze([DEFENSE_IDENTIFY,DEFENSE_STANCE,DEFENSE_PROTECTION,DEFENSE_LUMEN,DEFENSE_CLARUS]);
 const TOTAL=3,stage=(records,id)=>records?.[id]?.stage??0,need=s=>s>=8?3:s>=5?2:s>=4?1:0;
 const F=Object.freeze;
 const classes=F([{id:"source",label:"Fonte"},{id:"manifestation",label:"Manifestação"},{id:"effect",label:"Efeito"}].map(F));
@@ -24,14 +25,28 @@ const protection=F([
  F({id:"defense-protection-b",fixture:"ward",label:"Placa C · gesto individual",pattern:protectionPattern(false)}),
  F({id:"defense-protection-return",fixture:"ward",label:"Marca C · retorno seguro"})
 ]);
+const lightPractice=F([
+ F({id:"defense-lumen-a",fixture:"demo",label:"Inscrição A · Lumen",spell:"lumen"}),
+ F({id:"defense-lumen-c",fixture:"ward",label:"Inscrição C · Lumen",spell:"lumen"}),
+ F({id:"defense-lumen-check",fixture:"cue",label:"Inscrição B · comparar sem conjurar"})
+]);
+const clarityPractice=F([
+ F({id:"defense-clarus-b",fixture:"cue",label:"Inscrição B · Clarus",spell:"clarus"}),
+ F({id:"defense-clarus-a",fixture:"demo",label:"Inscrição A · Clarus",spell:"clarus"}),
+ F({id:"defense-clarus-check",fixture:"ward",label:"Inscrição C · comparar sem conjurar"})
+]);
+export const defenseInscriptionSpec=id=>[...lightPractice,...clarityPractice].find(item=>item.id===id)??null;
 export const defenseContinuationRequiredStep=s=>s===3?1:s===4?2:s===7?3:0;
 const empty=()=>({version:1,identify:0,stance:0,mistakes:0});
 export function validDefenseContinuation(record,records={}){
- const a=stage(records,DEFENSE_IDENTIFY),b=stage(records,DEFENSE_STANCE),c=stage(records,DEFENSE_PROTECTION);
- if(record===undefined)return need(a)===0&&need(b)===0&&need(c)===0;
- if(!record||typeof record!=="object"||Array.isArray(record)||(Object.keys(record).length!==4&&Object.keys(record).length!==5)||Object.keys(record).some(k=>!["version","identify","stance","mistakes","protection"].includes(k))||record.version!==1||!Number.isInteger(record.identify)||!Number.isInteger(record.stance)||!Number.isInteger(record.mistakes)||record.identify<0||record.identify>3||record.stance<0||record.stance>3||record.mistakes<0||record.mistakes>9999)return false;
+ const a=stage(records,DEFENSE_IDENTIFY),b=stage(records,DEFENSE_STANCE),c=stage(records,DEFENSE_PROTECTION),d=stage(records,DEFENSE_LUMEN),e=stage(records,DEFENSE_CLARUS);
+ if(record===undefined)return need(a)===0&&need(b)===0&&need(c)===0&&need(d)===0&&need(e)===0;
+ if(!record||typeof record!=="object"||Array.isArray(record)||(Object.keys(record).length<4||Object.keys(record).length>7)||Object.keys(record).some(k=>!["version","identify","stance","mistakes","protection","lumen","clarus"].includes(k))||record.version!==1||!Number.isInteger(record.identify)||!Number.isInteger(record.stance)||!Number.isInteger(record.mistakes)||record.identify<0||record.identify>3||record.stance<0||record.stance>3||record.mistakes<0||record.mistakes>9999)return false;
  const p=Object.hasOwn(record,"protection")?record.protection:0;
  if(!Number.isInteger(p)||p<0||p>3||p<need(c)||p>0&&(c<3||b!==8||record.stance!==3))return false;
+ const l=Object.hasOwn(record,"lumen")?record.lumen:0,k=Object.hasOwn(record,"clarus")?record.clarus:0;
+ if(!Number.isInteger(l)||l<0||l>3||l<need(d)||l>0&&(d<3||c!==8||p!==3||stage(records,"y1_magia_04")!==8))return false;
+ if(!Number.isInteger(k)||k<0||k>3||k<need(e)||k>0&&(e<3||d!==8||l!==3||stage(records,"y1_magia_10")!==8))return false;
  return a>=3&&record.identify>=need(a)&&record.stance>=need(b)&&(record.stance===0||b>=3&&a===8&&record.identify===3)&&(record.identify>0||record.stance>0||record.mistakes>0);
 }
 export function recoverDefenseContinuationTheory(progress){
@@ -45,14 +60,18 @@ export function recoverDefenseContinuationTheory(progress){
  else{const b=stage(records,DEFENSE_STANCE);if(b<3)r.stance=0;else if(r.stance<need(b)){records[DEFENSE_STANCE]={stage:3,step:0,mistakes:records[DEFENSE_STANCE].mistakes};r.stance=0;}}
  if(records[DEFENSE_STANCE]?.stage!==8||r.stance!==3)delete records[DEFENSE_PROTECTION];
  else{const c=stage(records,DEFENSE_PROTECTION);if(c>=3){r.protection=count(old?.protection);if(r.protection<need(c)){records[DEFENSE_PROTECTION]={stage:3,step:0,mistakes:records[DEFENSE_PROTECTION].mistakes};r.protection=0;}}}
+ for(const [id,prev,key] of [[DEFENSE_LUMEN,DEFENSE_PROTECTION,"lumen"],[DEFENSE_CLARUS,DEFENSE_LUMEN,"clarus"]]){
+  const previousKey=key==="lumen"?"protection":"lumen";if(records[prev]?.stage!==8||r[previousKey]!==3){delete records[id];continue;}
+  const a=stage(records,id);if(a>=3){r[key]=count(old?.[key]);if(r[key]<need(a)||key==="clarus"&&stage(records,"y1_magia_10")!==8||key==="lumen"&&stage(records,"y1_magia_04")!==8){records[id]={stage:3,step:0,mistakes:records[id].mistakes};r[key]=0;}}
+ }
  return {...rest,records,...(validDefenseContinuation(r,records)?{defenseContinuation:r}:{})};
 }
 export function defenseContinuationView(progress,id){
  const valid=validDefenseContinuation(progress?.defenseContinuation,progress?.records),r=valid?(progress?.defenseContinuation??empty()):empty();
- const identify=id===DEFENSE_IDENTIFY,known=DEFENSE_CONTINUATION_IDS.includes(id),protect=id===DEFENSE_PROTECTION,step=identify?r.identify:protect?(r.protection??0):r.stance,s=stage(progress?.records,id),items=identify?identification:protect?protection:stances;
+ const identify=id===DEFENSE_IDENTIFY,known=DEFENSE_CONTINUATION_IDS.includes(id),protect=id===DEFENSE_PROTECTION,light=id===DEFENSE_LUMEN,clarity=id===DEFENSE_CLARUS,step=identify?r.identify:protect?(r.protection??0):light?(r.lumen??0):clarity?(r.clarus??0):r.stance,s=stage(progress?.records,id),items=identify?identification:protect?protection:light?lightPractice:clarity?clarityPractice:stances;
  const ready=known&&s>=3&&s<8;
  return {id,ready,step,total:TOTAL,done:step===TOTAL,mistakes:r.mistakes,next:step<TOTAL?items[step].id:null,
- objective:!ready?"Conclua a introdução da aula no caderno.":step===TOTAL?"Prática física confirmada; conclua o caderno.":protect?["Trace o gesto guiado na placa A.","Reproduza o gesto sem guia na placa C.","Retorne à marca C e confirme a postura de repouso."][step]:identify?"Observe o objeto "+String.fromCharCode(65+step)+" e classifique o que realmente foi indicado.":"Posicione-se na marca "+String.fromCharCode(65+step)+" e observe o alvo mantendo a distância."};
+ objective:!ready?"Conclua a introdução da aula no caderno.":step===TOTAL?"Prática física confirmada; conclua o caderno.":light?["Use Lumen na inscrição A.","Use Lumen na inscrição C.","Examine a inscrição B que ficou intacta."][step]:clarity?["Use Clarus na inscrição B após o domínio canônico.","Use Clarus na inscrição A.","Compare a inscrição C sem conjurar."][step]:protect?["Trace o gesto guiado na placa A.","Reproduza o gesto sem guia na placa C.","Retorne à marca C e confirme a postura de repouso."][step]:identify?"Observe o objeto "+String.fromCharCode(65+step)+" e classifique o que realmente foi indicado.":"Posicione-se na marca "+String.fromCharCode(65+step)+" e observe o alvo mantendo a distância."};
 }
 export function activeDefenseContinuation(progress){
  return DEFENSE_CONTINUATION_IDS.find(id=>defenseContinuationView(progress,id).ready)??null;
@@ -68,18 +87,23 @@ export function defenseContinuationLayout(defenseLayout,isBlocked){
   if(!inside(room,p,.5)||isBlocked(p.x,p.z)||!lineClear(p,approach,isBlocked))return null;
   marks.push(F({...p,id:d.id,kind:"defense-continuation",label:d.label,roomId:room.id,radius:.58,lesson:DEFENSE_STANCE,fixture:d.fixture,target:F(target),approach:F(approach),minDistance:d.offset-.52,maxDistance:d.offset+.52}));}
  const guards=protection.map((d,i)=>F({...((i===2?marks:identify)[i===0?0:2]),id:d.id,lesson:DEFENSE_PROTECTION,label:d.label,pattern:d.pattern}));
- return F({room,identify:F(identify),marks:F(marks),guards:F(guards),actors:F([...identify,...marks,...guards])});
+ const inscriptions=(items,lesson)=>items.map(d=>{
+  const f=defenseLayout[d.fixture],i=identification.findIndex(a=>a.fixture===d.fixture),a=identify[i],zSign=f.z+f.d*.5-.08;
+  return F({...a,id:d.id,lesson,label:d.label,spell:d.spell??null,target:F({x:f.x,y:f.h+.215,z:zSign+.043})});
+ });
+ const light=inscriptions(lightPractice,DEFENSE_LUMEN),clarity=inscriptions(clarityPractice,DEFENSE_CLARUS);
+ return F({room,identify:F(identify),marks:F(marks),guards:F(guards),light:F(light),clarity:F(clarity),actors:F([...identify,...marks,...guards,...light,...clarity])});
 }
 export function defenseContinuationActors(progress,layout){
  const id=activeDefenseContinuation(progress);if(!id)return null;
  const view=defenseContinuationView(progress,id),actor=layout?.actors.find(a=>a.id===view.next);
  return actor?[actor]:[];
 }
-export function applyDefenseContinuationAction(progress,{registered=false,events=[],actorId,room,position,layout,isBlocked,type="interact",answer,points}={}){
+export function applyDefenseContinuationAction(progress,{registered=false,events=[],actorId,room,position,layout,isBlocked,type="interact",answer,points,spell,spellUnlocked=false}={}){
  const actor=layout?.actors.find(a=>a.id===actorId);if(!actor)return {handled:false,changed:false,progress};
  const fail=(message,extra={})=>({handled:true,ok:false,changed:false,progress,message,...extra});
  const id=actor.lesson,view=defenseContinuationView(progress,id);
- if(!registered||stage(progress?.records,"y1_defesa_mistica_01")!==8||progress?.defensePractice?.step!==6||id===DEFENSE_STANCE&&(stage(progress?.records,DEFENSE_IDENTIFY)!==8||progress.defenseContinuation?.identify!==3)||id===DEFENSE_PROTECTION&&(stage(progress?.records,DEFENSE_STANCE)!==8||progress.defenseContinuation?.stance!==3)||!events.includes("defense-orientation")||room!=="academic-floor-3"||!view.ready||activeDefenseContinuation(progress)!==id||!validDefenseContinuation(progress?.defenseContinuation,progress?.records))return fail("Conclua as aulas anteriores e obtenha a orientação de Defesa.");
+ if(!registered||stage(progress?.records,"y1_defesa_mistica_01")!==8||progress?.defensePractice?.step!==6||id===DEFENSE_STANCE&&(stage(progress?.records,DEFENSE_IDENTIFY)!==8||progress.defenseContinuation?.identify!==3)||id===DEFENSE_PROTECTION&&(stage(progress?.records,DEFENSE_STANCE)!==8||progress.defenseContinuation?.stance!==3)||id===DEFENSE_LUMEN&&(stage(progress?.records,DEFENSE_PROTECTION)!==8||progress.defenseContinuation?.protection!==3)||id===DEFENSE_CLARUS&&(stage(progress?.records,DEFENSE_LUMEN)!==8||progress.defenseContinuation?.lumen!==3)||!events.includes("defense-orientation")||room!=="academic-floor-3"||!view.ready||activeDefenseContinuation(progress)!==id||!validDefenseContinuation(progress?.defenseContinuation,progress?.records))return fail("Conclua as aulas anteriores e obtenha a orientação de Defesa.");
  if(!inside(layout.room,position)||typeof isBlocked!=="function"||isBlocked(position.x,position.z)||Math.hypot(position.x-actor.x,position.z-actor.z)>actor.radius||!lineClear(position,actor,isBlocked))return fail("Aproxime-se fisicamente do ponto autorizado.");
  if(view.done)return fail("Prática já verificada. Retorne ao caderno.");
  if(actorId!==view.next)return fail("Siga a ordem da prática: "+view.objective);
@@ -90,6 +114,14 @@ export function applyDefenseContinuationAction(progress,{registered=false,events
   if(type!=="classify"||!classes.some(c=>c.id===answer))return fail("Escolha uma classificação da prática.");
   if(answer!==task.answer){record.mistakes=Math.min(9999,record.mistakes+1);return {handled:true,ok:false,changed:true,progress:{...progress,defenseContinuation:record},record,message:"Observe novamente o objeto: fonte, manifestação e efeito não são equivalentes. Não há penalidade de HP."};}
   record.identify++;return {handled:true,ok:true,changed:true,completed:record.identify===TOTAL,progress:{...progress,defenseContinuation:record},record,message:task.correct+" Registro "+record.identify+"/3."};
+ }
+ if(id===DEFENSE_LUMEN||id===DEFENSE_CLARUS){
+  const task=defenseInscriptionSpec(actor.id),key=id===DEFENSE_LUMEN?"lumen":"clarus";
+  if(!spellUnlocked||key==="lumen"&&stage(progress?.records,"y1_magia_04")!==8||key==="clarus"&&stage(progress?.records,"y1_magia_10")!==8)return fail("Domine "+(key==="clarus"?"Clarus na décima aula de Magia":"Lumen na chegada")+" antes de usar a inscrição.");
+  if(task.spell){
+   if(type!=="cast"||spell!==task.spell)return fail("Use "+(key==="lumen"?"Lumen":"Clarus")+" com a varinha nesta inscrição autorizada. Nenhum outro efeito foi aplicado.");
+  }else if(type!=="interact")return fail("Esta inscrição é a referência de comparação; observe sem conjurar.");
+  record[key]=view.step+1;return {handled:true,ok:true,changed:true,completed:record[key]===TOTAL,progress:{...progress,defenseContinuation:record},record,cast:task.spell??null,target:actor,message:task.spell?(key==="lumen"?"A inscrição tornou-se visível sob a luz.":"O contorno da inscrição tornou-se nítido.")+" Registro "+record[key]+"/3.":"Comparação confirmada sem alterar a terceira inscrição. Nenhum novo efeito foi desbloqueado."};
  }
  if(id===DEFENSE_PROTECTION){
   const task=protection[view.step];

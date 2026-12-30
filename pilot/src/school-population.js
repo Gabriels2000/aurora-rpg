@@ -1,3 +1,4 @@
+import {CLUB_COOP_ROUTE} from "./club-coop-layout.js";
 import {SERVICE_PALETTES,SERVICE_TEAM_COUNTS,serviceAssignments} from "./service-staff.js";
 import {citizenClearance} from "./lote8-population-clearance.js";
 import {createNpcBodyParts,createNpcArmParts,createNpcBootParts,npcPropPose} from "./lote8-npc-art.js";
@@ -354,7 +355,7 @@ export function mountFloatingTome(scene,parent,{x=-27.8,z=-42,y=2.40}={}){
 }
 // Optional area and custom routes permit future physical sectors. Invalid routes are discarded,
 // rather than letting citizens clip through unverified room plans or doors.
-export function mountSchoolPopulation(scene,parent,{blocked,area="ground",getClock=()=>({}),routes=GROUND_POPULATION_ROUTES,studentsPerYear=DEFAULT_STUDENTS_PER_YEAR,includeGhost=area==="ground",includeFloatingTome=area==="ground",excludedIds=[],serviceRoutes=[]}={}){
+export function mountSchoolPopulation(scene,parent,{blocked,area="ground",getClock=()=>({}),routes=GROUND_POPULATION_ROUTES,studentsPerYear=DEFAULT_STUDENTS_PER_YEAR,includeGhost=area==="ground",includeFloatingTome=area==="ground",excludedIds=[],serviceRoutes=[],getClubPartner=()=>null}={}){
   if(typeof blocked!=="function")throw Error("Population sector requires the actual collision function");
   const candidates=validPopulationRoutes(routes,blocked),validServices=validPopulationRoutes(serviceRoutes,blocked),students=createStudentRoster(studentsPerYear),faculty=createFacultyRoster();
   const root=new TransformNode("População da Academia • "+area,scene);root.parent=parent;
@@ -373,8 +374,9 @@ export function mountSchoolPopulation(scene,parent,{blocked,area="ground",getClo
       for(const route of candidates){const routeArea=route.area||area;if(!peopleByArea.has(routeArea))peopleByArea.set(routeArea,residentCandidates(students,faculty,current,routeArea).filter(p=>!excluded.has(p.person.id)));}
       // Reserve requested teacher/student slots before generic circulation draws from the list.
       const assigned=new Map();
-      const priority=r=>r.preferredId?2:r.role?1:0;
-      for(const route of [...candidates].sort((a,b)=>priority(b)-priority(a))){const list=peopleByArea.get(route.area||area)||[];let i=route.preferredId?list.findIndex(x=>x.person.id===route.preferredId):-1;if(i<0)i=route.role?list.findIndex(x=>x.person.kind===route.role):0;if(i<0)continue;const chosen=list.splice(i,1)[0];if(chosen)assigned.set(route.id,{route,sample:compileRouteSampler(route),person:chosen.person,duty:chosen.duty,walk:0,phase:(hash(chosen.person.id)%628)/100});}
+      const clubPartner=getClubPartner(),preferred=r=>r.id===CLUB_COOP_ROUTE&&clubPartner?clubPartner:r.preferredId;
+      const priority=r=>r.id===CLUB_COOP_ROUTE&&clubPartner?4:r.preferredId?3:r.preferredYear?2:r.role?1:0;
+      for(const route of [...candidates].sort((a,b)=>priority(b)-priority(a))){const list=peopleByArea.get(route.area||area)||[];const wanted=preferred(route);let i=wanted?list.findIndex(x=>x.person.id===wanted):-1;if(i<0&&route.preferredYear)i=list.findIndex(x=>x.person.kind==="student"&&x.person.year===route.preferredYear);if(i<0)i=route.role?list.findIndex(x=>x.person.kind===route.role):0;if(i<0)continue;const chosen=list.splice(i,1)[0];if(chosen)assigned.set(route.id,{route,sample:compileRouteSampler(route),person:chosen.person,duty:chosen.duty,walk:0,phase:(hash(chosen.person.id)%628)/100});}
       byRoute=candidates.map(route=>assigned.get(route.id)).filter(Boolean);
       for(const a of byRoute){a.routine=dailyRoutine(a.person,a.duty,a.route,current);if(a.routine==="converse"&&byRoute.filter(other=>other.route.pair===a.route.pair).length<2)a.routine="read";}
       byRoute.push(...serviceAssignments(validServices,current).map(a=>({...a,sample:compileRouteSampler(a.route),walk:0,phase:(hash(a.person.id)%628)/100})));

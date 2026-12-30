@@ -1070,7 +1070,7 @@ export function makeAcademicSector(scene,id,state={}){
             }
           }else{
             if(rid==="biblioteca_central"&&i===1)disciplineComposition("history-folio",f,r);
-            else book(x,h+.04,z,Math.min(w*.48,.76),Math.min(d*.60,.57));
+            else if(!(id==="academic-floor-8"&&rid==="observatorio_da_torre_norte"&&x<0&&!r.locked))book(x,h+.04,z,Math.min(w*.48,.76),Math.min(d*.60,.57));
             if(kind==="library"||kind==="mezzanine"){
               // Tall lamps in the central library, lower individual atlas
               // stand and reading partition in the gallery.
@@ -1083,7 +1083,8 @@ export function makeAcademicSector(scene,id,state={}){
                 mark(r,"mezzanine-reading-nook");
               }
             }else if(kind==="observatory"){
-              observationComposition(rid==="camara_instrumentos"?"optical-instrument-tray":"observatory-recording-desk",f,r);
+              if(id==="academic-floor-8"&&rid==="observatorio_da_torre_norte"&&x<0&&!r.locked){mark(r,"observatory-recording-desk");mark(r,"physical-orientation-chart");}
+              else observationComposition(rid==="camara_instrumentos"?"optical-instrument-tray":"observatory-recording-desk",f,r);
             }else if(rid.includes("grupo")){
               box(ivory,x-w*.29,h+.07,z,.52,.08,.38);box(ivory,x+w*.29,h+.07,z,.52,.08,.38);
               box(slate,x,h+.16,z+.28,w*.75,.13,d*.29);mark(r,"group-research-workboard");

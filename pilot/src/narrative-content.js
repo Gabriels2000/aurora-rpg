@@ -38,7 +38,7 @@ export const YEAR1_NARRATIVE_DRAFT=Object.freeze({
       m("y1_ch04_night","O pulso antes do silêncio","Aguarde a observação autorizada de Elowen às 21h, após reunir dez sinais, e use Clarus no medalhão.",["nightObserved"],["hallRunes","tenRunes","herbDone","runicDone","researchReviewed"])
     ],[
       m("y1_ch04_portraits","Retratos contraditórios","Escute as duas molduras animadas da Galeria de Retratos e confronte as memórias com a Folha dos primeiros arquitetos no baú da Ala Leste. Registre apenas a divergência comprovada.",["portraitAccountsDone"],["lunFound","architectPage","researchAuthorized"]),
-      m("y1_ch04_classmate","Uma ajuda de confiança","Resolver um desafio cooperativo com autorização de um colega.")
+      m("y1_ch04_classmate","Uma ajuda de confiança","Convide um colega de primeiro ano presente na Galeria de Clubes, alinhe duas placas didáticas com sua referência e confira a correspondência. Elowen pode orientar a variante individual.",["coopDone"],["lunFound","researchAuthorized"])
     ]),
     ch("y1_ch05","Ecos nas estufas",[
       m("y1_ch05_observation","A consulta botânica","Conclua Partes de uma planta (Herbologia 02). Após a observação noturna, examine as folhas e os caules visíveis na Estufa de Ervas.",["botanyObserved"],["nightObserved","herbObservationDone","sylFound"]),
