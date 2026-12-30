@@ -2,7 +2,7 @@ import {notebookEvidenceFigure} from "../lote8-year1-mission-notebook-ui.js";
 import {YEAR1_NARRATIVE_DRAFT} from "../narrative-engine.js";
 import {mountCampaignChecklist} from "../lote8-campaign-ui.js";
 const phaseLabels=Object.freeze({complete:"Concluída",active:"Em andamento",locked:"Bloqueado",available:"Disponível",in_progress:"Em andamento",planned:"Planejada — não jogável"});
-export function mountNarrativeUI({getView,campaignSession=null,canOpen,clearInput,doc=document}){
+export function mountNarrativeUI({getView,campaignSession=null,onFocus,canOpen,clearInput,doc=document}){
   const node=(tag,text,cls)=>{const e=doc.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
   const style=node("style");style.textContent=`
     #storyPanel.is-collapsed #narrativePanel{display:none!important}
@@ -75,6 +75,7 @@ export function mountNarrativeUI({getView,campaignSession=null,canOpen,clearInpu
         const follow=node("button","Acompanhar missão");follow.type="button";follow.dataset.campaignFocus=mission.id;
         follow.addEventListener("click",()=>{const result=checklist.focus(mission.id);
           if(result.ok){
+            onFocus?.();
             for(const b of followButtons){
               const selected=b===follow;b.setAttribute("aria-pressed",String(selected));
               b.textContent=selected?"Acompanhando":"Acompanhar missão";

@@ -1,3 +1,4 @@
+import {classroomDesk,deskPose} from "./classroom-desk.js";
 import {estimateMeshGeometryBytes} from "./geometry-telemetry.js";
 import {FORBIDDEN_SECTOR,FORBIDDEN_ROOM,FORBIDDEN_GHOST,FORBIDDEN_IDS,eligibleForbidden,forbiddenNote,forbiddenAction,forbiddenHeight,inForbidden,detectedByPatrol,mountForbiddenLibrary} from "./forbidden-library.js";
 import {DETENTION_ROOM,DETENTION_SECTOR,DETENTION_SUPERVISOR,DETENTION_SUPERVISOR_POINT,emptyDetention,restoreDetention,detentionCoherent,detentionView,detentionSummary,currentDetention,assignDetentionRecord,detentionAction,detentionTaskActor} from "./detention.js";
@@ -2948,11 +2949,21 @@ function socialDialogue(actor){
     if(nextLesson){
       const choices=document.getElementById("narrativeChoices")??document.createElement("div"),button=document.createElement("button");
       choices.id="narrativeChoices";choices.style.cssText="display:grid;gap:7px;margin:0 0 10px";
-      button.id="scheduledLessonStart";button.type="button";button.dataset.lessonId=nextLesson.id;button.textContent="Iniciar aula presencial · "+site.subject+(site.introductory?" (estação introdutória)":"");
+      button.id="scheduledLessonStart";button.type="button";button.dataset.lessonId=nextLesson.id;button.textContent="Sentar na carteira · "+site.subject+(site.introductory?" (estação introdutória)":"");
       button.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf;text-align:left";
       button.addEventListener("click",()=>{
         const confirmed=dialogOpen&&teaching();if(!confirmed||confirmed.subject!==site.subject)return speak("A aula presencial não está disponível neste local e horário. Consulte a agenda ou o caderno de estudo.");
-        closeDialog();queueMicrotask(()=>lessonUI?.open(nextLesson.id,{teacherName:confirmed.teacher,place:confirmed.label,introductory:confirmed.introductory}));
+        const teacher=sector.engageCitizen(person.personId,player.position);
+        if(!teacher||currentAreaLocation().id!==confirmed.room)return setStatus("Entre na sala e aproxime-se do professor.");
+        const pose=deskPose(player.position,teacher,isMovementBlocked);
+        if(!pose){closeDialog();setStatus("Dê um passo para o lado para abrir a carteira.");return;}
+        closeDialog();
+        if(!residencePoseRig?.begin(pose))return setStatus("Aguarde o fim da animação antes de sentar.");
+        try{
+          const dispose=classroomDesk(scene,pose);
+          seatedClass={site:confirmed,lesson:nextLesson.id,pose,dispose,personId:person.personId,sector};
+          if(!lessonUI.open(nextLesson.id,{teacherName:confirmed.teacher,place:confirmed.label,introductory:confirmed.introductory}))finishClass();
+        }catch(error){finishClass();releaseResidencePose();throw error;}
       });
       if(site.introductory){const note=document.createElement("small");note.textContent="Estação de introdução no Ano 1: "+site.label+". A sala especializada permanece reservada aos anos seguintes.";choices.append(note);}
       choices.append(button);if(!choices.parentElement)dialog.insertBefore(choices,document.getElementById("dialogClose"));
@@ -3511,9 +3522,25 @@ function startClassRoute(site){
   guidedSector=site.sector;guidedClass=site;guideCache=null;
   todayPanel.hidden=true;todayToggle.setAttribute("aria-expanded","false");
   clearDirectionalInput();renderMiniMap();
-  setStatus(site.subject+" · "+site.label+". Procure "+site.teacher+" no horário da aula.");
+  const scheduled=schoolClock({actionDay,actionBlockIndex}).subject===site.subject;
+  setStatus(site.label+" · "+(scheduled?"Fale com "+site.teacher+" e sente-se.":"Confira o horário de "+site.subject+" em Hoje."));
+}
+let seatedClass=null;
+function finishClass(){
+  if(!seatedClass)return;
+  const {dispose,sector}=seatedClass;seatedClass=null;
+  dispose();sector.releaseCitizen?.();releaseResidencePose();clearDirectionalInput();
+}
+function attending(id){
+  const session=seatedClass;
+  if(!session||session.lesson!==id||!residencePoseRig?.active||!arrivalDayClosed||!arrivalComplete(getDayState()))return false;
+  const {site,sector,personId,pose}=session;
+  if(activeRoom()!==site.sector||currentAreaLocation().id!==site.room||Math.hypot(player.position.x-pose.x,player.position.z-pose.z)>.05)return false;
+  const permitted=site.sector==="garden"?canVisitGarden():canAccessAcademicRoom(site.sector,site.room,getAcademicState());
+  return scheduledTeachingSite(sector.engageCitizen(personId,player.position),activeRoom(),schoolClock({actionDay,actionBlockIndex}),permitted)===site;
 }
 lessonUI=mountLessonUI({
+  attending,onLeave:finishClass,
   routeForLesson:lesson=>{
     const site=YEAR1_TEACHING_SITES.find(s=>s.subject===lesson.discipline&&s.teacher===lesson.teacher);
     return site?{label:site.label,start:()=>startClassRoute(site)}:null;
@@ -3526,6 +3553,7 @@ lessonUI=mountLessonUI({
 narrativeUI=mountNarrativeUI({
   getView:getNarrativeView,
   campaignSession,
+  onFocus:()=>{guidedClass=null;guidedSector=null;guideCache=null;campaignGuideCache=null;updateStoryUI();renderMiniMap();},
   canOpen:()=>!pauseMovement&&!dialogOpen&&!restoring&&!transitionBusy&&!document.querySelector("dialog[open]"),
   clearInput:()=>clearDirectionalInput()
 });
@@ -4950,7 +4978,10 @@ let lessonDialogEl = null;
 const renderFrame = () => {
   if (document.hidden || engine.isDisposed) return;
   lessonDialogEl ??= document.getElementById("lessonDialog");
-  if (lessonDialogEl?.open) return;
+  if (lessonDialogEl?.open){
+    if(seatedClass&&!seatedClass.drawn){scene.render();seatedClass.drawn=true;}
+    return;
+  }
   try { scene.render(); }
   catch (error) { window.__auroraRenderError = String(error?.stack || error); setFatalError(error, "Falha durante a renderização do cenário"); }
 };

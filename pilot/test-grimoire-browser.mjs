@@ -51,9 +51,10 @@ try{
   await screenshot(desktop,"grimoire-desktop-discoveries");
   await openTab(desktop,"history");assert((await desktop.locator("#grimPanel").innerText()).includes("leitura provisória contextualizada"));
   await openTab(desktop,"lessons");assert((await desktop.locator("#grimPanel").innerText()).includes("/ 280"));await desktop.locator("[data-curriculum-coverage] summary").click();assert.equal(await desktop.locator("[data-curriculum-subject]").count(),10);assert((await desktop.locator("[data-curriculum-subject=magia]").innerText()).includes("15/28 implementadas"));assert((await desktop.locator("[data-curriculum-coverage]").innerText()).includes("não é uma prova semestral"));assert.deepEqual(await desktop.locator("[data-grim-lesson]").evaluateAll(cards=>cards.map(c=>c.dataset.grimLesson)),LESSONS.map(l=>l.id));
-  const unfinished=desktop.locator(".grim-card").filter({hasText:"Regras do laboratório e segurança"});await unfinished.getByRole("button",{name:"Continuar aula"}).click();
-  await desktop.locator("#lessonDialog").waitFor({state:"visible"});assert(!(await desktop.locator("#book").isVisible()));assert((await desktop.locator("#lessonBody").innerText()).includes("Regras do laboratório e segurança"));
-  await desktop.locator("#lessonDialog .lesson-close").first().click();
+  const unfinished=desktop.locator(".grim-card").filter({hasText:"Regras do laboratório e segurança"});await unfinished.getByRole("button",{name:"Traçar rota para a sala"}).click();
+  await desktop.locator("#book").waitFor({state:"hidden"});
+  assert.equal(await desktop.locator("#lessonDialog").isVisible(),false);
+  assert.equal(await desktop.locator("[data-lesson-attendance]").count(),0);
   await desktop.close();
   const mobileContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
   const mobile=await mobileContext.newPage();observe(mobile);await fixture(mobile);await ready(mobile);
