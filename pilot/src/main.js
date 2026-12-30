@@ -4108,7 +4108,7 @@ preflightGlb("/assets/aurora_protagonist_rig.glb").then(() => SceneLoader.Import
       mesh.receiveShadows = useShadowMap;
       mesh.isPickable = false;
     });
-    mountStudentMotion(scene,player,result.transformNodes,{walk:protagonistWalkGroup,idle:protagonistIdleGroup,cast:protagonistCastGroup},window.matchMedia("(prefers-reduced-motion: reduce)"));
+    mountStudentMotion(scene,player,result.transformNodes,{walk:protagonistWalkGroup,idle:protagonistIdleGroup,cast:protagonistCastGroup,gesture:bend=>lumenFx?.pose?.(bend)},window.matchMedia("(prefers-reduced-motion: reduce)"));
     residencePoseRig=createResidencePoseRig({root:characterRoot,player,nodes:result.transformNodes||[],groups:{idle:protagonistIdleGroup,walk:protagonistWalkGroup,cast:protagonistCastGroup}});
     protagonistLoaded = true;
     if (protagonistIdleGroup) protagonistIdleGroup.start(true);

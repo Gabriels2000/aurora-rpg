@@ -2,16 +2,17 @@ import {Quaternion} from "@babylonjs/core";
 
 // Secondary motion follows the displacement accepted by the collision system.
 // The imported clips own the base pose, including foot placement.
-export function mountStudentMotion(scene,player,nodes,{walk,idle,cast},reduced){
+export function mountStudentMotion(scene,player,nodes,{walk,idle,cast,gesture},reduced){
   const bones=new Map(nodes.map(node=>[node.name,node]));
   const previous=player.position.clone();
-  const rest=new Map();
+  const rest=new Map(),pool=new Map();
   const offset=new Quaternion();
   let yaw=player.rotation.y, drive=0, bank=0, climb=0, time=0;
   function bend(name,pitch,turn,roll){
     const node=bones.get(name), q=node?.rotationQuaternion;
     if(!q)return;
-    rest.set(node,q.clone());
+    if(!pool.has(node))pool.set(node,new Quaternion());
+    rest.set(node,pool.get(node).copyFrom(q));
     Quaternion.RotationYawPitchRollToRef(turn,pitch,roll,offset);
     q.multiplyInPlace(offset);
   }
@@ -21,6 +22,7 @@ export function mountStudentMotion(scene,player,nodes,{walk,idle,cast},reduced){
     const dy=p.y-previous.y, delta=player.rotation.y-yaw;
     previous.copyFrom(p);
     yaw=player.rotation.y;
+    if(cast.isPlaying&&!reduced.matches&&gesture)gesture(bend);
     if(reduced.matches||cast.isPlaying||(!walk.isPlaying&&!idle.isPlaying)||distance>1||Math.abs(dy)>.6){
       drive=bank=climb=0;
       return;
