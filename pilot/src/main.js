@@ -281,6 +281,7 @@ setOrtho();
 const cameraGestureControls=mountCameraControls({
   nearActive:()=>hybridCamera?.near===true,onNearZoom:value=>hybridCamera?.setZoom(value),onLook:(dx,dy)=>hybridCamera?.look(dx,dy),
   canvas,button:document.getElementById("cameraZoom"),
+  zeroReserved:()=>learnedQuickSpells(quickSpellState()).some(spell=>spell.key==="0"),
   allow:()=>!panoramaMode&&!magicReviewRuntime?.active&&!document.querySelector("dialog[open],#aurora-after-courtyard")&&document.getElementById("storyDialog")?.style.display!=="block",
   onZoom:value=>{cameraZoomScale=value;setOrtho();}
 });
@@ -3029,6 +3030,7 @@ touchInteract.addEventListener("click", () => {
 });
 window.addEventListener("keydown", event => {
   if(magicReviewRuntime?.active){if(event.key==="Escape")magicReviewRuntime.skip();event.preventDefault();return;}
+  if(event.defaultPrevented)return; // Camera or another focused control consumed this key.
   if(quickSpellUI?.handleSelectorKey(event))return;
   if (document.getElementById("technicalHud")?.open || !todayPanel.hidden || document.querySelector("dialog[open]") || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName??"")) return;
   if(event.key.toLowerCase()==="q"&&!event.repeat&&!event.ctrlKey&&!event.metaKey){event.preventDefault();quickSpellUI?.open();return;}
@@ -3097,7 +3099,7 @@ function resetJoystick(){
 }
 let lastMovementDebug = {dt:0,paused:pauseMovement,keys:[],input:{right:0,down:0},forward:{x:-Math.SQRT1_2,z:Math.SQRT1_2},right:{x:Math.SQRT1_2,z:Math.SQRT1_2},desired:null,blocked:null,position:{x:player.position.x,z:player.position.z}};
 let lastFrameDebug = {frameCount:0,dt:0,rawDt:0,paused:pauseMovement,dialogOpen:false,visibilityState:document.visibilityState,focused:document.hasFocus(),input:{right:0,down:0},position:{x:player.position.x,z:player.position.z}};
-window.addEventListener("keydown",event=>{const target=event.target;const editing=target instanceof HTMLElement&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));if(editing)return;const key=normalizeMovementKey(event);lastKeyEvent={type:"keydown",code:event.code,key:event.key,normalized:key,repeat:event.repeat,at:performance.now()};if(movementKeys.includes(key)||key===" ")event.preventDefault();if(movementKeys.includes(key)&&movementBlockedByUI())return;keys.add(key);},{capture:true});
+window.addEventListener("keydown",event=>{const target=event.target;const editing=target instanceof HTMLElement&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));if(editing)return;const key=normalizeMovementKey(event);if(key===" "&&target instanceof HTMLElement&&target.closest("button,summary,a[href],[role=button]"))return;lastKeyEvent={type:"keydown",code:event.code,key:event.key,normalized:key,repeat:event.repeat,at:performance.now()};if(movementKeys.includes(key)||key===" ")event.preventDefault();if(movementKeys.includes(key)&&movementBlockedByUI())return;keys.add(key);},{capture:true});
 window.addEventListener("keyup",event=>{const key=normalizeMovementKey(event);lastKeyEvent={type:"keyup",code:event.code,key:event.key,normalized:key,repeat:event.repeat,at:performance.now()};keys.delete(key);},{capture:true});
 const clearDirectionalInput=()=>{keys.clear();resetJoystick();};
 window.addEventListener("blur",clearDirectionalInput);

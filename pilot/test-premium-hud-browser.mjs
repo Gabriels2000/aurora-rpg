@@ -24,7 +24,13 @@ async function layout(page,w,h,touch){
  assert(!overlap(mission,map)&&!overlap(map,save)&&!overlap(map,today)&&!overlap(today,save),JSON.stringify({mission,map,save,today,w,h}));
  if(touch){const stick=await within(page,"#touch",w,h),actions=await within(page,"#actions",w,h);assert(!overlap(stick,actions));}
  for(const id of ["buildCommit","fps","cameraRotate","cameraZoom","quality","assetCredit"])assert.equal(await page.locator("#"+id).isVisible(),false,id);
- assert.equal(await page.locator("#storyProgressCount").innerText(),"5/5");
+ // The closed arrival fixture has moved from enrollment to the campaign.
+ // The real first chapter is complete; the other eleven are not. Verify
+ // the exact counter and accessible phase, not the obsolete enrollment label.
+ assert.equal(await page.locator("#storyProgressCount").innerText(),"1/12");
+ assert.equal(await page.locator("#storyProgressCount").getAttribute("aria-label"),"CAPÍTULOS: 1 de 12 etapas");
+ assert.match(await page.locator("#storySummary").innerText(),/Uma anotação à luz/);
+ assert.match(await page.locator("#questProgress").textContent(),/CAPÍTULOS · 1 \/ 12 CAPÍTULOS/);
  await page.locator("#touchInteract").waitFor({state:"visible"});assert.match(await page.locator("#touchInteract").innerText(),/Mestra Elowen/);
  await shot(page,"premium-hud-"+w+"x"+h);
  await action(page,"#technicalHudToggle",touch);

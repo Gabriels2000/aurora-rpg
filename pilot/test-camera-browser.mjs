@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
 import {waitMovementReady} from "./movement-ready.mjs";
+import {castleMagicFixture} from "./castle-magic-fixture.mjs";
 import {cameraHalfHeight,CAMERA_ZOOM_MIN,CAMERA_ZOOM_MAX} from "./src/camera-controls.js";
 const url=process.env.CAMERA_TEST_URL||"http://127.0.0.1:4205";
 const browser=await chromium.launch({headless:true,...(process.env.AURORA_CHROMIUM_PATH?{executablePath:process.env.AURORA_CHROMIUM_PATH}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--disable-background-timer-throttling","--disable-renderer-backgrounding","--disable-backgrounding-occluded-windows"]});
@@ -40,8 +41,12 @@ try {
  const initial=await state(desktop);near(initial.zoom,1);projection(initial,false);
  await desktop.mouse.move(640,360);await desktop.mouse.wheel(0,-180);await desktop.waitForFunction(()=>window.__auroraDebug.cameraFollowStatus().zoom>1.2);
  const wheeled=await state(desktop);assert(wheeled.top<initial.top);projection(wheeled,false);unchanged(initial,wheeled);
- await desktop.keyboard.press("-");await waitZoom(desktop,wheeled.zoom/1.12);await desktop.keyboard.press("0");await waitZoom(desktop,1);
+ await desktop.keyboard.press("-");await waitZoom(desktop,wheeled.zoom/1.12);await desktop.keyboard.press("0");await waitZoom(desktop,1);assert.notEqual(await desktop.locator("#storyDialog").evaluate(e=>e.style.display),"block","Reset key must not also open an unlearned spell dialogue");
  await setOptions(desktop,true);await desktop.locator("#cameraZoom").click();await waitZoom(desktop,1.25);await desktop.locator("#cameraZoom").click();await waitZoom(desktop,.8);await desktop.locator("#cameraZoom").click();await waitZoom(desktop,1);await setOptions(desktop,false);
+ // Native keyboard activation of the same disclosure must remain available.
+ const beforeSummary=await state(desktop),questBefore=await desktop.evaluate(()=>window.__auroraDebug.getQuestStep());
+ await desktop.locator("#technicalHudToggle").focus();await desktop.keyboard.press("Enter");assert.equal(await desktop.locator("#technicalHud").evaluate(e=>e.open),true);
+ await desktop.keyboard.press("Space");assert.equal(await desktop.locator("#technicalHud").evaluate(e=>e.open),false);await waitZoom(desktop,1);unchanged(beforeSummary,await state(desktop));assert.equal(await desktop.evaluate(()=>window.__auroraDebug.getQuestStep()),questBefore);assert.notEqual(await desktop.locator("#storyDialog").evaluate(e=>e.style.display),"block");
  const beforeRotate=await state(desktop);for(let i=0;i<4;i++)await rotate(desktop);near((await state(desktop)).alpha,beforeRotate.alpha,.01);
  await setOptions(desktop,true);await desktop.locator("#cameraZoom").click();await waitZoom(desktop,1.25);await setOptions(desktop,false);await rotate(desktop);const forward=await basis(desktop);
  await waitMovementReady(desktop);await desktop.keyboard.down("w");try{await waitWalk(desktop,forward);}finally{await desktop.keyboard.up("w");}
@@ -70,5 +75,16 @@ try {
  assert.equal(await mobile.evaluate(()=>window.__auroraDebug.getHallProbe(0,-39).blocked),false);
  assert((await state(mobile)).lag<1.5,"mobile follow lost");
  console.log("CAMERA_MOBILE_HALL_PINCH_CAPS_ROTATION_JOYSTICK_RESIZE_PASS",JSON.stringify({zoom:landscape.zoom,portrait320:"PASS",landscape:"PASS",room:await mobile.evaluate(()=>window.__auroraDebug.room)}));await context.close();
+ // A valid engine-created checkpoint has the tenth spell legitimately mastered.
+ // Its 0 shortcut must cast on an authorized real target, not zoom; Home resets.
+ const mastered=await browser.newPage({viewport:{width:1280,height:720}});record(mastered);
+ const fixture=castleMagicFixture({version:1,room:"hall",x:44.75,z:-37.1});
+ await mastered.addInitScript(({position,story,wallet})=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify(position));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify(story));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify(wallet));},fixture);
+ await mastered.goto(url,{waitUntil:"domcontentloaded"});await ready(mastered,"hall");await waitMovementReady(mastered);
+ await mastered.waitForFunction(()=>window.__auroraDebug.getNearbyActor()==="castle-refectio-reading-disc",null,{timeout:15000});assert.equal(await mastered.evaluate(()=>window.__auroraDebug.getCastleMagicStatus().record),null);
+ await mastered.keyboard.press("+");await waitZoom(mastered,1.12);await mastered.keyboard.press("0");
+ await mastered.waitForFunction(()=>window.__auroraDebug.getCastleMagicStatus().record?.completed.includes("castle-refectio-reading-disc"),null,{timeout:15000});await waitZoom(mastered,1.12);
+ await mastered.locator("#dialogClose").click();await waitMovementReady(mastered);await mastered.keyboard.press("Home");await waitZoom(mastered,1);
+ console.log("CAMERA_LEARNED_ZERO_REFECTIO_REAL_CAST_HOME_ZOOM_RESET_PASS");await mastered.close();
  assert.deepEqual(errors,[]);
 }finally{await browser.close();}
