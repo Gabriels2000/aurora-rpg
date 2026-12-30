@@ -57,10 +57,12 @@ export function creatureArt(scene,parent,material,name,count=1){
      form(s*.149,.825,.37,.208,fox?.364:.255,.16,shade,point,-s*.21);
      form(s*.15,.816,.416,.125,fox?.247:.18,.112,"#ecaaa0",point,-s*.21);
      form(s*.142,.549,.524,.206,.145,.125,rim,small,s*.34);
+     bone("eye",0,.51,.29,s);
      form(s*.109,.64,.562,.109,.11,.071,ink,ball);
      form(s*.108,.642,.589,.066,.076,.028,fox?gold:ice,ball);
      form(s*.108,.644,.602,.023,.059,.016,ink);
      form(s*.096,.66,.612,.019,.021,.014,snow);
+     bone("head",0,.51,.29);
    }
    form(0,.732,.564,.068,.118,.052,fox?snow:ice);
    for(const s of sides)for(const t of sides){
@@ -86,19 +88,23 @@ export function creatureArt(scene,parent,material,name,count=1){
    if(!Number.isFinite(ms)||!mesh.isEnabled()||ms-last<33&&ms>=last)return;
    last=ms;
    const time=ms*.001,stride=walking?Math.sin(time*12):0;
+   const headTurn=(walking?.045:.14)*Math.sin(time*1.7);
+   const blink=Math.max(0,1-Math.abs(time%(name==="raposa"?4.7:3.8)-1.6)/.11);
+   const breath=.012*Math.sin(time*3)+.013*Math.abs(stride);
    for(const {key,start,end,x,y,z,side} of parts){
      if(key==="shell")continue;
      const angle=key==="wing"?side*(.41+.48*Math.sin(time*29+x*4)):
        key==="tail"?(.18+.061*side)*Math.sin(time*2.7-side*.33):
-       key==="leg"?stride*side*.37:key==="head"?.105*Math.sin(time*1.7):0;
+       key==="leg"?stride*side*.37:(key==="head"||key==="eye")?headTurn:0;
      const a=Math.cos(angle),b=Math.sin(angle);
-     const lift=key==="leg"?Math.max(0,stride*side)*.038:key==="chest"||key==="head"?.011*Math.sin(time*3):0;
+     const lift=key==="leg"?Math.max(0,stride*side)*.038:(key==="chest"||key==="head"||key==="eye")?breath:key==="tail"?.045*side*Math.sin(time*3.2-side*.52):0;
      const u=key==="leg"?1:0,v=key==="wing"?1:2;
      const cu=u?y:x,cv=v===1?y:z;
      for(let i=start;i<end;i+=3){
        const du=p[i+u]-cu,dv=p[i+v]-cv;
        pos[i+u]=cu+a*du-b*dv;pos[i+v]=cv+b*du+a*dv;
        pos[i+1]=(u===1||v===1?pos[i+1]:p[i+1])+lift;
+       if(key==="eye")pos[i+1]-=(p[i+1]-.64)*blink*.94;
        normal[i+u]=a*data.normals[i+u]-b*data.normals[i+v];
        normal[i+v]=b*data.normals[i+u]+a*data.normals[i+v];
      }

@@ -61,6 +61,21 @@ try{
       if(r.locked){assert(!access.reachedRoom(r),"locked room leaked: "+msg);assert(!academicActors(def.id,layout).some(a=>a.roomId===r.id&&a.kind==="info"));}
       else{assert(!academicBlocked(def.id,r.x,r.z,layout),"fixture blocks interaction: "+msg);assert(access.reachable(r.x,r.z),"room not traversable: "+msg);assert.equal(academicLocation(def.id,r.x,r.z,layout).id,r.id);}
     }
+    for(const r of layout.rooms.filter(r=>r.gallery)){
+      const anchor=layout.anchors["observe-"+r.id+"-gallery"];
+      const oldNorth=2*r.z-r.maxZ;
+      assert(Math.abs(oldNorth-r.minZ-r.gallery)<1e-6);
+      const stations=layout.props.filter(f=>f.kind.startsWith("gallery-"));
+      assert(stations.length>=6);
+      for(const f of stations){
+        assert(f.z+f.d/2<oldNorth && f.z-f.d/2>r.minZ);
+        assert(academicBlocked(def.id,f.x,f.z,layout));
+      }
+      assert(!r.locked&&anchor&&access.reachable(anchor.x,anchor.z));
+      assert(canRestoreAcademicPosition(def.id,anchor.x,anchor.z,all));
+      assert(!canRestoreAcademicPosition(def.id,anchor.x,anchor.z,base));
+      assert(!academicPlan(def.id,base).anchors[anchor.id]);
+    }
     const room=manager.load(def.id,()=>makeAcademicSector(scene,def.id,all));
     // Babylon Observable.remove defers physical array removal to the next tick.
     await new Promise(resolve=>setTimeout(resolve,0));

@@ -13,6 +13,10 @@ export function paintSurface(mesh,finish,seed=0){
   }else if(finish==="stone"){
    const mineral=.84+.075*n[i+1]+.065*Math.sin(11*x+17*z+seed);
    r=mineral;g=mineral+.018;b=mineral+.046;
+  }else if(finish==="canopy"){
+   // Cool undersides and warm tips, baked once in the sector vertex stream.
+   const light=.76+.19*y+.047*Math.sin(seed+3*x+z);
+   r=light+.07*y;g=light+.046;b=.8+.095*y;
   }else if(finish==="metal"){
    const gleam=.78+.17*n[i+1]+.11*Math.cos(17*y+11*z+seed);
    r=gleam;g=gleam+.04;b=gleam+.12*(1-gleam);

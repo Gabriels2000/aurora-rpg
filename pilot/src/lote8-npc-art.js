@@ -133,19 +133,23 @@ export function createNpcBodyParts(scene,key,palette){
   ell(s*.080,1.835,.184,.061,.027,.016,"#e8dfcb",3);
   ell(s*.078,1.835,.193,.027,.027,.009,hair,4);
   ell(s*.078,1.835,.198,.012,.015,.004,"#27272a",3);
-  pipe([[s*.043,1.878,.185],[s*.078,1.884,.179],[s*.119,1.872,.162]],[.006,.007,.004],hair,4);
+  // Brow asymmetry and reflected highlights stay inside the face batch.
+  box(s*.078-.005,1.842,.201,.007,.007,.003,"#fff4d6",.36);
+  const arch=teacher?.004:alt?.011:.007,raise=s===1&&alt?.006:0;
+  pipe([[s*.043,1.878+raise,.185],[s*.078,1.878+arch+raise,.179],[s*.119,1.872+raise,.162]],[.006,.007,.004],hair,4);
  }
  // Low nose and small warm mouth fit the curved face; no face texture.
  ell(0,1.790,.194,.058,.075,.048,faceLight,4);
  ell(0,1.753,.211,.048,.028,.029,complexion,4);
- pipe([[-.037,1.689,.168],[0,1.685,.193],[.036,1.692,.168]],[.0045,.005,.0045],faceDark,4);
+ const smile=service?.012:teacher?.003:alt?.015:.009;
+ pipe([[-.037,1.685+smile,.177],[0,1.685,.193],[.036,1.686+smile,.177]],[.0045,.005,.0045],faceDark,4);
  // Hair cap changes its front/back contour rather than just a palette swap.
  // The back is deliberately extended to the nape for alternate silhouettes.
  shape("sculpted hair",[[1.84,.222,.201,-.014],[1.97,.222,.203,-.016],[2.045,.171,.155,-.008],[2.108,.047,.050,-.005]],14,hair,
   {warp:(a,j)=>[0,j===0?Math.cos(a)*.062-(alt?.024:0):j===2?.012*Math.sin(a*3):0,0]});
  for(let i=0;i<5;i++){
-  const a=-1.0+i*.45,x=Math.sin(a)*.145,z=Math.cos(a)*.153;
-  pipe([[x*.73,2.054,z*.72],[x,2.045,z],[x*1.12,1.985,z*1.09],[x*1.13,1.938-(i%2)*.020,z*1.10]],[.025,.035,.029,.002],i%2?hairLight:hair,5);
+  const a=-1.0+i*.45+(alt?.085:-.035),x=Math.sin(a)*.145,z=Math.cos(a)*.153;
+  pipe([[x*.73,2.054,z*.72],[x,2.045,z],[x*1.12,1.985,z*1.09],[x*1.13+(teacher?-.018:.014),1.938-(i%2)*.020,z*1.10]],[.025,.035,.029,.002],i%2?hairLight:hair,5);
  }
  if(alt){
   if(key.startsWith("Raizalta")){
@@ -167,7 +171,14 @@ export function createNpcArmParts(scene){
  shape("cuff",[[ -.448,.085,.083],[-.412,.102,.098]],6,cuff);
  box(0,-.376,.101,.081,.029,.021,"#d6ac65");
  ell(0,-.496,.020,.142,.128,.112,hand,4);
- ell(-.054,-.489,.043,.045,.074,.055,hand,3);
+ ell(-.061,-.495,.048,.048,.081,.057,shade(hand,1.04),3);
+ // Three shallow creases distinguish four curled fingertips, both hands
+ // still use the existing palm and wand attachment.
+ for(const x of [-.023,0,.023]){
+  const z=.063-Math.abs(x)*.41;
+  const groove=sculptMesh(scene,"finger line",[x-.002,-.557,z-.006,x+.002,-.557,z-.006,x+.002,-.529,z+.003,x-.002,-.529,z+.003],[0,2,1,0,3,2],Array(4).fill(toned(hand,.68)).flat());
+  parts.push(groove);
+ }
  shape("four joined fingers",[[ -.562,.049,.033,.028],[-.536,.054,.039,.024],[-.515,.049,.041,.022]],6,shade(hand,.94));
  return parts;
 }

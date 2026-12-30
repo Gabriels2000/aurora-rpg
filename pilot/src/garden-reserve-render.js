@@ -16,9 +16,15 @@ function makeChunk(scene,parent,id){
  if(y-h/2<=.001){const n=m.getVerticesData(VertexBuffer.NormalKind);m.setIndices(Array.from(m.getIndices()).filter(i=>n[3*i+1]>-.99));}
  return tint(m,color,group);}
  function cyl(h,top,bottom,x,y,z,color,n=8,group="opaque"){const m=MeshBuilder.CreateCylinder("garden reserve stone/pot",{height:h,diameterTop:top,diameterBottom:bottom,tessellation:n},scene);m.position.set(x,y,z);return tint(m,color,group);}
- function ico(x,y,z,sx,sy,sz,color,sub=1){const m=MeshBuilder.CreateIcoSphere("garden reserve leaves",{radius:1,subdivisions:sub,flat:true},scene);m.position.set(x,y,z);m.scaling.set(sx/2,sy/2,sz/2);return tint(m,color);}
+ function ico(x,y,z,sx,sy,sz,color,sub=1){const m=MeshBuilder.CreateIcoSphere("garden reserve leaves",{radius:1,subdivisions:sub,flat:true},scene);m.position.set(x,y,z);m.scaling.set(sx/2,sy/2,sz/2);return paintSurface(tint(m,color),"canopy",x*2+z);}
  function leaf(x,y,z,ry,lean,w,h,d,color){const m=MeshBuilder.CreatePolyhedron("garden reserve leaf",{type:1,size:.5,flat:true},scene);m.position.set(x,y,z);m.scaling.set(w,h,d);m.rotation.set(lean,ry,.35*Math.sin(ry));return paintSurface(tint(m,color),"leaf",x*3+z+ry);}
  function slab(x0,x1,z0,z1){const w=x1-x0,d=z1-z0,x=(x0+x1)/2,z=(z0+z1)/2;box(w,.55,d,x,-.28,z,C.stone);box(w-.012,.08,d-.012,x,-.04,z,C.moss);}
+ // The mortar is flush on a solid walking surface. Only its upper
+ // face is exposed. Keep the authored dimensions, colour and height.
+ function mortar(w,h,d,x,y,z,color){
+   const m=MeshBuilder.CreateGround("junta de cantaria",{width:w,height:d,subdivisions:1},scene);
+   m.position.set(x,y+h/2,z);return tint(m,color);
+ }
  function path(x,z,w,d){box(w,.026,d,x,.013,z,C.stone);
  const vertical=d>=w;
  // Flush contrasting kerb and moss patches; no raised lip/collision changes.
@@ -26,7 +32,7 @@ function makeChunk(scene,parent,id){
   if(vertical)box(.095,.008,d-.12,x+side*(w/2-.065),.031,z,C.cut);
   else box(w-.12,.008,.095,x,.031,z+side*(d/2-.065),C.cut);
   if(vertical&&d>3)for(let n=1.6;n<d-1;n+=3.8)box(.12,.007,.30,x+side*(w/2-.07),.037,z-d/2+n,C.mossDark);
- }const along=d>=w?d:w;for(let i=.53;i<along;i+=1.07){if(d>=w)box(w-.08,.008,.025,x,.030,z-d/2+i,C.shadow);else box(.025,.008,d-.08,x-w/2+i,.030,z,C.shadow);}}
+ }const along=d>=w?d:w;for(let i=.53;i<along;i+=1.07){if(d>=w)mortar(w-.08,.008,.025,x,.030,z-d/2+i,C.shadow);else mortar(.025,.008,d-.08,x-w/2+i,.030,z,C.shadow);}}
  function stemPlant(x,z,variant,index){const h=.27+(index%3)*.16+(variant===1?.12:0);const color=variant%2?C.leaf:C.fern;cyl(h,.055,.075,x,.33+h/2,z,C.fern,5);for(let i=0;i<4;i++){const a=i*Math.PI/2+index*.58;leaf(x+Math.sin(a)*.17,.43+h,z+Math.cos(a)*.17,a,.38,.28,.42,.105,i%2?color:C.fern);}if(variant>=2){ico(x,.55+h,z,.25,.24,.25,variant===2?C.bloom:C.petal,1);
     leaf(x+.06,.42+h,z,index*.8,.9,.27,.22,.06,C.leaf);}}
  function bench(p){const {x,z,w,d}=p,yaw=p.yaw??0,W=yaw?d:w,D=yaw?w:d;const part=(w,h,d,lx,y,lz,color)=>{const xx=x+Math.cos(yaw)*lx+Math.sin(yaw)*lz,zz=z-Math.sin(yaw)*lx+Math.cos(yaw)*lz;const m=box(w,h,d,xx,y,zz,color);m.rotation.y=yaw;};part(W,.16,D,0,.54,0,C.wood);
@@ -37,7 +43,11 @@ function makeChunk(scene,parent,id){
   else{for(let i=0;i<5;i++){const a=i*Math.PI*2/5;ico(x+Math.cos(a)*.53,2.82+(i%2)*.45,z+Math.sin(a)*.53,1.7,1.45,1.6,i%2?C.leaf:C.fern,i%2?2:1);}ico(x,3.53,z,1.45,1.4,1.45,C.pineLight,1);
    for(let i=0;i<3;i++){const a=i*Math.PI*2/3;ico(x+Math.sin(a)*.52,3.14,z+Math.cos(a)*.52,.88,.76,.88,i===1?C.moss:C.leaf,1);}}}
  function sign(p){box(.20,1.15,.20,p.x,.575,p.z,C.wood);box(.68,.46,.14,p.x,1.22,p.z,C.wood);box(.56,.34,.02,p.x,1.22,p.z+.08,C.ivory);box(.37,.04,.025,p.x,1.29,p.z+.095,C.shadow);box(.28,.03,.025,p.x,1.18,p.z+.095,C.shadow);}
- function pier(p,tall=false){box(p.w,.22,p.d,p.x,.11,p.z,C.shadow);box(p.w-.13,tall?1.75:1.02,p.d-.12,p.x,tall?1.06:.72,p.z,C.stone);box(p.w+.09,.15,p.d+.09,p.x,tall?1.95:1.27,p.z,C.cut);ico(p.x,tall?2.13:1.43,p.z,.35,.32,.35,C.brass,1);}
+ function pier(p,tall=false){box(p.w,.22,p.d,p.x,.11,p.z,C.shadow);box(p.w-.13,tall?1.75:1.02,p.d-.12,p.x,tall?1.06:.72,p.z,C.stone);box(p.w+.09,.15,p.d+.09,p.x,tall?1.95:1.27,p.z,C.cut);const base=tall?2.025:1.345;
+   cyl(.11,.32,.40,p.x,base+.055,p.z,C.brass,6);
+   cyl(.38,.29,.25,p.x,base+.30,p.z,"#ffdb91",6);
+   cyl(.21,.05,.46,p.x,base+.595,p.z,C.iron,6);
+   for(const sign of [-1,1])box(.036,.4,.048,p.x+.135*sign,base+.30,p.z,C.brass);}
  function railLine(x,z,w,d,alongZ){box(w,.24,d,x,.12,z,C.stone);box(w+.04,.08,d+.04,x,.27,z,C.cut);const long=alongZ?d:w;for(let n=.35;n<long;n+=1.75){const xx=alongZ?x:x-w/2+n,zz=alongZ?z-d/2+n:z;box(.15,.82,.15,xx,.64,zz,C.iron);}box(alongZ?.10:w,.11,alongZ?d:.10,x,1.04,z,C.wood);}
  if(id==="reserve"){
    // New floor seams begin at the real old terrace edge, never on the old GLB.
@@ -92,14 +102,20 @@ function makeChunk(scene,parent,id){
    for(const side of [-1,1])for(const [i,z] of [-46.2,-49.3,-52.8,-55.45].entries()){
      const x=side*(4.8+(i%2)*.95);
      const lily=cyl(.022,.56,.56,x,L.surfaceY+.015,z,C.fern,7);lily.rotation.y=i*.7;
-     if(i%2===0)ico(x,L.surfaceY+.14,z,.18,.24,.18,C.petal,1);
+     if(i%2===0){
+       ico(x,L.surfaceY+.14,z,.18,.24,.18,"#eab355",1);
+       for(let j=0;j<5;j++){
+        const a=j*Math.PI*.4+side;
+        leaf(x+.125*Math.sin(a),L.surfaceY+.131,z+.125*Math.cos(a),a,.95,.18,.28,.073,j%2?C.petal:"#fbe4d0");
+       }
+     }
      box(.65+(i%2)*.26,.006,.030,x-side*.75,L.surfaceY+.012,z+.38,C.waterLight,"water");
    }
    // Real bridge walking deck at y=0; three arched masonry spans below it.
    // Structural piers and voussoirs are visible over the recessed lake,
    // with no moving parts or overhead camera-blocking canopy.
    box(4.60,.31,BR.depth,0,-.155,BR.z,C.stone);box(4.52,.055,BR.depth-.06,0,.015,BR.z,C.cut);
-   for(let z=BR.minZ+.45;z<BR.maxZ;z+=.78){box(4.3,.009,.028,0,.047,z,C.shadow);box(.025,.008,.68,Math.round(z)%2?.70:-.70,.047,z+.28,C.shadow);}
+   for(let z=BR.minZ+.45;z<BR.maxZ;z+=.78){mortar(4.3,.009,.028,0,.047,z,C.shadow);mortar(.025,.008,.68,Math.round(z)%2?.70:-.70,.047,z+.28,C.shadow);}
    for(const x of [-2.20,2.20]){
      box(.26,.24,BR.depth,x,-.26,BR.z,C.shadow);box(.24,.17,BR.depth,x,.10,BR.z,C.cut);
      railLine(x,BR.z,.20,BR.depth-.16,true);
@@ -129,7 +145,7 @@ export function createBotanicalReserveController(scene,parent){
   let changed=false;
   for(const [id,chunk] of chunks)if(!want.has(id)){chunk.dispose();chunks.delete(id);disposed[id]++;changed=true;}
   for(const id of chunkIds)if(want.has(id)&&!chunks.has(id)){chunks.set(id,makeChunk(scene,parent,id));changed=true;}
-  if(changed){const v=snapshot();if(v.triangles>B.maxTriangles||v.groups>B.maxGroups)throw Error("Garden reserve aggregate budget exceeded");}
+  if(changed){const v=snapshot();if(v.triangles>B.maxTriangles||v.groups>B.maxGroups)throw Error("Garden reserve aggregate budget exceeded "+v.triangles+" triangles, "+v.groups+" groups");}
  }
  function snapshot(){const items=[...chunks].map(([id,c])=>({id,triangles:c.triangles,groups:c.groups}));return {chunks:items,triangles:items.reduce((n,c)=>n+c.triangles,0),groups:items.reduce((n,c)=>n+c.groups,0),active:items.length,disposed:{...disposed}};}
  return {update,snapshot,dispose(){if(dead)return;for(const [id,c] of chunks){c.dispose();disposed[id]++;}chunks.clear();dead=true;}};
