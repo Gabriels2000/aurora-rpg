@@ -3967,7 +3967,7 @@ function guidePath(map,target){
 }
 function updateWorldGuide(path){
  // Cheap HTML marker for a validated nearby segment; no second camera, mesh or light.
- if(!path||path.length<2||pauseMovement||panoramaMode||dialogOpen||restoring||transitionBusy||document.querySelector("dialog[open],#aurora-after-courtyard")||document.getElementById("technicalHud")?.open){
+ if(!guidedSector||!path||path.length<2||Math.hypot(path[1].x-player.position.x,path[1].z-player.position.z)<1.5||pauseMovement||panoramaMode||dialogOpen||restoring||transitionBusy||document.querySelector("dialog[open],#aurora-after-courtyard")||document.getElementById("technicalHud")?.open){
   setUiHidden(worldGuide,true);return;
  }
  const pos=path[1],w=engine.getRenderWidth(),h=engine.getRenderHeight();
@@ -3985,7 +3985,7 @@ guideButton.addEventListener("click",()=>{
  const master=liveGuideMaster();if(!nextSectorEdge(master,activeRoom(),atlasSector))return;
  guidedSector=atlasSector;guideCache=null;syncGuideButtons();mapDialog.close();renderMiniMap();
 });
-clearGuideButton.addEventListener("click",()=>{guidedSector=null;guideCache=null;syncGuideButtons();drawAtlas();});
+clearGuideButton.addEventListener("click",()=>{guidedSector=null;guideCache=null;syncGuideButtons();updateWorldGuide(null);drawAtlas();});
 const atlasCartography=mountAtlasCartography(mapDialog,{selectSector:selectAtlasSector,canvas:atlasCanvas});
 const atlasLabels={
   [CORUJAL_ID]:corujalPlan.rooms.map(r=>[r.label,r.x,r.z,r.bounds.maxX-r.bounds.minX]),
