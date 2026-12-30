@@ -112,3 +112,6 @@ study-objects, academic-sectors, reserve-wings, scales/kit e audit-objects. Inve
 
 ## VIS-017 · 193a868fd27f4c2da380c9df0187bfae8024fc9e
 court-collections, outdoor-districts, audit-objects e test-outdoor-districts. Artes +35 e Fundadores +44, dois pontos de leitura. Teste de rotas, permissões, saves e descarte PASS, 8.947/8.961 triângulos em sete lotes por pátio. Vite + manifesto 7a22c3370f8d6da7057e7ea2 PASS. ZIP para revisão visual sobre fed2cf7. Não inclui 5b32343 do Dot. Integrar preservando a validação do atlas do Dot e repetir CI e gates antes de Preview.
+
+## VIS-018 · 856d906ecd949ceb3123e698a638afab3d73a2fc
+d01bf57 integra Dot 5b32343 e VIS-017. surface-patina, greenhouse-garden, garden-reserve-render, forbidden-library e forbidden-relics. Folhagem, pedra, latão, detalhes do grimório e astrolábio. Testes locais forbidden-library, garden-reserve-lake, reserve-wings, outdoor-districts e player-profile PASS. Vite + manifesto 67bc922dc151ec93304713fe PASS. smoke-test espera o nome padrão Gabriel. Seis falhas de navegador no CI anterior, sem validação integral deste SHA. Ver MUSE-VIS-018.md. Sem deploy.
