@@ -1,3 +1,4 @@
+import {paintSurface} from "./surface-patina.js";
 import {wings,renderWing} from "./reserve-wings.js";
 // Lightweight original observation grounds. The existing greenhouse batches,
 // roof observer, lights and permission stay intact. Two lazy chunks only.
@@ -16,7 +17,7 @@ function makeChunk(scene,parent,id){
  return tint(m,color,group);}
  function cyl(h,top,bottom,x,y,z,color,n=8,group="opaque"){const m=MeshBuilder.CreateCylinder("garden reserve stone/pot",{height:h,diameterTop:top,diameterBottom:bottom,tessellation:n},scene);m.position.set(x,y,z);return tint(m,color,group);}
  function ico(x,y,z,sx,sy,sz,color,sub=1){const m=MeshBuilder.CreateIcoSphere("garden reserve leaves",{radius:1,subdivisions:sub,flat:true},scene);m.position.set(x,y,z);m.scaling.set(sx/2,sy/2,sz/2);return tint(m,color);}
- function leaf(x,y,z,ry,lean,w,h,d,color){const m=MeshBuilder.CreatePolyhedron("garden reserve leaf",{type:1,size:.5,flat:true},scene);m.position.set(x,y,z);m.scaling.set(w,h,d);m.rotation.set(lean,ry,.35*Math.sin(ry));return tint(m,color);}
+ function leaf(x,y,z,ry,lean,w,h,d,color){const m=MeshBuilder.CreatePolyhedron("garden reserve leaf",{type:1,size:.5,flat:true},scene);m.position.set(x,y,z);m.scaling.set(w,h,d);m.rotation.set(lean,ry,.35*Math.sin(ry));return paintSurface(tint(m,color),"leaf",x*3+z+ry);}
  function slab(x0,x1,z0,z1){const w=x1-x0,d=z1-z0,x=(x0+x1)/2,z=(z0+z1)/2;box(w,.55,d,x,-.28,z,C.stone);box(w-.012,.08,d-.012,x,-.04,z,C.moss);}
  function path(x,z,w,d){box(w,.026,d,x,.013,z,C.stone);
  const vertical=d>=w;

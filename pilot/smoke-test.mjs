@@ -270,7 +270,7 @@ try{
    const restored = getComputedStyle(root).display !== "none";
    return { ...initial, updated, hidden, restored, persisted: JSON.parse(localStorage.getItem("aurora-rpg-vitals-v1") || "null")?.hp };
  });
- if (hudResult.missing || hudResult.name !== "Estudante" || hudResult.hp !== "100/100" ||
+ if (hudResult.missing || hudResult.name !== "Gabriel" || hudResult.hp !== "100/100" ||
      hudResult.value !== "100" || hudResult.house !== "Aurora" || hudResult.verticalGap < 0 ||
      !hudResult.visible || hudResult.updated !== "76/100" || !hudResult.hidden ||
      !hudResult.restored || hudResult.persisted !== 76) {

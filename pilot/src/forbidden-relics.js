@@ -1,3 +1,4 @@
+import {paintSurface} from "./surface-patina.js";
 // Three original study objects. They sit on existing furniture, so no
 // new collision footprint, no new lights and no new quest/reward state.
 import {Mesh,MeshBuilder,TransformNode} from "@babylonjs/core";
@@ -13,7 +14,10 @@ export function forbiddenRelics(north,lowerY,upperY,actor){
 export function mountForbiddenRelics(scene,parent,defs,mats){
  const {paper,brass,wood,wine,green,amber,dark}=mats;
  const entries=[];
- const add=(list,material,mesh,x,y,z,rx=0,ry=0,rz=0)=>{mesh.material=material;mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);mesh.isPickable=false;list.push(mesh);};
+ const add=(list,material,mesh,x,y,z,rx=0,ry=0,rz=0)=>{mesh.material=material;mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);mesh.isPickable=false;
+   if(material===brass||material===wood||material===wine||material===paper)
+    paintSurface(mesh,material===brass?"metal":"grain",x*7+y*11);
+   list.push(mesh);};
  const box=(l,m,x,y,z,w,h,d,rx=0,ry=0,rz=0)=>add(l,m,MeshBuilder.CreateBox("relic-component",{width:w,height:h,depth:d},scene),x,y,z,rx,ry,rz);
  const ring=(l,m,x,y,z,d,t,rx=0,ry=0,rz=0)=>add(l,m,MeshBuilder.CreateTorus("relic-ring",{diameter:d,thickness:t,tessellation:12},scene),x,y,z,rx,ry,rz);
  const prism=(l,m,x,y,z,diameter,h)=>add(l,m,MeshBuilder.CreateCylinder("relic-prism",{diameterTop:diameter*.1,diameterBottom:diameter,height:h,tessellation:5},scene),x,y,z);
@@ -34,12 +38,20 @@ export function mountForbiddenRelics(scene,parent,defs,mats){
      moving.position.y=.78;
      box(animated,wine,0,0,.10,.58,.78,.12);box(animated,paper,0,0,0,.5,.68,.12);box(animated,wine,0,0,-.10,.58,.78,.10);
      for(const x of [-.23,.23])box(animated,brass,x,0,-.164,.035,.64,.02);
+     for(const side of [-1,1]){
+       for(const y of [-.3,.3])box(animated,brass,side*.16,y,-.163,.13,.024,.019);
+       box(animated,brass,0,side*.219,-.165,.074,.074,.02,0,0,Math.PI/4);
+     }
      ring(animated,brass,0,.05,-.172,.23,.038,Math.PI/2);
      box(animated,amber,0,.05,-.183,.065,.065,.023,0,0,Math.PI/4);
      for(const x of [-.28,.28])box(animated,brass,x,0,0,.055,.79,.27);
    }else if(d.id.endsWith("astrolabe")){
      box(fixed,wood,0,.08,0,.64,.10,.56);prism(fixed,brass,0,.22,0,.24,.30);
      ring(fixed,brass,0,.81,0,.94,.045,Math.PI/2);
+     for(let k=0;k<24;k++){
+       const a=k*Math.PI/12;
+       box(fixed,brass,.454*Math.cos(a),.81+.454*Math.sin(a),0,k%3?.046:.085,.013,.024,0,0,a);
+     }
      moving.position.y=.81;accent.position.y=.81;
      ring(animated,brass,0,0,0,.73,.04,Math.PI/2);
      for(let i=0;i<8;i++){const a=i*Math.PI/4;box(animated,amber,Math.cos(a)*.34,Math.sin(a)*.34,0,.06,.10,.04,0,0,a);}

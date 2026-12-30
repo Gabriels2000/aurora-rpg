@@ -1,3 +1,4 @@
+import {paintSurface} from "./surface-patina.js";
 import {GARDEN_CLOISTER_GATE,exteriorGateParts} from "./exterior-link-routes.js";
 import {herbologyTeachingArt} from "./herbology-teaching-art.js";
 import {greenhouseFixtureType,greenhouseFixtureArt,foldedLeafGeometry} from "./lote8-greenhouse-model-art.js";
@@ -190,7 +191,7 @@ export function makeGreenhouseGarden(scene,{exteriorLinkAuthorized=false}={}){
     VertexData.ComputeNormals(pos,mesh.getIndices(),normals);
     mesh.setVerticesData(VertexBuffer.PositionKind,pos);
     mesh.setVerticesData(VertexBuffer.NormalKind,normals);
-    mesh.scaling.set(width,height,depth);return place(m,mesh,x,y,z,rx,ry,rz);
+    paintSurface(mesh,"leaf",x*3+z+ry);mesh.scaling.set(width,height,depth);return place(m,mesh,x,y,z,rx,ry,rz);
   }
   for(const {x} of greenhouses){
     box(stone,x,-.28,0,10.6,.55,14.4);box(moss,x,-.04,0,10.55,.08,14.35);
@@ -329,6 +330,10 @@ export function makeGreenhouseGarden(scene,{exteriorLinkAuthorized=false}={}){
   renderGardenExpansion({materials:{moss,stone,wood,iron,water,glass,soil,fern,bloom,leafLight,petal},box,cylinder,leaf,roofBeam});
   for(const [m,parts] of groups){
     if(!parts.length)continue;
+    if(parts.some(p=>p.isVerticesDataPresent(VertexBuffer.ColorKind))){
+      for(const p of parts)if(!p.isVerticesDataPresent(VertexBuffer.ColorKind))
+        p.setVerticesData(VertexBuffer.ColorKind,new Float32Array(p.getTotalVertices()*4).fill(1));
+    }
     const batch=Mesh.MergeMeshes(parts,true,true);batch.name="Jardins • "+m.name;batch.parent=root;batch.isPickable=false;batch.freezeWorldMatrix();
   }
   const roof=Mesh.MergeMeshes(overhead,true,true);roof.name="Jardins • cobertura recortável";roof.parent=root;roof.isPickable=false;roof.freezeWorldMatrix();

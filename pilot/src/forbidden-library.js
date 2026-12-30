@@ -1,3 +1,4 @@
+import {paintSurface} from "./surface-patina.js";
 import {forbiddenRelics,mountForbiddenRelics} from "./forbidden-relics.js";
 import {evaluateLessonGesture} from "./lesson-gesture.js";
 import {verifiedDissipatioSelection,createDissipatioDisplay} from "./defense-dissipatio-foundation.js";
@@ -118,7 +119,7 @@ export function mountForbiddenLibrary(scene,parent,layout,record){
  const batches=new Map(),shell=[],materials=[],stackZones=new Map();let stackZone=null;
  function mat(id,hex,em=0){const m=new StandardMaterial("forbidden-"+id,scene);m.diffuseColor=Color3.FromHexString(hex);m.specularColor=new Color3(.06,.06,.06);if(em)m.emissiveColor=m.diffuseColor.scale(em);materials.push(m);return m;}
  const stone=mat("weathered-stone","#616975"),dark=mat("dark-joints","#29323c"),wood=mat("old-oak","#654736"),brass=mat("tarnished-brass","#a27a46"),paper=mat("old-paper","#c4b28c"),wine=mat("faded-wine","#7b3e43"),green=mat("faded-green","#456364"),ash=mat("cobweb","#989c9d"),amber=mat("amber","#e9b966",.5);
- function batch(m,o,x,y,z,rz=0,ry=0,cut=false,rx=0){o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.material=m;const key=(cut?"shell:":"main:")+(stackZone?.id??"core")+":"+m.name;if(!batches.has(key))batches.set(key,{material:m,cut,zone:stackZone,parts:[]});batches.get(key).parts.push(o);return o;}
+ function batch(m,o,x,y,z,rz=0,ry=0,cut=false,rx=0){o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.material=m;if(m===stone)paintSurface(o,"stone",x*7+y*3+z);const key=(cut?"shell:":"main:")+(stackZone?.id??"core")+":"+m.name;if(!batches.has(key))batches.set(key,{material:m,cut,zone:stackZone,parts:[]});batches.get(key).parts.push(o);return o;}
  const solid=(m,x,y,z,w,h,d,rz=0,ry=0,cut=false,rx=0)=>batch(m,MeshBuilder.CreateBox("forbidden-part",{width:w,height:h,depth:d},scene),x,y,z,rz,ry,cut,rx);
  // Only visible faces of the tightly packed new spines are modelled;
  // each row still has occasional fully three-dimensional books. The oak
