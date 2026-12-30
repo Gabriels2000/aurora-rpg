@@ -71,7 +71,15 @@ try{
  assert.equal((await status()).visibleStrokes,3);steps.push("all-traced");await shot("04-vor-corrigido");await close();
  if(teacherMode){await walk(-10,practice.z,.16);await teacher();await p.locator("#runeCorrectionVerify").tap();}
  else{await routeAround(practice,reference);await p.locator("#runeCorrectionReferenceVerify").tap();}
- const final=await saved();assert.equal(final.narrativeProgress.runeCorrection.verification.kind,teacherMode?"teacher":"reference");steps.push("verified");await shot("05-conferencia");await close();
+ const corrected=await saved();assert.equal(corrected.narrativeProgress.runeCorrection.verification.kind,teacherMode?"teacher":"reference");steps.push("verified");await shot("05-conferencia");await close();
+ if(!teacherMode){
+  assert.deepEqual((await status()).visibleFolios,[true,false,false]);
+  await routeAround(reference,note);await p.locator("#runeGuideCollect").tap();assert.deepEqual((await state()).guide,["source"]);assert.deepEqual((await status()).visibleFolios,[false,true,false]);await close();steps.push("guide-source");
+  await p.reload({waitUntil:"domcontentloaded"});await ready();assert.deepEqual((await state()).guide,["source"]);assert.deepEqual((await status()).visibleFolios,[false,true,false]);steps.push("guide-restored");
+  await routeAround(note,practice);await p.locator("#runeGuideCollect").tap();assert.deepEqual((await state()).guide,["source","copy"]);await close();steps.push("guide-copy");
+  await routeAround(practice,reference);await p.locator("#runeGuideCollect").tap();assert.deepEqual((await state()).guide,["source","copy","bound"]);assert.deepEqual((await status()).visibleFolios,[false,false,true]);await shot("06-guia-encadernado");await close();steps.push("guide-bound");
+ }
+ const final=await saved();
  assert.deepEqual(final.narrativeProgress.research,f.story.narrativeProgress.research);assert.deepEqual(final.academicAccess,f.story.academicAccess);assert.equal(final.actionBlockIndex,f.story.actionBlockIndex);assert.equal(final.actionDay,f.story.actionDay);
  const tele=await p.evaluate(()=>window.__auroraDebug.telemetry());assert(tele.drawCalls<=150&&tele.estimatedSceneResourceMiB<=105&&tele.activeLights<=3);
  await p.locator("#journeyButton").tap();const [dl]=await Promise.all([p.waitForEvent("download",{timeout:30000}),p.locator("#exportSave").tap()]);const exported=JSON.parse(await readFile(await dl.path()));assert(validatePortableJourney(exported));assert.deepEqual(exported.records[1].narrativeProgress.runeCorrection,final.narrativeProgress.runeCorrection);assert.deepEqual(exported.records[2].inventory,f.wallet.inventory);await p.locator("#journey form button").tap();

@@ -16,9 +16,14 @@ const notAfter=(a,b)=>a.day<b.day||a.day===b.day&&a.block<=b.block;
 export function correctionEligible(p,f){
  return f?.registered===true&&f.accessEvents?.includes("library-guidance")===true&&f.runicDone===true&&f.runicMeaningDone===true&&f.runicProtectionDone===true&&p?.runicReview?.verified===true&&runicReviewCoherent(p.runicReview,p.historyInvestigation,p.research,f);
 }
+const GUIDE_SEQUENCE=Object.freeze(["source","copy","bound"]);
+export const guideCount=r=>r?.guide?.length??0;
+export const guideDone=r=>correctionDone(r)&&guideCount(r)===3;
+export const guideNote=r=>guideDone(r)?{title:"O guia rúnico · Vor",place:"Ateliê de Runas e Artes",detail:"Folio de referência da aula, reprodução conferida de Vor e registro reunidos fisicamente. Vor significa proteção; uma representação acadêmica não é uma proteção ativa."}:null;
 export function validCorrection(r){
  if(r===undefined)return true;
- if(!plain(r)||Object.keys(r).length!==5||r.version!==1||r.observed!==true||!(r.feedback===null||receiptOk(r.feedback))||!Array.isArray(r.traces)||r.traces.length>3||!r.traces.every((points,i)=>traceMatches(CORRECTION_STROKES[i],points)&&points.every(q=>Object.keys(q).length===2))||(!r.feedback&&r.traces.length!==0)||!(r.verification===null||receiptOk(r.verification)))return false;
+ if(!plain(r)||(Object.keys(r).length!==5&&Object.keys(r).length!==6)||Object.keys(r).some(k=>!["version","observed","feedback","traces","verification","guide"].includes(k))||r.version!==1||r.observed!==true||!(r.feedback===null||receiptOk(r.feedback))||!Array.isArray(r.traces)||r.traces.length>3||!r.traces.every((points,i)=>traceMatches(CORRECTION_STROKES[i],points)&&points.every(q=>Object.keys(q).length===2))||(!r.feedback&&r.traces.length!==0)||!(r.verification===null||receiptOk(r.verification)))return false;
+ if(r.guide!==undefined&&(!r.verification||!Array.isArray(r.guide)||r.guide.length<1||r.guide.length>3||!r.guide.every((v,i)=>v===GUIDE_SEQUENCE[i])))return false;
  return r.verification===null||r.feedback!==null&&r.traces.length===3&&(!(r.feedback.kind==="teacher"&&r.verification.kind==="teacher")||notAfter(r.feedback.at,r.verification.at));
 }
 export function correctionCoherent(r,p,f){
@@ -28,7 +33,7 @@ export function correctionCoherent(r,p,f){
  return correctionEligible(p,f)&&[r.feedback,r.verification].every(q=>q?.kind!=="teacher"||p.contacts?.met?.includes(CORRECTION_TEACHER)===true&&notAfter(q.at,now));
 }
 const cloneReceipt=q=>q?{...q,...(q.at?{at:{...q.at}}:{})}:null;
-export const salvageCorrection=(r,p,f)=>r&&correctionCoherent(r,p,f)?{...r,feedback:cloneReceipt(r.feedback),verification:cloneReceipt(r.verification),traces:r.traces.map(t=>t.map(q=>({x:q.x,y:q.y})))}:undefined;
+export const salvageCorrection=(r,p,f)=>r&&correctionCoherent(r,p,f)?{...r,feedback:cloneReceipt(r.feedback),verification:cloneReceipt(r.verification),traces:r.traces.map(t=>t.map(q=>({x:q.x,y:q.y}))),...(r.guide?{guide:[...r.guide]}:{})}:undefined;
 export const correctionDone=r=>validCorrection(r)&&!!r?.verification;
 export const correctionNote=r=>correctionDone(r)?{title:"O traçado corrigido · Vor",place:"Ateliê de Runas e Artes",detail:(r.feedback.kind==="teacher"?"Elias Runehart explicou pessoalmente a ausência da base.":"Foi consultada a nota de feedback da aula de Vor já concluída.")+" As duas hastes e a base foram reproduzidas a mão livre e "+(r.verification.kind==="teacher"?"conferidas pelo professor.":"comparadas com o gabarito didático.")+" O símbolo significa proteção; sua cópia não ativa uma inscrição."}:null;
 export function correctionLayout(plan,blocked){
@@ -56,7 +61,16 @@ export function correctionAction(r,p,f,action,layout,blocked){
  if(action?.room!==CORRECTION_SECTOR||!layout||(!actor&&!teacher)||!reachable(actor??a,action.position,blocked,teacher ? .28 : 0)||!correctionCoherent(r,p,f))return unchanged;
  const reply=(message,extra={})=>({...unchanged,handled:true,message,...extra}),change=(message,record,extra={})=>reply(message,{changed:true,record,...extra});
  if(!correctionEligible(p,f))return reply("Volte após verificar a interpretação de Vor e concluir as aulas correspondentes.");
- if(correctionDone(r))return reply("A correção de Vor já está registrada nas Crônicas. Nenhum domínio adicional é concedido.");
+ if(correctionDone(r)){
+  if(guideDone(r))return reply("O guia de Vor já está reunido nas Crônicas. Nenhum domínio adicional é concedido.");
+  const i=guideCount(r),expected=["rune-correction-feedback","rune-correction-practice","rune-correction-reference"][i];
+  const labels=["Recolher folha de referência","Recolher folha do traçado conferido","Encadernar as duas folhas no guia"];
+  const hints=["Consulte e recolha a folha de referência no verso da lousa incompleta.","Vá à lousa corrigida e recolha a folha com sua reprodução conferida.","Contorne a bancada e reúna os registros no volume do gabarito."];
+  if(teacher||actor?.id!==expected)return reply("A correção de Vor já consta nas Crônicas. "+hints[i]);
+  if(action.type==="interact")return reply(hints[i],{guideAction:{label:labels[i],index:i}});
+  if(action.type==="guide-collect"&&action.index===i)return change(i===2?"Guia reunido: a interpretação demonstrada de Vor e a reprodução conferida foram registradas no caderno. Não há nova magia ou proteção ativa.":i===0?"Folha de referência recolhida. Leve-a à lousa corrigida.":"Reprodução conferida recolhida. Leve as duas folhas ao volume do gabarito.",{...r,guide:GUIDE_SEQUENCE.slice(0,i+1)},{completed:i===2});
+  return reply(hints[i]);
+ }
  if(teacher){
   if(!p.contacts?.met?.includes(CORRECTION_TEACHER)||!r)return reply("Elias Runehart • examine a lousa incompleta primeiro.");
   if(action.type==="feedback"&&!r.feedback)return change("Elias Runehart • As duas hastes estão presentes, mas a base está ausente. Refazer um exercício exige reproduzir o contorno inteiro: inicie pelas duas hastes e feche a base. Use a lousa limpa, nunca a inscrição verdadeira.",{...r,feedback:{kind:"teacher",at:{day:f.actionDay,block:f.actionBlockIndex}}});

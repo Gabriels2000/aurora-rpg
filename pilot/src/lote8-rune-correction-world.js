@@ -21,6 +21,16 @@ export function mountRuneCorrection(scene,parent,layout){
  merge("Vor incompleto · exemplo e nota da aula");
  board(layout.practice,"#78b9a6");board(layout.practice,"#78b9a6",true);for(const s of CORRECTION_STROKES)line(layout.practice,s,"#eddfa1",true);merge("Vor · lousa de correção e gabarito");
  const strokes=CORRECTION_STROKES.map((s,i)=>{line(layout.practice,s,"#f3dc9a");const m=merge("Vor corrigido · traço "+(i+1));m.setEnabled(false);return m;});
- let count=0;function refresh(r){count=r?.traces?.length??0;for(let i=0;i<strokes.length;i++)strokes[i].setEnabled(i<count);}
- return {actors:layout.actors,layout,root,refresh,status:()=>({count,visibleStrokes:strokes.filter(m=>m.isEnabled()).length,meshes:root.getChildMeshes().length}),dispose(){root.dispose(false,false);mat.dispose();}};
+ // Three small folio models sit on the existing tabletop, outside the
+ // walking footprint; only earned/available pages are visible.
+ const folio=(f,offset,side,bound=false)=>{
+  const x=f.x+offset,y=f.h+.055,z=f.z+side*f.d*.26;
+  if(bound){box(x,y,z,.49,.075,.36,"#6c4930");box(x,y+.047,z,.44,.035,.31,"#d8c18e");box(x,y+.072,z,.49,.025,.36,"#244c48");box(x-.18,y+.087,z,.04,.009,.34,"#c8a45f");}
+  else{box(x,y,z,.42,.023,.31,"#e5d1a3");for(let i=0;i<4;i++)box(x,y+.015,z-.105+i*.057,.28-(i===3?.07:0),.008,.012,"#8f7246");}
+  return merge(bound?"Guia de Vor encadernado":"Folha de Vor disponível");
+ };
+ const folios=[folio(layout.example,.49,-1),folio(layout.practice,-.48,1),folio(layout.practice,.49,-1,true)];
+ let count=0,guide=0;function refresh(r){count=r?.traces?.length??0;guide=r?.guide?.length??0;for(let i=0;i<strokes.length;i++)strokes[i].setEnabled(i<count);folios[0].setEnabled(!!r?.verification&&guide===0);folios[1].setEnabled(!!r?.verification&&guide===1);folios[2].setEnabled(guide===3);}
+ refresh(undefined);
+ return {actors:layout.actors,layout,root,refresh,status:()=>({count,guide,visibleFolios:folios.map(m=>m.isEnabled()),visibleStrokes:strokes.filter(m=>m.isEnabled()).length,meshes:root.getChildMeshes().length}),dispose(){root.dispose(false,false);mat.dispose();}};
 }

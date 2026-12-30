@@ -12,7 +12,7 @@ import {emptyCeremonyProgress,answerCeremony,canChooseCeremonyHouse} from "./src
 const csv=readFileSync(new URL("../docs/lote8-requisitos/ANO1_MATRIZ_ROTEIRO_EXECUTIVO.csv",import.meta.url),"utf8");
 const ids=csv.split(/\r?\n/).map(l=>l.match(/^(?:principal|opcional),(y1_ch\d\d_[a-z_]+),/)?.[1]).filter(Boolean);
 assert.equal(ids.length,60);assert.deepEqual(new Set(ids),new Set(CAMPAIGN_INVENTORY.map(m=>m.id)));
-assert.deepEqual(CAMPAIGN_COUNTS,{chapters:12,main:36,optional:24,structured:49,planned:11,structuredMain:35,structuredOptional:14});
+assert.deepEqual(CAMPAIGN_COUNTS,{chapters:12,main:36,optional:24,structured:50,planned:10,structuredMain:35,structuredOptional:15});
 assert.equal(new Set(CAMPAIGN_INVENTORY.map(m=>m.id)).size,60);
 assert(CAMPAIGN_INVENTORY.filter(m=>m.implementation==="condition-structured").every(m=>m.requires.length>0));
 let story={version:1,questStep:0,registration:0,actionDay:1,actionBlockIndex:2,spellUnlocked:false,selectedHouse:null,litLanterns:[],arrivalDayClosed:false,lessonProgress:emptyLessonProgress(),narrativeProgress:emptyNarrativeProgress()};
@@ -124,4 +124,4 @@ let persistedStory={...story,campaignProgress:emptyCampaignProgress()},writeCoun
 const session=createCampaignSession({read:()=>({story:persistedStory,wallet}),persist(next){if(fail)return false;persistedStory={...persistedStory,campaignProgress:next};writeCount++;return true;}});
 fail=true;assert(!session.dispatch({type:"acknowledge-chapter",chapterId:"y1_ch01"}).ok);assert.equal(writeCount,0);assert.equal(session.view().campaign.unacknowledged.length,3);
 fail=false;assert(session.dispatch({type:"acknowledge-chapter",chapterId:"y1_ch01"}).changed);assert.equal(writeCount,1);assert(!session.dispatch({type:"acknowledge-chapter",chapterId:"y1_ch01"}).changed);assert.equal(writeCount,1);
-console.log("LOTE8_CAMPAIGN_60_RECONCILED_49_STRUCTURED_11_PLANNED_REAL_CHAPTERS_1_3_GUIDES_SPOILER_SAVE_IDEMPOTENCE_PASS");
+console.log("LOTE8_CAMPAIGN_60_RECONCILED_50_STRUCTURED_10_PLANNED_REAL_CHAPTERS_1_3_GUIDES_SPOILER_SAVE_IDEMPOTENCE_PASS");
