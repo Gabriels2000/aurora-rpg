@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import {readFile,mkdir,writeFile} from "node:fs/promises";
+import {mkdir,writeFile} from "node:fs/promises";
 import {chromium} from "playwright";
-import {grantAcademicAccess,emptyAcademicAccess,academicStateFromSave} from "./src/academic-access.js";
+import {grantAcademicAccess,emptyAcademicAccess} from "./src/academic-access.js";
 const url=process.env.AURORA_PREVIEW_URL||"http://127.0.0.1:4199";
 const out=process.env.AURORA_CAPTURE_DIR;await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:process.env.AURORA_CHROMIUM_PATH||"/tmp/chromium",args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--disable-background-timer-throttling"]});
@@ -11,6 +11,7 @@ let access=emptyAcademicAccess();
 for(const [sectorId,actorId] of [["academic-floor-2","academic-info-orientacao_academica"],["academic-floor-4","academic-info-sala_de_magia_i"]]){
  const grant=grantAcademicAccess(access,{...base,prepared:true},{sectorId,actorId});assert(grant.changed);access=grant.progress;
 }
+const story={...base,academicAccess:access};
 try{
  const page=await browser.newPage({viewport:{width:1920,height:1080}});
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
