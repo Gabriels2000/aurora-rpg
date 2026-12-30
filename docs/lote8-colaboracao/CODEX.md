@@ -100,3 +100,6 @@ Rig e dez perfis em spell-motion, diorama-motion, main, cast-presentation e lote
 
 ## VIS-013 · 2b1248473c5112cb8863144c67b07b396cee434a
 scenic-ground.js, scales/kit e main. Teste em 23 setores PASS, até 4.404 triângulos no lote cenográfico sem colisão. Vite + manifesto 2be8ae0c0d23351160caa65e PASS. Dot deve verificar silhuetas, enquadramento, recorte do terreno, água e custo com rotação completa.
+
+## VIS-014 · 6d20f7bd14ef8051f575364c8999f16747b9ae27
+interior-canopies, house-residence, reception e main. Coberturas em terceira pessoa. Testes de nove configurações residenciais, alas, galerias e casas PASS. Vite + manifesto 7108d649d0b10aedd5b6e28c PASS. Dot deve conferir junções, câmera e desempenho.
