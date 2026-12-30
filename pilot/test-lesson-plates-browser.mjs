@@ -33,7 +33,7 @@ try{
   if(first){await open(p,l.id);first=false;}else{await tap(p,"back");await tap(p,l.id);}
   for(const [n,s] of l.stages.entries()){
    await p.waitForFunction(n=>document.querySelector("#lessonBody [data-stage]")?.dataset.stage===String(n),n);
-   if(l.id==="y1_transfiguracao_04"&&n===7){assert(await p.locator("[data-physical-requirement=transfiguration]").isVisible());break;}
+   if(n===7&&["y1_transfiguracao_04","y1_pocoes_04"].includes(l.id)){assert(await p.locator(l.id==="y1_pocoes_04"?"[data-physical-requirement=potion]":"[data-physical-requirement=transfiguration]").isVisible());break;}
    if(s.type==="dialogue"){await tap(p,"continue");continue;}
    const plate=p.locator('.lesson-plate[data-plate-kind="'+s.plate.kind+'"]');
    assert(await plate.locator("svg.lesson-plate-svg").isVisible());assert.equal(await p.locator(".lesson-choice[data-visual=true] .lesson-option-art").count(),s.options.length);
@@ -50,7 +50,7 @@ try{
     }
    }
   }
-  if(l.id==="y1_transfiguracao_04"){assert.equal((await snapshot(p)).lessonProgress.records[l.id].stage,7);continue;}
+  if(["y1_transfiguracao_04","y1_pocoes_04"].includes(l.id)){assert.equal((await snapshot(p)).lessonProgress.records[l.id].stage,7);continue;}
   assert.equal((await snapshot(p)).lessonProgress.records[l.id].stage,8);assert((await p.locator("#lessonBody").innerText()).includes("8/8 · Domínio"));console.log("YEAR1_REAL_VISUAL_LESSON_MASTERY_PASS",l.id);
  }
  assert.equal(Object.keys((await snapshot(p)).lessonProgress.records).length,LESSONS.length-1);

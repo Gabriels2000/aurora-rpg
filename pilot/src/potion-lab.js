@@ -3,6 +3,7 @@
 export const POTION_LESSON_ID="y1_pocoes_01";
 export const POTION_MEASURES_ID="y1_pocoes_02";
 export const POTION_IDENTIFY_ID="y1_pocoes_03";
+export const POTION_LAVENDER_ID="y1_pocoes_04";
 export const POTION_ROOM="laboratorio_de_pocoes";
 export const POTION_SECTOR="academic-floor-5";
 export const POTION_TOTAL=6;
@@ -42,18 +43,28 @@ export const POTION_IDENTIFY_ACTIONS=Object.freeze([POTION_ACTORS.card,POTION_AC
 export const POTION_IDENTIFY_TOTAL=POTION_IDENTIFY_ACTIONS.length;
 const identifyText=["Leia o índice de classificação na mesa.","Procure a ficha com círculo azul e etiqueta O.","Leve o frasco fechado ao suporte de classificação.","Compare a forma e a etiqueta com o índice no instrumento.","Recolha o frasco conferido.","Devolva-o à bancada de origem.","Procure o losango cinza com etiqueta B.","Leve o segundo frasco fechado ao suporte.","Confira forma e etiqueta no instrumento.","Recolha-o após a conferência.","Devolva o frasco à bancada original.","Examine o exemplar de sinais divergentes.","Leve-o exclusivamente à bandeja separada de conferência."];
 const identifySuccess=["Índice: círculo azul + O identifica Orvalina; losango cinza + B identifica Bruma. A forma e a etiqueta devem concordar. Não abra os recipientes.","Exemplar com círculo azul e O recolhido. Compare ambos os sinais na bancada de classificação.","Frasco fechado encaixado no suporte. Verifique o índice no instrumento.","Círculo azul e O correspondem à Orvalina. Recolha o exemplar e conserve a identificação.","Orvalina conferida em mãos.","Orvalina devolvida, sem mistura.","Exemplar com losango cinza e B recolhido.","Bruma fechada no suporte. Compare a identificação.","Losango cinza e B correspondem à Bruma. Recolha o exemplar.","Bruma conferida em mãos.","Bruma devolvida, sem mistura.","Este exemplar mostra círculo azul mas etiqueta B. Conserve-o fechado, isolado dos confirmados, na bandeja de conferência.","Orvalina e Bruma identificadas e devolvidas; exemplar divergente separado para Ashcombe. Retorne à avaliação."];
+// Lavanda Lunar: fictional sealed study replica, not a potion preparation.
+export const POTION_LAVENDER_ACTIONS=Object.freeze([POTION_ACTORS.card,POTION_ACTORS.a,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.card,POTION_ACTORS.pot,POTION_ACTORS.a,POTION_ACTORS.card]);
+export const POTION_LAVENDER_TOTAL=POTION_LAVENDER_ACTIONS.length;
+const lavenderText=["Leia a ficha de referência da Lavanda Lunar.","Compare os símbolos das réplicas fechadas; procure o crescente.","Leve a réplica identificada até o suporte de comparação.","Consulte a propriedade descrita no índice, não a cor do recipiente.","Selecione a ficha de propriedade que o índice sustenta.","Recolha o exemplar fechado.","Devolva a réplica à bancada de origem.","Guarde a ficha de estudo na bandeja de registro."];
+const lavenderSuccess=["Ficha de estudo: a Lavanda Lunar é indicada pelo crescente. Compare a réplica com o índice; a propriedade é uma classificação curricular fictícia, não uma promessa de efeito.","Crescente correspondente à ficha da Lavanda Lunar. Transporte a réplica fechada.","Réplica no suporte de comparação. A cor do recipiente não demonstra propriedades.","Índice curricular: Infusão Calmante de Lavanda Lunar; propriedade estudada: calmante. Não é receita nem autorização de preparo.","Registro de propriedade calmante sustentado pelo índice. O recipiente permanece fechado.","Leve a réplica de volta à bancada.","Réplica devolvida; nenhuma mistura foi preparada.","Ficha de propriedade arquivada. A avaliação de Ashcombe está disponível; nenhuma receita ou efeito foi concedido."];
 export function validPotionPractice(record,records={}){
  if(record===undefined)return true;
  if(!record||typeof record!=="object"||Array.isArray(record)||record.version!==1||!Number.isInteger(record.step)||record.step<0||record.step>POTION_TOTAL)return false;
- const hasMeasure=Object.hasOwn(record,"measureStep"),hasIdentify=Object.hasOwn(record,"identifyStep");
- if(Object.keys(record).length!==2+Number(hasMeasure)+Number(hasIdentify)||(!hasMeasure&&!hasIdentify&&record.step===0))return false;
+ const hasMeasure=Object.hasOwn(record,"measureStep"),hasIdentify=Object.hasOwn(record,"identifyStep"),hasLavender=Object.hasOwn(record,"lavenderStep");
+ if(Object.keys(record).length!==2+Number(hasMeasure)+Number(hasIdentify)+Number(hasLavender)||(!hasMeasure&&!hasIdentify&&!hasLavender&&record.step===0))return false;
  if(record.step>0&&!(records[POTION_LESSON_ID]?.stage>=3))return false;
  if(hasMeasure&&!(Number.isInteger(record.measureStep)&&record.measureStep>=1&&record.measureStep<=POTION_MEASURE_TOTAL&&records[POTION_LESSON_ID]?.stage===8&&records[POTION_MEASURES_ID]?.stage>=3))return false;
- return !hasIdentify||(Number.isInteger(record.identifyStep)&&record.identifyStep>=1&&record.identifyStep<=POTION_IDENTIFY_TOTAL&&records[POTION_LESSON_ID]?.stage===8&&records[POTION_MEASURES_ID]?.stage===8&&records[POTION_IDENTIFY_ID]?.stage>=3);
+ if(hasIdentify&&!(Number.isInteger(record.identifyStep)&&record.identifyStep>=1&&record.identifyStep<=POTION_IDENTIFY_TOTAL&&records[POTION_LESSON_ID]?.stage===8&&records[POTION_MEASURES_ID]?.stage===8&&records[POTION_IDENTIFY_ID]?.stage>=3))return false;
+ return !hasLavender||(Number.isInteger(record.lavenderStep)&&record.lavenderStep>=1&&record.lavenderStep<=POTION_LAVENDER_TOTAL&&[POTION_LESSON_ID,POTION_MEASURES_ID,POTION_IDENTIFY_ID].every(id=>records[id]?.stage===8)&&records[POTION_LAVENDER_ID]?.stage>=3);
 }
 export const potionPracticeAuthorized=(progress,events)=>validPotionPractice(progress?.potionPractice,progress?.records)&&(progress?.potionPractice===undefined||events?.includes("botany-orientation")===true);
 export function potionPracticeView(progress,id=POTION_LESSON_ID){
  const record=validPotionPractice(progress?.potionPractice,progress?.records)?progress?.potionPractice:undefined;
+ if(id===POTION_LAVENDER_ID){
+  const ready=[POTION_LESSON_ID,POTION_MEASURES_ID,POTION_IDENTIFY_ID].every(id=>progress?.records?.[id]?.stage===8)&&progress?.records?.[id]?.stage>=3,step=record?.lavenderStep??0,carried=[2,6].includes(step)?"a":null,placed=[3,4,5].includes(step);
+  return {lesson:id,ready,step,total:POTION_LAVENDER_TOTAL,done:step===POTION_LAVENDER_TOTAL,carried,placed,property:step>=5?"calmante":null,archived:step===POTION_LAVENDER_TOTAL,next:POTION_LAVENDER_ACTIONS[step]??null,objective:!ready?"Conclua Identificação de Ingredientes e estude a introdução da Lavanda Lunar.":step===POTION_LAVENDER_TOTAL?"Ficha de propriedade da Lavanda Lunar arquivada.":lavenderText[step]};
+ }
  if(id===POTION_IDENTIFY_ID){
   const ready=progress?.records?.[POTION_LESSON_ID]?.stage===8&&progress?.records?.[POTION_MEASURES_ID]?.stage===8&&progress?.records?.[id]?.stage>=3,step=record?.identifyStep??0;
   const carried=[2,5].includes(step)?"a":[7,10].includes(step)?"b":step===12?"decoy":null,placed=[3,4].includes(step)?"a":[8,9].includes(step)?"b":null;
@@ -68,7 +79,8 @@ export function potionPracticeView(progress,id=POTION_LESSON_ID){
  return {lesson:POTION_LESSON_ID,ready,step,total:POTION_TOTAL,done:step===POTION_TOTAL,carried:step===2?"a":step===4?"b":null,next:actions[step]??null,objective:!ready?"Conclua as três primeiras etapas teóricas de Segurança no Laboratório.":step===POTION_TOTAL?"Prática física verificada e registrada.":descriptions[step]};
 }
 export function activePotionPracticeView(progress){
- const identity=potionPracticeView(progress,POTION_IDENTIFY_ID),measures=potionPracticeView(progress,POTION_MEASURES_ID),safety=potionPracticeView(progress);
+ const lavender=potionPracticeView(progress,POTION_LAVENDER_ID),identity=potionPracticeView(progress,POTION_IDENTIFY_ID),measures=potionPracticeView(progress,POTION_MEASURES_ID),safety=potionPracticeView(progress);
+ if(lavender.ready&&(!lavender.done||progress.records[POTION_LAVENDER_ID]?.stage!==8||identity.done&&measures.done&&safety.done))return lavender;
  if(identity.ready&&(!identity.done||progress.records[POTION_IDENTIFY_ID]?.stage!==8||measures.done&&safety.done))return identity;
  return measures.ready&&(!measures.done||progress.records[POTION_MEASURES_ID]?.stage!==8||safety.done)?measures:safety;
 }
@@ -104,10 +116,11 @@ export function applyPotionLabAction(progress,{registered=false,events=[],actorI
  if(actorId===POTION_ACTORS.decoy&&view.lesson!==POTION_IDENTIFY_ID)return fail("O frasco sem identificação não consta da ficha. Deixe-o na bancada.");
  if(actorId!==view.next){
   // The card can be re-read without advancing, supporting interrupted play.
-  if(actorId===POTION_ACTORS.card&&view.step>0)return {handled:true,changed:false,ok:true,progress,message:(view.lesson===POTION_IDENTIFY_ID?identifySuccess[0]:view.lesson===POTION_MEASURES_ID?measureSuccess[0]:success[0])+" "+view.objective};
+  if(actorId===POTION_ACTORS.card&&view.step>0)return {handled:true,changed:false,ok:true,progress,message:(view.lesson===POTION_LAVENDER_ID?lavenderSuccess[0]:view.lesson===POTION_IDENTIFY_ID?identifySuccess[0]:view.lesson===POTION_MEASURES_ID?measureSuccess[0]:success[0])+" "+view.objective};
+  if(view.lesson===POTION_LAVENDER_ID&&actorId===POTION_ACTORS.b)return fail(view.step===4?"O índice não sustenta essa hipótese. Registre somente a propriedade nele descrita.":"Esta réplica mostra um disco solar; o crescente é o símbolo solicitado. Nenhum recipiente foi aberto.");
   return fail("Ainda não é o momento desse instrumento. Observe o registro atual: "+view.objective);
  }
- const step=view.step+1,measure=view.lesson===POTION_MEASURES_ID,identify=view.lesson===POTION_IDENTIFY_ID;
- const record={...progress.potionPractice,version:1,step:progress.potionPractice?.step??0,...(identify?{identifyStep:step}:measure?{measureStep:step}:{step})};
- return {handled:true,changed:true,ok:true,completed:step===view.total,progress:{...progress,potionPractice:record},record,lesson:view.lesson,action:actorId,step,message:(identify?identifySuccess:measure?measureSuccess:success)[view.step]};
+ const step=view.step+1,measure=view.lesson===POTION_MEASURES_ID,identify=view.lesson===POTION_IDENTIFY_ID,lavender=view.lesson===POTION_LAVENDER_ID;
+ const record={...progress.potionPractice,version:1,step:progress.potionPractice?.step??0,...(lavender?{lavenderStep:step}:identify?{identifyStep:step}:measure?{measureStep:step}:{step})};
+ return {handled:true,changed:true,ok:true,completed:step===view.total,progress:{...progress,potionPractice:record},record,lesson:view.lesson,action:actorId,step,message:(lavender?lavenderSuccess:identify?identifySuccess:measure?measureSuccess:success)[view.step]};
 }

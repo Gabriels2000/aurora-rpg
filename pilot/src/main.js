@@ -1,4 +1,6 @@
 import {mountStudentMotion} from "./diorama-motion.js";
+import {CONTRADICTION_ACTORS,PORTRAIT_SOURCE,portraitsAction} from "./lote8-year1-mission-portraits.js";
+import {portraitAccountControls} from "./lote8-portrait-accounts-ui.js";
 import {exteriorLinkByActor,exteriorLinkAuthorized,exteriorLinkNear,exteriorLinkCrossing,exteriorLinkContact} from "./exterior-link-routes.js";
 import {PATROL_BOARD,PATROL_SECTOR,PATROL_WAIT,PATROL_MENTOR,patrolEligible,patrolDone,patrolAction,patrolBoardActor} from "./lote8-year1-mission-patrol.js";
 import {patrolControls} from "./lote8-patrol-ui.js";
@@ -88,7 +90,7 @@ import {publicSeatTarget,canStartPublicSeat} from "./public-seats.js";
 import {postArrivalObjective} from "./arrival-objective.js";
 import {calendarProgressValid,calendarAction,academicPeriodStatus,academicRestStatus,calendarForNightStart,advanceAcademicExploration} from "./lote8-calendar.js";
 import { arrivalComplete, endDayStatus, nextScheduleBlock, nextArrivalDay, normalizeBlockMinute, addBlockMinutes, formatGameTime, advanceExplorationClock } from "./school-day.js";
-import {applyPotionLabAction,potionPracticeAuthorized,activePotionPracticeView,POTION_MEASURES_ID,POTION_IDENTIFY_ID} from "./potion-lab.js";
+import {applyPotionLabAction,potionPracticeAuthorized,activePotionPracticeView,POTION_MEASURES_ID,POTION_IDENTIFY_ID,POTION_LAVENDER_ID} from "./potion-lab.js";
 import {applyTransfigurationAction,transfigurationPracticeAuthorized} from "./transfiguration-practice.js";
 import {mountPotionLab} from "./potion-lab-world.js";
 import {applyDefensePracticeAction,defensePracticeAuthorized,recoverDefenseTheory} from "./defense-practice.js";
@@ -727,7 +729,7 @@ try {
     const verifiedStory=()=>({...storySave,...base,actionDay,actionBlockIndex,arrivalDayClosed:closedReady,lessonProgress,academicAccess,calendarProgress});
     if(closedReady&&storySave.calendarProgress&&calendarProgressValid(storySave.calendarProgress,{...verifiedStory(),calendarProgress:storySave.calendarProgress},wallet))calendarProgress={...storySave.calendarProgress};
     const validNight=closedReady&&actionBlockIndex===12&&!!storySave.narrativeProgress?.research?.night&&
-      narrativeProgressCoherent({...storySave.narrativeProgress,botany:undefined,herbarium:undefined,historyInvestigation:undefined,runicReview:undefined,translation:undefined,castleReview:undefined,foundationAssessment:undefined,spellPractice:undefined,castleMagic:undefined,patrolBriefing:undefined,ghostVoice:undefined,contacts:undefined,ghostObservations:undefined,signalNotebook:undefined,returnTrail:undefined},narrativeFacts(verifiedStory(),wallet));
+      narrativeProgressCoherent({...storySave.narrativeProgress,botany:undefined,herbarium:undefined,historyInvestigation:undefined,runicReview:undefined,translation:undefined,castleReview:undefined,foundationAssessment:undefined,spellPractice:undefined,castleMagic:undefined,portraitAccounts:undefined,patrolBriefing:undefined,ghostVoice:undefined,contacts:undefined,ghostObservations:undefined,signalNotebook:undefined,returnTrail:undefined},narrativeFacts(verifiedStory(),wallet));
     if(closedReady&&!calendarProgress&&actionBlockIndex!==0&&!validNight)actionBlockIndex=0;
     actionMinute=actionBlockIndex===storySave.actionBlockIndex?normalizeBlockMinute(actionBlockIndex,storySave.actionMinute):0;
     arrivalDayClosed=closedReady&&(!!calendarProgress||actionBlockIndex===0||validNight);
@@ -1617,7 +1619,7 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
     sector.research.refresh(narrativeProgress.research);
     sector.castleMagic=mountCastleMagic(scene,sector.root,"hall",{reducedMotion:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true});
     sector.castleMagic.refresh(narrativeProgress.castleMagic);
-    sector.interactionActors=[...stops,...sector.exploration.actors,...passageActors,...sector.castleMagic.actors];
+    sector.interactionActors=[...stops,...sector.exploration.actors,...passageActors,...sector.castleMagic.actors,...CONTRADICTION_ACTORS];
     const dispose=sector.dispose.bind(sector);
     sector.dispose=()=>{sector.castleMagic.dispose();sector.research.dispose();sector.exploration.dispose();return dispose();};
     return sector;
@@ -2182,10 +2184,23 @@ function localPortraitPassageDialogue(actor){
   });
   choices.append(button);dialog.insertBefore(choices,document.getElementById("dialogClose"));return true;
 }
+function portraitAccountsDialogue(id,action={type:"interact"}){
+ if(activeRoom()!=="hall"||atriumSurfaceId||restoring||transitionBusy)return false;
+ const actor=CONTRADICTION_ACTORS.find(a=>a.id===id)??hall?.exploration?.actors.find(a=>a.id===id&&id===PORTRAIT_SOURCE&&hall.exploration.isClaimed(a.id));
+ if(!actor)return false;
+ const result=portraitsAction(narrativeProgress.portraitAccounts,narrativeProgress,getNarrativeFacts(),{...action,actor,room:activeRoom(),position:player.position},isMovementBlocked);
+ if(!result.handled)return false;
+ if(result.changed&&!saveNarrativeProgress({...narrativeProgress,portraitAccounts:result.record})){speak("Não foi possível registrar a comparação. Tente novamente.");return true;}
+ speak(result.message,result.completed?"success":null,result.completed?"Retratos contraditórios · concluída":actor.label);
+ const controls=portraitAccountControls(result,next=>{if(dialogOpen&&nearbyActor?.id===id&&!portraitAccountsDialogue(id,next))speak("Aproxime-se novamente para conferir a fonte.");});
+ if(controls)dialog.insertBefore(controls,document.getElementById("dialogClose"));
+ return true;
+}
 function visit(useLight = false) {
   const id = nearbyActor?.id;
   if(!useLight&&researchDialogue({type:"interact",actor:id}))return;
   if(!useLight&&id==="portrait"&&portraitNarrative({type:"interact",actor:id}))return;
+  if(!useLight&&(CONTRADICTION_ACTORS.some(a=>a.id===id)||id===PORTRAIT_SOURCE&&narrativeProgress.portraitAccounts?.heard.length===2)&&portraitAccountsDialogue(id))return;
   if(!useLight&&localPortraitPassageDialogue(nearbyActor))return;
   if(!useLight&&nearbyActor?.kind==="grand-stair-landing"){
     if(!grandStairLandingAvailable(nearbyActor,player.position.x,player.position.z))return speak("Suba até o patamar e aproxime-se da porta.");
@@ -2457,6 +2472,17 @@ function interact() {
     if(actor?.kind==="defense-continuation"&&academic?.defensePractice){
       const world=academic.defensePractice,context=()=>({registered:arrivalDayClosed&&arrivalComplete(getDayState()),events:academicAccess.events,actorId:actor.id,room:activeRoom(),position:player.position,layout:world.continuationLayout,isBlocked:isMovementBlocked});
       const result=applyDefenseContinuationAction(lessonProgress,context());
+      if(result.gestureRequired){
+        const opened=defensePracticeUI.open(result.pattern,points=>{
+          if(restoring||transitionBusy||academic?.defensePractice!==world)return {ok:false,message:"O alvo mudou. Retorne à placa."};
+          const attempt=applyDefenseContinuationAction(lessonProgress,{...context(),type:"gesture",points});
+          if(attempt.changed&&!saveLessonProgress(attempt.progress))return {ok:false,message:"Não foi possível guardar o exercício. Tente novamente."};
+          if(attempt.ok)queueMicrotask(()=>speak(attempt.message,"success","Theron Voss · gesto de proteção verificado"));
+          return attempt;
+        });
+        if(!opened)return speak("Não foi possível abrir a placa didática.");
+        return;
+      }
       if(result.choices){
         speak(result.message,null,"Theron Voss · identificação");
         const choices=document.createElement("div");choices.id="narrativeChoices";choices.style.cssText="display:grid;gap:7px;margin:0 0 10px";
@@ -2498,10 +2524,10 @@ function interact() {
       if(result.handled){
         if(result.changed&&!saveLessonProgress(result.progress))return speak("Não foi possível registrar a prática. Confira o armazenamento e tente novamente.");
         if(result.changed){
-          if(result.lesson!==POTION_MEASURES_ID&&result.lesson!==POTION_IDENTIFY_ID&&(result.step===3||result.step===5)){const target=academic.potionLab.layout.impact;facingYaw=Math.atan2(target.x-player.position.x,target.z-player.position.z);player.rotation.y=facingYaw;lumenHand?.computeWorldMatrix?.(true);}
+          if(result.lesson!==POTION_MEASURES_ID&&result.lesson!==POTION_IDENTIFY_ID&&result.lesson!==POTION_LAVENDER_ID&&(result.step===3||result.step===5)){const target=academic.potionLab.layout.impact;facingYaw=Math.atan2(target.x-player.position.x,target.z-player.position.z);player.rotation.y=facingYaw;lumenHand?.computeWorldMatrix?.(true);}
           academic.potionLab.applied(result,lumenHand?.getAbsolutePosition?.(),performance.now(),{handNode:lumenHand,player,groups:{idle:protagonistIdleGroup,walk:protagonistWalkGroup,cast:protagonistCastGroup}});
         }
-        return speak(result.message,result.completed?"success":result.ok?null:"blocked",result.completed?(result.lesson===POTION_IDENTIFY_ID?"Identificação · prática física verificada":result.lesson===POTION_MEASURES_ID?"Medidas · prática física verificada":"Mistura-luz · prática física verificada"):result.ok?null:"Prática de Poções");
+        return speak(result.message,result.completed?"success":result.ok?null:"blocked",result.completed?(result.lesson===POTION_LAVENDER_ID?"Lavanda Lunar · prática física verificada":result.lesson===POTION_IDENTIFY_ID?"Identificação · prática física verificada":result.lesson===POTION_MEASURES_ID?"Medidas · prática física verificada":"Mistura-luz · prática física verificada"):result.ok?null:"Prática de Poções");
       }
     }
     if(actor?.kind==="return-trail"){
@@ -3103,6 +3129,7 @@ function activeGuideTarget(map){
  }
  if(guidedSector===activeRoom()){guidedSector=null;guideCache=null;}
  const id=step.target;
+ if(activeRoom()==="hall"){const portrait=CONTRADICTION_ACTORS.find(a=>a.id===id);if(portrait)return portrait;if(id===PORTRAIT_SOURCE){const source=hall?.exploration?.actors.find(a=>a.id===id);if(source)return source;}}
  if(activeRoom()===PATROL_SECTOR&&id===PATROL_BOARD){const board=patrolBoardActor(academic?.plan,isMovementBlocked);if(board)return board;}
  if(activeRoom()==="hall"&&id===VOICE_GHOST){const g=GHOST_CATALOG.find(g=>g.id===VOICE_GHOST),pt=g?.waypoints?.[0];if(pt)return {id,x:pt[0],z:pt[1],radius:1.7,label:"Percurso do Guardião na Ala Oeste"};}
  if(activeRoom()==="hall"&&id===VOICE_SOURCE){const source=hall?.exploration?.actors.find(a=>a.id===id);if(source)return {...source};}
