@@ -1,3 +1,4 @@
+import {trainingFittings} from "./training-fittings.js";
 import studyModels from "./defense-cast.json" with {type:"json"};
 import {mountAcademicVaults} from "./academic-vaults.js";
 import {MAINTENANCE_ROOM} from "./maintenance-license.js";
@@ -950,6 +951,10 @@ export function makeAcademicSector(scene,id,state={}){
     for(const sx of [-1,1])for(const sy of [-1,1])box(ivory,x+sx*w*.18,y+sy*h*.13,z+.039,w*.23,h*.20,.04);
     box(brass,x,y,z+.07,w*.62,.05,.04);
     box(brass,x,y,z+.08,.05,h*.49,.04);
+  }
+  for(const r of p.rooms){
+    if(r.locked||!["training","arena"].includes(r.kind))continue;
+    detail(r,"range-markings-and-equipment",()=>trainingFittings(r,p.props.filter(f=>roomFor(f)===r),{box,cyl,taper,foil,shield,palette:disciplinePalette}));
   }
   // In each room, choose hero furniture by its existing prop index rather
   // than by an added interaction/collider. The rest remain functional.
