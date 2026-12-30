@@ -34,7 +34,7 @@ for(const [i,id] of [id3,id4].entries()){
   }
   assert(herbologyPracticeView(p,id).done);lesson(id,8);
 }
-assert.deepEqual(p.herbologyPractice.steps,[6,5,4,4]);assert.equal(p.herbologyPractice.mistakes,4);assert(HERBOLOGY_PHYSICAL_IDS.every(id=>p.records[id].stage===8));
+assert.deepEqual(p.herbologyPractice.steps,[6,5,4,4]);assert.equal(p.herbologyPractice.mistakes,4);assert(HERBOLOGY_PHYSICAL_IDS.slice(0,4).every(id=>p.records[id].stage===8));
 const prior=structuredClone(p);prior.herbologyPractice.steps=prior.herbologyPractice.steps.slice(0,2);assert(isValidLessonProgress(prior),'old earned mastery stays valid');
 assert(!validHerbologyPractice({...p.herbologyPractice,steps:[6,5,5,4]},p.records));assert(!validHerbologyPractice({...p.herbologyPractice,steps:[6,5,4]},p.records));
 const wallet={version:1,studentCoins:0,inventory:[],cutsceneCompleted:true},position={version:1,room:'garden',x:-15,z:-2.1},story={...herbologyStory,academicAccess:herbologyAccess,lessonProgress:p};delete story.prepared;

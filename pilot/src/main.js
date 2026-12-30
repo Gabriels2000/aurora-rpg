@@ -1,3 +1,4 @@
+import {DISSIPATIO_LIBRARY_SECTOR,dissipatioLibraryLayout,dissipatioLibraryAction,mountDissipatioLibrary} from "./dissipatio-ambient.js";
 import {semesterExamView,semesterExamTeacherAction,semesterExamGrade} from "./year1-semester-exams.js";
 import {createDissipatioSelection} from "./defense-dissipatio-foundation.js";
 import {fundamentalTeacherOffer,fundamentalTeacherAction,fundamentalAdmitted} from "./fundamental-admission.js";
@@ -1647,6 +1648,13 @@ function showRoom(enabled,gardenEnabled=false,residenceEnabled=null,academicEnab
       sector.dispose=()=>{population.dispose();return dispose();};
     }
     refreshArchiveWorld(sector);
+    if(sector.id===DISSIPATIO_LIBRARY_SECTOR){
+      const world=mountDissipatioLibrary(scene,sector.root,dissipatioLibraryLayout(sector.plan,populationBlocked),narrativeProgress.dissipatioLibrary);
+      if(world){sector.dissipatioLibrary=world;sector.actors=[...sector.actors,world.actor];
+        const update=sector.updateView?.bind(sector),dispose=sector.dispose.bind(sector);
+        sector.updateView=(...args)=>{update?.(...args);world.update(performance.now());};sector.dispose=()=>{world.dispose();return dispose();};}
+    }
+
     if(sector.id==="academic-library-mezzanine"&&reviewEligible(narrativeProgress,getNarrativeFacts())){
       const review=mountHistoryReview(scene,sector.root,historyReviewLayout(sector.plan,populationBlocked));
       if(review){sector.historyReview=review;review.snap(narrativeProgress.historyReview);sector.actors=[...sector.actors,...review.actors];
@@ -2917,6 +2925,30 @@ function completePortalArrival(){
 
   return true;
 }
+function dissipatioLibraryDialogue(actor){
+ const world=academic?.dissipatioLibrary;if(!world)return false;
+ const context=()=>({layout:world.layout,position:player.position,room:activeRoom(),actorId:actor.id,blocked:isMovementBlocked});
+ const result=dissipatioLibraryAction(narrativeProgress.dissipatioLibrary,getNarrativeFacts(),{...context(),type:"interact"});
+ if(!result.handled)return false;
+ if(!result.challengeRequired){speak(result.message,result.ok?"success":"blocked","Biblioteca · Dissipatio Minor");return true;}
+ const selection=createDissipatioSelection(),title="Biblioteca · Dissipatio Minor";
+ function render(message){
+  speak(message,null,title);const controls=document.createElement("div");controls.id="narrativeChoices";controls.style.cssText="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px";
+  const snap=selection.snapshot(),ref=document.createElement("p");ref.style.gridColumn="1/-1";ref.textContent="Referência "+(snap.round+1)+"/2: "+snap.definition.reference;controls.append(ref);
+  for(const n of snap.definition.nodes){const b=document.createElement("button");b.type="button";b.dataset.dissipatioLibraryNode=n.id;b.textContent=n.glyph;b.disabled=snap.cleared.includes(n.id);b.style.cssText="min-height:48px;font-size:22px;color:#ffe8bf;background:#18344a;border:1px solid #d9b677;border-radius:8px";b.onclick=()=>{
+   if(!dialogOpen||academic?.dissipatioLibrary!==world)return;
+   const pick=selection.select(n.id);if(!pick.receipt){render(pick.message);return;}
+   closeDialog();queueMicrotask(()=>defensePracticeUI.open(result.pattern,points=>{
+    if(academic?.dissipatioLibrary!==world)return {ok:false,message:"Retorne ao suporte de leitura."};
+    const outcome=dissipatioLibraryAction(narrativeProgress.dissipatioLibrary,getNarrativeFacts(),{...context(),type:"apply",selectionReceipt:pick.receipt,points});
+    if(outcome.changed&&!saveNarrativeProgress({...narrativeProgress,dissipatioLibrary:outcome.record}))return {ok:false,message:"Não foi possível registrar o efeito."};
+    if(outcome.changed){world.animate(outcome.receipt,performance.now());queueMicrotask(()=>speak(outcome.message,"success",title));}
+    return outcome;
+   }));
+  };controls.append(b);}dialog.insertBefore(controls,document.getElementById("dialogClose"));
+ }
+ render(result.message);return true;
+}
 function interact() {
   if (playerVitals.recovery||healthRecoveryPhase==="explanation"||dialogOpen || pauseMovement || restoring || transitionBusy || hybridCamera?.transitionBusy || !todayPanel.hidden || document.getElementById("technicalHud")?.open || document.querySelector("dialog[open]")) return;
   const exteriorLink=exteriorLinkByActor(activeRoom(),nearbyActor?.id);
@@ -2988,6 +3020,7 @@ function interact() {
         return speak(result.message,result.practiceCompleted?"success":result.ok?null:"blocked",result.practiceCompleted?"Transfiguração · prática física verificada":result.ok?null:"Prática de Transfiguração");
       }
     }
+    if(actor?.kind==="dissipatio-library"&&dissipatioLibraryDialogue(actor))return;
     if(actor?.kind==="defense-continuation"&&academic?.defensePractice){
       const world=academic.defensePractice,context=()=>({registered:arrivalDayClosed&&arrivalComplete(getDayState()),events:academicAccess.events,actorId:actor.id,room:activeRoom(),position:player.position,layout:world.continuationLayout,isBlocked:isMovementBlocked,spellUnlocked,settled:world.barrierSettled(),dissipatioSettled:world.dissipatioSettled()});
       const result=applyDefenseContinuationAction(lessonProgress,context());
@@ -3282,7 +3315,7 @@ function openBook() {
   grimoire.render({
     selectedHouse,actionDay,questStep,registration,arrivalDayClosed,spellUnlocked,temporusBonded,
     reviewSpells:learnedQuickSpells(quickSpellState()).map(s=>({id:s.id,name:s.name})),
-    learnedSpells:[...(clarusMastered()?["Clarus"]:[]),...PRACTICE_STATIONS.filter(s=>narrativeProgress.spellPractice?.completed.includes(s.spell)).map(s=>s.name)],spellDetails:{Clarus:"Nitidez e observação. Use a tecla 2 ou o botão contextual da inscrição.",Ventus:"Corrente de ar; após a prática, examine mecanismos compatíveis no castelo.",Motus:"Deslocamento leve; procure peças móveis autorizadas e seus trilhos.","Aqua Minor":"Água em pequena escala; examine recipientes compatíveis nos jardins.","Flamma Minor":"Indicador arcano fictício; após a prova, observe a placa didática autorizada da Galeria de Clubes. Não produz calor ou chama ambiental.","Aeris Levitas":"Elevação limitada e retorno de ficha inanimada. Depois da prática supervisionada, confira o aferidor da Galeria de Clubes.",Sphaera:"Estabiliza modelos didáticos autorizados no aro de treino e no aferidor da Galeria de Clubes; nenhum objeto livre.","Custodia Minor":"Película temporária somente nas placas didáticas autorizadas de treino e conservação; nenhum efeito sobre combate, travessias ou personagens.","Refectio Minor":"Reúne fragmentos inanimados autorizados. Após a prova, observe a rosácea fragmentada do Salão de Convivência; não modifica selos, portas nem pessoas."},
+    learnedSpells:[...(getNarrativeFacts().dissipatioDone?["Dissipatio Minor"]:[]),...(clarusMastered()?["Clarus"]:[]),...PRACTICE_STATIONS.filter(s=>narrativeProgress.spellPractice?.completed.includes(s.spell)).map(s=>s.name)],spellDetails:{"Dissipatio Minor":"Selecione os ecos autorizados e trace o feitiço no suporte da Biblioteca Central. Não altera selos, portas, personagens ou acervos protegidos.",Clarus:"Nitidez e observação. Use a tecla 2 ou o botão contextual da inscrição.",Ventus:"Corrente de ar; após a prática, examine mecanismos compatíveis no castelo.",Motus:"Deslocamento leve; procure peças móveis autorizadas e seus trilhos.","Aqua Minor":"Água em pequena escala; examine recipientes compatíveis nos jardins.","Flamma Minor":"Indicador arcano fictício; após a prova, observe a placa didática autorizada da Galeria de Clubes. Não produz calor ou chama ambiental.","Aeris Levitas":"Elevação limitada e retorno de ficha inanimada. Depois da prática supervisionada, confira o aferidor da Galeria de Clubes.",Sphaera:"Estabiliza modelos didáticos autorizados no aro de treino e no aferidor da Galeria de Clubes; nenhum objeto livre.","Custodia Minor":"Película temporária somente nas placas didáticas autorizadas de treino e conservação; nenhum efeito sobre combate, travessias ou personagens.","Refectio Minor":"Reúne fragmentos inanimados autorizados. Após a prova, observe a rosácea fragmentada do Salão de Convivência; não modifica selos, portas nem pessoas."},
     lanternCount:litLanterns.length,inventory,discoveries:readDiscoveryItems(localStorage),
     earnedTitles:[...(schoolState?.earnedTitles||[]),...(narrative.firstSeal?["Primeiro selo da Câmara da Primeira Luz"]:[])],
     events:(schoolEventEngine?.getEventList()||[]).map(e=>({...e,...schoolState?.events?.[e.id]})),

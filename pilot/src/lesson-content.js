@@ -1,3 +1,5 @@
+import {POTION_MORE_LESSONS} from "./potion-more-lessons.js";
+import {HERBOLOGY_MORE_LESSONS} from "./herbology-more-lessons.js";
 import {DEFENSE_DISSIPATIO_LESSON} from "./defense-dissipatio-foundation.js";
 import {DEFENSE_INTENSITY_LESSON} from "./defense-intensity-lesson.js";
 import {TRANSFIG_CONTINUATION_LESSONS} from "./transfig-continuation-lessons.js";
@@ -214,6 +216,7 @@ export const LESSONS=freeze([
   ...Y1_NEXT8,
   ...Y1_PLATE_LESSONS,
   ...POTION_CONTINUATION_LESSONS,
+  ...POTION_MORE_LESSONS,
   ...LOTE8_MAGIC_EXTENSION_LESSONS,
   ...HISTORY_CONTINUATION_LESSONS,
   ...RHYTHM_CONTINUATION_LESSONS,
@@ -221,6 +224,7 @@ export const LESSONS=freeze([
   ...ASTRONOMY_CONTINUATION_LESSONS,
   ...RUNIC_CONTINUATION_LESSONS,
   ...TRANSFIG_CONTINUATION_LESSONS,
+  ...HERBOLOGY_MORE_LESSONS,
   ...DEFENSE_LESSONS_Y1,
   DEFENSE_INTENSITY_LESSON,
   DEFENSE_DISSIPATIO_LESSON

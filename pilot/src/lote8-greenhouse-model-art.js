@@ -72,6 +72,18 @@ export function greenhouseFixtureArt(p){
    b("stone",0,.33,0,1.24,.66,1.74);b("wood",0,.72,0,1.20,.14,1.70);
    for(let i=0;i<3;i++){const dz=-.54+i*.54;specimen(0,dz,(i+(p.side>0?1:0))%3,.80);label(.43,dz,1.00);}
  }
+ // Four original didactic reliefs on the aisle-side of the existing herb
+ // benches; full and incomplete samples share the fixed bench footprint.
+ if(type.startsWith("herb-")){
+  const i=(p.side===1?2:0)+(p.z> -2?1:0),dx=-p.side*.575;
+  for(const [dz,complete] of [[-.43,true],[.43,false]]){
+   b("stone",dx,1.14,dz,.065,.34,.38);const face=dx-p.side*.045;
+   if(i===0){for(let k=0;k<(complete?3:1);k++)c("leafLight",face,1.06+k*.055,dz+(k-1)*.08,.09,.09,.055,6);}
+   else if(i===1){for(let k=0;k<(complete?3:1);k++){const a=k*2.094;b("fern",face,1.17+Math.sin(a)*.06,dz+Math.cos(a)*.065,.025,.09,.09,0,a);}}
+   else if(i===2){b("bloom",face,1.16,dz,.022,.17,.035);for(const q of complete?[-1,1]:[-1])b("bloom",face,1.08,dz+q*.052,.025,.04,.11,q*.6);}
+   else{b("fern",face,1.14,dz,.025,.21,.028);for(let k=0;k<(complete?4:1);k++)b("petal",face,1.12+k*.043,dz+(k%2?.04:-.04),.03,.05,.07);}
+  }
+ }
  return out;
 }
 // Strong folded leaf silhouette. A ridge, tapered point and smooth outline

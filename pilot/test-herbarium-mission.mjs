@@ -48,7 +48,7 @@ assert.equal(normalizeNarrativeProgress({...progress,botany:undefined,herbarium:
 // same footprint; folded foliage and the 01 plaque do not add draw groups.
 const herbFixtures=greenhousePlanters.filter(p=>greenhouseFixtureType(p).startsWith("herb-"));assert.equal(herbFixtures.length,4);
 assert(herbFixtures.some(p=>greenhouseFixtureType(p)==="herb-preparation")&&herbFixtures.some(p=>greenhouseFixtureType(p)==="herb-trough"&&p.z> -2&&p.side===1));
-const tagFixture=herbFixtures.find(p=>p.z> -2&&p.side===1),tag=greenhouseFixtureArt(tagFixture).filter(p=>p.kind==="box"&&Math.abs(p.x-(tagFixture.x-.62))<.001);assert.equal(tag.length,6,"actual numeral plaque missing");
+const tagFixture=herbFixtures.find(p=>p.z> -2&&p.side===1),tag=greenhouseFixtureArt(tagFixture).filter(p=>p.kind==="box"&&p.mat==="iron"&&Math.abs(p.x-(tagFixture.x-.62))<.001);assert.equal(tag.length,6,"actual numeral plaque missing");
 // Seen by a student in the west aisle, +Z is the left digit.
 assert.equal(tag.filter(p=>p.z>tagFixture.z).length,4,"left digit must be zero");assert.equal(tag.filter(p=>p.z<tagFixture.z).length,2,"right digit must be one");
 const e=new NullEngine(),s=new Scene(e),c=new ArcRotateCamera("test",1.41,.94,22,new Vector3(0,1.05,5.25),s);s.activeCamera=c;
