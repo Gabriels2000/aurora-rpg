@@ -1,3 +1,4 @@
+import {semesterExamView,semesterExamTeacherAction,semesterExamGrade} from "./year1-semester-exams.js";
 import {createDissipatioSelection} from "./defense-dissipatio-foundation.js";
 import {fundamentalTeacherOffer,fundamentalTeacherAction,fundamentalAdmitted} from "./fundamental-admission.js";
 import {yearEncounterOffer,yearEncounterAction,yearEncounterTeacherFocus} from "./year1-encounters.js";
@@ -674,7 +675,14 @@ function privateWingFor(house){
   return canVisitResidence(house)&&canEnterPrivateWing(housingWing,{ownHouse:isOwnResidence(house),registration,selectedWing:housingWing})?housingWing:null;
 }
 function academicBaseState(){return {questStep,registration,selectedHouse,prepared:prepared||narrativeWallet()?.cutsceneCompleted===true,spellUnlocked,litLanterns};}
-function getAcademicState(){return academicStateFor(academicAccess,{...academicBaseState(),firstSealEarned:narrativeProgress.research?.seal===true,maintenanceLicensed:hasMaintenanceLicense(narrativeProgress.maintenanceLicense),fundamentalAdmitted:narrativeProgress.fundamentalAdmission?.approved===true&&fundamentalAdmitted(narrativeProgress,getNarrativeFacts())});}
+let fundamentalGateMemo=null;
+function liveFundamentalGate(){
+ if(narrativeProgress.fundamentalAdmission?.approved!==true)return false;
+ const prior=fundamentalGateMemo,key=[narrativeProgress,lessonProgress,academicAccess,registration,questStep,spellUnlocked,selectedHouse,arrivalDayClosed,prepared];
+ if(prior&&prior.key.every((v,i)=>v===key[i]))return prior.value;
+ const value=fundamentalAdmitted(narrativeProgress,getNarrativeFacts());fundamentalGateMemo={key,value};return value;
+}
+function getAcademicState(){return academicStateFor(academicAccess,{...academicBaseState(),firstSealEarned:narrativeProgress.research?.seal===true,maintenanceLicensed:hasMaintenanceLicense(narrativeProgress.maintenanceLicense),fundamentalAdmitted:liveFundamentalGate()});}
 function canVisitCorujal(){return canEnterCorujal(getAcademicState());}
 let cachedPatrolPlan=null,cachedPatrolBoard=null;
 function currentPatrolBoard(){if(academicId!==PATROL_SECTOR||!academic?.plan||!arrivalDayClosed||!narrativeProgress.research?.authorized||!academicAccess.events.includes("orientation-first-year"))return null;if(cachedPatrolPlan!==academic.plan){cachedPatrolPlan=academic.plan;cachedPatrolBoard=patrolBoardActor(academic.plan,isMovementBlocked);}return cachedPatrolBoard;}
@@ -832,7 +840,7 @@ function updateHealthRecovery(now){
   if(healthRecoveryPhase==="idle"){
     // Do not call closeDialog, which can advance the arrival flow.
     clearDirectionalInput();releaseResidencePose();arrivalLumenLessonUI.cancel();magicReviewRuntime?.skip();
-    document.querySelectorAll("dialog[open]").forEach(d=>d.close());dialogOpen=false;dialog.style.display="none";document.getElementById("narrativeChoices")?.remove();document.getElementById("yearEncounterOptions")?.remove();
+    document.querySelectorAll("dialog[open]").forEach(d=>d.close());dialogOpen=false;dialog.style.display="none";document.getElementById("narrativeChoices")?.remove();document.getElementById("yearEncounterOptions")?.remove();document.getElementById("fundamentalAdmissionOptions")?.remove();document.getElementById("semesterMagicExam")?.remove();
     academic?.releaseCitizen?.();hall?.releaseCitizen?.();residence?.releaseCitizen?.();cloister?.releaseCitizen?.();district?.releaseCitizen?.();garden?.releaseCitizen?.();
     pauseMovement=true;healthRecoveryOverlay.show("Seus pontos de vida chegaram a zero. Preparando um local seguro para retomar a jornada.");healthRecoveryPhase="waiting";
   }
@@ -1463,7 +1471,7 @@ function closeDialog() {
   releaseResidencePose();
   document.getElementById("residenceChoices")?.remove();
   document.getElementById("temporusChoices")?.remove();
-  document.getElementById("narrativeChoices")?.remove();document.getElementById("yearEncounterOptions")?.remove();
+  document.getElementById("narrativeChoices")?.remove();document.getElementById("yearEncounterOptions")?.remove();document.getElementById("fundamentalAdmissionOptions")?.remove();document.getElementById("semesterMagicExam")?.remove();
   if(!dialogOpen)return;
   academic?.releaseCitizen?.();hall?.releaseCitizen?.();residence?.releaseCitizen?.();cloister?.releaseCitizen?.();district?.releaseCitizen?.();garden?.releaseCitizen?.();
   dialogOpen = false;
@@ -1809,7 +1817,7 @@ function speak(text,tone=null,label=null) {
   releaseResidencePose();
   document.getElementById("residenceChoices")?.remove();
   document.getElementById("temporusChoices")?.remove();
-  document.getElementById("narrativeChoices")?.remove();document.getElementById("yearEncounterOptions")?.remove();
+  document.getElementById("narrativeChoices")?.remove();document.getElementById("yearEncounterOptions")?.remove();document.getElementById("fundamentalAdmissionOptions")?.remove();document.getElementById("semesterMagicExam")?.remove();
   dialogOpen = true;
   const resultLabel=document.getElementById("spellResultLabel");
   if(tone)dialog.dataset.tone=tone;else dialog.removeAttribute("data-tone");
@@ -2806,6 +2814,27 @@ function socialDialogue(actor){
       if(r.message)speak(r.message,r.changed?"success":null,"Escala Fundamental · ingresso");
     };group.append(button);dialog.insertBefore(group,document.getElementById("dialogClose"));
   }
+  if(person.label==="Celestine Arvand"&&person.roomId==="sala_de_magia_i"&&person.teaching&&teaching()){
+    const title="Magia · avaliação do primeiro semestre";
+    function showExam(){
+      const view=semesterExamView(narrativeProgress.semesterMagicExam,getNarrativeFacts());
+      const old=document.getElementById("semesterMagicExam");old?.remove();
+      const group=document.createElement("div");group.id="semesterMagicExam";group.style.cssText="display:grid;gap:7px;margin:0 0 10px";
+      const label=document.createElement("p");label.textContent=!view.available?(view.awaitingWeek?"Avaliação semestral a partir da semana 15. ":"")+("Aulas pendentes: "+view.missing.length+"/14."):view.state==="ready"?"Prova teórica: 40 pontos; prática supervisionada: 60 pontos.":view.state==="theory"?"Questão "+view.number+" de "+view.total+" · "+view.question.prompt:view.state==="practice"?"Prossiga até a Sala de Prática Supervisionada. Prova "+view.number+"/3: "+view.spell:view.state==="return"?"Três provas práticas conferidas. Apresente o resultado à professora.":"Melhor nota: "+view.grade.total+"/100 · teoria "+view.grade.theory+"/40 e prática "+view.grade.practice+"/60.";
+      group.append(label);
+      function action(text,type,question,answer){
+        const b=document.createElement("button");b.type="button";b.dataset.semesterExamAction=type;b.textContent=text;b.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";
+        b.onclick=()=>{if(!dialogOpen||activeRoom()!==room||!teaching())return;const current=sector?.engageCitizen?.(person.personId,player.position);const r=semesterExamTeacherAction(narrativeProgress.semesterMagicExam,getNarrativeFacts(),{actor:current,room,type,question,answer,confirmed:true});
+          if(!r.changed)return;
+          if(!saveNarrativeProgress({...narrativeProgress,semesterMagicExam:r.record}))return speak("Não foi possível registrar a avaliação.",null,title);
+          speak(type==="submit"?"Avaliação entregue e registrada no caderno.":"Avaliação semestral · registro guardado.",type==="submit"?"success":null,title);showExam();
+        };group.append(b);
+      }
+      if(view.available){if(view.state==="ready")action("Iniciar avaliação","start");if(view.state==="theory")for(const option of view.question.options)action(option.label,"answer",view.question.id,option.id);if(view.state==="return")action("Entregar avaliação","submit");if(view.state==="graded")action("Iniciar recuperação (preserva a melhor nota)","recover");}
+      dialog.insertBefore(group,document.getElementById("dialogClose"));
+    }
+    showExam();
+  }
   const site=person.teaching?teaching():null;
   if(site){
     const nextLesson=LESSONS.find(l=>l.teacher===site.teacher&&l.discipline===site.subject&&!lessonRecord(lessonProgress,l.id).completed&&l.prerequisites.every(p=>lessonRecord(lessonProgress,p)?.completed));
@@ -3257,7 +3286,7 @@ function openBook() {
     lanternCount:litLanterns.length,inventory,discoveries:readDiscoveryItems(localStorage),
     earnedTitles:[...(schoolState?.earnedTitles||[]),...(narrative.firstSeal?["Primeiro selo da Câmara da Primeira Luz"]:[])],
     events:(schoolEventEngine?.getEventList()||[]).map(e=>({...e,...schoolState?.events?.[e.id]})),
-    lessonProgress,lessonsAvailable:arrivalDayClosed&&arrivalComplete(getDayState()),
+    semesterMagicGrade:semesterExamGrade(narrativeProgress.semesterMagicExam,getNarrativeFacts()),lessonProgress,lessonsAvailable:arrivalDayClosed&&arrivalComplete(getDayState()),
     storySteps,nextObjective:objective(),narrativeView:narrative,journalEntries,
     academicAreas:academicRouteChoices(getAcademicState()).filter(r=>r.allowed).map(r=>r.label),gardenAvailable:canVisitGarden()
   });
@@ -4200,7 +4229,7 @@ scene.onBeforeRenderObservable.add(() => {
   const ghostActor=atriumSurfaceId?null:ghostController?.interaction(player.position);
   if(ghostActor&&!(preferredId&&nearbyActor?.id===preferredId)&&(!nearbyActor||Math.hypot(ghostActor.x-player.position.x,ghostActor.z-player.position.z)<Math.hypot(nearbyActor.x-player.position.x,nearbyActor.z-player.position.z)))nearbyActor=ghostActor;
   if(!nearbyActor&&!atriumSurfaceId&&(inside||academicId||residenceHouse||cloisterActive||districtId||gardenActive))nearbyActor=socialActorNearby(populationSocialActors(),player.position,isMovementBlocked);
-  if(nearbyActor?.kind==="info"&&!atriumSurfaceId&&(narrativeProgress.yearEncounters?.length===1||academicId==="academic-floor-4")){const teacher=socialActorNearby(populationSocialActors().filter(actor=>yearEncounterTeacherFocus(narrativeProgress,getNarrativeFacts(),actor)||fundamentalTeacherOffer(narrativeProgress,getNarrativeFacts(),actor,activeRoom())),player.position,isMovementBlocked);if(teacher&&teacher.distance<=1.35&&teacher.distance<Math.hypot(nearbyActor.x-player.position.x,nearbyActor.z-player.position.z))nearbyActor=teacher;}
+  if(nearbyActor?.kind==="info"&&!atriumSurfaceId&&(narrativeProgress.yearEncounters?.length===1||academicId==="academic-floor-4")){const candidates=populationSocialActors().filter(actor=>actor.kind==="teacher");const facts=candidates.length?getNarrativeFacts():null;const teacher=socialActorNearby(candidates.filter(actor=>yearEncounterTeacherFocus(narrativeProgress,facts,actor)||fundamentalTeacherOffer(narrativeProgress,facts,actor,activeRoom())),player.position,isMovementBlocked);if(teacher&&teacher.distance<=1.35&&teacher.distance<Math.hypot(nearbyActor.x-player.position.x,nearbyActor.z-player.position.z))nearbyActor=teacher;}
   if(!hasLocalSector()&&actionBlockIndex===12&&narrativeProgress.research?.night){
     if(frameCount%12===0)selectNightLantern();
     const pulse=.9+.25*Math.sin(now*.004);

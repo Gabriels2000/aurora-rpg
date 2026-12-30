@@ -271,6 +271,8 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
     heading("Vida acadêmica","Aulas do primeiro ano registráveis nesta versão. O domínio exige cumprir as práticas e requisitos.","book");
     if(state.registration===5&&!state.arrivalDayClosed)addEntry(panel,{title:"Próximo passo: encerrar a chegada",description:"Sua matrícula está confirmada. Abra a agenda Hoje e encerre o dia para desbloquear as práticas do primeiro ano.",status:"available",icon:"sun",action:onArrivalAgenda,actionLabel:"Abrir agenda Hoje"});
     const coverage=year1Coverage(state.lessonProgress);
+    if(state.semesterMagicGrade){const g=state.semesterMagicGrade;addEntry(panel,{title:"Magia · 1º semestre",status:"registered",icon:"book",badge:"Avaliação registrada",description:"Nota "+g.total+"/100 · teoria "+g.theory+"/40 · prática "+g.practice+"/60 · tentativa "+g.attempt});}
+
     stats([["Aulas concluídas",coverage.completed+" / "+coverage.total,"book"],["Aulas implementadas",coverage.authored+" / "+coverage.total,"quill"],["Provas semestrais",coverage.implementedSemesterExams+" / "+coverage.semesterExams,"shield"]]);
     const scope=el("details","grim-details");scope.dataset.curriculumCoverage="year1";scope.append(el("summary",null,"Currículo e avaliações por disciplina"));
     note(scope,"Aulas catalogadas ainda não implementadas não aparecem como jogáveis. A avaliação parcial dos nove fundamentos não é uma prova semestral integral. O primeiro ano não está encerrado.");
