@@ -28,16 +28,23 @@ try{
  await p.evaluate(prior=>{
   const saveProgress=lessonProgress=>{localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({lessonProgress}));return true;};
   saveProgress(prior);
-  App.mountLessonUI({saveProgress,getProgress:()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")).lessonProgress,available:()=>true,canOpen:()=>true,clearInput(){}});
+  App.mountLessonUI({routeForLesson:lesson=>({label:lesson.discipline,start:()=>window.chosenRoute=lesson.id}),saveProgress,getProgress:()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")).lessonProgress,available:()=>true,canOpen:()=>true,clearInput(){}});
  },prior);
  await p.locator("#lessonOpen").tap();
  await p.locator("#lessonSubjectFilter").selectOption("astronomia");
  assert.deepEqual(await p.locator("[data-lesson-id]").evaluateAll(ns=>ns.map(n=>n.dataset.lessonId).sort()),Array.from({length:8},(_,i)=>"y1_astronomia_0"+(i+1)));
+ await p.locator(".lesson-route").first().tap();
+ assert.equal(await p.evaluate(()=>window.chosenRoute),"y1_astronomia_01");
+ assert.equal(await p.locator("#lessonDialog").isVisible(),false);
+ await p.locator("#lessonOpen").tap();
  await p.locator("#lessonSubjectFilter").selectOption("all");
  await p.locator('[data-lesson-id="'+target.id+'"]').tap();
  const record=()=>p.evaluate(id=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")).lessonProgress.records[id],target.id);
  for(const [n,s] of target.stages.entries()){
   if(s.type==="dialogue"){await tapLessonAction(p,"continue");continue;}
+  assert.equal(await p.locator("#lessonDialog [data-guided=true],#lessonDialog [data-selected=true]").count(),0);
+  const backgrounds=await p.locator("#lessonDialog .lesson-choice").evaluateAll(buttons=>buttons.map(b=>getComputedStyle(b).backgroundColor));
+  assert(new Set(backgrounds).size<=1,"no advance colour cue on answers");
   const ids=s.type==="choice"?[s.correct]:s.order;
   const wrong=s.options.find(o=>o.id!==ids[0]);
   if(wrong){
