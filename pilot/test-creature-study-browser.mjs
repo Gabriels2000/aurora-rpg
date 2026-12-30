@@ -41,8 +41,8 @@ try{
   }
   await theory(id,true);assert.equal((await read()).save.records[id].stage,8);
  }
- const end=await read();assert.deepEqual(end.save.creatureStudy.steps,[5,4,5,6,5]);assert.equal(end.save.creatureStudy.mistakes,7);assert.deepEqual(end.narrative,start.narrative);assert.deepEqual(end.quick.learned,start.quick.learned);
- await p.locator("#compass").tap();await p.locator('[data-grim-tab="bestiary"]').tap();assert.equal(await p.locator('[data-creature-study][data-status="registered"]').count(),5);assert.equal(await p.locator('.grim-unknown-grid .grim-card').count(),5);assert.match(await p.locator('#grimPanel').innerText(),/Nenhuma espécie viva registrada/);await p.locator("#bookClose").tap();
+ const end=await read();assert.deepEqual(end.save.creatureStudy.steps,[5,4,5,6,5,5,5,5]);assert.equal(end.save.creatureStudy.mistakes,10);assert.deepEqual(end.narrative,start.narrative);assert.deepEqual(end.quick.learned,start.quick.learned);
+ await p.locator("#compass").tap();await p.locator('[data-grim-tab="bestiary"]').tap();assert.equal(await p.locator('[data-creature-study][data-status="registered"]').count(),8);assert.equal(await p.locator('.grim-unknown-grid .grim-card').count(),5);assert.match(await p.locator('#grimPanel').innerText(),/Nenhuma espécie viva registrada/);await p.locator("#bookClose").tap();
  await p.locator("#journeyButton").tap();const [download]=await Promise.all([p.waitForEvent("download"),p.locator("#exportSave").tap()]);const data=JSON.parse(await readFile(await download.path(),"utf8"));assert.deepEqual(data.records[1].lessonProgress.creatureStudy,end.save.creatureStudy);
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log("CREATURE_STUDY_REAL_TOUCH_REPLICA_HABITAT_RETREAT_WRONG_RELOAD_EXPORT_PASS");
 }finally{await writeFile(out+"/report.json",JSON.stringify({samples,errors,external},null,2));await browser.close();}

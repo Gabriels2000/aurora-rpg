@@ -33,7 +33,7 @@ async function theory(id,final=false){await p.locator("#todayToggle").tap();awai
  if(!final){assert(await p.locator("[data-physical-requirement=creature-study]").isVisible());await tapLessonAction(p,"creature-study-return");}else{assert((await p.locator("#lessonBody").innerText()).includes("8/8 · Domínio"));await p.locator("#lessonDialog .lesson-close").first().tap();}await p.locator("#todayClose").tap();}
 try{
  await p.goto(url,{waitUntil:"domcontentloaded"});await ready();const start=await read();
- assert.deepEqual(start.save.creatureStudy.steps,[5,4,5]);for(const [i,id] of CREATURE_STUDY_IDS.entries()){if(i<3)continue;
+ assert.deepEqual(start.save.creatureStudy.steps,[5,4,5]);for(const [i,id] of CREATURE_STUDY_IDS.entries()){if(i<3||i>4)continue;
   await theory(id);const premature=await interact("retreat");assert.equal(premature.state.lab.practice.step,0);
   const ex=CREATURE_EXERCISES[i];
   for(const [n,key] of ex.route.entries()){
@@ -44,7 +44,7 @@ try{
   }
   await theory(id,true);assert.equal((await read()).save.records[id].stage,8);
  }
- const end=await read();assert.deepEqual(end.save.creatureStudy.steps,[5,4,5,6,5]);assert.equal(end.save.creatureStudy.mistakes,legacy.creatureStudy.mistakes+3);assert.deepEqual(end.narrative,start.narrative);assert.deepEqual(end.quick.learned,start.quick.learned);
+ const end=await read();assert.deepEqual(end.save.creatureStudy.steps,[5,4,5,6,5,0,0,0]);assert.equal(end.save.creatureStudy.mistakes,legacy.creatureStudy.mistakes+3);assert.deepEqual(end.narrative,start.narrative);assert.deepEqual(end.quick.learned,start.quick.learned);
  await p.locator("#compass").tap();await p.locator('[data-grim-tab="bestiary"]').tap();assert.equal(await p.locator('[data-creature-study][data-status="registered"]').count(),5);assert.equal(await p.locator('.grim-unknown-grid .grim-card').count(),5);assert.match(await p.locator('#grimPanel').innerText(),/Nenhuma espécie viva registrada/);await p.locator("#bookClose").tap();
  await p.locator("#journeyButton").tap();const [download]=await Promise.all([p.waitForEvent("download"),p.locator("#exportSave").tap()]);const data=JSON.parse(await readFile(await download.path(),"utf8"));assert.deepEqual(data.records[1].lessonProgress.creatureStudy,end.save.creatureStudy);assert(validatePortableJourney(data));
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log("CREATURE_CONTINUATION_REAL_TOUCH_LUMIFELIS_CORUJALUME_OLD_SAVE_RELOAD_EXPORT_PASS");

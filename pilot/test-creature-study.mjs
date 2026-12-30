@@ -12,7 +12,7 @@ const l=creatureLab,blocked=(x,z)=>academicBlocked(CREATURE_SECTOR,x,z,creatureP
 assert(l&&l.actors.every(a=>!blocked(a.x,a.z)),JSON.stringify(l?.actors));
 assert(blocked(l.desk.x,l.desk.z));assert(historyStudyLayout(creaturePlan).actors.every(a=>!blocked(a.x,a.z)));
 const engine=new NullEngine(),scene=new Scene(engine),sector=makeAcademicSector(scene,CREATURE_SECTOR,academicStateFor(creatureAccess,creatureStory)),before=scene.meshes.length;
-const world=mountCreatureStudy(scene,sector.root,creaturePlan);assert(world&&scene.meshes.length===before+8&&scene.lights.length===0);assert(world.layout.actors.length===4);
+const world=mountCreatureStudy(scene,sector.root,creaturePlan);assert(world&&scene.meshes.length===before+14&&scene.lights.length===0);assert(world.layout.actors.length===4);
 let p=emptyLessonProgress(),actions=0,wrong=0;
 const act=(key,extra={})=>{const a=l.actors.find(a=>a.key===key);return applyCreatureStudyAction(p,{registered:true,events:creatureAccess.events,actorId:a.id,room:CREATURE_SECTOR,position:a,layout:l,isBlocked:blocked,...extra});};
 assert(!act("observe").changed);
@@ -31,8 +31,8 @@ for(const [i,id] of CREATURE_STUDY_IDS.entries()){
  }
  assert(creatureStudyView(p,id).done&&!lessonPhysicalRequirement(p,id));const r=applyLessonAction(p,id,{type:"select",id:lesson.stages[7].correct});assert(r.ok,r.message);p=r.progress;
 }
-assert.equal(actions,25);assert.equal(wrong,7);assert.deepEqual(p.creatureStudy.steps,[5,4,5,6,5]);assert.equal(world.status().activeReplicas.length,1);const old={...p.creatureStudy,steps:[5,4,5]};assert(validCreatureStudy(old,p.records));assert(!validCreatureStudy({...p.creatureStudy,steps:[6,4,5]},p.records));assert(!creatureStudyAuthorized(p,[]));
+assert.equal(actions,40);assert.equal(wrong,10);assert.deepEqual(p.creatureStudy.steps,[5,4,5,6,5,5,5,5]);assert.equal(world.status().activeReplicas.length,1);const old={...p.creatureStudy,steps:[5,4,5]};assert(validCreatureStudy(old,p.records));assert(!validCreatureStudy({...p.creatureStudy,steps:[6,4,5]},p.records));assert(!creatureStudyAuthorized(p,[]));
 const legacy=structuredClone(p);delete legacy.creatureStudy;assert(isValidLessonProgress(legacy)&&!lessonPhysicalRequirement(legacy,CREATURE_STUDY_IDS[0]));
 const story={...creatureStory,academicAccess:creatureAccess,lessonProgress:p};delete story.prepared;const wallet={version:1,studentCoins:0,cutsceneCompleted:true,inventory:[]},position={version:1,room:CREATURE_SECTOR,x:l.actors[0].x,z:l.actors[0].z};const bundle={format:"Aurora.1",records:[position,story,wallet,null,null]};assert.deepEqual(validatePortableJourney(bundle),bundle);assert.throws(()=>validatePortableJourney({...bundle,records:[position,{...story,academicAccess:undefined},wallet,null,null]}));
 world.dispose();sector.dispose();assert.equal(scene.meshes.length,0);assert.equal(scene.materials.length,0);scene.dispose();engine.dispose();
-console.log("CREATURE_STUDY_25_PHYSICAL_ACTIONS_7_WRONG_SAFE_REPLICA_PORTABLE_PASS",{actions,wrong});
+console.log("CREATURE_STUDY_40_PHYSICAL_ACTIONS_10_WRONG_SAFE_REPLICA_PORTABLE_PASS",{actions,wrong});
