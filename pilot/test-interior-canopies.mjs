@@ -1,4 +1,4 @@
-import {galleryCanopy} from "./src/interior-canopies.js";
+import {galleryCanopy,receptionCanopy} from "./src/interior-canopies.js";
 import {WING_LAYOUT,wingRooms} from "./src/reception.js";
 import assert from "node:assert/strict";
 import {Scene,NullEngine} from "@babylonjs/core";
@@ -26,5 +26,12 @@ for(const x of [-32,32]){
 }
 sideRoofs.update({x:32,z:-41},false);assert(!scene.meshes.some(m=>m.isEnabled()));
 sideRoofs.dispose();assert.equal(scene.meshes.length,0);
+const receptionRoof=receptionCanopy(scene,null);
+receptionRoof.update({x:0,z:-20},false);assert.equal(scene.meshes.length,0);
+receptionRoof.update({x:0,z:-20},true);
+assert.equal(scene.meshes.filter(m=>m.isEnabled()).length,1);
+assert(scene.meshes[0].getVerticesData("position").every(Number.isFinite));
+receptionRoof.update({x:0,z:-20},false);assert(!scene.meshes.some(m=>m.isEnabled()));
+receptionRoof.dispose();assert.equal(scene.meshes.length,0);
 console.log("RESIDENCE_CANOPIES_9_PASS");
 scene.dispose();engine.dispose();

@@ -22,6 +22,8 @@ const chamber=makeCeremonyRoom(scene);let stats=chamber.stats();assert(stats.dra
 const floor=chamber.root.getChildMeshes().find(m=>m.name.endsWith("-ardosia"));assert(floor.getVerticesData(VertexBuffer.NormalKind)[1]>.9,"floor must face the camera from above");
 chamber.setProgress(emptyCeremonyProgress());chamber.setProgress({version:1,answers:["explore"]},{pulse:true,now:100});
 chamber.updateView({position:new Vector3(0,10,-10),target:Vector3.Zero()},300);assert(chamber.stats().pulsing&&chamber.stats().upperHidden&&chamber.stats().litRings===1);
-chamber.updateView({position:new Vector3(0,10,10),target:Vector3.Zero()},1000);assert(!chamber.stats().pulsing&&!chamber.stats().upperHidden);
+chamber.updateView({position:new Vector3(0,10,10),target:Vector3.Zero()},1000);assert(!chamber.stats().pulsing&&!chamber.stats().upperHidden&&!chamber.stats().ceilingVisible);
+chamber.updateView({position:new Vector3(0,3,4),target:Vector3.Zero()},1100,{nearMode:true});assert(chamber.stats().ceilingVisible);
+chamber.updateView({position:new Vector3(0,10,10),target:Vector3.Zero()},1200);assert(!chamber.stats().ceilingVisible);
 assert(chamber.announce("Raizalta",1100));assert(chamber.dispose().remainingChildren===0);assert.equal(scene.meshes.length,initial);assert.equal(scene.materials.length,materials);
 scene.dispose();engine.dispose();console.log("CEREMONY_STATE_GEOMETRY_SAVE_GATE_PASS",JSON.stringify(stats));

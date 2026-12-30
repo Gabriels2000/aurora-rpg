@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {NullEngine,Scene,TransformNode,Camera} from '@babylonjs/core';
 import {academicPlan,academicSectors} from './src/academic-sectors.js';
-import {mountAcademicVaults} from './src/academic-vaults.js';
+import {mountAcademicVaults,vaultGeometry} from './src/academic-vaults.js';
 const engine=new NullEngine(),scene=new Scene(engine),root=new TransformNode("test",scene);
 let count=0,max=0;
 for(const def of academicSectors){
@@ -28,7 +28,21 @@ for(const def of academicSectors){
   count++;
 }
 assert(max<6000);
-console.log({count,max});
+// Locked rooms keep a ceiling in near view: the all-locked north tower
+// must draw room roofs above its locked rooms, not corridor vaults only.
+const lockedPlan=academicPlan("academic-north-tower",{year:8,masteredYear:7,questStep:6,registration:5,selectedHouse:"Aurora",prepared:true,permissions:["academic-north-tower"],spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"]});
+assert(lockedPlan.rooms.every(r=>r.locked));
+const lockedData=vaultGeometry(lockedPlan),lockedTris=lockedData.indices.length/3;
+assert(lockedTris>1128,JSON.stringify({lockedTris}));
+for(const r of lockedPlan.rooms){
+  let roof=false;
+  for(let i=0;i<lockedData.positions.length;i+=3){
+    const [x,y,z]=lockedData.positions.slice(i,i+3);
+    if(y>6&&x>=r.minX&&x<=r.maxX&&z>r.minZ+.5&&z<r.maxZ-.5)roof=true;
+  }
+  assert(roof,r.id);
+}
+console.log({count,max,lockedTris});
 scene.dispose();engine.dispose();
 
 // Babylon's clockwise faces must remain visible from below on BOTH sides.

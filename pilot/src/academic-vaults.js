@@ -45,9 +45,11 @@ export function vaultGeometry(plan){
     for(const sign of [-1,1])block(sign*3.23,5.19,z,1.66,.2,.23,oak,-sign*.8);
   }
   for(const r of plan.rooms){
-    if(r.locked||dedicated.has(r.id))continue;
+    // Locked rooms keep their ceiling in near view; only an unlocked
+    // dedicated room is skipped, because its own envelope draws the roof.
+    if(dedicated.has(r.id)&&!r.locked)continue;
     if(openAir.test(r.id)){
-      if(r.kind==="training"){
+      if(r.kind==="training"&&!r.locked){
         for(const offset of [-.32,-.16,0,.16,.32]){
           const px=(r.minX+r.maxX)/2+offset*(r.maxX-r.minX);
           fanlight({pos,norm,colors,idx},px,4.43,r.minZ+.26,1.18,["377f90","a14056","f5ba76"]);
@@ -62,6 +64,19 @@ export function vaultGeometry(plan){
       // beams; no duplicative ornate fanlights/coves from lecture halls.
       block(x,top+.1,z,w+.1,.25,d+.1,slate);
       for(const offset of [-.28,.28])block(x,top-.24,z+d*offset,w,.42,.29,oak);
+      continue;
+    }
+    if(r.locked){
+      // Ceiling slab and beams only: the ornate interior vault work stays
+      // out of a room the player cannot enter (and out of the tri budget).
+      const high=r.monumental?10.6:top;
+      if(high>top)for(const sign of [-1,1]){
+        block(x+sign*w/2,(high+top)/2,z,.31,high-top,d,stone);
+        block(x,(high+top)/2,z+sign*d/2,w,high-top,.31,stone);
+      }
+      block(x,high+.1,z,w+.1,.25,d+.1,slate);
+      const bays=Math.ceil(d/5);
+      for(let i=0;i<bays;i++)block(x,high-.22,r.minZ+(i+.5)*d/bays,w,.4,.29,oak);
       continue;
     }
     const library=["library","archive","mezzanine"].includes(r.kind);

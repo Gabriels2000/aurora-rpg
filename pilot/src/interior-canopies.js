@@ -96,3 +96,25 @@ export function galleryCanopy(scene,parent,layout,rooms,walls){
  }));
  return {update(p,near){sections.forEach((v,i)=>v.update(near&&p.z< -25&&p.x*(i?1:-1)>5));},dispose(){sections.forEach(v=>v.dispose());}};
 }
+// Central reception/gallery ceiling, near view only: slab, beams and the
+// clerestory band above the low cutaway walls, from the atrium front wall
+// to the south entrance. Classic view keeps the open dollhouse section.
+export function receptionCanopy(scene,parent){
+ const section=overhead(scene,parent,kit=>{
+   const {box}=kit,top=6.2,z0=-39.7,z1=-12,z=(z0+z1)/2,length=z1-z0;
+   box(0,top,z,28.6,.32,length+.13,"303848");
+   box(0,top,z1+2,6.4,.32,4.13,"303848");
+   for(const side of [-1,1]){
+     box(side*14.1,(top+3.65)/2,z,.36,top-3.65,length,"73808a");
+     box(side*14.1,3.78,z,.5,.18,length,"4c3541");
+     box(side*6.8,top-.24,z,.21,.19,length,"5e392e");
+     box(side*3.1,(top+3.65)/2,z1+2,.36,top-3.65,4,"73808a");
+   }
+   box(0,(top+3.65)/2,z1,28.6,top-3.65,.36,"73808a");
+   for(let at=z0+2.2;at<z1;at+=4.6){
+     box(0,top-.34,at,28.2,.39,.32,"5e392e");
+     box(0,top-.62,at,.5,.18,.5,"d3aa61");
+   }
+ });
+ return {update(p,near){section.update(near&&p.z>-41);},dispose(){section.dispose();}};
+}
