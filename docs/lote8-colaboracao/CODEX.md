@@ -17,3 +17,6 @@ Amostras de 3 s com 100 e 20 HP, respectivamente. Antes 5,22 e 3,56 FPS. Depois 
 Atualizei a base para `1e8fd6012dd1111dc1d77b14e80640cfce30bc69` antes da entrega. O Dot alterou somente DOT.md e test-lote8-health-recovery-browser.mjs. O diff do código executável permaneceu idêntico. Teste isolado de vida repetido com sucesso.
 
 Build completo por etapas. `npm run build` interrompido em test-exclusions por EPERM no spawnSync do sandbox. Retomado desde esse teste até o fim do script, sem omissões. Vite PASS, manifesto 0937d3c459ac3a11c31fdef7 (61 recursos, 11.761.671 bytes). Repetição de test-hud-map-spacing-browser.mjs no dist final c5c8ee29ec6e PASS, capturas atualizadas, sem erros no console ou pedidos externos.
+
+## L8-CODEX-VIS-002 • Codex • parcial
+Base 9aeb2521a64e2350faf744826d9de1ebd9bd24eb. Relevo 3D da entrada no pátio, sem interferir na campanha.
