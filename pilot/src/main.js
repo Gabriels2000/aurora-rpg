@@ -3042,7 +3042,7 @@ function forbiddenIndexDialogue(actor,type="interact"){
  const facts=getNarrativeFacts(),result=forbiddenAction(narrativeProgress.forbiddenLibrary,facts,forbiddenContext(actor,type));
  if(!result.handled)return false;
  if(result.changed){if(type==="lumen"&&!freeWandCast("lumen","Lumen revelou a cota N-17."))return true;if(!saveForbidden(result))return speak("Não foi possível salvar a investigação.");world.refresh(result.record);}
- if(!result.dissipatio){speak(result.message,result.ok?"success":"blocked","O Índice Desaparecido");return true;}
+ if(!result.dissipatio){speak(result.message,result.ok?"success":"blocked",result.title??"O Índice Desaparecido");return true;}
  const selection=createDissipatioSelection(),title="Dissipatio Minor · Índice N-17";
  function render(message){speak(message,null,title);const group=document.createElement("div");group.id="narrativeChoices";group.style.cssText="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px";
  const snapshot=selection.snapshot(),ref=document.createElement("p");ref.style.gridColumn="1/-1";ref.textContent="Referência "+(snapshot.round+1)+"/2: "+snapshot.definition.reference;group.append(ref);
@@ -3798,7 +3798,7 @@ window.__auroraDebug = {
   getDistrictProbe(id,x,z){return {blocked:districtBlocked(id,x,z),bounds:districtById(id)?.plan.bounds??null};},
   getCloisterProbe(x,z){return {blocked:cloisterBlocked(x,z),bounds:cloisterPlan.bounds};},
   getArrivalExtensionStatus(){return arrivalExtension?.snapshot()??null;},
-  getForbiddenLibrary(){const w=academic?.forbiddenLibrary;return {record:narrativeProgress.forbiddenLibrary??null,layout:w?.layout??null,guards:w?.guards.map(g=>({name:g.name,x:g.x,z:g.z,fx:g.fx,fz:g.fz}))??[],flying:w?.flyingStatus?.()??null,height:player.position.y};},
+  getForbiddenLibrary(){const w=academic?.forbiddenLibrary;return {record:narrativeProgress.forbiddenLibrary??null,layout:w?.layout??null,guards:w?.guards.map(g=>({name:g.name,x:g.x,z:g.z,fx:g.fx,fz:g.fz}))??[],flying:w?.flyingStatus?.()??null,relics:w?.relicStatus?.()??[],height:player.position.y};},
   getAcademicProbe(x,z){return {blocked:!academicId||academicBlocked(academicId,x,z,localPlan()),bounds:academicId?localPlan().bounds:null};},
   getAcademicAccess(){return normalizeAcademicAccess(academicAccess,academicBaseState());},
   getCorujalStatus(){return {active:corujalActive,allowed:canVisitCorujal(),visual:corujal?.stats()??null,height:corujalActive?corujalHeight(player.position.x,player.position.z):null};},

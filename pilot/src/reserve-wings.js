@@ -26,7 +26,8 @@ export const wings=[-1,1].map(side=>{
 
 export function renderWing(wing,{box,cyl,ico,leaf,bench,sign,C}){
  const {side,items}=wing,west=side<0;
- const hue=west?C.leaf:"#7bcdd5";
+ const hue=west?C.leaf:"#8aa68c";
+ const sampleHues=["#9DBA83","#B69AA7","#D6B77B","#86AEB0"];
  for(const z of [-43.25,-29.45])box(20.5,.26,.32,side*23.75,.54,z,C.stone);
  box(.32,.26,14.1,side*33.83,.54,-36.35,C.stone);
  for(let i=0;i<17;i++){
@@ -51,7 +52,7 @@ export function renderWing(wing,{box,cyl,ico,leaf,bench,sign,C}){
          cyl(h,.067,.096,px,.56+h/2,pz,C.stone,5);
          cyl(.12,.054,.27,px,.60+h,pz,i%2?C.bloom:C.petal,6);
        }else{
-         cyl(h,.14,.10,px,.56+h/2,pz,hue,5);
+         cyl(h,.14,.10,px,.56+h/2,pz,sampleHues[((i+Math.round(px*3))%4+4)%4],5);
          cyl(.105,.01,.14,px,.61+h,pz,"#dfc6ff",5);
        }
      }
@@ -60,7 +61,7 @@ export function renderWing(wing,{box,cyl,ico,leaf,bench,sign,C}){
        cyl(h,.05,.08,px,.55+h/2,pz,C.fern,5);
        for(let k=0;k<4;k++)leaf(px,.69+h*.46,pz,k*1.57,.88,.45,h,.24,k%2?C.leaf:C.fern);
        if(west)ico(px,.55+h,pz,.46,.29,.46,i%2?C.petal:C.bloom);
-       else leaf(px,.63+h,pz,j,.04,.42,.83,.44,i%2?hue:"#c796da");
+       else leaf(px,.63+h,pz,j,.04,.42,.83,.44,sampleHues[(i+j)%sampleHues.length]);
      }
    }
    if(p.kind==="post"){box(w,3.7,d,x,1.85,z,C.wood);box(.43,.6,.43,x,.3,z,C.stone);box(.41,.12,.41,x,3.42,z,C.brass);}

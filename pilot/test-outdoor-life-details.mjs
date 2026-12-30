@@ -9,18 +9,21 @@ for(const p of plan){
   if(p.anchor){assert(Math.abs(p.x-p.anchor.x)<p.anchor.w/2&&Math.abs(p.z-p.anchor.z)<p.anchor.d/2,p.id);assert(gardenBlocked(p.x,p.z),p.id);}
   if(p.kind==="lily")assert(gardenBlocked(p.x,p.z)&&p.y<0,p.id);
   if(p.kind==="bird")assert(p.y-0.29>2.6,p.id);
+  if(p.role==="wall-trellis"||p.role==="perimeter-pot")assert(gardenBlocked(p.x,p.z),p.id);
 }
 const total=(f)=>plan.filter(f).length;
 const counts={
  reserveSpecimens:{before:24,added:total(p=>p.kind==="flora"&&p.role==="specimen"&&p.zone==="reserve")},
  westSpecimens:{before:40,added:total(p=>p.kind==="flora"&&p.role==="specimen"&&p.zone==="west")},
  eastSpecimens:{before:40,added:total(p=>p.kind==="flora"&&p.role==="specimen"&&p.zone==="east")},
- lilyPads:{before:8,added:total(p=>p.kind==="lily")},
- hangingPlanters:{before:0,added:total(p=>p.kind==="hanging")},
+ lilyPads:{before:8,added:total(p=>p.kind==="lily"&&p.role!=="water-flower")},
+ hangingPlanters:{before:0,added:total(p=>p.kind==="hanging"&&p.role!=="perimeter-pot")},perimeterPots:{before:0,added:total(p=>p.role==="perimeter-pot")},
  animatedLeafSprigs:{before:0,added:total(p=>p.role==="moving-leaf")},
- flyingBirds:{before:0,added:total(p=>p.kind==="bird")}
+ flyingBirds:{before:0,added:total(p=>p.kind==="bird")},
+ borderPlants:{before:0,added:total(p=>p.role==="border-plant")},treeUnderplants:{before:0,added:total(p=>p.role==="tree-underplant")},trellises:{before:0,added:total(p=>p.role==="wall-trellis")},waterFlowers:{before:0,added:total(p=>p.role==="water-flower")}
 };
 for(const [key,c] of Object.entries(counts)){c.after=c.before+c.added;c.percent=c.before?100*c.added/c.before:null;}
+assert.deepEqual([counts.borderPlants.added,counts.treeUnderplants.added,counts.trellises.added,counts.perimeterPots.added,counts.waterFlowers.added],[32,24,30,24,6]);
 assert.deepEqual([counts.reserveSpecimens.after,counts.westSpecimens.after,counts.eastSpecimens.after,counts.lilyPads.after],[72,120,120,24]);
 const engine=new NullEngine(),scene=new Scene(engine);scene.activeCamera=new ArcRotateCamera("details-camera",1.4,.95,18,new Vector3(0,1,0),scene);
 const parent=new TransformNode("details-test-root",scene),controller=createOutdoorLifeDetails(scene,parent,greenhouses);

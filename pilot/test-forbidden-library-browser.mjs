@@ -53,11 +53,38 @@ async function ghost(){for(let i=0;i<20;i++){const q=await read(),g=(await page.
 async function shot(name){await page.setViewportSize({width:1920,height:1080});await premiumCapture(page,name);captures.push(name);await page.setViewportSize({width:844,height:390});}
 async function nearCamera(){await page.locator("#technicalHudToggle").tap();await page.locator("#cameraNearMode").tap();await page.waitForFunction(()=>{const s=window.__auroraDebug.getCameraModeStatus();return s.mode==="near"&&!s.transition;},null,{timeout:30000});}
 async function resetIfCaught(){const q=await read();if(q.dialog)await close();if(q.forbidden.record?.retreat){assert(await go(0,north+1));await page.waitForFunction(()=>!window.__auroraDebug.getForbiddenLibrary().record.retreat,null,{timeout:15000});await verifyDiscipline();return true;}return false;}
+async function inspectRelic(d){
+ const standingZ=d.floor===plan.forbidden.height?d.zone.maxZ-.25:d.zone.minZ+.30;
+ let reached=false;
+ for(let i=0;i<6&&!reached;i++){
+   reached=await go(d.anchor.x,standingZ)&&await go(d.anchor.x,d.anchor.z);
+   if(!reached)await resetIfCaught();
+ }
+ assert(reached,"physical artifact route did not complete "+d.id);
+ assert(Math.abs((await read()).y-d.floor)<.14);
+ await page.waitForFunction(id=>window.__auroraDebug.getNearbyActor()===id,d.id,{timeout:15000});
+ const before=(await read()).forbidden.relics.find(a=>a.id===d.id);
+ assert(before.visible&&before.meshes>0&&before.triangles>0);
+ await page.waitForFunction(({id,position,rotation,accent})=>{
+  const a=window.__auroraDebug.getForbiddenLibrary().relics.find(a=>a.id===id);
+  return !!a?.visible&&JSON.stringify([a.position,a.rotation,a.accent])!==JSON.stringify([position,rotation,accent]);
+ },before,{timeout:15000});
+ const state=(await saved()).narrativeProgress.forbiddenLibrary;
+ await nearCamera();await shot(d.id+"-third-person");
+ await page.locator("#technicalHudToggle").tap();await page.locator("#cameraNearMode").tap();
+ await page.waitForFunction(()=>{const c=window.__auroraDebug.getCameraModeStatus();return c.mode==="classic"&&!c.transition;},null,{timeout:30000});
+ await page.waitForFunction(id=>window.__auroraDebug.getNearbyActor()===id,d.id,{timeout:15000});
+ await page.locator("#touchInteract").tap();
+ await page.waitForFunction(({label,message})=>document.querySelector("#spellResultLabel")?.textContent===label&&document.querySelector("#dialogText")?.textContent===message,{label:d.label,message:d.message},{timeout:15000});
+ await close();assert.deepEqual((await saved()).narrativeProgress.forbiddenLibrary,state,"inspection must not alter quest state");
+ const tele=await page.evaluate(()=>window.__auroraDebug.telemetry());assert(tele.drawCalls<=150&&tele.activeLights<=3&&tele.estimatedSceneResourceMiB<=105);
+ console.log("REAL_RELIC_INSPECTED",JSON.stringify({id:d.id,label:d.label,position:(await read()).y,tele}));
+}
 try{
  await page.goto(url,{waitUntil:"domcontentloaded"});await ready();assert(!(await saved()).narrativeProgress.forbiddenLibrary);await ghost();
  await page.locator("#touchInteract").tap();await page.locator("#forbidden-index-accept").tap();await page.locator("#dialogClose").waitFor({state:"visible"});await close();
  const current=await saved();assert.equal(current.narrativeProgress.forbiddenLibrary.stage,1);console.log("GHOST_ACCEPTED");plan=academicPlan(FORBIDDEN_SECTOR,academicStateFromSave(current,wallet));assert(plan.forbidden);
- const f=plan.forbidden;const dense=f.boxes.filter(b=>b.id.includes("dense-shelf")).length===120;assert(await go(0,north+1));await shot("forbidden-entry-stairs");
+ const f=plan.forbidden;const dense=f.boxes.filter(b=>b.id.includes("dense-shelf")).length===60;assert(await go(0,north+1));await shot("forbidden-entry-stairs");
  assert(await go(0,north-10.5));assert((await read()).y < -2.85);assert(await go(f.anchors.lamp.x,f.anchors.lamp.z));await page.waitForFunction(id=>window.__auroraDebug.getNearbyActor()===id,FORBIDDEN_IDS.lamp,{timeout:15000});await page.locator("#magic").tap();await close();assert.equal((await saved()).narrativeProgress.forbiddenLibrary.stage,2);console.log("DESCENT_3M_LUMEN_PASS");
  const annexTele=await page.evaluate(()=>window.__auroraDebug.telemetry());assert(annexTele.drawCalls<=150&&annexTele.activeLights<=3&&annexTele.estimatedSceneResourceMiB<=105);console.log("ANNEX_BUDGET",JSON.stringify(annexTele));await shot("forbidden-library-classic");await nearCamera();await shot("forbidden-library-third-person");await page.locator("#technicalHudToggle").tap();await page.locator("#cameraNearMode").tap();await page.waitForFunction(()=>{const s=window.__auroraDebug.getCameraModeStatus();return s.mode==="classic"&&!s.transition;},null,{timeout:30000});
  if(dense){
@@ -66,6 +93,7 @@ try{
    const tele=await page.evaluate(()=>window.__auroraDebug.telemetry());assert(tele.drawCalls<=150&&tele.activeLights<=3&&tele.estimatedSceneResourceMiB<=105);
    console.log("DENSE_LOWER_REAR_PHYSICAL_PASS",JSON.stringify(tele));await shot("forbidden-dense-lower-classic");await nearCamera();await shot("forbidden-dense-lower-third-person");await page.locator("#technicalHudToggle").tap();await page.locator("#cameraNearMode").tap();await page.waitForFunction(()=>{const s=window.__auroraDebug.getCameraModeStatus();return s.mode==="classic"&&!s.transition;},null,{timeout:30000});
  }
+ for(const d of f.relics?.filter(d=>d.floor===f.height)??[])await inspectRelic(d);
  // Explore the newly connected upper gallery using physical controls.
  // Genuine guard catches still require walking back out and trying again.
  let upper=false;
@@ -87,6 +115,7 @@ try{
    const tele=await page.evaluate(()=>window.__auroraDebug.telemetry());assert(tele.drawCalls<=150&&tele.activeLights<=3&&tele.estimatedSceneResourceMiB<=105);
    console.log("DENSE_UPPER_REAR_PHYSICAL_PASS",JSON.stringify(tele));await shot("forbidden-dense-upper-classic");await nearCamera();await shot("forbidden-dense-upper-third-person");await page.locator("#technicalHudToggle").tap();await page.locator("#cameraNearMode").tap();await page.waitForFunction(()=>{const s=window.__auroraDebug.getCameraModeStatus();return s.mode==="classic"&&!s.transition;},null,{timeout:30000});
  }
+ for(const d of f.relics?.filter(d=>d.floor===f.upperHeight)??[])await inspectRelic(d);
  await page.reload({waitUntil:"domcontentloaded"});await ready();assert(Math.abs((await read()).y-f.upperHeight)<.14);assert.equal((await read()).forbidden.record.stage,2);console.log("UPPER_SAVE_RELOAD_HEIGHT_PASS");
  assert(await go(23.5,f.stairZ));assert(await go(f.riseStart-.8,f.stairZ));assert(Math.abs((await read()).y-f.height)<.14);console.log("UPPER_PHYSICAL_DESCENT_PASS");
  // No scripted patrol manipulation. If caught, walk back physically and retry.

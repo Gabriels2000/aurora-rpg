@@ -24,3 +24,13 @@ Revisão visual antes/depois e medição em navegador WebGL/SwiftShader; valida�
 
 ## Continuidade
 Revisar os cinco pátios, acessos exteriores, muralhas, pontes e corredores externos, caminhos e estufas como áreas completas. Nesta fatia estufas/anexos receberam vasos/pássaros, não triplicação de todas as bancadas e objetos de ensino. Medir item a item antes/depois, aplicar materiais e variações adequados ao recinto, e não sacrificar acesso, qualidade ou os gates de desempenho. Preservar todas as demais alterações independentes de arquitetura, animação, NPCs, história, magia e PWA.
+
+## Segunda fatia — mais variedade, sobretudo na Reserva e estufas
+Base integrada `b6921f6`, sem alteração de entradas, caminhos, permissões, missões, luzes ou materiais novos.
+- +32 plantas baixas de borda nos quatro canteiros centrais (72 → 104 espécimes físicos incluindo as mudas de borda).
+- +24 brotos de sub-bosque nos seis suportes circulares já sólidos das árvores.
+- +12 treliças floridas nas três estufas, +18 nos três anexos; cinco travessas/posts facetados por unidade, presas às paredes existentes.
+- +24 vasos ornamentais fixados nas muretas/guarda-corpos da Reserva, bosque e lago.
+- +6 flores aquáticas menores nas zonas de água já inacessíveis.
+- Variação orgânica de volume e altura das mudas e quatro tons nos espécimes prismáticos (verde suave, rosa antigo, dourado, turquesa discreto), sem substituir o sistema de estudo nem as formas existentes.
+**116 novos objetos nesta rodada, 378 → 494 objetos adicionados acumulados** (+30,7% sobre a primeira rodada). O limite do lote adicional continua 4 grupos/5.200 triângulos e zero luzes/texturas extras; a capacidade de instâncias locais sobe de 96 a 120 (+25%) mantendo seleção por distância, prioridade de famílias visuais e descarte. Pico em oito posições do NullEngine: 4 grupos, 4.312 triângulos e 120 instâncias. Os 4.312 correspondem ao máximo local novo, não à Academia completa. Sem captura real desta segunda rodada nem ganho de FPS demonstrado: repetir protocolo de navegador e revisão visual no candidato integrado.

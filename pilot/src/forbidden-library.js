@@ -1,3 +1,4 @@
+import {forbiddenRelics,mountForbiddenRelics} from "./forbidden-relics.js";
 import {evaluateLessonGesture} from "./lesson-gesture.js";
 import {verifiedDissipatioSelection,createDissipatioDisplay} from "./defense-dissipatio-foundation.js";
 import {DISSIPATIO_LIBRARY_PATTERN} from "./dissipatio-ambient.js";
@@ -42,20 +43,20 @@ export function appendForbiddenLibrary(north,walkable,obstacles,actor){
  for(const z of [north-17.5,north-30.7])solid("forbidden-upper-long-shelf",26.5,z,1.45,5.0,3.4,upperHeight);
  solid("forbidden-reading",27.2,north-23.9,2.8,1.65,.84,upperHeight);
  solid("forbidden-locked-trunk",29.0,north-33.0,1.6,.85,.72,upperHeight);
- // Counted new fixtures: a physically enlarged rear archival stack room
- // on each existing floor. Four-row blocks are separated by broad cross
- // aisles; the central route, old quest furniture and two stairs are unchanged.
- for(let row=0;row<12;row++){
-   const z=north-37.8-row*2.55-Math.floor(row/4)*1.45;
-   for(let col=0;col<8;col++){
-     const x=(col-3.5)*3.9;
-     solid("forbidden-dense-shelf",x,z,2.60,1.05,3.65+((row+col)%3)*.24);
+ // Gabriel's walkability revision: retain both large physical levels and
+ // the quest furniture, but open a 4.8m central aisle, wide cross aisles
+ // and 2.7m upper cross-lanes. 90 total cases rather than 150.
+ const lowerColumns=[-13.1,-8.0,-3.7,3.7,8.0,13.1];
+ for(let row=0;row<8;row++){
+   const z=north-37.8-row*4.4;
+   for(let col=0;col<lowerColumns.length;col++){
+     solid("forbidden-dense-shelf",lowerColumns[col],z,2.60,1.05,3.65+((row+col)%3)*.24);
    }
  }
- for(let row=0;row<8;row++){
-   const z=north-38-row*4.02;
-   for(let col=0;col<3;col++){
-     solid("forbidden-upper-dense-shelf",23.55+col*3.45,z,2.20,1.12,3.28+((row+col)%3)*.17,upperHeight);
+ for(let row=0;row<6;row++){
+   const z=north-38-row*5.65;
+   for(let col=0;col<2;col++){
+     solid("forbidden-upper-dense-shelf",24.6+col*4.9,z,2.20,1.12,3.28+((row+col)%3)*.17,upperHeight);
    }
  }
  const anchors={
@@ -63,7 +64,8 @@ export function appendForbiddenLibrary(north,walkable,obstacles,actor){
    echo:actor(FORBIDDEN_IDS.echo,"Ecos do índice · N-17",2.0,north-18.1,{kind:"forbidden-index",radius:1.20,approach:true}),
    folio:actor(FORBIDDEN_IDS.folio,"Manuscrito N-17 · índice antigo",0,north-20.35,{kind:"forbidden-index",radius:1.20,approach:true})
  };
- return Object.freeze({north,upper,lower,back,width,shaft,chamber,stair,gallery,bounds,riseStart,riseEnd,stairZ,upperHeight,boxes:Object.freeze(boxes.map(Object.freeze)),anchors:Object.freeze(anchors),height});
+ const relics=forbiddenRelics(north,height,upperHeight,actor);
+ return Object.freeze({north,upper,lower,back,width,shaft,chamber,stair,gallery,bounds,riseStart,riseEnd,stairZ,upperHeight,relics,boxes:Object.freeze(boxes.map(Object.freeze)),anchors:Object.freeze(anchors),height});
 }
 const insideRect=(r,x,z)=>r&&x>=r.minX&&x<=r.maxX&&z>=r.minZ&&z<=r.maxZ;
 export function forbiddenHeight(p,x,z){const f=p?.forbidden;if(!f)return 0;
@@ -95,6 +97,12 @@ export function forbiddenAction(record,facts,{type,actor,position,room,layout,bl
  if(type==="retreat"&&record.retreat&&position.z>=layout.north+.4&&Math.abs(position.y??0)<.24&&!blocked(position.x,position.z))return add(record.stage,"Você voltou à Biblioteca Central; a advertência permanece registrada.");
  if(type==="caught"&&!record.retreat&&Math.abs(position.y-layout.height)<.3&&inForbidden(layout,position.x,position.z)&&Array.isArray(guards)&&detectedByPatrol(position,guards,blocked))return add(record.stage,"Você foi visto na ala proibida. Volte pela escadaria; o acervo permanece intacto.",{infraction:Math.min(20,record.infraction+1),retreat:true});
  if(record.retreat)return say("A ronda flagrou você. Regresse à Biblioteca Central antes de retomar.");
+ const relic=layout.relics?.find(d=>d.id===actor?.id);
+ if(relic){
+  const a=relic.anchor;
+  if(type!=="interact"||!position||!Number.isFinite(position.y)||Math.abs(position.y-relic.floor)>.24||Math.hypot(a.x-position.x,a.z-position.z)>a.radius||blocked(position.x,position.z)||!clearSight(position.x,position.z,a.x,a.z,blocked))return say("Aproxime-se do objeto no seu próprio pavimento para examinar.");
+  return {...no,ok:true,message:relic.message,title:relic.label};
+ }
  const a=Object.values(layout.anchors).find(a=>a.id===actor?.id);
  if(!a||!position||Math.hypot(a.x-position.x,a.z-position.z)>a.radius||Math.abs(position.y-layout.height)>.24||blocked(position.x,position.z)||!clearSight(position.x,position.z,a.x,a.z,blocked))return say("Aproxime-se fisicamente do alvo pelo corredor livre.");
  if(a.id===FORBIDDEN_IDS.lamp){if(record.stage===1&&type==="lumen")return add(2,"Lumen revelou N-17 na pedra. Siga até o suporte de ecos e use Dissipatio Minor.");return say(record.stage>1?"A marca N-17 já está iluminada.":"Use Lumen na lanterna para revelar a referência.");}
@@ -222,6 +230,21 @@ export function mountForbiddenLibrary(scene,parent,layout,record){
  for(const zz of [g.minZ+.45,g.maxZ-.4]){const x=g.maxX-.6,y=high+3.5;for(let i=0;i<6;i++)solid(ash,x-.6*Math.cos(i*Math.PI/10),y-.6*Math.sin(i*Math.PI/10),zz,1.2,.016,.015,i*Math.PI/10,0,true);}
  solid(brass,f.anchors.lamp.x,floor+.45,f.anchors.lamp.z,.27,.9,.27);solid(dark,f.anchors.lamp.x,floor+1.04,f.anchors.lamp.z,.32,.34,.32);solid(brass,f.anchors.lamp.x,floor+1.22,f.anchors.lamp.z,.39,.07,.39);
  solid(stone,2,floor+.43,f.anchors.echo.z-.55,.75,.86,.75);solid(brass,2,floor+.9,f.anchors.echo.z-.55,1,.10,1);
+ // Dedicated, collision-free study alcoves. Inlaid floor marks are kept
+ // flush and merged with existing room materials. Every viewing bay is
+ // a genuine unobstructed rectangle, not a new object or invisible wall.
+ for(const d of f.relics){
+   const b=d.zone,x=(b.minX+b.maxX)/2,z=(b.minZ+b.maxZ)/2,w=b.maxX-b.minX,dep=b.maxZ-b.minZ,y=d.floor;
+   const hue=d.id.endsWith("grimoire")?wine:d.id.endsWith("astrolabe")?green:dark;
+   solid(dark,x,y+.025,z,w,.026,dep);solid(hue,x,y+.041,z,w-.16,.018,dep-.16);
+   for(const edge of [-1,1]){
+     solid(brass,x,y+.052,z+edge*(dep/2-.13),w-.24,.015,.045);
+     solid(brass,x+edge*(w/2-.13),y+.052,z,.045,.015,dep-.24);
+     for(const side of [-1,1])solid(brass,x+side*(w/2-.32),y+.055,z+edge*(dep/2-.32),.15,.015,.15,0,Math.PI/4);
+   }
+   // A small radial insignia identifies the exam spot from either camera.
+   for(let i=0;i<8;i++){const a=i*Math.PI/4;solid(brass,x+.36*Math.cos(a),y+.055,z+.36*Math.sin(a),.18,.015,.045,0,-a);}
+ }
  const merged=[];
  for(const {material,cut,zone,parts} of batches.values()){const mesh=Mesh.MergeMeshes(parts,true,true);if(mesh){mesh.name="forbidden-"+(cut?"shell-":"")+material.name;mesh.parent=root;mesh.material=material;mesh.isPickable=false;mesh.freezeWorldMatrix();merged.push(mesh);if(zone)zone.meshes.push(mesh);if(cut)shell.push(mesh);}}
  // Two shared meshes supply the winged books; rigid objects are purely
@@ -235,6 +258,7 @@ export function mountForbiddenLibrary(scene,parent,layout,record){
  const flying=flightAnchors.map((a,i)=>{const cover=coverSource.createInstance("forbidden-enchanted-book-cover-"+i),pages=pagesSource.createInstance("forbidden-enchanted-book-pages-"+i);for(const m of [cover,pages]){m.parent=root;m.isVisible=true;m.isPickable=false;m.setEnabled(false);}return {a,cover,pages};});
  const lamp=MeshBuilder.CreateSphere("forbidden-lamp-mark",{diameter:.25,segments:5},scene);lamp.parent=root;lamp.material=amber;lamp.position.set(f.anchors.lamp.x,floor+1.4,f.anchors.lamp.z);
  const echoes=createDissipatioDisplay(scene,root);echoes.root.position.set(2,floor+1.05,f.anchors.echo.z-.55);
+ const relicWorld=mountForbiddenRelics(scene,root,f.relics,{paper,brass,wood,wine,green,amber,dark});
  const guards=[];
  // Distinct, animated low-poly patrol silhouettes with no added lights.
  const guardMats=[mat("keeper-cloak","#715541"),mat("librarian-cloak","#42606b"),mat("rosto","#c39c77"),mat("hair","#685545")];
@@ -263,7 +287,7 @@ export function mountForbiddenLibrary(scene,parent,layout,record){
  let prior=null,patrolTime=0,lastUpdate=null,visibleSector=true;
  function refresh(r){lamp.setEnabled((r?.stage??0)>=2);if((r?.stage??0)>=3)echoes.restoreCleared(true);else echoes.restoreCleared(false);prior=r;}
  refresh(record);
- return {layout:f,refresh,guards,echoes,animateEcho(receipt,now,r){prior=r;lamp.setEnabled(true);return echoes.begin(receipt,now);},meshes:merged,stackStatus:()=>Array.from(stackZones.values(),z=>({id:z.id,batches:z.meshes.length,active:z.meshes.filter(m=>m.isEnabled()).length})),isSectorVisible:()=>visibleSector,flyingStatus:()=>({count:flying.length,minHeadClearance:Math.min(...flying.map(b=>b.a[1]-(b.a[0]>=g.minX?high:floor)-.18-.05)),active:flying.filter(b=>b.cover.isEnabled()&&b.cover.isVisible).length,visibleMeshes:scene.getActiveMeshes().data.slice(0,scene.getActiveMeshes().length).filter(m=>m?.name?.startsWith("forbidden-enchanted-book")).length,positions:flying.map(b=>b.cover.position.asArray())}),update(position,camera,now,r){if(r!==prior)refresh(r);const near=camera?.mode===0;
+ return {layout:f,refresh,guards,echoes,relicStatus:relicWorld.status,animateEcho(receipt,now,r){prior=r;lamp.setEnabled(true);return echoes.begin(receipt,now);},meshes:merged,stackStatus:()=>Array.from(stackZones.values(),z=>({id:z.id,batches:z.meshes.length,active:z.meshes.filter(m=>m.isEnabled()).length})),isSectorVisible:()=>visibleSector,flyingStatus:()=>({count:flying.length,minHeadClearance:Math.min(...flying.map(b=>b.a[1]-(b.a[0]>=g.minX?high:floor)-.18-.05)),active:flying.filter(b=>b.cover.isEnabled()&&b.cover.isVisible).length,visibleMeshes:scene.getActiveMeshes().data.slice(0,scene.getActiveMeshes().length).filter(m=>m?.name?.startsWith("forbidden-enchanted-book")).length,positions:flying.map(b=>b.cover.position.asArray())}),update(position,camera,now,r){if(r!==prior)refresh(r);const near=camera?.mode===0;
    // The large annex is never processed while exploring the distant main
    // Library. Keep the opening and both levels visible from the genuine
    // doorway or inside; suspend decorative patrol/flight animation outside.
@@ -281,6 +305,7 @@ export function mountForbiddenLibrary(scene,parent,layout,record){
    }
    patrolTime+=lastUpdate===null?0:Math.min(.05,Math.max(0,(now-lastUpdate)*.001));lastUpdate=now;const t=patrolTime;for(let i=0;i<guards.length;i++){const g=guards[i],phase=t*.42+i*2.15,x=Math.sin(phase)*5.8,z=f.north-(i===0?15.7:20.3);g.x=x;g.z=z;g.fx=Math.cos(phase)>=0?1:-1;g.fz=0;g.node.position.set(x,floor,z);g.node.rotation.y=g.fx*Math.PI/2;g.legs[0].rotation.x=.38*Math.sin(t*8+i);g.legs[1].rotation.x=-g.legs[0].rotation.x;g.node.setEnabled(inForbidden(f,position.x,position.z));}
    for(let i=0;i<flying.length;i++){const b=flying[i],distance=Math.hypot(position.x-b.a[0],position.z-b.a[2]),visible=inForbidden(f,position.x,position.z)&&(near?distance<15:distance<23);b.cover.setEnabled(visible);b.pages.setEnabled(visible);if(!visible)continue;const phase=t*(.72+i*.035)+i*1.7,x=b.a[0]+Math.sin(phase)*.92,y=b.a[1]+Math.sin(phase*1.3)*.18,z=b.a[2]+Math.cos(phase)*.52;const roll=.24*Math.sin(phase*2.4);b.cover.position.set(x,y,z);b.pages.position.set(x,y+.077,z);b.cover.rotation.set(.17*Math.sin(phase),phase*.52,roll);b.pages.rotation.copyFrom(b.cover.rotation);}
+   relicWorld.update(position,near,t,inForbidden(f,position.x,position.z));
    echoes.update(now);
  },dispose(){echoes.dispose();root.dispose(false,false);for(const m of materials)m.dispose();}};
 }

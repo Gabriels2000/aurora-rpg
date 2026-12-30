@@ -29,7 +29,7 @@ async function snapshot(label){
  });
  samples.push({label,...sample});
  assert.equal(sample.room,"garden");assert.equal(sample.blocked,false);assert.equal(sample.visibility,"visible");
- assert(sample.detail.instances>0&&sample.detail.instances<=96&&sample.detail.groups<=4&&sample.detail.triangles<=5200);
+ assert(sample.detail.instances>0&&sample.detail.instances<=120&&sample.detail.groups<=4&&sample.detail.triangles<=5200);
  assert(sample.animated.every(m=>!m.pickable&&!m.collision));assert.equal(sample.animated.reduce((n,m)=>n+m.count,0),sample.detail.instances);assert.equal(sample.animated.reduce((n,m)=>n+m.triangles,0),sample.detail.triangles);
  assert(sample.telemetry.activeLights<=3&&sample.telemetry.estimatedSceneResourceMiB<=105&&(sample.telemetry.drawCalls==null||sample.telemetry.drawCalls<=150));
  assert(sample.reserve.triangles<=12000&&sample.reserve.groups<=4);
