@@ -103,3 +103,6 @@ scenic-ground.js, scales/kit e main. Teste em 23 setores PASS, até 4.404 triân
 
 ## VIS-014 · 6d20f7bd14ef8051f575364c8999f16747b9ae27
 interior-canopies, house-residence, reception e main. Coberturas em terceira pessoa. Testes de nove configurações residenciais, alas, galerias e casas PASS. Vite + manifesto 7108d649d0b10aedd5b6e28c PASS. Dot deve conferir junções, câmera e desempenho.
+
+## VIS-015 · e11623f39f86d4f0b6ffee0e264e3df65d593d7d
+vault-coves e academic-vaults. Teste de geometria PASS em 11 setores, máximo 5.690 triângulos na malha de cobertura. Vite + manifesto d0f814eddbe69730f713d93e PASS. Conferir juntas e custo. Dot 460e871 consultado, integração pendente.
