@@ -1,3 +1,4 @@
+import {residenceCanopy} from "./interior-canopies.js";
 // Three original Academy residences. Geometry and navigation share every
 // structural/furniture footprint; only the active house is instantiated.
 import {Color3, Mesh, MeshBuilder, StandardMaterial, TransformNode, VertexData} from "@babylonjs/core";
@@ -493,9 +494,10 @@ export function makeHouseResidence(scene,house,wing=null){
   const stats={house:h.id,rooms:privateWing?4:2,beds:beds.length+privateStats.beds,chests:chests.length+privateStats.chests,
     desks:desks.length+privateStats.desks,privateWing,privateBeds:privateStats.beds,banners:3,batches:root.getChildMeshes().length,surfaceTextures:surfaces.count};
   let disposed=false;
-  return {root,plan:residencePlan(house,wing),stats,dispose(){
+  const upperShell=residenceCanopy(scene,root,h,wallRuns,commonAnnex,dormAnnex,privateResidenceWingPlan(wing));
+  return {root,plan:residencePlan(house,wing),stats,updateCanopy:near=>upperShell.update(near),dispose(){
     if(disposed)return{disposed:true,remainingChildren:0};
-    disposed=true;const before=root.getChildMeshes().length;root.dispose(false,false);
+    disposed=true;upperShell.dispose();const before=root.getChildMeshes().length;root.dispose(false,false);
     for(const m of groups.keys())m.dispose(false,false);groups.clear();surfaces.dispose();
     return{disposed:true,rootChildrenBefore:before,remainingChildren:0};
   }};
