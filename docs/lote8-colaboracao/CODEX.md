@@ -106,3 +106,6 @@ interior-canopies, house-residence, reception e main. Coberturas em terceira pes
 
 ## VIS-015 · e11623f39f86d4f0b6ffee0e264e3df65d593d7d
 vault-coves e academic-vaults. Teste de geometria PASS em 11 setores, máximo 5.690 triângulos na malha de cobertura. Vite + manifesto d0f814eddbe69730f713d93e PASS. Conferir juntas e custo. Dot 460e871 consultado, integração pendente.
+
+## VIS-016 · 799f4bf43c1c08b8b0d14e44645060cdd7f5f24c
+study-objects, academic-sectors, reserve-wings, scales/kit e audit-objects. Inventário parcial de adições decorativas em objetos-VIS-016.json (480 no jogo, 456 em projetos). Primeira distribuição excedeu 25 mil triângulos nos pisos 2/4/6. Após limitar prateleiras, academic-detail, academic-sectors, scales, scale-fundamental e reserve-wings PASS. Vite + manifesto 3ff50e2c68fec300f5c46e12 PASS. ZIP cumulativo para revisão local. Pendentes interações, meta por área, integração e gates de gameplay.
