@@ -49,7 +49,7 @@ export const academicSectors=Object.freeze([
     R("sala_de_pratica_supervisionada","Sala de Prática Supervisionada","practice"),R("sala_de_magia_ii","Sala de Magia II","classroom",2),
     R("sala_de_encantamentos","Sala de Encantamentos","runes",2),R("sala_de_transfiguracao","Sala de Transfiguração","demonstration",2)]),
   F(ID(5),"5º nível · Alquimia e ciências naturais",5,[
-    R("laboratorio_de_pocoes","Laboratório de Poções","lab"),R("observatorio_de_criaturas","Observatório de Criaturas","study",2),
+    R("laboratorio_de_pocoes","Laboratório de Poções","lab"),R("deposito_ashcombe","Depósito de Reagentes","storage",1,{annex:true}),R("observatorio_de_criaturas","Observatório de Criaturas","study",2),
     R("laboratorio_de_alquimia","Laboratório de Alquimia","lab",3),R("sala_de_minerais_e_cristais","Sala de Minerais e Cristais","minerals",3)]),
   F(ID(6),"6º nível · Biblioteca e pesquisa",6,[
     R("sala_de_estudo_silencioso","Sala de Estudo Silencioso","study"),R("arquivo_historico","Arquivo Histórico","archive",2),
@@ -302,6 +302,29 @@ export function academicPlan(id,state={}){
       fixture("desk",-9,6.45,2.35,1.05,.84),fixture("desk",-13.2,6.45,2.35,1.05,.84),fixture("desk",-16.6,6.45,2.35,1.05,.84),
       fixture("board",-6.2,-.70,2.3,.28,1.75),fixture("crate",-19.1,6.25,1.2,1.1,.88)
     ];props.push(...annexProps.map(f=>({...f,detentionFurniture:true})));for(const f of annexProps)if(f.solid)obstacles.push({...boxRect(f.x,f.z,f.w,f.d),id:f.kind+"-"+r.id});
+  }
+  // Depósito de Ashcombe: east annex of the level-5 vestibule. Existing
+  // potion benches, doors and saved coordinates stay where they are.
+  if(id==="academic-floor-5"){
+    const defRoom=def.rooms.find(r=>r.id==="deposito_ashcombe");
+    const open=available&&canAccessAcademicRoom(id,defRoom.id,state);
+    const r={...defRoom,side:1,wide:false,minX:4.95,maxX:20.4,minZ:-2,maxZ:7.75,x:12.675,z:2.875,locked:!open};
+    rooms.push(r);
+    if(open){
+      walkable.push(rect(r.minX-1.2,r.maxX,r.minZ,r.maxZ));
+      addWall(r.maxX,r.z,.34,r.maxZ-r.minZ,2.8);
+      addWall(r.x,r.maxZ,r.maxX-r.minX+.34,.34,2.8);
+      const doorZ=4.0,doorWidth=3.0;
+      addWall(r.minX,.25,.34,4.50,2.8);addWall(r.minX,6.625,.34,2.25,2.8);
+      doors.push({roomId:r.id,locked:false,axis:"x",x:r.minX,z:doorZ,width:doorWidth});
+      actor("academic-door-"+r.id,r.label,3.3,doorZ,{kind:"door",roomId:r.id,message:"Depósito de Reagentes • anexo do Laboratório de Poções. Ashcombe libera o kit aqui."});
+      actor("academic-info-"+r.id,r.label,r.x,r.z,{kind:"info",roomId:r.id,message:"Prateleiras de frascos, cristais e raízes. O preparo curto repõe Infusão Calmante e Foco Leve, sem repetir a aula.",radius:1.9});
+      const depot=[
+        fixture("shelf",19.15,1.4,.72,2.2,2.05),fixture("shelf",19.15,5.3,.72,2.2,2.05)
+      ];
+      props.push(...depot);
+      for(const f of depot)if(f.solid)obstacles.push({...boxRect(f.x,f.z,f.w,f.d),id:f.kind+"-deposito_ashcombe"});
+    }
   }
   const forbidden=id==="academic-floor-6"&&available&&canAccessAcademicRoom(id,FORBIDDEN_ROOM,state)?appendForbiddenLibrary(north,walkable,obstacles,actor):null;
   const bounds=rect(Math.min(-half,...rooms.map(r=>r.minX))-.6,Math.max(half,forbidden?.bounds.maxX??half)+.6,(forbidden?.back??fundamental?.minZ??north)-.6,8.15);
@@ -1333,7 +1356,7 @@ export function makeAcademicSector(scene,id,state={}){
           }
           box(wood,x,h,z,w,.14,d);
           mark(r,kind==="minerals"?"mineral-display-cabinet":"laboratory-bottle-rack");
-        }else if(kind==="storage"){basementComposition("l8-service-racks-barrels-and-linen",basementRackParts(f,i),r,["wooden-service-racks-and-linen"]);mark(r,"storage-shelves");}else if(["library","mezzanine"].includes(kind)&&f.kind==="shelf"){lote8Composition("l8-library-dense-spines",libraryShelfParts(f,{variant:i}),r);mark(r,"bookcase");}else{shelf(f);mark(r,"bookcase");}
+        }else if(kind==="storage"&&rid!=="deposito_ashcombe"){basementComposition("l8-service-racks-barrels-and-linen",basementRackParts(f,i),r,["wooden-service-racks-and-linen"]);mark(r,"storage-shelves");}else if(rid==="deposito_ashcombe"){box(wood,x,h*.48,z,w,h*.95,d);box(dark,x,h*.7,z,w*.86,.05,d*.78);box(leaf,x,h+.12,z,.22,.24,.22);mark(r,"ashcombe-reagent-wall");}else if(["library","mezzanine"].includes(kind)&&f.kind==="shelf"){lote8Composition("l8-library-dense-spines",libraryShelfParts(f,{variant:i}),r);mark(r,"bookcase");}else{shelf(f);mark(r,"bookcase");}
         break;
       case "board":case "rune-board":box(wood,x,h/2,z,w,h,d);box(dark,x,h*.56,z,w*.87,h*.69,d+.04);
         if(rid==="orientacao_academica"||rid==="coordenacao_academica")boardMap(x,h*.55,z+d*.6,w,h,cloth);

@@ -6,6 +6,7 @@ import {Color3,Mesh,MeshBuilder,StandardMaterial,TransformNode,VertexBuffer,Vect
 import {GRAND_STAIR,staircaseLandings,grandStairHeight} from './grand-staircase.js';
 import {ATRIUM_ELEVATIONS,ATRIUM_UPPER_FLIGHTS,ATRIUM_SWITCHBACK,ATRIUM_BRIDGE} from './lote8-vertical-nav.js';
 import {mountAtriumEnvelope,ATRIUM_ENVELOPE_LEVELS,atriumMasonryPixels} from './lote8-atrium-envelope.js';
+import {mountLivingStairs} from './lote8-living-stairs.js';
 
 const freeze=Object.freeze;
 const tiers=ATRIUM_ELEVATIONS;
@@ -319,12 +320,13 @@ export function mountLote8Atrium(scene,parent){
     gate(ATRIUM_SWITCHBACK.laneB,tiers[level-1],ATRIUM_SWITCHBACK.backZ,1.36,.15,false);
     const mesh=gates.finish(root);mesh.setEnabled(false);gateMeshes.push({level,mesh});
   }
+  const living=mountLivingStairs(scene,root,opaque);
   let state='hidden',disposed=false,maxPhysicalLevel=2,routeOpen=false;
-  function syncGate(){for(const g of gateMeshes)g.mesh.setEnabled(state!=='hidden'&&maxPhysicalLevel<g.level);}
+  function syncGate(){for(const g of gateMeshes)g.mesh.setEnabled(state!=='hidden'&&maxPhysicalLevel<g.level);living.setEnabled(state!=='hidden');}
   function setVerticalAccessLevel(level){const next=Number.isInteger(level)?Math.max(2,Math.min(8,level)):2;if(next===maxPhysicalLevel)return;maxPhysicalLevel=next;routeOpen=next>=3;syncGate();}
   // Backward-compatible visual control for older tests/callers.
   function setVerticalAccess(open){setVerticalAccessLevel(open===true?3:2);}
-  function updateView(player,camera,{nearMode=false}={}){if(disposed)return;const occupied=routeOpen&&player.y>=2.85&&player.x>=8.78&&player.x<=13.70&&player.z>=-56.5&&player.z<=-49.1;const next=occupied?'near':atriumViewState(player,camera,{nearMode});envelope.updateView(player,camera,{active:occupied});if(next===state)return;for(const [key,v] of Object.entries(variants))v.node.setEnabled(key===next);state=next;syncGate();}
+  function updateView(player,camera,{nearMode=false}={}){if(disposed)return;const occupied=routeOpen&&player.y>=2.85&&player.x>=8.78&&player.x<=13.70&&player.z>=-56.5&&player.z<=-49.1;const next=occupied?'near':atriumViewState(player,camera,{nearMode});envelope.updateView(player,camera,{active:occupied});if(next!==state){for(const [key,v] of Object.entries(variants))v.node.setEnabled(key===next);state=next;syncGate();}living.update(performance.now()*.001);}
   function snapshot(){const env=envelope.snapshot(),coreActive=state==='hidden'?0:variants[state].meshes.length+gateMeshes.filter(g=>g.mesh.isEnabled()).length,coreBatches=Object.values(variants).reduce((n,v)=>n+v.meshes.length,0)+gateMeshes.length;return {state,levels:ATRIUM_LEVELS.length,physicalLandings:atriumConnectionEvidence(),scenicUpperLevels:8-maxPhysicalLevel,upperFlights:ATRIUM_UPPER_FLIGHTS.length*2,activeBatches:coreActive+env.activeBatches,totalBatches:coreBatches+env.batches,coreActiveBatches:coreActive,coreBatches,triangles:Object.fromEntries(Object.entries(variants).map(([k,v])=>[k,v.meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0)])),lights:0,textureCount:env.textureCount,walkableUpperGaleries:maxPhysicalLevel-2,walkableUpperSpines:maxPhysicalLevel-2,firstRouteOpen:routeOpen,maxPhysicalLevel,gateTriangles:gateMeshes.reduce((n,g)=>n+g.mesh.getTotalIndices()/3,0),activeGateTriangles:gateMeshes.filter(g=>g.mesh.isEnabled()).reduce((n,g)=>n+g.mesh.getTotalIndices()/3,0),gates:gateMeshes.map(g=>({level:g.level,closed:maxPhysicalLevel<g.level,visible:g.mesh.isEnabled()})),envelope:env};}
   return {root,nearReady:()=>!disposed&&root.isEnabled(),updateView,setVerticalAccess,setVerticalAccessLevel,snapshot,dispose(){if(disposed)return;disposed=true;opaque.diffuseTexture=null;envelope.dispose();root.dispose(false,false);opaque.dispose();glass.dispose();}};
 }

@@ -200,7 +200,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
   // second time. Existing exterior CC0 materials and all geometry stay intact.
   const surfaces=mountResidenceSurfaces(scene,"hall");
   surfaces.assign("cantaria","stone-detail",[stone,plaster],.55);
-  surfaces.assign("tapestry","woven",[blue,wine,leaf,commonCloth,wovenTrim,ochreCloth],1.4);
+  surfaces.assign("tapestry","woven",[blue,wine,leaf,commonCloth,wovenTrim],1.4);
   for(const m of [stone,plaster,blue,wine,leaf])m.specularColor=new Color3(.035,.032,.028);
   const portraitTexture=new DynamicTexture("Galeria • atlas de pinturas",{width:512,height:512},scene,false);
   const ctx=portraitTexture.getContext();
@@ -410,17 +410,34 @@ export function makeHall(scene,textures={},populationOptions={}) {
   }
   // G0 ground-floor enlargement: a long, readable gallery beyond reception.
   // It is one streamed sector; no room beyond its sealed side portals is built.
-  box(mortar,0,-.15,-44.2,27.2,.20,25.8);
+  // Gallery floor stops at the north lip. Beyond z=-56.12 the well drops
+  // past the walkable aisle so the staircase reads as a shaft, not a slab.
+  box(mortar,0,-.15,-43.71,27.2,.20,24.82);
+  for(const side of [-1,1])box(mortar,side*9.65,-.15,-56.61,7.9,.20,.98);
   for(let ix=0;ix<13;ix++)for(let iz=0;iz<13;iz++){
     const x=-12.6+ix*2.1,z=-56.2+iz*2.0;
+    if(Math.abs(x)<5.7&&z<-56.05)continue;
     box((ix+iz)%5===0?plaster:stone,x,-.045,z,2.095,.09,1.995);
   }
-  box(blue,0,.012,-44.2,4.2,.035,25.8);
+  box(blue,0,.012,-43.675,4.2,.035,24.75);
   for(const side of [-1,1]){
-    box(wovenTrim,side*1.95,.039,-44.2,.055,.018,25.4);
-    box(walnut,side*2.26,.025,-44.2,.12,.025,25.4);
+    box(wovenTrim,side*1.95,.039,-43.8,.055,.018,24.4);
+    box(walnut,side*2.26,.025,-43.8,.12,.025,24.4);
     for(const z of [-35,-40,-45,-50,-55])box(wine,side*1.45,.042,z,.27,.014,.27).rotation.y=Math.PI/4;
   }
+  // Vertical well north of the aisle. Walkable floor ends at z=-56; these
+  // landings are scenic and show the storeys under the grand staircase.
+  box(brass,0,.92,-56.14,11.2,.08,.12);
+  box(walnut,0,.48,-56.14,11.4,.16,.18);
+  for(const x of [-5.35,5.35])box(stone,x,-3.55,-56.85,.46,7.5,.46);
+  box(stone,0,-3.48,-57.7,10.4,.32,1.45);
+  box(walnut,0,-2.52,-57.55,10.2,.12,.2);
+  box(wine,0,-2.05,-57.28,1.6,1.05,.08);
+  box(ice,0,-2.05,-57.22,.7,.55,.05);
+  box(stone,0,-6.85,-57.7,10.4,.32,1.45);
+  box(leaf,0,-5.45,-57.28,1.6,1.05,.08);
+  box(brass,0,-5.45,-57.22,.55,.4,.05);
+  box(iron,0,-5.05,-56.55,.08,3.4,.08);
   for(const side of [-1,1]){
     for(const [z0,z1] of sideWallRuns){
       const z=(z0+z1)/2, depth=z1-z0;
