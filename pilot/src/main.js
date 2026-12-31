@@ -2960,13 +2960,20 @@ function socialDialogue(actor){
         const confirmed=dialogOpen&&teaching();if(!confirmed||confirmed.subject!==site.subject)return speak("A aula presencial não está disponível neste local e horário. Consulte a agenda ou o caderno de estudo.");
         const teacher=sector.engageCitizen(person.personId,player.position);
         if(!teacher||currentAreaLocation().id!==confirmed.room){closeDialog();setStatus("Entre na sala e aproxime-se do professor.");return;}
-        const pose=deskPose(player.position,teacher,isMovementBlocked);
-        if(!pose){closeDialog();setStatus("Dê um passo para o lado para abrir a carteira.");return;}
+        const gardenSite=confirmed.sector==="garden";
+        const routes=gardenSite?GARDEN_TEACHING_ROUTES:academicPopulationRoutes(sector.plan,isMovementBlocked);
+        const mark=routes.find(r=>r.roomId===confirmed.room&&r.teachingSubject===confirmed.subject)?.idle;
+        const inside=(x,z)=>(gardenSite?gardenLocation(x,z):academicLocation(confirmed.sector,x,z,sector.plan))?.id===confirmed.room;
+        const chairs=seatActors(confirmed.sector,sector.plan).map(a=>publicSeatTarget(confirmed.sector,a.id)).filter(Boolean);
+        const people=(sector.socialActors?.()??[]).filter(a=>a.personId!==person.personId);
+        const approach={x:player.position.x,z:player.position.z};
+        const pose=deskPose(player.position,teacher,isMovementBlocked,{mark,inside,chairs,people});
+        if(!pose){closeDialog();setStatus("Aproxime-se da estação de aula, um passo à frente ou atrás do docente.");return;}
         closeDialog();
         if(!residencePoseRig?.begin(pose))return setStatus("Aguarde o fim da animação antes de sentar.");
         try{
           const dispose=classroomDesk(scene,pose);
-          seatedClass={site:confirmed,lesson:nextLesson.id,pose,dispose,personId:person.personId,sector};
+          seatedClass={site:confirmed,lesson:nextLesson.id,approach,dispose,personId:person.personId,sector};
           if(!lessonUI.open(nextLesson.id,{teacherName:confirmed.teacher,place:confirmed.label,introductory:confirmed.introductory}))finishClass();
         }catch(error){finishClass();releaseResidencePose();throw error;}
       });
@@ -3559,8 +3566,8 @@ function finishClass(){
 function attending(id){
   const session=seatedClass;
   if(!session||session.lesson!==id||!residencePoseRig?.active||!arrivalDayClosed||!arrivalComplete(getDayState()))return false;
-  const {site,sector,personId,pose}=session;
-  if(activeRoom()!==site.sector||currentAreaLocation().id!==site.room||Math.hypot(player.position.x-pose.x,player.position.z-pose.z)>.05)return false;
+  const {site,sector,personId,approach}=session;
+  if(activeRoom()!==site.sector||currentAreaLocation().id!==site.room||Math.hypot(player.position.x-approach.x,player.position.z-approach.z)>.05)return false;
   const permitted=site.sector==="garden"?canVisitGarden():canAccessAcademicRoom(site.sector,site.room,getAcademicState());
   return scheduledTeachingSite(sector.engageCitizen(personId,player.position),activeRoom(),schoolClock({actionDay,actionBlockIndex}),permitted)===site;
 }

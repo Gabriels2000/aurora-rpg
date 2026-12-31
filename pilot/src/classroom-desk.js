@@ -1,21 +1,37 @@
 import {Mesh,MeshBuilder,StandardMaterial,Color3,VertexBuffer} from "@babylonjs/core";
 
-// Folding field desk for supervised lessons. While seated, the player's
-// original collision capsule stays at the chair and movement is modal.
-export function deskPose(p,teacher,blocked){
- const angle=Math.atan2(teacher.x-p.x,teacher.z-p.z);
- for(const offset of [0,.42,-.42,.8,-.8,1.15,-1.15]){
-  const yaw=angle+offset,c=Math.cos(yaw),s=Math.sin(yaw);
-  let clear=true;
-  for(const side of [-.42,0,.42])for(const depth of [.32,.55,.81]){
-   const x=p.x+side*c+depth*s,z=p.z-side*s+depth*c;
-   if(blocked(x,z)||Math.hypot(x-teacher.x,z-teacher.z)<.34)clear=false;
-  }
-  if(clear)return {kind:"sit",x:p.x,y:p.y+.48,z:p.z,yaw,label:"Carteira de aula"};
+// The scheduled demonstration mark fixes the station in room coordinates.
+// Sitting changes the rig only. The collision capsule stays at the approach.
+export function deskPose(p,teacher,blocked,{mark,inside,chairs=[],people=[]}={}){
+ if(!mark||!inside||Math.hypot(mark.x-teacher.x,mark.z-teacher.z)>1.4)return null;
+ const free=(x,z)=>inside(x,z)&&!blocked(x,z)&&!people.some(a=>Math.hypot(x-a.x,z-a.z)<.38);
+ const accessible=({x,z})=>{
+   if(Math.hypot(x-p.x,z-p.z)>.91)return false;
+   for(let i=0;i<8;i++)if(!free(p.x+(x-p.x)*i/8,p.z+(z-p.z)*i/8))return false;
+   return true;
+ };
+ for(const chair of chairs){
+   const dx=teacher.x-chair.x,dz=teacher.z-chair.z,d=Math.hypot(dx,dz);
+   if(d<1||d>4||!inside(chair.x,chair.z)||!accessible(chair))continue;
+   if(people.some(a=>Math.hypot(chair.x-a.x,chair.z-a.z)<.55))continue;
+   if(dx*Math.sin(chair.yaw)+dz*Math.cos(chair.yaw)>.8*d)return {...chair,existing:true};
+ }
+ // Two reserved positions relative to the teaching mark, never to the student.
+ for(const side of [1,-1]){
+   const x=mark.x,z=mark.z+side*.8;
+   if(!accessible({x,z})||Math.hypot(x-teacher.x,z-teacher.z)<1.2)continue;
+   const yaw=Math.atan2(teacher.x-x,teacher.z-z),c=Math.cos(yaw),s=Math.sin(yaw);
+   let clear=true;
+   for(let i=-4;i<=4;i++)for(let j=-3;j<=8;j++){
+     const px=x+i*.11*c+j*.105*s,pz=z-i*.11*s+j*.105*c;
+     if(!free(px,pz)||Math.hypot(px-teacher.x,pz-teacher.z)<.38)clear=false;
+   }
+   if(clear)return {kind:"sit",x,y:p.y+.48,z,yaw,label:"Carteira de aula"};
  }
  return null;
 }
 export function classroomDesk(scene,pose){
+ if(pose.existing)return ()=>{};
  const parts=[],oak="#663e30",edge="#cb9b54",cloth="#19545a";
  function box(x,y,z,width,height,depth,color){
   const mesh=MeshBuilder.CreateBox("carteira",{width,height,depth},scene);

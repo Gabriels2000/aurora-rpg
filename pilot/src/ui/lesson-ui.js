@@ -117,7 +117,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
     const b=element("button",label,cls);b.type="button";if(id)b.dataset.lessonAction=id;b.addEventListener("click",click);return b;
   }
   function perform(action){
-    if(attending&&(!dialog.open||!attending(active))){dialog.close();return;}
+    if(attending&&(!dialog.open||!attending(active))){leaveLesson();return;}
     const outcome=applyLessonAction(getProgress(),active,action);
     selectedAnswer=null;reviewOpen=false;
     if(outcome.changed && !saveProgress(outcome.progress)){
@@ -154,7 +154,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
             const record=lessonRecord(progress,lesson.id),locked=!prerequisitesMet(lesson),state=record.completed?"complete":locked?"locked":record.stage?"ongoing":"available";
             if(stateFilter!=="all"&&state!==stateFilter||query&&!clean(lesson.title+" "+lesson.discipline+" "+lesson.teacher).includes(query))continue;
             const b=control(lesson.discipline+" · "+lesson.title,()=>{
-              if(attending){const route=routeForLesson(lesson);if(route){dialog.close();route.start();}return;}
+              if(attending){const route=routeForLesson(lesson);if(route){leaveLesson();route.start();}return;}
               active=lesson.id;feedback="";feedbackTone=null;selectedAnswer=null;reviewOpen=false;render();},"lesson-card",lesson.id);
             b.dataset.lessonId=lesson.id;b.dataset.lessonState=state;b.disabled=locked;
             b.append(element("span",record.completed?"Concluída":locked?"Bloqueada: conclua a aula anterior":record.stage?"Continuar · etapa "+(record.stage+1)+" / "+lesson.stages.length:"Começar"));group.append(b);count++;shown++;
@@ -164,7 +164,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
               b.lastElementChild.textContent=locked?"Conclua a aula anterior":route?(record.completed?"Concluída · ":"Traçar rota · ")+route.label:"Sem sala vinculada";
             }else if(route){
               const go=element("button","Traçar rota · "+route.label,"lesson-route");go.type="button";
-              go.addEventListener("click",()=>{dialog.close();route.start();});group.append(go);
+              go.addEventListener("click",()=>{leaveLesson();route.start();});group.append(go);
             }
           }
           if(count)list.append(group);
@@ -194,7 +194,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
     const physical=lessonPhysicalRequirement(getProgress(),lesson.id);
     if(physical){
       const requirement=element("section",undefined,"lesson-workbench");requirement.style.display="block";requirement.dataset.physicalRequirement=physical.kind;requirement.dataset.stage=String(record.stage);
-      requirement.append(element("strong","Prática física obrigatória"),element("p",physical.kind==="creature-study"?"Estação de réplicas de Whitethorn · Sala de Estudo Silencioso · 6º nível. Receba a Orientação Acadêmica. O Observatório de Criaturas permanece fechado.":physical.kind==="visual-rhythm"?"Bancada temporária de Bellamy · Ateliê de Runas e Artes · 7º nível. Receba a orientação da Biblioteca. A Sala de Música Arcana Visual de anos posteriores continua fechada.":physical.kind==="history-study"?"Sala de Estudo Silencioso · 6º nível. A Orientação Acadêmica concede a circulação na Biblioteca; não entre no Arquivo Histórico restrito.":physical.kind==="herbology"?"Estufa de Botânica · Jardins. Receba a orientação da estufa antes de manipular o fichário didático.":physical.kind==="astronomy"?"Observatório da Torre Norte · 8º nível. Confirme a orientação no Ateliê de Runas para obter circulação.":physical.kind==="transfiguration"?"Sala de Demonstrações · 4º nível. Se não tiver acesso, conclua a Orientação Acadêmica.":"Laboratório de Poções · 5º nível. Se não tiver acesso, conclua a orientação na Estufa de Botânica."),element("p",physical.step+" / "+physical.total+" ações verificadas · "+physical.objective),control(physical.kind==="creature-study"?"Voltar à exploração · observar réplicas":physical.kind==="visual-rhythm"?"Voltar à exploração · ir ao ateliê":physical.kind==="history-study"?"Voltar à exploração · consultar as fontes":physical.kind==="herbology"?"Voltar à exploração · ir à estufa":physical.kind==="astronomy"?"Voltar à exploração · ir ao observatório":"Voltar à exploração · ir ao laboratório",()=>dialog.close(),"lesson-close",physical.kind==="creature-study"?"creature-study-return":physical.kind==="visual-rhythm"?"visual-rhythm-return":physical.kind==="history-study"?"history-study-return":physical.kind==="herbology"?"herbology-world-return":physical.kind==="astronomy"?"astronomy-world-return":physical.kind==="transfiguration"?"transfiguration-lab-return":"potion-lab-return"));body.append(requirement);return;
+      requirement.append(element("strong","Prática física obrigatória"),element("p",physical.kind==="creature-study"?"Estação de réplicas de Whitethorn · Sala de Estudo Silencioso · 6º nível. Receba a Orientação Acadêmica. O Observatório de Criaturas permanece fechado.":physical.kind==="visual-rhythm"?"Bancada temporária de Bellamy · Ateliê de Runas e Artes · 7º nível. Receba a orientação da Biblioteca. A Sala de Música Arcana Visual de anos posteriores continua fechada.":physical.kind==="history-study"?"Sala de Estudo Silencioso · 6º nível. A Orientação Acadêmica concede a circulação na Biblioteca; não entre no Arquivo Histórico restrito.":physical.kind==="herbology"?"Estufa de Botânica · Jardins. Receba a orientação da estufa antes de manipular o fichário didático.":physical.kind==="astronomy"?"Observatório da Torre Norte · 8º nível. Confirme a orientação no Ateliê de Runas para obter circulação.":physical.kind==="transfiguration"?"Sala de Demonstrações · 4º nível. Se não tiver acesso, conclua a Orientação Acadêmica.":"Laboratório de Poções · 5º nível. Se não tiver acesso, conclua a orientação na Estufa de Botânica."),element("p",physical.step+" / "+physical.total+" ações verificadas · "+physical.objective),control(physical.kind==="creature-study"?"Voltar à exploração · observar réplicas":physical.kind==="visual-rhythm"?"Voltar à exploração · ir ao ateliê":physical.kind==="history-study"?"Voltar à exploração · consultar as fontes":physical.kind==="herbology"?"Voltar à exploração · ir à estufa":physical.kind==="astronomy"?"Voltar à exploração · ir ao observatório":"Voltar à exploração · ir ao laboratório",()=>leaveLesson(),"lesson-close",physical.kind==="creature-study"?"creature-study-return":physical.kind==="visual-rhythm"?"visual-rhythm-return":physical.kind==="history-study"?"history-study-return":physical.kind==="herbology"?"herbology-world-return":physical.kind==="astronomy"?"astronomy-world-return":physical.kind==="transfiguration"?"transfiguration-lab-return":"potion-lab-return"));body.append(requirement);return;
     }
     body.append(element("p",stage.text));
     if(CREATURE_STUDY_IDS.includes(lesson.id)&&record.stage>=3&&!creatureStudyView(getProgress(),lesson.id).done)body.append(element("p","A avaliação exige observar réplicas inanimadas, reconhecer a rota e registrar a evidência presencialmente.","lesson-phase"));
@@ -236,14 +236,14 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
       const notice=element("section",undefined,"lesson-workbench");notice.style.display="block";
       notice.append(element("strong","Sala de Defesa · prática física "+practice.step+"/"+practice.total),
         element("p",(practice.step<gate?"Etapa aguardando prática física. ":"")+practice.objective));
-      if(practice.step<gate)notice.append(control("Voltar ao castelo",()=>{dialog.close();doc.getElementById("todayClose")?.click();},"lesson-close","defense-go-world"));
+      if(practice.step<gate)notice.append(control("Voltar ao castelo",()=>{leaveLesson();doc.getElementById("todayClose")?.click();},"lesson-close","defense-go-world"));
       body.append(notice);
     }
     if(DEFENSE_CONTINUATION_IDS.includes(lesson.id)&&record.stage>=3){
       const practice=defenseContinuationView(getProgress(),lesson.id),gate=defenseContinuationRequiredStep(record.stage);
       const notice=element("section",undefined,"lesson-workbench");notice.style.display="block";
       notice.append(element("strong","Sala de Defesa · observação física "+practice.step+"/"+practice.total),element("p",(practice.step<gate?"Etapa aguardando prática física. ":"")+practice.objective));
-      if(practice.step<gate)notice.append(control("Voltar ao castelo",()=>{dialog.close();doc.getElementById("todayClose")?.click();},"lesson-close","defense-continuation-go-world"));
+      if(practice.step<gate)notice.append(control("Voltar ao castelo",()=>{leaveLesson();doc.getElementById("todayClose")?.click();},"lesson-close","defense-continuation-go-world"));
       body.append(notice);
     }
     if(stage.simulation){
@@ -307,6 +307,21 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
       const submit=control("Registrar resposta",()=>selectedAnswer&&perform({type:"select",id:selectedAnswer}),undefined,"submit-answer");submit.disabled=!selectedAnswer;submit.style.width="100%";submit.style.marginTop="9px";body.append(submit);
     }
   }
+  // HTMLDialogElement queues "close" for a later frame. A delayed input
+  // reset can swallow the first joystick drag, or release a reopened class.
+  let sessionOpen=false;
+  function releaseLesson(){
+    if(!sessionOpen)return;
+    sessionOpen=false;
+    onLeave?.();
+    clearInput();
+  }
+  function leaveLesson(){
+    const seated=dialog.hasAttribute("data-seated");
+    releaseLesson();
+    dialog.close();
+    if(seated)doc.getElementById("renderCanvas")?.focus({preventScroll:true});
+  }
   function open(id=null,context=null){
     if(!available()||!canOpen())return false;
     if(attending&&id){
@@ -315,13 +330,15 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
       if(!context){const route=routeForLesson(lesson);if(!route)return false;route.start();return true;}
       if(context.teacherName!==lesson.teacher||!attending(id))return false;
     }
+    sessionOpen=true;
     dialog.toggleAttribute("data-seated",!!context&&!!attending);
     title.textContent=context?"Aula presencial":"Rotas de aula";
     close.textContent=context?"Levantar":"Fechar";
     clearInput();subjectFilter="all";stateFilter="all";searchQuery="";const requested=LESSONS.find(l=>l.id===id);active=requested&&prerequisitesMet(requested)?id:null;attendance=active&&context?.teacherName===requested.teacher?{lessonId:active,...context}:null;feedback="";feedbackTone=null;selectedAnswer=null;reviewOpen=false;render();dialog.showModal();return true;
   }
   button.addEventListener("click",()=>open());
-  close.addEventListener("click",()=>dialog.close());
-  dialog.addEventListener("close",()=>{onLeave?.();clearInput();});
+  close.addEventListener("click",()=>leaveLesson());
+  dialog.addEventListener("cancel",event=>{event.preventDefault();leaveLesson();});
+  dialog.addEventListener("close",()=>{if(!dialog.open)releaseLesson();});
   refresh();return {dialog,open,refresh};
 }
