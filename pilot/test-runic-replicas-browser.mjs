@@ -20,7 +20,7 @@ try{
   assert((await p.locator("#spellResultLabel").textContent()).includes(label),label);
   await p.getByRole("button",{name:action,exact:true}).tap();
   assert.notEqual(await p.locator("#dialogText").textContent(),hint);
-  await p.waitForFunction(label=>window.__auroraDebug.scene.getTransformNodeByName(label)?.getChildMeshes().length===2,label);
+  await p.waitForFunction(label=>window.__auroraDebug.camera.getScene().getTransformNodeByName(label)?.getChildMeshes().length===2,label);
   console.log("EXHIBIT",id);
   await p.getByRole("button",{name:"Próxima peça"}).tap();
  }
