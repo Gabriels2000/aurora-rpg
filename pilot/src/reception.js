@@ -1,5 +1,5 @@
 import {styleColorsFor} from "./aurora-style-cards.js";
-import {drawEntranceRichDetail} from "./entrance-rich-detail.js";
+import {drawEntranceRichDetail,finishCentralGallery} from "./entrance-rich-detail.js";
 import {potionRingData} from "./potion-art-profile.js";
 import {SANCTUARY_PORTAL} from "./sanctuary-plan.js";
 import {mountSanctuaryDoor} from "./sanctuary-door.js";
@@ -475,6 +475,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
     return part(mat,x,y,z,mesh);
   }
   drawEntranceRichDetail({box,cone,orb,ring:entranceRing,materials:{walnut,oak,brass,shadow,blue,wine,ivory,ember,ice,leaf,stone}});
+  finishCentralGallery({box,picture,materials:{walnut,brass,wine,blue,leaf,ivory,shadow}});
   // Two original idle exhibits use the proven nearest-in-frustum governor,
   // existing material and cap=2. Neither is a pickup, cast or new light.
   ambientObjects.quill(-6.18,1.63,-19.88,"entrance-register-quill");

@@ -103,3 +103,22 @@ export function drawEntranceRichDetail({box,cone,orb,ring,materials:m}){
   }
  }
 }
+// Central gallery, finished as the approach to the well. Frames sit in the
+// existing wall margin (outside x=±13.5). The mouth portraits sit on the
+// blocked lip at z<-56.95. No new collision, light, texture or actor.
+export function finishCentralGallery({box,picture,materials:m}){
+ const {walnut,brass,wine,blue,leaf,ivory,shadow}=m;
+ const paints=[wine,blue,leaf,ivory,wine,blue,leaf,ivory,wine];
+ const zs=[-54.4,-53.05,-47.9,-46.2,-44.4,-42.7,-36.5,-34.9,-33.3];
+ for(const side of [-1,1]){
+  for(let i=0;i<zs.length;i++){
+   const x=side*14.02,z=zs[i];
+   box(walnut,x,2.55,z,.16,1.55,1.05);
+   box(brass,x-side*.07,2.55,z,.05,1.38,.90);
+   box(paints[i],x-side*.10,2.55,z,.03,1.18,.72);
+   box(ivory,x-side*.125,2.86,z,.02,.20,.16);
+   box(shadow,x-side*.125,2.32,z,.02,.40,.26);
+  }
+ }
+ for(const [x,index] of [[-7.1,2],[0,3],[7.1,2]])picture(x,3.15,-57.02,index,1.35,1.7);
+}

@@ -205,6 +205,17 @@ export function drawOffices({box,cone,orb,picture,stone,oak,brass,walnut,shadow,
     for(let x=27;x<=39;x+=1.5)box(brass,side*x,3.95,-22.55,.07,1.0,.07);
     box(oak,side*33,4.42,-22.55,13,.09,.12);
     for(const v of officeScenicCameraVolumes.filter(v=>Math.sign(v.x)===side&&v.kind!=="deck"))box(v.kind==="step"?oak:brass,v.x,v.y,v.z,v.w,v.h,v.d); // escadaria cenográfica (navegação vertical futura)
+    // The stair ends at z=-18.6 and the deck begins at z=-22.4. A landing
+    // joins them so the loft reads as one finished room. Still not a route.
+    const landX=side*35.24;
+    box(walnut,landX,3.30,-20.5,1.35,.14,3.9);
+    box(cloth,landX,3.385,-20.5,1.02,.02,3.45);
+    for(const edge of [-1,1]){
+      box(brass,landX+edge*.62,3.78,-20.5,.055,.78,.055);
+      box(brass,landX+edge*.62,4.14,-20.5,.05,.05,3.55);
+    }
+    for(let x=27.2;x<=38.8;x+=1.45)box(brass,side*x,3.82,-22.28,.055,.74,.055);
+    box(oak,side*33,4.16,-22.28,12.1,.06,.055);
     if(director){
       // Globo estelar, relógio temporal, espelho de memórias, lareira, orbe, baús
       orb(ice,side*32.95,1.91,-22.85,.54,.54,.54);
