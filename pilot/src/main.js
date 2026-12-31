@@ -146,6 +146,7 @@ import "./ui/atlas-cartography.css";
 import {ATLAS_MAX_ZOOM,atlasProjection,atlasFocusView,preferredAtlasTurn,paintIllustratedAtlas,atlasOverviewBounds,paintAtlasOverview} from "./ui/illustrated-atlas.js";
 import {ATLAS_ARRIVAL_LANDMARKS,ATLAS_SANCTUARY_LANDMARKS} from "./ui/atlas-landmarks.js";
 import {grandStairHeight,grandStairLandingAvailable,grandStairReturn,stairFlightAt} from "./grand-staircase.js";
+import {officeLoftHeight,officeLoftStep} from "./office-loft.js";
 import {nearestVisibleClue,safeReturnTrail,createTemporusTrailHint} from "./temporus-guidance.js";
 import {citizenGreeting,citizenMemoryGreeting,socialActorNearby} from "./school-conversations.js";
 import {contactConversation} from "./social-progress.js";
@@ -692,7 +693,7 @@ let litLanterns = [];
 let lanternGlass=null;
 let selectedHouse = null;
 const sectorManager = new SectorManager();
-let atriumSurfaceId=null,atriumReturn=false,residencePortalReturn=null;
+let atriumSurfaceId=null,atriumReturn=false,residencePortalReturn=null,officeLoft=false;
 let playerName=DEFAULT_PLAYER_NAME;
 let detentionProgress=emptyDetention();
 let hall = null, inside = false, garden = null, gardenActive = false, residence = null, residenceHouse = null, registration = 0, prepared = false;
@@ -991,7 +992,7 @@ function updateHealthRecovery(now){
   const target=recoveryDestination({infirmaryAuthorized:allowed,plan,academicBlocked,academicLocation,courtPlan:courtyardMeta});
   const result=finalizeRecovery(playerVitals,{placeAndSave:()=>{
     if(!target||target.kind==="infirmary"&&(!canVisitAcademic(target.room)||registration!==5))return false;
-    atriumSurfaceId=null;atriumReturn=false;residencePortalReturn=null;
+    atriumSurfaceId=null;atriumReturn=false;residencePortalReturn=null;officeLoft=false;
     showRoom(false,false,null,target.kind==="infirmary"?target.room:null);
     if(activeRoom()!==target.room||isMovementBlocked(target.x,target.z))return false;
     player.position.set(target.x,0,target.z);collider.position.set(target.x,.86,target.z);camera.target.set(target.x,1.84,target.z);clearDirectionalInput();
@@ -2054,7 +2055,7 @@ function moveThroughAerialBridge(transition){
   runSceneTransition(()=>{
     if(canEnterAerialBridge(id,getAcademicState())){
       const p=entering?transition.spawn:transition.destinationSpawn,room=entering?id:transition.destination;
-      atriumSurfaceId=null;atriumReturn=false;residencePortalReturn=null;
+      atriumSurfaceId=null;atriumReturn=false;residencePortalReturn=null;officeLoft=false;
       player.position.set(p.x,p.y??0,p.z);collider.position.set(p.x,(p.y??0)+.86,p.z);camera.target.set(p.x,(p.y??0)+2.25,p.z);
       showRoom(false,false,null,entering?null:room,false,false,null,entering?room:null);
       saveProgress();
@@ -4608,7 +4609,8 @@ if (saved && saved.version === 1 && Number.isFinite(saved.x) && Number.isFinite(
     place(gardenBlocked(saved.x,saved.z)?gardenSpawn:oldPosition);
   } else if (saved.room === "hall" && canEnter()) {
     inside = true;
-    if(['atrium','atriumUpper','atriumHigh'].some(k=>saved[k]!==undefined)){
+    if(saved.officeLoft===1&&officeLoftHeight(saved.x,saved.z)!==null){officeLoft=true;place(oldPosition);}
+    else if(['atrium','atriumUpper','atriumHigh'].some(k=>saved[k]!==undefined)){
       const state=getAcademicState(),v=recoverAtriumRuntimeSave(atriumRuntimeRecord(saved),state);
       if(v.ok&&isAtriumPortableRecordValid(saved,state)){atriumSurfaceId=v.surfaceId;place(v);}
       else place(ATRIUM_BACKUP_FALLBACK);
@@ -4616,7 +4618,7 @@ if (saved && saved.version === 1 && Number.isFinite(saved.x) && Number.isFinite(
   } else if (!saved.room || saved.room === "court") {
     player.position.set(Math.max(-19.2, Math.min(19.2, saved.x)), 0, Math.max(-15.2, Math.min(ARRIVAL_EXTENSION_BOUNDS.maxZ, saved.z)));
   }
-  player.position.y=academicId===FORBIDDEN_SECTOR?forbiddenHeight(academic?.plan,player.position.x,player.position.z):academicId==="academic-floor-4"?galleryHeight(academic?.plan.fundamental,player.position.x,player.position.z):corujalActive?corujalHeight(player.position.x,player.position.z):districtId===SANCTUARY_ID?sanctuaryHeight(player.position.x,player.position.z):inside?(atriumSurfaceId?atriumFirstHeight(atriumSurfaceId,player.position.x,player.position.z)??0:grandStairHeight(player.position.x,player.position.z)):0;
+  player.position.y=academicId===FORBIDDEN_SECTOR?forbiddenHeight(academic?.plan,player.position.x,player.position.z):academicId==="academic-floor-4"?galleryHeight(academic?.plan.fundamental,player.position.x,player.position.z):corujalActive?corujalHeight(player.position.x,player.position.z):districtId===SANCTUARY_ID?sanctuaryHeight(player.position.x,player.position.z):inside?(atriumSurfaceId?atriumFirstHeight(atriumSurfaceId,player.position.x,player.position.z)??0:(officeLoft?(officeLoftHeight(player.position.x,player.position.z)??(officeLoft=false,0)):grandStairHeight(player.position.x,player.position.z))):0;
   collider.position.set(player.position.x,player.position.y+.86,player.position.z);
 }
 // Start centered on the authoritative spawn/restored position; subsequent
@@ -4651,6 +4653,7 @@ function saveProgress() {
     localStorage.setItem("aurora-pilot-v1", JSON.stringify({
       version: 1, room, x: atr?ATRIUM_BACKUP_FALLBACK.x:player.position.x, z: atr?ATRIUM_BACKUP_FALLBACK.z:player.position.z, savedAt: Date.now(),
       ...(atr?atriumRuntimeSaveFields(atr):{}),...(atriumReturn?atriumReturnSaveFields(room,getAcademicState()):{}),
+      ...(officeLoft?{officeLoft:1}:{}),
       ...(residenceHouse&&housePortalById(residencePortalReturn)?.house===residenceHouse?{residencePortalReturn}:{})
     }));
     return true;
@@ -5362,7 +5365,14 @@ scene.onBeforeRenderObservable.add(() => {
       const afterX=first.ok?first:pose;blockedX=!first.ok;tryX=afterX.x;
       const second=atriumRuntimeStep(afterX,tryX,nextZ,state,isMovementBlocked);
       const afterZ=second.ok?second:afterX;blockedZ=!second.ok;tryZ=afterZ.z;atriumSurfaceId=afterZ.surfaceId??null;
+      if(atriumSurfaceId)officeLoft=false;
     }else{
+      const loftX=inside?officeLoftStep(officeLoft,player.position.x,player.position.z,nextX,player.position.z):{kind:"skip"};
+      if(loftX.kind!=="skip"){
+        blockedX=loftX.kind!=="ok";tryX=blockedX?player.position.x:nextX;if(loftX.kind==="ok")officeLoft=loftX.on;
+        const loftZ=officeLoftStep(officeLoft,tryX,player.position.z,tryX,nextZ);
+        blockedZ=loftZ.kind!=="ok";tryZ=blockedZ?player.position.z:nextZ;if(loftZ.kind==="ok")officeLoft=loftZ.on;
+      }else{
       const citizens=hasLocalSector()?populationSocialActors():[];
       const from={x:player.position.x,z:player.position.z};
       const to={x:nextX,z:nextZ},bridgeCross=aerialBridgeMovement(from,to),link=exteriorLinkCrossing(activeRoom(),from,to,exteriorLinkRoomAllowed),contact=link?exteriorLinkContact(link,from,to):null;
@@ -5370,6 +5380,7 @@ scene.onBeforeRenderObservable.add(() => {
       else if(link&&!blocksStep(from.x,from.z,contact.x,contact.z)&&!citizenBodyBlocksStep(from,contact,citizens)&&moveThroughExteriorLink(link)){blockedX=blockedZ=true;tryX=from.x;tryZ=from.z;}
       else{blockedX=blocksStep(from.x,from.z,nextX,from.z)||citizenBodyBlocksStep(from,{x:nextX,z:from.z},citizens);tryX=blockedX?from.x:nextX;
       blockedZ=blocksStep(tryX,from.z,tryX,nextZ)||citizenBodyBlocksStep({x:tryX,z:from.z},{x:tryX,z:nextZ},citizens);tryZ=blockedZ?from.z:nextZ;}
+      }
     }
     lastMovementDebug = {
       dt, paused: pauseMovement, keys: [...keys],
@@ -5424,7 +5435,7 @@ scene.onBeforeRenderObservable.add(() => {
     atriumSurfaceId=null;player.position.x=ATRIUM_BACKUP_FALLBACK.x;player.position.z=ATRIUM_BACKUP_FALLBACK.z;collider.position.x=player.position.x;collider.position.z=player.position.z;
     clearDirectionalInput();
   }
-  player.position.y=academicId===FORBIDDEN_SECTOR?forbiddenHeight(academic?.plan,player.position.x,player.position.z):academicId==="academic-floor-4"?galleryHeight(academic?.plan.fundamental,player.position.x,player.position.z):corujalActive?corujalHeight(player.position.x,player.position.z):districtId===SANCTUARY_ID?sanctuaryHeight(player.position.x,player.position.z):inside?(atriumSurfaceId?atriumFirstHeight(atriumSurfaceId,player.position.x,player.position.z)??0:grandStairHeight(player.position.x,player.position.z)):0;
+  player.position.y=academicId===FORBIDDEN_SECTOR?forbiddenHeight(academic?.plan,player.position.x,player.position.z):academicId==="academic-floor-4"?galleryHeight(academic?.plan.fundamental,player.position.x,player.position.z):corujalActive?corujalHeight(player.position.x,player.position.z):districtId===SANCTUARY_ID?sanctuaryHeight(player.position.x,player.position.z):inside?(atriumSurfaceId?atriumFirstHeight(atriumSurfaceId,player.position.x,player.position.z)??0:(officeLoft?(officeLoftHeight(player.position.x,player.position.z)??(officeLoft=false,0)):grandStairHeight(player.position.x,player.position.z))):0;
   collider.position.y=player.position.y+.86;
   // Smoothly keep the protagonist in frame without changing camera rotation,
   // input basis, collision resolution, action-block time, or render quality.
