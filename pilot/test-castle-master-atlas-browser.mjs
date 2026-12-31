@@ -20,8 +20,8 @@ try{
  assert.equal(mapIds.length,31);assert.equal(new Set(mapIds).size,30);for(const id of ["bridge-messengers-north","bridge-north-clock","bridge-clock-south","bridge-south-messengers","magical-wildlife-reserve","dangerous-greenhouse"])assert.equal(mapIds.filter(x=>x===id).length,1);assert.equal(mapIds.filter(id=>id==="hall").length,2);
  await page.locator("[data-atlas-page=castleMasterOverview]").tap();assert.equal(await overview.locator("[data-master-sector]").count(),30);for(const id of ["bridge-messengers-north","bridge-north-clock","bridge-clock-south","bridge-south-messengers","magical-wildlife-reserve","dangerous-greenhouse"])assert.equal(await overview.locator('[data-master-sector="'+id+'"]').count(),1);
  for(const id of ["court-artes","court-fundadores","messenger-tower"])assert.match(await overview.locator('[data-master-sector="'+id+'"]').innerText(),/Selado/);
- assert.match(await overview.locator('[data-master-sector="ceremony-selection"]').innerText(),/Cerimônia concluída/);assert.match(await overview.innerText(),/54 recintos acadêmicos/);
- assert.match(await overview.innerText(),/5 de 54 recintos acadêmicos acessíveis agora/);
+ assert.match(await overview.locator('[data-master-sector="ceremony-selection"]').innerText(),/Cerimônia concluída/);assert.match(await overview.innerText(),/55 recintos acadêmicos/);
+ assert.match(await overview.innerText(),/5 de 55 recintos acadêmicos acessíveis agora/);
  assert.match(await overview.locator('[data-master-sector="hall"]').innerText(),/Você está aqui/);
  assert.match(await overview.locator('[data-master-sector="academic-floor-8"]').innerText(),/Selado/);
  assert.match(await overview.locator('[data-master-sector="residence-brumafria"]').innerText(),/Selado/);

@@ -23,7 +23,7 @@ function master(story,economy,room="court"){
 const start=master(initial,null);
 assert.equal(start.counts.levels,8);
 assert.equal(start.counts.academicRooms,academicSectors.reduce((n,d)=>n+d.rooms.length,0)+1);
-assert.equal(start.counts.academicRooms,54);assert(start.sectors.find(s=>s.id==="academic-floor-2").rooms.some(r=>r.id==="sala_detencao"));
+assert.equal(start.counts.academicRooms,55);assert(start.sectors.find(s=>s.id==="academic-floor-2").rooms.some(r=>r.id==="sala_detencao"));
 assert.equal(start.counts.accessibleAcademic,0);
 assert.equal(start.counts.accessibleSectors,1);
 assert(start.edges.every(e=>!e.allowed));
@@ -53,7 +53,7 @@ for(const e of ACADEMIC_ACCESS_EVENTS){
  assert(result.changed,e.id);access=result.progress;
 }
 const story={...admitted,academicAccess:access},complete=master(story,wallet,"academic-floor-6"),state=academicStateFromSave(story,wallet);
-assert.equal(complete.counts.accessibleAcademic+complete.counts.lockedAcademic,54);
+assert.equal(complete.counts.accessibleAcademic+complete.counts.lockedAcademic,55);
 assert.equal(complete.sectors.find(s=>s.id===CORUJAL_ID).status,"accessible");assert(complete.edges.some(e=>e.from==="academic-floor-2"&&e.to===CORUJAL_ID&&e.allowed));assert.equal(complete.sectors.find(s=>s.id===CORUJAL_ID).rooms.length,3);
 assert.equal(complete.counts.sectors,30);assert.equal(complete.counts.accessibleSectors,25);
 assert(complete.counts.lockedAcademic>0);

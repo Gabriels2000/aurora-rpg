@@ -46,4 +46,4 @@ for(const d of protectedGardenDistricts){
  assert(master.edges.some(e=>e.to==="garden"&&e.from===d.id&&e.allowed));
  assert(!master.edges.some(e=>e.from==="hall"&&e.to===d.id));
 }
-assert.equal(master.counts.academicRooms,54);eng.dispose();console.log("PROTECTED_GARDEN_TWO_DISTRICTS_REAL_ACADEMIC_GATES_PORTABLE_BRIDGES_ATLAS_PASS");
+assert.equal(master.counts.academicRooms,55);eng.dispose();console.log("PROTECTED_GARDEN_TWO_DISTRICTS_REAL_ACADEMIC_GATES_PORTABLE_BRIDGES_ATLAS_PASS");

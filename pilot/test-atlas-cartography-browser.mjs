@@ -39,7 +39,7 @@ try{
  assert.deepEqual(await pos(),before);
  await picker.selectOption("academic-floor-8");assert.equal(await page.locator('[data-map-sector="academic-floor-8"]').getAttribute("aria-pressed"),"true");await page.locator("[data-atlas-page=atlasLegendDetails]").tap();assert.match(await page.locator("#atlasLegend").innerText(),/selado/i);await page.locator("[data-atlas-page=plant]").tap();assert.equal(await page.locator("#atlasPlacesList li").count(),0);
  await picker.selectOption("academic-floor-2");assert.equal(await page.locator('[data-map-sector="academic-floor-2"]').getAttribute("aria-pressed"),"true");assert(await page.locator("#atlasPlacesList li").count()>0);
- await page.locator("[data-atlas-page=castleMasterOverview]").tap();assert.match(await page.locator("#castleMasterOverview").innerText(),/54 recintos acadêmicos/);assert.match(await page.locator("#castleMasterOverview").innerText(),/de 30 setores autorizados nesta etapa da história/);await shot("atlas-mestre-retrato");
+ await page.locator("[data-atlas-page=castleMasterOverview]").tap();assert.match(await page.locator("#castleMasterOverview").innerText(),/55 recintos acadêmicos/);assert.match(await page.locator("#castleMasterOverview").innerText(),/de 30 setores autorizados nesta etapa da história/);await shot("atlas-mestre-retrato");
  await page.locator("#closeCastleMap").tap();assert.deepEqual(await pos(),before);
  await page.setViewportSize({width:844,height:390});await page.waitForFunction(()=>innerWidth===844&&innerHeight===390);
  await page.locator("#miniMapPanel").tap();await picker.selectOption("hall");await page.locator("#atlasCanvas").scrollIntoViewIfNeeded();await shot("atlas-cartografia-paisagem");

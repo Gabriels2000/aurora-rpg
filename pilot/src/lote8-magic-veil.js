@@ -30,6 +30,8 @@ export function mountMagicVeil(scene,parent){
   const material=new StandardMaterial("Átrio • véu mágico",scene);
   material.diffuseColor=Color3.Black();material.specularColor=Color3.Black();material.emissiveColor=Color3.White();material.disableLighting=true;material.backFaceCulling=false;
   mesh.material=material;mesh.setEnabled(false);
+  const dropDefault=()=>{const def=scene.getMaterialByName("default material");if(def&&scene.meshes.every(m=>m.material!==def))def.dispose();};
+  dropDefault();
   const rest=Float32Array.from(positions);
   return {
     setEnabled(on){mesh.setEnabled(on);},
@@ -41,13 +43,13 @@ export function mountMagicVeil(scene,parent){
         const y=1.5+climb,sway=Math.sin(now*.55+m.phase)*m.sway,drift=Math.cos(now*.37+m.phase)*m.sway*.6;
         for(let k=0;k<4;k++){
           const i=(m.vertex+k)*3;
-          next[i]=rest[i]-m.x+m.x+sway;
+          next[i]=rest[i]+sway;
           next[i+1]=rest[i+1]-m.y+y;
-          next[i+2]=rest[i+2]-m.z+m.z+drift;
+          next[i+2]=rest[i+2]+drift;
         }
       }
       mesh.updateVerticesData(VertexBuffer.PositionKind,next,false,false);
     },
-    dispose(){material.dispose();}
+    dispose(){material.dispose();dropDefault();}
   };
 }

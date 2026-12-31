@@ -22,7 +22,7 @@ assert.equal(aerialBridgeRecovery(id,{...state,temporaryRestrictions:["academic-
 const master=buildCastleMasterplan({academicState:state,canEnterHall:true,canEnterGarden:true,canEnterCloister:true,canEnterResidence:()=>false,currentSector:id});
 assert.equal(master.sectors.find(s=>s.id===id).status,"accessible");
 const edges=master.edges.filter(e=>e.from===id||e.to===id);assert.equal(edges.length,4);assert(edges.every(e=>e.allowed&&e.mode==="physical-bridge"));
-assert.equal(master.counts.academicRooms,54);assert.equal(master.counts.levels,8);
+assert.equal(master.counts.academicRooms,55);assert.equal(master.counts.levels,8);
 const denied=buildCastleMasterplan({academicState:locked,canEnterHall:true,canEnterGarden:true,canEnterCloister:false,canEnterResidence:()=>false,currentSector:"court"});
 assert.equal(denied.sectors.find(s=>s.id===id).status,"locked");assert(!denied.edges.some(e=>e.from===id||e.to===id));
 const e=new NullEngine(),scene=new Scene(e),cam=new ArcRotateCamera("camera",.5,1.05,4,new Vector3(-8,1.5,-7.4),scene);scene.activeCamera=cam;
