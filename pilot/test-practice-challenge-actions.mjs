@@ -27,12 +27,12 @@ export async function aimPracticeByInput(page,spell,{touch=true}={}){
  if(touch)await page.locator("#practiceAlign").tap();else await page.locator("#practiceAlign").click();
  await page.locator(p.mode==="reconstruction"?"#practiceNodeGrid":["translation","levitation","shape"].includes(p.mode)?"#practiceMotion":"#practiceHold").waitFor({state:"visible"});
 }
-export async function chargePracticeByInput(page,spell,{touch=true,short=false}={}){
+export async function chargePracticeByInput(page,spell,{touch=true,short=false,earlyRelease=false}={}){
  const hold=page.locator("#practiceHold"),p=practiceChallengeProfile(spell),meter=page.locator("#practiceMeter");
  await hold.waitFor({state:"visible"});
  let cdp=null;
  if(touch){try{cdp=await page.context().newCDPSession(page);}catch{}}
- const target=(p.charge.min+p.charge.max)/2;
+ const target=earlyRelease?p.charge.min+1:(p.charge.min+p.charge.max)/2;
  if(p.mode==="shield")await page.waitForFunction(()=>{const n=Number(document.querySelector("#practiceMeter")?.dataset.energy);return n>=4&&n<=14;},null,{timeout:30000});
  if(cdp){
   const b=await hold.boundingBox();
@@ -60,7 +60,7 @@ export async function movePracticeByInput(page,{touch=true,short=false}={}){
  const v=Number(await motion.inputValue());assert(v>=72&&v<=84,"Physical drag ended outside the mark: "+v);
  await page.locator("#practiceMotionCommit").tap();
 }
-export async function playPracticeChallenge(page,spell,{touch=true}={}){
+export async function playPracticeChallenge(page,spell,{touch=true,onChargeError=null}={}){
  await page.locator("#practiceChallenge[open]").waitFor({state:"visible"});await aimPracticeByInput(page,spell,{touch});
  const p=practiceChallengeProfile(spell);
  if(p.mode==="reconstruction"){for(const piece of p.pieces){const slot=p.slots.find(s=>s.shape===piece.shape);await dragRepairPiece(page,piece.id,slot.id,{touch});}}
@@ -80,6 +80,15 @@ export async function playPracticeChallenge(page,spell,{touch=true}={}){
   await moveHeight(height,0);assert(Number(await motion.inputValue())<=5,"Aeris return missed base");await page.locator("#practiceMotionCommit").tap();}
  }
  else if(p.mode==="translation")await movePracticeByInput(page,{touch});
+ else if(p.mode==="charge"&&p.pulses===1&&onChargeError){
+  // Retry only a confirmed, recoverable miss using another physical hold.
+  await chargePracticeByInput(page,spell,{touch});
+  const message=await page.locator("#practiceChallengeFeedback").textContent();
+  if(await page.locator("#practiceChallenge").isVisible()&&/^Força (excessiva|insuficiente)/.test(message)){
+   await onChargeError(message);
+   await chargePracticeByInput(page,spell,{touch,earlyRelease:message.startsWith("Força excessiva")});
+  }
+ }
  else for(let pulse=0;pulse<p.pulses;pulse++)await chargePracticeByInput(page,spell,{touch});
  await page.locator("#practiceChallenge").waitFor({state:"hidden",timeout:20000});
 }

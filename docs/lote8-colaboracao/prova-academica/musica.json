@@ -1,0 +1,3689 @@
+{
+ "primeiras": {
+  "result": "VISUAL_RHYTHM_REAL_TOUCH_PATTERNS_VISIBLE_REGISTRY_NO_TIMER_WRONG_RETRY_RELOAD_EXPORT_PASS { startIndex: 0, endIndex: 3, lessons: 3, samples: 39 }",
+  "attendance": [
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_01",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_01",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_02",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_02",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_03",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_03",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   }
+  ],
+  "samples": [
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 4.596433167853341,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 9.229917238417215,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 6.004323112633941,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 5.01068947088117,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 41,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 9.456264775413729,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 48,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 8.675785881589498,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 57,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.38,
+    "fps": 4.78392600861107,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 57,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 6.445790898539132,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 58,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 11.2595706350776,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 58,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 14.455044810701244,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 58,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 12.236906510064058,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 59,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 9.004141905284504,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 59,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 13.224597751818436,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 59,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 14.72681753477389,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 9.436039379746534,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 9.095043201455216,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 9.583439816025342,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 12.120722395083957,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 11.242692250012384,
+    "label": "double"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 6.481581505887436,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 3.978885381568818,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 7.788970817334747,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 7.154952419581679,
+    "label": "double"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 9.974730682241947,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 8.33866081106685,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 10.574923331783644,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 7.600131735622494,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 7.37662593128822,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 9.588034133383278,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 7.401559261812393,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 11.98705398168553,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.38,
+    "fps": 5.12689054088696,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 4.643890961444516,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 6.716818914553112,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 8.270386502783602,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 8.928039997650878,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 6.07201408708734,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 7.660682822207226,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 15.976993129740887,
+    "label": "panel"
+   }
+  ]
+ },
+ "seat": {
+  "result": "VISUAL_RHYTHM_REAL_TOUCH_PATTERNS_VISIBLE_REGISTRY_NO_TIMER_WRONG_RETRY_RELOAD_EXPORT_PASS { startIndex: 3, endIndex: 8, lessons: 5, samples: 66 }",
+  "attendance": [
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_04",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_04",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_05",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_05",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_06",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_06",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_07",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_07",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_08",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_08",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   }
+  ],
+  "samples": [
+   {
+    "drawCalls": 56,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 16.5261940175449,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 58,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 11.165698972768082,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 59,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 7.724194752685195,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 59,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 16.76071288907202,
+    "label": "double"
+   },
+   {
+    "drawCalls": 42,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 9.66339185053955,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 48,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 13.403627915271242,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 56,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.4,
+    "fps": 10.287713041359378,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 57,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 10.364126304173922,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 57,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 8.37848405296598,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 58,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 4.83107346452614,
+    "label": "double"
+   },
+   {
+    "drawCalls": 58,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 6.2879899392161045,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 58,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 8.364234533129375,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 59,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 11.390386513795287,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 59,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 13.566680233273805,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 11.40294195906421,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 8.012606500875616,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 16.240796881740806,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 11.879776660142712,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 8.139124772802507,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 7.1722291288183415,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 8.961911874533232,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 13.537906137184132,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 18.198362147406762,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 16.398819285091655,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 9.559010960981091,
+    "label": "double"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 11.120996441305719,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 8.24855650261205,
+    "label": "double"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 9.281316709472417,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 7.214486689277237,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 10.982976386600784,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 11.586142972950986,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 9.644441586804422,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 7.617306520431689,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 8.170824708587201,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 10.175010174989627,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 10.012682731449912,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 8.790178440645395,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 13.037243057617461,
+    "label": "double"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 9.108574204534364,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 8.170157139375561,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 18.99214991144171,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 11.223764450571734,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 10.61533562149434,
+    "label": "double"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 6.016123210192564,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 6.847439057787735,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.4,
+    "fps": 7.235540977275215,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 6.134969325153386,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 14.03705783265878,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 16.640781007349567,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 5.552881945720659,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 10.862087693231263,
+    "label": "double"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.4,
+    "fps": 14.224076620399698,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 12.327416173600264,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 10.77508799654048,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 12.041422493348447,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 8.771929824561418,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 6.504347071963972,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 4.896280458949455,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 7.5949367088607715,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 10.188487009679083,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 16.650940778264204,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 17.489651955956532,
+    "label": "double"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 9.979707927234474,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 11.814279525867477,
+    "label": "double"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 5.282899255122301,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.4,
+    "fps": 11.313923668753793,
+    "label": "panel"
+   }
+  ]
+ },
+ "seat-NEW": {
+  "result": "VISUAL_RHYTHM_REAL_TOUCH_PATTERNS_VISIBLE_REGISTRY_NO_TIMER_WRONG_RETRY_RELOAD_EXPORT_PASS { startIndex: 8, endIndex: 14, lessons: 6, samples: 85 }",
+  "attendance": [
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_09",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_09",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_10",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_10",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_11",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_11",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_12",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_12",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_13",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_13",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_14",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_14",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   }
+  ],
+  "samples": [
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 22.081554541536672,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 13.546464372835189,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 6.963949952403385,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 10.839716722093035,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 50,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 11.422044545973732,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 56,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 9.515049636824285,
+    "label": "double"
+   },
+   {
+    "drawCalls": 59,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 13.211203100159695,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 13.03441084466363,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 16.18908855436653,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 13.139453398807264,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 13.032145960034793,
+    "label": "double"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 15.715857300212068,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 6.301991429323231,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.38,
+    "fps": 12.94945396475784,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 16.66481502066371,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 14.406454091597961,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 13.435442697801115,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 16.281341582599193,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 17.974835230677204,
+    "label": "double"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 13.644426251950176,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 14.755065906047662,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 10.849517196508206,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 11.410748925513747,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 9.311564963650495,
+    "label": "double"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 5.300915291368075,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 8.673779165612387,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 8.598945196026614,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 12.212994626400985,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 12.555453251831144,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 9.327778123199222,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 9.73551841635571,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 13.007284079050736,
+    "label": "double"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 14.122963939444737,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 13.577118030266321,
+    "label": "double"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 13.520822066090622,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 9.72321254950149,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 4.592211609102574,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 5.194265530859308,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 11.704119850241744,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 10.866415531683044,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 8.978003890468376,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 7.85134781470821,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 9.007115621373105,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 11.629259216107334,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 9.519880684216114,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 7.466215375437272,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 13.739409205404174,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 9.701516670402082,
+    "label": "double"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 8.546765049370734,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 9.196529842756137,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 12.272950417250374,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 12.274456855314073,
+    "label": "double"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 10.31211329579366,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 15.79778830963664,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 15.594136604540017,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 11.530922089323829,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 9.888914526854297,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 9.619084263233303,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 10.950903449534602,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 12.010088474289784,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 18.704408005417154,
+    "label": "double"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 15.55371215253766,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 14.639145074055415,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 16.222354404264642,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 8.184422316191506,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 7.578245383608337,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 12.452266312376446,
+    "label": "double"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 18.014772113003804,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 13.969732246798596,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 11.19904434816577,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 9.872642906447977,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 9.090633617179545,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 8.108765575548029,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 11.788282447219844,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 9.121313469139565,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 9.654994850706464,
+    "label": "double"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 8.99874017634314,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 11.8778952370201,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 9.030976248597298,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 9.03396771867068,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 7.960515841439127,
+    "label": "double"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 4.994173464291665,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 6.1585203128377675,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 13.744444953573064,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.51,
+    "fps": 6.559814575890892,
+    "label": "panel"
+   }
+  ]
+ },
+ "seat-S2": {
+  "result": "VISUAL_RHYTHM_REAL_TOUCH_PATTERNS_VISIBLE_REGISTRY_NO_TIMER_WRONG_RETRY_RELOAD_EXPORT_PASS { startIndex: 14, endIndex: 20, lessons: 6, samples: 95 }",
+  "attendance": [
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_15",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_15",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_16",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_16",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_17",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_17",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_18",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_18",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_19",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_19",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_20",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_20",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   }
+  ],
+  "samples": [
+   {
+    "drawCalls": 62,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 5.997361161067687,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 62,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 14.059424500811899,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 9.008467959833899,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 7.093707881069449,
+    "label": "double"
+   },
+   {
+    "drawCalls": 52,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.526118342537043,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 57,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 13.356484573295763,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 13.170603213730558,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 6.458418548586354,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.34161592885176,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 62,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.588645042203437,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 62,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 11.710058940602751,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 62,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.89,
+    "fps": 7.702775566819474,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 62,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 13.860013860013831,
+    "label": "double"
+   },
+   {
+    "drawCalls": 62,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.002880691480403,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 62,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.375209380234498,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 62,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 16.21271076518767,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 9.864202807971042,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.89,
+    "fps": 16.11084259686149,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.568490803109434,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 11.123882976726485,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 9.311853990077745,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.331481892954061,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 14.020657101540934,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.742641124685933,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 10.656436487570852,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 14.623446258835015,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 16.06425702811247,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 16.65741254858415,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 10.794473229636958,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 16.032492518016987,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 6.208352303275733,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 14.132278123352515,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 15.089025249059398,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 17.261219792865386,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 18.330685567707008,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 20.00800320120099,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 19.734245493781835,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 14.8170099274839,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 9.917355371900825,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 7.969397513535357,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 9.095043201455209,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 9.766260824234518,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 10.787874429234146,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 21.04524728165561,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 13.008412106562785,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 13.791835233617334,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.698173383589449,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 16.666666666666668,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 16.262806960586474,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 13.210621339522332,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.96566151640819,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 19.377341428532176,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 17.14873670996277,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.314765403749183,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.903225806451603,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 18.08972503611442,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 13.780431786862643,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 13.643805712317603,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 16.70192628866571,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 11.055424528326169,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 18.71257485043848,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.06321122679964,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 13.803892697665004,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 15.401991990869853,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.26943683287925,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.425961976494962,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.499999999999956,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.89,
+    "fps": 7.760159341986332,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 13.067340360590686,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 16.619577862777067,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 11.326738654408889,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 6.918978758773238,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 10.567845568505668,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 13.817880337004455,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 9.06864967807924,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 10.613082392941015,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.548469823886967,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 15.937101572410123,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 18.1598062953994,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 15.130119023739345,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 17.30004036682023,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 13.322675193108195,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 16.725204883870884,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 18.289337316211522,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.89,
+    "fps": 15.288961369983737,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 21.29774243939137,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 15.260186174456308,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.554319931565413,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 7.572697899849825,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 15.376729882111674,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.18224640626676,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 18.09299800983517,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 20.844913841195332,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 18.508236165365613,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 15.91427510456763,
+    "label": "panel"
+   }
+  ]
+ },
+ "seat-FINAL": {
+  "result": "VISUAL_RHYTHM_REAL_TOUCH_PATTERNS_VISIBLE_REGISTRY_NO_TIMER_WRONG_RETRY_RELOAD_EXPORT_PASS { startIndex: 20, endIndex: 28, lessons: 8, samples: 133 }",
+  "attendance": [
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_21",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_21",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_22",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_22",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_23",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_23",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_24",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_24",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_25",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_25",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_26",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_26",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_27",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_27",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_28",
+    "final": false,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   },
+   {
+    "event": "attendance",
+    "id": "y1_musica_arcana_28",
+    "final": true,
+    "pose": "sit",
+    "teacher": "Lucien Bellamy"
+   }
+  ],
+  "samples": [
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 9.594780439386083,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.89,
+    "fps": 8.361437052300847,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 17.954395834516284,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 14.493453790205214,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 50,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 6.606183387668182,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 56,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 10.703964034726368,
+    "label": "double"
+   },
+   {
+    "drawCalls": 58,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 17.329020332538192,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 12.164956814432667,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 13.479511143098591,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 62,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 6.392908133926343,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 62,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.044405116215916,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 62,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 14.315709104628048,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 62,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 14.07723710763631,
+    "label": "double"
+   },
+   {
+    "drawCalls": 62,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 9.91768322917808,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 62,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 10.493546468899693,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 62,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 11.232168931920944,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 7.710694733619085,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 9.694932781780654,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 6.464681291220619,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 10.831889081479032,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 10.108838494396005,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 5.9040009446609005,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 11.267182453266319,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 11.971268954509071,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 10.255007862256175,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 7.4900756497417165,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.222331853326972,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 11.504832029478541,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 10.075905152125902,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 10.393209769617073,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 6.672152658835101,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 7.157342240248073,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.541898009752192,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 13.256738842244653,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 11.385631333231554,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.816678771372803,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 10.981770261318065,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.238903394315207,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 17.471317919808673,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 13.414416025719701,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.249690636601045,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.317852884867321,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 9.479871073771145,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 13.664313368253016,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 15.436863229344144,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.804643817621251,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 13.79120121373884,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.406422506752985,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 15.83865688194596,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 11.918477613154293,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 7.2226502311351215,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 6.244016151196149,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.037293039652816,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.137579341411657,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 7.317430118574221,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.75672917454243,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 11.091393078921685,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.948545861297438,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 7.385342556762177,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.89,
+    "fps": 10.64358192012455,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 11.554905057143568,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 11.952191235059592,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.755644372602372,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.826644698097697,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 14.114990119467079,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 9.41708258776132,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 10.61383336281606,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 9.144668658188806,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 17.153639430440393,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 17.635647522252995,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 15.546457998508318,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 13.824884792626525,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.424418123115066,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 7.216395650939524,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 5.5633855055508645,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 8.702967712004757,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 6.40040962619162,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 9.24214417744908,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 9.313877677739741,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 15.015015015014779,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.407461019862556,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 9.720377150689668,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.066250806586236,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.310939967337683,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 7.664597225427424,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 10.261672652642282,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 7.667339688729316,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 10.052945512974995,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 17.892288423498297,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 10.854227721674095,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 14.99475183694627,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.127091923444324,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 5.781795054651223,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 6.5674255691768515,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 6.279960645548586,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 7.982969664715231,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.917671374406963,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 10.790590605038636,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.817564588706903,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 9.889566507334699,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 6.322178201145416,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 5.398790670907075,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 6.952813571872844,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.76859673220568,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 10.928563622478206,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 9.241290084146586,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.917115177610224,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 10.849517196508062,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 10.79874734533103,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 6.578947368421019,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.556504269117355,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 12.663571127057711,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 11.251125112486001,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 13.297872340425387,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 16.6333998667127,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 8.53072482720939,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 13.452311555571443,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 14.303423285932311,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.23338913744215,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 11.665435315079963,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.447848614581128,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 9.625256673566442,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 6.349743893630882,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 7.79018436769665,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.64,
+    "fps": 11.918951132300228,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.838086259706301,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 11.723787564941881,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 8.91609950370197,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 13.985361987824783,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 19.11193221649184,
+    "label": "double"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 17.1742615066377,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 14.960355059226567,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.77,
+    "fps": 19.651513166590128,
+    "label": "panel"
+   }
+  ]
+ },
+ "novo-rhythm-semester-exam": {
+  "result": "RHYTHM_S1_REAL_BELLAMY_3_PHYSICAL_PAUTAS_98_GRADE_RELOAD_EXPORT_PASS",
+  "attendance": [],
+  "samples": [
+   {
+    "drawCalls": 59,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 5.093984004879925,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.78,
+    "fps": 7.476449185078169,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 6.266711229942636,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 5.0990056938897,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 6.0160025668421575,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 8.948278947698338,
+    "label": "double"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.78,
+    "fps": 6.261610068676798,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 7.891829326056366,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 29,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 2.712722669319107,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 49,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 6.034760218857018,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 53,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 5.65110102284611,
+    "label": "double"
+   },
+   {
+    "drawCalls": 55,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 7.900142202578243,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 56,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 4.6612802983219375,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 57,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 7.575566273590345,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 58,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 7.219869079728061,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 58,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 7.309407207080807,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 59,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 4.664541708777109,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 59,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.78,
+    "fps": 5.947424765073205,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 59,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 5.141211955028903,
+    "label": "double"
+   },
+   {
+    "drawCalls": 59,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 5.519880770569298,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 15.01651817000942,
+    "label": "panel"
+   }
+  ]
+ },
+ "novo-rhythm-s2-semester-exam": {
+  "result": "RHYTHM_S2_REAL_BELLAMY_3_PHYSICAL_PAUTAS_98_GRADE_RELOAD_EXPORT_PASS",
+  "attendance": [],
+  "samples": [
+   {
+    "drawCalls": 56,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 8.966465419339697,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 57,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 9.51897448912138,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 58,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 6.770786313988492,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 58,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 6.231953301908173,
+    "label": "double"
+   },
+   {
+    "drawCalls": 59,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 6.395770263919938,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 59,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 7.697834342599073,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 59,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 11.061539028821214,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 59,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 10.20338752464787,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 9.022556390977458,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 33,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.53,
+    "fps": 3.9204411803202666,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 53,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 11.179846463479166,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 55,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 10.61871725899994,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 56,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 11.37268281591483,
+    "label": "double"
+   },
+   {
+    "drawCalls": 57,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 8.12435682173195,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 57,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 10.284186349477682,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 58,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 9.948928832025272,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 59,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 11.147443519607185,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 59,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 7.719623282377914,
+    "label": "panel"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 4.453681710213782,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 10.04587616784315,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 15.474286893255256,
+    "label": "double"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 13.890175016224404,
+    "label": "circle"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 8.363534987454711,
+    "label": "diamond"
+   },
+   {
+    "drawCalls": 60,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 5.781460782424367,
+    "label": "pause"
+   },
+   {
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "fps": 11.802195208350312,
+    "label": "panel"
+   }
+  ]
+ }
+}

@@ -1,0 +1,27 @@
+{
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "dpr": 1
+  },
+  "render": {
+    "width": 1920,
+    "height": 1080,
+    "dpr": 1
+  },
+  "projection": {
+    "mode": 1,
+    "visibleAspect": 1.7777777777777777,
+    "projectionAspect": 1.777777841797584,
+    "distorted": false
+  },
+  "room": "academic-floor-7",
+  "build": "BUILD · 86dd30fa2268",
+  "frame": 96,
+  "restoration": {
+    "expected": 6.666666666666667,
+    "actual": 6.666666666666667,
+    "restored": true,
+    "loops": 1
+  }
+}

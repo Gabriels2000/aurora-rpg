@@ -13,6 +13,8 @@ for(let day=8;day<=14;day++)for(let block=0;block<=12;block++){
 const {lessons}=read("lessons"),{semesterExams}=read("exams");
 assert.equal(new Set(lessons.map(l=>l.id)).size,280);
 assert.equal(new Set(semesterExams.map(e=>e.id)).size,20);
+const evidence=name=>readFileSync(new URL("../docs/lote8-colaboracao/prova-academica/"+name,import.meta.url),"utf8");
+const log=evidence("execucao.log"),runs=JSON.parse(evidence("musica.json"));
 const rows=["ID\tTítulo\tProfessor\tSetor\tSala\tGrade semanal\tRoteiro\tProva no navegador\tPendência"];
 for(const canon of lessons){
  const l=LESSONS.find(x=>x.id===canon.id);
@@ -28,11 +30,12 @@ for(const canon of lessons){
  for(const bad of [{actor:null},{sector:"hall"},{actor:{...actor,roomId:"hall"}},{actor:{...actor,personId:"student"}},{clock:schoolClock({actionDay:8,actionBlockIndex:11})},{ready:false},{authorized:false}]){
   assert.equal(verifiedLessonSite(l,{...valid,...bad}),null,l.id);
  }
- const music=l.subjectId==="musica_arcana",n=Number(l.id.slice(-2));
- const played=music&&n>=4;
+ const seats=Object.values(runs).flatMap(r=>r.attendance).filter(a=>a.id===l.id);
+ const workshop=log.includes('_PASS {"lesson":"'+l.id+'"');
+ const played=seats.length===2||workshop;
  rows.push([l.id,l.title,l.teacher,site.sector,site.room,slots.map(c=>["seg","ter","qua","qui","sex"][c.weekday]+" "+c.time).join(", "),"8 etapas",
- played?(n<=8?"Domínio e assento (04–08)":"Domínio na base a0d2c9b"):music&&n===1?"Presença e saída sem concluir (WebKit e Chromium)":"Sem prova individual nesta rodada",
- played?(n<=8?"Campanha contínua":"Repetir com banco"):"Percurso completo"].join("\t"));
+ seats.length===2?"Domínio e assento":workshop?"Oficina física concluída":"Sem prova individual nesta rodada",
+ played?"Campanha contínua":"Percurso completo"].join("\t"));
 }
 for(const exam of semesterExams){
  const scope=lessons.filter(l=>l.subjectId===exam.subjectId).slice((exam.semester-1)*14,exam.semester*14);

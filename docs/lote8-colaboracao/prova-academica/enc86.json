@@ -1,0 +1,40 @@
+{
+ "moves": 6,
+ "steps": [
+  "peer",
+  "teacher"
+ ],
+ "telemetry": {
+  "fps": 3.683015161745744,
+  "frameTimeMedianMs": 178.5,
+  "frameTimeP95Ms": 764.6999999880791,
+  "frameTimeP99Ms": 2418.600000023842,
+  "frameTimePeakMs": 4309.200000017881,
+  "frameSamples": 129,
+  "drawCalls": 87,
+  "drawCallsMeasurement": "average_per_rendered_frame_since_startup",
+  "activeTriangles": 160878,
+  "activeMeshes": 92,
+  "activeLights": 3,
+  "estimatedGeometryMiB": 3.63,
+  "estimatedTextureMiB": 36,
+  "estimatedSceneResourceMiB": 39.63,
+  "vramMeasurement": "estimate only; browser does not expose physical GPU VRAM",
+  "effectiveDpr": 0.15,
+  "softwareRendererDetected": true,
+  "integratedGpuDetected": false,
+  "rendererInfoUnavailable": false,
+  "rendererName": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "qualityPreset": "low",
+  "renderPolicy": {
+   "preset": "low",
+   "effectiveDpr": 0.15,
+   "softwareFallback": true,
+   "emergency": true,
+   "requested": "auto"
+  },
+  "shadowsEnabled": false,
+  "renderWidth": 58,
+  "renderHeight": 126
+ }
+}

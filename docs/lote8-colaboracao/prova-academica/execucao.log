@@ -1,0 +1,305 @@
+
+--- rhythm-semester-exam ---
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Timeout 15000ms exceeded.
+    at approach (/workspace/aurora-prova/pilot/test-rhythm-semester-exam-browser.mjs:31:169)
+    at async act (/workspace/aurora-prova/pilot/test-rhythm-semester-exam-browser.mjs:33:25)
+    at async file:///workspace/aurora-prova/pilot/test-rhythm-semester-exam-browser.mjs:53:37 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3
+
+--- rhythm-s2-semester-exam ---
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Timeout 15000ms exceeded.
+    at approach (/workspace/aurora-prova/pilot/test-rhythm-s2-semester-exam-browser.mjs:33:169)
+    at async act (/workspace/aurora-prova/pilot/test-rhythm-s2-semester-exam-browser.mjs:35:25)
+    at async file:///workspace/aurora-prova/pilot/test-rhythm-s2-semester-exam-browser.mjs:55:37 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3
+
+--- magia16 ---
+STRUCTURAL_CHECKPOINT_PRIOR_MAGIC_LESSONS_AND_ORIGINAL_PRACTICES_NOT_BROWSER_COMPLETION 15 115
+PHYSICAL_TEACHER_CHECKPOINT {"id":"y1_magia_16","teacher":"Celestine Arvand","room":"sala_de_magia_i","distance":1.6799999999999988,"frames":6,"fixture":true}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+[2m  - waiting for locator('#practiceChallenge') to be hidden[22m
+[2m    39 × locator resolved to visible <dialog open="" data-mode="charge" id="practiceChallenge" data-spell="course_large_aqua" aria-labelledby="practiceChallengeTitle">…</dialog>[22m
+
+    at playPracticeChallenge (/workspace/prova-vite-w9aL/test-practice-challenge-actions.mjs:84:43)
+    at async file:///workspace/prova-vite-w9aL/test-magic-workshop-browser.mjs:83:5 {
+  log: [
+    "  - waiting for locator('#practiceChallenge') to be hidden",
+    '    39 × locator resolved to visible <dialog open="" data-mode="charge" id="practiceChallenge" data-spell="course_large_aqua" aria-labelledby="practiceChallengeTitle">…</dialog>'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3
+
+--- contact7 ---
+BJS - [12:07:39]: Babylon.js v8.56.2 - Null engine
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+15768 !== 16802
+
+    at file:///workspace/aurora-prova/pilot/test-atelier-wall-art.mjs:26:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 15768,
+  expected: 16802,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+
+--- primeiras ---
+RHYTHM_WALK_IN 54 1.5780957120670035e-9 1.9250080662461198
+RHYTHM_WALK_IN 83 2.287532395524206e-8 -2.050511289250757
+RHYTHM_WALK_IN 110 -3.9315194159493234e-8 -6.054867810962815
+RHYTHM_WALK_IN 132 3.2546491647983504e-9 -8.658955128341987
+RHYTHM_WALK_IN 152 -2.510505056314569 -8.599752425474916
+RHYTHM_WALK_IN 171 -4.764183734185607 -8.600007397275025
+RHYTHM_WALK_IN 196 -8.536406154681535 -8.599999893539918
+RHYTHM_WALK_IN 221 -12.229600301467853 -8.600000235007672
+RHYTHM_AT_WORKBENCH y1_musica_arcana_01
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_01
+RHYTHM_AT_WORKBENCH y1_musica_arcana_02
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_02
+RHYTHM_AT_WORKBENCH y1_musica_arcana_03
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_03
+VISUAL_RHYTHM_REAL_TOUCH_PATTERNS_VISIBLE_REGISTRY_NO_TIMER_WRONG_RETRY_RELOAD_EXPORT_PASS { startIndex: 0, endIndex: 3, lessons: 3, samples: 39 }
+
+--- seat ---
+RHYTHM_AT_WORKBENCH y1_musica_arcana_04
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_04
+RHYTHM_AT_WORKBENCH y1_musica_arcana_05
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_05
+RHYTHM_AT_WORKBENCH y1_musica_arcana_06
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_06
+RHYTHM_AT_WORKBENCH y1_musica_arcana_07
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_07
+RHYTHM_AT_WORKBENCH y1_musica_arcana_08
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_08
+VISUAL_RHYTHM_REAL_TOUCH_PATTERNS_VISIBLE_REGISTRY_NO_TIMER_WRONG_RETRY_RELOAD_EXPORT_PASS { startIndex: 3, endIndex: 8, lessons: 5, samples: 66 }
+
+--- seat-NEW ---
+RHYTHM_WALK_IN 40 2.004110089715017e-8 1.935882168425192
+RHYTHM_WALK_IN 68 -3.000192373462071e-8 -2.0121821630361993
+RHYTHM_WALK_IN 98 -3.2539374702112364e-8 -6.0470459547740125
+RHYTHM_WALK_IN 121 6.806279296008874e-8 -8.663124450418414
+RHYTHM_WALK_IN 144 -2.5993698234089226 -8.597490939259133
+RHYTHM_WALK_IN 165 -4.752067738740712 -8.600062222723247
+RHYTHM_WALK_IN 193 -8.5193557928679 -8.599999724088052
+RHYTHM_WALK_IN 222 -12.154294755505218 -8.599999697968888
+RHYTHM_AT_WORKBENCH y1_musica_arcana_09
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_09
+RHYTHM_AT_WORKBENCH y1_musica_arcana_10
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_10
+RHYTHM_AT_WORKBENCH y1_musica_arcana_11
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_11
+RHYTHM_AT_WORKBENCH y1_musica_arcana_12
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_12
+RHYTHM_AT_WORKBENCH y1_musica_arcana_13
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_13
+RHYTHM_AT_WORKBENCH y1_musica_arcana_14
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_14
+VISUAL_RHYTHM_REAL_TOUCH_PATTERNS_VISIBLE_REGISTRY_NO_TIMER_WRONG_RETRY_RELOAD_EXPORT_PASS { startIndex: 8, endIndex: 14, lessons: 6, samples: 85 }
+
+--- seat-S2 ---
+RHYTHM_WALK_IN 39 -5.618769206707783e-8 1.9379355005438925
+RHYTHM_WALK_IN 66 5.85357251978729e-9 -2.0609240711535026
+RHYTHM_WALK_IN 93 2.653870676328647e-10 -6.040091168440643
+RHYTHM_WALK_IN 117 3.630720400606485e-8 -8.677850534009494
+RHYTHM_WALK_IN 138 -2.5312323661684313 -8.599027295097827
+RHYTHM_WALK_IN 157 -4.775049133796838 -8.600033763366206
+RHYTHM_WALK_IN 185 -8.55993585285439 -8.599999562281777
+RHYTHM_WALK_IN 212 -12.203299541759662 -8.599999942296762
+RHYTHM_AT_WORKBENCH y1_musica_arcana_15
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_15
+RHYTHM_AT_WORKBENCH y1_musica_arcana_16
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_16
+RHYTHM_AT_WORKBENCH y1_musica_arcana_17
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_17
+RHYTHM_AT_WORKBENCH y1_musica_arcana_18
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_18
+RHYTHM_AT_WORKBENCH y1_musica_arcana_19
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_19
+RHYTHM_AT_WORKBENCH y1_musica_arcana_20
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_20
+VISUAL_RHYTHM_REAL_TOUCH_PATTERNS_VISIBLE_REGISTRY_NO_TIMER_WRONG_RETRY_RELOAD_EXPORT_PASS { startIndex: 14, endIndex: 20, lessons: 6, samples: 95 }
+
+--- seat-FINAL ---
+RHYTHM_WALK_IN 36 1.3541679816986296e-8 1.9800727621689442
+RHYTHM_WALK_IN 63 6.809450076084046e-9 -2.03883470604929
+RHYTHM_WALK_IN 90 -5.280874522722852e-8 -6.048746611231812
+RHYTHM_WALK_IN 112 1.854998582420106e-8 -8.710989684284119
+RHYTHM_WALK_IN 133 -2.530562073402901 -8.598643227007031
+RHYTHM_WALK_IN 154 -4.7142974034365785 -8.600008975136173
+RHYTHM_WALK_IN 182 -8.588073031239075 -8.599999892266998
+RHYTHM_WALK_IN 209 -12.248867501585673 -8.60000005556647
+RHYTHM_AT_WORKBENCH y1_musica_arcana_21
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_21
+RHYTHM_AT_WORKBENCH y1_musica_arcana_22
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_22
+RHYTHM_AT_WORKBENCH y1_musica_arcana_23
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_23
+RHYTHM_AT_WORKBENCH y1_musica_arcana_24
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_24
+RHYTHM_AT_WORKBENCH y1_musica_arcana_25
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_25
+RHYTHM_AT_WORKBENCH y1_musica_arcana_26
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_26
+RHYTHM_AT_WORKBENCH y1_musica_arcana_27
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_27
+RHYTHM_AT_WORKBENCH y1_musica_arcana_28
+VISUAL_RHYTHM_REAL_PATTERN_MASTERY y1_musica_arcana_28
+VISUAL_RHYTHM_REAL_TOUCH_PATTERNS_VISIBLE_REGISTRY_NO_TIMER_WRONG_RETRY_RELOAD_EXPORT_PASS { startIndex: 20, endIndex: 28, lessons: 8, samples: 133 }
+
+--- n-rhythm-semester-exam ---
+RHYTHM_S1_REAL_BELLAMY_3_PHYSICAL_PAUTAS_98_GRADE_RELOAD_EXPORT_PASS
+
+--- n-rhythm-s2-semester-exam ---
+RHYTHM_S2_REAL_BELLAMY_3_PHYSICAL_PAUTAS_98_GRADE_RELOAD_EXPORT_PASS
+
+--- magia16b ---
+STRUCTURAL_CHECKPOINT_PRIOR_MAGIC_LESSONS_AND_ORIGINAL_PRACTICES_NOT_BROWSER_COMPLETION 15 115
+PHYSICAL_TEACHER_CHECKPOINT {"id":"y1_magia_16","teacher":"Celestine Arvand","room":"sala_de_magia_i","distance":1.6799999999999988,"frames":6,"fixture":true}
+RETRY_CHARGE course_large_aqua Força excessiva. Tente soltar mais cedo.
+PHYSICAL_TEACHER_CHECKPOINT {"id":"y1_magia_16","teacher":"Celestine Arvand","room":"sala_de_magia_i","distance":1.6799999999999988,"frames":6,"fixture":true}
+PHYSICAL_TEACHER_CHECKPOINT {"id":"y1_magia_16","teacher":"Celestine Arvand","room":"sala_de_magia_i","distance":1.6799999999999988,"frames":6,"fixture":true}
+PHYSICAL_TEACHER_CHECKPOINT {"id":"y1_magia_16","teacher":"Celestine Arvand","room":"sala_de_magia_i","distance":1.6799999999999988,"frames":6,"fixture":true}
+MAGIC_WORKSHOP_REAL_TEACHER_TOUCH_CHALLENGE_RESPONSE_RELOAD_EXPORT_PASS {"lesson":"y1_magia_16","moves":35,"captures":[{"phase":3,"task":{"spell":"aqua","kind":"cast","profile":"course_large_aqua","objective":"Centralize a abertura ampla do recipiente e controle a dosagem.","pose":false},"tele":{"fps":3.404255319148935,"frameTimeMedianMs":153,"frameTimeP95Ms":471,"frameTimeP99Ms":1713.5,"frameTimePeakMs":2701.5999999940395,"frameSamples":277,"drawCalls":96,"drawCallsMeasurement":"average_per_ren
+
+--- rune12 ---
+STRUCTURAL_CHECKPOINT_PREVIOUS_RUNIC_LESSONS_NOT_BROWSER_COMPLETION 11 internal-day 2
+PHYSICAL_TEACHER_CHECKPOINT {"id":"y1_caligrafia_runica_12","teacher":"Elias Runehart","room":"atelie_de_runas_e_artes","distance":1.0953599999666208,"frames":4,"fixture":true}
+PHYSICAL_TEACHER_CHECKPOINT {"id":"y1_caligrafia_runica_12","teacher":"Elias Runehart","room":"atelie_de_runas_e_artes","distance":1.4302400000333768,"frames":6,"fixture":true}
+PHYSICAL_TEACHER_CHECKPOINT {"id":"y1_caligrafia_runica_12","teacher":"Elias Runehart","room":"atelie_de_runas_e_artes","distance":1.399999999999999,"frames":7,"fixture":true}
+PHYSICAL_TEACHER_CHECKPOINT {"id":"y1_caligrafia_runica_12","teacher":"Elias Runehart","room":"atelie_de_runas_e_artes","distance":1.2381600000500668,"frames":7,"fixture":true}
+RUNIC_WORKSHOP_REAL_TEACHER_TOUCH_SLATE_RELOAD_EXPORT_PASS {"lesson":"y1_caligrafia_runica_12","moves":12,"captures":[{"phase":3,"apparatus":{"rune":"mor","scale":1.36,"stage":3,"step":4,"total":4,"triangles":192,"guide":true,"batches":1},"tele":{"fps":2.558962767091738,"frameTimeMedianMs":173.09999999403954,"frameTimeP95Ms":706.5999999940395,"frameTimeP99Ms":1059.7000000029802,"frameTimePeakMs":2558.3999999910593,"frameSamples":241,"drawCalls":60,"drawCallsMeasurement":"average_per_rendered_fra
+
+--- rune13 ---
+STRUCTURAL_CHECKPOINT_PREVIOUS_RUNIC_LESSONS_NOT_BROWSER_COMPLETION 12 internal-day 2
+PHYSICAL_TEACHER_CHECKPOINT {"id":"y1_caligrafia_runica_13","teacher":"Elias Runehart","room":"atelie_de_runas_e_artes","distance":1.5041599999666198,"frames":6,"fixture":true}
+PHYSICAL_TEACHER_CHECKPOINT {"id":"y1_caligrafia_runica_13","teacher":"Elias Runehart","room":"atelie_de_runas_e_artes","distance":0.9839199999332424,"frames":6,"fixture":true}
+PHYSICAL_TEACHER_CHECKPOINT {"id":"y1_caligrafia_runica_13","teacher":"Elias Runehart","room":"atelie_de_runas_e_artes","distance":1.7925599999666206,"frames":8,"fixture":true}
+PHYSICAL_TEACHER_CHECKPOINT {"id":"y1_caligrafia_runica_13","teacher":"Elias Runehart","room":"atelie_de_runas_e_artes","distance":1.4677600000500663,"frames":6,"fixture":true}
+RUNIC_WORKSHOP_REAL_TEACHER_TOUCH_SLATE_RELOAD_EXPORT_PASS {"lesson":"y1_caligrafia_runica_13","moves":12,"captures":[{"phase":3,"apparatus":{"rune":"ael","scale":0.88,"stage":3,"step":3,"total":3,"triangles":180,"guide":true,"batches":1},"tele":{"fps":3.463123506526796,"frameTimeMedianMs":155.80000001192093,"frameTimeP95Ms":711.7000000029802,"frameTimeP99Ms":2053.0999999940395,"frameTimePeakMs":2623.8999999910593,"frameSamples":177,"drawCalls":58,"drawCallsMeasurement":"average_per_rendered_fra
+
+--- rune14 ---
+STRUCTURAL_CHECKPOINT_PREVIOUS_RUNIC_LESSONS_NOT_BROWSER_COMPLETION 13 internal-day 2
+PHYSICAL_TEACHER_CHECKPOINT {"id":"y1_caligrafia_runica_14","teacher":"Elias Runehart","room":"atelie_de_runas_e_artes","distance":1.399999999999999,"frames":7,"fixture":true}
+PHYSICAL_TEACHER_CHECKPOINT {"id":"y1_caligrafia_runica_14","teacher":"Elias Runehart","room":"atelie_de_runas_e_artes","distance":1.9599999999999986,"frames":7,"fixture":true}
+PHYSICAL_TEACHER_CHECKPOINT {"id":"y1_caligrafia_runica_14","teacher":"Elias Runehart","room":"atelie_de_runas_e_artes","distance":1.2443200000166885,"frames":6,"fixture":true}
+PHYSICAL_TEACHER_CHECKPOINT {"id":"y1_caligrafia_runica_14","teacher":"Elias Runehart","room":"atelie_de_runas_e_artes","distance":1.6799999999999988,"frames":6,"fixture":true}
+RUNIC_WORKSHOP_REAL_TEACHER_TOUCH_SLATE_RELOAD_EXPORT_PASS {"lesson":"y1_caligrafia_runica_14","moves":12,"captures":[{"phase":3,"apparatus":{"rune":"lun","scale":1.36,"stage":3,"step":4,"total":4,"triangles":192,"guide":true,"batches":1},"tele":{"fps":3.0376055567921854,"frameTimeMedianMs":181.29999999701977,"frameTimeP95Ms":684.2999999970198,"frameTimeP99Ms":1174.699999988079,"frameTimePeakMs":2767.7999999970198,"frameSamples":275,"drawCalls":60,"drawCallsMeasurement":"average_per_rendered_fra
+
+--- dist-at-chromium ---
+BELLAMY_SEATED {
+  x: -13.020000457763672,
+  y: 0.6200000047683716,
+  z: -10.649999618530273
+}
+BELLAMY_SEATED {
+  x: -13.020000457763672,
+  y: 0.6200000047683716,
+  z: -10.649999618530273
+}
+ATELIER_SEAT_LEAVE_RELOAD_KEYBOARD_PASS Chromium Android emulation [ -12.205390902148011, -10.523576360654825 ]
+
+--- dist-at-webkit ---
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+BELLAMY_SEATED {
+  x: -13.020000457763672,
+  y: 0.6200000047683716,
+  z: -10.649999618530273
+}
+BELLAMY_SEATED {
+  x: -13.020000457763672,
+  y: 0.6200000047683716,
+  z: -10.649999618530273
+}
+ATELIER_SEAT_LEAVE_RELOAD_KEYBOARD_PASS WebKit [ -12.205390902148011, -10.523576360654825 ]
+
+--- density-proof ---
+BJS - [11:46:43]: Babylon.js v8.56.2 - Null engine
+ACADEMIC_DENSITY_FLOOR4_PHYSICAL_ART_BUDGET_ACCESS_PASS [{"name":"year1","triangles":21830,"batches":9,"textures":4,"hiddenContacts":1250,"hiddenFloorCaps":88,"hiddenEnvelope":688,"density":{"sala_de_magia_i":{"baselineFixtureAnchors":6,"addedCompositions":12,"addedBooks":18,"locked":false,"targetFixturePlusArt":18},"sala_de_demonstracoes":{"baselineFixtureAnchors":6,"addedCompositions":12,"addedBooks":18,"locked":false,"targetFixturePlusArt":18},"sala_de_encantamentos":{"baselineFixtureAnchors"
+
+--- contact7a ---
+BJS - [12:07:49]: Babylon.js v8.56.2 - Null engine
+ATELIER_ART_STATIC_CUTAWAY_BUDGET_PASS {
+  newLowGroups: 4,
+  newUpperGroups: 9,
+  static: 15768,
+  upper: 4346,
+  allYearsUpper: 5978
+}
+
+--- academicproof ---
+PASS 280 roteiros, horários e 1960 recusas estruturais, 20 escopos semestrais.
+
+--- b-acad ---
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+16962 !== 16802
+
+    at file:///workspace/aurora-prova/pilot/test-atelier-wall-art.mjs:26:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 16962,
+  expected: 16802,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+
+--- b-acad2 ---
+dist/assets/ktxTextureLoader-D0S-dZ8H.js                             1.38 kB │ gzip:     0.71 kB
+dist/assets/volumetricLightingRenderVolume.fragment-CO5Zfc7F.js      1.51 kB │ gzip:     0.73 kB
+dist/assets/screenSpaceCurvature.fragment-CtH9VzhL.js                1.60 kB │ gzip:     0.65 kB
+dist/assets/volumetricLightingRenderVolume.fragment-DTB1cmiW.js      1.74 kB │ gzip:     0.81 kB
+dist/assets/selection.vertex-CvKvXUwg.js                             1.90 kB │ gzip:     0.71 kB
+dist/assets/selection.vertex-BIHYWcS0.js                             2.23 kB │ gzip:     0.78 kB
+dist/assets/iesTextureLoader-BfXcNLZQ.js                             2.70 kB │ gzip:     1.16 kB
+dist/assets/selectionOutline.fragment-D9KgFAqQ.js                    4.82 kB │ gzip:     1.00 kB
+dist/assets/selectionOutline.fragment-BAJ8rRi9.js                    6.09 kB │ gzip:     1.12 kB
+dist/assets/openpbrMaterialLoadingAdapter-BZXEqVRG.js                9.23 kB │ gzip:     1.60 kB
+dist/assets/pbrMaterialLoadingAdapter-Dcwz6L4d.js                   11.57 kB │ gzip:     2.19 kB
+dist/assets/index-DbT61ain.js                                    9,178.88 kB │ gzip: 2,339.15 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 41.44s
+AURORA_OFFLINE_MANIFEST 29a2b542c8bc782b16d307da 83 14314029

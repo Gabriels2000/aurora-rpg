@@ -80,7 +80,10 @@ try{
    await interact();
    if(task.kind==="cast"){
     await page.locator("#practiceChallenge[open]").waitFor({state:"visible"});await page.locator("#practiceAlign").tap();assert.match(await page.locator("#practiceChallengeFeedback").innerText(),/desalinhado/);assert.deepEqual((await saved()).lessonProgress,before);
-    await playPracticeChallenge(page,task.profile,{touch:true});
+    await playPracticeChallenge(page,task.profile,{touch:true,onChargeError:async message=>{
+      console.log("RETRY_CHARGE",task.profile,message);
+      assert.deepEqual((await saved()).lessonProgress,before);
+    }});
     await page.waitForFunction(({id,n})=>window.__auroraDebug.getPracticeStatus().some(s=>s.id===id&&s.casts===n&&s.done),{id:actor.id,n:prior.casts+1},{timeout:30000});
     await page.setViewportSize({width:1920,height:1080});await premiumCapture(page,"magic-"+number+"-"+phase+"-"+v.step+"-response");await page.setViewportSize({width:844,height:390});
    }
