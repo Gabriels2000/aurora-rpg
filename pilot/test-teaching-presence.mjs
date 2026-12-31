@@ -1,3 +1,4 @@
+import {deskPose,nextMeeting} from "./src/classroom-desk.js";
 import assert from 'node:assert/strict';
 import {NullEngine,Scene,TransformNode} from '@babylonjs/core';
 import {academicPlan,academicBlocked,canAccessAcademicRoom,academicLocation} from './src/academic-sectors.js';
@@ -22,6 +23,10 @@ for(const site of YEAR1_TEACHING_SITES){
  for(let t=0;t<.5;t+=.05)pop.update(nearby,t);
  const status=pop.snapshot(),demo=status.active.filter(a=>a.routine==='demonstrate');assert.equal(demo.length,1);assert.equal(demo[0].name,site.teacher);assert.equal(demo[0].roomId,site.room);assert.equal(demo[0].heldProp,'pointer');assert(status.active.every(a=>!blocked(a.x,a.z)));assert.equal(new Set(status.active.map(a=>a.id)).size,status.active.length);assert(status.active.length<=8);
  const actor=pop.engageCitizen(teacher.id,nearby);assert(actor,site.subject+' actor not reachable');assert.deepEqual(scheduledTeachingSite(actor,site.sector,time,true),site);assert(!scheduledTeachingSite(actor,site.sector,time,false));assert(!scheduledTeachingSite({...actor,personId:'wrong'},site.sector,time,true));assert(!scheduledTeachingSite(actor,'hall',time,true));assert(!scheduledTeachingSite({...actor,roomId:'other-room'},site.sector,time,true));
+ assert.equal(nextMeeting(site.subject,clock.actionDay,clock.actionBlockIndex,schoolClock),"Agora");
+ assert.match(nextMeeting(site.subject,7,11,schoolClock),/^(Amanhã|Dia )/);
+ const seats=Array.from({length:16},(_,i)=>({x:actor.x+Math.sin(i*Math.PI/8)*1.28,y:0,z:actor.z+Math.cos(i*Math.PI/8)*1.28}));
+ assert(seats.some(p=>!blocked(p.x,p.z)&&(isGarden?gardenLocation(p.x,p.z):academicLocation(site.sector,p.x,p.z,plan)).id===site.room&&deskPose(p,actor,blocked)),site.subject+" sem espaço para carteira");
  pop.update(nearby,.6);const conversing=pop.socialActors().find(a=>a.personId===teacher.id);assert.deepEqual(scheduledTeachingSite(conversing,site.sector,time,true),site);
  currentClock={actionDay:clock.actionDay,actionBlockIndex:5};pop.update(nearby,.7);assert(!pop.socialActors().some(a=>a.teaching));assert(!scheduledTeachingSite(actor,site.sector,schoolClock(currentClock),true));
  report.push({subject:site.subject,teacher:site.teacher,sector:site.sector,room:site.room,introductory:site.introductory,clock,position:where.idle,active:status.active.length,batches:status.activeBatches});

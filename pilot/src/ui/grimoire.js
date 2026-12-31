@@ -163,7 +163,7 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
       const status=record.completed?"registered":!available?"locked":record.stage>0?"progress":"available";
       const card=addEntry(host,{title:lesson.title,icon:"book",meta:lesson.discipline+" · "+lesson.teacher,status,badge:record.completed?"Domínio":STATUS_LABEL[status],
         description:record.completed?"Domínio registrado no grimório.":!prerequisitesMet?"Domine as lições anteriores desta disciplina para desbloquear.":!available?"Disponível após encerrar a chegada.":"Progresso guardado; continue a prática no caderno.",bars:[{label:"Etapas",value:record.stage,max:lesson.stages.length}],
-        locked:!available&&!record.completed,action:available?()=>onLessonOpen(lesson.id):undefined,actionLabel:record.completed?"Rever aula":record.stage?"Continuar aula":"Abrir aula"});
+        locked:!available&&!record.completed,action:available?()=>onLessonOpen(lesson.id):undefined,actionLabel:"Traçar rota para a sala"});
       card.dataset.grimLesson=lesson.id;
     }
   }

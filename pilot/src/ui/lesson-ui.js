@@ -13,13 +13,16 @@ import {ASTRONOMY_IDS,astronomyPracticeView} from "../astronomy-practice.js";
 import {TRANSFIG_EXERCISES,transfigurationPracticeView} from "../transfiguration-practice.js";
 import {POTION_LESSON_ID,POTION_MEASURES_ID,POTION_IDENTIFY_ID,POTION_LAVENDER_ID,POTION_SOLAR_ID,POTION_ORDER_ID,POTION_MIX_ID,POTION_TIME_ID,POTION_INFUSION_ID,POTION_GLOW_ID,POTION_PHYSICAL_IDS,potionPracticeView} from "../potion-lab.js";
 import { LESSONS, applyLessonAction, lessonRecord, completedLessons, lessonPhysicalRequirement } from "../lesson-engine.js";
-export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearInput,routeForLesson,doc=document}) {
+export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearInput,routeForLesson,attending,onLeave,doc=document}) {
   const element=(tag,text,cls)=>{
     const node=doc.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;
   };
   const style=element("style");
   style.textContent=`
     #lessonDialog{box-sizing:border-box;width:min(560px,calc(100vw - 24px));max-height:min(82vh,660px);overflow:auto;overscroll-behavior:contain;border:1px solid #d6b878;border-radius:17px;background:linear-gradient(145deg,#263a4b,#101b29);color:#f3ebd8;padding:18px;box-shadow:0 20px 50px #0009}
+    #lessonDialog[data-seated]{margin:auto 2vw 3vh auto;width:min(440px,45vw);max-height:88dvh}
+    #lessonDialog[data-seated]::backdrop{background:linear-gradient(90deg,transparent 40%,#05101866)}
+    @media(orientation:portrait){#lessonDialog[data-seated]{margin:auto auto 1vh;width:96vw;max-height:56dvh}}
     #lessonDialog::backdrop{background:#051018bb}
     #lessonDialog header{display:flex;align-items:center;justify-content:space-between;gap:10px}
     #lessonDialog h2{font:700 21px Georgia,serif;margin:0;color:#f5dca7}
@@ -91,7 +94,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
   doc.head.append(style);
   const section=element("section",undefined,"today-section");section.id="lessonAccess";
   const heading=element("h3","CADERNO ACADÊMICO");
-  const button=element("button","Abrir caderno de aulas");button.type="button";button.id="lessonOpen";button.setAttribute("aria-describedby","lessonSummary");
+  const button=element("button","Ver salas e horários");button.type="button";button.id="lessonOpen";button.setAttribute("aria-describedby","lessonSummary");
   const summary=element("p");summary.id="lessonSummary";summary.setAttribute("aria-live","polite");
   section.append(heading,button,summary);
   const agenda=doc.getElementById("todayAgenda");
@@ -107,13 +110,14 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
   function refresh(){
     const count=completedLessons(getProgress()).length;
     button.disabled=!available();
-    summary.textContent=available()?count+" / "+LESSONS.length+" aulas jogáveis concluídas. As demais aulas permanecem planejadas.":
+    summary.textContent=available()?count+" / "+LESSONS.length+" aulas concluídas. Procure seu professor no horário da aula.":
       "As práticas-piloto ficam disponíveis depois do encerramento da chegada.";
   }
   function control(label,click,cls,id){
     const b=element("button",label,cls);b.type="button";if(id)b.dataset.lessonAction=id;b.addEventListener("click",click);return b;
   }
   function perform(action){
+    if(attending&&(!dialog.open||!attending(active))){dialog.close();return;}
     const outcome=applyLessonAction(getProgress(),active,action);
     selectedAnswer=null;reviewOpen=false;
     if(outcome.changed && !saveProgress(outcome.progress)){
@@ -149,11 +153,16 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
           for(const lesson of lessons){
             const record=lessonRecord(progress,lesson.id),locked=!prerequisitesMet(lesson),state=record.completed?"complete":locked?"locked":record.stage?"ongoing":"available";
             if(stateFilter!=="all"&&state!==stateFilter||query&&!clean(lesson.title+" "+lesson.discipline+" "+lesson.teacher).includes(query))continue;
-            const b=control(lesson.discipline+" · "+lesson.title,()=>{active=lesson.id;feedback="";feedbackTone=null;selectedAnswer=null;reviewOpen=false;render();},"lesson-card",lesson.id);
+            const b=control(lesson.discipline+" · "+lesson.title,()=>{
+              if(attending){const route=routeForLesson(lesson);if(route){dialog.close();route.start();}return;}
+              active=lesson.id;feedback="";feedbackTone=null;selectedAnswer=null;reviewOpen=false;render();},"lesson-card",lesson.id);
             b.dataset.lessonId=lesson.id;b.dataset.lessonState=state;b.disabled=locked;
             b.append(element("span",record.completed?"Concluída":locked?"Bloqueada: conclua a aula anterior":record.stage?"Continuar · etapa "+(record.stage+1)+" / "+lesson.stages.length:"Começar"));group.append(b);count++;shown++;
-            const route=!locked&&!record.completed&&routeForLesson?.(lesson);
-            if(route){
+            const route=!locked&&routeForLesson?.(lesson);
+            if(attending){
+              b.disabled=!route;
+              b.lastElementChild.textContent=locked?"Conclua a aula anterior":route?(record.completed?"Concluída · ":"Traçar rota · ")+route.label:"Sem sala vinculada";
+            }else if(route){
               const go=element("button","Traçar rota · "+route.label,"lesson-route");go.type="button";
               go.addEventListener("click",()=>{dialog.close();route.start();});group.append(go);
             }
@@ -165,7 +174,7 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
       search.addEventListener("input",()=>{searchQuery=search.value;fill();});subjects.addEventListener("change",()=>{subjectFilter=subjects.value;fill();});states.addEventListener("change",()=>{stateFilter=states.value;fill();});fill();return;
     }
     const lesson=LESSONS.find(l=>l.id===active),record=lessonRecord(getProgress(),active);
-    body.append(control("← Voltar às aulas",()=>{active=null;feedback="";feedbackTone=null;selectedAnswer=null;reviewOpen=false;render();},"lesson-close","back"));
+    if(!attending)body.append(control("← Voltar às aulas",()=>{active=null;feedback="";feedbackTone=null;selectedAnswer=null;reviewOpen=false;render();},"lesson-close","back"));
     body.append(element("h3",lesson.discipline+" · "+lesson.title),element("p",lesson.teacher,"lesson-teacher"));
     const presencial=attendance?.lessonId===lesson.id&&attendance.teacherName===lesson.teacher;
     const context=element("p",presencial?"Iniciada presencialmente · "+attendance.place+(attendance.introductory?" · estação introdutória do Ano 1":""):"Estudo pelo caderno · consulte a agenda para a aula presencial.","lesson-phase");context.dataset.lessonAttendance=presencial?"present":"notebook";body.append(context);
@@ -281,10 +290,19 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
   }
   function open(id=null,context=null){
     if(!available()||!canOpen())return false;
+    if(attending&&id){
+      const lesson=LESSONS.find(l=>l.id===id);
+      if(!lesson||!prerequisitesMet(lesson))return false;
+      if(!context){const route=routeForLesson(lesson);if(!route)return false;route.start();return true;}
+      if(context.teacherName!==lesson.teacher||!attending(id))return false;
+    }
+    dialog.toggleAttribute("data-seated",!!context&&!!attending);
+    title.textContent=context?"Aula presencial":"Rotas de aula";
+    close.textContent=context?"Levantar":"Fechar";
     clearInput();subjectFilter="all";stateFilter="all";searchQuery="";const requested=LESSONS.find(l=>l.id===id);active=requested&&prerequisitesMet(requested)?id:null;attendance=active&&context?.teacherName===requested.teacher?{lessonId:active,...context}:null;feedback="";feedbackTone=null;selectedAnswer=null;reviewOpen=false;render();dialog.showModal();return true;
   }
   button.addEventListener("click",()=>open());
   close.addEventListener("click",()=>dialog.close());
-  dialog.addEventListener("close",clearInput);
+  dialog.addEventListener("close",()=>{onLeave?.();clearInput();});
   refresh();return {dialog,open,refresh};
 }
