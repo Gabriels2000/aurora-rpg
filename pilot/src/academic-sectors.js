@@ -420,7 +420,7 @@ export function makeAcademicSector(scene,id,state={}){
     const bottom=y-h/2;
     if(bottom>=-.005&&bottom<=.026&&y+h/2>.10&&Math.abs(rx)<.001&&Math.abs(rz)<.001){const n=o.getVerticesData(VertexBuffer.NormalKind),idx=o.getIndices();if(n&&idx){const kept=[];for(let i=0;i<idx.length;i+=3){const [a,b,c]=[idx[i],idx[i+1],idx[i+2]];if(n[a*3+1]<-.99&&n[b*3+1]<-.99&&n[c*3+1]<-.99)continue;kept.push(a,b,c);}o.setIndices(kept);}}
     scaledUV(o,m,x,y,z);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.material=m;collect(o,m,y,h);
-    if(id==="academic-floor-4"&&Math.abs(rx)+Math.abs(ry)+Math.abs(rz)<.00001)contactBoxes.push({mesh:o,min:[x-w/2,y-h/2,z-d/2],max:[x+w/2,y+h/2,z+d/2],visibility:backdrop&&y+h*.5>1.50?"cutaway":"static",detail:activeDetail});
+    if((id==="academic-floor-4"||id==="academic-floor-7")&&Math.abs(rx)+Math.abs(ry)+Math.abs(rz)<.00001)contactBoxes.push({mesh:o,min:[x-w/2,y-h/2,z-d/2],max:[x+w/2,y+h/2,z+d/2],visibility:backdrop&&y+h*.5>1.50?"cutaway":"static",detail:activeDetail});
     return o;
   }
   // A floor-4 upright pedestal or circular inlay whose whole base is
