@@ -6,7 +6,7 @@ import {lessonGestureBoard,LESSON_GESTURE_CSS} from "./lesson-gesture-board.js";
 import {isIndependentStage,assessmentOptions} from "../lesson-assessment.js";
 import {lessonPlate,lessonOptionArt} from "./lesson-plates.js";
 import {magicPracticeDiagram} from "./magic-practice-diagram.js";
-import {VISUAL_RHYTHM_IDS,visualRhythmView} from "../visual-rhythm-practice.js";
+import {VISUAL_RHYTHM_IDS,rhythmGlyph,visualRhythmView} from "../visual-rhythm-practice.js";
 import {HISTORY_STUDY_IDS,historyStudyView} from "../history-study.js";
 import {HERBOLOGY_PHYSICAL_IDS,herbologyPracticeView} from "../herbology-practice.js";
 import {ASTRONOMY_IDS,astronomyPracticeView} from "../astronomy-practice.js";
@@ -198,6 +198,25 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
     }
     body.append(element("p",stage.text));
     if(CREATURE_STUDY_IDS.includes(lesson.id)&&record.stage>=3&&!creatureStudyView(getProgress(),lesson.id).done)body.append(element("p","A avaliação exige observar réplicas inanimadas, reconhecer a rota e registrar a evidência presencialmente.","lesson-phase"));
+    if(VISUAL_RHYTHM_IDS.includes(lesson.id)&&record.stage===2){
+      const strip=document.createElement("div");
+      const names={circle:"Círculo",diamond:"Losango",double:"Duplo",pause:"Pausa"};
+      const cells=visualRhythmView(getProgress(),lesson.id).pattern.map(symbol=>{
+        const cell=document.createElement("span");
+        cell.textContent=rhythmGlyph(symbol);
+        cell.setAttribute("aria-label",names[symbol]);
+        cell.style.cssText="display:inline-block;padding:.5em;border:1px solid currentColor;font-size:1.25em";
+        strip.append(cell);
+        return cell;
+      });
+      const replay=()=>cells.forEach((cell,i)=>{
+        cell.getAnimations?.().forEach(a=>a.cancel());
+        if(!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+          cell.animate?.([{backgroundColor:"#bc8c31",color:"#071e29"},{backgroundColor:"transparent"}],{duration:850,delay:i*900});
+      });
+      body.append(strip,control("Rever sequência",replay));
+      replay();
+    }
     if(VISUAL_RHYTHM_IDS.includes(lesson.id)&&record.stage>=3&&!visualRhythmView(getProgress(),lesson.id).done)body.append(element("p","A avaliação final exige dois padrões na bancada temporária de Bellamy, sem áudio ou limite de tempo.","lesson-phase"));
     if(HISTORY_STUDY_IDS.includes(lesson.id)&&record.stage>=3&&!historyStudyView(getProgress(),lesson.id).done)body.append(element("p","A avaliação final exige consultar e comparar três fontes físicas na Sala de Estudo Silencioso. São exercícios didáticos, não fatos novos da fundação.","lesson-phase"));
     if(HERBOLOGY_PHYSICAL_IDS.includes(lesson.id)&&record.stage>=3&&!herbologyPracticeView(getProgress(),lesson.id).done)body.append(element("p","A avaliação final exige a observação física das réplicas na Estufa de Botânica. Nenhuma planta será recolhida.","lesson-phase"));

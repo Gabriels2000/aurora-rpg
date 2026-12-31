@@ -43,7 +43,7 @@ try{
   assert((await read()).lab.practice.done);await theory(id,true);assert.equal((await read()).save.records[id].stage,8);
   console.log("VISUAL_RHYTHM_REAL_PATTERN_MASTERY",id);
  }
- const end=await read();assert.deepEqual(end.save.visualRhythm.steps,continuation?[12,10,11,12,14]:[12,10,11,0,0]);assert.equal(end.save.visualRhythm.mistakes,continuation?4:6);assert.deepEqual(end.quick.learned,start.quick.learned);
+ const end=await read();assert.deepEqual(end.save.visualRhythm.steps,continuation?[12,10,11,12,14,0,0,0]:[12,10,11,0,0,0,0,0]);assert.equal(end.save.visualRhythm.mistakes,continuation?4:6);assert.deepEqual(end.quick.learned,start.quick.learned);
  await p.locator("#journeyButton").tap();const [download]=await Promise.all([p.waitForEvent("download"),p.locator("#exportSave").tap()]);const data=JSON.parse(await readFile(await download.path(),"utf8"));assert.deepEqual(data.records[1].lessonProgress.visualRhythm,end.save.visualRhythm);
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log("VISUAL_RHYTHM_REAL_TOUCH_PATTERNS_VISIBLE_REGISTRY_NO_TIMER_WRONG_RETRY_RELOAD_EXPORT_PASS",{continuation,lessons:continuation?2:3,samples:samples.length});
 }finally{await writeFile(out+"/report.json",JSON.stringify({samples,errors,external},null,2));await browser.close();}
