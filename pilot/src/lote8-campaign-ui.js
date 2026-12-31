@@ -1,6 +1,6 @@
 // Optional narrow DOM mount for the existing Chronicle/Agenda. No independent
 // game state, geometry, permissions, input loop or save keys.
-export function mountCampaignChecklist({session,container,doc=document}){
+export function mountCampaignChecklist({session,container,onChange,doc=document}){
  if(!session||!container)throw new TypeError("Campanha exige uma superfície existente.");
  const node=(tag,text)=>{const el=doc.createElement(tag);if(text!==undefined)el.textContent=text;return el;};
  const host=node("section");host.dataset.campaignChecklist="true";host.setAttribute("aria-label","Etapas da missão atual");
@@ -12,7 +12,8 @@ export function mountCampaignChecklist({session,container,doc=document}){
  let focused=null,chapterToAcknowledge=null;
  function refresh(message=""){
   const v=session.view(),data=v.campaign;focused=data.focus;
-  title.textContent=focused?.title??"Etapas da campanha";
+  const steps=focused?.checklist??[],done=steps.filter(s=>s.done).length;
+  title.textContent=(focused?.title??"Etapas da campanha")+(steps.length?" · "+done+"/"+steps.length:"");
   status.textContent=message||(!focused?"Continue por uma atividade realmente autorizada.":focused.next?.label??focused.detail);
   list.replaceChildren();
   for(const step of focused?.checklist??[]){
@@ -24,6 +25,6 @@ export function mountCampaignChecklist({session,container,doc=document}){
   return v;
  }
  ack.addEventListener("click",()=>{if(chapterToAcknowledge){const r=session.dispatch({type:"acknowledge-chapter",chapterId:chapterToAcknowledge});refresh(r.message);}});
- clear.addEventListener("click",()=>{const r=session.dispatch({type:"clear-focus"});refresh(r.message);});
+ clear.addEventListener("click",()=>{const r=session.dispatch({type:"clear-focus"});refresh(r.message);if(r.ok)onChange?.();});
  refresh();return Object.freeze({refresh,focus(missionId){const r=session.dispatch({type:"focus",missionId});refresh(r.message);return r;},dispose(){host.remove();}});
 }

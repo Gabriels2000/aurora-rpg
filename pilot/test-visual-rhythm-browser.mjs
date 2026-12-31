@@ -14,25 +14,70 @@ const ctx=await browser.newContext({viewport:{width:844,height:390},isMobile:tru
 p.on("pageerror",e=>errors.push(e.message));p.on("request",r=>{if(!r.url().startsWith("blob:")&&new URL(r.url()).origin!==new URL(url).origin)external.push(r.url());});p.on("dialog",d=>d.accept());
 const continuation=process.env.AURORA_RHYTHM_CONTINUATION==="1";let seed={version:1,records:{}};
 if(continuation){const {applyLessonAction}=await import("./test-lesson-gesture-actions.mjs");for(const id of VISUAL_RHYTHM_IDS.slice(0,3)){const l=LESSONS.find(l=>l.id===id);for(const stage of l.stages)for(const a of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){const r=applyLessonAction(seed,id,{type:stage.type==="dialogue"?"continue":"select",id:a});assert(r.ok,r.message);seed=r.progress;}}seed.visualRhythm.steps=seed.visualRhythm.steps.slice(0,3);}
-const story={...visualRhythmStory,academicAccess:visualRhythmAccess,lessonProgress:seed};delete story.prepared;
+let story={...visualRhythmStory,academicAccess:visualRhythmAccess,lessonProgress:seed};delete story.prepared;
+const wallet={version:1,studentCoins:0,cutsceneCompleted:true,inventory:[]};
+import {calendarAction} from "./src/lote8-calendar.js";
+for(let step=0;step<120&&!(story.actionDay===10&&story.actionBlockIndex===6);step++){const period=story.actionBlockIndex,result=calendarAction(story,wallet,{type:period===11?'rest':'next-period',expectedDay:story.actionDay,expectedPeriod:period,ownBed:true,room:'residence-aurora',actor:'residence-rest'});assert(result.ok,result.message);story={...story,actionDay:result.actionDay,actionBlockIndex:result.actionBlockIndex,actionMinute:result.actionMinute,calendarProgress:result.calendarProgress};}
+assert.equal(story.actionDay,10);
+assert.equal(story.actionBlockIndex,6);
 await p.addInitScript(({story,sector})=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:sector,x:-12.15,z:-8.6}));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify(story));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCoins:0,cutsceneCompleted:true,inventory:[]}));},{story,sector:VISUAL_RHYTHM_SECTOR});
 const read=()=>p.evaluate(()=>{const d=window.__auroraDebug,pos=d.player.position,c=d.camera,f=c.target.subtract(c.position);f.y=0;f.normalize();const s=JSON.parse(localStorage.getItem("aurora-rpg-save-v1"));return {x:pos.x,z:pos.z,fx:f.x,fz:f.z,frame:d.frameCount,actor:d.getNearbyActor(),lab:d.getVisualRhythmStatus(),save:s.lessonProgress,quick:d.getQuickSpells(),telemetry:d.telemetry()};});
 async function ready(){await p.waitForFunction(()=>window.__auroraDebug?.getVisualRhythmStatus?.()&&window.__auroraDebug.frameCount>5,undefined,{timeout:90000});await waitMovementReady(p);}
-async function walk(x,z){const cdp=await ctx.newCDPSession(p),r=await p.locator("#touch").boundingBox(),cx=r.x+r.width/2,cy=r.y+r.height/2,R=Math.min(r.width,r.height)*.38;const send=(type,points)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints:points});let best=Infinity,stalled=0;const start=Date.now();await send("touchStart",[{x:cx,y:cy,id:1}]);try{while(Date.now()-start<45000){const q=await read(),dx=x-q.x,dz=z-q.z,dist=Math.hypot(dx,dz);if(dist<.12)return;if(dist<best-.012){best=dist;stalled=0;}else if(++stalled>45)throw Error("route stuck "+JSON.stringify({x,z,q}));const fw=(dx*q.fx+dz*q.fz)/dist,rt=(dx*q.fz-dz*q.fx)/dist,amp=Math.min(.90,Math.max(.20,dist*.66+.23));await send("touchMove",[{x:cx+rt*R*amp,y:cy-fw*R*amp,id:1}]);await p.waitForFunction(f=>window.__auroraDebug.frameCount>f,q.frame,{timeout:15000,polling:30});}throw Error("route timeout");}finally{await send("touchEnd",[]);await cdp.detach();}}
+const smoke=process.env.AURORA_RHYTHM_SMOKE==="1";
+async function inspect(label){
+ const state=await p.evaluate(()=>{
+   const d=window.__auroraDebug,{x,z}=d.player.position;
+   return {x,z,frame:d.frameCount,pose:d.residencePose,paused:d.paused,dialog:d.dialogOpen,
+     focus:document.activeElement?.id,modal:document.querySelector("dialog[open]")?.id,
+     input:d.lastMovement.input,near:d.getNearbyActor()};
+ });
+ console.log(label,JSON.stringify(state));
+ return state;
+}
+async function walk(x,z,interaction=null){
+ console.log("WALK",x,z);const cdp=await ctx.newCDPSession(p),r=await p.locator("#touch").boundingBox(),cx=r.x+r.width/2,cy=r.y+r.height/2,R=Math.min(r.width,r.height)*.38;const send=(type,points)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints:points});let best=Infinity,stalled=0;const start=Date.now();await send("touchStart",[{x:cx,y:cy,id:1}]);try{while(Date.now()-start<45000){const q=await read(),dx=x-q.x,dz=z-q.z,dist=Math.hypot(dx,dz);if(dist<.12||(interaction&&q.actor===interaction&&dist<.36))return;if(dist<best-.012){best=dist;stalled=0;}else if(++stalled>45)throw Error("route stuck "+JSON.stringify({x,z,q}));const fw=(dx*q.fx+dz*q.fz)/dist,rt=(dx*q.fz-dz*q.fx)/dist,amp=Math.min(.90,Math.max(.20,dist*.66+.23));await send("touchMove",[{x:cx+rt*R*amp,y:cy-fw*R*amp,id:1}]);await p.waitForFunction(f=>window.__auroraDebug.frameCount>f,q.frame,{timeout:15000,polling:30});}await inspect("TIMEOUT");throw Error("route timeout "+JSON.stringify({x,z,best,stalled,player:await read()}));}finally{await send("touchEnd",[]);await cdp.detach();}}
 const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.12);for(let i=0;i<=n;i++){const t=i/(n||1);if(academicBlocked(VISUAL_RHYTHM_SECTOR,a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t,visualRhythmPlan))return false;}return true;};
 function route(a,b){if(clear(a,b))return [b];const cell=.35,snap=q=>({x:Math.round(q.x/cell)*cell,z:Math.round(q.z/cell)*cell}),key=q=>q.x.toFixed(2)+":"+q.z.toFixed(2),start=snap(a),queue=[start],prior=new Map([[key(start),null]]);let goal=null;
  for(let n=0;n<queue.length&&queue.length<12000;n++){const q=queue[n];if(Math.hypot(q.x-b.x,q.z-b.z)<1.0&&clear(q,b)){goal=q;break;}for(const [dx,dz] of [[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,-1],[-1,1]]){const v=snap({x:q.x+dx*cell,z:q.z+dz*cell});if(!prior.has(key(v))&&v.x>-20.1&&v.x<-4.2&&v.z>-14.9&&v.z<-2.4&&clear(q,v)){prior.set(key(v),q);queue.push(v);}}}assert(goal,"No physical route");const path=[b];for(let q=goal;q;q=prior.get(key(q)))path.unshift(q);let q=a;const compact=[];while(path.length){let i=path.length-1;while(i>0&&!clear(q,path[i]))i--;q=path[i];compact.push(q);path.splice(0,i+1);}return compact;}
-async function approach(key){const q=await read(),a=q.lab.actors.find(a=>a.id===RHYTHM_ACTORS[key]);assert(a,key);for(const v of route(q,a))await walk(v.x,v.z);await p.waitForFunction(id=>window.__auroraDebug.getNearbyActor()===id,a.id,{timeout:15000});}
+async function approach(key){const q=await read(),a=q.lab.actors.find(a=>a.id===RHYTHM_ACTORS[key]);assert(a,key);for(const v of route(q,a))await walk(v.x,v.z,v===a?a.id:null);await p.waitForFunction(id=>window.__auroraDebug.getNearbyActor()===id,a.id,{timeout:15000});}
 const sample=async(label)=>{const q=await read();samples.push({label,practice:q.lab.practice,telemetry:q.telemetry});assert(q.telemetry.activeLights<=3&&q.telemetry.drawCalls<=150&&q.telemetry.estimatedSceneResourceMiB<=105);return q;};
 async function act(key){await approach(key);await p.locator("#touchInteract").tap();await p.locator("#dialogText").waitFor({state:"visible"});const r=await sample(key);await p.locator("#dialogClose").tap();return r;}
 async function photo(label){await approach("pause");await p.setViewportSize({width:1920,height:1080});await p.waitForTimeout(250);await premiumCapture(p,label+"-classic");await p.locator("#renderCanvas").focus();await p.keyboard.press("c");await p.waitForFunction(()=>window.__auroraDebug.getCameraModeStatus()?.mode==="near"&&!window.__auroraDebug.getCameraModeStatus()?.transition,undefined,{timeout:20000});await p.keyboard.press("-");await p.keyboard.press("-");const c=await p.locator("#renderCanvas").boundingBox();await p.mouse.move(c.x+c.width*.50,c.y+c.height*.43);await p.mouse.down();await p.mouse.move(c.x+c.width*.50+100,c.y+c.height*.43-85,{steps:8});await p.mouse.up();await p.waitForTimeout(350);await premiumCapture(p,label);await p.keyboard.press("c");await p.waitForFunction(()=>window.__auroraDebug.getCameraModeStatus()?.mode==="classic",undefined,{timeout:20000});await p.setViewportSize({width:844,height:390});await p.waitForTimeout(200);}
-async function theory(id,final=false){await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();await p.locator("[data-lesson-id='"+id+"']").tap();const l=LESSONS.find(x=>x.id===id);for(const [n,s] of l.stages.entries()){if(final?n!==7:n===7)continue;for(const a of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order)await tapLessonAction(p,a);}
- if(!final){assert(await p.locator("[data-physical-requirement=visual-rhythm]").isVisible());await tapLessonAction(p,"visual-rhythm-return");}else{assert((await p.locator("#lessonBody").innerText()).includes("8/8 · Domínio"));await p.locator("#lessonDialog .lesson-close").first().tap();}await p.locator("#todayClose").tap();}
+async function theory(id,final=false){
+  const teacher=await p.evaluate(()=>window.__auroraDebug.getPopulationStatus().active.find(a=>a.name==="Lucien Bellamy"));
+  assert.equal(teacher?.roomId,"atelie_de_runas_e_artes");
+  const station={x:-12.25,z:-10.8};
+  for(const v of route(await read(),station))await walk(v.x,v.z,v===station?"school-citizen-"+teacher.id:null);
+  await p.waitForFunction(id=>window.__auroraDebug.getNearbyActor()==="school-citizen-"+id,teacher.id,{timeout:15000});
+  await p.locator("#touchInteract").tap();
+  const seat=p.locator("#scheduledLessonStart");
+  assert.equal(await seat.getAttribute("data-lesson-id"),id);
+  await seat.tap();
+  await p.locator("[data-lesson-attendance=present]").waitFor({timeout:15000});
+  const l=LESSONS.find(x=>x.id===id);for(const [n,s] of l.stages.entries()){if(final?n!==7:n===7)continue;for(const a of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order)await tapLessonAction(p,a);}
+ if(!final){assert(await p.locator("[data-physical-requirement=visual-rhythm]").isVisible());await tapLessonAction(p,"visual-rhythm-return");}else{assert((await p.locator("#lessonBody").innerText()).includes("8/8 · Domínio"));await p.locator("#lessonDialog .lesson-close").first().tap();}await waitMovementReady(p);}
 try{
  await p.goto(url,{waitUntil:"domcontentloaded"});await ready();const start=await read();
  for(const [i,id] of VISUAL_RHYTHM_IDS.entries()){
   if(continuation?i<3:i>=3)continue;
   await theory(id);
+  const released=await inspect("AFTER_DESK");
+  assert(!released.pose?.active&&!released.paused&&!released.modal&&!released.dialog);
+  if(smoke){
+   await p.keyboard.down("s");
+   try{
+    await p.waitForFunction(({x,z})=>{const q=window.__auroraDebug.player.position;return Math.hypot(q.x-x,q.z-z)>.12},released,{timeout:5000});
+   }finally{await p.keyboard.up("s");}
+   await inspect("KEYBOARD");
+   const result=await act("panel");
+   assert.equal(result.save.visualRhythm.steps[i],1);
+   await waitMovementReady(p);
+   await p.reload({waitUntil:"domcontentloaded"});await ready();
+   assert.equal((await read()).save.visualRhythm.steps[i],1);
+   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+   console.log("BELLAMY_EXIT_KEYBOARD_TOUCH_FIRST_PANEL_RELOAD_PASS");
+   break;
+  }
   for(let n=0;n<20;n++){
    const q=await read(),v=q.lab.practice;if(v.done)break;
    if(v.phase==="select"&&v.filled===0){const wrong=v.next==="circle"?"diamond":"circle",r=await act(wrong);assert.equal(r.lab.practice.step,v.step);assert.equal(r.lab.practice.mistakes,v.mistakes+1);if(v.patternIndex===0)await photo("rhythm-"+(i+1)+"-before");}
@@ -43,7 +88,9 @@ try{
   assert((await read()).lab.practice.done);await theory(id,true);assert.equal((await read()).save.records[id].stage,8);
   console.log("VISUAL_RHYTHM_REAL_PATTERN_MASTERY",id);
  }
- const end=await read();assert.deepEqual(end.save.visualRhythm.steps,continuation?[12,10,11,12,14]:[12,10,11,0,0]);assert.equal(end.save.visualRhythm.mistakes,continuation?4:6);assert.deepEqual(end.quick.learned,start.quick.learned);
+ if(!smoke){
+ const end=await read();assert.deepEqual(end.save.visualRhythm.steps,continuation?[12,10,11,12,14,8,10,12]:[12,10,11,0,0,0,0,0]);assert.equal(end.save.visualRhythm.mistakes,continuation?10:6);assert.deepEqual(end.quick.learned,start.quick.learned);
  await p.locator("#journeyButton").tap();const [download]=await Promise.all([p.waitForEvent("download"),p.locator("#exportSave").tap()]);const data=JSON.parse(await readFile(await download.path(),"utf8"));assert.deepEqual(data.records[1].lessonProgress.visualRhythm,end.save.visualRhythm);
- assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log("VISUAL_RHYTHM_REAL_TOUCH_PATTERNS_VISIBLE_REGISTRY_NO_TIMER_WRONG_RETRY_RELOAD_EXPORT_PASS",{continuation,lessons:continuation?2:3,samples:samples.length});
+ assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log("VISUAL_RHYTHM_REAL_TOUCH_PATTERNS_VISIBLE_REGISTRY_NO_TIMER_WRONG_RETRY_RELOAD_EXPORT_PASS",{continuation,lessons:continuation?5:3,samples:samples.length});
+ }
 }finally{await writeFile(out+"/report.json",JSON.stringify({samples,errors,external},null,2));await browser.close();}

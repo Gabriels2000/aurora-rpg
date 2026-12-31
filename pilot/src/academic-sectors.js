@@ -250,6 +250,12 @@ export function academicPlan(id,state={}){
       for(const f of roomProps.filter(p=>p.kind.startsWith("gallery-")&&p.label)){
         actor("observe-"+r.id+"-gallery",f.label,f.x,f.z+1.54,{kind:"observation",roomId:r.id,message:f.message});
       }
+      if(r.id==="atelie_de_runas_e_artes"){
+        const desk=roomProps.filter(f=>f.kind==="rune")[3];
+        actor("runic-replica-bench","Bancada de réplicas",desk.x,desk.z-1.56,{
+          kind:"replica-bench",roomId:r.id,radius:1.15,display:{x:desk.x,y:desk.h+.57,z:desk.z,yaw:Math.PI}
+        });
+      }
       // Every room has an explicit interaction anchor on the clear central axis.
       actor("academic-info-"+r.id,r.label,room.x,room.z,{kind:"info",roomId:r.id,message:r.id===MAINTENANCE_ROOM?"Entrada de manutenção • Confira as placas de serviço e os guardas da passagem. Sua licença permite apenas esta sala; Terraço, Cúpula e Mirante continuam interditados.":MESSAGE[room.kind],radius:1.9});
       if(r.link)actor("academic-link-"+r.link,"Escadaria · "+academicById(r.link).label,room.x,room.z+2.4,{kind:"link",destination:r.link,radius:1.45});
