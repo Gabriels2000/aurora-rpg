@@ -742,19 +742,23 @@ export function makeAcademicSector(scene,id,state={}){
       // Floor inlays give each academic discipline a distinct, readable
       // palette/silhouette without occupying any navigable space.
       const tint={classroom:cloth,demonstration:wine,lab:leaf,health:leaf,guidance:wine,study:cloth,runes:wine,observatory:dark,kitchen:wood,clock:dark}[r.kind];
-      if(tint){band(tint,r.x,r.z,Math.min(4.2,w*.27),(d-(r.gallery||0))*.64);
-        for(const side of [-1,1])band(brass,r.x+side*Math.min(2.0,w*.12),r.z,.055,(d-(r.gallery||0))*.64,.067);}
+      let face=0;for(const c of r.id)face=(face+c.charCodeAt(0))%5;
+      const yearTint={sala_de_defesa:wine,sala_de_defesa_teorica:dark,patio_de_treinamento:leaf,sala_de_magia_i:ivory,sala_de_pratica_supervisionada:leaf,laboratorio_de_pocoes:leaf,deposito_ashcombe:wood,enfermaria:wine,orientacao_academica:ivory,coordenacao_academica:dark,sala_dos_professores:wood,atelie_de_runas_e_artes:wine,sala_de_estudo_silencioso:ivory,observatorio_de_criaturas:leaf,sala_de_demonstracoes:wine}[r.id];
+      const pigment=yearTint??tint;
+      if(pigment){const carpet=Math.min(5.2,w*(.16+face*.045));
+        band(pigment,r.x,r.z,carpet,(d-(r.gallery||0))*(.40+face*.07));
+        for(const side of [-1,1])band(brass,r.x+side*Math.min(2.0,w*.12),r.z,.055,(d-(r.gallery||0))*(.40+face*.07),.067);}
       if(["classroom","demonstration","runes","guidance","health","lab"].includes(r.kind)){
         // High pilasters only on the wall's own footprint, no new obstacles.
         for(const sign of [-1,1]){
-          const x=r.x+sign*w*.34;pilaster(x,north+.02,2.12);
-          lancet(x,north+.19,1.08,1.18,1.12);
+          const x=r.x+sign*w*.34;pilaster(x,north+.02,1.86+face*.12);
+          lancet(x,north+.19,.86+face*.08,1.02+face*.08,1.12);
         }
       }
       if(["classroom","demonstration","runes"].includes(r.kind)){
-        const y=.076; const x=r.x,z=r.z;
-        for(const a of [0,Math.PI/4,Math.PI/2,3*Math.PI/4])box(brass,x,y,z,.07,.022,2.0,0,a);
-        cyl(tint??cloth,x,y+.016,z,.52,.025,12);cyl(brass,x,y+.033,z,.26,.015,8);
+        const y=.076; const x=r.x,z=r.z,span=1.05+face*.32;
+        for(const a of [0,Math.PI/4,Math.PI/2,3*Math.PI/4])box(brass,x,y,z,.07,.022,span,0,a);
+        cyl(pigment??cloth,x,y+.016,z,.30+face*.07,.025,12);cyl(brass,x,y+.033,z,.16+face*.03,.015,8);
       }
     }
   }
@@ -792,7 +796,7 @@ export function makeAcademicSector(scene,id,state={}){
   }
   for(const r of p.rooms){
     if(["banquet","library","mezzanine","detention"].includes(r.kind))continue;
-    const icon=iconSet[r.kind]??"diamond",m=iconTint[icon]??cloth;
+    const icon=({sala_de_defesa:"cross",sala_de_defesa_teorica:"diamond",sala_de_magia_i:"star",sala_de_pratica_supervisionada:"target"}[r.id])??iconSet[r.kind]??"diamond",m=({sala_de_defesa:wine,sala_de_defesa_teorica:dark,sala_de_magia_i:ivory,enfermaria:wine,orientacao_academica:ivory,coordenacao_academica:dark,atelie_de_runas_e_artes:wine,laboratorio_de_pocoes:leaf}[r.id])??iconTint[icon]??cloth;
     let signature=0;for(const c of r.id)signature=(Math.imul(signature,31)+c.charCodeAt(0))>>>0;
     // Low wall is preserved. Signboard pigmented inset projects no more than
     // player margin; each room has a uniquely seeded edge ornament.
