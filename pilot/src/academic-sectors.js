@@ -537,7 +537,8 @@ export function makeAcademicSector(scene,id,state={}){
   // academy motif. All remain flat geometry, never collision obstacles.
   for(const r of p.rooms){
     if(r.kind==="mezzanine"||r.kind==="detention")continue;
-    border(r,dark,.73);border(r,brass,.91,.065);
+    const frame={patio_de_treinamento:1.35,sala_de_pratica_supervisionada:1.15,circuito_de_obstaculos:1.45,arena_de_duelos:1.5,observatorio_de_criaturas:1.05,cartografia_celeste:1.2,camara_instrumentos:1.1,observatorio_da_torre_norte:1.3,cartografia_rotas:1.15,sala_de_estudo_silencioso:.48,arquivo_historico:.42,laboratorio_de_pesquisa_em_grupo:.6}[r.id];
+    border(r,dark,frame??.73);border(r,brass,(frame??.73)+.18,.065);
     for(const sx of [-1,1])for(const sz of [-1,1]){
       medallion(r.x+sx*((r.maxX-r.minX)*.5-1.16),(r.minZ+r.maxZ)/2+sz*((r.maxZ-r.minZ)*.5-1.16),.58,slate,.076);
     }
@@ -745,20 +746,44 @@ export function makeAcademicSector(scene,id,state={}){
       let face=0;for(const c of r.id)face=(face+c.charCodeAt(0))%5;
       const yearTint={sala_de_defesa:wine,sala_de_defesa_teorica:dark,patio_de_treinamento:leaf,sala_de_magia_i:ivory,sala_de_pratica_supervisionada:leaf,laboratorio_de_pocoes:leaf,deposito_ashcombe:wood,enfermaria:wine,orientacao_academica:ivory,coordenacao_academica:dark,sala_dos_professores:wood,atelie_de_runas_e_artes:wine,sala_de_estudo_silencioso:ivory,observatorio_de_criaturas:leaf,sala_de_demonstracoes:wine}[r.id];
       const pigment=yearTint??tint;
-      if(pigment){const carpet=Math.min(5.2,w*(.16+face*.045));
-        band(pigment,r.x,r.z,carpet,(d-(r.gallery||0))*(.40+face*.07));
-        for(const side of [-1,1])band(brass,r.x+side*Math.min(2.0,w*.12),r.z,.055,(d-(r.gallery||0))*(.40+face*.07),.067);}
+      const shell={sala_de_defesa:"lane",sala_de_defesa_teorica:"lectern",sala_de_magia_i:"well",sala_de_demonstracoes:"plinths",sala_de_transfiguracao:"plinths",atelie_de_runas_e_artes:"desk",sala_de_musica_arcana_visual:"score",sala_de_composicao_visual:"score",laboratorio_de_pocoes:"lab",laboratorio_de_alquimia:"lab",sala_de_estudo_silencioso:"archive",arquivo_historico:"archive",observatorio_de_criaturas:"field",cartografia_celeste:"sky",camara_instrumentos:"sky",observatorio_da_torre_norte:"sky",observatorio_superior:"sky",enfermaria:"ward",orientacao_academica:"folio",coordenacao_academica:"folio",patio_de_treinamento:"yard",sala_de_pratica_supervisionada:"yard"}[r.id];
+      const carpetShape={lane:[.1,.74],lectern:[.24,.26],well:[.3,.3],plinths:[.12,.58],desk:[.18,.24],score:[.08,.66],lab:[.14,.64],ward:[.22,.34],folio:[.16,.42],archive:[.11,.72],field:[.26,.28],sky:[.08,.16],yard:[.06,.82]};
+      if(pigment){const [cw,cd]=carpetShape[shell]??[.16+face*.045,.40+face*.07];const carpet=Math.min(5.2,w*cw);
+        band(pigment,r.x,r.z,carpet,(d-(r.gallery||0))*cd);
+        for(const side of [-1,1])band(brass,r.x+side*Math.min(2.0,w*.12),r.z,.055,(d-(r.gallery||0))*cd,.067);}
       if(["classroom","demonstration","runes","guidance","health","lab"].includes(r.kind)){
-        // High pilasters only on the wall's own footprint, no new obstacles.
+        const opening={well:[.62,1.48,1.62,2.45],lectern:[1.32,.58,2.08,1.52],lane:[.74,1.22,.82,2.2],plinths:[1.08,.88,1.4,1.95],desk:[.66,1.12,1.28,2.05],score:[1.2,.5,2.2,1.7],lab:[1.38,.52,1.02,1.65],ward:[.9,.78,1.45,1.72],folio:[.78,1.18,1.15,2.02]}[shell];
         for(const sign of [-1,1]){
-          const x=r.x+sign*w*.34;pilaster(x,north+.02,1.86+face*.12);
-          lancet(x,north+.19,.86+face*.08,1.02+face*.08,1.12);
+          const x=r.x+sign*w*.34;pilaster(x,north+.02,opening?opening[3]:1.86+face*.12);
+          lancet(x,north+.19,opening?opening[0]:.86+face*.08,opening?opening[1]:1.02+face*.08,opening?opening[2]:1.12);
         }
       }
       if(["classroom","demonstration","runes"].includes(r.kind)){
-        const y=.076; const x=r.x,z=r.z,span=1.05+face*.32;
-        for(const a of [0,Math.PI/4,Math.PI/2,3*Math.PI/4])box(brass,x,y,z,.07,.022,span,0,a);
-        cyl(pigment??cloth,x,y+.016,z,.30+face*.07,.025,12);cyl(brass,x,y+.033,z,.16+face*.03,.015,8);
+        const y=.08,x=r.x,z=r.z,span=Math.min(1.65,Math.max(.9,w*.2)),tone=pigment??cloth;
+        if(shell==="lane"){
+          box(brass,x,y,z-span*.42,.1,.03,span*1.7);box(brass,x,y,z+span*.42,.1,.03,span*1.7);
+          box(dark,x-span*.8,y,z,.08,.05,span*.95);box(dark,x+span*.8,y,z,.08,.05,span*.95);
+          cyl(tone,x-span*.8,y+.02,z,.22,.02,12);cyl(brass,x+span*.8,y+.02,z,.22,.02,8);
+        }else if(shell==="lectern"){
+          box(tone,x,y+.05,z,span*2.2,.05,.62);box(dark,x-span*.85,y,z,.1,.08,.48);box(dark,x+span*.85,y,z,.1,.08,.48);
+          box(brass,x,y+.09,z,span*1.5,.018,.06);cyl(brass,x-span*.4,y+.1,z,.12,.04,12);cyl(dark,x+span*.4,y+.1,z,.1,.035,8);
+        }else if(shell==="well"){
+          for(const [dx,dz] of [[span*.55,0],[-span*.55,0],[0,span*.55],[0,-span*.55]])box(brass,x+dx,y+.04,z+dz,.07,.09,.07);
+          cyl(tone,x,y+.02,z,.55,.03,12);cyl(brass,x,y+.045,z,.22,.02,8);
+        }else if(shell==="plinths"){
+          box(wine,x-span*.7,y,z,.42,.035,.42);box(ivory,x,y,z,.5,.04,.5);box(leaf,x+span*.7,y,z,.36,.03,.36);
+          box(brass,x,y,z+span*.55,span*2.1,.018,.05);cyl(brass,x-span*.7,y+.04,z,.16,.025,12);cyl(dark,x+span*.7,y+.04,z,.12,.02,8);
+        }else if(shell==="desk"){
+          box(wood,x,y+.04,z,span*2,.045,.7);box(dark,x-span*.75,y,z,.08,.07,.55);box(dark,x+span*.75,y,z,.08,.07,.55);
+          box(brass,x,y+.08,z-.12,span*1.4,.016,.04);cyl(wine,x-span*.35,y+.09,z+.18,.14,.03,12);cyl(brass,x+span*.45,y+.09,z+.18,.1,.025,8);
+        }else if(shell==="score"){
+          for(let i=0;i<4;i++)box(i%2?ivory:dark,x,y,z-span*.3+i*span*.2,span*1.8,.016,.035);
+          cyl(wine,x-span*.4,y+.03,z,.14,.03,12);cyl(brass,x+span*.5,y+.03,z+.1,.1,.025,8);
+        }else{
+          const span0=1.05+face*.32;
+          for(const a of [0,Math.PI/4,Math.PI/2,3*Math.PI/4])box(brass,x,y,z,.07,.022,span0,0,a);
+          cyl(tone,x,y+.016,z,.30+face*.07,.025,12);cyl(brass,x,y+.033,z,.16+face*.03,.015,8);
+        }
       }
     }
   }
@@ -817,8 +842,9 @@ export function makeAcademicSector(scene,id,state={}){
     if(["study","archive","staff","guidance"].includes(r.kind)){
       // Scroll/paper filing rail fixed to the rear wall.
       const xx=r.x-(x-r.x);
-      box(wood,xx,.92,z,2.0,.48,.13);
-      for(let n=0;n<5;n++)box(ivory,xx-.77+n*.38,.96,z+.075,.25,.32,.07,(n%2?.06:-.06));
+      const ledgers=r.id==="sala_de_estudo_silencioso"||r.id==="arquivo_historico",field=r.id==="observatorio_de_criaturas";
+      box(wood,xx,ledgers?1.2:field?.78:.92,z,ledgers?2.35:field?1.7:2.0,ledgers?.86:field?.36:.48,.13);
+      for(let n=0;n<5;n++)box(field?leaf:ivory,xx-.77+n*.38,ledgers?1.28:field?.82:.96,z+.075,field?.18:.25,ledgers?.48:field?.22:.32,.07,(n%2?.06:-.06));
     }
   }
   // Every doorway has a tall pilaster-and-lintel portal and an actual gate if locked.
