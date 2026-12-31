@@ -8,6 +8,7 @@ import {ATRIUM_ELEVATIONS,ATRIUM_UPPER_FLIGHTS,ATRIUM_SWITCHBACK,ATRIUM_BRIDGE} 
 import {mountAtriumEnvelope,ATRIUM_ENVELOPE_LEVELS,atriumMasonryPixels} from './lote8-atrium-envelope.js';
 import {mountLivingStairs} from './lote8-living-stairs.js';
 import {mountMagicVeil} from './lote8-magic-veil.js';
+import {mountStairwellGallery} from './lote8-stairwell-gallery.js';
 
 const freeze=Object.freeze;
 const tiers=ATRIUM_ELEVATIONS;
@@ -323,12 +324,13 @@ export function mountLote8Atrium(scene,parent){
   }
   const living=mountLivingStairs(scene,root,opaque);
   const veil=mountMagicVeil(scene,root);
+  const gallery=mountStairwellGallery(scene,root);
   let state='hidden',disposed=false,maxPhysicalLevel=2,routeOpen=false;
-  function syncGate(){for(const g of gateMeshes)g.mesh.setEnabled(state!=='hidden'&&maxPhysicalLevel<g.level);const show=state!=='hidden';living.setEnabled(show);veil.setEnabled(show);}
+  function syncGate(){for(const g of gateMeshes)g.mesh.setEnabled(state!=='hidden'&&maxPhysicalLevel<g.level);const show=state!=='hidden';living.setEnabled(show);veil.setEnabled(show);gallery.setEnabled(show);}
   function setVerticalAccessLevel(level){const next=Number.isInteger(level)?Math.max(2,Math.min(8,level)):2;if(next===maxPhysicalLevel)return;maxPhysicalLevel=next;routeOpen=next>=3;syncGate();}
   // Backward-compatible visual control for older tests/callers.
   function setVerticalAccess(open){setVerticalAccessLevel(open===true?3:2);}
-  function updateView(player,camera,{nearMode=false}={}){if(disposed)return;const occupied=routeOpen&&player.y>=2.85&&player.x>=8.78&&player.x<=13.70&&player.z>=-56.5&&player.z<=-49.1;const next=occupied?'near':atriumViewState(player,camera,{nearMode});envelope.updateView(player,camera,{active:occupied});if(next!==state){for(const [key,v] of Object.entries(variants))v.node.setEnabled(key===next);state=next;syncGate();}const now=performance.now()*.001;living.update(now);veil.update(now);if(state!=='hidden'){const breath=.62+Math.sin(now*.7)*.2;glass.emissiveColor.set(.34*breath,.28*breath,.16*breath);}}
+  function updateView(player,camera,{nearMode=false}={}){if(disposed)return;const occupied=routeOpen&&player.y>=2.85&&player.x>=8.78&&player.x<=13.70&&player.z>=-56.5&&player.z<=-49.1;const next=occupied?'near':atriumViewState(player,camera,{nearMode});envelope.updateView(player,camera,{active:occupied});if(next!==state){for(const [key,v] of Object.entries(variants))v.node.setEnabled(key===next);state=next;syncGate();}const now=performance.now()*.001;living.update(now);veil.update(now);gallery.update(now);if(state!=='hidden'){const breath=.62+Math.sin(now*.7)*.2;glass.emissiveColor.set(.34*breath,.28*breath,.16*breath);}}
   function snapshot(){const env=envelope.snapshot(),coreActive=state==='hidden'?0:variants[state].meshes.length+gateMeshes.filter(g=>g.mesh.isEnabled()).length,coreBatches=Object.values(variants).reduce((n,v)=>n+v.meshes.length,0)+gateMeshes.length;return {state,levels:ATRIUM_LEVELS.length,physicalLandings:atriumConnectionEvidence(),scenicUpperLevels:8-maxPhysicalLevel,upperFlights:ATRIUM_UPPER_FLIGHTS.length*2,activeBatches:coreActive+env.activeBatches,totalBatches:coreBatches+env.batches,coreActiveBatches:coreActive,coreBatches,triangles:Object.fromEntries(Object.entries(variants).map(([k,v])=>[k,v.meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0)])),lights:0,textureCount:env.textureCount,walkableUpperGaleries:maxPhysicalLevel-2,walkableUpperSpines:maxPhysicalLevel-2,firstRouteOpen:routeOpen,maxPhysicalLevel,gateTriangles:gateMeshes.reduce((n,g)=>n+g.mesh.getTotalIndices()/3,0),activeGateTriangles:gateMeshes.filter(g=>g.mesh.isEnabled()).reduce((n,g)=>n+g.mesh.getTotalIndices()/3,0),gates:gateMeshes.map(g=>({level:g.level,closed:maxPhysicalLevel<g.level,visible:g.mesh.isEnabled()})),envelope:env};}
-  return {root,nearReady:()=>!disposed&&root.isEnabled(),updateView,setVerticalAccess,setVerticalAccessLevel,snapshot,dispose(){if(disposed)return;disposed=true;opaque.diffuseTexture=null;envelope.dispose();root.dispose(false,false);veil.dispose();opaque.dispose();glass.dispose();}};
+  return {root,nearReady:()=>!disposed&&root.isEnabled(),updateView,setVerticalAccess,setVerticalAccessLevel,snapshot,dispose(){if(disposed)return;disposed=true;opaque.diffuseTexture=null;envelope.dispose();root.dispose(false,false);veil.dispose();gallery.dispose();opaque.dispose();glass.dispose();}};
 }
