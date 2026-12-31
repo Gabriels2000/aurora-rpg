@@ -25,10 +25,14 @@ export function atriumMasonryPixels(size=128){
  const hash=(x,y)=>{let h=Math.imul(x+91,0x45d9f3b)^Math.imul(y+137,0x119de1f3);h=Math.imul(h^(h>>>16),0x45d9f3b);return ((h^(h>>>16))>>>0)/4294967295;};
  const fract=x=>x-Math.floor(x),smooth=t=>t*t*(3-2*t);
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-  const u=x/size,v=y/size,row=Math.floor(v*4),shift=(row%2)*.5,col=Math.floor(u*3+shift),tx=fract(u*3+shift),ty=fract(v*4),edge=Math.min(tx,1-tx,ty,1-ty);
-  const bevel=smooth(clamp((edge-.018)/.045)),n=hash(x,y)-.5,variation=hash(col%3,row)-.5;
-  const h=.18+.65*bevel+n*.035; height[y*size+x]=h;
-  const shade=.63+bevel*.29+variation*.095+n*.032;
+  const u=x/size,v=y/size,tau=Math.PI*2,yy=v*4+.025*Math.sin(tau*u*3),row=Math.floor(yy),shift=(row%2)*.5,xx=u*3+shift+.024*Math.sin(tau*v*4),col=Math.floor(xx),tx=fract(xx),ty=fract(yy),edge=Math.min(tx,1-tx,ty,1-ty);
+  const mineral=.5*Math.sin(tau*(u*5+v*2)+.64*Math.sin(tau*v*3))+.5*Math.cos(tau*(u*2-v*7));
+  const hairline=Math.max(0,1-Math.abs(Math.sin(tau*(u*4+v*3+.21*Math.sin(tau*v*3))))/.14);
+  const chipped=edge+.012*Math.sin(tau*(u*19+v*13));
+  const bevel=smooth(clamp((chipped-.016)/.060)),n=hash(x,y)-.5,variation=hash((col+3)%3,(row+4)%4)-.5;
+  const h=.17+.65*bevel+bevel*(n*.039+mineral*.027-hairline*.018);height[y*size+x]=h;
+  const edgeLight=bevel*((tx<.1||ty<.1?.065:0)-(tx>.9||ty>.9?.075:0));
+  const shade=.50+bevel*.40+variation*.13+bevel*(mineral*.045+n*.055-hairline*.035)+edgeLight;
   const k=(y*size+x)*4;albedo[k]=Math.round(clamp(shade*1.015)*255);albedo[k+1]=Math.round(clamp(shade)*255);albedo[k+2]=Math.round(clamp(shade*.982)*255);albedo[k+3]=255;
  }
  const at=(x,y)=>height[((y+size)%size)*size+(x+size)%size];
@@ -214,5 +218,5 @@ export function mountAtriumEnvelope(scene,parent,{normalMap=scene.getEngine().ge
  function updateView(player,camera,opts){if(disposed)return;wings.updateView(player,camera);const v=atriumEnvelopeVisibility(player,camera,opts),lod=opts?.active||player?.z<=-46?'near':'far';const next={...v,lod};for(const [key,g] of Object.entries(groups)){const on=key.includes('-')?v[key.split('-')[0]]&&key.endsWith(lod):v[key];if(g.node.isEnabled()!==on)g.node.setEnabled(on);}visibility=next;}
  function snapshot(){const meshes=Object.values(groups).flatMap(v=>v.meshes),active=meshes.filter(m=>m.isEnabled()),wing=wings.snapshot(),count=xs=>xs.reduce((t,m)=>t+m.getTotalIndices()/3,0),ownBytes=meshes.reduce((sum,m)=>sum+4*(m.getTotalIndices()+m.getVerticesDataKinds().reduce((n,k)=>n+m.getVerticesData(k).length,0)),0);return {visibility,levels:ATRIUM_ENVELOPE_LEVELS.length,batches:meshes.length+wing.batches,activeBatches:active.length+wing.activeBatches,triangles:count(meshes)+wing.triangles,activeTriangles:count(active)+wing.activeTriangles,textureCount:2,normalMapEnabled:!!stone.bumpTexture,lights:0,estimatedVertexIndexBytes:ownBytes+wing.estimatedVertexIndexBytes,centralEnvelope:{batches:meshes.length,activeBatches:active.length,triangles:count(meshes),activeTriangles:count(active),estimatedVertexIndexBytes:ownBytes},wings:wing};}
  function dispose(){if(disposed)return;disposed=true;wings.dispose();root.dispose(false,false);stone.diffuseTexture=null;stone.bumpTexture=null;for(const m of [stone,fittings,glass])m.dispose();albedo.dispose();normal.dispose();}
- return {root,updateView,snapshot,dispose};
+ return {root,masonryAlbedo:albedo,updateView,snapshot,dispose};
 }

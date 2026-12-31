@@ -84,6 +84,7 @@ export function greenhouseFixtureArt(p){
    else{b("fern",face,1.14,dz,.025,.21,.028);for(let k=0;k<(complete?4:1);k++)b("petal",face,1.12+k*.043,dz+(k%2?.04:-.04),.03,.05,.07);}
   }
  }
+
  return out;
 }
 // Strong folded leaf silhouette. A ridge, tapered point and smooth outline
@@ -92,4 +93,26 @@ export function foldedLeafGeometry(width,height,depth){
  const p=[0,-height*.5,0,-width*.46,-height*.17,0,-width*.5,height*.12,0,-width*.29,height*.35,-depth*.12,0,height*.5, -depth*.32,width*.29,height*.35,-depth*.12,width*.5,height*.12,0,width*.46,-height*.17,0,0,0,depth*.50];
  const indices=[];for(let i=0;i<8;i++)indices.push(8,i,(i+1)%8);
  return {positions:p,indices};
+}
+
+export function laterHerbologyFixtureArt(p){
+ const type=greenhouseFixtureType(p),out=[],x=p.x,z=p.z;
+ const b=(m,dx,y,dz,w,h,d,ry=0,rz=0)=>out.push(part("box",m,x+dx,y,z+dz,w,h,d,{ry,rz}));
+ const c=(m,dx,y,dz,top,bottom,h,tess=8)=>out.push(part("cyl",m,x+dx,y,z+dz,Math.max(top,bottom),h,Math.max(top,bottom),{top,bottom,tess}));
+ // Additional original teaching models stay on existing bench footprints
+ // (collection house and two botany supports). No new materials or batches.
+ if(type.startsWith("collection-")||type.startsWith("botany-")&&p.z===-3.8){
+  const index=type.startsWith("collection-")?(p.side===1?2:0)+(p.z> -2?1:0):p.side===-1?4:5;
+  const dx=-p.side*.575,face=dx-p.side*.045;
+  for(const [dz,complete] of [[-.43,true],[.43,false]]){
+   b("stone",dx,1.13,dz,.06,.34,.38);
+   if(index===0){for(let k=0;k<(complete?5:3);k++){const t=k*1.256;b("petal",face,1.15+Math.sin(t)*.085,dz+Math.cos(t)*.085,.025,.067,.075,0,t);}if(complete)c("bloom",face,1.15,dz,.07,.07,.045,6);}
+   else if(index===1){if(complete){b("soil",face,1.08,dz-.06,.028,.085,.16);b("leafLight",face,1.18,dz+.045,.028,.12,.065);}else{b("bloom",face,1.16,dz,.028,.13,.15);for(const a of [-1,1])b("bloom",face,1.08,dz+.09*a,.025,.04,.07);}}
+   else if(index===2){b("fern",face,1.15,dz,.025,.25,.025);for(let k=0;k<(complete?4:1);k++)for(const q of [-1,1])b("leafLight",face,1.04+k*.07,dz+q*.06,.025,.044,.11,q*.45);}
+   else if(index===3){b("petal",face,1.21,dz,.025,.10,.20);if(complete)b("bloom",face,1.10,dz,.025,.17,.045);}
+   else if(index===4){if(complete){b("wood",face,1.13,dz,.025,.18,.035);b("iron",face,1.03,dz,.025,.075,.13);}else{b("wood",face,1.14,dz,.025,.22,.03);b("iron",face,1.22,dz,.025,.045,.15);}}
+   else{b("soil",face,1.12,dz,.025,.11,.26);if(complete){b("bloom",face,1.19,dz,.025,.08,.08);b("fern",face,1.15,dz,.025,.08,.023);}}
+  }
+ }
+ return out;
 }

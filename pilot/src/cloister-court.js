@@ -1,3 +1,5 @@
+import {mapExteriorFinish} from "./distant-masonry-atlas.js";
+import {styleColorsFor} from "./aurora-style-cards.js";
 import {CLOISTER_GARDEN_GATE,CLOISTER_WEST_WING_GATE,exteriorGateParts} from "./exterior-link-routes.js";
 import {districtGates} from "./outdoor-districts.js";
 // Claustro dos Arcos — first-year authorized exterior, modular scene.
@@ -49,14 +51,15 @@ export const cloisterPlan=Object.freeze({bounds,walkable:[bounds],obstacles:[
 const contains=(r,x,z,margin=0)=>x>=r.minX-margin&&x<=r.maxX+margin&&z>=r.minZ-margin&&z<=r.maxZ+margin;
 export function cloisterBlocked(x,z){return !Number.isFinite(x)||!Number.isFinite(z)||!cloisterPlan.walkable.some(r=>contains(r,x,z,-.34))||cloisterPlan.obstacles.some(r=>contains(r,x,z,.34));}
 export function cloisterLocation(x,z){return zones.find(z0=>contains(z0.bounds,x,z))||zones.at(-1);}
-const palette={stone:"#66766f",trim:"#87928a",dark:"#344952",slate:"#233747",path:"#989a85",moss:"#465a42",soil:"#3c4736",wood:"#77593d",leaf:"#456b48",leaf2:"#71864d",flower:"#b3865d",water:"#37666d",gold:"#bd9457",paper:"#d6c7a3"};
+const [stoneTone,mossTone,woodTone,goldTone]=styleColorsFor(CLOISTER_ID);
+const palette={stone:stoneTone,trim:"#87928a",dark:"#344952",slate:"#233747",path:"#989a85",moss:mossTone,soil:"#3c4736",wood:woodTone,leaf:"#456b48",leaf2:"#71864d",flower:"#b3865d",water:"#37666d",gold:goldTone,paper:"#d6c7a3"};
 export function makeCloisterCourt(scene,{exteriorLinkAuthorized=false}={}){
  const root=new TransformNode("Claustro dos Arcos | setor",scene),groups=new Map(),roofGroups=new Map();
  function place(mesh,key,x,y,z,rx=0,ry=0,rz=0){
   mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);
   const c=Color3.FromHexString(palette[key]||key).toLinearSpace(),data=new Float32Array(mesh.getTotalVertices()*4);
   for(let i=0;i<data.length;i+=4){data[i]=c.r;data[i+1]=c.g;data[i+2]=c.b;data[i+3]=1;}
-  mesh.setVerticesData(VertexBuffer.ColorKind,data);return mesh;
+  mesh.setVerticesData(VertexBuffer.ColorKind,data);return mapExteriorFinish(mesh,key);
  }
  function add(mesh,map=groups,key="masonry"){if(!map.has(key))map.set(key,[]);map.get(key).push(mesh);return mesh;}
  function box(key,x,y,z,w,h,d,rx=0,ry=0,rz=0,roof=null){return add(place(MeshBuilder.CreateBox("claustro-part",{width:w,height:h,depth:d},scene),key,x,y,z,rx,ry,rz),roof?roofGroups:groups,roof||"masonry");}
@@ -170,17 +173,16 @@ export function makeCloisterCourt(scene,{exteriorLinkAuthorized=false}={}){
   const x=s*(14.4+(i%2)*2.1),z=-17.8-i*2.1;cyl("wood",x,.9,z,.18,.28,1.8,6);
   cyl("leaf",x,2.1,z,.40,2.6,2.4,7);cyl("leaf2",x,3.25,z,.05,1.9,2.3,7);
  }
- const batches=[],materials=[],roofs=[];
+ const batches=[],materials=[],roofs=[],exterior=makeCastleExterior(scene,{sector:"garden",parent:root}),atlas=exterior.batches[0].material.albedoTexture;
  function merge(parts,name){
   const m=Mesh.MergeMeshes(parts,true,true);m.name="Claustro | "+name;m.parent=root;m.isPickable=false;m.checkCollisions=false;
-  const mat=new PBRMaterial(m.name+" material",scene);mat.albedoColor=Color3.White();mat.metallic=0;mat.roughness=.92;mat.maxSimultaneousLights=3;m.material=mat;mat.freeze();m.freezeWorldMatrix();batches.push(m);materials.push(mat);return m;
+  const mat=new PBRMaterial(m.name+" material",scene);mat.albedoColor=Color3.White();mat.metallic=0;mat.roughness=.92;mat.maxSimultaneousLights=3;mat.albedoTexture=atlas;m.material=mat;mat.freeze();m.freezeWorldMatrix();batches.push(m);materials.push(mat);return m;
  }
  const masonry=merge(groups.get("masonry"),"cantaria e jardins");
   for(const [id,parts] of roofGroups){
   const m=merge(parts,"arcada "+id),b=m.getBoundingInfo().boundingBox;
   roofs.push({m,id,bounds:{minX:b.minimumWorld.x,minY:b.minimumWorld.y,minZ:b.minimumWorld.z,maxX:b.maximumWorld.x,maxY:b.maximumWorld.y,maxZ:b.maximumWorld.z}});
  }
- const exterior=makeCastleExterior(scene,{sector:"garden",parent:root});
  const stats={batches:batches.length+exterior.batches.length,triangles:[...batches,...exterior.batches].reduce((n,m)=>n+m.getTotalIndices()/3,0)};
  let disposed=false;
  function updateView(player,camera){for(const r of roofs)r.m.isVisible=exteriorClearsSight(camera,player,r.bounds);exterior.updateVisibility(camera,player);}

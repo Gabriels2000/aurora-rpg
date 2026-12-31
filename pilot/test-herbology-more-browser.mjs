@@ -1,3 +1,4 @@
+import {openLessonCard} from "./test-paged-ui-helpers.mjs";
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
 import {mkdir,readFile,writeFile} from "node:fs/promises";
@@ -24,7 +25,7 @@ async function approach(id){const q=await read(),a=q.lab.actors.find(x=>x.id===i
 const sample=async(id)=>{const q=await read();samples.push({id,practice:q.lab.practice,telemetry:q.telemetry});assert(q.telemetry.activeLights<=3&&q.telemetry.drawCalls<=150&&q.telemetry.estimatedSceneResourceMiB<=105);return q;};
 async function photo(id,label){await approach(id);await p.setViewportSize({width:1920,height:1080});await p.waitForTimeout(300);await premiumCapture(p,label+"-classic");await p.locator("#renderCanvas").focus();await p.keyboard.press("c");await p.waitForFunction(()=>window.__auroraDebug.getCameraModeStatus()?.mode==="near"&&!window.__auroraDebug.getCameraModeStatus()?.transition,undefined,{timeout:20000});await p.keyboard.press("-");await p.keyboard.press("-");await p.waitForTimeout(300);await premiumCapture(p,label);await p.keyboard.press("c");await p.waitForFunction(()=>window.__auroraDebug.getCameraModeStatus()?.mode==="classic",undefined,{timeout:20000});await p.setViewportSize({width:844,height:390});await p.waitForTimeout(200);}
 async function interact(id,answers=[]){await approach(id);await p.locator("#touchInteract").tap();await p.locator("#dialogText").waitFor({state:"visible"});await sample(id);for(const answer of answers){const choice=p.locator("[data-herbology-answer='"+answer+"']");assert(await choice.isVisible());await choice.tap();await sample(id+":"+answer);}await p.locator("#dialogClose").tap();return read();}
-async function theory(id,final=false){await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();await p.locator("[data-lesson-id='"+id+"']").tap();const l=LESSONS.find(x=>x.id===id);for(const [n,s] of l.stages.entries()){if(final?n!==7:n===7)continue;for(const a of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order)await tapLessonAction(p,a);}
+async function theory(id,final=false){await p.locator("#todayToggle").tap();await p.locator("[data-today-scope=lessons]").tap();await p.locator("#lessonOpen").tap();await openLessonCard(p,"[data-lesson-id='"+id+"']","tap");const l=LESSONS.find(x=>x.id===id);for(const [n,s] of l.stages.entries()){if(final?n!==7:n===7)continue;for(const a of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order)await tapLessonAction(p,a);}
  if(!final){assert(await p.locator("[data-physical-requirement=herbology]").isVisible());await tapLessonAction(p,"herbology-world-return");}else{assert((await p.locator("#lessonBody").innerText()).includes("8/8 · Domínio"));await p.locator("#lessonDialog .lesson-close").first().tap();}await p.locator("#todayClose").tap();}
 try{
  await p.goto(url,{waitUntil:"domcontentloaded"});await ready();const start=await read();
@@ -37,7 +38,7 @@ try{
   const done=await interact(record,["compare"]);assert.equal(done.save.herbologyPractice.steps[i+4],3);await theory(id,true);
   console.log("HERBOLOGY_REAL",id);
  }
- const end=await read();assert(HERBOLOGY_PHYSICAL_IDS.every(id=>end.save.records[id].stage===8));assert.deepEqual(end.save.herbologyPractice.steps,[6,5,4,4,3,3,3,3]);assert.deepEqual(end.herbarium.record,start.herbarium.record);assert.deepEqual(end.quick.learned,start.quick.learned);
+ const end=await read();assert(HERBOLOGY_PHYSICAL_IDS.slice(0,8).every(id=>end.save.records[id].stage===8));assert.deepEqual(end.save.herbologyPractice.steps,[6,5,4,4,3,3,3,3]);assert.deepEqual(end.herbarium.record,start.herbarium.record);assert.deepEqual(end.quick.learned,start.quick.learned);
  await p.locator("#journeyButton").tap();const [download]=await Promise.all([p.waitForEvent("download"),p.locator("#exportSave").tap()]);const data=JSON.parse(await readFile(await download.path(),"utf8"));assert.deepEqual(data.records[1].lessonProgress.herbologyPractice,end.save.herbologyPractice);
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log("HERBOLOGY_05_08_REAL_TOUCH_SPECIMEN_COMPARISONS_RELOAD_EXPORT_PASS");
 }finally{await writeFile(out+"/report.json",JSON.stringify({samples,errors,external},null,2));await browser.close();}

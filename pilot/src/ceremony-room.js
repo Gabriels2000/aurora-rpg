@@ -1,3 +1,4 @@
+import {styleColorsFor} from "./aurora-style-cards.js";
 import {Color3,Mesh,MeshBuilder,StandardMaterial,TransformNode,VertexData} from "@babylonjs/core";
 import {CEREMONY_ID,CEREMONY_LABEL,CEREMONY_HOUSES,ceremonyHouse,ceremonyRings,canEnterCeremony} from "./ceremony-state.js";
 const rect=(minX,maxX,minZ,maxZ)=>Object.freeze({minX,maxX,minZ,maxZ});
@@ -24,25 +25,26 @@ export function ceremonyBlocked(x,z){
 export function canRestoreCeremonyPosition(story,x,z){return canEnterCeremony(story)&&!ceremonyBlocked(x,z);}
 export function ceremonyLocation(){return {id:CEREMONY_ID,label:CEREMONY_LABEL};}
 export function makeCeremonyRoom(scene,{reducedMotion=false}={}){
-  const root=new TransformNode(CEREMONY_LABEL,scene),groups=new Map(),upperGroups=new Map(),materials=[];
+  const root=new TransformNode(CEREMONY_LABEL,scene),groups=new Map(),upperGroups=new Map(),ceilingGroups=new Map(),materials=[];
   function material(name,hex,emissive=0){
     const m=new StandardMaterial(CEREMONY_ID+"-"+name,scene),c=Color3.FromHexString(hex);
     m.diffuseColor=c;m.specularColor=new Color3(.12,.11,.095);m.specularPower=36;
     if(emissive)m.emissiveColor=c.scale(emissive);
-    materials.push(m);groups.set(m,[]);upperGroups.set(m,[]);return m;
+    materials.push(m);groups.set(m,[]);upperGroups.set(m,[]);ceilingGroups.set(m,[]);return m;
   }
-  const slate=material("ardosia","#3D565F"),stone=material("cantaria","#84908E"),warm=material("calcario","#C0B09A"),dark=material("sombra","#334550"),wood=material("nogueira","#765840"),brass=material("latao","#C7A15A"),water=material("agua","#478B94",.19),glow=material("luz","#F5C77D",.33);
+  const [stoneTone,waterTone,woodTone,brassTone]=styleColorsFor(CEREMONY_ID);
+  const slate=material("ardosia","#3D565F"),stone=material("cantaria",stoneTone),warm=material("calcario","#C0B09A"),dark=material("sombra","#334550"),wood=material("nogueira",woodTone),brass=material("latao",brassTone),water=material("agua",waterTone,.19),glow=material("luz","#F5C77D",.33);
   const banners=CEREMONY_HOUSES.map((h,i)=>material("estandarte-"+i,h.banner));
-  function collect(m,mesh,upper=false){mesh.material=m;(upper?upperGroups:groups).get(m).push(mesh);return mesh;}
+  function collect(m,mesh,upper=false){mesh.material=m;(upper==="ceiling"?ceilingGroups:upper?upperGroups:groups).get(m).push(mesh);return mesh;}
   function box(m,x,y,z,w,h,d,ry=0,rz=0,upper=false){const o=MeshBuilder.CreateBox("ceremony-part",{width:w,height:h,depth:d},scene);o.position.set(x,y,z);o.rotation.set(0,ry,rz);return collect(m,o,upper);}
   function cylinder(m,x,y,z,dt,db,h,n=12,upper=false){const o=MeshBuilder.CreateCylinder("ceremony-part",{diameterTop:dt,diameterBottom:db,height:h,tessellation:n},scene);o.position.set(x,y,z);return collect(m,o,upper);}
   function torus(m,x,y,z,diameter,thickness,n=24){const o=MeshBuilder.CreateTorus("ceremony-part",{diameter,thickness,tessellation:n},scene);o.position.set(x,y,z);return collect(m,o);}
-  function polygon(m,y,scale=1){
+  function polygon(m,y,scale=1,ceiling=false){
     const o=new Mesh("ceremony-octagon",scene),data=new VertexData(),pos=[0,y,0],indices=[],uv=[.5,.5];
     for(const [x,z] of outline){pos.push(x*scale,y,z*scale);uv.push((x*scale+halfX)/(halfX*2),(z*scale+halfZ)/(halfZ*2));}
-    for(let i=0;i<outline.length;i++)indices.push(0,i+1,(i+1)%outline.length+1);
+    for(let i=0;i<outline.length;i++){const next=(i+1)%outline.length;if(ceiling)indices.push(0,next+1,i+1);else indices.push(0,i+1,next+1);}
     const normals=[];VertexData.ComputeNormals(pos,indices,normals);data.positions=pos;data.indices=indices;data.normals=normals;data.uvs=uv;data.applyToMesh(o);
-    return collect(m,o);
+    return collect(m,o,ceiling?"ceiling":false);
   }
   // Actual octagonal slab and concentric stone/metal floor mosaics.
   polygon(slate,-.035,1);polygon(brass,-.025,.965);polygon(warm,-.015,.948);
@@ -116,14 +118,28 @@ export function makeCeremonyRoom(scene,{reducedMotion=false}={}){
   torus(brass,gx,1.79,gz,3.78,.20,32);
   torus(stone,gx,1.30,gz,3.20,.10,24);
   for(let i=0;i<8;i++){const a=i*Math.PI/4;box(brass,gx+Math.sin(a)*1.48,.90,gz+Math.cos(a)*1.48,.17,.43,.17,a);}
-  const batches=[],upperBatches=[];
-  for(const [map,upper] of [[groups,false],[upperGroups,true]])for(const [m,parts] of map){
+  // Near view only: upper perimeter shell and octagonal ceiling slab with
+  // timber beams, so the chamber reads enclosed close up. Classic view
+  // keeps the open cutaway; the entrance bay stays open below its lintel.
+  for(let i=0;i<outline.length;i++){
+    const [ax,az]=outline[i],[bx,bz]=outline[(i+1)%outline.length],dx=bx-ax,dz=bz-az;
+    const x=(ax+bx)/2,z=(az+bz)/2,len=Math.hypot(dx,dz),yaw=-Math.atan2(dz,dx);
+    const bottom=i===4?2.98:1.60;
+    box(stone,x,(bottom+6.40)/2,z,len+.10,6.40-bottom,.36,yaw,0,"ceiling");
+    box(warm,x,6.29,z,len+.12,.22,.46,yaw,0,"ceiling");
+  }
+  polygon(slate,6.52,1.02,true);
+  for(const z of [-9,-4.5,0,4.5,9])box(wood,0,6.34,z,Math.min(21.6,25.6-Math.abs(z)*1.15),.30,.34,0,0,"ceiling");
+  box(wood,0,6.30,0,.34,.26,25.6,0,0,"ceiling");
+  cylinder(brass,0,6.22,0,1.7,1.7,.16,8,"ceiling");
+  const batches=[],upperBatches=[],ceilingBatches=[];
+  for(const [map,upper] of [[groups,false],[upperGroups,true],[ceilingGroups,"ceiling"]])for(const [m,parts] of map){
     if(!parts.length)continue;
-    const batch=Mesh.MergeMeshes(parts,true,true);batch.name=CEREMONY_ID+" • "+m.name+(upper?" • corte":"");batch.parent=root;batch.material=m;batch.isPickable=false;batch.freezeWorldMatrix();batches.push(batch);if(upper)upperBatches.push(batch);
+    const batch=Mesh.MergeMeshes(parts,true,true);batch.name=CEREMONY_ID+" • "+m.name+(upper==="ceiling"?" • teto":upper?" • corte":"");batch.parent=root;batch.material=m;batch.isPickable=false;batch.freezeWorldMatrix();batches.push(batch);if(upper===true)upperBatches.push(batch);if(upper==="ceiling"){batch.setEnabled(false);ceilingBatches.push(batch);}
   }
   // Three independent water rings are the only animated meshes. They
   // reuse tiny geometry, emit color but add zero scene lights.
-  const ringMeshes=[],ringMaterials=[];let lastCount=0,pulseIndex=-1,pulseStarted=0,lastTime=0,disposed=false,upperHidden=false;
+  const ringMeshes=[],ringMaterials=[];let lastCount=0,pulseIndex=-1,pulseStarted=0,lastTime=0,disposed=false,upperHidden=false,ceilingVisible=false;
   for(let i=0;i<3;i++){
     const m=new StandardMaterial(CEREMONY_ID+"-anel-"+i,scene);m.diffuseColor=Color3.FromHexString("#75929B");m.emissiveColor=m.diffuseColor.scale(.24);ringMaterials.push(m);
     const mesh=MeshBuilder.CreateTorus(CEREMONY_ID+" • anel "+(i+1),{diameter:1.05+i*.91,thickness:.065,tessellation:32},scene);
@@ -140,8 +156,10 @@ export function makeCeremonyRoom(scene,{reducedMotion=false}={}){
     const c=Color3.FromHexString(h.ring);for(const m of ringMaterials){m.diffuseColor=c;m.emissiveColor=c.scale(.85);}
     pulseIndex=2;pulseStarted=now;return true;
   }
-  function updateView(camera,now){
+  function updateView(camera,now,options={}){
     if(disposed)return;lastTime=Number.isFinite(now)?now:lastTime;
+    const near=options===true||options?.nearMode===true;
+    if(near!==ceilingVisible){ceilingVisible=near;for(const m of ceilingBatches)m.setEnabled(near);}
     const hide=!!camera?.position&&!!camera?.target&&camera.position.z<camera.target.z-.7;
     if(hide!==upperHidden){upperHidden=hide;for(const m of upperBatches)m.setEnabled(!hide);}
     if(pulseIndex>=0){
@@ -151,7 +169,7 @@ export function makeCeremonyRoom(scene,{reducedMotion=false}={}){
       if(t>=1){mesh.scaling.setAll(1);pulseIndex=-1;}
     }
   }
-  const stats=()=>({room:CEREMONY_ID,draws:batches.length+ringMeshes.length,triangles:[...batches,...ringMeshes].reduce((n,m)=>n+m.getTotalIndices()/3,0),rings:ringMeshes.length,litRings:lastCount,pulsing:pulseIndex>=0,upperHidden});
+  const stats=()=>({room:CEREMONY_ID,draws:batches.length+ringMeshes.length,triangles:[...batches,...ringMeshes].reduce((n,m)=>n+m.getTotalIndices()/3,0),rings:ringMeshes.length,litRings:lastCount,pulsing:pulseIndex>=0,upperHidden,ceilingVisible});
   return {id:CEREMONY_ID,root,plan:ceremonyPlan,actors,setProgress,announce,updateView,stats,dispose(){
     if(disposed)return {disposed:true,remainingChildren:0};disposed=true;const rootChildrenBefore=root.getChildMeshes(false).length;
     root.dispose(false,false);for(const m of [...materials,...ringMaterials])m.dispose(false,false);

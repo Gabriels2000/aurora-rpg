@@ -1,3 +1,4 @@
+import {openLessonCard} from "./test-paged-ui-helpers.mjs";
 import assert from "node:assert/strict";
 import {chromium,webkit} from "playwright";
 import {waitMovementReady} from "./movement-ready.mjs";
@@ -12,7 +13,7 @@ const p=await ctx.newPage(),errors=[];p.on("pageerror",e=>errors.push(e.message)
 const save=()=>p.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")).lessonProgress);
 const button=id=>p.locator("#lessonDialog [data-lesson-action='"+id+"']");
 const stage=n=>p.waitForFunction(n=>document.querySelector("#lessonBody [data-stage]")?.dataset.stage===String(n),n);
-const open=async()=>{await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();await p.locator('[data-lesson-id="y1_historia_01"]').tap();};
+const open=async()=>{await p.locator("#todayToggle").tap();await p.locator("[data-today-scope=lessons]").tap();await p.locator("#lessonOpen").tap();await openLessonCard(p,'[data-lesson-id="y1_historia_01"]',"tap");};
 try{
  await p.addInitScript(()=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"hall",x:0,z:-15.7}));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({version:1,questStep:6,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],registration:5,actionDay:2,actionBlockIndex:0,arrivalDayClosed:true}));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]}));});
  await p.goto(url,{waitUntil:"domcontentloaded"});await waitMovementReady(p);await open();

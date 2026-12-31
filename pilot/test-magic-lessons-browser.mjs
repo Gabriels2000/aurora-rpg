@@ -1,3 +1,5 @@
+import {openPresentLesson} from "./teaching-test-helpers.mjs";
+import {openLessonCard,readVisibleOverview,revealLessonCard} from "./test-paged-ui-helpers.mjs";
 import {playPracticeChallenge} from "./test-practice-challenge-actions.mjs";
 import {tapLessonAction} from "./lesson-test-actions.mjs";
 // Real UI actions only after the arrival fixture; no seeded lesson progress.
@@ -26,7 +28,7 @@ async function open(p){
  // Wait for the same gameplay gate that guards lessonUI.open; preserve every
  // disabled-lesson and mastery assertion after opening.
  await waitMovementReady(p);await p.locator("#todayToggle").tap();
- await p.locator("#lessonOpen").tap();await p.locator("#lessonDialog[open]").waitFor({state:"visible",timeout:15000});
+ await p.locator("[data-today-scope=lessons]").tap();await p.locator("#lessonOpen").tap();await p.locator("#lessonDialog[open]").waitFor({state:"visible",timeout:15000});
 }
 async function atStage(p,n){await p.waitForFunction(n=>document.querySelector("#lessonBody [data-stage]")?.dataset.stage===String(n),n,{timeout:15000,polling:100});}
 async function near(p,id,x,z){await waitMovementReady(p);await p.evaluate(({x,z})=>{const d=window.__auroraDebug;d.player.position.set(x,0,z);d.collider.position.set(x,.86,z);d.camera.target.set(x,2.25,z)},{x,z});await p.waitForFunction(id=>window.__auroraDebug.getNearbyActor()===id,id,{timeout:30000});}
@@ -44,9 +46,9 @@ try{
  await stairs(p,"academic-floor-4");const firstStation=PRACTICE_STATIONS[0];await near(p,firstStation.id,firstStation.approachX,firstStation.z);
  await touch(p);await msg(p,"Domine a aula canônica de Ventus");await close(p);assert(!(await story(p)).narrativeProgress.spellPractice);
  await returnHall(p);await open(p);
- assert(await lessonButton(p,"y1_magia_10").isDisabled());assert(await lessonButton(p,"y1_magia_02").isDisabled());
+ await revealLessonCard(p,"y1_magia_10");assert(await lessonButton(p,"y1_magia_10").isDisabled());await revealLessonCard(p,"y1_magia_02");assert(await lessonButton(p,"y1_magia_02").isDisabled());
  for(const [idx,lesson] of filter.entries()){
-   assert(await lessonButton(p,lesson.id).isEnabled());await lessonButton(p,lesson.id).tap();
+   await openPresentLesson(p,lesson.id);
    for(const [n,stage] of lesson.stages.entries()){
      await atStage(p,n);
      if(stage.type==="dialogue"){await action(p,"continue");continue;}
@@ -58,7 +60,7 @@ try{
          await atStage(p,n);
          if(stage.simulation)assert((await p.locator(".lesson-simulation").innerText()).includes(stage.simulation.states[step+1]));
          if(idx===4&&n===3&&step===0){
-           await p.reload({waitUntil:"domcontentloaded"});await ready(p,"hall");await open(p);await lessonButton(p,lesson.id).tap();
+           await p.reload({waitUntil:"domcontentloaded"});await ready(p,"academic-floor-4");await openPresentLesson(p,lesson.id);
            await atStage(p,n);assert((await p.locator(".lesson-simulation").innerText()).includes(stage.simulation.states[1]));
          }
        }
@@ -66,19 +68,18 @@ try{
    }
    assert((await p.locator("#lessonBody").innerText()).includes("8/8 · Domínio"));
    if(idx<9)assert(!((await story(p)).lessonProgress.records.y1_magia_10?.stage===8));
-   await action(p,"back");
    console.log("MAGIA_Y1_UI_MASTERY",lesson.id);
  }
- const finished=await story(p);assert.equal(finished.actionDay,2);assert.equal(finished.lessonProgress.records.y1_magia_10.stage,8);assert.equal(finished.lessonProgress.records.y1_magia_11.stage,8);
- await p.locator("#lessonDialog header button").tap();await p.locator("#todayClose").tap();await p.locator("#compass").tap();
- assert((await p.locator("#bookPages").innerText()).includes("Clarus: nitidez e observação"));
+ const finished=await story(p);assert(finished.actionDay>=2);assert.equal(finished.actionBlockIndex,2);assert.equal(finished.lessonProgress.records.y1_magia_10.stage,8);assert.equal(finished.lessonProgress.records.y1_magia_11.stage,8);
+ await p.locator("#lessonDialog header button").tap();if(await p.locator("#todayClose").isVisible())await p.locator("#todayClose").tap();await p.locator("#compass").tap();
+ assert((await readVisibleOverview(p)).includes("Clarus: nitidez e observação"));
  await p.locator('[data-grim-tab="spells"]').tap();
  for(const station of PRACTICE_STATIONS.filter(s=>!["aeris_levitas","sphaera","custodia_minor","refectio_minor"].includes(s.spell))){
   const entry=p.locator('.grim-card[data-status="available"]').filter({hasText:station.name});
   assert.equal(await entry.count(),1);assert((await entry.innerText()).includes("Prática disponível"));
  }
  await p.locator("#bookClose").tap();
- await stairs(p,"academic-floor-4",true);
+ // Classroom and supervised practice share the fourth level.
  const before=await p.evaluate(()=>window.__auroraDebug.getPracticeStatus());
  assert.equal(before.length,8);
  const capture=process.env.AURORA_PRACTICE_CAPTURE_DIR;if(capture)await mkdir(capture,{recursive:true});
@@ -104,7 +105,7 @@ try{
  await returnHall(p);assert.equal(await p.evaluate(()=>window.__auroraDebug.getSectorStatus().lastAcademicDisposal.remainingChildren),0);
  assert.deepEqual(await p.evaluate(()=>window.__auroraDebug.getPracticeStatus()),[]);
  await p.reload({waitUntil:"domcontentloaded"});await ready(p,"hall");assert.deepEqual((await story(p)).narrativeProgress.spellPractice,practice);
- await p.locator("#compass").tap();const book=await p.locator("#bookPages").innerText();
+ await p.locator("#compass").tap();const book=await readVisibleOverview(p);
  assert(book.includes("Corrente de ar; após a prática")&&book.includes("Deslocamento leve; procure peças móveis")&&book.includes("Água em pequena escala; examine recipientes"));
  await p.locator("#bookClose").tap();await p.locator("#journeyButton").tap();
  console.log("VENTUS_MOTUS_AQUA_FLAMMA_REAL_TOUCH_TARGETS_VISUAL_RESPONSE_REPEAT_RESOURCE_GATE_PASS",JSON.stringify({drawCalls:perf.drawCalls,lights:perf.activeLights,estimateMiB:perf.estimatedSceneResourceMiB}));
@@ -114,7 +115,7 @@ try{
   const dst=await desktop.newPage();watch(dst);dst.on("dialog",d=>d.accept());await dst.goto(url,{waitUntil:"domcontentloaded"});await ready(dst,"court");
   await dst.locator("#journeyButton").click();await Promise.all([dst.waitForEvent("domcontentloaded"),dst.locator("#saveFile").setInputFiles(file)]);await ready(dst,"hall");
   assert.deepEqual((await story(dst)).lessonProgress,finished.lessonProgress);assert.deepEqual((await story(dst)).narrativeProgress.spellPractice,practice);
-  await dst.locator("#compass").click();assert((await dst.locator("#bookPages").innerText()).includes("Clarus: nitidez e observação"));
+  await dst.locator("#compass").click();assert((await readVisibleOverview(dst)).includes("Clarus: nitidez e observação"));
  }finally{await desktop.close();}
  assert.deepEqual(errors,[]);console.log("MAGIA_Y1_11_CLASSROOM_TOUCH_PROGRESS_ILLUSTRATIONS_RELOAD_CROSS_DEVICE_PASS",isWebKit?"WebKit":"Chromium");
 }finally{await phone.close();await browser.close();}

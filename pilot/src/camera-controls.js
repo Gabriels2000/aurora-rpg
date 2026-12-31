@@ -9,12 +9,12 @@ export function cameraHalfHeight(aspect, interior, zoom=1) {
   return base / clampZoom(Number.isFinite(zoom) ? zoom : 1);
 }
 
-export function mountCameraControls({canvas, button, onZoom, allow=()=>true, nearActive=()=>false, onNearZoom=()=>{}, onLook=()=>{}, zeroReserved=()=>false}) {
+export function mountCameraControls({canvas, button, onZoom, allow=()=>true, allowGesture=()=>true, nearActive=()=>false, onNearZoom=()=>{}, onLook=()=>{}, zeroReserved=()=>false}) {
   let classicScale=1,nearScale=1;
   const currentScale=()=>nearActive()?nearScale:classicScale;
   const touches=new Map();
-  let lastDistance=0;
-  const resetTouches=()=>{for(const id of touches.keys())try{if(canvas.hasPointerCapture?.(id))canvas.releasePointerCapture(id);}catch{}touches.clear();lastDistance=0;};
+  let lastDistance=0,pinchLatched=false;
+  const resetTouches=()=>{for(const id of touches.keys())try{if(canvas.hasPointerCapture?.(id))canvas.releasePointerCapture(id);}catch{}touches.clear();lastDistance=0;pinchLatched=false;};
   function update(value) {
     if (!Number.isFinite(value)) return;
     const next=clampZoom(value);
@@ -34,18 +34,19 @@ export function mountCameraControls({canvas, button, onZoom, allow=()=>true, nea
     return a&&b&&touches.size===2?Math.hypot(a.x-b.x,a.y-b.y):0;
   }
   function down(event) {
-    if (!allow()||(event.pointerType!=="touch"&&!(nearActive()&&event.pointerType==="mouse"&&event.button===0))) return;
+    if (!allow()||!allowGesture()||(event.pointerType!=="touch"&&!(nearActive()&&event.pointerType==="mouse"&&event.button===0))) return;
     touches.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    if(touches.size>1)pinchLatched=true;
     try { canvas.setPointerCapture(event.pointerId); } catch {}
     lastDistance=distance();
   }
   function move(event) {
     if (!touches.has(event.pointerId)) return;
-    if (!allow()) {resetTouches();return;}
+    if (!allow()||!allowGesture()) {resetTouches();return;}
     const before=touches.get(event.pointerId);
     touches.set(event.pointerId,{x:event.clientX,y:event.clientY});
     const nextDistance=distance();
-    if(nearActive()&&touches.size===1){if(event.cancelable)event.preventDefault();onLook(event.clientX-before.x,event.clientY-before.y);}
+    if(nearActive()&&touches.size===1&&!pinchLatched){if(event.cancelable)event.preventDefault();onLook(event.clientX-before.x,event.clientY-before.y);}
     if (nextDistance>1&&lastDistance>1) {
       if (event.cancelable) event.preventDefault();
       update(currentScale()*nextDistance/lastDistance);
@@ -53,10 +54,11 @@ export function mountCameraControls({canvas, button, onZoom, allow=()=>true, nea
     lastDistance=nextDistance;
   }
   function release(event) {
-    if (touches.delete(event.pointerId)) lastDistance=distance();
+    if (touches.delete(event.pointerId)){lastDistance=distance();try{if(canvas.hasPointerCapture?.(event.pointerId))canvas.releasePointerCapture(event.pointerId);}catch{}}
+    if(!touches.size)pinchLatched=false;
   }
   function wheel(event) {
-    if (!allow()||event.ctrlKey||event.metaKey||!Number.isFinite(event.deltaY)) return;
+    if (!allow()||!allowGesture()||event.ctrlKey||event.metaKey||!Number.isFinite(event.deltaY)) return;
     if (event.cancelable) event.preventDefault();
     const px=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?120:1);
     update(currentScale()*Math.exp(-Math.max(-240,Math.min(240,px))*.0016));
@@ -91,6 +93,7 @@ export function mountCameraControls({canvas, button, onZoom, allow=()=>true, nea
   renderLabel();
   return {
     get scale(){return currentScale();},
+    cancelGesture:resetTouches,
     refresh({resetNear=false}={}){resetTouches();if(resetNear)nearScale=1;renderLabel();},
     dispose(){
       for(const [type,listener] of [["pointerdown",down],["pointermove",move],["pointerup",release],["pointercancel",release],["lostpointercapture",release],["wheel",wheel]]) canvas.removeEventListener(type,listener);
@@ -118,7 +121,18 @@ export function mountLote8CameraMenu({controller,canvas,doc=document,win=window,
  label.append(select);
  const note=doc.createElement("p");note.id="cameraNearNote";note.setAttribute("aria-live","polite");
  const anchor=doc.getElementById("cameraZoom");
- if(anchor){anchor.after(button,reset,up,label,note);}else host.append(button,reset,up,label,note);
+ if(anchor){anchor.after(reset,up,label,note);}else host.append(reset,up,label,note);
+ // Terceira pessoa visível no HUD (não enterrada em Opções) + paisagem.
+ const rotate=doc.getElementById("cameraRotate");
+ if(rotate?.parentElement)rotate.after(button);else host.append(button);
+ const landscape=doc.createElement("button");landscape.id="landscapeMode";landscape.type="button";landscape.className="chip";landscape.textContent="Paisagem";
+ landscape.setAttribute("aria-label","Tela cheia em paisagem");
+ landscape.addEventListener("click",async()=>{
+  try{await doc.documentElement.requestFullscreen?.();}catch{}
+  try{await win.screen?.orientation?.lock?.("landscape");}catch{}
+  note.textContent="Paisagem: se não girar, desative o bloqueio de rotação e gire o aparelho.";
+ });
+ button.after(landscape);
  let lastSignature="";
  function refresh(){
   const s=controller.snapshot(),near=s.mode==="near",signature=[near,s.available,s.reason,s.owner,s.transition,s.sensitivity,s.lookUpAvailable].join("|");
@@ -127,7 +141,7 @@ export function mountLote8CameraMenu({controller,canvas,doc=document,win=window,
   button.disabled=!near&&!s.available;button.setAttribute("aria-pressed",String(near));button.setAttribute("title",near?"Voltar à câmera clássica (C)":"Terceira pessoa (C)");
   reset.hidden=!near;up.hidden=!near||!s.lookUpAvailable;label.hidden=!near;
   select.value=String(s.sensitivity);
-  note.textContent=near?"Arraste o cenário para olhar · R recentraliza":s.available?(s.reason==="blocked-no-safe-near-pose"?"Sem espaço seguro para aproximar. Afaste-se da parede.":"Toque para explorar atrás do personagem; arraste para olhar."):"Terceira pessoa indisponível neste ponto. Avance até uma área livre.";
+  note.textContent=near?"Analógico para andar · arraste o cenário para olhar · pinça ajusta zoom · R recentraliza":s.available?(s.reason==="blocked-no-safe-near-pose"?"Sem espaço seguro para aproximar. Afaste-se da parede.":"Toque para explorar atrás do personagem; arraste para olhar."):"Terceira pessoa indisponível neste ponto. Avance até uma área livre.";
   doc.body.classList.toggle("camera-near-mode",near);
   refreshZoom();
  }
@@ -154,5 +168,5 @@ export function mountLote8CameraMenu({controller,canvas,doc=document,win=window,
  button.addEventListener("click",toggle);reset.addEventListener("click",center);up.addEventListener("click",lookUp);select.addEventListener("change",change);
  win.addEventListener("keydown",keyboard);panel?.addEventListener("toggle",onPanel);
  refresh();
- return {refresh,dispose(){win.removeEventListener("keydown",keyboard);panel?.removeEventListener("toggle",onPanel);button.remove();reset.remove();up.remove();label.remove();note.remove();doc.body.classList.remove("camera-near-mode");}};
+ return {refresh,dispose(){win.removeEventListener("keydown",keyboard);panel?.removeEventListener("toggle",onPanel);button.remove();landscape.remove();reset.remove();up.remove();label.remove();note.remove();doc.body.classList.remove("camera-near-mode");}};
 }

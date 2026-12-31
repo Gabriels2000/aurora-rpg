@@ -1,3 +1,17 @@
+import {AERIAL_BRIDGE_ID} from "./aerial-bridge-geometry.js";
+import {aerialBridgeById,aerialBridgePlan,canRestoreAerialBridge,isPhysicalAerialBridge} from "./aerial-bridge.js";
+import {runicFinalRecordsAuthorized} from "./year1-runic-exam.js";
+import {herbologyLateCoherent} from "./year1-herbology-exam.js";
+import {potionLateGate,hasPotionLateProgress} from "./potion-late-lessons.js";
+import {potionExamGrade} from "./year1-potion-exam.js";
+import {historyS2Coherent} from "./year1-history-exam.js";
+import {defenseS2Authorized} from "./year1-defense-exam.js";
+import {rhythmS2RecordsAuthorized} from "./year1-rhythm-exam.js";
+import {astronomyS2Coherent} from "./year1-astronomy-exam.js";
+import {creatureS2Authorized} from "./year1-creature-exam.js";
+import {transfigurationS2RecordsAuthorized} from "./year1-transfiguration-exam.js";
+import {magicWorkshopAuthorized} from "./magic-workshop.js";
+import {runicWorkshopAuthorized} from "./runic-workshop.js";
 import {detentionCoherent} from "./detention.js";
 import {validPlayerName} from "./player-profile.js";
 import {creatureStudyAuthorized} from "./creature-study.js";
@@ -46,7 +60,7 @@ function check(data) {
   requireValid(data.records.every(r=>r===null||r?.version===1));
   const residence=typeof pos?.room==="string"&&pos.room.startsWith("residence-")?residenceById(pos.room):null;
   const academic=academicById(pos?.room),academicState=academicStateFromSave(story,wallet);
-  const bounds=pos?.room===CORUJAL_ID?corujalPlan.bounds:pos?.room===CEREMONY_ID?ceremonyPlan.bounds:academic?academicPlan(academic.id,academicState).bounds:residence?residencePlan(residence.id,story?.housingWing).bounds:pos?.room==="garden"?gardenPlan.bounds:pos?.room===CLOISTER_ID?cloisterPlan.bounds:districtById(pos?.room)?districtById(pos.room).plan.bounds:pos?.room==="hall"?hallPlan.bounds:pos?.room==="court"?{...legacyCourtSaveBounds,maxZ:ARRIVAL_EXTENSION_BOUNDS.maxZ}:null;
+  const bounds=isPhysicalAerialBridge(pos?.room)?aerialBridgePlan(pos.room,academicState)?.bounds:pos?.room===CORUJAL_ID?corujalPlan.bounds:pos?.room===CEREMONY_ID?ceremonyPlan.bounds:academic?academicPlan(academic.id,academicState).bounds:residence?residencePlan(residence.id,story?.housingWing).bounds:pos?.room==="garden"?gardenPlan.bounds:pos?.room===CLOISTER_ID?cloisterPlan.bounds:districtById(pos?.room)?districtById(pos.room).plan.bounds:pos?.room==="hall"?hallPlan.bounds:pos?.room==="court"?{...legacyCourtSaveBounds,maxZ:ARRIVAL_EXTENSION_BOUNDS.maxZ}:null;
   requireValid(bounds&&Number.isFinite(pos?.x)&&Number.isFinite(pos.z)&&pos.x>=bounds.minX&&pos.x<=bounds.maxX&&pos.z>=bounds.minZ&&pos.z<=bounds.maxZ);
   if(pos.room==="court"&&pos.z>legacyCourtSaveBounds.maxZ)requireValid(canRestoreAddedArrivalPosition(pos.x,pos.z));
   requireValid(Number.isInteger(story?.questStep)&&story.questStep>=0&&story.questStep<=6&&typeof story.spellUnlocked==="boolean");
@@ -62,6 +76,7 @@ function check(data) {
     requireValid(typeof story.postCeremonyArrivalPending==="boolean");
     if(story.postCeremonyArrivalPending)requireValid(story.questStep===6&&story.registration===0&&story.ceremonyProgress?.answers?.length===3&&(pos.room==="court"||pos.room==="hall"));
   }
+  if(isPhysicalAerialBridge(pos.room))requireValid(canRestoreAerialBridge(pos.room,pos.x,pos.z,academicState));
   if(pos.room===CORUJAL_ID)requireValid(canRestoreCorujalPosition(academicState,pos.x,pos.z));
   if(pos.room===CEREMONY_ID)requireValid(canRestoreCeremonyPosition(story,pos.x,pos.z));
   if(pos.room==="hall"&&passageThreshold(pos.x,pos.z))requireValid(story.narrativeProgress?.portraitPassage?.open===true&&!hallBlocked(pos.x,pos.z,true));
@@ -81,18 +96,29 @@ function check(data) {
   if(story.arrivalDayClosed||story.calendarProgress!==undefined)requireValid(calendarProgressValid(story.calendarProgress,story,wallet));
   if(story.lessonProgress!==undefined){
     requireValid(isValidLessonProgress(story.lessonProgress));
+    requireValid(!hasPotionLateProgress(story.lessonProgress)||potionLateGate(story.actionDay,potionExamGrade(story.narrativeProgress?.semesterPotionExam,narrativeFacts(story,wallet))));
+    requireValid(herbologyLateCoherent(story.lessonProgress,story.narrativeProgress?.semesterHerbologyExam,narrativeFacts(story,wallet)));
+    requireValid(historyS2Coherent(story.lessonProgress,story.narrativeProgress?.semesterHistoryExam,narrativeFacts(story,wallet)));
+    requireValid(rhythmS2RecordsAuthorized(story.lessonProgress,story.narrativeProgress?.semesterRhythmExam,narrativeFacts(story,wallet)));
+    requireValid(astronomyS2Coherent(story.lessonProgress,story.narrativeProgress?.semesterAstronomyExam,narrativeFacts(story,wallet)));
+    requireValid(runicFinalRecordsAuthorized(story.lessonProgress,story.narrativeProgress?.semesterRunicExam,narrativeFacts(story,wallet)));
+    requireValid(transfigurationS2RecordsAuthorized(story.lessonProgress,story.narrativeProgress?.semesterTransfigurationExam,narrativeFacts(story,wallet)));
     if(Object.keys(story.lessonProgress.records).length)requireValid(story.arrivalDayClosed===true);
   }
   if(story.narrativeProgress!==undefined)
     requireValid(narrativeProgressCoherent(story.narrativeProgress,narrativeFacts(story,wallet)));
   if(story.academicAccess!==undefined)requireValid(isAcademicAccessValid(story.academicAccess,{...story,prepared:wallet?.cutsceneCompleted===true,cutsceneCompleted:wallet?.cutsceneCompleted===true}));
+  requireValid(creatureS2Authorized(story.lessonProgress,story.narrativeProgress?.semesterCreatureExam,narrativeFacts(story,wallet)));
   if(story.lessonProgress?.creatureStudy)requireValid(creatureStudyAuthorized(story.lessonProgress,story.academicAccess?.events));
+  if(story.lessonProgress?.magicWorkshop)requireValid(magicWorkshopAuthorized(story.lessonProgress,story.academicAccess?.events,story.narrativeProgress?.spellPractice,story.narrativeProgress?.castleMagic));
+  if(story.lessonProgress?.runicWorkshop)requireValid(runicWorkshopAuthorized(story.lessonProgress,story.academicAccess?.events));
   if(story.lessonProgress?.visualRhythm)requireValid(visualRhythmAuthorized(story.lessonProgress,story.academicAccess?.events));
   if(story.lessonProgress?.historyStudy)requireValid(historyStudyAuthorized(story.lessonProgress,story.academicAccess?.events));
   if(story.lessonProgress?.herbologyPractice)requireValid(herbologyPracticeAuthorized(story.lessonProgress,story.academicAccess?.events));
   if(story.lessonProgress?.astronomyPractice)requireValid(astronomyPracticeAuthorized(story.lessonProgress,story.academicAccess?.events));
   if(story.lessonProgress?.transfigurationPractice)requireValid(transfigurationPracticeAuthorized(story.lessonProgress,story.academicAccess?.events));
   if(story.lessonProgress?.potionPractice)requireValid(potionPracticeAuthorized(story.lessonProgress,story.academicAccess?.events));
+  requireValid(defenseS2Authorized(story.lessonProgress,story.narrativeProgress?.semesterDefenseExam,narrativeFacts(story,wallet)));
   if(story.lessonProgress?.defensePractice||story.lessonProgress?.defenseContinuation)requireValid(defensePracticeAuthorized(story.lessonProgress,story.academicAccess?.events));
   if(academic)requireValid(canRestoreAcademicPosition(academic.id,pos.x,pos.z,academicState));
   requireValid(isAtriumPortableRecordValid(pos,academicState)&&isAtriumReturnValid(pos,academicState));
@@ -114,7 +140,7 @@ function write(data) {
 }
 function summary(data) {
   const [p,s]=data.records;
-  return (s.selectedHouse||"Sem casa")+" · "+(p.room===CORUJAL_ID?CORUJAL_LABEL:p.room===CEREMONY_ID?CEREMONY_LABEL:academicById(p.room)?.label??residenceById(p.room)?.name??districtById(p.room)?.label??(p.room===CLOISTER_ID?"Claustro dos Arcos":p.room==="garden"?"Jardins":p.room==="hall"?"Térreo":"Pátio"))+" · Jornada "+s.questStep+"/6 · Matrícula "+s.registration+"/5";
+  return (s.selectedHouse||"Sem casa")+" · "+(isPhysicalAerialBridge(p.room)?aerialBridgeById(p.room).label:p.room===CORUJAL_ID?CORUJAL_LABEL:p.room===CEREMONY_ID?CEREMONY_LABEL:academicById(p.room)?.label??residenceById(p.room)?.name??districtById(p.room)?.label??(p.room===CLOISTER_ID?"Claustro dos Arcos":p.room==="garden"?"Jardins":p.room==="hall"?"Térreo":"Pátio"))+" · Jornada "+s.questStep+"/6 · Matrícula "+s.registration+"/5";
 }
 export function mountJourney({flush,freeze}) {
   const el=id=>document.getElementById(id);

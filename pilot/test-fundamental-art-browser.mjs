@@ -74,8 +74,15 @@ try {
  await p.waitForFunction(()=>{const d=window.__auroraDebug,m=d.getCameraModeStatus();return m.mode==="near"&&!m.transition&&d.camera.mode===0;},null,{timeout:25000});
  const near=await snapshot();assert(near.fixtureEnabled);assert.deepEqual(near.position,classic.position);assert.equal(near.name,"Gabriel");
  await premiumCapture(p,"fundamental-art-third-person-1920x1080");shots.push(near);
+ // Genuine approach to the existing forged armillary; nothing is moved
+ // by the test, including the camera. Approach along the free aisle.
+ await realWalk(0,area.z+3.0);await realWalk(-3.25,area.z+3.0);await realWalk(-3.25,area.z-1.0);await realWalk(-3.55,area.z-1.0,.12);
+ await premiumCapture(p,"fundamental-art-forged-instrument-close-1920x1080");shots.push(await snapshot());
+ // Retrace the accessible aisle, avoiding the original central plate and
+ // all 20 protected study benches before the previous movement probe.
+ await realWalk(-3.25,area.z+3.0);await realWalk(0,area.z+3.0);await realWalk(0,area.z+7.95);
  // Same gameplay UI changes move a real actor and do not grant progression.
- await p.keyboard.down("w");try{await p.waitForFunction(before=>{const p=window.__auroraDebug.player.position;return Math.hypot(p.x-before[0],p.z-before[2])>.45},near.position,{timeout:25000});}finally{await p.keyboard.up("w");}
+ const beforeMovement=(await snapshot()).position;await p.keyboard.down("w");try{await p.waitForFunction(before=>{const p=window.__auroraDebug.player.position;return Math.hypot(p.x-before[0],p.z-before[2])>.45},beforeMovement,{timeout:25000});}finally{await p.keyboard.up("w");}
  const moved=await snapshot();assert(moved.position[2]<-45);shots.push(moved);
  // Walk down the open aisle then around the original Aeris pedestal.
  await realWalk(0,area.z+10);await realWalk(12.5,area.z+10);

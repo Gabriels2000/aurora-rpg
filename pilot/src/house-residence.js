@@ -1,3 +1,5 @@
+import {residenceIdentityOrnament,RESIDENCE_IDENTITY} from "./residence-identity.js";
+import {styleColorsFor} from "./aurora-style-cards.js";
 import {residenceCanopy} from "./interior-canopies.js";
 // Three original Academy residences. Geometry and navigation share every
 // structural/furniture footprint; only the active house is instantiated.
@@ -12,13 +14,13 @@ const footprint=(x,z,width,depth)=>rect(x-width/2,x+width/2,z-depth/2,z+depth/2)
 const freeze=(o)=>Object.freeze(o);
 export const houseResidences=freeze([
   freeze({id:"aurora",name:"Casa Aurora",sector:"residence-aurora",wing:"Ala Leste",
-    primary:"#238e91",accent:"#d7b25d",rug:"#234e55",wood:"#6b4531",stone:"#9ca8a4",theme:"sol",
+    primary:styleColorsFor("residence-aurora")[1],accent:styleColorsFor("residence-aurora")[3],rug:"#234e55",wood:styleColorsFor("residence-aurora")[2],stone:styleColorsFor("residence-aurora")[0],theme:"sol",
     common:"Comunal Aurora",dorm:"Dormitório Aurora"}),
   freeze({id:"brumafria",name:"Casa Brumafria",sector:"residence-brumafria",wing:"Ala Oeste",
-    primary:"#2d496b",accent:"#b9ced6",rug:"#30445d",wood:"#584b43",stone:"#91a2ab",theme:"cristal",
+    primary:styleColorsFor("residence-brumafria")[1],accent:styleColorsFor("residence-brumafria")[3],rug:"#30445d",wood:styleColorsFor("residence-brumafria")[2],stone:styleColorsFor("residence-brumafria")[0],theme:"cristal",
     common:"Comunal Brumafria",dorm:"Dormitório Brumafria"}),
   freeze({id:"raizalta",name:"Casa Raizalta",sector:"residence-raizalta",wing:"Ala Sul",
-    primary:"#4b7251",accent:"#d8a45a",rug:"#435847",wood:"#75533a",stone:"#9b9e89",theme:"folha",
+    primary:styleColorsFor("residence-raizalta")[1],accent:styleColorsFor("residence-raizalta")[3],rug:"#435847",wood:styleColorsFor("residence-raizalta")[2],stone:styleColorsFor("residence-raizalta")[0],theme:"folha",
     common:"Comunal Raizalta",dorm:"Dormitório Raizalta"})
 ]);
 
@@ -193,6 +195,16 @@ export function makeHouseResidence(scene,house,wing=null){
     }
     return part(m,MeshBuilder.CreateCylinder("residence-part",{diameter,height,tessellation},scene),x,y,z,rx,0,rz);
   }
+  function poly(m,{pos,faces},x,y,z,ry=0,rz=0){
+    const mesh=new Mesh("residence-identity-sculpture",scene),positions=[],indices=[],normals=[],uvs=[];
+    // Flat facets retain readable silhouette and light. Two-sided planar
+    // ring faces have independent normals; no alpha or double-sided material.
+    for(const f of faces)for(const i of f){positions.push(...pos[i]);indices.push(indices.length);uvs.push(0,0);}
+    VertexData.ComputeNormals(positions,indices,normals);const vd=new VertexData();vd.positions=positions;vd.indices=indices;vd.normals=normals;vd.uvs=uvs;vd.applyToMesh(mesh);
+    return part(m,mesh,x,y,z,0,ry,rz);
+  }
+  const identityObjects=[],identityPalette={wood,lightwood,accent,linen,dark,paper,plant,earth};
+  function identity(x,y,z,large=false){identityObjects.push(residenceIdentityOrnament({box,cylinder,poly,palette:identityPalette,theme:h.theme,x,y,z,large}));}
   function cushion(m,x,y,z,w,h,d){
     const outline=[[-.34,-.5],[.34,-.5],[.5,-.32],[.5,.32],[.34,.5],[-.34,.5],[-.5,.32],[-.5,-.32]];
     const mesh=new Mesh("residence-rounded-cushion",scene),positions=[],uvs=[],indices=[],normals=[];
@@ -392,7 +404,7 @@ export function makeHouseResidence(scene,house,wing=null){
     box(wood,x,.76,z,1.8,.14,.78);
     for(const dx of [-.78,.78])for(const dz of [-.29,.29])box(wood,x+dx,.36,z+dz,.12,.72,.12);
     box(lightwood,x,.58,z+.31,1.56,.22,.10);box(accent,x,.59,z+.38,.13,.045,.03);
-    box(paper,x-.20,.86,z,.58,.04,.35);
+    identity(x-.20,.83,z);
     box(fabric,x+.33,.87,z-.15,.29,.09,.36);
     lamp(x+.63,.84,z-.20);
     box(wood,x,.45,z+.86,.62,.12,.6);
@@ -421,11 +433,8 @@ export function makeHouseResidence(scene,house,wing=null){
   for(const[x,z,w,d]of [[-5.12,2.5,1.48,.74],[5.0,3.2,2.28,1.18]]){
     box(lightwood,x,.78,z,w,.13,d);
     for(const dx of [-w/2+.13,w/2-.13])for(const dz of [-d/2+.13,d/2-.13])box(wood,x+dx,.35,z+dz,.11,.69,.11);
-    box(paper,x-.29,.86,z,.35,.04,.23);
-    box(linen,x-.29,.89,z,.30,.018,.20);
-    box(dark,x-.29,.904,z,.015,.011,.18);
-    lamp(x+.52,.85,z);
-    box(fabric,x+.25,.865,z,.29,.07,.23);
+    if(w>2){identity(x-.16,.845,z,true);lamp(x+.84,.845,z+.21);}
+    else{box(paper,x-.29,.86,z,.35,.04,.23);box(linen,x-.29,.89,z,.30,.018,.20);box(dark,x-.29,.904,z,.015,.011,.18);lamp(x+.52,.85,z);box(fabric,x+.25,.865,z,.29,.07,.23);}
   }
   for(const b of bookcases){
     box(wood,b.x,1.13,b.z,.58,2.26,2.25);
@@ -483,7 +492,7 @@ export function makeHouseResidence(scene,house,wing=null){
     for(const side of [-1,1])box(wood,a.door+side*(a.half+.04),1.22,z,.15,2.44,.30);
     box(accent,a.door,2.49,z,a.half*2+.30,.13,.31);
   }
-  const privateStats=buildPrivateResidenceWing({box,cylinder,cushion,canopy,lamp,motif,palette:{stone,trim,wood,lightwood,fabric,accent,rug,linen,paper,dark}, theme:h.theme},wing);
+  const privateStats=buildPrivateResidenceWing({box,cylinder,cushion,canopy,lamp,motif,identity,palette:{stone,trim,wood,lightwood,fabric,accent,rug,linen,paper,dark}, theme:h.theme},wing);
   for(const [m,parts] of groups){
     if(!parts.length)continue;
     const batch=Mesh.MergeMeshes(parts,true,true);
@@ -492,7 +501,7 @@ export function makeHouseResidence(scene,house,wing=null){
   }
   const privateWing=wingById(wing)?.id??null;
   const stats={house:h.id,rooms:privateWing?4:2,beds:beds.length+privateStats.beds,chests:chests.length+privateStats.chests,
-    desks:desks.length+privateStats.desks,privateWing,privateBeds:privateStats.beds,banners:3,batches:root.getChildMeshes().length,surfaceTextures:surfaces.count};
+    desks:desks.length+privateStats.desks,privateWing,privateBeds:privateStats.beds,banners:3,batches:root.getChildMeshes().length,surfaceTextures:surfaces.count,identity:RESIDENCE_IDENTITY[h.theme].name,identityObjects};
   let disposed=false;
   const upperShell=residenceCanopy(scene,root,h,wallRuns,commonAnnex,dormAnnex,privateResidenceWingPlan(wing));
   return {root,plan:residencePlan(house,wing),stats,updateCanopy:near=>upperShell.update(near),dispose(){

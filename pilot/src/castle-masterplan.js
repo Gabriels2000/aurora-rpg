@@ -1,9 +1,12 @@
+import {AERIAL_BRIDGE_ID} from "./aerial-bridge-geometry.js";
+import {AERIAL_BRIDGES,isPhysicalAerialBridge,aerialBridgeById,aerialBridgePlan,aerialBridgeSourceActor,canEnterAerialBridge} from "./aerial-bridge.js";
+import {SANCTUARY_ID,sanctuaryDef} from "./sanctuary-plan.js";
 import {EXTERIOR_LINKS} from "./exterior-link-routes.js";
 import {HOUSE_PORTALS,housePortalByHouse} from "./house-portals.js";
 import {ATRIUM_RUNTIME_DOORS,ATRIUM_RUNTIME_RETURNS,atriumReturnTarget,canUseAtriumSurface,atriumFirstHeight,atriumFirstLocation} from "./lote8-atrium-runtime.js";
 import {BOTANICAL_RESERVE,MONUMENTAL_BRIDGE,LAKE_LOOKOUT} from "./garden-reserve-plan.js";
 import {CORUJAL_ID,CORUJAL_LABEL,CORUJAL_PARENT,CORUJAL_LINK,corujalPlan,canEnterCorujal} from "./corujal.js";
-import {outdoorDistricts} from "./outdoor-districts.js";
+import {allOutdoorDistricts} from "./outdoor-districts.js";
 import {CEREMONY_ID,CEREMONY_LABEL} from "./ceremony-state.js";
 import {ceremonyPlan} from "./ceremony-room.js";
 import {CLOISTER_ID,cloisterPlan,cloisterGate,cloisterReturn} from "./cloister-court.js";
@@ -59,7 +62,8 @@ export function buildCastleMasterplan({courtyard,academicState,canEnterHall,canE
   const gardenAllowed=canEnterGarden===true;
   add(sector("garden","Jardins e estufas","exterior",gardenPlan,gardenAllowed,[...greenhouses.map(g=>room(g,gardenAllowed,{bounds:null,kind:"anchor"})),...gardenAnnexes.map(r=>room(r,gardenAllowed,{kind:"observatory"})),...gardenTerraces.map(r=>room(r,gardenAllowed,{kind:"terrace"})),room(BOTANICAL_RESERVE,gardenAllowed,{kind:"reserve"}),room({id:"garden-lake-banks",label:"Margens do Lago Ornamental",x:9.4,z:-51.0},gardenAllowed,{bounds:null,kind:"anchor"}),room(MONUMENTAL_BRIDGE,gardenAllowed,{bounds:{minX:-MONUMENTAL_BRIDGE.width/2,maxX:MONUMENTAL_BRIDGE.width/2,minZ:MONUMENTAL_BRIDGE.minZ,maxZ:MONUMENTAL_BRIDGE.maxZ},kind:"bridge"}),room(LAKE_LOOKOUT,gardenAllowed,{bounds:null,kind:"terrace"})],{entry:center(gardenReturn)}));
   add(sector(CLOISTER_ID,"Claustro dos Arcos","exterior",cloisterPlan,canEnterCloister===true,cloisterPlan.rooms.map(r=>room(r,canEnterCloister===true)),{entry:center(cloisterReturn)}));
-  for(const d of outdoorDistricts){const allowed=canEnterDistrict?.(d.id)===true;add(sector(d.id,d.label,"exterior",d.plan,allowed,d.rooms.map(r=>room(r,allowed)),{entry:center(d.ret)}));}
+  for(const d of allOutdoorDistricts){const allowed=canEnterDistrict?.(d.id)===true;add(sector(d.id,d.label,"exterior",d.plan,allowed,d.rooms.map(r=>room(r,allowed)),{entry:center(d.ret)}));}
+  const sanctuaryAllowed=canEnterDistrict?.(SANCTUARY_ID)===true;add(sector(SANCTUARY_ID,sanctuaryDef.label,"annex",sanctuaryDef.plan,sanctuaryAllowed,sanctuaryDef.rooms.map(r=>room(r,sanctuaryAllowed)),{parent:"hall",entry:center(sanctuaryDef.spawn)}));
   for(const h of houseResidences){
     const allowed=canEnterResidence(h.id)===true,assigned=allowed?privateWingFor(h.id):null,p=residencePlan(h.id,assigned);
     const neutral=residencePlan(h.id),rooms=neutral.rooms.map(r=>room(r,allowed));
@@ -86,6 +90,14 @@ export function buildCastleMasterplan({courtyard,academicState,canEnterHall,canE
   }
   const corujalAllowed=canEnterCorujal(academicState);
   add(sector(CORUJAL_ID,CORUJAL_LABEL,"annex",corujalPlan,corujalAllowed,corujalPlan.rooms.map(r=>room(r,corujalAllowed,{height:r.height})),{level:2,parent:CORUJAL_PARENT,entry:center(corujalPlan.entry)}));
+  for(const bridgeDef of AERIAL_BRIDGES.filter(b=>isPhysicalAerialBridge(b.id))){const bridgeId=bridgeDef.id,bridgeAllowed=canEnterAerialBridge(bridgeId,academicState),bridgePlan=aerialBridgePlan(bridgeId,academicState);
+  add(sector(bridgeId,bridgeDef.label,"bridge",bridgePlan,bridgeAllowed,bridgePlan?.rooms.map(r=>room(r,true))??[],{entry:center(bridgePlan?.entry)}));
+  if(bridgeAllowed)for(const [i,e] of [bridgeDef.a,bridgeDef.b].entries()){
+    const source=aerialBridgeSourceActor(bridgeId,e.sector,academicState),end=bridgePlan.ends[i];
+    route(e.sector,bridgeId,source,end,"physical-bridge");
+    route(bridgeId,e.sector,end,source,"physical-bridge");
+  }
+  }
   route(CORUJAL_PARENT,CORUJAL_ID,CORUJAL_LINK,corujalPlan.entry,"orientation-door");
   route(CORUJAL_ID,CORUJAL_PARENT,corujalPlan.anchors["corujal-exit"],CORUJAL_LINK,"return");
   const portal=courtyard?.anchors?.portal&&{...courtyard.anchors.portal,id:"portal"};
@@ -97,7 +109,8 @@ export function buildCastleMasterplan({courtyard,academicState,canEnterHall,canE
   route("garden","court",gardenReturn,gardenGate,"gate");
   route("court",CLOISTER_ID,cloisterGate,cloisterReturn,"gate");
   route(CLOISTER_ID,"court",cloisterReturn,cloisterGate,"gate");
-  for(const d of outdoorDistricts){route(CLOISTER_ID,d.id,d.gate,d.ret,"gate");route(d.id,CLOISTER_ID,d.ret,d.gate,"gate");}
+  for(const d of allOutdoorDistricts){route(d.parent??CLOISTER_ID,d.id,d.gate,d.ret,"gate");route(d.id,d.parent??CLOISTER_ID,d.ret,d.gate,"gate");}
+  route("hall",SANCTUARY_ID,sanctuaryDef.gate,sanctuaryDef.spawn,"gate");route(SANCTUARY_ID,"hall",sanctuaryDef.ret,sanctuaryDef.gate,"return");
   for(const l of EXTERIOR_LINKS)route(l.from.room,l.to.room,l.from,l.to,"exterior-threshold",true,{condition:"Porta física de circulação · passagem pareada"});
   for(const h of houseResidences){
     const p=residencePlan(h.id);

@@ -4,7 +4,7 @@ import {RUNIC_LESSON_IDS,runicPracticeRune} from "./src/runic-continuation-lesso
 import {lessonGesture,evaluateLessonGesture} from "./src/lesson-gesture.js";
 import {applyLessonAction as fixtureAction} from "./test-lesson-gesture-actions.mjs";
 let p={version:1,records:{}},traces=0;
-for(const l of LESSONS.filter(l=>l.subjectId==="caligrafia_runica"&&!RUNIC_LESSON_IDS.includes(l.id)))for(const s of l.stages)for(const id of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order){const r=fixtureAction(p,l.id,{type:s.type==="dialogue"?"continue":"select",id});assert(r.ok,r.message);p=r.progress;}
+for(const l of LESSONS.filter(l=>l.subjectId==="caligrafia_runica"&&Number(l.id.split("_").at(-1))<=5))for(const s of l.stages)for(const id of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order){const r=fixtureAction(p,l.id,{type:s.type==="dialogue"?"continue":"select",id});assert(r.ok,r.message);p=r.progress;}
 const sample=(a,b)=>Array.from({length:20},(_,i)=>a.map((x,j)=>x+(b[j]-x)*i/19));
 for(const id of RUNIC_LESSON_IDS){
  const l=LESSONS.find(l=>l.id===id),rune=runicPracticeRune(id);assert(rune);

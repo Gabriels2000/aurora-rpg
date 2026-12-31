@@ -14,7 +14,7 @@ const board=scene.getMeshByName("observatory-physical-chart"),verts=board.getVer
 let p={version:1,records:{}};
 const act=(id,extra={})=>{const a=layout.actors.find(a=>a.id===id);return applyAstronomyAction(p,{actorId:id,registered:true,events:astronomyAccess.events,room:ASTRONOMY_SECTOR,position:a,layout,isBlocked:blocked,...extra});};
 assert(!act(A.point).changed);
-for(const [i,id] of ASTRONOMY_IDS.entries()){
+for(const [i,id] of ASTRONOMY_IDS.slice(0,8).entries()){
  const l=LESSONS.find(l=>l.id===id);for(const [n,s] of l.stages.entries()){if(n===7)break;for(const action of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order){const r=applyLessonAction(p,id,{type:s.type==="dialogue"?"continue":"select",id:action});assert(r.ok,r.message);p=r.progress;}}
  assert.equal(lessonPhysicalRequirement(p,id).kind,"astronomy");assert(!applyLessonAction(p,id,{type:"select",id:l.stages[7].correct??l.stages[7].order[0]}).changed);world.refresh(p);
  const next=astronomyPracticeView(p,id).next;assert(!act(next,{events:[]}).changed);assert(!act(next,{position:{x:99,z:0}}).changed);

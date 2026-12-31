@@ -33,7 +33,7 @@ export function mountDefensePracticeUI({doc=document,clearInput=()=>{}}={}){
  function open(model,attempt){
   if(dialog.open||!model||typeof attempt!=="function")return false;
   clearInput();pattern=model;onAttempt=attempt;heading.textContent=model.heading??(model.guide?"Voss · guarda didática":"Voss · dissipação de treino");
-  feedback.textContent=model.heading?"Execute o mesmo traçado de proteção na placa autorizada.":model.guide?"Siga o traçado de treino no alvo autorizado.":"Observe o modelo e reproduza o contragesto.";
+  feedback.textContent=model.instruction??(model.heading?"Execute o mesmo traçado de proteção na placa autorizada.":model.guide?"Siga o traçado de treino no alvo autorizado.":"Observe o modelo e reproduza o contragesto.");
   render();dialog.showModal();return true;
  }
  dialog.addEventListener("close",()=>{clearInput();onAttempt=null;pattern=null;body.replaceChildren();});

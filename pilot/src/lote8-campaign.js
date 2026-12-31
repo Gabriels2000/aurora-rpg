@@ -1,3 +1,4 @@
+import {year1Report,year1DepartureDone} from "./year1-departure.js";
 // Derived campaign state: save authority remains the existing game systems.
 // No client-written "missionComplete" switches, rewards, permissions, or clocks.
 import {CAMPAIGN_YEAR,CAMPAIGN_COUNTS,CAMPAIGN_GUIDES} from "./lote8-campaign-content.js";
@@ -20,6 +21,7 @@ function model(story={},wallet={}){
   elowenConsulted:p.research.consulted,researchAuthorized:p.research.authorized,inspected:p.research.inspected,
   aelFound:p.research.runes.includes("ael"),lunFound:p.research.runes.includes("lun"),
   catalogDone:p.fieldNotes?.catalog===true,herbariumObserved:!!p.herbarium,herbariumDraft:["draft","registered"].includes(p.herbarium?.stage),herbariumRegistered:p.herbarium?.stage==="registered",...facts};
+ stages.year1CurriculumReady=p.foundationAssessment?.reported===true&&facts.actionDay>=219&&year1Report(p,facts).ready;stages.year1ReportSigned=!!p.year1Departure?.records.length;stages.year1DepartureDone=year1DepartureDone(p,facts);
  stages.lightReviewLumen=facts.lightReviewCount>=1;stages.lightReviewClarus=facts.lightReviewCount>=2;
  for(const [i,k] of ["runeReviewStarted","runeReviewAel","runeReviewLun","runeReviewMor","finalRuneReviewDone"].entries())stages[k]=(p.translation?.review?.length??0)>i;
  for(const [i,id] of ["competencyMagic","competencyHistory","competencyHerbology","competencyRunic","competencyGuideDone"].entries())stages[id]=(p.castleReview?.guide?.length??0)>i;
@@ -105,8 +107,8 @@ export function campaignView(story,wallet,value=story?.campaignProgress){
    // are catalogue reconciliation, not a delivery certification.
    campaign:{version:1,year:1,counts:CAMPAIGN_COUNTS,focus,record,
     visibleCompleted:shown.filter(x=>x.status==="complete").length,
-    unacknowledged:m.completeChapters.slice(record.acknowledged.length),yearComplete:false,
-    completionNote:"O encerramento anual exige o currículo obrigatório e avaliação final; a investigação parcial não promove o aluno."}};
+    unacknowledged:m.completeChapters.slice(record.acknowledged.length),yearComplete:m.completeChapters.length===CAMPAIGN_COUNTS.chapters&&m.legacy.chapters.at(-1)?.main.some(m=>m.id==="y1_ch12_departure"&&m.status==="complete"),
+    completionNote:"O encerramento anual exige o currículo, as avaliações, o relato da Primeira Luz e o registro com a Diretoria; não é promoção automática."}};
 }
 export function campaignAction(value,story,wallet,action){
  const m=model(story,wallet),record=recover(value,m);

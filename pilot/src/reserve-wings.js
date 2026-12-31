@@ -79,6 +79,15 @@ export function renderWing(wing,{box,cyl,ico,leaf,bench,sign,C}){
  for(let i=-3;i<=3;i++){
    const x=side*24+i*.7;
    box(.2,.21,4.62,x,3.91,-38,C.wood);
-   for(const zz of [-40,-36.1])ico(x,3.94,zz,.99,.53,.90,i%2?C.fern:C.pine);
+   for(const zz of [-40,-36.1]){
+     ico(x,3.94,zz,.99,.53,.90,i%2?C.fern:C.pine);
+     if((i+side)%2===0)continue;
+     const drop=2+Math.abs(i+side)%3;
+     for(let j=0;j<drop;j++){
+       const dx=.083*Math.sin(j*2+i),y=3.63-j*.213;
+       leaf(x+dx,y,zz+.13,i+.6*j,.3,.26,.39,.095,j%2?C.fern:C.leaf);
+       if(j===drop-1)ico(x+dx,y-.19,zz+.13,.15,.23,.14,west?C.bloom:"#cfadf1");
+     }
+   }
  }
 }

@@ -9,7 +9,7 @@ const ready=()=>page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.()
 try{await page.goto(url,{waitUntil:'domcontentloaded'});await ready();await page.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:90000});
  const manifest=await page.evaluate(()=>fetch('/manifest.webmanifest').then(r=>r.json()));assert.equal(manifest.display,'standalone');
  // The first online visit does not claim the explicit offline pack is ready.
- await page.locator('#technicalHudToggle').click();await page.getByRole('button',{name:'Preparar offline',exact:true}).waitFor();
+ await page.locator('#technicalHudToggle').click();await page.locator('[data-settings-tab=display]').click();await page.getByRole('button',{name:'Preparar offline',exact:true}).waitFor();
  assert(await page.getByRole('button',{name:'Preparar offline',exact:true}).isEnabled());
  await page.getByRole('button',{name:'Preparar offline',exact:true}).click();await page.getByRole('button',{name:'Offline preparado',exact:true}).waitFor({timeout:120000});
  const packaged=await page.evaluate(async()=>{const m=await fetch('/offline-manifest.json').then(r=>r.json());const c=await caches.open('aurora-pwa-v1-'+m.version);return {expected:m.entries.length,found:(await Promise.all(m.entries.map(e=>c.match(e.url)))).filter(Boolean).length,bytes:m.packs[0].bytes};});assert.equal(packaged.expected,packaged.found);console.log('OFFLINE_PACK_VERIFIED',packaged);

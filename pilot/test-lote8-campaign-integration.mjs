@@ -61,8 +61,13 @@ assert(main.includes("campaignProgress=emptyCampaignProgress(); academicAccess=e
 // Minimal in-memory DOM executes the actual Chronicle mount/handlers; no layout
 // assertion is inferred from this harness. Preserve existing stable selectors.
 class Element{
- constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.style={};this.attributes={};this.listeners={};this.textContent="";this.hidden=false;this.open=false;}
- append(...nodes){for(const n of nodes){n.parentElement=this;this.children.push(n);}}
+ constructor(tag){this.tag=tag;this.tagName=tag.toUpperCase();this.children=[];this.dataset={};this.style={};this.attributes={};this.listeners={};this.textContent="";this.hidden=false;this.open=false;}
+ append(...nodes){for(const n of nodes){if(n.parentElement)n.parentElement.children=n.parentElement.children.filter(c=>c!==n);n.parentElement=this;this.children.push(n);}}
+ get lastElementChild(){return this.children.at(-1)}
+ get previousElementSibling(){return this.parentElement?.children[this.parentElement.children.indexOf(this)-1]}
+ toggleAttribute(k,on){if(on)this.attributes[k]="";else delete this.attributes[k]}
+ querySelectorAll(sel){assert.equal(sel,"ol.chronicle-task-cards");return search(this,e=>e.tag==="ol"&&e.className==="chronicle-task-cards")}
+ focus(){}
  replaceChildren(...nodes){this.children=[];this.append(...nodes);}
  insertBefore(node,before){node.parentElement=this;this.children.splice(this.children.indexOf(before),0,node);}
  setAttribute(k,v){this.attributes[k]=v;}
@@ -79,6 +84,13 @@ const storyPanel=new Element("div"),hint=new Element("div");hint.id="interactHin
 const agendaParent=new Element("section"),agenda=new Element("section"),today=new Element("ol");today.id="todayAgenda";agenda.append(today);agendaParent.append(agenda);doc.body.append(storyPanel,agendaParent);
 const ui=mountNarrativeUI({doc,campaignSession:session,getView:()=>narrativeView(context.narrativeProgress,narrativeFacts(context.readSnapshot(),wallet)),canOpen:()=>true,clearInput(){}});
 ui.open();assert(ui.dialog.open);
+const scopes=Object.fromEntries(search(ui.dialog,e=>!!e.dataset.chronicleScope).map(b=>[b.dataset.chronicleScope,b]));
+const chapters=()=>search(ui.dialog,e=>!!e.dataset.chapterId);
+assert.equal(chapters().filter(c=>!c.hidden).length,1);assert.equal(chapters().filter(c=>c.open).length,1);
+scopes.year.listeners.click();assert.equal(chapters().filter(c=>!c.hidden).length,12);assert.equal(chapters().filter(c=>!c.hidden&&!("data-paged-out" in c.attributes)).length,6);assert.equal(chapters().filter(c=>c.open).length,0);
+scopes.extras.listeners.click();assert(chapters().filter(c=>!c.hidden).every(c=>c.dataset.hasExtra==="true"));
+scopes.records.listeners.click();assert.equal(chapters().filter(c=>!c.hidden).length,0);assert.equal(doc.getElementById("chronicleRecords").hidden,false);
+scopes.chapter.listeners.click();assert.equal(chapters().filter(c=>!c.hidden).length,1);assert.equal(doc.getElementById("chronicleRecords").hidden,true);
 const chapter3=search(ui.dialog,e=>e.dataset.chapterId==="y1_ch03")[0];assert.equal(chapter3.dataset.state,"locked");assert(!words(chapter3).includes("medalhão"));
 const glyph=search(ui.dialog,e=>e.dataset.missionId==="y1_ch03_glyph")[0];assert.equal(glyph.dataset.state,"locked");assert.equal(glyph.dataset.uiState,"locked");
 assert(!words(glyph).includes("Clarus"));

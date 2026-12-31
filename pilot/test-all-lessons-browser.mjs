@@ -1,5 +1,7 @@
+import {openPresentLesson} from "./teaching-test-helpers.mjs";
+import {openLessonCard,revealLessonCard} from "./test-paged-ui-helpers.mjs";
 import {verifiedPotionCheckpoint,potionAcademicAccess} from "./test-potion-lab-fixture.mjs";
-import {tapLessonAction} from "./lesson-test-actions.mjs";
+import {tapIncorrectLessonAction,tapLessonAction} from "./lesson-test-actions.mjs";
 // Menu-capable lessons through actual DOM gestures. Defense, Transfiguração and Poções 02 have dedicated room-space browser tests. No mastery in fixture,
 // no debug advancement, no direct action calls, no delay-only readiness gates.
 import assert from "node:assert/strict";
@@ -21,9 +23,9 @@ async function ready(){
  await waitMovementReady(page);
 }
 async function open(id){
- await ready();await page.locator("#todayToggle").tap();await page.locator("#lessonOpen").tap();
+ await ready();await page.locator("#todayToggle").tap();await page.locator("[data-today-scope=lessons]").tap();await page.locator("#lessonOpen").tap();
  await page.locator("#lessonDialog[open]").waitFor({state:"visible"});
- if(id)await page.locator("#lessonDialog [data-lesson-id='"+id+"']").tap();
+ if(id)await openLessonCard(page,"#lessonDialog [data-lesson-id='"+id+"']","tap");
 }
 try{
  await page.addInitScript(({physical,access})=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"hall",x:0,z:-15.7}));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({version:1,questStep:6,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],registration:5,actionDay:2,actionBlockIndex:0,arrivalDayClosed:true,academicAccess:access,lessonProgress:physical}));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]}));},{physical:verifiedPotionCheckpoint(),access:potionAcademicAccess});
@@ -32,7 +34,7 @@ try{
  assert.equal(Object.keys((await save()).lessonProgress?.records??{}).length,1);
  for(const l of LESSONS.filter(l=>l.prerequisites.length))assert(await page.locator("#lessonDialog [data-lesson-id='"+l.id+"']").isDisabled(),"prerequisite must initially block "+l.id);
  for(const [idx,l] of menuLessons.entries()){
-  const available=page.locator("#lessonDialog [data-lesson-id='"+l.id+"']");assert(!(await available.isDisabled()),l.id+" must unlock through actual prerequisites");await available.tap();
+  await openPresentLesson(page,l.id);
   let reloadVerified=false;
   const start=Date.now();
   for(const [n,s] of [...l.stages.entries()].slice(lessonRecord((await save()).lessonProgress,l.id).stage)){
@@ -40,19 +42,19 @@ try{
    if(s.type==="dialogue"){await tap("continue");continue;}
    const ids=s.type==="choice"?[s.correct]:s.order;
    const wrong=s.options.find(o=>o.id!==ids[0]);
-   if(wrong){const before=lessonRecord((await save()).lessonProgress??{version:1,records:{}},l.id);await tap(wrong.id);const after=lessonRecord((await save()).lessonProgress,l.id);assert.equal(after.stage,before.stage);assert.equal(after.step,before.step);assert(after.mistakes>before.mistakes);}
+   if(wrong){const before=lessonRecord((await save()).lessonProgress??{version:1,records:{}},l.id);await tapIncorrectLessonAction(page,l.id,ids[0],wrong.id,before.mistakes);const after=lessonRecord((await save()).lessonProgress,l.id);assert.equal(after.stage,before.stage);assert.equal(after.step,before.step);assert(after.mistakes>before.mistakes);}
    for(const [j,id] of ids.entries()){
     await tap(id);
     if(idx===19&&ids.length>1&&j===0&&!reloadVerified){
      const before=lessonRecord((await save()).lessonProgress,l.id);assert.equal(before.step,1);
-     await page.reload({waitUntil:"domcontentloaded"});await open(l.id);
+     await page.reload({waitUntil:"domcontentloaded"});await openPresentLesson(page,l.id);
      assert.equal(lessonRecord((await save()).lessonProgress,l.id).step,1);
      await stage(n);reloadVerified=true;
     }
    }
   }
   const progress=(await save()).lessonProgress;assert(isValidLessonProgress(progress));assert(lessonRecord(progress,l.id).completed,l.id+" not actually completed");
-  console.log("ALL_LESSONS_REAL_UI_MASTERY",l.id,Date.now()-start);if(idx<menuLessons.length-1)await tap("back");
+  console.log("ALL_LESSONS_REAL_UI_MASTERY",l.id,Date.now()-start);
  }
  const progress=(await save()).lessonProgress;assert.equal(Object.keys(progress.records).length,menuLessons.length);for(const l of menuLessons)assert(lessonRecord(progress,l.id).completed);
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log("MENU_LESSONS_REAL_TOUCH_MASTERY_AND_PERSISTENCE_PASS",useWebKit?"WebKit":"Chromium");

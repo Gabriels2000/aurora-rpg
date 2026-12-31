@@ -135,7 +135,8 @@
       "file": "pilot/public/assets/aurora_academy_courtyard.glb",
       "modifications": [
         "arte procedural original no Blender 4.2.9 conforme pipeline; export GLB; metadado do arquivo declara glTF-Transform v4.5.1; KHR_mesh_quantization; sem EXT_meshopt_compression",
-        "Pátio: AO baked/18 imagens WebP incorporadas; protagonista: paleta PNG/rig/animações"
+        "Pátio: AO baked/18 imagens WebP incorporadas; protagonista: paleta PNG/rig/animações",
+        "Pátio: relevo do mosaico do limiar rebaixado por transformação local de posições/normais; esmalte verde-petróleo mate e sem emissão; UV, índices e imagens originais intactos"
       ],
       "attribution": "Autoria do projeto; não atribuir a pacote terceiro. Art output distinto da licença GPL da ferramenta/script.",
       "sectors": [
@@ -143,8 +144,8 @@
         "Elowen no pátio"
       ],
       "status": "local",
-      "bytes": 2474568,
-      "sha256": "fe33c6b5c988acf4e39cc0c5c1a887bf795a26aa2213371fd1e2f97a329cfb45",
+      "bytes": 2474528,
+      "sha256": "57878a3dac67a239763406d07e81b874420a9273f1d1651f07dd50a7b72ad631",
       "triangles": 42244,
       "primitives": 18,
       "materials": 18,
@@ -246,15 +247,15 @@
       "file": "pilot/public/assets/aurora_protagonist_rig.glb",
       "modifications": [
         "arte procedural original no Blender 4.2.9 conforme pipeline; export GLB; metadado do arquivo declara glTF-Transform v4.5.1; KHR_mesh_quantization; sem EXT_meshopt_compression",
-        "Paleta PNG e animações Idle/Walk/CastLume"
+        "Atlas PNG original 368², UV1 adicional e amostragem linear/mipmap; rig, UV0, geometria e animações Idle/Walk/CastLume conservados byte a byte"
       ],
       "attribution": "Autoria do projeto; não atribuir a pacote terceiro. Art output distinto da licença GPL da ferramenta/script.",
       "sectors": [
         "Protagonista em todos os setores"
       ],
       "status": "local",
-      "bytes": 421416,
-      "sha256": "ba33ae088ec97325c138fb5edf46950e49cd1d1af0e5bcc4c06535247f6e7963",
+      "bytes": 482728,
+      "sha256": "4e44347cd6aac72169ae1c88f8c3289c695e56912cae625026df9ac0a45f344b",
       "triangles": 16940,
       "primitives": 38,
       "materials": 5,
@@ -269,7 +270,7 @@
       ],
       "embeddedImages": [
         {
-          "name": "PaletteBaseColor",
+          "name": "AuroraHandPaintedAtlas",
           "mimeType": "image/png"
         }
       ],
@@ -686,6 +687,31 @@
       "bytes": 5930,
       "sha256": "ff4066d87146a75fc53b1b9e64ee2159ad135d759ec7811a182eebc19d5bb8c0",
       "externalBytes": 0
+    },
+    {
+      "id": "aurora:original-ui-still-lifes-20261230",
+      "author": "Academia Aurora RPG · Dot",
+      "sourceUrl": "local://pilot/scripts/render-academic-ui-art.py",
+      "license": "Arte original produzida para uso no projeto Aurora RPG",
+      "acquisition": {
+        "method": "Geometria original Blender local + conversão local WebP",
+        "obtainedDate": "2026-12-30",
+        "auditDate": "2026-12-30",
+        "evidence": "Hashes dos 16 renders em docs/ui-art-original.json; imagens simbólicas, não capturas de gameplay."
+      },
+      "modifications": [
+        "Render 320×320 RGBA, Cycles 40 amostras e 2 threads; WebP qualidade adaptativa"
+      ],
+      "attribution": "Arte original Aurora, sem recursos externos.",
+      "sectors": [
+        "HUD · Grimório, Narrativa e Atlas"
+      ],
+      "status": "local-procedural",
+      "sourceFiles": [
+        "pilot/scripts/render-academic-ui-art.py",
+        "pilot/scripts/pack-academic-ui-art.py",
+        "docs/ui-art-original.json"
+      ]
     }
   ],
   "recommendedSpecificResources": [

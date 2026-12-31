@@ -1,7 +1,7 @@
 // Defense 10: activated after the real Defense 09 touchscreen gate passed.
 // This controller owns ephemeral selection and bounded visual display;
 // the world/lesson engine owns permission, gesture, persistence, and mastery.
-import {Color3,MeshBuilder,StandardMaterial,TransformNode} from "@babylonjs/core";
+import {Color3,Mesh,MeshBuilder,StandardMaterial,TransformNode,Vector3} from "@babylonjs/core";
 export const DEFENSE_DISSIPATIO_LESSON=Object.freeze({
   "id": "y1_defesa_mistica_10",
   "subjectId": "defesa_mistica",
@@ -224,12 +224,26 @@ export function createDissipatioDisplay(scene,parent=null){
  bind(MeshBuilder.CreateTorus("Borda protegida",{diameter:.50,thickness:.042,tessellation:16},scene),brass,0,.18,0);
  const protectedMarkers=[-.19,.19].map(x=>bind(MeshBuilder.CreateBox("Marca protegida",{size:.08},scene),brass,x,.21,0));
  const fragments=Array.from({length:3},(_,i)=>{const a=i*Math.PI*2/3;return bind(MeshBuilder.CreatePolyhedron("Eco didático",{type:1,size:.132},scene),pale,Math.cos(a)*.13,.27+(i%2)*.05,Math.sin(a)*.13);});
+ // Original local visual field: one reusable batch, never a world spell or
+ // a new authority. The protected brass markers are excluded from all movement.
+ const fieldMaterial=mk("Dissipatio · filigrana espectral","#b9eff0",.84,.85);fieldMaterial.disableLighting=true;
+ const pieces=[];
+ for(let i=0;i<9;i++){
+  const a=i*Math.PI*2/9,points=Array.from({length:5},(_,j)=>{const angle=a+.07+j*.12;return new Vector3(Math.cos(angle)*.225,.045*Math.sin(j/4*Math.PI),Math.sin(angle)*.225);});
+  const line=MeshBuilder.CreateTube("Arco de dissolução",{path:points,radius:.014,tessellation:5,cap:Mesh.NO_CAP},scene);pieces.push(line);
+  const gem=MeshBuilder.CreatePolyhedron("Faísca residual",{type:1,size:.026},scene);gem.position.set(Math.cos(a)*.285,.045,Math.sin(a)*.285);gem.scaling.set(.6,1.4,.6);pieces.push(gem);
+ }
+ const field=Mesh.MergeMeshes(pieces,true,true);field.name="Dissipatio · coroa de ecos em dispersão";field.parent=root;field.material=fieldMaterial;field.isPickable=false;field.setEnabled(false);
+ const fragmentPositions=fragments.map(f=>f.position.clone());
+ const resetFragments=()=>fragments.forEach((f,i)=>{f.position.copyFrom(fragmentPositions[i]);f.rotation.setAll(0);});
  let start=null,finished=false;
  return freeze({
   root,
-  begin(receipt,now){if(!verifiedDissipatioSelection(receipt)||!Number.isFinite(now))return false;start=now;finished=false;for(const f of fragments){f.visibility=1;f.scaling.setAll(1);}return true;},
-  update(now){if(start===null)return;const t=Math.max(0,Math.min(1,(now-start)/1100)),e=t*t*(3-2*t);fragments.forEach((f,i)=>{const a=Math.max(0,1-Math.max(0,(e-i*.12)/(1-i*.12)));f.visibility=a;f.scaling.setAll(Math.max(.015,a));});if(t===1){start=null;finished=true;}},
-  restoreCleared(cleared){start=null;finished=cleared===true;for(const f of fragments){f.visibility=finished?0:1;f.scaling.setAll(finished?.015:1);}},
+  begin(receipt,now){if(!verifiedDissipatioSelection(receipt)||!Number.isFinite(now))return false;start=now;finished=false;resetFragments();field.setEnabled(true);field.position.set(0,.29,0);field.scaling.setAll(.5);field.rotation.setAll(0);fieldMaterial.alpha=.1;for(const f of fragments){f.visibility=1;f.scaling.setAll(1);}return true;},
+  update(now){if(start===null)return;const t=Math.max(0,Math.min(1,(now-start)/1100)),e=t*t*(3-2*t);fragments.forEach((f,i)=>{const a=Math.max(0,1-Math.max(0,(e-i*.12)/(1-i*.12))),origin=fragmentPositions[i];f.visibility=a;f.scaling.setAll(Math.max(.015,a));f.position.set(origin.x*(1+.55*e),origin.y+.14*Math.sin(Math.PI*t),origin.z*(1+.55*e));f.rotation.set(e*1.4,e*2.2+i*.2,e*.8);});
+  const envelope=Math.sin(Math.PI*t);fieldMaterial.alpha=.84*envelope;field.scaling.setAll(.54+e*.76);field.position.y=.29+.16*e;field.rotation.y=e*1.7;
+  if(t===1){start=null;finished=true;field.setEnabled(false);fieldMaterial.alpha=0;}},
+  restoreCleared(cleared){start=null;finished=cleared===true;field.setEnabled(false);fieldMaterial.alpha=0;resetFragments();for(const f of fragments){f.visibility=finished?0:1;f.scaling.setAll(finished?.015:1);}},
   status:()=>({finished,remaining:fragments.reduce((n,f)=>n+f.visibility,0),protectedMarkers:protectedMarkers.filter(m=>m.visibility===1&&m.isEnabled()).length}),
   dispose(){root.dispose(false,false);for(const m of materials)m.dispose();}
  });

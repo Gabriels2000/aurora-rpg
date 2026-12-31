@@ -9,7 +9,7 @@ import {narrativeFacts,narrativeProgressCoherent,normalizeNarrativeProgress,narr
 import {campaignView,campaignAction,CAMPAIGN_COUNTS} from "./src/lote8-campaign.js";
 import {validatePortableJourney} from "./src/journey.js";
 const f=historyReviewFixture(),{story,wallet,position}=f,p=story.narrativeProgress,facts=narrativeFacts(story,wallet),plan=academicPlan(REVIEW_SECTOR,f.state),blocked=(x,z)=>academicBlocked(REVIEW_SECTOR,x,z,plan),layout=historyReviewLayout(plan,blocked),[architect,hypothesis,sol]=layout.cardActors,[observed,written,maybe]=layout.slotActors,confirm=layout.confirm;
-assert.equal(layout.actors.length,7);assert.equal(CAMPAIGN_COUNTS.structured,59);assert(reviewEligible(p,facts));assert(!reviewEligible(p,{...facts,accessEvents:["orientation-first-year"]}));assert(!reviewEligible({...p,historyInvestigation:undefined},facts));
+assert.equal(layout.actors.length,7);assert.equal(CAMPAIGN_COUNTS.structured,60);assert(reviewEligible(p,facts));assert(!reviewEligible(p,{...facts,accessEvents:["orientation-first-year"]}));assert(!reviewEligible({...p,historyInvestigation:undefined},facts));
 for(const a of layout.actors){assert(!blocked(a.x,a.z));assert.equal(academicLocation(REVIEW_SECTOR,a.x,a.z,plan).id,"mezanino_leitura");}
 assert(clearGuideSegment(architect,maybe,blocked));const route=[maybe,{x:8.1,z:maybe.z},{x:8.1,z:confirm.z},confirm];assert(route.slice(1).every((q,i)=>clearGuideSegment(route[i],q,blocked)));
 const e=new NullEngine(),scene=new Scene(e),parent=new TransformNode("test",scene),world=mountHistoryReview(scene,parent,layout);assert.equal(world.root.getChildMeshes().length,5);assert.equal(scene.lights.length,0);assert.equal(scene.textures.length,0);

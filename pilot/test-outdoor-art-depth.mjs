@@ -28,6 +28,6 @@ for(const [id,create] of [...outdoorDistricts.map(d=>[d.id,()=>makeOutdoorDistri
  results.push({id,broadTopTriangles:matches.length,stats:sector.stats});sector.dispose();assert.equal(scene.meshes.length,0);
 }
 const court=makeCastleExterior(scene,{sector:"court"}),garden=makeCastleExterior(scene,{sector:"garden"}),tris=s=>s.batches.reduce((n,m)=>n+m.getTotalIndices()/3,0);
-assert.equal(tris(court),2197);assert.equal(tris(garden),1561);assert(tris(garden)<tris(court)*.75);assert.equal(court.batches.length,2);assert.equal(garden.batches.length,2);
+assert.equal(tris(court),2184);assert.equal(tris(garden),1587);assert(tris(garden)<tris(court)*.75);assert.equal(court.batches.length,2);assert.equal(garden.batches.length,2);
 results.push({court:tris(court),distant:tris(garden),bounds:court.bounds});court.dispose();garden.dispose();scene.dispose();engine.dispose();
 console.log("OUTDOOR_ART_REAL_GEOMETRY_NO_COPLANAR_LAWN_DEPTH_FIGHT_SHARED_LOD_BUDGET_PASS",JSON.stringify(results));

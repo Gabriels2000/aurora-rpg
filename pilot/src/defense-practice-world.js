@@ -1,6 +1,7 @@
+import {defenseExamActors} from "./year1-defense-exam.js";
 import {createDissipatioDisplay} from "./defense-dissipatio-foundation.js";
 import {academicBlocked} from "./academic-sectors.js";
-import {DEFENSE_IDENTIFY,DEFENSE_STANCE,DEFENSE_PROTECTION,DEFENSE_LUMEN,DEFENSE_CLARUS,DEFENSE_AIM,DEFENSE_BARRIER,DEFENSE_INTENSITY,DEFENSE_DISSIPATIO,DEFENSE_REVIEW,defenseReviewView,activeDefenseContinuation,defenseContinuationLayout,defenseContinuationActors,defenseContinuationView} from "./defense-continuation.js";
+import {DEFENSE_IDENTIFY,DEFENSE_STANCE,DEFENSE_PROTECTION,DEFENSE_LUMEN,DEFENSE_CLARUS,DEFENSE_AIM,DEFENSE_BARRIER,DEFENSE_INTENSITY,DEFENSE_DISSIPATIO,DEFENSE_DEFLECT,DEFENSE_OBJECT,DEFENSE_RECOVER,DEFENSE_CIRCUIT,DEFENSE_S2_IDS,defenseLaterSpec,DEFENSE_REVIEW,defenseReviewView,activeDefenseContinuation,defenseContinuationLayout,defenseContinuationActors,defenseContinuationView} from "./defense-continuation.js";
 // Real supervised apparatus occupying the existing Sala de Defesa tables.
 // Local vertex-colored geometry, shared materials, no dynamic lights/texture/
 // combat logic. The glyphs and simulated manifestation reactions are original.
@@ -65,7 +66,7 @@ export function mountDefensePractice(scene,parent,plan,{reducedMotion=false}={})
    const m=MeshBuilder.CreateBox("Defesa · segmento de contorno",{width:Math.hypot(bx-ax,by-ay)+.026,height:.032,depth:.033},scene);m.position.set((ax+bx)/2,(ay+by)/2,0);m.rotation.z=Math.atan2(by-ay,bx-ax);bars.push(m);}
   if(bars.length){const m=bind(Mesh.MergeMeshes(bars,true,true),wardMat);m.name="Defesa · barreira pedagógica "+key;m.position.set(fixture.x,fixture.h+.43,fixture.z);m.setEnabled(false);barriers[key]=m;}
  }
- let step=0,started=0,activeAction=null,continuationMode=null,continuationState=null,markVisible=false,markMesh=demoRing,continuedActors=null,barrierTween=null;
+ let step=0,started=0,activeAction=null,continuationMode=null,continuationState=null,markVisible=false,markMesh=demoRing,continuedActors=null,barrierTween=null,laterTween=null,laterState={};
  const committed=()=>{demoRing.setEnabled(step>=1);wardRing.setEnabled(step>=3);counterRing.setEnabled(step>=5);ward.material=step>=3?teal:amber;counter.material=step>=5?teal:amber;counter.scaling.setAll(step>=5?.58:1);cue.material=step>=2?teal:amber;nextCue.material=step>=4?teal:amber;demo.material=step>=6?teal:amber;};
  function refreshInscriptions(progress){
   const colors=originalGlyphColors.slice(),r=progress?.defenseContinuation??{};
@@ -116,7 +117,32 @@ markVisible=false;markMesh=demoRing;refreshInscriptions(progress);
   // Preserve the completed model through reload even after the lesson closes.
   if((!continuationMode||continuationMode===DEFENSE_REVIEW)&&(progress?.defenseContinuation?.barrier??0)===3){demoRing.setEnabled(false);wardRing.setEnabled(false);barriers.demo?.setEnabled(true);barriers.ward?.setEnabled(true);}
  }
- function refresh(progress){pendingInscription=null;barrierTween=null;counterRing.rotation.x=0;wardRing.rotation.y=0;demoRing.position.y=layout.demo.h+.43;step=defensePracticeView(progress).step;activeAction=null;for(const m of [demo,cue,ward,nextCue,counter,demoRing,wardRing,counterRing])m.scaling.setAll(1);committed();configureContinuation(progress);}
+ function configureLater(exam){
+  laterTween=null;laterState={};
+  const examining=exam?.state==="practice",spec=examining?exam:defenseLaterSpec(continuationMode);if(!spec)return;
+  if(examining){continuationMode="defense-exam";continuationState=exam;continuedActors=defenseExamActors(continuationLayout);for(const b of Object.values(barriers)){b.setEnabled(false);b.scaling.setAll(1);}counterRing.setEnabled(false);}
+  demoRing.setEnabled(false);wardRing.setEnabled(false);markVisible=false;markMesh=counterRing;
+  const fixtureFor=key=>key==="demo"?layout.demo:layout.ward,meshFor=key=>key==="demo"?demo:ward;
+  for(const key of ["demo","ward"]){const f=fixtureFor(key),m=meshFor(key);m.position.set(f.x,f.h+.43,f.z);m.scaling.setAll(1);m.material=amber;laterState[key]="neutral";}
+  if(continuationMode===DEFENSE_S2_IDS[2]){demo.scaling.setAll(.60);laterState.demo="residual";}
+  if(continuationMode===DEFENSE_S2_IDS[3]){ward.position.x+=.34;laterState.ward="displaced";}
+  if(continuationMode===DEFENSE_S2_IDS[4]||continuationMode===DEFENSE_S2_IDS[11]){demo.position.y+=.22;laterState.demo="misaligned";}
+  if(continuationMode===DEFENSE_S2_IDS[8]||examining&&exam.caseId==="s2-illusion"){demo.position.y+=.18;demo.scaling.setAll(.75);laterState.demo="illusion";}
+  if(continuationMode===DEFENSE_S2_IDS[12]||examining&&exam.caseId==="s2-recover"){ward.position.x+=.34;laterState.ward="displaced";}
+  for(const task of spec.items.slice(0,continuationState.step)){
+   const f=fixtureFor(task.fixture),m=meshFor(task.fixture);
+   if(task.kind==="deflect"){m.position.set(f.x+(task.fixture==="demo"?-.48:.48),f.h+.60,f.z+.22);m.material=amber;barriers[task.fixture]?.setEnabled(true);laterState[task.fixture]="deflected";}
+   if(task.kind==="interrupt"){m.scaling.setAll(.38);m.material=teal;laterState[task.fixture]="interrupted";}
+   if(task.kind==="move"){m.position.set(f.x+.44,f.h+.43,f.z+.16);m.material=teal;laterState[task.fixture]="moved";}
+   if(task.kind==="dispel"){m.position.set(f.x,f.h+.61,f.z);m.scaling.setAll(.025);m.material=teal;laterState[task.fixture]="dispelled";}
+   if(task.kind==="dissipate"){m.scaling.setAll(.10);m.material=teal;laterState[task.fixture]="dissipated";}
+   if(task.kind==="restore"||task.kind==="stabilize"){m.position.set(f.x,f.h+.43,f.z);m.material=teal;if(task.kind==="stabilize"&&task.pattern)barriers[task.fixture]?.setEnabled(true);laterState[task.fixture]=task.kind==="restore"?"restored":"stable";}
+   if(task.kind==="protect"){m.scaling.setAll(1);m.material=teal;barriers[task.fixture]?.setEnabled(true);laterState[task.fixture]="protected";}
+  }
+  const next=(examining?continuedActors:continuationLayout?.laterActors)?.find(a=>a.id===continuationState.next&&a.target);
+  if(next){markMesh.position.set(next.x,.075,next.z);markMesh.rotation.set(0,0,0);markMesh.scaling.setAll(1.05/.64);markMesh.setEnabled(true);markVisible=true;}
+ }
+ function refresh(progress,exam){pendingInscription=null;barrierTween=null;laterTween=null;demo.position.set(layout.demo.x,layout.demo.h+.43,layout.demo.z);ward.position.set(layout.ward.x,layout.ward.h+.43,layout.ward.z);counterRing.rotation.x=0;wardRing.rotation.y=0;demoRing.position.y=layout.demo.h+.43;step=defensePracticeView(progress).step;activeAction=null;for(const m of [demo,cue,ward,nextCue,counter,demoRing,wardRing,counterRing])m.scaling.setAll(1);committed();configureContinuation(progress);configureLater(exam);}
  function animateInscription(prior,next,spell){
   if(!["lumen","clarus"].includes(spell))return;
   pendingInscription={next,spell};refreshInscriptions(prior);
@@ -127,6 +153,20 @@ markVisible=false;markMesh=demoRing;refreshInscriptions(progress);
   refreshInscriptions(pendingInscription.next);pendingInscription=null;
  }
  function animateBarrier(result,now=performance.now()){
+  if(result?.ok&&result.laterEffect&&["deflect","protect","interrupt","dissipate","restore","stabilize","move","dispel"].includes(result.laterEffect)){
+   if(reducedMotion)return;
+   const f=result.fixture==="demo"?layout.demo:layout.ward,m=result.fixture==="demo"?demo:ward;
+   const kind=result.laterEffect,end=m.position.clone(),scale=m.scaling.x;laterTween={kind,m,f,end,scale,start:now,key:result.fixture};
+   if(kind==="deflect"){m.position.set(f.x,f.h+.43,f.z-.36);m.scaling.setAll(.8);}
+   else if(kind==="interrupt")m.scaling.setAll(1);
+   else if(kind==="dissipate")m.scaling.setAll(.60);
+   else if(kind==="move")m.position.set(f.x,f.h+.43,f.z);
+   else if(kind==="dispel")m.scaling.setAll(.75);
+   else if(kind==="restore")m.position.x+=.34;
+   else if(kind==="stabilize")m.position.y+=.22;
+   else if(kind==="protect"){barriers[result.fixture]?.scaling.set(.10,.10,1);}
+   return;
+  }
   const mesh=barriers[result?.barrierFormation];if(!result?.ok||!mesh||!mesh.isEnabled()||reducedMotion)return;
   barrierTween={mesh,start:now,target:result.intensityScale??1};mesh.scaling.set(.10,.10,1);
  }
@@ -134,8 +174,28 @@ markVisible=false;markMesh=demoRing;refreshInscriptions(progress);
  function update(now){
   dissipatioDisplay?.update(now);
   const phase=reducedMotion?0:now*.003;
-  for(const [m,locked,offset] of [[demo,step>=6,0],[cue,step>=2&&continuationMode!==DEFENSE_IDENTIFY,1],[ward,step>=3,2],[nextCue,step>=4,3],[counter,step>=5,4]]){
+  for(const [m,locked,offset] of [[demo,step>=6,0],[cue,step>=2&&continuationMode!==DEFENSE_IDENTIFY&&continuationMode!==DEFENSE_S2_IDS[0],1],[ward,step>=3,2],[nextCue,step>=4,3],[counter,step>=5,4]]){
+   if(m===demo&&laterState.demo||m===ward&&laterState.ward)continue;
    if(!locked){m.scaling.setAll(1+Math.sin(phase+offset)*.12);if(!reducedMotion)m.rotation.y=phase*.55+offset;}else if(m!==counter)m.scaling.setAll(1);
+  }
+  if(!laterTween){for(const [m,key] of [[demo,"demo"],[ward,"ward"]]){if(laterState[key]==="interrupted")m.scaling.setAll(.38);else if(laterState[key]==="dissipated")m.scaling.setAll(.10);else if(laterState[key]==="dispelled")m.scaling.setAll(.025);else if(laterState[key]==="illusion")m.scaling.setAll(.75);else if(laterState[key]==="residual")m.scaling.setAll(reducedMotion?.60:.60+.07*Math.sin(now*.008));}}
+  if(!laterTween&&(continuationMode===DEFENSE_RECOVER||continuationMode==="defense-exam"&&continuationState.caseId==="recovery")&&continuationState.step===0&&!reducedMotion)demo.scaling.setAll(.74+.20*Math.sin(now*.008));
+  if(laterTween){const b=laterTween,t=ease((now-b.start)/1100),m=b.m;
+   if(b.kind==="deflect"){
+    // Visible incoming motion toward the closed outline, then a curved
+    // lateral departure around the intact object. Same existing crystal.
+    const sign=b.key==="demo"?-1:1;
+    if(t<.45){m.position.set(b.f.x,b.f.h+.43,b.f.z-.36+.36*(t/.45));}
+    else{const r=(t-.45)/.55;m.position.set(b.f.x+sign*.48*r,b.f.h+.43+.17*r+.10*Math.sin(Math.PI*r),b.f.z+.22*r);}
+    m.scaling.setAll(.82+.18*t);
+   }else if(b.kind==="interrupt")m.scaling.setAll(1-.62*t);
+   else if(b.kind==="dissipate")m.scaling.setAll(.60-.50*t);
+   else if(b.kind==="dispel")m.scaling.setAll(.75-.725*t);
+   else if(b.kind==="move")m.position.set(b.f.x+.44*t,b.f.h+.43+.10*Math.sin(Math.PI*t),b.f.z+.16*t);
+   else if(b.kind==="restore")m.position.x=b.end.x+.34*(1-t);
+   else if(b.kind==="stabilize")m.position.y=b.end.y+.22*(1-t);
+   else if(b.kind==="protect")barriers[b.key]?.scaling.set(.10+.90*t,.10+.90*t,1);
+   if(t>=1){m.position.copyFrom(b.end);m.scaling.setAll(b.scale);laterTween=null;}
   }
   if(barrierTween){const b=barrierTween,t=ease((now-b.start)/900);b.mesh.scaling.set(.10+(b.target-.10)*t,.10+(b.target-.10)*t,1);if(t>=1)barrierTween=null;}
   if(!activeAction)return;const t=reducedMotion?1:ease((now-started)/1300);
@@ -145,8 +205,8 @@ markVisible=false;markMesh=demoRing;refreshInscriptions(progress);
   if(activeAction===DEFENSE_ACTORS.counter){counter.scaling.setAll(1-.42*t);counter.scaling.y*=1-.32*impulse;counterRing.scaling.setAll(1.35-.35*t);counterRing.rotation.x=impulse*Math.PI*.48;}
   if(t>=1)activeAction=null;
  }
- function snapshot(){return {step,activeAction,continuation:continuationState,dissipatio:dissipatioDisplay?.status()??null,inscriptionColors:{...inscriptionColors},inscriptionPending:!!pendingInscription,markVisible,markPosition:markVisible?{x:markMesh.position.x,z:markMesh.position.z}:null,barriers:Object.fromEntries(Object.entries(barriers).map(([key,b])=>[key,{visible:b.isEnabled(),scale:b.scaling.x}])),barrierAnimating:!!barrierTween,wardProtected:wardRing.isEnabled(),counterDissipated:counterRing.isEnabled(),counterScale:counter.scaling.x,neutralUnchanged:neutral.material===neutralMat,
+ function snapshot(){return {step,activeAction,continuation:continuationState,laterState:{...laterState},laterAnimating:!!laterTween,laterPulse:{demo:demo.position.asArray(),ward:ward.position.asArray()},dissipatio:dissipatioDisplay?.status()??null,inscriptionColors:{...inscriptionColors},inscriptionPending:!!pendingInscription,markVisible,markPosition:markVisible?{x:markMesh.position.x,z:markMesh.position.z}:null,barriers:Object.fromEntries(Object.entries(barriers).map(([key,b])=>[key,{visible:b.isEnabled(),scale:b.scaling.x}])),barrierAnimating:!!barrierTween,wardProtected:wardRing.isEnabled(),counterDissipated:counterRing.isEnabled(),counterScale:counter.scaling.x,neutralUnchanged:neutral.material===neutralMat,
   wardColor:ward.material===teal?"stable":"pulsing",counterColor:counter.material===teal?"stable":"pulsing",demoVisible:!markVisible&&demoRing.isEnabled(),activeBatches:meshes.filter(m=>m.isEnabled()).length,triangles:meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0)};}
  function dispose(){dissipatioDisplay?.dispose();dissipatioDisplay=null;root.dispose();mats.forEach(m=>m.dispose());}
- return {layout,continuationLayout,actors:layout.actors,continuationActors:()=>continuedActors,refresh,animateBarrier,animateDissipatio:(receipt,now)=>dissipatioDisplay?.begin(receipt,now)===true,dissipatioSettled:()=>dissipatioDisplay?.status().finished===true,barrierSettled:()=>!barrierTween,animateInscription,hasPendingInscription:()=>!!pendingInscription,syncInscriptionImpact,applied,update,snapshot,dispose};
+ return {layout,continuationLayout,actors:layout.actors,continuationActors:()=>continuedActors,refresh,animateBarrier,animateDissipatio:(receipt,now)=>dissipatioDisplay?.begin(receipt,now)===true,dissipatioSettled:()=>dissipatioDisplay?.status().finished===true,barrierSettled:()=>!barrierTween&&!laterTween,animateInscription,hasPendingInscription:()=>!!pendingInscription,syncInscriptionImpact,applied,update,snapshot,dispose};
 }

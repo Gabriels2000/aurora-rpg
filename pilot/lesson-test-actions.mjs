@@ -1,3 +1,4 @@
+import {revealLessonCard} from "./test-paged-ui-helpers.mjs";
 // Drive the same visible controls and actual geometry used by players. Never
 // bypass validation or mutate saved progress.
 import {GESTURE_PATTERNS} from "./src/lesson-gesture.js";
@@ -22,6 +23,7 @@ export async function drawGesture(page,svg,points,{touch=true}={}){
  }
 }
 export async function tapLessonAction(page,id){
+ if(id.startsWith("y1_")&&await page.locator("#lessonSubjectFilter").isVisible()){await (await revealLessonCard(page,id)).tap();return;}
  const card=page.locator("#lessonDialog .gesture-card");
  if(await card.count()&&await card.getAttribute("data-action")===id){
   const key=await card.getAttribute("data-gesture");
@@ -34,4 +36,19 @@ export async function tapLessonAction(page,id){
  await page.locator("#lessonDialog [data-lesson-action='"+id+"']").tap();
  const confirm=page.locator("#lessonDialog [data-lesson-action='submit-answer']");
  if(await confirm.count()&&await confirm.isEnabled())await confirm.tap();
+}
+
+export async function tapIncorrectLessonAction(page,lessonId,expected,wrongId,mistakes){
+ const card=page.locator("#lessonDialog .gesture-card");
+ if(!await card.count())return tapLessonAction(page,wrongId);
+ // A gesture stage only displays the current segment. Exercise an actual
+ // invalid stroke rather than searching for a button for the next segment.
+ if(await card.getAttribute("data-action")!==expected)throw Error("Unexpected stroke in "+lessonId);
+ const pattern=GESTURE_PATTERNS[await card.getAttribute("data-gesture")];
+ await drawGesture(page,card.locator(".gesture-board"),traceSample(pattern).reverse());
+ await card.locator("button[data-lesson-action]").tap();
+ await page.waitForFunction(({lessonId,mistakes})=>{
+   const save=JSON.parse(localStorage.getItem("aurora-rpg-save-v1"));
+   return save.lessonProgress.records[lessonId]?.mistakes===mistakes+1;
+ },{lessonId,mistakes});
 }

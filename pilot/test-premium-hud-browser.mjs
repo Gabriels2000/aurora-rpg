@@ -36,11 +36,12 @@ async function layout(page,w,h,touch){
  await action(page,"#technicalHudToggle",touch);
  assert.equal(await page.locator("#touchInteract").isVisible(),false,"context action must not cover options");assert.equal(await page.locator("#actions").isVisible(),false,"quickbar must not cover options");
  for(const sel of ["#cameraRotate","#cameraZoom","#quality","#hudComfort"])await within(page,sel,w,h,44);
+ await action(page,"[data-settings-tab=diagnostics]",touch);
  for(const sel of ["#fps","#mobileBuildInfo","#assetCredit","#technicalEffective","#technicalResolution"])assert(await page.locator(sel).isVisible(),sel);
  await page.waitForFunction(()=>/Render: \d+ × \d+/.test(document.getElementById("technicalResolution")?.textContent||""),undefined,{timeout:10000});
  assert.match(await page.locator("#technicalResolution").innerText(),/Render: \d+ × \d+/);
  await page.locator("#mobileBuildInfo").scrollIntoViewIfNeeded();await within(page,"#mobileBuildInfo",w,h);
- await page.locator("#ambientSettingsOpen").scrollIntoViewIfNeeded();await within(page,"#ambientSettingsOpen",w,h,44);
+ await action(page,"[data-settings-tab=game]",touch);await page.locator("#ambientSettingsOpen").scrollIntoViewIfNeeded();await within(page,"#ambientSettingsOpen",w,h,44);
  await action(page,"#ambientSettingsOpen",touch);assert(await page.locator("#ambientSettings").isVisible());assert.match(await page.locator("#ambientStatus").innerText(),/desligado/);
  await action(page,"#ambientSettingsClose",touch);
  if(!await page.locator("#technicalHud").evaluate(e=>e.open))await action(page,"#technicalHudToggle",touch);
@@ -55,12 +56,12 @@ async function layout(page,w,h,touch){
  await within(page,"#quickSpellToggle",w,h,44);await action(page,"#quickSpellToggle",touch);
  assert(await page.locator("#quickSpellDialog").isVisible());assert.equal(await page.locator("#quickSpellList [data-quick-spell]").count(),1);
  await action(page,"#quickSpellClose",touch);
- await action(page,"#storyToggle",touch);assert(await page.locator("#premiumDiaryExtra").isVisible());
+ await action(page,"#storyToggle",touch);await action(page,"#storyAdditionalDetails > summary",touch);assert(await page.locator("#premiumDiaryExtra").isVisible());
  assert.match(await page.locator("#diaryDiscoveries").innerText(),/Folha dos primeiros arquitetos/);
  assert.match(await page.locator("#diaryOptional").innerText(),/Jardins/);
  assert(await page.locator("#schoolEventPanel").isVisible());assert(await page.locator("#narrativePanel").isVisible());
  await shot(page,"premium-diary-"+w+"x"+h);await action(page,"#storyToggle",touch);
- await action(page,"#todayToggle",touch);assert.equal(await page.locator("#touchInteract").isVisible(),false,"context action must not cover agenda");assert(await page.locator("#compass").isVisible(),"grimoire remains accessible from the schedule");assert(!overlap(await page.locator("#actions").boundingBox(),await page.locator("#todayPanel").boundingBox()),"quickbar must not overlap agenda");assert.match(await page.locator("#todayDay").innerText(),/Dia 2 · 07:00/);assert(await page.locator("#todayAgenda .is-current").count());
+ await action(page,"#todayToggle",touch);assert.equal(await page.locator("#touchInteract").isVisible(),false,"context action must not cover agenda");assert(await page.locator("#compass").isVisible(),"grimoire remains accessible from the schedule");assert(!overlap(await page.locator("#actions").boundingBox(),await page.locator("#todayPanel").boundingBox()),"quickbar must not overlap agenda");assert.match(await page.locator("#todayDay").innerText(),/Dia 2 · 07:00/);await action(page,"[data-today-scope=routine]",touch);assert(await page.locator("#todayAgenda .is-current").count());
  await action(page,"#todayClose",touch);await page.locator("#touchInteract").waitFor({state:"visible"});
  await action(page,"#miniMapPanel",touch);assert(await page.locator("#castleMap").isVisible());await action(page,"#closeCastleMap",touch);
  await action(page,"#journeyButton",touch);assert.match(await page.locator("#saveValidity").innerText(),/Cópia local validada/);await action(page,"#journey form button",touch);

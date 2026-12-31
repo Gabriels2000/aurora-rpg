@@ -19,7 +19,7 @@ const mission=()=>narrativeView(story.narrativeProgress,facts()).chapters[2].sid
 const backup=(s=story)=>({format:"Aurora.1",records:[{version:1,room:"court",x:0,z:-8.2},s,wallet,{version:1,hp:100,maxHp:100},null]});
 const run=(type,extra={})=>{const r=notebookAction(story.narrativeProgress.signalNotebook,story.narrativeProgress.research,facts(),{...context,type,...extra});if(r.changed)story={...story,narrativeProgress:{...story.narrativeProgress,signalNotebook:r.record}};return r};
 assert.equal(mission().status,"locked");assert(!run("interact").handled);
-for(const lesson of LESSONS.filter(l=>l.subjectId==="magia"||l.id==="y1_historia_01")){
+for(const lesson of LESSONS.filter(l=>(l.subjectId==="magia"&&Number(l.id.split("_").at(-1))<=15)||l.id==="y1_historia_01")){
  for(const stage of lesson.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){
   const r=applyLessonAction(story.lessonProgress,lesson.id,{type:stage.type==="dialogue"?"continue":"select",id});assert(r.ok&&r.changed);story={...story,lessonProgress:r.progress};
  }}
@@ -77,7 +77,8 @@ const missing={...validState,research:{...validState.research,runes:["ael"]}};
 assert(!notebookCoherent(validState.signalNotebook,missing.research,facts()));
 assert.throws(()=>validatePortableJourney(backup({...story,narrativeProgress:missing})),/incompatível/);
 const legacy={...validState};delete legacy.signalNotebook;assert.deepEqual(validatePortableJourney(backup({...story,narrativeProgress:legacy})),backup({...story,narrativeProgress:legacy}));
-assert(readFileSync(new URL("./src/main.js",import.meta.url),"utf8").includes("contacts:undefined,ghostObservations:undefined,signalNotebook:undefined,returnTrail:undefined},narrativeFacts(verifiedStory(),wallet))"));
+const arrivalRecoverySource=readFileSync(new URL("./src/main.js",import.meta.url),"utf8").match(/narrativeProgressCoherent\(\{\.\.\.storySave\.narrativeProgress,([^}]+)\},narrativeFacts\(verifiedStory\(\),wallet\)\)/)?.[1]??"";
+for(const key of ["contacts","ghostObservations","signalNotebook","returnTrail","houseFestival","sanctuaryExpedition"])assert(arrivalRecoverySource.split(",").includes(key+":undefined"),"arrival recovery ignores "+key);
 // Actual DOM handler in a minimal node model. No browser layout claim.
 class Node{constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.style={};this.attrs={};this.listeners={};this.textContent="";}append(...nodes){this.children.push(...nodes)}setAttribute(k,v){this.attrs[k]=v}addEventListener(k,fn){this.listeners[k]=fn;}getBoundingClientRect(){return{left:0,top:0,width:100,height:100}}setPointerCapture(){}}
 const doc={createElement:t=>new Node(t),createElementNS:(ns,t)=>new Node(t)};

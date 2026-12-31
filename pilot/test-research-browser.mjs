@@ -1,3 +1,5 @@
+import {openPresentLesson} from "./teaching-test-helpers.mjs";
+import {openLessonCard,readVisibleOverview} from "./test-paged-ui-helpers.mjs";
 import {tapLessonAction} from "./lesson-test-actions.mjs";
 // Local Vite preview on port 4173. The standalone patch validates the locked
 // Clarus path; with the independent academic module merged it exercises all four.
@@ -26,8 +28,7 @@ async function arrive(page,id,x,z){
 const tapInteract=p=>p.locator("#touchInteract").tap();
 const close=p=>p.locator("#dialogClose").tap();
 async function completeClarus(page){
-  await page.locator("#todayToggle").tap();await page.locator("#lessonOpen").tap();
-  await page.locator("#lessonDialog [data-lesson-id='y1_magia_10']").tap();
+  await openPresentLesson(page,"y1_magia_10");
   for(let i=0;i<clarus.stages.length;i++){
     await page.waitForFunction(i=>document.querySelector("#lessonBody [data-stage]")?.dataset.stage===String(i),i);
     const s=clarus.stages[i];
@@ -35,7 +36,9 @@ async function completeClarus(page){
     for(const id of actions)await tapLessonAction(page,id);
   }
   assert((await page.locator("#lessonBody").innerText()).includes("8/8"));
-  await page.locator("#lessonDialog .lesson-close").first().tap();await page.locator("#todayClose").tap();
+  await page.locator("#lessonDialog .lesson-close").first().tap();
+  await arrive(page,"academic-return",-2.25,5.6);await tapInteract(page);await ready(page,"hall");
+  await arrive(page,"exit",0,-10.8);await tapInteract(page);await ready(page,"court");await arrive(page,"research-medallion",0,-8.4);
 }
 const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,userAgent:"Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",acceptDownloads:true});
 try{
@@ -102,7 +105,7 @@ try{
   assert.equal(await j.locator('[data-chapter-id="y1_ch04"]').getAttribute("data-state"),clarus?"active":"locked");
   assert.equal(await j.locator('[data-mission-id="y1_ch04_night"]').getAttribute("data-state"),"locked");
   await page.locator("#narrativeClose").tap();await page.locator("#todayClose").tap();
-  const after=await snapshot(page);assert.equal(after.actionDay,2);assert.equal(after.actionBlockIndex,0);
+  const after=await snapshot(page);assert(after.actionDay>=2);assert.equal(after.actionBlockIndex,clarus?2:0);
   await page.reload({waitUntil:"domcontentloaded"});await ready(page,clarus?"hall":"court");
   assert.deepEqual((await snapshot(page)).narrativeProgress,after.narrativeProgress);
   await page.locator("#journeyButton").tap();
@@ -117,7 +120,7 @@ try{
     await ready(target,clarus?"hall":"court");
     assert.deepEqual((await snapshot(target)).narrativeProgress,after.narrativeProgress);
     await target.locator("#compass").click();
-    assert((await target.locator("#bookPages").innerText()).includes((clarus?"4":"1")+" / 10 runas registradas"));
+    assert((await readVisibleOverview(target)).includes((clarus?"4":"1")+" / 10 runas registradas"));
   }finally{await desktop.close();}
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   console.log("RESEARCH_ELOWEN_MEDALLION_REAL_CASTS_GHOST_SAVE_PLANNED_NIGHT_PASS",clarus?"FULL_CLARUS_CHAIN":"PRE_CLARUS_LOCK",isWebKit?"WebKit":"Chromium");

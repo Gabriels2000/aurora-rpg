@@ -1,7 +1,7 @@
 // Small, originally designed mechanisms mounted wholly inside existing
 // furniture footprints. Shared vertex-colour matte finish, no new lights,
 // textures, collision geometry or external assets.
-import {Mesh,MeshBuilder,Color3,StandardMaterial,TransformNode,VertexBuffer} from "@babylonjs/core";
+import {Mesh,MeshBuilder,Color3,StandardMaterial,TransformNode,VertexBuffer,VertexData} from "@babylonjs/core";
 import {SUPERVISED_RESPONSE_DELAY_MS} from "./practice-visual-effects.js";
 import {CASTLE_MAGIC_TARGETS,validCastleMagic} from "./castle-magic-progress.js";
 const smooth=t=>t*t*(3-2*t);
@@ -18,6 +18,19 @@ export function mountCastleMagic(scene,parent,room,{reducedMotion=false}={}){
  function box(node,color,x,y,z,width,height,depth){return part(node,color,MeshBuilder.CreateBox("Marcenaria",{width,height,depth},scene),x,y,z);}
  function cylinder(node,color,x,y,z,diameter,height,top=diameter,open=false){return part(node,color,MeshBuilder.CreateCylinder("Latão e cerâmica",{diameterBottom:diameter,diameterTop:top,height,tessellation:12,...(open?{cap:Mesh.NO_CAP}:{})},scene),x,y,z);}
  function ring(node,color,x,y,z,diameter,thickness){return part(node,color,MeshBuilder.CreateTorus("Aro",{diameter,thickness,tessellation:12},scene),x,y,z);}
+ function vaneBlade(node,x,y,z,angle){
+  // Original hand-shaped copper/teal vane with six beveled points. Its
+  // footprint remains inside the original 25cm blade geometry.
+  const outline=[[-.10,-.037],[-.125,.014],[-.065,.043],[.115,.036],[.125,-.020],[.025,-.043]].reverse(),positions=[],indices=[],uvs=[],normals=[];
+  for(const depth of [-.027,.027])for(const [u,v] of outline){positions.push(u,v,depth);uvs.push((u+.125)/.25,(v+.043)/.086);}
+  for(let i=0;i<6;i++){const j=(i+1)%6;indices.push(i,j,6+j,i,6+j,6+i);}
+  for(let i=1;i<5;i++)indices.push(0,i+1,i,6,6+i,6+i+1);
+  const mesh=new Mesh("Pá de latão estilizada",scene),vd=new VertexData();VertexData.ComputeNormals(positions,indices,normals);vd.positions=positions;vd.indices=indices;vd.normals=normals;vd.uvs=uvs;vd.applyToMesh(mesh);
+  const m=part(node,leaf,mesh,x,y,z),colors=[],a=Color3.FromHexString("#327f79"),b=Color3.FromHexString("#b9dbc0");
+  for(let i=0;i<positions.length;i+=3){const f=(positions[i]+.125)/.25*.76+(positions[i+2]>0?.20:0);colors.push(a.r+(b.r-a.r)*f,a.g+(b.g-a.g)*f,a.b+(b.b-a.b)*f,1);}
+  m.setVerticesData(VertexBuffer.ColorKind,colors);m.rotation.z=angle;return m;
+ }
+
  function group(node,name,parts){if(!parts.length)return null;const m=Mesh.MergeMeshes(parts,true,true,undefined,false,false);if(!m)throw new Error("Não foi possível unir "+name);m.setParent(node);m.name=name;m.isPickable=false;m.material=material;return m;}
  function mechanismAnchor(t){const n=new TransformNode(t.label,scene);n.parent=root;n.position.set(t.target.x,t.target.y,t.target.z);n.rotation.y=t.yaw;return n;}
  function child(parent,name){const n=new TransformNode(name,scene);n.parent=parent;return n;}
@@ -33,8 +46,22 @@ export function mountCastleMagic(scene,parent,room,{reducedMotion=false}={}){
    for(const x of [-.152,.152]){parts.push(box(solid,brass,x,.245,.055,.035,.63,.05),box(solid,wood,x,.51,.036,.045,.08,.09));}
    for(let i=0;i<3;i++){const a=i*2*Math.PI/3,b=box(solid,ivory,Math.cos(a)*.068,.04+Math.sin(a)*.068,.027,.035,.16,.025);b.rotation.z=a-Math.PI/2;parts.push(b);}
    const hub=cylinder(moving,brass,0,0,.16,.11,.08);hub.rotation.x=Math.PI/2;mov.push(hub);
-   for(let i=0;i<3;i++){const a=i*Math.PI*2/3,blade=box(moving,leaf,Math.cos(a)*.16,Math.sin(a)*.16,.16,.25,.085,.055);blade.rotation.z=a+.38;mov.push(blade);}
+   for(let i=0;i<3;i++){const a=i*Math.PI*2/3;mov.push(vaneBlade(moving,Math.cos(a)*.16,Math.sin(a)*.16,.16,a+.38));}
+   mov.push(part(moving,ivory,MeshBuilder.CreatePolyhedron("Pino de aferição facetado",{type:1,size:.05},scene),0,0,.212));
    rev.push(box(revealer,wood,0,.04,.06,.27,.27,.05),box(revealer,brass,0,.04,.091,.09,.09,.025));
+   // A gold radial inlay becomes readable only as the existing cover rises.
+   for(let i=0;i<3;i++){const a=i*2*Math.PI/3,stroke=box(solid,ivory,Math.cos(a)*.052,.04+Math.sin(a)*.052,.032,.013,.058,.012);stroke.rotation.z=a-Math.PI/2;parts.push(stroke);}
+
+  }else if(t.id==="castle-motus-balance"){
+   // Brass beam and captive weight: one miniature comparator, no loose
+   // physics. Motion is constrained to the existing reading table.
+   parts.push(part(solid,wood,MeshBuilder.CreateGround("Base do comparador",{width:.58,height:.39},scene),0,-.004,0));
+   const support=part(solid,deep,MeshBuilder.CreatePolyhedron("Cavalete de bronze",{type:0,size:.13},scene),0,.085,0);support.scaling.set(.85,1.28,.65);parts.push(support);
+   mov.push(box(moving,brass,0,0,0,.49,.024,.075));
+   const fixedWeight=part(moving,deep,MeshBuilder.CreatePolyhedron("Peso fixo",{type:0,size:.067},scene),-.17,.045,0);fixedWeight.scaling.set(1,.8,1);mov.push(fixedWeight);
+   // Independent weight rides along the moving beam.
+   rev.push(part(revealer,leaf,MeshBuilder.CreatePolyhedron("Contrapeso móvel",{type:0,size:.065},scene),0,.045,0));
+   revealer.parent=moving;moving.position.y=.19;
   }else if(t.spell==="motus"){
    // Small wall-facing track on the existing trophy cabinet, not a gate.
    parts.push(box(solid,wood,0,0,-.035,1.19,.27,.12),box(solid,deep,0,0,.029,1.09,.20,.033));
@@ -95,6 +122,7 @@ export function mountCastleMagic(scene,parent,room,{reducedMotion=false}={}){
  function pose(e,amount){
   e.amount=amount;const u=smooth(amount);
   if(e.t.spell==="ventus"){e.moving.rotation.z=u*Math.PI*4+u*.23;e.revealer.position.y=.36*u;}
+  else if(e.t.id==="castle-motus-balance"){e.moving.rotation.z=.25*(1-u);e.revealer.position.x=.06+.12*u;}
   else if(e.t.spell==="motus")e.moving.position.x=-.27+.54*u;
   else if(e.t.spell==="refectio_minor"){
    for(const f of e.fragments){f.node.position.set(f.dx*(1-u),.035*Math.sin(Math.PI*u),f.dz*(1-u));f.node.rotation.y=f.a+.24*(1-u);}
@@ -113,6 +141,6 @@ export function mountCastleMagic(scene,parent,room,{reducedMotion=false}={}){
  function animate(id,now){const e=entries.find(e=>e.t.id===id);if(e){e.peakHeight=0;e.deflected=false;e.start=reducedMotion?null:now;pose(e,reducedMotion?1:0);}}
  function update(now){for(const e of entries){if(e.start===null)continue;const delay=["refectio_minor","aeris_levitas","flamma_minor","sphaera","custodia_minor"].includes(e.t.spell)?SUPERVISED_RESPONSE_DELAY_MS:0,u=Math.min(1,Math.max(0,(now-e.start-delay)/1350));pose(e,u);if(u===1)e.start=null;}}
  const actors=entries.map(({t})=>t);
- function snapshot(){const meshes=root.getChildMeshes(false);return {room,actors:actors.map(t=>t.id),meshes:meshes.length,triangles:meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0),lights:0,entries:entries.map(e=>({id:e.t.id,amount:e.amount,rotation:e.moving.rotation.z,offset:e.moving.position.x,level:e.moving.position.y,markY:e.revealer.position.y,...(e.t.spell==="refectio_minor"?{fragmentGap:e.fragments.reduce((sum,f)=>sum+Math.hypot(f.node.position.x,f.node.position.z),0),fragmentCount:e.fragments.length}:{}),...(e.t.spell==="aeris_levitas"?{peakHeight:e.peakHeight}: {}),...(e.t.spell==="flamma_minor"?{indicatorLevel:e.moving.scaling.x}:{}),...(e.t.spell==="sphaera"?{shapeX:e.moving.scaling.x,shapeY:e.moving.scaling.y,shapeZ:e.moving.scaling.z}:{}),...(e.t.spell==="custodia_minor"?{shieldVisible:e.shield.isEnabled(),deflected:e.deflected,pulseZ:e.moving.position.z,markX:e.revealer.position.x}:{})}))};}
+ function snapshot(){const meshes=root.getChildMeshes(false);return {room,actors:actors.map(t=>t.id),meshes:meshes.length,triangles:meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0),lights:0,entries:entries.map(e=>({id:e.t.id,amount:e.amount,rotation:e.moving.rotation.z,offset:e.moving.position.x,level:e.moving.position.y,markY:e.revealer.position.y,...(e.t.id==="castle-motus-balance"?{beamTilt:e.moving.rotation.z,counterweight:e.revealer.position.x}:{}),...(e.t.spell==="refectio_minor"?{fragmentGap:e.fragments.reduce((sum,f)=>sum+Math.hypot(f.node.position.x,f.node.position.z),0),fragmentCount:e.fragments.length}:{}),...(e.t.spell==="aeris_levitas"?{peakHeight:e.peakHeight}: {}),...(e.t.spell==="flamma_minor"?{indicatorLevel:e.moving.scaling.x}:{}),...(e.t.spell==="sphaera"?{shapeX:e.moving.scaling.x,shapeY:e.moving.scaling.y,shapeZ:e.moving.scaling.z}:{}),...(e.t.spell==="custodia_minor"?{shieldVisible:e.shield.isEnabled(),deflected:e.deflected,pulseZ:e.moving.position.z,markX:e.revealer.position.x}:{})}))};}
  let disposed=false;return {root,actors,refresh,animate,update,snapshot,dispose(){if(disposed)return;disposed=true;root.dispose(false,false);material.dispose(false,false);}};
 }

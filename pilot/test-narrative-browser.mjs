@@ -1,3 +1,5 @@
+import {openPresentLesson} from "./teaching-test-helpers.mjs";
+import {openLessonCard,readVisibleOverview} from "./test-paged-ui-helpers.mjs";
 import {tapLessonAction} from "./lesson-test-actions.mjs";
 // Local Vite preview on port 4173; optional installed Chromium executable.
 import assert from "node:assert/strict";
@@ -33,7 +35,7 @@ async function journal(page){
   await page.locator("#todayToggle").tap();await page.locator("#narrativeAgenda button").tap();
   const journal=page.locator("#narrativeDialog");
   assert(await journal.isVisible());
-  assert.equal(await journal.locator("details").count(),12);
+  assert.equal(await journal.locator("details[data-chapter-id]").count(),12);
   assert.equal(await journal.locator('[data-chapter-id="y1_ch01"]').getAttribute("data-state"),"complete");
   assert.equal(await journal.locator('[data-chapter-id="y1_ch02"]').getAttribute("data-state"),"active");
   assert.equal(await journal.locator('[data-chapter-id="y1_ch03"]').getAttribute("data-state"),"locked");
@@ -67,22 +69,18 @@ function assertNoResearchAdvance(story){
 const lessonTap=(p,id)=>tapLessonAction(p,id);
 async function finishHistoryPractical(page,lesson){
   assert(await page.locator('[data-physical-requirement="history-study"]').isVisible());
-  await lessonTap(page,"history-study-return");await page.locator("#todayClose").tap();
+  await lessonTap(page,"history-study-return");
   async function actor(id,x,z){await arrive(page,id,x,z);await page.locator("#touchInteract").tap();}
-  async function stairs(id,fromHall=false){await actor(fromHall?"grand-stairs":"academic-stairs",0,fromHall?-53.2:6.7);await page.locator('[data-academic-sector="'+id+'"]').tap();await ready(page,id);}
-  await stairs("academic-floor-2",true);await actor("academic-info-orientacao_academica",-11.25,-8.6);
-  assert.match(await page.locator("#dialogText").innerText(),/Autorização de circulação concedida/);await page.locator("#dialogClose").tap();
-  await stairs("academic-floor-6");await page.waitForFunction(()=>window.__auroraDebug.getHistoryStudyStatus()?.actors?.length===4);
+  await ready(page,"academic-floor-6");await page.waitForFunction(()=>window.__auroraDebug.getHistoryStudyStatus()?.actors?.length===4);
   const actors=await page.evaluate(()=>window.__auroraDebug.getHistoryStudyStatus().actors);
   for(const a of actors.slice(0,3)){await actor(a.id,a.x,a.z);await page.locator("#dialogClose").tap();}
   const comparison=actors[3];await actor(comparison.id,comparison.x,comparison.z);
   await page.locator('[data-history-study-answer="'+HISTORY_STUDY[0].correct+'"]').tap();await page.locator("#dialogClose").tap();
   assert.equal((await snapshot(page)).lessonProgress.historyStudy.verified[0],true);
-  await actor("academic-return",-2.25,5.6);await ready(page,"hall");await waitMovementReady(page);
-  await page.locator("#todayToggle").tap();await page.locator("#lessonOpen").tap();await page.locator("#lessonDialog").waitFor({state:"visible"});await page.locator("#lessonDialog [data-lesson-id='"+lesson.id+"']").tap();
+  await openPresentLesson(page,lesson.id);
 }
 async function completeLesson(page,lesson){
-  await page.locator("#lessonDialog [data-lesson-id='"+lesson.id+"']").tap();
+  await openPresentLesson(page,lesson.id);
   for(let i=0;i<lesson.stages.length;i++){
     await page.waitForFunction(i=>document.querySelector("#lessonBody [data-stage]")?.dataset.stage===String(i),i);
     if(lesson.id==="y1_historia_01"&&i===7)await finishHistoryPractical(page,lesson);
@@ -91,7 +89,7 @@ async function completeLesson(page,lesson){
     else for(const action of s.type==="choice"?[s.correct]:s.order)await lessonTap(page,action);
   }
   assert((await page.locator("#lessonBody").innerText()).includes("8/8"));
-  await lessonTap(page,"back");
+  await page.locator("#lessonDialog .lesson-close").first().tap();
 }
 const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,userAgent:"Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",acceptDownloads:true});
 try{
@@ -116,12 +114,12 @@ try{
   assert((await page.locator("#dialogText").innerText()).includes("Ainda precisamos de evidências"));
   await page.locator("#dialogClose").tap();
   // Complete both prerequisite lessons through actual teacher dialogue and actions.
-  await page.locator("#todayToggle").tap();await page.locator("#lessonOpen").tap();
+  await page.locator("#todayToggle").tap();await page.locator("[data-today-scope=lessons]").tap();await page.locator("#lessonOpen").tap();
   const prerequisiteIds=["y1_magia_01","y1_historia_01"];
   const prerequisites=LESSONS.filter(lesson=>prerequisiteIds.includes(lesson.id));
   assert.equal(prerequisites.length,prerequisiteIds.length,"Both real prerequisite lessons must exist");
   for(const lesson of prerequisites)await completeLesson(page,lesson);
-  await page.locator("#lessonDialog .lesson-close").first().tap();await page.locator("#todayClose").tap();
+  await arrive(page,"academic-return",-2.25,5.6);await page.locator("#touchInteract").tap();await ready(page,"hall");
   // Actually reveal the existing annotation using the mobile Lumen interaction.
   await arrive(page,"discovery-guardian-seal",-27.6,-36.2);await page.locator("#touchInteract").tap();
   assert((await page.locator("#dialogText").innerText()).includes("Anotação da guardiã"));
@@ -139,12 +137,12 @@ try{
   assert.deepEqual(after.narrativeProgress.guardian,{accepted:true,reported:true});
   assertNoResearchAdvance(after);
   assert.deepEqual(Object.keys(after.lessonProgress.records).sort(),[...prerequisiteIds].sort());
-  assert.equal(after.actionDay,2);
+  assert(after.actionDay>=2);assert.equal(after.actionBlockIndex,4);
   j=await journal(page);
   assert.equal(await j.locator('[data-mission-id="y1_ch02_guardian_report"]').getAttribute("data-state"),"complete");
   await assertResearchBoundary(j,true);
   await page.locator("#narrativeClose").tap();await page.locator("#todayClose").tap();
-  await page.locator("#compass").tap();assert((await page.locator("#bookPages").innerText()).includes("leitura provisória contextualizada"));
+  await page.locator("#compass").tap();assert((await readVisibleOverview(page)).includes("leitura provisória contextualizada"));
   await page.locator("#bookClose").tap();
   await page.reload({waitUntil:"domcontentloaded"});await ready(page,"hall");
   assert.deepEqual((await snapshot(page)).narrativeProgress,after.narrativeProgress);

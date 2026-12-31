@@ -9,7 +9,7 @@ export function completeHerbologyFixture(progress,id){
  for(let n=0;n<15;n++){
   const v=herbologyPracticeView(progress,id);if(v.done)return progress;assert(v.ready);const actor=herbologyLab.actors.find(a=>a.id===v.next);
   const action=[A.record,A.foliageRecord,A.lilyRecord].includes(actor.id)||actor.id.endsWith("Record")?{type:"submit",answer:["suspend","unknown","compare","observe"][v.index]??"compare"}:{type:"interact"};
-  const result=applyHerbologyAction(progress,{registered:true,events:herbologyAccess.events,actorId:actor.id,room:"garden",position:actor,layout:herbologyLab,isBlocked:gardenBlocked,...action});assert(result.ok&&result.changed,result.message);progress=result.progress;
+  const result=applyHerbologyAction(progress,{registered:true,lateAuthorized:true,events:herbologyAccess.events,actorId:actor.id,room:"garden",position:actor,layout:herbologyLab,isBlocked:gardenBlocked,...action});assert(result.ok&&result.changed,result.message);progress=result.progress;
  }
  throw Error("Incomplete herbology fixture.");
 }

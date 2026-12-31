@@ -14,7 +14,7 @@
 #book[data-house=brumafria]{--grim-cover:#243950;--grim-accent:#42668a}
 #book[data-house=raizalta]{--grim-cover:#2b4037;--grim-accent:#4c7954}
 #book[open]{display:flex;flex-direction:column;gap:0}
-#book::backdrop{background:#08121ae8}
+#book::backdrop{background:#08121a99}
 #book *{box-sizing:border-box}
 #book .grim-header{
   min-height:83px;display:flex;align-items:center;gap:14px;padding:13px 17px;
@@ -183,3 +183,10 @@ body #book .grim-main{min-height:0;flex:1 1 0;color:#382c23;background-color:#f1
 body #book .grim-panel{min-height:0;flex:1 1 0;color:#382c23;overflow-y:auto;-webkit-overflow-scrolling:touch}
 body #book .grim-tabs button{float:none}
 @media (max-width:600px){body #book .grim-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+#book .grim-locked{color:#3d3226}#book .grim-card p{color:#433626}
+#book .grim-shelf{border-bottom:1px solid #97734266;overflow-wrap:anywhere}
+#book .grim-shelf>summary{min-height:46px;padding:12px 4px;box-sizing:border-box;color:#49341f;font:700 16px/1.4 Georgia,serif;cursor:pointer;touch-action:manipulation}
+#book .grim-shelf[open]>summary{color:#154849}
+#book .grim-action,#book .grim-details summary{min-height:44px;touch-action:manipulation}
+#book .grim-shelf[hidden]{display:none}

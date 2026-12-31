@@ -1,3 +1,5 @@
+import {AERIAL_PORTALS,aerialPortalWallSegments,cutAerialPortals} from "./aerial-bridge-geometry.js";
+import {atelierWallParts} from "./atelier-wall-art.js";
 import {addCoves} from "./vault-coves.js";
 import {fanlight} from "./academic-fanlights.js";
 import {Camera,Color3,Mesh,StandardMaterial,VertexData} from "@babylonjs/core";
@@ -8,28 +10,50 @@ const dedicated=new Set(["laboratorio_de_pocoes","sala_de_magia_i","sala_de_prat
 const openAir=/^(patio_|terraco_|mirante_|jardim_|circuito_|ponte_)/;
 const stone="#667784",slate="#283946",oak="#573a2b",gold="#cc9a53";
 const top=6.2;
-export function vaultGeometry(plan){
+// Pick a bright existing ashlar texel for untextured pigment/wood vertices.
+// A 3x3 minimum avoids selecting a single speck that would darken under
+// bilinear filtering; nothing is written into the shared texture.
+export function vaultNeutralUV(pixels,size){
+ let best=-1,bx=1,by=1;
+ for(let y=1;y<size-1;y++)for(let x=1;x<size-1;x++){
+  let min=255,sum=0;
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const v=pixels[((y+j)*size+x+i)*4];min=Math.min(min,v);sum+=v;}
+  const value=min+sum/9000;
+  if(value>best){best=value;bx=x;by=y;}
+ }
+ return [(bx+.5)/size,(by+.5)/size];
+}
+export function vaultGeometry(plan,neutralUV=[.5,.5]){
   const unit=VertexData.CreateBox({size:1}),data=new VertexData();
-  const pos=[],norm=[],colors=[],idx=[];
-  function block(x,y,z,w,h,d,color,angle=0){
-    const base=pos.length/3,c=Color3.FromHexString(color),cs=Math.cos(angle),sn=Math.sin(angle);
+  const pos=[],norm=[],colors=[],idx=[],uv=[];
+  const padUV=()=>{while(uv.length<pos.length/3*2)uv.push(...neutralUV);};
+  function block(x,y,z,w,h,d,color,angle=0,yaw=0,faceOnly=false){
+    padUV();
+    const base=pos.length/3,c=Color3.FromHexString(color),cs=Math.cos(angle),sn=Math.sin(angle),cy=Math.cos(yaw),sy=Math.sin(yaw);
     for(let i=0;i<unit.positions.length;i+=3){
       const dx=w*unit.positions[i],dy=h*unit.positions[i+1];
-      pos.push(x+cs*dx-sn*dy,y+sn*dx+cs*dy,z+d*unit.positions[i+2]);
+      const lx=cs*dx-sn*dy,lz=d*unit.positions[i+2];pos.push(x+cy*lx+sy*lz,y+sn*dx+cs*dy,z-sy*lx+cy*lz);
       const [nx,ny,nz]=unit.normals.slice(i,i+3);
-      norm.push(cs*nx-sn*ny,sn*nx+cs*ny,nz);
+      const lxN=cs*nx-sn*ny;norm.push(cy*lxN+sy*nz,sn*nx+cs*ny,-sy*lxN+cy*nz);
+      // The same physical scale as the lower ashlar. Frames, paintings,
+      // wood and stained glass sample only the high neutral texel.
+      if(color===stone){const j=pos.length-3,ax=Math.abs(norm[j]),ay=Math.abs(norm[j+1]),az=Math.abs(norm[j+2]);
+        uv.push((ax>ay&&ax>az?pos[j+2]:pos[j])*.62,(ay>=ax&&ay>=az?pos[j+2]:pos[j+1])*.62);
+      }else uv.push(...neutralUV);
       const shade=.8+.32*unit.positions[i+1];
       colors.push(c.r*shade,c.g*shade,c.b*shade,1);
     }
-    for(const i of unit.indices)idx.push(base+i);
+    for(let k=0;k<unit.indices.length;k+=3){const face=unit.indices.slice(k,k+3);if(faceOnly&&!face.every(i=>unit.normals[i*3+2]>.99))continue;for(const i of face)idx.push(base+i);}
   }
   const mezz=plan.id==="academic-library-mezzanine";
-  for(const {x,z,w,d,h} of plan.walls){
+  const bridgePortals=plan.aerialPortals??(plan.aerialBridgeOpen?[{...AERIAL_PORTALS[plan.id],open:true}]:[]);
+  for(const {x,z,w,d,h} of cutAerialPortals(plan.walls,bridgePortals.filter(g=>g.open))){
     if(mezz&&z===plan.rooms[0].minZ)continue;
     block(x,(top+h)/2,z,w-.025,top-h,d-.025,stone);
     block(x,top-.31,z,w+.1,.24,d+.1,slate);
     block(x,top-.47,z,w+.13,.05,d+.13,gold);
   }
+  for(const g of bridgePortals.filter(g=>g.open)){block(g.x,(top+3.16)/2,g.z,.31,top-3.16,g.halfWidth*2,stone);}
   for(const door of plan.doors){
     const side=door.axis==="x",span=door.width+.08;
     block(door.x,5,door.z,side?.32:span,2.4,side?span:.32,stone);
@@ -45,9 +69,11 @@ export function vaultGeometry(plan){
     for(const sign of [-1,1])block(sign*3.23,5.19,z,1.66,.2,.23,oak,-sign*.8);
   }
   for(const r of plan.rooms){
-    if(r.locked||dedicated.has(r.id))continue;
+    // Locked rooms keep their ceiling in near view; only an unlocked
+    // dedicated room is skipped, because its own envelope draws the roof.
+    if(dedicated.has(r.id)&&!r.locked)continue;
     if(openAir.test(r.id)){
-      if(r.kind==="training"){
+      if(r.kind==="training"&&!r.locked){
         for(const offset of [-.32,-.16,0,.16,.32]){
           const px=(r.minX+r.maxX)/2+offset*(r.maxX-r.minX);
           fanlight({pos,norm,colors,idx},px,4.43,r.minZ+.26,1.18,["377f90","a14056","f5ba76"]);
@@ -63,6 +89,22 @@ export function vaultGeometry(plan){
       block(x,top+.1,z,w+.1,.25,d+.1,slate);
       for(const offset of [-.28,.28])block(x,top-.24,z+d*offset,w,.42,.29,oak);
       continue;
+    }
+    if(r.locked){
+      // Ceiling slab and beams only: the ornate interior vault work stays
+      // out of a room the player cannot enter (and out of the tri budget).
+      const high=r.monumental?10.6:top;
+      if(high>top)for(const sign of [-1,1]){
+        block(x+sign*w/2,(high+top)/2,z,.31,high-top,d,stone);
+        block(x,(high+top)/2,z+sign*d/2,w,high-top,.31,stone);
+      }
+      block(x,high+.1,z,w+.1,.25,d+.1,slate);
+      const bays=Math.ceil(d/5);
+      for(let i=0;i<bays;i++)block(x,high-.22,r.minZ+(i+.5)*d/bays,w,.4,.29,oak);
+      continue;
+    }
+    for(const composition of atelierWallParts(r).filter(g=>g.range==="upper")){
+      for(const a of composition.parts)block(a.x,a.y,a.z,a.w,a.h,a.d,a.hex,a.rz,a.ry,a.shape==="face");
     }
     const library=["library","archive","mezzanine"].includes(r.kind);
     const banquet=r.kind==="banquet",celestial=["observatory","clock","runes"].includes(r.kind);
@@ -107,35 +149,37 @@ export function vaultGeometry(plan){
       }
     }
   }
-  Object.assign(data,{positions:pos,normals:norm,colors,indices:idx});
+  padUV();
+  Object.assign(data,{positions:pos,normals:norm,colors,indices:idx,uvs:uv});
   return data;
 }
 
-export function mountAcademicVaults(scene,parent,plan){
+export function mountAcademicVaults(scene,parent,plan,{texture=null,neutralUV=[.5,.5]}={}){
   if(plan.id==="academic-basement")return null;
   const custom=plan.rooms.filter(r=>dedicated.has(r.id)&&!r.locked);
   const inside=(r,p)=>p&&p.x>r.minX+.05&&p.x<r.maxX-.05&&p.z>r.minZ+.05&&p.z<r.maxZ-.05;
   let mesh=null;
+  const disposeMesh=()=>{if(!mesh)return;if(mesh.material)mesh.material.diffuseTexture=null;mesh.dispose(false,true);mesh=null;};
   return {
     update(camera){
       const active=camera?.mode===Camera.PERSPECTIVE_CAMERA&&camera.radius<=5.8&&
         !custom.some(r=>inside(r,camera.target)&&inside(r,camera.position));
       if(!active){
-        if(mesh){mesh.dispose(false,true);mesh=null;}
+        disposeMesh();
         return;
       }
       if(!mesh){
         mesh=new Mesh(plan.id+" • abóbadas e cornijas",scene);
-        vaultGeometry(plan).applyToMesh(mesh);
+        vaultGeometry(plan,neutralUV).applyToMesh(mesh);
         mesh.parent=parent;
         mesh.isPickable=false;
         const mat=new StandardMaterial(mesh.name,scene);
         mat.specularColor=Color3.Black();
-        mat.maxSimultaneousLights=3;
+        mat.maxSimultaneousLights=3;mat.diffuseTexture=texture;
         mesh.material=mat;
       }
 
     },
-    dispose(){mesh?.dispose(false,true);}
+    dispose(){disposeMesh();}
   };
 }

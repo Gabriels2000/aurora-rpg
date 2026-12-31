@@ -1,3 +1,4 @@
+import {readVisibleOverview,revealGrimoireText} from "./test-paged-ui-helpers.mjs";
 import {finishArrivalLumen} from "./arrival-lumen-test-actions.mjs";
 import {ARRIVAL_EXTENSION_BOUNDS} from "./src/arrival-court-plan.js";
 import { chromium, webkit } from "playwright";
@@ -90,11 +91,11 @@ try{
  await page.waitForFunction(()=>document.getElementById("atlasLegend").textContent.includes("Acesso ainda bloqueado"));
  await page.locator("#atlasPlus").click();await page.locator("#atlasReset").click();
  await page.locator("#atlasSectorPicker").selectOption("hall");
- const atlas=await page.evaluate(()=>({open:document.getElementById("castleMap").open,floors:document.querySelectorAll(".atlas-floors>div,.atlas-floors>button").length,canvas:document.getElementById("atlasCanvas").width}));
+ const atlas=await page.evaluate(()=>({open:document.getElementById("castleMap").open,floors:new Set([...document.querySelectorAll("[data-map-sector]")].map(e=>e.dataset.mapSector).filter(id=>id==="hall"||/^academic-floor-[2-8]$/.test(id))).size,canvas:document.getElementById("atlasCanvas").width}));
  if(!atlas.open||atlas.floors!==8||atlas.canvas<260)throw Error("Expanded castle atlas invalid: "+JSON.stringify(atlas));
  await page.locator("#closeCastleMap").click();
  console.log("EXPANDED_CASTLE_ATLAS_PASS",JSON.stringify(atlas));
- await page.locator("#todayToggle").click();
+ await page.locator("#todayToggle").click();await page.locator("[data-today-scope=rest]").click();
  const todayInitial=await page.evaluate(()=>({visible:!document.querySelector("#todayPanel").hidden,expanded:document.querySelector("#todayToggle").getAttribute("aria-expanded"),day:document.querySelector("#todayDay").textContent,classes:[...document.querySelectorAll("#todayClasses li")].map(x=>x.textContent),agenda:document.querySelectorAll("#todayAgenda li").length,mission:document.querySelector("#todayMissionTitle").textContent,secondary:document.querySelector("#todaySideQuest").textContent}));
  if(!todayInitial.visible||todayInitial.expanded!=="true"||!todayInitial.day.startsWith("Segunda")||todayInitial.classes.length!==3||todayInitial.agenda!==13||todayInitial.mission!=="Chegue ao portal"||!todayInitial.secondary.includes("Missões secundárias"))throw Error("Today tab/agenda content failed: "+JSON.stringify(todayInitial));
  if(!await page.locator("#endDayButton").isDisabled())throw Error("Arrival can be ended before required objectives");
@@ -105,7 +106,7 @@ try{
  // Full first-year playable event flow: reuse the existing WebGL page to avoid a second simultaneous SwiftShader context.
  await page.waitForFunction(() => window.__auroraDebug && window.__auroraSchoolEvents && document.querySelector("#schoolEventPanel"), undefined, { timeout: 90000, polling: 100 });
  await page.waitForFunction(() => document.querySelectorAll("#schoolEventList .school-event-card").length === 1, undefined, { timeout: 10000 });
- const initialEventPanel = await page.locator("#schoolEventPanel").innerText();
+ if(await page.locator("#storyPanel").evaluate(e=>e.classList.contains("is-collapsed")))await page.locator("#storyToggle").click();if(await page.locator("#storyAdditionalDetails").getAttribute("open")===null)await page.locator("#storyAdditionalDetails > summary").click();const initialEventPanel = await page.locator("#schoolEventPanel").innerText();await page.locator("#storyToggle").click();
  if (!initialEventPanel.includes("Cerimônia de ingresso") || !initialEventPanel.includes("EM ANDAMENTO")) throw new Error("First-year event UI did not start visibly: " + initialEventPanel);
  async function moveToActor(id, x, z, learnLumen=false) {
    await page.evaluate(({x,z}) => {
@@ -130,6 +131,22 @@ try{
    await page.locator("#dialogClose").click();
  }
  await completeCeremonyThroughPortal(page);
+ // The ceremony's actual acknowledgement and preparation deliberately hide
+ // the journal. Finish those real steps before expanding the visible title
+ // shelf. The second smoke scenario below still tests mid-preparation reload.
+ await page.locator("#dialogClose").click();
+ const prep=page.locator("#aurora-after-courtyard");await prep.waitFor({state:"visible",timeout:10000});
+ await prep.locator("button").click();
+ if(!await prep.locator(".ac-letter").isVisible())throw Error("Event ceremony letter missing");
+ for(let i=0;i<3;i++)await prep.locator("button").click();
+ await prep.locator(".ac-wallet").waitFor({state:"visible"});
+ await prep.locator("button",{hasText:"Confirmar compra"}).click();
+ await prep.locator("button",{hasText:"Seguir ao térreo da Academia"}).click();
+ await page.waitForFunction(()=>window.__auroraDebug.room==="hall"&&!document.querySelector("#sceneTransition").classList.contains("is-active"),undefined,{timeout:30000});
+ await page.locator("#storyToggle").waitFor({state:"visible",timeout:10000});
+ if(await page.locator("#storyPanel").evaluate(e=>e.classList.contains("is-collapsed")))await page.locator("#storyToggle").click();
+ if(await page.locator("#storyAdditionalDetails").getAttribute("open")===null)await page.locator("#storyAdditionalDetails > summary").click();
+ if(!await page.locator("#schoolEventPanel").isVisible())throw Error("Completed event panel is not visible");
  const completedEvents = await page.evaluate(() => ({
    state: window.__auroraSchoolEvents.getState(),
    panel: document.querySelector("#schoolEventPanel")?.innerText
@@ -152,6 +169,7 @@ try{
  await page.locator("#schoolEventList").evaluate(element => { element.style.maxHeight = "340px"; element.scrollTop = 0; });
  await page.waitForTimeout(150);
  await page.screenshot({ path: "../artifacts/aurora-year1-events.png", fullPage: false });
+ await page.locator("#storyToggle").click();
  await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
  await page.waitForFunction(() => window.__auroraSchoolEvents && window.__auroraSchoolEvents.getState().events.year1_arrival_ceremony?.status === "completed" && window.__auroraSchoolEvents.getState().events.year1_first_light?.status === "completed", undefined, { timeout: 90000, polling: 100 });
  const restoredEvents = await page.evaluate(() => ({
@@ -180,7 +198,7 @@ try{
  const collisionChecks=await page.evaluate(()=>{const probes={benchWest:[-8,7],benchEast:[8,7],pineWest:[-11,9],pineEast:[11,9],lantern1:[-6.8,-4.7],lantern2:[6.8,-4.7],elowen:[0,-1.5],academy:[0,-14],cart:[-9,2.5],noticeboard:[8.6,1],lantern3:[3.8,7.4],"east-wall":[17.7,0],"west-wall":[-17.7,0]};return Object.fromEntries(Object.entries(probes).map(([id,[x,z]])=>{const p=window.__auroraDebug.getCollisionProbe(x,z);return [id,p.blocked&&p.obstacleId===id]}));});
  if(Object.values(collisionChecks).some(pass=>!pass))throw Error("Collision metadata/probe mismatch: "+JSON.stringify(collisionChecks));
  await page.waitForFunction(()=>Number((document.querySelector("#fps")?.textContent||"").replace(/[^0-9]/g,""))>0,undefined,{timeout:15000,polling:100});
- const startup=await page.evaluate(()=>({cameraButton:Boolean(document.querySelector("#cameraRotate")),assetCredit:document.querySelector("#assetCredit")?.textContent,fps:document.querySelector("#fps")?.textContent,build:document.querySelector("#buildCommit")?.textContent,statusClass:document.querySelector("#status")?.className,audio:document.querySelectorAll("audio,button[aria-label*=som i]:not(#ambientSettingsOpen),button[aria-label*=audio i]:not(#ambientSettingsOpen)").length,ambient:window.__auroraDebug.getAmbientStatus(),ambientControl:document.querySelectorAll("#ambientSettingsOpen").length,interactVisible:getComputedStyle(document.querySelector("#touchInteract")).display!=="none",fallbackVisible:window.__auroraDebug.player.getChildMeshes().some(m=>m.name.startsWith("player-")&&m.visibility>0),activeLights:window.__auroraDebug.scene.lights.filter(light=>light.isEnabled()).length,telemetry:window.__auroraDebug.telemetry()}));
+ const startup=await page.evaluate(()=>({cameraButton:Boolean(document.querySelector("#cameraRotate")),assetCredit:document.querySelector("#assetCredit")?.textContent,fps:document.querySelector("#fps")?.textContent,build:document.querySelector("#buildCommit")?.textContent,statusClass:document.querySelector("#status")?.className,audio:document.querySelectorAll("audio").length+Array.from(document.querySelectorAll("button[aria-label]:not(#ambientSettingsOpen)")).filter(b=>/(?:^|[^\p{L}])(?:som|áudio|audio|música|music|voz|voice|sound)(?:$|[^\p{L}])/iu.test(b.getAttribute("aria-label")??"")).length,ambient:window.__auroraDebug.getAmbientStatus(),ambientControl:document.querySelectorAll("#ambientSettingsOpen").length,interactVisible:getComputedStyle(document.querySelector("#touchInteract")).display!=="none",fallbackVisible:window.__auroraDebug.player.getChildMeshes().some(m=>m.name.startsWith("player-")&&m.visibility>0),activeLights:window.__auroraDebug.scene.lights.filter(light=>light.isEnabled()).length,telemetry:window.__auroraDebug.telemetry()}));
  const gpuProfiles=await page.evaluate(()=>({
    intelUhd620:window.__auroraDetectIntegratedGpu?.("ANGLE (Intel(R) UHD Graphics 620 Direct3D11)"),
    intelHd620:window.__auroraDetectIntegratedGpu?.("Intel(R) HD Graphics 620"),
@@ -270,7 +288,7 @@ try{
    const restored = getComputedStyle(root).display !== "none";
    return { ...initial, updated, hidden, restored, persisted: JSON.parse(localStorage.getItem("aurora-rpg-vitals-v1") || "null")?.hp };
  });
- if (hudResult.missing || hudResult.name !== "Estudante" || hudResult.hp !== "100/100" ||
+ if (hudResult.missing || hudResult.name !== "Gabriel" || hudResult.hp !== "100/100" ||
      hudResult.value !== "100" || hudResult.house !== "Aurora" || hudResult.verticalGap < 0 ||
      !hudResult.visible || hudResult.updated !== "76/100" || !hudResult.hidden ||
      !hudResult.restored || hudResult.persisted !== 76) {
@@ -571,7 +589,7 @@ try{
  if(discoveries.length!==2||discoveries.some(i=>i.quantity!==1)||new Set(discoveries.map(i=>i.id)).size!==2)throw Error("Exploration one-time inventory reward failed: "+JSON.stringify(discoveries));
  console.log("EXPLORATION_CHEST_AND_LUMEN_SECRET_PASS");
  // End the introduction only once, then verify persistence through the same device transfer below.
- await page.locator("#todayToggle").click();
+ await page.locator("#todayToggle").click();await page.locator("[data-today-scope=rest]").click();
  if(!await page.locator("#endDayButton").isEnabled())throw Error("Completed arrival cannot be ended");
  await page.locator("#endDayButton").click();
  await page.waitForFunction(()=>document.querySelector("#scheduleChip")?.textContent.includes("Dia 2 · 07:00"));
@@ -609,16 +627,18 @@ try{
    await Promise.all([second.waitForEvent("domcontentloaded"),second.locator("#saveFile").setInputFiles(await download.path())]);
    await second.waitForFunction(()=>window.__auroraAssetStatus?.().courtyardLoaded&&window.__auroraDebug.registration===5&&window.__auroraDebug.getQuestStep()===6);
    await second.locator("#compass").click();
-   const journal=await second.locator("#bookPages").innerText();
+   const journal=await readVisibleOverview(second);
    const restoredDay=await second.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")));
    if(restoredDay.actionDay!==2||restoredDay.actionBlockIndex!==0||!restoredDay.arrivalDayClosed)throw Error("Day closure not restored from portable save");
    for(const name of ["Selo de matrícula","Lumen","Casa Aurora","3 de 3","Folha dos primeiros arquitetos","Anotação da guardiã","2 / 2 páginas"]) if(!journal.includes(name))throw Error("Grimório missing "+name);
    await second.screenshot({path:"../artifacts/review/grimorio.png"});
    if(await second.locator("#book [role=tab]").count()!==8)throw Error("Grimoire chapter tabs missing");
    await second.locator('[data-grim-tab="spells"]').click();
-   if(!(await second.locator("#grimPanel").innerText()).includes("Lanternas acesas · 3 de 3"))throw Error("Learned Lumen disappeared from spell tab");
+   if(!(await revealGrimoireText(second,"Lanternas acesas · 3 de 3")).includes("Lanternas acesas · 3 de 3"))throw Error("Learned Lumen disappeared from spell tab");
    await second.locator('[data-grim-tab="relics"]').click();
-   await second.locator("#grimPanel details summary").first().click();
+   await revealGrimoireText(second,"Folha dos primeiros arquitetos");
+   const architects=second.locator("#grimPanel .grim-card").filter({hasText:"Folha dos primeiros arquitetos"});
+   await architects.locator("details summary").click();
    if(!(await second.locator("#grimPanel details[open]").innerText()).includes("três mãos distintas"))throw Error("Discovery detail did not open");
    console.log("GRIMOIRE_CHAPTER_TABS_AND_DISCOVERY_DETAILS_PASS");
    await second.locator("#bookClose").click();
@@ -772,7 +792,7 @@ try{
  await mobilePage.locator("#closeCastleMap").click();
  console.log("MOBILE_EXPANDED_ATLAS_PASS",JSON.stringify(atlasPhone));
  if(mobileHudGeometry.interact.top < mobileHudGeometry.crest.bottom && mobileHudGeometry.interact.bottom > mobileHudGeometry.crest.top && mobileHudGeometry.interact.left < mobileHudGeometry.crest.right && mobileHudGeometry.interact.right > mobileHudGeometry.crest.left)throw Error("MOBILE_INTERACT_CREST_OVERLAP: "+JSON.stringify(mobileHudGeometry));
- await mobilePage.locator("#todayToggle").click();
+ await mobilePage.locator("#todayToggle").click();await mobilePage.locator("[data-today-scope=rest]").click();
  const todayMobile=await mobilePage.evaluate(()=>({visible:!document.querySelector("#todayPanel").hidden,day:document.querySelector("#todayDay").textContent,classes:document.querySelectorAll("#todayClasses li").length}));
  if(!todayMobile.visible||!todayMobile.day.startsWith("Segunda")||todayMobile.classes!==3)throw Error("Mobile Hoje panel failed: "+JSON.stringify(todayMobile));
  await mobilePage.locator("#todayClose").click();
@@ -799,7 +819,9 @@ if(!storyMobile.collapsed||!storyMobile.summary?.startsWith("Chegue ao portal")|
 }finally{await browser.close()}
 
 // Safari-engine pass: real WebKit browser, not Chromium mobile emulation.
-const safariBrowser = await webkit.launch({ headless: true });
+// Optional installed official headless WebKit path, like Chromium above.
+// CI uses its normal stock browser; all assertions are unchanged.
+const safariBrowser = await webkit.launch({ headless: true, ...(process.env.AURORA_WEBKIT_PATH?{executablePath:process.env.AURORA_WEBKIT_PATH}:{}) });
 try {
   const safariPage = await safariBrowser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   const safariErrors = [];

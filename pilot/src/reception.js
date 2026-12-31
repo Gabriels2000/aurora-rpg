@@ -1,4 +1,10 @@
-import {galleryCanopy} from "./interior-canopies.js";
+import {styleColorsFor} from "./aurora-style-cards.js";
+import {drawEntranceRichDetail,finishCentralGallery} from "./entrance-rich-detail.js";
+import {potionRingData} from "./potion-art-profile.js";
+import {SANCTUARY_PORTAL} from "./sanctuary-plan.js";
+import {mountSanctuaryDoor} from "./sanctuary-door.js";
+import {finishGalleryPainting} from "./gallery-painting.js";
+import {galleryCanopy,receptionCanopy} from "./interior-canopies.js";
 import {offices,officeBay,drawOffices,officeRoofs} from "./administrative-wings.js";
 import {facultyMealActive,applyFacultyFixedVisibility} from "./lote8-faculty-banquet.js";
 import {CONTRADICTION_FRAMES} from "./lote8-year1-mission-portraits.js";
@@ -27,7 +33,7 @@ export const stops = [
   ["monitor","Monitora da Academia",26.1,-52.8,2.0],
   ["student","Estudante da Academia",26.1,-37.4,2.0],
   ["exit","Voltar ao pátio",0,-10.8,3.4]
- ].map(([id,label,x,z,radius])=>({id,label,x,z,radius:radius || 2.15,...(["register","director"].includes(id)?{approach:true}:{})})).concat(staircaseLandings,HOUSE_PORTALS,WEST_WING_CLOISTER_GATE);
+ ].map(([id,label,x,z,radius])=>({id,label,x,z,radius:radius || 2.15,...(["register","director"].includes(id)?{approach:true}:{})})).concat(staircaseLandings,HOUSE_PORTALS,WEST_WING_CLOISTER_GATE,SANCTUARY_PORTAL);
 
 export const errands = [
   ["veyr","Fale com Seraphina","Encontre a vice-diretora no tapete azul da recepção.",
@@ -176,17 +182,19 @@ export function makeHall(scene,textures={},populationOptions={}) {
     groups.set(m,[]);
     return m;
   }
-  const oak=finish("Nogueira","#ad8663",.035),walnut=finish("Cedro","#553b33"),shadow=finish("Ardósia escura","#263849"),
-    brass=finish("Latão","#977542",.018),blue=finish("Veludo","#254c61"),ivory=finish("Pergaminho","#d6bd91",.06),
+  const [stoneTone,clothTone,woodTone,brassTone]=styleColorsFor("hall");
+  const oak=finish("Nogueira",woodTone,.035),walnut=finish("Cedro","#553b33"),shadow=finish("Ardósia escura","#263849"),
+    brass=finish("Latão",brassTone,.018),blue=finish("Veludo",clothTone),ivory=finish("Pergaminho","#d6bd91",.06),
     ember=finish("Vidro mel","#dfad68",.35),leaf=finish("Raizalta","#39765e"),wine=finish("Vinho","#733a47"),
-    ice=finish("Brumafria","#79a9ba",.07),stone=finish("Cantaria","#747570",.022),face=finish("Pele","#d49b78",.06),
+    ice=finish("Brumafria","#79a9ba",.07),stone=finish("Cantaria",stoneTone,.022),face=finish("Pele","#d49b78",.06),
     mortar=finish("Argamassa","#394c58"),iron=finish("Ferro","#222c37"),plaster=finish("Pedra clara","#92978d",.016);
   const ochreCloth=finish("Tecido ocre","#665234");
   ochreCloth.specularColor=Color3.Black();
   const commonCloth=finish("Tecido de convivência","#37546a"),wovenTrim=finish("Bordado envelhecido","#a98b5f");
   commonCloth.specularColor=wovenTrim.specularColor=Color3.Black();
-  const shared=[oak,brass];
+  const shared=[oak,brass,walnut];
   oak.diffuseTexture=textures.wood||null;
+  walnut.diffuseTexture=oak.diffuseTexture;
   brass.diffuseTexture=textures.brass||null;
   // Honor the interior palette rather than tinting dark exterior slate a
   // second time. Existing exterior CC0 materials and all geometry stay intact.
@@ -235,6 +243,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
       ctx.strokeStyle="#a7b78b";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(128,229);ctx.quadraticCurveTo(95,119,145,31);ctx.stroke();
       for(let n=0;n<6;n++){ctx.fillStyle=n%2?"#668b6b":"#b09c60";ctx.beginPath();ctx.ellipse(128+(n%2?30:-26),64+n*25,25,9,n%2?-.55:.55,0,Math.PI*2);ctx.fill();}
     }
+    finishGalleryPainting(ctx,i);
     ctx.restore();
   }
   portraitTexture.update();
@@ -401,17 +410,34 @@ export function makeHall(scene,textures={},populationOptions={}) {
   }
   // G0 ground-floor enlargement: a long, readable gallery beyond reception.
   // It is one streamed sector; no room beyond its sealed side portals is built.
-  box(mortar,0,-.15,-44.2,27.2,.20,25.8);
+  // Gallery floor stops at the north lip. Beyond z=-56.12 the well drops
+  // past the walkable aisle so the staircase reads as a shaft, not a slab.
+  box(mortar,0,-.15,-43.71,27.2,.20,24.82);
+  for(const side of [-1,1])box(mortar,side*9.65,-.15,-56.61,7.9,.20,.98);
   for(let ix=0;ix<13;ix++)for(let iz=0;iz<13;iz++){
     const x=-12.6+ix*2.1,z=-56.2+iz*2.0;
+    if(Math.abs(x)<5.7&&z<-56.05)continue;
     box((ix+iz)%5===0?plaster:stone,x,-.045,z,2.095,.09,1.995);
   }
-  box(blue,0,.012,-44.2,4.2,.035,25.8);
+  box(blue,0,.012,-43.675,4.2,.035,24.75);
   for(const side of [-1,1]){
-    box(wovenTrim,side*1.95,.039,-44.2,.055,.018,25.4);
-    box(walnut,side*2.26,.025,-44.2,.12,.025,25.4);
+    box(wovenTrim,side*1.95,.039,-43.8,.055,.018,24.4);
+    box(walnut,side*2.26,.025,-43.8,.12,.025,24.4);
     for(const z of [-35,-40,-45,-50,-55])box(wine,side*1.45,.042,z,.27,.014,.27).rotation.y=Math.PI/4;
   }
+  // Vertical well north of the aisle. Walkable floor ends at z=-56; these
+  // landings are scenic and show the storeys under the grand staircase.
+  box(brass,0,.92,-56.14,11.2,.08,.12);
+  box(walnut,0,.48,-56.14,11.4,.16,.18);
+  for(const x of [-5.35,5.35])box(stone,x,-3.55,-56.85,.46,7.5,.46);
+  box(stone,0,-3.48,-57.7,10.4,.32,1.45);
+  box(walnut,0,-2.52,-57.55,10.2,.12,.2);
+  box(wine,0,-2.05,-57.28,1.6,1.05,.08);
+  box(ice,0,-2.05,-57.22,.7,.55,.05);
+  box(stone,0,-6.85,-57.7,10.4,.32,1.45);
+  box(leaf,0,-5.45,-57.28,1.6,1.05,.08);
+  box(brass,0,-5.45,-57.22,.55,.4,.05);
+  box(iron,0,-5.05,-56.55,.08,3.4,.08);
   for(const side of [-1,1]){
     for(const [z0,z1] of sideWallRuns){
       const z=(z0+z1)/2, depth=z1-z0;
@@ -440,6 +466,20 @@ export function makeHall(scene,textures={},populationOptions={}) {
       box(brass,side*14.35,.045,z,.66,.09,3.05);
     }
   }
+  function entranceRing(mat,x,y,z,d,t,n,rx,ry){
+    const source=potionRingData(d,t,n,rx,ry),normals=[],uvs=[];
+    VertexData.ComputeNormals(source.positions,source.indices,normals);
+    for(let i=0;i<source.positions.length;i+=3)uvs.push(source.positions[i],source.positions[i+2]);
+    const data=new VertexData();Object.assign(data,source,{normals,uvs});
+    const mesh=new Mesh("aro original",scene);data.applyToMesh(mesh);
+    return part(mat,x,y,z,mesh);
+  }
+  drawEntranceRichDetail({box,cone,orb,ring:entranceRing,materials:{walnut,oak,brass,shadow,blue,wine,ivory,ember,ice,leaf,stone}});
+  finishCentralGallery({box,picture,materials:{walnut,brass,wine,blue,leaf,ivory,shadow}});
+  // Two original idle exhibits use the proven nearest-in-frustum governor,
+  // existing material and cap=2. Neither is a pickup, cast or new light.
+  ambientObjects.quill(-6.18,1.63,-19.88,"entrance-register-quill");
+  ambientObjects.globe(7.58,1.69,-19.91,1.42,"entrance-director-globe");
   // Two lateral wings extend from the gallery; each has two return passages.
   for(const side of [-1,1]){
     const cx=side*wingWallCenter, cz=(WING_LAYOUT.north+WING_LAYOUT.south)/2, depth=WING_LAYOUT.south-WING_LAYOUT.north;
@@ -637,7 +677,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
     }
   }
   galleryExtensionDrawing({box,cone,orb,picture,lantern,ambientArmor:(x,y,z)=>ambientObjects.armor(x,y,z,{stone:stone.diffuseColor,shadow:shadow.diffuseColor,brass:brass.diffuseColor}),
-    ambientQuill:(x,y,z)=>ambientObjects.quill(x,y,z),m:{walnut,oak,stone,plaster,shadow,brass,blue,wine,leaf,ice,ivory,iron,ember}});
+    ambientQuill:(x,y,z,id)=>ambientObjects.quill(x,y,z,id),m:{walnut,oak,stone,plaster,shadow,brass,blue,wine,leaf,ice,ivory,iron,ember}});
   for(const {x,z,w,d} of roomWalls){
     box(stone,x,.55,z,w,1.1,d);
     box(walnut,x,.17,z,w+.06,.34,d+.06);
@@ -653,7 +693,8 @@ export function makeHall(scene,textures={},populationOptions={}) {
   // lancets, a central star rosette and a continuous cornice. All relief is
   // confined to the existing solid end wall and existing material batches.
   // No new collision geometry, lights, textures, or independently drawn props.
-  box(stone,0,3.0,-56.95,27.8,6.0,.45);
+  for(const side of [-1,1])box(stone,side*7.6,3.0,-56.95,12.6,6.0,.45);box(stone,0,4.18,-56.95,2.6,3.64,.45);
+  box(shadow,0,1.17,-58.65,2.60,2.34,.24);for(const side of [-1,1])box(stone,side*1.33,1.22,-57.73,.26,2.44,1.62);box(stone,0,.02,-57.73,2.6,.15,1.62);box(stone,0,2.51,-57.73,2.6,.23,1.62);
   function wallBeam(mat,a,b,thickness=.12,depth=.12,z=-56.45){
     const dx=b[0]-a[0],dy=b[1]-a[1];
     return box(mat,(a[0]+b[0])/2,(a[1]+b[1])/2,z,thickness,Math.hypot(dx,dy)+thickness*.3,depth)
@@ -799,18 +840,10 @@ export function makeHall(scene,textures={},populationOptions={}) {
     lantern(cx-1.7,4.05,-56.25);lantern(cx+1.7,4.05,-56.25);
   }
   // Central approach to the staircase remains clear at x=0.
-  box(walnut,0,1.15,-56.40,2.4,2.3,.36);
+  // Door leaves are mounted separately and animated at the real portal.
   box(brass,0,2.34,-56.17,2.55,.15,.23);
   for(const dx of [-.98,.98])box(plaster,dx,1.15,-56.13,.19,2.3,.26);
-  orb(brass,0,1.13,-56.17,.24,.24,.16);
-  for(const side of [-1,1]){
-    for(const y of [.61,1.63]){
-      box(shadow,side*.46,y,-56.18,.74,.86,.09);
-      box(oak,side*.46,y,-56.12,.62,.74,.05);
-      box(brass,side*.46,y,-56.08,.19,.19,.05).rotation.z=Math.PI/4;
-    }
-    box(brass,side*.07,1.1,-56.1,.045,2.17,.06);
-  }
+
 
   cone(brass,0,.06,-26,6,6,.12,48);
   cone(shadow,0,.13,-26,5.8,5.8,.04,48);
@@ -872,6 +905,17 @@ export function makeHall(scene,textures={},populationOptions={}) {
   livingPerson(26.1,-37.4,blue,shadow);
   drawOffices({box,cone,orb,picture,stone,oak,brass,walnut,shadow,blue,leaf,wine,ivory,ember,ice});
   const canopy=galleryCanopy(scene,root,WING_LAYOUT,wingRooms,roomWalls);
+  const receptionRoof=receptionCanopy(scene,root);
+  const entryPortraits=[];
+  for(const side of [-1,1])for(const [i,z] of [-16.55,-23.4].entries()){
+    const portrait=MeshBuilder.CreatePlane("Retrato alto", {width:.98,height:1.27,sideOrientation:Mesh.DOUBLESIDE},scene);
+    portrait.position.set(side*3.77,2.55,z);portrait.rotation.y=side*Math.PI/2;
+    const index=side<0?i+2:i,uv=portrait.getVerticesData(VertexBuffer.UVKind).slice();
+    for(let j=0;j<uv.length;j+=2){uv[j]=(uv[j]*.94+.03+index%2)/2;uv[j+1]=(uv[j+1]*.94+.03+1-Math.floor(index/2))/2;}
+    portrait.setVerticesData(VertexBuffer.UVKind,uv);entryPortraits.push(portrait);
+  }
+  const entryPortraitBatch=Mesh.MergeMeshes(entryPortraits,true,true);entryPortraitBatch.name="Recepção • retratos altos";entryPortraitBatch.parent=root;
+  entryPortraitBatch.material=painted;entryPortraitBatch.isPickable=false;entryPortraitBatch.setEnabled(false);
   const updateOfficeRoofs=officeRoofs({scene,root,Mesh,MeshBuilder,upperWall,walnut});
   for(const [m,items] of groups){
     if(!items.length)continue;
@@ -885,6 +929,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
   for(const wall of officeWalls)upperWall(wall,1.56,3.65);
   const castleLife=mountSchoolPopulation(scene,root,{...populationOptions,routes:[...GROUND_POPULATION_ROUTES,...GALLERY_EXTENSION_ROUTES],blocked});
   const doors=mountAutomaticWingDoors(scene,root,wingRooms,{wood:walnut,trim:brass});
+  const sanctuaryDoor=mountSanctuaryDoor(scene,root,walnut,{reducedMotion:globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true});
   const portraitPassage=mountPortraitPassage(scene,root,{wood:walnut,trim:brass,painting:painted,initialOpen:populationOptions.portraitPassageOpen===true,
     reducedMotion:globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true});
   const atrium=mountLote8Atrium(scene,root);
@@ -894,7 +939,7 @@ export function makeHall(scene,textures={},populationOptions={}) {
   function refreshFixedStaff(){const c=populationOptions.getClock?.()??{},meal=facultyMealActive(c);if(meal===fixedStaffAtMeal)return;fixedStaffAtMeal=meal;for(const {batch,data,ranges,ys} of fixedStaffMeshes){applyFacultyFixedVisibility(data,ranges,ys,meal);batch.updateVerticesData(VertexBuffer.PositionKind,data,false,false);}}
   refreshFixedStaff();
   return {
-    root,doors,portraitPassage,atrium,housePortals,fixedStaffAtMeal:()=>fixedStaffAtMeal,
+    root,doors,portraitPassage,atrium,housePortals,sanctuaryDoor,fixedStaffAtMeal:()=>fixedStaffAtMeal,
     lifeStatus:()=>castleLife.snapshot(),
     ambientStatus:()=>({...ambient.snapshot(),portraitAtlas:portraitMotion.snapshot(),meshCount:ambientObjects.meshes.length}),
     socialActors:()=>castleLife.socialActors(),engageCitizen:(id,player)=>castleLife.engageCitizen(id,player),releaseCitizen:()=>castleLife.releaseCitizen(),
@@ -903,10 +948,11 @@ export function makeHall(scene,textures={},populationOptions={}) {
       atrium.updateView(position,camera,options);
       updateOfficeRoofs(position,camera,options.nearMode===true);
       canopy.update(position,options.nearMode===true);
+      receptionRoof.update(position,options.nearMode===true);if(entryPortraitBatch.isEnabled()!==receptionRoof.shown)entryPortraitBatch.setEnabled(receptionRoof.shown);
       const dx=camera.x-position.x,dz=camera.z-position.z;
       const now=performance.now()*.001;
       housePortals.update(now-housePortalTime);housePortalTime=now;housePortals.updateView(position,camera,options);
-      doors.update(position,now);
+      doors.update(position,now);sanctuaryDoor.update(now*1000);
       portraitPassage.update(now);
       refreshFixedStaff();castleLife.update(position,now);
       ambient.update(position,now,scene.activeCamera);
@@ -934,9 +980,10 @@ export function makeHall(scene,textures={},populationOptions={}) {
       if(disposed)return;
       disposed=true;
       canopy.dispose();
+      receptionRoof.dispose();
       atrium.dispose();
       housePortals.dispose();
-      doors.dispose();
+      doors.dispose();sanctuaryDoor.dispose();
       portraitPassage.dispose();
       castleLife.dispose();
       ambient.dispose();ambientObjects.dispose();

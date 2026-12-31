@@ -1,3 +1,4 @@
+import {courtCollection} from "./src/court-collections.js";
 import assert from "node:assert/strict";
 import {NullEngine,Scene,Vector3} from "@babylonjs/core";
 import {ARTES_ID,FUNDADORES_ID,outdoorDistricts,districtAuthorized,districtBlocked,makeOutdoorDistrict,districtGates} from "./src/outdoor-districts.js";
@@ -32,6 +33,10 @@ for(const def of outdoorDistricts){
   const p={x:q[i].x+dx,z:q[i].z+dz};if(!districtBlocked(id,p.x,p.z)&&!seen.has(key(p))){seen.add(key(p));q.push(p);}
  }
  assert(q.length*.0625>700);
+ const additions=def.props.flatMap(courtCollection);
+ assert.equal(additions.length,id==="court-artes"?35:44);
+ assert(def.actors.some(a=>a.id===(id==="court-artes"?"artes-pigments":"founders-votives")&&a.message));
+ for(const p of def.props)for(const o of courtCollection(p))assert(Math.abs(o.x-p.x)<p.w/2&&Math.abs(o.z-p.z)<p.d/2);
  for(const a of def.actors){assert(!districtBlocked(id,a.x,a.z),a.id);assert(q.some(p=>Math.hypot(a.x-p.x,a.z-p.z)<.33),a.id);}
  for(const r of plan.obstacles)assert(districtBlocked(id,(r.minX+r.maxX)/2,(r.minZ+r.maxZ)/2),r.id);
  for(const route of def.routes){for(let i=0;i<route.waypoints.length;i++){const a=route.waypoints[i],b=route.waypoints[(i+1)%route.waypoints.length];for(let j=0;j<=20;j++)assert(!districtBlocked(id,a[0]+(b[0]-a[0])*j/20,a[1]+(b[1]-a[1])*j/20),route.id);}if(route.idle)assert(!districtBlocked(id,route.idle.x,route.idle.z));}
@@ -52,5 +57,5 @@ for(const def of outdoorDistricts){
 }
 const courtyard={bounds:{minX:-18,maxX:18,minZ:-15,maxZ:58.4},walkable:[{minX:-12,maxX:12,minZ:-12,maxZ:58.1}],anchors:{portal:{x:0,z:-10.8}}};
 function atlas(st){return buildCastleMasterplan({courtyard,academicState:academicStateFromSave(st,wallet),canEnterHall:true,canEnterGarden:true,canEnterCloister:true,canEnterDistrict:id=>districtAuthorized(id,st,wallet),canEnterResidence:()=>false,privateWingFor:()=>null,currentSector:"cloister"});}
-for(const d of outdoorDistricts){const locked=atlas(story(orient)),open=atlas(story(full));assert.equal(locked.sectors.find(s=>s.id===d.id).status,"locked");assert.equal(open.sectors.find(s=>s.id===d.id).status,"accessible");assert(open.edges.some(x=>x.from==="cloister"&&x.to===d.id&&x.allowed));assert(open.edges.some(x=>x.from===d.id&&x.to==="cloister"&&x.allowed));assert(!open.edges.some(x=>x.from==="court"&&x.to===d.id));assert.equal(open.counts.levels,8);assert.equal(open.counts.academicRooms,54);}
+for(const d of outdoorDistricts){const locked=atlas(story(orient)),open=atlas(story(full));assert.equal(locked.sectors.find(s=>s.id===d.id).status,"locked");assert.equal(open.sectors.find(s=>s.id===d.id).status,"accessible");assert(open.edges.some(x=>x.from==="cloister"&&x.to===d.id&&x.allowed));assert(open.edges.some(x=>x.from===d.id&&x.to==="cloister"&&x.allowed));assert(!open.edges.some(x=>x.from==="court"&&x.to===d.id));assert.equal(open.counts.levels,8);assert.equal(open.counts.academicRooms,55);}
 scene.dispose();e.dispose();console.log("OUTDOOR_DISTRICTS_PERMISSIONS_DISTINCT_CONNECTIVITY_COLLISION_ATLAS_SAVE_DISPOSAL_PASS",JSON.stringify(results));

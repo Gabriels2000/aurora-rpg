@@ -23,6 +23,25 @@ for(const stage of [3,4,7]){
  const name="transfig-stability-"+stage;
  supplemental[name]=define(name,"apply",["A","B","C","D","E"],[[.22,.74],[.22,.30],[.50,.16],[.78,.30],[.78,.74]],stage===3);
 }
+for(const stage of [3,4]){
+ const name="transfig-pigment-"+stage;
+ supplemental[name]=define(name,"apply",["A","B","C","D"],[[.18,.72],[.42,.24],[.64,.66],[.84,.32]],stage===3);
+}
+for(const stage of [3,4]){
+ const name="transfig-paper-"+stage;
+ supplemental[name]=define(name,"apply",["A","B","C","D","E"],[[.18,.72],[.36,.48],[.50,.20],[.64,.48],[.82,.72]],stage===3);
+}
+for(const stage of [3,4]){
+ const name="transfig-token-"+stage,scale="transfig-scale-"+stage;
+ supplemental[name]=define(name,"apply",["1","2","3","4","5","6","1"],[[.50,.16],[.77,.34],[.77,.66],[.50,.84],[.23,.66],[.23,.34],[.50,.16]],stage===3);
+ supplemental[scale]=define(scale,"apply",["A","B","C","D","E"],[[.18,.20],[.38,.41],[.50,.52],[.62,.63],[.84,.85]],stage===3);
+}
+// Different original hand traces for reversal, completion and safe
+// selection (not new spells or globally castable abilities).
+const transfigLater={10:[[.18,.24],[.42,.48],[.50,.74],[.58,.48],[.82,.24]],11:[[.16,.66],[.34,.25],[.56,.22],[.82,.66]],12:[[.20,.28],[.80,.28],[.80,.72],[.20,.72]],13:[[.18,.68],[.28,.38],[.49,.18],[.71,.38],[.82,.68]],14:[[.18,.25],[.32,.65],[.50,.25],[.68,.65],[.82,.25]],15:[[.22,.70],[.35,.50],[.50,.32],[.65,.50],[.78,.70]],16:[[.22,.25],[.22,.70],[.78,.70],[.78,.25]],17:[[.18,.50],[.34,.25],[.66,.25],[.82,.50],[.66,.75],[.34,.75],[.18,.50]],18:[[.22,.25],[.78,.25],[.50,.74],[.22,.25]],19:[[.18,.65],[.42,.34],[.50,.18],[.58,.34],[.82,.65]],20:[[.18,.50],[.33,.26],[.52,.52],[.66,.74],[.82,.50]],21:[[.18,.30],[.36,.65],[.51,.45],[.68,.22],[.82,.58]],22:[[.16,.55],[.31,.27],[.51,.69],[.67,.34],[.83,.53]],23:[[.24,.76],[.24,.42],[.50,.18],[.76,.42],[.76,.76]],24:[[.15,.50],[.31,.33],[.50,.50],[.69,.67],[.85,.50]],25:[[.16,.34],[.36,.34],[.48,.68],[.63,.68],[.85,.34]],26:[[.18,.75],[.30,.45],[.50,.31],[.70,.45],[.82,.75]],27:[[.17,.22],[.40,.22],[.40,.73],[.61,.73],[.84,.40]],28:[[.18,.58],[.32,.26],[.51,.50],[.70,.74],[.82,.44]]};
+for(const [number,points] of Object.entries(transfigLater))for(const stage of [3,4]){
+ const name="transfig-"+number+"-"+stage;supplemental[name]=define(name,"apply",points.map((_,i)=>String(i+1)),points,stage===3);
+}
 for(const stage of [3,4,7]){
  const name="dissipatio-minor-"+stage;
  supplemental[name]=define(name,"apply",["A","B","C","D","E","F"],DEFENSE_DISSIPATIO_GESTURE,stage===3);
@@ -59,6 +78,11 @@ export function lessonGesture(lessonId,stage,step,expected){
  if(rune&&[3,4,7].includes(stage)&&expected==="trace-"+step&&rune.strokes[step]){
   return GESTURE_PATTERNS["rune-"+rune.id+"-"+stage+"-"+step];
  }
+ if(/^y1_transfiguracao_(10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28)$/.test(lessonId)&&[3,4].includes(stage)&&expected==="apply")return GESTURE_PATTERNS["transfig-"+lessonId.slice(-2)+"-"+stage];
+ if(lessonId==="y1_transfiguracao_08"&&[3,4].includes(stage)&&expected==="apply")return GESTURE_PATTERNS["transfig-token-"+stage];
+ if(lessonId==="y1_transfiguracao_09"&&[3,4].includes(stage)&&expected==="apply")return GESTURE_PATTERNS["transfig-scale-"+stage];
+ if(lessonId==="y1_transfiguracao_07"&&[3,4].includes(stage)&&expected==="apply")return GESTURE_PATTERNS["transfig-paper-"+stage];
+ if(lessonId==="y1_transfiguracao_06"&&[3,4].includes(stage)&&expected==="apply")return GESTURE_PATTERNS["transfig-pigment-"+stage];
  if(lessonId==="y1_transfiguracao_05"&&[3,4,7].includes(stage)&&expected==="apply"){
   return GESTURE_PATTERNS["transfig-stability-"+stage];
  }

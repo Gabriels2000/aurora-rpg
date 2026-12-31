@@ -24,8 +24,9 @@ assert.equal(objects.meshes.length,3);assert(objects.meshes.every(m=>!m.isPickab
 objectGov.update({x:0,z:0},0);objectGov.update({x:0,z:0},.25);assert(objectGov.snapshot().entries.find(a=>a.kind==="armadura").yaw!==0);assert(objectGov.snapshot().entries.find(a=>a.kind==="pena").y!==1.2);
 objectGov.update({x:20,z:0},.5);assert.deepEqual(objectGov.snapshot().active,["study-globe"]);assert(objectGov.snapshot().entries.find(a=>a.kind==="globo").yaw!==0);
 objectGov.dispose();objects.dispose();objects.dispose();assert.equal(root.getChildMeshes().length,0);assert.equal(scene.materials.length,0);
-const calls=[],dummy=()=>({rotation:{}});galleryExtensionDrawing({box:dummy,cone:dummy,orb:dummy,picture:dummy,lantern:dummy,m:{},ambientArmor:(x,y,z)=>calls.push({kind:"l7-armor",x,z}),ambientQuill:(x,y,z)=>calls.push({kind:"l7-reading",x,z})});
-assert.equal(calls.length,2);for(const call of calls){const f=GALLERY_EXTENSION_FURNITURE.find(a=>a.kind===call.kind);assert(f&&Math.abs(call.x-f.x)<=f.w/2&&Math.abs(call.z-f.z)<=f.d/2);}
+const calls=[],dummy=()=>({rotation:{}});galleryExtensionDrawing({box:dummy,cone:dummy,orb:dummy,picture:dummy,lantern:dummy,m:{},ambientArmor:(x,y,z)=>calls.push({kind:"l7-armor",x,z}),ambientQuill:(x,y,z,id)=>calls.push({kind:"l7-reading",x,z,id})});
+assert.equal(new Set(calls.filter(c=>c.kind==="l7-reading").map(c=>c.id)).size,2);
+assert.equal(calls.length,3,"armor + two reading quills");for(const call of calls){assert(GALLERY_EXTENSION_FURNITURE.some(a=>a.kind===call.kind&&Math.abs(call.x-a.x)<=a.w/2&&Math.abs(call.z-a.z)<=a.d/2));}
 const state={questStep:6,registration:5,selectedHouse:"Aurora",spellUnlocked:true,prepared:true,litLanterns:["lantern1","lantern2","lantern3"],permissions:["academic-floor-4","academic-floor-8"],year:1};
 for(const id of ["academic-floor-4","academic-floor-8"]){
  const s=makeAcademicSector(scene,id,state);const entries=s.ambientStatus().entries;assert.equal(entries.length,id==="academic-floor-4"?2:1);assert.equal(entries.filter(a=>a.kind==="globo").length,1);if(id==="academic-floor-4")assert.equal(entries.filter(a=>a.kind==="form-study").length,1);assert.equal(s.ambientStatus().cap,1);assert(s.stats.batches<=11);assert.equal(s.root.getChildMeshes().length,s.stats.batches);

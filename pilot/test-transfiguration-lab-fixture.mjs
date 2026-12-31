@@ -9,7 +9,9 @@ export function completeTransfigurationFixture(progress,id){
  const index=TRANSFIG_EXERCISES.findIndex(ex=>ex.lesson===id);
  while(transfigurationPracticeView(progress).steps[index]<TRANSFIG_EXERCISES[index].actions.length){
   const view=transfigurationPracticeView(progress);assert(view.ready);
-  const actor=layout.actors.find(a=>a.id===view.next),result=applyTransfigurationAction(progress,{registered:true,events:access.events,room:TRANSFIG_SECTOR,actorId:actor.id,position:actor,layout,isBlocked:(x,z)=>academicBlocked(TRANSFIG_SECTOR,x,z,plan)});
+  const actor=layout.actors.find(a=>a.id===view.next),context={registered:true,events:access.events,room:TRANSFIG_SECTOR,actorId:actor.id,position:actor,layout,isBlocked:(x,z)=>academicBlocked(TRANSFIG_SECTOR,x,z,plan)};
+  let result=applyTransfigurationAction(progress,context);
+  if(result.gestureRequired){const pts=[];for(let i=1;i<result.pattern.points.length;i++){const a=result.pattern.points[i-1],b=result.pattern.points[i];for(let j=0;j<12;j++)pts.push(a.map((n,k)=>n+(b[k]-n)*j/12));}pts.push(result.pattern.points.at(-1).slice());result=applyTransfigurationAction(progress,{...context,type:"gesture",points:pts});}
   assert(result.changed&&result.ok,result.message);progress=result.progress;
  }
  return progress;

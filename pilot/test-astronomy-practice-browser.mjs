@@ -1,3 +1,4 @@
+import {openLessonCard} from "./test-paged-ui-helpers.mjs";
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
 import {mkdir,readFile,writeFile} from "node:fs/promises";
@@ -24,7 +25,7 @@ function route(a,b){
  for(let n=0;n<queue.length&&queue.length<15000;n++){const q=queue[n];if(Math.hypot(q.x-b.x,q.z-b.z)<1.4&&clear(q,b)){goal=q;break;}for(const [dx,dz] of [[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,-1],[-1,1]]){const v=snap({x:q.x+dx*cell,z:q.z+dz*cell});if(!prior.has(key(v))&&v.z<-28.6&&clear(q,v)){prior.set(key(v),q);queue.push(v);}}}assert(goal,"No legitimate physical route");const path=[b];for(let q=goal;q;q=prior.get(key(q)))path.unshift(q);let q=a;const compact=[];while(path.length){let i=path.length-1;while(i>0&&!clear(q,path[i]))i--;q=path[i];compact.push(q);path.splice(0,i+1);}return compact;
 }
 async function interact(id){const q=await read(),a=q.lab.actors.find(x=>x.id===id);assert(a,id);for(const v of route(q,a))await walk(v.x,v.z);await p.waitForFunction(id=>window.__auroraDebug.getNearbyActor()===id,id,{timeout:10000});await p.locator("#touchInteract").tap();await p.locator("#dialogText").waitFor({state:"visible"});const r=await read();samples.push({id,practice:r.lab.practice,angle:r.lab.angle,telemetry:r.telemetry});assert(r.telemetry.activeLights<=3&&r.telemetry.drawCalls<=150&&r.telemetry.estimatedSceneResourceMiB<=105);await p.locator("#dialogClose").tap();return r;}
-async function theory(id,final=false){await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();await p.locator("[data-lesson-id='"+id+"']").tap();const l=LESSONS.find(x=>x.id===id);for(const [n,s] of l.stages.entries()){if(final?n!==7:n===7)continue;for(const a of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order)await tapLessonAction(p,a);}
+async function theory(id,final=false){await p.locator("#todayToggle").tap();await p.locator("[data-today-scope=lessons]").tap();await p.locator("#lessonOpen").tap();await openLessonCard(p,"[data-lesson-id='"+id+"']","tap");const l=LESSONS.find(x=>x.id===id);for(const [n,s] of l.stages.entries()){if(final?n!==7:n===7)continue;for(const a of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order)await tapLessonAction(p,a);}
  if(!final){assert(await p.locator("[data-physical-requirement=astronomy]").isVisible());await tapLessonAction(p,"astronomy-world-return");}else{assert((await p.locator("#lessonBody").innerText()).includes("8/8 · Domínio"));await p.locator("#lessonDialog .lesson-close").first().tap();}await p.locator("#todayClose").tap();}
 try{
  await p.goto(url,{waitUntil:"domcontentloaded"});await ready();

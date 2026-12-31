@@ -6,7 +6,7 @@ import {citizenActors,socialActorNearby} from "./src/school-conversations.js";
 import {DETENTION_ROOM,DETENTION_SECTOR,DETENTION_TYPES,DETENTION_SUPERVISOR,DETENTION_SUPERVISOR_POINT,emptyDetention,assignDetentionRecord,detentionAction,detentionSummary,detentionRecordValid,detentionCoherent,detentionTaskActor,restoreDetention,currentDetention} from "./src/detention.js";
 import {mountDetentionWorld} from "./src/detention-world.js";
 const story={questStep:6,registration:5,selectedHouse:"Aurora",spellUnlocked:true,prepared:true,litLanterns:["lantern1","lantern2","lantern3"],actionDay:2,arrivalDayClosed:true},id=DETENTION_SECTOR,p=academicPlan(id,story),blocked=(x,z)=>academicBlocked(id,x,z,p);
-assert.equal(academicSectors.reduce((n,s)=>n+s.rooms.length,0),53);
+assert.equal(academicSectors.reduce((n,s)=>n+s.rooms.length,0),54);
 assert(p.rooms.some(r=>r.id===DETENTION_ROOM&&r.minX===-20.4&&r.maxZ===7.75));
 assert.equal(p.rooms.find(r=>r.id==="grande_salao_e_refeitorio").z,-37.4);
 assert.equal(academicLocation(id,-12,2.9,p).id,DETENTION_ROOM);

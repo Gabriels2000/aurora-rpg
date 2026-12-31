@@ -96,16 +96,53 @@ export function mountBookTrial(scene,parent,layout,options={}){
  const body=new TransformNode("Livro · eixo articulado",scene);body.parent=root;
  const mat=new StandardMaterial("Livro · cores locais",scene);mat.diffuseColor=Color3.White();mat.specularColor=new Color3(.07,.06,.04);
  const warnMat=new StandardMaterial("Livro · marca de avanço",scene);warnMat.diffuseColor=new Color3(.79,.39,.06);warnMat.emissiveColor=new Color3(.55,.21,.025);warnMat.backFaceCulling=false;
- function part(x,y,z,w,h,d,hex){const m=MeshBuilder.CreateBox("Livro · peça", {width:w,height:h,depth:d},scene);m.position.set(x,y,z);const c=Color3.FromHexString(hex),v=new Float32Array(m.getTotalVertices()*4);for(let i=0;i<v.length;i+=4){v[i]=c.r;v[i+1]=c.g;v[i+2]=c.b;v[i+3]=1;}m.setVerticesData(VertexBuffer.ColorKind,v);return m;}
- function leaf(side){const pivot=new TransformNode("Livro · folha "+side,scene);pivot.parent=body;const x=side*.235,parts=[part(x,0,0,.47,.07,.68,"#4a2943"),part(x,.07,0,.425,.08,.61,"#dccba0"),part(x,.115,0,.41,.025,.60,"#f1dfb8")];
-  for(let i=0;i<4;i++)parts.push(part(x,.13,-.20+i*.12,.31,.008,.016,"#695649"));
-  parts.push(part(x,.13,.265,.23,.012,.035,"#b89049"));
+ // Baked vertex pigment and low-cost, original inlaid page art. Geometry
+ // lives on the existing two hinged leaves; no extra render batch or image.
+ function paint(m,hex,variation=.07){const c=Color3.FromHexString(hex),pos=m.getVerticesData(VertexBuffer.PositionKind),v=new Float32Array(m.getTotalVertices()*4);for(let i=0;i<v.length;i+=4){const k=i/4,x=pos[k*3],y=pos[k*3+1],z=pos[k*3+2],shade=1+variation*(.45*Math.sin(x*23+z*16)+.55*Math.sign(y));v[i]=Math.min(1,c.r*shade);v[i+1]=Math.min(1,c.g*shade);v[i+2]=Math.min(1,c.b*shade);v[i+3]=1;}m.setVerticesData(VertexBuffer.ColorKind,v);return m;}
+ function part(x,y,z,w,h,d,hex){const m=MeshBuilder.CreateBox("Livro · peça", {width:w,height:h,depth:d},scene);m.position.set(x,y,z);return paint(m,hex);}
+ function meshData(name,positions,indices,hex,uvs=null){const m=new Mesh(name,scene),data=new VertexData(),normals=[];VertexData.ComputeNormals(positions,indices,normals);data.positions=positions;data.indices=indices;data.normals=normals;data.uvs=uvs??Array(positions.length/3*2).fill(0);data.applyToMesh(m);return paint(m,hex,.035);}
+ // Two stacked octagonal outlines visibly soften the cover corners.
+ function leatherCover(x){const positions=[],indices=[],w=.235,d=.34,cut=.035,ring=[[-w+cut,-d],[w-cut,-d],[w,-d+cut],[w,d-cut],[w-cut,d],[-w+cut,d],[-w,d-cut],[-w,-d+cut]];
+  for(const [y,f] of [[-.035,.955],[.023,1]])for(const [u,v] of ring)positions.push(x+u*f,y,v*f);
+  for(let i=0;i<8;i++){const j=(i+1)%8;indices.push(i,8+j,j,i,8+i,8+j);}
+  for(let i=1;i<7;i++)indices.push(0,i,i+1,8,8+i+1,8+i);
+  return meshData("Livro · capa de couro facetada",positions,indices,"#4a2943");
+ }
+ // Horizontal pigment strokes on the page: not copyrighted text or runes
+ // that grant progress. Each line has a thickness and length, no texture.
+ function ink(x1,z1,x2,z2,width,hex,y=.132){const dx=x2-x1,dz=z2-z1,r=Math.hypot(dx,dz)||1,ux=-dz/r*width*.5,uz=dx/r*width*.5;return meshData("Livro · traço iluminado",[x1-ux,y,z1-uz,x1+ux,y,z1+uz,x2+ux,y,z2+uz,x2-ux,y,z2-uz],[0,1,2,0,2,3],hex);}
+ function gemInk(x,z,r,hex){return meshData("Livro · marca de cantaria",[x-r,.136,z,x,.136,z+r,x+r,.136,z,x,.136,z-r],[0,1,2,0,2,3],hex);}
+ function leaf(side){const pivot=new TransformNode("Livro · folha "+side,scene);pivot.parent=body;const x=side*.235,parts=[leatherCover(x),part(x,.065,0,.425,.083,.61,"#dccba0"),part(x,.115,0,.41,.025,.60,"#f1dfb8")];
+  // Painted page frame, discrete leading lines and illuminated initial.
+  for(const z of [-.273,.273])parts.push(ink(x-.177,z,x+.177,z,.012,"#a68b51"));
+  for(const u of [-.177,.177])parts.push(ink(x+u,-.273,x+u,.273,.010,"#b49b69"));
+  for(let i=0;i<6;i++){const z=-.12+i*.059;parts.push(ink(x-.135,z,x+.135-(i%3)*.035,z,.009,i%2?"#6e5a4d":"#8a6f58"));}
+  const cx=x-side*.068;
+  for(let i=0;i<4;i++){const a=i*Math.PI/2;parts.push(ink(cx+Math.cos(a)*.047,-.205+Math.sin(a)*.047,cx+Math.cos(a+.82)*.047,-.205+Math.sin(a+.82)*.047,.012,"#a47d46"));}
+  parts.push(gemInk(cx,-.205,.024,"#994539"),ink(x+.008,-.222,x+.128,-.222,.011,"#6b5a4c"),ink(x+.008,-.183,x+.105,-.183,.010,"#6b5a4c"));
+  // Individual page-block strata and corner clasps.
+  for(const z of [-.305,.305])for(let n=0;n<3;n++)parts.push(part(x,.045+n*.024,z,.414,.003,.003,n%2?"#c1ae86":"#e6d6b3"));
+  for(const sign of [-1,1]){
+    parts.push(part(side*.426,.033,sign*.308,.078,.016,.055,"#cf944b"));
+    parts.push(gemInk(side*.365,sign*.235,.023,"#b28b51"));
+  }
+  // Hinged spine and decorative bookmark remain connected to each leaf.
+  parts.push(part(side*.026,.032,0,.037,.066,.57,"#6c3c48"));
+  for(const z of [-.235,.235])parts.push(part(side*.027,.038,z,.043,.074,.035,"#c69a59"));
+  if(side>0)parts.push(part(.116,.081,.332,.036,.010,.155,"#aa4047"));
   const mesh=Mesh.MergeMeshes(parts,true,true);mesh.parent=pivot;mesh.material=mat;mesh.isPickable=false;pivot.rotation.z=side*.35;return {pivot,mesh,side};}
  const leaves=[leaf(-1),leaf(1)],hoop=new Mesh("Livro · ponto de avanço anunciado",scene);const ring=new VertexData(),p=[],n=[],idx=[];for(let i=0;i<32;i++){const a=i*Math.PI/16;for(const r of [.54,.59]){p.push(Math.cos(a)*r,0,Math.sin(a)*r);n.push(0,1,0);}const j=i*2,k=((i+1)%32)*2;idx.push(j,k,k+1,j,k+1,j+1);}ring.positions=p;ring.normals=n;ring.indices=idx;ring.applyToMesh(hoop);hoop.parent=root;hoop.material=warnMat;hoop.isPickable=false;hoop.setEnabled(false);body.setEnabled(false);
- const control=createBookTrial(layout,options);let disposed=false;
- function render(){const s=control.snapshot();body.setEnabled(true);hoop.setEnabled(s.phase==="warning"||s.phase==="lunge");if(hoop.isEnabled()&&s.destination)hoop.position.set(s.destination.x,.10,s.destination.z);
+ const control=createBookTrial(layout,options);let disposed=false,lastVisualRemaining=control.snapshot().visualRemaining,impact=false;
+ function render(){const s=control.snapshot();if(s.visualRemaining<lastVisualRemaining)impact=true;if(s.phase!=="recover"&&s.phase!=="complete"&&s.phase!=="stagger")impact=false;lastVisualRemaining=s.visualRemaining;body.setEnabled(true);hoop.setEnabled(s.phase==="warning"||s.phase==="lunge");if(hoop.isEnabled()&&s.destination)hoop.position.set(s.destination.x,.10,s.destination.z);
   const parked=s.phase==="idle"||s.phase==="complete",p=parked?layout.actor:s.position;body.position.set(p.x,parked?1.18:1.25+(options.reducedMotion?0:Math.sin(s.clock*5)*.075),p.z);body.rotation.y=s.heading;
-  const flap=parked?0:s.phase==="warning"?.22:s.phase==="lunge"?.9:.47;
+  // Readable attack anticipation and reaction are visual only; no shift of
+  // actor x/z, target anchor, timing, contact radius or damage authority.
+  const recoil=impact&&s.phase==="recover"&&!options.reducedMotion?Math.sin(Math.PI*Math.min(1,s.time/.95))*.22:0;
+  body.rotation.x=parked?0:s.phase==="warning"?-.14:s.phase==="lunge"?.20:-recoil;
+  body.rotation.z=options.reducedMotion?0:recoil*.32;
+  const flap=parked?(s.phase==="complete"?.10:0):s.phase==="warning"?.22:s.phase==="lunge"?.9:.47+recoil*.45;
+  if(hoop.isEnabled()){const pulse=options.reducedMotion?0:.07*Math.sin(s.time*11);warnMat.emissiveColor.set(.55+pulse,.21+pulse*.45,.025);}
+
   for(const {pivot,side} of leaves)pivot.rotation.z=side*(flap+(options.reducedMotion?0:Math.sin(s.clock*6)*.20));
  }
  render();

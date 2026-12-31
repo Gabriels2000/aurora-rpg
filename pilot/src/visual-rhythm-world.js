@@ -1,5 +1,5 @@
 import {Mesh,VertexData,StandardMaterial,DynamicTexture,Color3} from "@babylonjs/core";
-import {visualRhythmLayout,visualRhythmView,RHYTHM_SYMBOLS} from "./visual-rhythm-practice.js";
+import {visualRhythmLayout,visualRhythmView,RHYTHM_SYMBOLS,rhythmColor} from "./visual-rhythm-practice.js";
 // One local atlas, five physical surfaces, never an audio engine. The upper
 // model and the lower registry redraw only when validated progress changes.
 export function mountVisualRhythm(scene,parent,plan){
@@ -19,9 +19,9 @@ export function mountVisualRhythm(scene,parent,plan){
  const vd=new VertexData();vd.positions=positions;vd.indices=indices;vd.uvs=uvs;vd.normals=normals;vd.applyToMesh(mesh);
  const texture=typeof document!=="undefined"?new DynamicTexture("silent-visual-rhythm-local",{width:1024,height:512},scene,false):null,ctx=texture?.getContext();
  const mat=new StandardMaterial("silent-panel-shared-material",scene);mat.diffuseColor=Color3.White();mat.specularColor=Color3.Black();mat.emissiveColor=new Color3(.20,.20,.19);if(texture)mat.diffuseTexture=texture;mesh.material=mat;
- let progress=null,key="";
- function glyph(symbol,x,y,size,bright=true){
-  ctx.save();ctx.translate(x,y);ctx.lineWidth=Math.max(4,size*.095);ctx.strokeStyle=bright?"#e9ce83":"#82939e";ctx.fillStyle=bright?"#e9ce83":"#82939e";
+ let progress=null,key="",exam=null;
+ function glyph(symbol,x,y,size,bright=true,tint=null){
+  ctx.save();ctx.translate(x,y);ctx.lineWidth=Math.max(4,size*.095);ctx.strokeStyle=tint??(bright?"#e9ce83":"#82939e");ctx.fillStyle=tint??(bright?"#e9ce83":"#82939e");
   const ring=(cx,r)=>{ctx.beginPath();ctx.arc(cx,0,r,0,2*Math.PI);ctx.stroke();};
   if(symbol==="circle"){ring(0,size*.31);if(bright){ctx.globalAlpha=.27;ctx.fill();}}
   else if(symbol==="double"){ring(-size*.19,size*.19);ring(size*.19,size*.19);ctx.beginPath();ctx.moveTo(-size*.07,0);ctx.lineTo(size*.07,0);ctx.stroke();}
@@ -29,24 +29,59 @@ export function mountVisualRhythm(scene,parent,plan){
   else if(symbol==="diamond"){ctx.beginPath();ctx.moveTo(0,-size*.33);ctx.lineTo(size*.33,0);ctx.lineTo(0,size*.33);ctx.lineTo(-size*.33,0);ctx.closePath();ctx.stroke();}
   ctx.restore();
  }
+ let last=null;
  function refresh(p){
-  progress=p;const v=visualRhythmView(p),next=[v.index,v.step,v.ready].join(":");if(next===key)return;key=next;if(!ctx)return;
-  ctx.fillStyle="#25394a";ctx.fillRect(0,0,1024,512);ctx.strokeStyle="#ae8954";ctx.lineWidth=6;ctx.strokeRect(6,5,1012,335);
-  ctx.fillStyle="#f3dfab";ctx.font="bold 27px sans-serif";ctx.fillText("BELLAMY · PADRÕES VISUAIS",34,43);
-  ctx.font="bold 22px sans-serif";ctx.fillText("MODELO "+(v.patternIndex+1)+"/2",35,103);ctx.fillText("REGISTRO",35,240);
+  progress=p;const lesson=visualRhythmView(p),v=exam?.state==="practice"?{...lesson,index:20,examMode:true,id:"exam-"+exam.number,step:exam.filled,ready:true,done:false,patternIndex:exam.number-1,pattern:Array(exam.length).fill(null),task:exam.task,record:exam.record,filled:exam.filled,mistakes:exam.mistakes,phase:exam.phase}:lesson;
+  const next=[v.id,v.index,v.step,v.ready,v.mistakes,v.phase].join(":");if(next===key)return;key=next;if(!ctx)return;
+  const miss=last?.id===v.id&&v.mistakes>last.mistakes&&v.step===last.step;
+  last=v;
+  const accent=v.done?"#9be7ce":miss?"#ffac83":"#ebcc85";
+  const ground=ctx.createLinearGradient(0,0,1024,345);
+  ground.addColorStop(0,"#101e2b");
+  ground.addColorStop(.46,v.done?"#195848":"#2d4653");
+  ground.addColorStop(1,"#101e2b");
+  ctx.fillStyle=ground;ctx.fillRect(0,0,1024,512);ctx.strokeStyle="#ae8954";ctx.lineWidth=6;ctx.strokeRect(6,5,1012,335);
+  ctx.fillStyle="#f3dfab";ctx.font="bold 27px sans-serif";ctx.fillText(v.task.mode==="copy"?"BELLAMY · PADRÕES VISUAIS":v.task.clue.toUpperCase(),34,43);
+  ctx.font="bold 22px sans-serif";ctx.fillText((v.examMode?"PROVA ":"MODELO ")+(v.patternIndex+1)+(v.examMode?"/3":"/2"),35,103);ctx.fillText("REGISTRO",35,240);
+  ctx.save();
+  ctx.textAlign="right";ctx.fillStyle=accent;
+  ctx.fillText(v.done?"DOIS REGISTROS SELADOS":miss?"REVER CASA "+(v.filled+1):v.phase==="verify"?"CONFERIR NO PAINEL":v.filled+" / "+v.pattern.length,972,42);
+  ctx.strokeStyle=accent;ctx.lineWidth=2;
+  ctx.strokeRect(16,15,992,315);
+  for(const x of [16,1008])for(const y of [15,330]){
+    ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.fillRect(-7,-7,14,14);ctx.restore();
+  }
+  ctx.restore();
   const n=v.pattern.length,cell=Math.min(177,Math.floor(760/n));
   for(let i=0;i<n;i++){
    const cx=257+cell*(i+.5);
    for(const yy of [126,271]){ctx.fillStyle="#182b37";ctx.fillRect(cx-cell*.4,yy-53,cell*.80,106);ctx.strokeStyle="#7d836f";ctx.lineWidth=3;ctx.strokeRect(cx-cell*.4,yy-53,cell*.80,106);}
-   if(![2,4].includes(v.index)||v.pattern[i]!=="pause")glyph(v.pattern[i],cx,126,92);
-   if(i<v.record.length){if([2,4].includes(v.index)&&v.record[i]==="pause"){ctx.strokeStyle="#e9ce83";ctx.lineWidth=4;ctx.strokeRect(cx-cell*.40,271-53,cell*.80,106);}else glyph(v.record[i],cx,271,92);}
+   ctx.save();
+   const active=i===v.filled&&v.phase==="select";
+   ctx.fillStyle=active?accent:"#98aab3";
+   ctx.textAlign="center";ctx.font="bold 18px sans-serif";
+   ctx.fillText(String(i+1),cx,205);
+   if(active||v.done){
+     ctx.strokeStyle=accent;ctx.lineWidth=5;
+     ctx.strokeRect(cx-cell*.4,218,cell*.8,106);
+     ctx.fillRect(cx-3,177,6,10);
+   }
+   ctx.restore();
+   const source=v.task.source[i];
+   if(source&&(![2,4].includes(v.index)||source!=="pause"))glyph(source,cx,126,v.index<8?92:Math.min(78,cell*.66),true,v.task.mode==="color"?rhythmColor(source):null);
+   if(v.task.labels?.[i]){ctx.fillStyle="#f3dfab";ctx.font="bold 21px sans-serif";ctx.textAlign="center";ctx.fillText(String(v.task.labels[i]),cx,85);ctx.textAlign="start";}
+   if(["sync","precision"].includes(v.task.mode)&&i===v.filled&&v.phase==="select"){ctx.strokeStyle=accent;ctx.lineWidth=6;ctx.strokeRect(cx-cell*.4,73,cell*.8,106);}
+   if(!source){ctx.strokeStyle="#789392";ctx.setLineDash([9,7]);ctx.strokeRect(cx-25,102,50,48);ctx.setLineDash([]);}
+   if(i<v.record.length){if([2,4].includes(v.index)&&v.record[i]==="pause"){ctx.strokeStyle="#e9ce83";ctx.lineWidth=4;ctx.strokeRect(cx-cell*.40,271-53,cell*.80,106);}else glyph(v.record[i],cx,271,v.index<8?92:Math.min(78,cell*.66),true,v.task.mode==="color"?rhythmColor(v.record[i]):null);}
    else{ctx.strokeStyle=i===v.filled&&v.phase==="select"?"#eac473":"#506571";ctx.lineWidth=3;ctx.strokeRect(cx-17,271-17,34,34);}
   }
   for(const [i,s] of [...RHYTHM_SYMBOLS].reverse().entries()){
-   const x=i*256;ctx.fillStyle="#344b55";ctx.fillRect(x+7,358,242,147);ctx.strokeStyle="#b89758";ctx.lineWidth=5;ctx.strokeRect(x+13,365,230,133);glyph(s,x+128,418,105);
+   const x=i*256;const brass=ctx.createLinearGradient(0,358,0,505);
+   brass.addColorStop(0,"#765932");brass.addColorStop(.12,"#344b55");brass.addColorStop(.86,"#172935");brass.addColorStop(1,"#966e43");
+   ctx.fillStyle=brass;ctx.fillRect(x+7,358,242,147);ctx.strokeStyle="#b89758";ctx.lineWidth=5;ctx.strokeRect(x+13,365,230,133);glyph(s,x+128,418,105,true,v.task.mode==="color"?rhythmColor(s):null);
    ctx.fillStyle="#f4e1b8";ctx.font="bold 20px sans-serif";ctx.textAlign="center";ctx.fillText(({circle:"CÍRCULO",double:"DUPLO",pause:"PAUSA",diamond:"LOSANGO"})[s],x+128,486);ctx.textAlign="start";
   }
   texture.update(false);
  }
- return {layout,actors:layout.actors,refresh,status(){return {practice:visualRhythmView(progress),actors:layout.actors,atlas:{width:1024,height:512}};},dispose(){mesh.dispose();mat.dispose(false,false);texture?.dispose();}};
+ return {layout,actors:layout.actors,refresh,refreshExam(v){exam=v;refresh(progress);},status(){return {practice:visualRhythmView(progress),exam,actors:layout.actors,atlas:{width:1024,height:512}};},dispose(){mesh.dispose();mat.dispose(false,false);texture?.dispose();}};
 }

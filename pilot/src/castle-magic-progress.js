@@ -1,9 +1,9 @@
 // Original environmental applications of already mastered first-year
 // spells. Observation only: no new abilities, currencies, keys or permissions.
 const F=Object.freeze;
-function target(id,spell,name,label,room,place,x,z,tx,ty,tz,yaw,detail,clue,response){
+function target(id,spell,name,label,room,place,x,z,tx,ty,tz,yaw,detail,clue,response,requires=[]){
  return F({id,spell,name,label,room,place,x,z,radius:1.18,approach:true,kind:"castle-magic",
-   target:F({x:tx,y:ty,z:tz}),yaw,detail,clue,response});
+   target:F({x:tx,y:ty,z:tz}),yaw,detail,clue,response,requires:F(requires)});
 }
 export const CASTLE_MAGIC_TARGETS=F([
  target("castle-ventus-vane","ventus","Ventus","Mostrador dos ventos","hall","Galeria de Clubes",
@@ -45,21 +45,25 @@ export const CASTLE_MAGIC_TARGETS=F([
   49.1,-37.2,48.10,.99,-37.2,Math.PI/2,
   "A película arcana temporária protegeu a placa demonstrativa de seu próprio pulso fictício. O marcador conserva a observação, mas a película desapareceu: não protege pessoas, portas ou travessias.",
   "A placa de conservação é um instrumento didático autorizado. Sua pequena ficha de teste simula um pulso arcano contido no suporte. Não há proteção sobre o personagem.",
-  "A película temporária surge, a ficha de teste retorna e o marcador da placa registra a observação.")
+  "A película temporária surge, a ficha de teste retorna e o marcador da placa registra a observação."),
+ target("castle-motus-balance","motus","Motus","Comparador de contrapesos","hall","Salão de Convivência",
+  47.8,-34.35,47.8,.99,-33.50,0,
+  "O contrapeso deslizou até a referência e nivelou o pequeno braço de comparação. A observação relaciona o encaixe da placa móvel e a conservação da rosácea. Nenhuma peça saiu da bancada.",
+  "O mecanismo compara a posição de duas massas didáticas, sem mudar os pesos. Consulte a Placa sobre trilho e a Rosácea de leitura fragmentada antes de ajustar o contrapeso.",
+  "O contrapeso desliza e o braço inclinado se nivela. O desenho revela a marca de equilíbrio da bancada.",["castle-motus-plaque","castle-refectio-reading-disc"])
 ]);
 export const castleMagicTarget=id=>CASTLE_MAGIC_TARGETS.find(t=>t.id===id)??null;
 export function validCastleMagic(record){
  return record===undefined||!!record&&typeof record==="object"&&!Array.isArray(record)&&Object.keys(record).length===2&&record.version===1&&
- Array.isArray(record.completed)&&record.completed.length>0&&record.completed.length<=CASTLE_MAGIC_TARGETS.length&&new Set(record.completed).size===record.completed.length&&record.completed.every(id=>!!castleMagicTarget(id));
+ Array.isArray(record.completed)&&record.completed.length>0&&record.completed.length<=CASTLE_MAGIC_TARGETS.length&&new Set(record.completed).size===record.completed.length&&record.completed.every((id,i)=>{const t=castleMagicTarget(id);return t&&t.requires.every(req=>record.completed.indexOf(req)>=0&&record.completed.indexOf(req)<i);});
 }
 const mastered=(spell,practice,facts)=>facts?.registered===true&&facts?.light===true&&facts.accessEvents?.includes("orientation-first-year")===true&&facts.practiceLessons?.includes(spell)===true&&practice?.completed?.includes(spell)===true;
 export function castleMagicCoherent(record,practice,facts){
  return validCastleMagic(record)&&(record===undefined||record.completed.every(id=>mastered(castleMagicTarget(id).spell,practice,facts)));
 }
 export function salvageCastleMagic(record,practice,facts){
- const completed=record?.version===1&&Array.isArray(record.completed)?[...new Set(record.completed)].filter(id=>{
-  const t=castleMagicTarget(id);return t&&mastered(t.spell,practice,facts);
- }):[];
+ const completed=[];
+ if(record?.version===1&&Array.isArray(record.completed))for(const id of new Set(record.completed)){const t=castleMagicTarget(id);if(t&&mastered(t.spell,practice,facts)&&t.requires.every(req=>completed.includes(req)))completed.push(id);}
  return completed.length?{version:1,completed}:undefined;
 }
 export const castleMagicNotes=record=>validCastleMagic(record)?CASTLE_MAGIC_TARGETS.filter(t=>record?.completed.includes(t.id)).map(t=>({title:t.label,place:t.place,detail:t.detail})):[];
@@ -74,6 +78,7 @@ export function castleMagicAction(record,practice,facts,action){
  if(!facts?.registered||!facts.light)return respond("Observe este objeto após concluir a chegada à Academia.");
  const p=action.position;
  if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.z)||!Number.isFinite(p.y)||Math.abs(p.y)>.25||Math.hypot(p.x-t.x,p.z-t.z)>t.radius+.08)return respond("Aproxime-se do objeto pelo corredor autorizado.");
+ if(!t.requires.every(id=>record?.completed.includes(id)))return respond(t.clue+" Registre as duas observações antes do desafio de síntese.");
  if(action.type==="interact"){
   if(record?.completed.includes(t.id))return respond(t.detail+" Observação já registrada no grimório.");
   return respond(t.clue+(mastered(t.spell,practice,facts)?" Use "+t.name+" no suporte.":" Aprenda e demonstre o feitiço correspondente antes de tentar."));

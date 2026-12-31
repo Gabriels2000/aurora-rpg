@@ -2,7 +2,7 @@ import {Quaternion} from "@babylonjs/core";
 
 // Secondary motion follows the displacement accepted by the collision system.
 // The imported clips own the base pose, including foot placement.
-export function mountStudentMotion(scene,player,nodes,{walk,idle,cast,gesture},reduced){
+export function mountStudentMotion(scene,player,nodes,{walk,idle,cast,gesture,studyGesture},reduced){
   const bones=new Map(nodes.map(node=>[node.name,node]));
   const previous=player.position.clone();
   const rest=new Map(),pool=new Map();
@@ -12,7 +12,7 @@ export function mountStudentMotion(scene,player,nodes,{walk,idle,cast,gesture},r
     const node=bones.get(name), q=node?.rotationQuaternion;
     if(!q)return;
     if(!pool.has(node))pool.set(node,new Quaternion());
-    rest.set(node,pool.get(node).copyFrom(q));
+    if(!rest.has(node))rest.set(node,pool.get(node).copyFrom(q));
     Quaternion.RotationYawPitchRollToRef(turn,pitch,roll,offset);
     q.multiplyInPlace(offset);
   }
@@ -34,6 +34,8 @@ export function mountStudentMotion(scene,player,nodes,{walk,idle,cast,gesture},r
     bank+=(Math.max(-1,Math.min(1,turn/6))*speed-bank)*blend;
     climb+=((speed?Math.max(-1,Math.min(1,dy/(dt*1.8))):0)-climb)*blend;
     time+=dt;
+    // Short, non-magical classroom gestures only while the imported idle owns the pose.
+    if(idle.isPlaying&&distance<.015&&!walk.isPlaying&&studyGesture)studyGesture(bend);
     const breath=Math.sin(time*1.85)*(1-drive);
     bend("spine",.065*drive+.095*climb+.016*breath,.09*bank,-.105*bank);
     bend("neck",-.04*drive-.052*climb,.18*bank,.045*bank);

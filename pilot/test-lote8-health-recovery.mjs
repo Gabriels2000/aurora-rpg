@@ -26,5 +26,9 @@ const fallback=recoveryDestination({...data,infirmaryAuthorized:false});assert.d
 assert.equal(recoveryDestination({...data,infirmaryAuthorized:false,courtPlan:{bounds:{minX:-1,maxX:1,minZ:-1,maxZ:1},walkable:[],obstacles:[]}}),null);
 const authority=createGameplayDamageAuthority("challenge-hazard");assert.equal(authority.attestAcceptedHit({accepted:false,amount:8,hitId:"bad"}),null);const receipt=authority.attestAcceptedHit({accepted:true,amount:8,hitId:"training-1"});assert(receipt);assert.equal(authority.attestAcceptedHit({accepted:true,amount:8,hitId:"training-1"}),null);assert(!applyCommittedGameplayDamage(initial,{...receipt},()=>true).changed);
 let saveCount=0;const accepted=applyCommittedGameplayDamage(initial,receipt,()=>{saveCount++;return true;});assert(accepted.changed&&accepted.vitals.hp===92);assert(!applyCommittedGameplayDamage(accepted.vitals,receipt,()=>{saveCount++;return true;}).changed);assert.equal(saveCount,1);
-const source=readFileSync(new URL("./src/main.js",import.meta.url),"utf8");assert(source.includes("if(updateHealthRecovery(now))return;")&&source.includes("return saveProgress()===true;")&&source.includes("persist:commitPlayerVitals")&&source.includes("registration===5&&canVisitAcademic"));
+const source=readFileSync(new URL("./src/main.js",import.meta.url),"utf8");const frameGuard="if(updateHealthRecovery(now)||recoverAerialBridgeIfDenied())return;";
+const frameStart=source.indexOf("scene.onBeforeRenderObservable.add(() => {",source.indexOf("let recoveryFpsSamples"));
+const guardAt=source.indexOf(frameGuard,frameStart),inputAt=source.indexOf("const keyboardRight=",frameStart);
+assert(frameStart>=0&&guardAt>frameStart&&inputAt>guardAt,"health recovery must short-circuit frame before bridge recovery and input");
+assert(source.includes("return saveProgress()===true;")&&source.includes("persist:commitPlayerVitals")&&source.includes("registration===5&&canVisitAcademic"));
 console.log("LOTE8_HP_PENDING_ATOMIC_POSITION_FIRST_RELOAD_SAFE_INFIRMARY_NO_UNLOCK_IDEMPOTENT_PASS",JSON.stringify({target,fallback,log}));

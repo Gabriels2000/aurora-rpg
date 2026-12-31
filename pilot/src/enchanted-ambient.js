@@ -61,13 +61,17 @@ export function createPortraitAtlasMotion(texture,context){
 const hex=(v)=>typeof v==="string"?Color3.FromHexString(v):v;
 function tint(mesh,color){const c=hex(color),rgba=new Float32Array(mesh.getTotalVertices()*4);for(let i=0;i<rgba.length;i+=4){rgba[i]=c.r;rgba[i+1]=c.g;rgba[i+2]=c.b;rgba[i+3]=1;}mesh.setVerticesData(VertexBuffer.ColorKind,rgba);return mesh;}
 export function createAmbientObjects(scene,parent,{prefix="Ambientação",governor}){
- const roots=[],meshes=[];let material=null,disposed=false;
+ const roots=[],meshes=[],usedIds=new Set();let material=null,disposed=false;
  const paint=()=>{if(!material){material=new StandardMaterial(prefix+" • cores originais",scene);material.diffuseColor=Color3.White();material.specularColor=new Color3(.04,.04,.04);}return material;};
  function makePart(parts,mesh,color,x,y,z,rx=0,ry=0,rz=0){mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);parts.push(tint(mesh,color));return mesh;}
  const sphere=(a,color,x,y,z,w,h,d)=>makePart(a,MeshBuilder.CreateSphere("forma ambiente",{diameterX:w,diameterY:h,diameterZ:d,segments:6},scene),color,x,y,z);
  const box=(a,color,x,y,z,w,h,d,rz=0)=>makePart(a,MeshBuilder.CreateBox("forma ambiente",{width:w,height:h,depth:d},scene),color,x,y,z,0,0,rz);
  const ring=(a,color,diameter,rx,ry)=>makePart(a,MeshBuilder.CreateTorus("meridiano",{diameter,thickness:diameter*.045,tessellation:6},scene),color,0,0,0,rx,ry);
- function mount({id,kind,x,y,z,parts,tick}){
+ function mount({id:baseId,kind,x,y,z,parts,tick}){
+  // Repeated furniture (e.g. two reading desks) mounts the same ambient
+  // kind twice; each instance needs its own governor id or registration
+  // throws and the whole hall load is reported fatal.
+  let id=baseId;for(let n=2;usedIds.has(id);n++)id=baseId+"-"+n;usedIds.add(id);
   const node=new TransformNode(prefix+" • "+id,scene);node.parent=parent;node.position.set(x,y,z);roots.push(node);
   const mesh=Mesh.MergeMeshes(parts,true,true);mesh.name=prefix+" • "+id;mesh.parent=node;mesh.material=paint();mesh.isPickable=false;mesh.checkCollisions=false;meshes.push(mesh);
   const reset=()=>{node.position.set(x,y,z);node.rotation.set(0,0,0);};
@@ -79,7 +83,7 @@ export function createAmbientObjects(scene,parent,{prefix="Ambientação",govern
   box(a,colors.brass,0,.31,0,.11,.12,.27);
   return mount({id:"armor-head",kind:"armadura",x,y,z,parts:a,tick:(n,t)=>{n.rotation.y=Math.sin(t*.9)*.23;n.rotation.x=Math.sin(t*1.37)*.065;}});
  }
- function quill(x,y,z){
+ function quill(x,y,z,id="study-quill"){
   const a=[],shaft=MeshBuilder.CreateCylinder("pena • haste",{diameterTop:.028,diameterBottom:.014,height:.46,tessellation:5},scene);
   makePart(a,shaft,"#9e7950",0,-.08,0,0,0,-.35);
   const feather=new Mesh("pena • lâmina",scene),v=new VertexData(),
@@ -90,7 +94,7 @@ export function createAmbientObjects(scene,parent,{prefix="Ambientação",govern
   v.uvs=[];for(let i=0;i<positions.length;i+=3)v.uvs.push(positions[i]+.5,positions[i+1]+.5);v.applyToMesh(feather);
   makePart(a,feather,"#eadcc0",0,.07,0);
   box(a,"#ae8b60",-.035,.13,.026,.024,.33,.018,-.35);
-  return mount({id:"study-quill",kind:"pena",x,y,z,parts:a,tick:(n,t)=>{n.position.y=y+Math.sin(t*1.65)*.10;n.rotation.y=Math.sin(t*.63)*.42;n.rotation.z=Math.sin(t*1.1)*.11;}});
+  return mount({id,kind:"pena",x,y,z,parts:a,tick:(n,t)=>{n.position.y=y+Math.sin(t*1.65)*.10;n.rotation.y=Math.sin(t*.63)*.42;n.rotation.z=Math.sin(t*1.1)*.11;}});
  }
  function globe(x,y,z,size,id="study-globe"){
   const a=[],d=size*.22;

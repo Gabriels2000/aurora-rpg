@@ -16,10 +16,10 @@ const wallet={version:1,studentCoins:0,inventory:[],cutsceneCompleted:true};
 function master(story,economy,currentSector="court"){return buildCastleMasterplan({courtyard,academicState:academicStateFromSave(story,economy),canEnterHall:story.questStep===6&&!!economy?.cutsceneCompleted,canEnterCeremony:canEnterCeremony(story),canEnterGarden:gardenAuthorized(story,economy),canEnterCloister:cloisterAuthorized(story,economy),canEnterDistrict:id=>districtAuthorized(id,story,economy),canEnterResidence:id=>canEnterResidence(id,story),privateWingFor:()=>story.housingWing,currentSector});}
 const start=master(initial,null);
 const nothing=recordedAtlasDiscoveries(),startModel=buildVerticalAtlasModel(start,"academic-floor-8",nothing);
-assert.equal(startModel.counts.levels,8);assert.equal(startModel.counts.total,start.counts.sectors);assert.equal(startModel.counts.annexes,6);assert.equal(startModel.counts.authorized,1);
+assert.equal(startModel.counts.levels,8);assert.equal(startModel.counts.total,start.counts.sectors);assert.equal(startModel.counts.annexes,11);assert.equal(startModel.counts.authorized,1);
 assert.deepEqual(startModel.floors.map(f=>f.level),[8,7,6,5,4,3,2,1]);
 assert.equal(startModel.current.id,"court");assert.equal(startModel.selection.id,"academic-floor-8");assert.equal(startModel.selection.allowed,false);assert.equal(startModel.selection.accessibleRooms,null);assert.equal(startModel.routes.length,0);
-assert.equal(startModel.basement[0].id,"academic-basement");assert.equal(startModel.annexes.length,5);
+assert.equal(startModel.basement[0].id,"academic-basement");assert.equal(startModel.annexes.length,10);
 assert.ok(startModel.floors.every(f=>!f.allowed&&!f.discoveries.length));
 assert.deepEqual(recordedAtlasDiscoveries({items:[{id:"made-up-secret"}],fieldNotes:{version:1,catalog:false,greenhouses:["fictional"]},portraitPassage:{discovered:false}}),[]);
 const records=recordedAtlasDiscoveries({items:[{id:"discovery-archivists-chest"},{id:"discovery-archivists-chest"}],portraitPassage:{version:1,discovered:true,open:false},fieldNotes:{version:1,catalog:true,greenhouses:["greenhouse-2","unknown","greenhouse-2"]}});
@@ -65,4 +65,4 @@ const corujal=sectorButtons.find(b=>b.dataset.l8AtlasSector==="messenger-tower")
 syncLote8VerticalAtlas(dialog,"academic-floor-6");assert.equal(ui.snapshot().selection.id,"academic-floor-6");
 assert.equal(sectorButtons.find(b=>b.dataset.l8AtlasSector==="academic-floor-6").attrs["aria-current"],"location");
 assert.equal(sectorButtons.filter(b=>b.attrs["aria-pressed"]==="true").length,1);
-console.log("LOTE8_ATLAS_PASS",JSON.stringify({sectors:ready.sectors.length,floors:8,annexes:6,discoveryPrivacy:true,canonicalRoutes:true,lockedRoomVeil:true,selectOnly:true,sourceUnchanged:true}));
+console.log("LOTE8_ATLAS_PASS",JSON.stringify({sectors:ready.sectors.length,floors:8,annexes:11,discoveryPrivacy:true,canonicalRoutes:true,lockedRoomVeil:true,selectOnly:true,sourceUnchanged:true}));

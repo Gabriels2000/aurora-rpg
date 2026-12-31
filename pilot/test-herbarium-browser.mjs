@@ -1,3 +1,4 @@
+import {revealGrimoireText,selectCampaignMission} from "./test-paged-ui-helpers.mjs";
 // Authorized prior Chapter 5 checkpoint. All three Herbarium objectives are
 // completed via actual player movement, dialogue controls and portable save.
 import assert from "node:assert/strict";
@@ -35,9 +36,8 @@ try{
  await p.goto(url,{waitUntil:"domcontentloaded"});await ready();
  assert(!(await saved()).narrativeProgress.herbarium);
  // Player chooses the actual mission from the chronicle, not debug state.
- if(!(await p.locator('#narrativePanel [data-open-narrative]').isVisible()))await p.locator("#missions").tap();await p.locator('#narrativePanel [data-open-narrative]').tap();
- const chapter=p.locator('details[data-chapter-id="y1_ch05"]');if(await chapter.getAttribute("open")===null)await chapter.locator("summary").tap();
- await p.locator('[data-campaign-focus="'+HERBARIUM_MISSION+'"]').tap();await p.locator("#narrativeClose").tap();if(await p.locator("#storyToggle").getAttribute("aria-expanded")==="true")await p.locator("#storyToggle").tap();await waitMovementReady(p);
+ await p.locator("#missions").tap();await p.locator("#narrativeDialog[open]").waitFor({state:"visible"});
+ await selectCampaignMission(p,"y1_ch05",HERBARIUM_MISSION);await p.locator("#narrativeClose").tap();if(await p.locator("#storyToggle").getAttribute("aria-expanded")==="true")await p.locator("#storyToggle").tap();await waitMovementReady(p);
  assert.equal((await saved()).campaignProgress.focus,HERBARIUM_MISSION);
  // Production greenhouse entrance and central aisle. Verify desk cannot
  // complete or submit anything before examining the actual nearby trough.
@@ -67,8 +67,8 @@ try{
  assert.deepEqual(final.academicAccess,f.story.academicAccess);assert.deepEqual(final.narrativeProgress.research,f.story.narrativeProgress.research);assert.deepEqual(final.narrativeProgress.botany,f.story.narrativeProgress.botany);
  const tele=await p.evaluate(()=>window.__auroraDebug.telemetry());assert(tele.drawCalls<=150&&tele.estimatedSceneResourceMiB<=105&&tele.activeLights<=3);
  await act("herbarium-desk");assert.match(await p.locator("#dialogText").innerText(),/já está registrada/);assert.deepEqual((await saved()).narrativeProgress.herbarium,final.narrativeProgress.herbarium);await close();
- await p.locator("#compass").tap();await p.locator('[data-grim-tab="bestiary"]').tap();assert((await p.locator("#grimPanel").innerText()).includes("Erva de folhas estreitas · espécime 01"));await shot("04-herbario-grimorio");await p.locator("#bookClose").tap();await waitMovementReady(p);
- await p.locator("#miniMapPanel").tap();if(await p.locator("#castleMasterOverview").getAttribute("open")===null)await p.locator("#castleMasterOverview > summary").tap();assert((await p.locator("#l8VerticalAtlas .l8-atlas-discoveries").innerText()).includes("Herbário · espécime 01 catalogado"));await p.locator("#closeCastleMap").tap();await waitMovementReady(p);
+ await p.locator("#compass").tap();await p.locator('[data-grim-tab="bestiary"]').tap();assert((await revealGrimoireText(p,"Erva de folhas estreitas · espécime 01")).includes("Erva de folhas estreitas · espécime 01"));await shot("04-herbario-grimorio");await p.locator("#bookClose").tap();await waitMovementReady(p);
+ await p.locator("#miniMapPanel").tap();if(await p.locator("#castleMasterOverview").getAttribute("open")===null)await p.locator("[data-atlas-page=castleMasterOverview]").tap();assert((await p.locator("#l8VerticalAtlas .l8-atlas-discoveries").innerText()).includes("Herbário · espécime 01 catalogado"));await p.locator("#closeCastleMap").tap();await waitMovementReady(p);
  await p.locator("#journeyButton").tap();const [download]=await Promise.all([p.waitForEvent("download",{timeout:30000}),p.locator("#exportSave").tap()]);
  const exported=JSON.parse(await readFile(await download.path()));assert(validatePortableJourney(exported));assert.deepEqual(exported.records[1].narrativeProgress.herbarium,final.narrativeProgress.herbarium);assert.deepEqual(exported.records[2].inventory,f.wallet.inventory);assert.equal(exported.records[2].studentCoins,f.wallet.studentCoins);await p.locator("#journey form button").tap();
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log("HERBARIUM_REAL_TOUCH_WALK_FORM_REVISION_RELOAD_GRIMOIRE_ATLAS_EXPORT_PASS",JSON.stringify({steps,moves:moves.length,telemetry:tele}));

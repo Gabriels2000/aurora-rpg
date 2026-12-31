@@ -1,3 +1,4 @@
+import {selectCampaignMission} from "./test-paged-ui-helpers.mjs";
 // Real-touch correction, no debug mutation after the initial validated fixture. Run twice (night note, scheduled teacher).
 import assert from "node:assert/strict";
 import {mkdir,writeFile,readFile} from "node:fs/promises";
@@ -58,8 +59,8 @@ async function teacher(){
 try{
  await p.addInitScript(({story,wallet,position})=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify(position));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify(story));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify(wallet));},f);
  await p.goto(url,{waitUntil:"domcontentloaded"});await ready();assert(!(await state()));
- if(!(await p.locator('#narrativePanel [data-open-narrative]').isVisible()))await p.locator("#missions").tap();await p.locator('#narrativePanel [data-open-narrative]').tap();
- const chapter=p.locator('details[data-chapter-id="y1_ch07"]');if(await chapter.getAttribute("open")===null)await chapter.locator("summary").tap();await p.locator('[data-campaign-focus="'+CORRECTION_MISSION+'"]').tap();await p.locator("#narrativeClose").tap();if(await p.locator("#storyToggle").getAttribute("aria-expanded")==="true")await p.locator("#storyToggle").tap();await waitMovementReady(p);
+ await p.locator("#missions").tap();await p.locator("#narrativeDialog[open]").waitFor({state:"visible"});
+ await selectCampaignMission(p,"y1_ch07",CORRECTION_MISSION);await p.locator("#narrativeClose").tap();if(await p.locator("#storyToggle").getAttribute("aria-expanded")==="true")await p.locator("#storyToggle").tap();await waitMovementReady(p);
  await walk(-10,-8.6,.15);await walk(-10,example.z,.15);await approach(example);assert((await state()).observed);await shot("01-lousa-incompleta");await close();steps.push("observed");
  if(teacherMode){await walk(-10,example.z,.16);await teacher();await p.locator("#runeCorrectionFeedback").tap();assert.equal((await state()).feedback.kind,"teacher");await shot("02-feedback-docente");await close();await walk(-10,-11.6,.16);await walk(-10,practice.z,.16);await approach(practice);}
  else{await routeAround(example,note);assert.equal((await state()).feedback.kind,"reference");await shot("02-nota-da-aula");await close();await routeAround(note,practice);}

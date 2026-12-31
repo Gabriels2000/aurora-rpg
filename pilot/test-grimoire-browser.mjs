@@ -1,3 +1,4 @@
+import {reachPage,revealGrimoireText} from "./test-paged-ui-helpers.mjs";
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
 import {LESSONS} from "./src/lesson-engine.js";
@@ -17,7 +18,20 @@ async function fixture(page){
   });
 }
 async function openTab(page,id){await page.locator('[data-grim-tab="'+id+'"]').click();assert.equal(await page.locator('[data-grim-tab="'+id+'"]').getAttribute("aria-selected"),"true");}
-async function overview(page){const text=await page.locator("#bookPages").innerText();for(const expected of ["Casa Aurora","Selo de matrícula","3 de 3","Guardião da Primeira Luz","Folha dos primeiros arquitetos","Anotação da guardiã","2 / 2 páginas","A segurança no uso da magia","Como estudar fontes mágicas","leitura provisória contextualizada"])assert(text.includes(expected),"missing actual record "+expected);assert.equal(await page.locator('[role="tab"]').count(),8);}
+async function overview(page){
+  const groups=page.locator("#grimPanel .grim-shelf");
+  assert(await groups.count()>=6);
+  assert.equal(await page.locator("#grimPanel .grim-shelf[open]").count(),0);
+  const seen=new Set();let text="";
+  const pager=page.getByRole("navigation",{name:"Páginas da jornada"});
+  for(let i=0;i<15;i++){
+    for(const group of await groups.all())if(await group.isVisible()){const label=await group.locator(":scope > summary").innerText();await group.locator(":scope > summary").click();seen.add(label);text+=" "+await group.innerText();await group.locator(":scope > summary").click();}
+    text+=" "+await page.locator("#bookPages").innerText();const next=pager.getByRole("button",{name:"Próxima página"});if(await next.isDisabled())break;await next.click();
+  }
+  assert.equal(seen.size,await groups.count());for(const expected of ["Casa Aurora","Selo de matrícula","3 de 3","Guardião da Primeira Luz","Folha dos primeiros arquitetos","Anotação da guardiã","2 / 2 páginas","A segurança no uso da magia","Como estudar fontes mágicas","leitura provisória contextualizada"])assert(text.includes(expected),"missing actual record "+expected);assert.equal(await page.locator('[role="tab"]').count(),8);
+  for(let i=0;i<15;i++){const prev=pager.getByRole("button",{name:"Página anterior"});if(await prev.isDisabled())break;await prev.click();}
+  await page.locator("#grimPanel").evaluate(panel=>panel.scrollTop=0);
+}
 async function geometry(page,w,h){
   const data=await page.evaluate(()=>{const box=s=>{const e=document.querySelector(s),r=e.getBoundingClientRect();return {l:r.left,r:r.right,t:r.top,b:r.bottom,w:r.width,h:r.height,scrollW:e.scrollWidth,clientW:e.clientWidth}};return {book:box("#book"),header:box(".grim-header"),tabs:box(".grim-tabs"),panel:box(".grim-panel"),close:box("#bookClose"),buttons:[...document.querySelectorAll(".grim-tab")].map(e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height,l:r.left,r:r.right,t:r.top,b:r.bottom};})};});
   for(const key of ["book","header","tabs","panel","close"]){const b=data[key];assert(b.l>=-1&&b.r<=w+1&&b.t>=-1&&b.b<=h+1,key+" outside viewport "+JSON.stringify(data));}
@@ -34,16 +48,17 @@ try{
   await desktop.locator('[data-grim-tab="overview"]').focus();await desktop.keyboard.press("ArrowRight");assert.equal(await desktop.locator('[data-grim-tab="spells"]').getAttribute("aria-selected"),"true");
   assert((await desktop.locator("#grimPanel").innerText()).includes("Lumen"));
   await desktop.locator(".grim-filter").selectOption("locked");await desktop.locator(".grim-search-input").fill("Clarus");
-  const visible=desktop.locator(".grim-card:not([hidden])");assert.equal(await visible.count(),1);assert((await visible.innerText()).includes("Clarus")&&(await visible.innerText()).includes("Planejado"));
-  await openTab(desktop,"potions");assert((await desktop.locator("#grimPanel").innerText()).includes("Nenhuma receita estudada"));assert.equal(await desktop.locator(".grim-unknown-grid .grim-card").count(),7);
-  assert(!(await desktop.locator("#grimPanel").innerText()).includes("Lavanda Lunar"));assert(!(await desktop.locator("#grimPanel").innerText()).includes("Brilho Suave"));assert.equal(await desktop.locator("[data-potion-practice]").count(),10);assert.equal(await desktop.locator("[data-potion-practice][data-status=registered]").count(),0);
+  const visible=desktop.locator(".grim-card:not([hidden])");assert.equal(await visible.count(),1);assert((await visible.innerText()).includes("Clarus")&&(await visible.innerText()).includes("Ainda não estudado"));
+  await openTab(desktop,"potions");assert((await revealGrimoireText(desktop,"Nenhuma receita estudada")).includes("Nenhuma receita estudada"));assert.equal(await desktop.locator(".grim-unknown-grid .grim-card").count(),7);
+  assert(!(await desktop.locator("#grimPanel").textContent()).includes("Lavanda Lunar"));assert(!(await desktop.locator("#grimPanel").textContent()).includes("Brilho Suave"));assert.equal(await desktop.locator("[data-potion-practice]").count(),10);assert.equal(await desktop.locator("[data-potion-practice][data-status=registered]").count(),0);
   await openTab(desktop,"bestiary");assert.equal(await desktop.locator(".grim-unknown-grid .grim-card").count(),5);
-  assert(!(await desktop.locator("#grimPanel").innerText()).includes("Lumifelis"));
+  assert(!(await desktop.locator("#grimPanel").textContent()).includes("Lumifelis"));
   await openTab(desktop,"relics");await desktop.locator(".grim-details summary").first().click();assert((await desktop.locator(".grim-details[open]").innerText()).includes("três mãos distintas"));
   await screenshot(desktop,"grimoire-desktop-discoveries");
-  await openTab(desktop,"history");assert((await desktop.locator("#grimPanel").innerText()).includes("leitura provisória contextualizada"));
-  await openTab(desktop,"lessons");assert((await desktop.locator("#grimPanel").innerText()).includes("/ 280"));await desktop.locator("[data-curriculum-coverage] summary").click();assert.equal(await desktop.locator("[data-curriculum-subject]").count(),10);assert((await desktop.locator("[data-curriculum-subject=magia]").innerText()).includes("15/28 implementadas"));assert((await desktop.locator("[data-curriculum-coverage]").innerText()).includes("não é uma prova semestral"));assert.deepEqual(await desktop.locator("[data-grim-lesson]").evaluateAll(cards=>cards.map(c=>c.dataset.grimLesson)),LESSONS.map(l=>l.id));
-  const unfinished=desktop.locator(".grim-card").filter({hasText:"Regras do laboratório e segurança"});await unfinished.getByRole("button",{name:"Continuar aula"}).click();
+  await openTab(desktop,"history");assert((await revealGrimoireText(desktop,"leitura provisória contextualizada")).includes("leitura provisória contextualizada"));
+  await openTab(desktop,"lessons");assert((await desktop.locator("#grimPanel").textContent()).includes("/ 280"));await desktop.getByRole("button",{name:"Currículo e provas"}).click();await desktop.locator("[data-curriculum-coverage] summary").click();assert.equal(await desktop.locator("[data-curriculum-subject]").count(),10);assert((await desktop.locator("[data-curriculum-subject=magia]").innerText()).includes("28/28 implementadas"));assert((await desktop.locator("[data-curriculum-coverage]").innerText()).includes("não é uma prova semestral"));assert.deepEqual(await desktop.locator("[data-grim-lesson]").evaluateAll(cards=>cards.map(c=>c.dataset.grimLesson)),LESSONS.map(l=>l.id));
+  await desktop.locator(".grim-catalog-back").click();const subjects=desktop.getByRole("navigation",{name:"Páginas de disciplinas"});for(let i=0;i<5&&!await desktop.locator("[data-grim-discipline=pocoes]").isVisible();i++)await subjects.getByRole("button",{name:"Próxima página"}).click();await desktop.locator("[data-grim-discipline=pocoes]").click();assert(await desktop.locator("#grimLessonIndex").getAttribute("open")!==null);
+  const unfinished=desktop.locator(".grim-card").filter({hasText:"Regras do laboratório e segurança"});await reachPage(desktop,unfinished,desktop.getByRole("navigation",{name:"Páginas do grimório",exact:true}));await unfinished.getByRole("button",{name:"Consultar / traçar rota"}).click();
   await desktop.locator("#lessonDialog").waitFor({state:"visible"});assert(!(await desktop.locator("#book").isVisible()));assert((await desktop.locator("#lessonBody").innerText()).includes("Regras do laboratório e segurança"));
   await desktop.locator("#lessonDialog .lesson-close").first().click();
   await desktop.close();

@@ -10,7 +10,7 @@ import {createDissipatioSelection} from "./src/defense-dissipatio-foundation.js"
 import {DISSIPATIO_LIBRARY_SECTOR,DISSIPATIO_LIBRARY_ACTOR,DISSIPATIO_LIBRARY_PATTERN,dissipatioLibraryLayout,dissipatioLibraryAction,mountDissipatioLibrary} from "./src/dissipatio-ambient.js";
 import {validatePortableJourney} from "./src/journey.js";
 const f=trailFixture(),story=structuredClone(f.story);
-for(const l of LESSONS.filter(l=>l.subjectId==="defesa_mistica"))for(const s of l.stages)for(const id of s.type==="dialogue"?["continue"]:s.type==="sequence"?s.order:[s.correct]){const r=fixtureAction(story.lessonProgress,l.id,{type:s.type==="dialogue"?"continue":"select",id});assert(r.ok,r.message);story.lessonProgress=r.progress;}
+for(const l of LESSONS.filter(l=>l.subjectId==="defesa_mistica"&&Number(l.id.split("_").at(-1))<=14))for(const s of l.stages)for(const id of s.type==="dialogue"?["continue"]:s.type==="sequence"?s.order:[s.correct]){const r=fixtureAction(story.lessonProgress,l.id,{type:s.type==="dialogue"?"continue":"select",id});assert(r.ok,r.message);story.lessonProgress=r.progress;}
 const facts=narrativeFacts(story,f.wallet);assert(facts.dissipatioDone);
 const plan=academicPlan(DISSIPATIO_LIBRARY_SECTOR,academicStateFromSave(story,f.wallet)),blocked=(x,z)=>academicBlocked(plan.id,x,z,plan),layout=dissipatioLibraryLayout(plan,blocked);
 assert(layout&&!blocked(layout.actor.x,layout.actor.z));assert.equal(academicLocation(plan.id,layout.actor.x,layout.actor.z,plan).id,"biblioteca_central");

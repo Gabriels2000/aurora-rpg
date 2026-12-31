@@ -58,7 +58,7 @@ rejects("forged permanent room",backup(pos("academic-floor-4",0,5.9),{...storyWi
 rejects("locked center with legitimate grant",backup(pos("academic-floor-4",12.15,-21.8),storyWithAccess));
 rejects("forged lesson10 without ancestors",backup(pos("court",0,10),{...base,lessonProgress:{version:1,records:{y1_magia_10:{stage:8,step:0,mistakes:0}}}}));
 let progress=emptyLessonProgress();
-for(const l of LESSONS.filter(l=>l.subjectId==="magia"||["y1_historia_01","y1_herbologia_01","y1_caligrafia_runica_01"].includes(l.id))){
+for(const l of LESSONS.filter(l=>(l.subjectId==="magia"&&Number(l.id.split("_").at(-1))<=15)||["y1_historia_01","y1_herbologia_01","y1_caligrafia_runica_01"].includes(l.id))){
  for(const stage of l.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){
   const r=applyLessonAction(progress,l.id,{type:stage.type==="dialogue"?"continue":"select",id});assert(r.ok&&r.changed,l.id);progress=r.progress;
  }
@@ -266,8 +266,8 @@ assert.equal(exam.foundationAssessment.answers.length,9);assert.equal(exam.found
 assert(!applyFoundationAssessmentAction(exam,examFacts,examAction("answer",{choice:"full-year"})).changed);
 const report=applyFoundationAssessmentAction(exam,examFacts,examAction("answer",{choice:"foundation-report"}));assert(report.changed&&report.completed);exam=report.progress;
 accepts("partial foundations report without year advancement",backup(pos("academic-floor-2",0,5.9),{...assessedStory,narrativeProgress:exam},twoPages));
-const year1=narrativeView(exam,examFacts);assert.equal(year1.current.id,"y1_ch12");assert.equal(year1.chapters[11].main[0].status,"complete");assert.equal(year1.chapters[11].main[1].status,"complete");assert.equal(year1.chapters[11].main[2].status,"planned");
-assert.equal(year1.completedChapters,11);assert.deepEqual(exam.research,sealed.narrativeProgress.research);
+const year1=narrativeView(exam,examFacts);assert.equal(year1.current.id,"y1_ch12");assert.equal(year1.chapters[11].main[0].status,"complete");assert.equal(year1.chapters[11].main[1].status,"complete");assert.equal(year1.chapters[11].main[2].status,"available");
+assert.equal(year1.completedChapters,11);rejects("partial report cannot forge year closure",backup(pos("academic-floor-2",0,5.9),{...assessedStory,narrativeProgress:{...exam,year1Departure:{version:1,records:[{actor:"academic-info-coordenacao_academica",room:"academic-floor-2",day:219},{actor:"director",room:"hall",day:219}]}}},twoPages));assert.deepEqual(exam.research,sealed.narrativeProgress.research);
 rejects("partial exam forged before actual academic requirements",backup(pos("academic-floor-2",0,5.9),{...runicStory,narrativeProgress:exam},twoPages));
 const badAssessment={...exam,foundationAssessment:{...exam.foundationAssessment,answers:["runic"]}};
 rejects("partial exam skipped ordered prerequisites",backup(pos("academic-floor-2",0,5.9),{...assessedStory,narrativeProgress:badAssessment},twoPages));

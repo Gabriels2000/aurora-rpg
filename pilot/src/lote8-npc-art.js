@@ -39,6 +39,52 @@ function partsKit(scene){
  function shape(name,rings,n,hex,opts){const m=loft(scene,name,rings,n,hex,opts);parts.push(m);return m;}
  return {parts,ell,box,pipe,shape};
 }
+// The rear yoke has two central facets. Stitch just above their surface,
+// respecting the taper from the shoulder seam to the collar.
+function embroidery(scene,key,accent,shoulder){
+ const points=[],indices=[],colors=[];
+ const rear=(x,y)=>{
+  const t=(y-1.28)/.15;
+  const width=shoulder+.024+t*(shoulder*.96+.014-shoulder-.024);
+  const depth=.224-.02*t;
+  return -depth*(1-Math.abs(x)*Math.tan(Math.PI/14)/width)-.004;
+ };
+ function stitch(x,y,u,v,width=.012){
+  const len=Math.hypot(u-x,v-y),dx=(v-y)*width/(2*len),dy=(x-u)*width/(2*len);
+  const start=points.length/3;
+  for(const [a,b,k] of [[x+dx,y+dy,.78],[u+dx,v+dy,.9],[u-dx,v-dy,1.12],[x-dx,y-dy,1.03]]){
+   points.push(a,b,rear(a,b));colors.push(...toned(accent,k));
+  }
+  indices.push(start,start+1,start+2,start,start+2,start+3);
+ }
+ function diamond(x,y,w,h){
+  for(const s of [-1,1]){
+   stitch(x,y+h,x+s*w,y);stitch(x+s*w,y,x,y-h);
+  }
+ }
+ if(key.startsWith("Aurora")){
+  diamond(0,1.36,.045,.059);
+  for(const s of [-1,1])diamond(s*.092,1.36,.026,.034);
+ }else if(key.startsWith("Brumafria")){
+  diamond(0,1.358,.107,.061);diamond(0,1.358,.054,.031);
+ }else if(key.startsWith("Raizalta")||key.startsWith("service-gardener")){
+  stitch(0,1.294,0,1.414);
+  for(const s of [-1,1]){
+   stitch(0,1.304,s*.089,1.36);stitch(s*.089,1.36,0,1.415);
+   stitch(0,1.339,s*.046,1.369,.009);
+  }
+ }else if(key.startsWith("service-nurse")){
+  for(const s of [-1,1])stitch(0,1.36,s*.052,1.36,.027);stitch(0,1.31,0,1.41,.027);
+ }else{
+  // Open folio with twin page edges.
+  for(const s of [-1,1]){
+   for(const y of [1.304,1.33,1.382])stitch(0,y,s*.105,y+.03);
+   stitch(s*.105,1.334,s*.105,1.412);
+  }
+  stitch(0,1.304,0,1.382);
+ }
+ return sculptMesh(scene,"rear embroidery",points,indices,colors);
+}
 export function createNpcBodyParts(scene,key,palette){
  const [robe,complexion,hair,accent]=palette,alt=key.endsWith("-alt"),teacher=key.startsWith("teacher")||key.startsWith("service-"),service=key.startsWith("service-");
  const {parts,ell,box,pipe,shape}=partsKit(scene);
@@ -54,6 +100,7 @@ export function createNpcBodyParts(scene,key,palette){
    }
  });
  shape("shoulder yoke",[[1.28,shoulder+.024,.224],[1.43,shoulder*.96+.014,.204],[1.50,.248,.170],[1.535,.179,.134]],14,"#34404b");
+ parts.push(embroidery(scene,key,accent,shoulder));
  shape("neck",[[1.49,.104,.091],[1.60,.112,.094],[1.65,.087,.087]],10,complexion);
  shape("under collar",[[1.49,.163,.126],[1.545,.145,.123],[1.58,.114,.101]],10,light);
  for(const s of [-1,1]){
@@ -86,19 +133,23 @@ export function createNpcBodyParts(scene,key,palette){
   ell(s*.080,1.835,.184,.061,.027,.016,"#e8dfcb",3);
   ell(s*.078,1.835,.193,.027,.027,.009,hair,4);
   ell(s*.078,1.835,.198,.012,.015,.004,"#27272a",3);
-  pipe([[s*.043,1.878,.185],[s*.078,1.884,.179],[s*.119,1.872,.162]],[.006,.007,.004],hair,4);
+  // Brow asymmetry and reflected highlights stay inside the face batch.
+  box(s*.078-.005,1.842,.201,.007,.007,.003,"#fff4d6",.36);
+  const arch=teacher?.004:alt?.011:.007,raise=s===1&&alt?.006:0;
+  pipe([[s*.043,1.878+raise,.185],[s*.078,1.878+arch+raise,.179],[s*.119,1.872+raise,.162]],[.006,.007,.004],hair,4);
  }
  // Low nose and small warm mouth fit the curved face; no face texture.
  ell(0,1.790,.194,.058,.075,.048,faceLight,4);
  ell(0,1.753,.211,.048,.028,.029,complexion,4);
- pipe([[-.037,1.689,.168],[0,1.685,.193],[.036,1.692,.168]],[.0045,.005,.0045],faceDark,4);
+ const smile=service?.012:teacher?.003:alt?.015:.009;
+ pipe([[-.037,1.685+smile,.177],[0,1.685,.193],[.036,1.686+smile,.177]],[.0045,.005,.0045],faceDark,4);
  // Hair cap changes its front/back contour rather than just a palette swap.
  // The back is deliberately extended to the nape for alternate silhouettes.
  shape("sculpted hair",[[1.84,.222,.201,-.014],[1.97,.222,.203,-.016],[2.045,.171,.155,-.008],[2.108,.047,.050,-.005]],14,hair,
   {warp:(a,j)=>[0,j===0?Math.cos(a)*.062-(alt?.024:0):j===2?.012*Math.sin(a*3):0,0]});
  for(let i=0;i<5;i++){
-  const a=-1.0+i*.45,x=Math.sin(a)*.145,z=Math.cos(a)*.153;
-  pipe([[x*.73,2.054,z*.72],[x,2.045,z],[x*1.12,1.985,z*1.09],[x*1.13,1.938-(i%2)*.020,z*1.10]],[.025,.035,.029,.002],i%2?hairLight:hair,5);
+  const a=-1.0+i*.45+(alt?.085:-.035),x=Math.sin(a)*.145,z=Math.cos(a)*.153;
+  pipe([[x*.73,2.054,z*.72],[x,2.045,z],[x*1.12,1.985,z*1.09],[x*1.13+(teacher?-.018:.014),1.938-(i%2)*.020,z*1.10]],[.025,.035,.029,.002],i%2?hairLight:hair,5);
  }
  if(alt){
   if(key.startsWith("Raizalta")){
@@ -120,7 +171,14 @@ export function createNpcArmParts(scene){
  shape("cuff",[[ -.448,.085,.083],[-.412,.102,.098]],6,cuff);
  box(0,-.376,.101,.081,.029,.021,"#d6ac65");
  ell(0,-.496,.020,.142,.128,.112,hand,4);
- ell(-.054,-.489,.043,.045,.074,.055,hand,3);
+ ell(-.061,-.495,.048,.048,.081,.057,shade(hand,1.04),3);
+ // Three shallow creases distinguish four curled fingertips, both hands
+ // still use the existing palm and wand attachment.
+ for(const x of [-.023,0,.023]){
+  const z=.063-Math.abs(x)*.41;
+  const groove=sculptMesh(scene,"finger line",[x-.002,-.557,z-.006,x+.002,-.557,z-.006,x+.002,-.529,z+.003,x-.002,-.529,z+.003],[0,2,1,0,3,2],Array(4).fill(toned(hand,.68)).flat());
+  parts.push(groove);
+ }
  shape("four joined fingers",[[ -.562,.049,.033,.028],[-.536,.054,.039,.024],[-.515,.049,.041,.022]],6,shade(hand,.94));
  return parts;
 }

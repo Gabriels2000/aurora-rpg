@@ -109,3 +109,41 @@ vault-coves e academic-vaults. Teste de geometria PASS em 11 setores, máximo 5.
 
 ## VIS-016 · 799f4bf43c1c08b8b0d14e44645060cdd7f5f24c
 study-objects, academic-sectors, reserve-wings, scales/kit e audit-objects. Inventário parcial de adições decorativas em objetos-VIS-016.json (480 no jogo, 456 em projetos). Primeira distribuição excedeu 25 mil triângulos nos pisos 2/4/6. Após limitar prateleiras, academic-detail, academic-sectors, scales, scale-fundamental e reserve-wings PASS. Vite + manifesto 3ff50e2c68fec300f5c46e12 PASS. ZIP cumulativo para revisão local. Pendentes interações, meta por área, integração e gates de gameplay.
+
+## VIS-017 · 193a868fd27f4c2da380c9df0187bfae8024fc9e
+court-collections, outdoor-districts, audit-objects e test-outdoor-districts. Artes +35 e Fundadores +44, dois pontos de leitura. Teste de rotas, permissões, saves e descarte PASS, 8.947/8.961 triângulos em sete lotes por pátio. Vite + manifesto 7a22c3370f8d6da7057e7ea2 PASS. ZIP para revisão visual sobre fed2cf7. Não inclui 5b32343 do Dot. Integrar preservando a validação do atlas do Dot e repetir CI e gates antes de Preview.
+
+## VIS-018 · 856d906ecd949ceb3123e698a638afab3d73a2fc
+d01bf57 integra Dot 5b32343 e VIS-017. surface-patina, greenhouse-garden, garden-reserve-render, forbidden-library e forbidden-relics. Folhagem, pedra, latão, detalhes do grimório e astrolábio. Testes locais forbidden-library, garden-reserve-lake, reserve-wings, outdoor-districts e player-profile PASS. Vite + manifesto 67bc922dc151ec93304713fe PASS. smoke-test espera o nome padrão Gabriel. Seis falhas de navegador no CI anterior, sem validação integral deste SHA. Ver MUSE-VIS-018.md. Sem deploy.
+
+## VIS-019 · 955f44737a429be573c0277a7fd5daac9efe6549
+Dot 7697947 e 5b32343 já ancestrais. creature-art, creature-encounter-world, corujal, lote8-book-trial, main e art/creatures. Quatro encontros e livro preservados, cinco GLBs animados sem novos encontros. Testes locais de arte, encontros, Corujal e livro PASS. Vite e 67 entradas do manifesto 1708a2b3815c4d9b78f2e189 PASS. CI 52778223400 iniciado, pendentes validação visual, desempenho e aprovações. Sem deploy. Ver MUSE-VIS-019.md.
+
+## VIS-020 · 078571d166f3048f23729ffd55ff2df16c9bfdd9
+Local, separado do candidato VIS-019. wardrobe-textile, school-population, lote8-npc-art. Sarja compartilhada por grupo e bordados no dorso. Testes de roupa, NPC, população, equipe de serviço e circulação PASS. Máximo 3.140 triângulos por corpo testado. Vite + manifesto a950a428499c02563c3ce6ba PASS. Pendente inspeção visual e desempenho. Reconciliar correções do Muse antes de enviar.
+
+## VIS-021 · 0fc86f28e4bdc1493606ba7f2a3a69913f5924b1
+Inclui fcd23a4 e Dot 7697947. Galerias acadêmicas, reserva, tecidos, NPCs, criaturas, guia manual. CI 1010 reproduzido no térreo e corrigido em gallery-expansion, reception e enchanted-ambient (duas penas com IDs próprios). Build Vite e ZIP íntegros, 67 entradas offline. Chromium passou pátio inicial sem orbe e galeria animada. Filtro de Astronomia e Caligrafia 06 passaram no diálogo Chromium/WebKit após aguardar persistência do erro. Suíte completa e desempenho pendentes. Sem deploy.
+
+## VIS-022/023 · adb4adf0cadac67b5b55e8a72e10fe98eb66aa16
+Base Muse fcd23a4 e Dot 7697947. UI de crônicas, aulas e grimório, rotas de aula, controle por toque, zoom, cortes acadêmicos, vitrais, arandelas, pinturas, inspeção de três relíquias. Testes adicionais em 640816d52061311a054cb6f2514104669a6b2732.
+CI 1011 falhou em comentário de wardrobe-textile. Verificador passou após correção. npm run build local parou no corte distante. Corrigido e retestado com câmera próxima e distante. Pátio inicialmente acima de 60 mil triângulos, corrigido para 59.503 e 25 chamadas do pátio. Fachada, rotação móvel e descarte interior passaram no Chromium. Grimório em quatro formatos, campanha, biblioteca proibida, câmera e diálogos Astronomia/Caligrafia Chromium/WebKit passaram nos testes específicos. Vite + manifesto offline e ZIP local íntegro. Suíte integral e dispositivos físicos pendentes. Sem deploy. Confirmar demais seis artefatos com Dot.
+
+### Integração Muse · e6e8cd01af4bf29c3dbf63a6f0dc2bad3b6a02e5
+Inclui ce64829, pausa de renderização na aula e IDs únicos com guia manual preservado. Vite e ZIP íntegro, manifesto offline de 67 arquivos. Campanha, objetos encantados e WebKit passaram. No Chromium o envio simultâneo de pontos impediu ativar Conferir meu traço. Restaurado envio sequencial em lesson-test-actions.mjs, reteste Chromium aprovado com rota, opções neutras, oito aulas de Astronomia e Caligrafia 06. Sem mudança no bundle. Aguardando CI integral.
+
+### VIS-024–026 · work/aurora-lote8-codex-presencial
+
+- Base visual 478f320c1b08bf5fbff6ac013b22e2cb929d1e05. Dot remoto 7697947144cf9fc9456a0464c8f4e982b1ef1d15. Candidato local 53f1352 indisponível. Sem alterações em Santuário, Fundadores ou Transfiguração.
+- Build 49fca498529c381dd9168684e3ea56f2d6d1dbcc. Inventário e teste de rota e02d0caf2a821c39bec4d2bca2964cb1ae562af2, sem mudanças no cliente. Arquivos por bloco em git diff --name-only 478f320..e02d0ca.
+- main, classroom-desk, ui e lote8-campaign-ui vinculam agenda, grimório e missão à rota, professor e carteira. academic-sectors e runic-replicas adicionam uma estação com seis modelos alternáveis, três nomes provisórios. Sem liberar arquivo ou conceder relíquias.
+- visual-rhythm-practice e visual-rhythm-continuation-lessons passam de 5 para 8 roteiros, 16 padrões e 89 ações. Ano 1 de 98 para 101/280 roteiros. audit-visual-spaces.mjs gera inventario-presencial.json. 183 itens espaciais sem nova sala, 53 recintos acadêmicos com portas em 12 setores. audit-objects parcial com 75 linhas e 1015 adições históricas, sem comprovação de duplicação geral.
+- npm run build PASS, manifesto offline 67 entradas, aviso Vite de chunks acima de 500 kB. Testes Node de presença, réplicas, ritmo e aulas PASS. Chromium local PASS em Herbologia etapa 1, seis réplicas por toque e grimório em quatro resoluções após timeout inicial. Aula em 1920×1080 internos, 50 draws médios desde início, 34,72 MiB estimados e duas luzes. Amostra isolada.
+- Pendente em test-visual-rhythm-browser após ajustar relógio do teste, timeout no deslocamento até a bancada após falar com Bellamy. Repetir em build isolado e verificar trajeto. Migrar testes legados que abrem aula pelo caderno. Sem suíte completa de navegador, gates finais, offline real ou hardware. Faltam 179 roteiros nesta base, reconciliação do Dot, avaliações, encerramento, ampliação artística e inventário de materiais. Sem deploy.
+
+#### Reconciliação local · base Dot 178d27f + Codex 4bf6f311
+
+- As linhas acima e `inventario-presencial.json` são o registro histórico **da branch original Codex**, não deste candidato. O inventário foi reexecutado na reconciliação: 183 entradas de inspeção, 12 setores acadêmicos, 111 roteiros de aula (108 anteriores + Música 06–08), 169 ainda ausentes. Não é auditoria visual nem prova de aula jogada.
+- Conservam-se a autorização presencial via `lessonPresenceMode`/verificação real do docente, consulta/revisão no caderno, paginação, atlas, História/avaliação, Lumen e materiais Dot. Integram-se o próximo horário, sincronização de foco da missão, demonstração silenciosa, três roteiros de Música, seis réplicas didáticas sem autorizar acesso ou conceder relíquias.
+- A carteira de campo Codex permanece fonte ainda não montada. O original fechava o diálogo (que libera o docente), retirava a verificação presencial anterior, e podia impedir a aula legítima se não houvesse espaço para uma carteira gerada. Antes de habilitá-la, exige-se uma sessão física segura/limpa, teste de sentar/levantar/retomar e verificação dos dez docentes em espaço livre ou mobiliário real.
+- Testes unitários/NullEngine: catálogo 111, prática musical oito roteiros/16 padrões/89 ações com saves legados, seis réplicas, presença dez disciplinas, campanha, HUD e cartografia passaram localmente. O teste real de Música continua pendente pelo timeout informado pelo Codex; os demais gates browser, CI, hardware físico e deploy não foram executados nesta reconciliação. Sem alegar aprovação integral.

@@ -14,7 +14,23 @@ export function citizenCameraConflict(point,player,camera){
  return side<cameraColumn&&along>-1.55&&along<len+.25;
 }
 const risk=(p,player,camera)=>dist(p,player)<trigger||citizenCameraConflict(p,player,camera);
-function safeCandidate(origin,from,player,camera,blocked,reserved){
+function safeTeachingStation(origin,from,player,camera,blocked,reserved){
+ // Keep the actual scheduled professor outside the body clearance but
+ // inside the strict supervised interaction radius (including Herbology).
+ // Verify every path and sightline; otherwise use ordinary safe yielding.
+ if(dist(origin,player)>rejoin)return null;
+ let best=null;
+ for(const radius of [1.35,1.39])for(let j=0;j<24;j++){
+  const angle=Math.atan2(origin.z-player.z,origin.x-player.x)+j*Math.PI/12;
+  const p={x:player.x+Math.cos(angle)*radius,z:player.z+Math.sin(angle)*radius};
+  if(risk(p,player,camera)||reserved.some(r=>dist(r,p)<.82)||blocked(p.x,p.z)||!clearSegment(player,p,blocked)||!clearSegment(origin,p,blocked)||from&&!clearSegment(from,p,blocked))continue;
+  const score=dist(origin,p)+(from?dist(from,p)*.18:0)+.001*j;
+  if(!best||score<best.score)best={...p,score};
+ }
+ return best?{x:best.x,z:best.z}:null;
+}
+function safeCandidate(origin,from,player,camera,blocked,reserved,teaching=false){
+ if(teaching){const station=safeTeachingStation(origin,from,player,camera,blocked,reserved);if(station)return station;}
  // Deterministic bounded search only when necessary. Prefer minimum verified
  // displacement and a lateral view; do not add a pathfinding service.
  const outward=Math.atan2(origin.z-player.z,origin.x-player.x);
@@ -35,12 +51,12 @@ export function citizenClearance(state,origin,player,{blocked,camera=null,reserv
  if(!origin||!player||typeof blocked!=="function")return origin;
  const previous=state.clearance,first=!previous;
  let current=previous?.position??{x:origin.x,z:origin.z},target=previous?.target??null,active=previous?.active===true;
- const originRisk=risk(origin,player,camera);
+ const originRisk=risk(origin,player,camera),teaching=state.person?.kind==="teacher"&&state.duty?.activity==="teaching";
  // Keep a safe lateral station while a player reads or approaches the NPC.
  // This prevents per-frame candidate hopping as the camera rotates.
  if(originRisk||active&&dist(origin,player)<rejoin){
   if(!target||risk(target,player,camera)||reserved.some(p=>dist(p,target)<.82)){
-   target=safeCandidate(origin,first?null:current,player,camera,blocked,reserved);
+   target=safeCandidate(origin,first?null:current,player,camera,blocked,reserved,teaching);
   }
   if(target)active=true;else active=false;
  }else if(active){target={x:origin.x,z:origin.z};}

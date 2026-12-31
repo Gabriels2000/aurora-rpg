@@ -1,22 +1,28 @@
+import {HERBOLOGY_FINAL_LESSONS} from "./herbology-year1-final-lessons.js";
+import {HERBOLOGY_S2_MORE_LESSONS} from "./herbology-s2-more-lessons.js";
+import {HERBOLOGY_ADVANCED_LESSONS} from "./herbology-advanced-lessons.js";
+import {HERBOLOGY_LATER_LESSONS} from "./herbology-later-lessons.js";
 import {HISTORY_MORE_LESSONS} from "./history-more-lessons.js";
 import {POTION_MORE_LESSONS} from "./potion-more-lessons.js";
 import {HERBOLOGY_MORE_LESSONS} from "./herbology-more-lessons.js";
 import {DEFENSE_DISSIPATIO_LESSON} from "./defense-dissipatio-foundation.js";
 import {DEFENSE_INTENSITY_LESSON} from "./defense-intensity-lesson.js";
 import {TRANSFIG_CONTINUATION_LESSONS} from "./transfig-continuation-lessons.js";
+import {RUNIC_WORKSHOP_LESSONS} from "./runic-workshop-lessons.js";
 import {RUNIC_CONTINUATION_LESSONS} from "./runic-continuation-lessons.js";
 import {ASTRONOMY_CONTINUATION_LESSONS} from "./astronomy-continuation-lessons.js";
 import {CREATURE_CONTINUATION_LESSONS} from "./creature-continuation-lessons.js";
 import {RHYTHM_CONTINUATION_LESSONS} from "./visual-rhythm-continuation-lessons.js";
 import {HISTORY_CONTINUATION_LESSONS} from "./history-continuation-lessons.js";
 import {POTION_CONTINUATION_LESSONS} from "./potion-continuation.js";
-import {DEFENSE_LESSONS_Y1} from "./defense-lesson.js";
+import {DEFENSE_LESSONS_Y1,DEFENSE_LATER_LESSONS,DEFENSE_S2_LESSONS} from "./defense-lesson.js";
 import {LOTE8_MAGIC_EXTENSION_LESSONS} from "./lote8-magic-lessons-extension.js";
 import {refineAssessment} from "./lesson-assessment.js";
 import {Y1_PLATE_LESSONS} from "./lessons-year1-plates.js";
 import {Y1_NEXT8} from "./lessons-year1-next8.js";
 import {Y1_ELECTIVES_INTRO} from "./lessons-year1-electives.js";
 import {YEAR1_CONTINUATION_LESSONS} from "./lessons-year1-continuation.js";
+import {MAGIC_WORKSHOP_LESSONS} from "./magic-workshop-lessons.js";
 import {MAGIC_LESSONS_Y1} from "./magic-lessons-y1.js";
 // Playable lessons use existing canonical IDs, topics and teachers.
 // Other year-one lessons remain planning data until authored and tested.
@@ -219,15 +225,23 @@ export const LESSONS=freeze([
   ...POTION_CONTINUATION_LESSONS,
   ...POTION_MORE_LESSONS,
   ...LOTE8_MAGIC_EXTENSION_LESSONS,
+  ...MAGIC_WORKSHOP_LESSONS,
   ...HISTORY_CONTINUATION_LESSONS,
   ...HISTORY_MORE_LESSONS,
   ...RHYTHM_CONTINUATION_LESSONS,
   ...CREATURE_CONTINUATION_LESSONS,
   ...ASTRONOMY_CONTINUATION_LESSONS,
   ...RUNIC_CONTINUATION_LESSONS,
+  ...RUNIC_WORKSHOP_LESSONS,
   ...TRANSFIG_CONTINUATION_LESSONS,
   ...HERBOLOGY_MORE_LESSONS,
+  ...HERBOLOGY_LATER_LESSONS,
+  ...HERBOLOGY_ADVANCED_LESSONS,
+  ...HERBOLOGY_S2_MORE_LESSONS,
+  ...HERBOLOGY_FINAL_LESSONS,
   ...DEFENSE_LESSONS_Y1,
   DEFENSE_INTENSITY_LESSON,
-  DEFENSE_DISSIPATIO_LESSON
+  DEFENSE_DISSIPATIO_LESSON,
+  ...DEFENSE_LATER_LESSONS,
+  ...DEFENSE_S2_LESSONS
 ].map(refineAssessment));

@@ -35,7 +35,7 @@ try{
     localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]}));
   });
   await page.goto(url,{waitUntil:"domcontentloaded"});await ready(page,"hall");
-  await page.locator("#todayToggle").tap();
+  await page.locator("#todayToggle").tap();await page.locator("[data-today-scope=rest]").tap();
   assert(await page.locator("#endDayButton").isDisabled());
   assert((await page.locator("#endDayStatus").innerText()).includes("matrícula"));
   await page.locator("#todayClose").tap();
@@ -52,7 +52,7 @@ try{
   await page.locator("#touchInteract").tap();await page.locator("#dialogClose").tap();
   assert.equal((await snapshot(page)).registration,5);
   assert.equal((await snapshot(page)).actionBlockIndex,12);
-  await page.locator("#todayToggle").tap();assert(await page.locator("#endDayButton").isEnabled());
+  await page.locator("#todayToggle").tap();await page.locator("[data-today-scope=rest]").tap();assert(await page.locator("#endDayButton").isEnabled());
   await page.locator("#endDayButton").tap();
   await page.waitForFunction(()=>document.querySelector("#scheduleChip").textContent.includes("Dia 2 · 07:00"));
   assert(await page.locator("#endDayButton").isDisabled());
@@ -62,7 +62,7 @@ try{
   await page.waitForFunction(()=>!document.querySelector("#sceneTransition").classList.contains("is-active"));
   await page.locator("#todayClose").tap();
   await page.reload({waitUntil:"domcontentloaded"});await ready(page,"hall");
-  await page.locator("#todayToggle").tap();assert(await page.locator("#endDayButton").isDisabled());
+  await page.locator("#todayToggle").tap();await page.locator("[data-today-scope=rest]").tap();assert(await page.locator("#endDayButton").isDisabled());
   assert.equal((await snapshot(page)).actionDay,2);
   await page.locator("#todayClose").tap();
   await page.locator("#journeyButton").tap();
@@ -77,7 +77,7 @@ try{
     await ready(target,"hall");
     const restored=await snapshot(target);
     assert.equal(restored.actionDay,2);assert.equal(restored.actionBlockIndex,0);assert.equal(restored.arrivalDayClosed,true);assert.equal(restored.registration,5);
-    await target.locator("#todayToggle").click();assert(await target.locator("#endDayButton").isDisabled());
+    await target.locator("#todayToggle").click();await target.locator("[data-today-scope=rest]").click();assert(await target.locator("#endDayButton").isDisabled());
     assert((await target.locator("#todayDay").innerText()).includes("Terça · Dia 2"));
   }finally{await desktop.close();}
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);

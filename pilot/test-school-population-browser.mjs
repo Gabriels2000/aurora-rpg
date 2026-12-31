@@ -1,3 +1,4 @@
+import {readVisibleOverview} from "./test-paged-ui-helpers.mjs";
 import assert from 'node:assert/strict';import {chromium} from 'playwright';
 const b=await chromium.launch({headless:true,...(process.env.AURORA_CHROMIUM_PATH?{executablePath:process.env.AURORA_CHROMIUM_PATH}:{}),args:['--no-sandbox','--enable-webgl','--use-gl=angle','--use-angle=swiftshader']});
 try{
@@ -43,7 +44,7 @@ try{
  await morning.waitForFunction(id=>{const d=window.__auroraDebug,c=d.getPopulationStatus().active.find(x=>x.id===id);if(!c)return false;const target=Math.atan2(d.player.position.x-c.x,d.player.position.z-c.z);return !c.moving&&Math.abs(Math.atan2(Math.sin(c.yaw-target),Math.cos(c.yaw-target)))<.3;},matched.id,{timeout:15000});
  const saved=await morning.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")));assert.deepEqual(saved.narrativeProgress.contacts.met,[matched.id]);assert.equal(saved.actionBlockIndex,0);
  await morning.locator("#dialogClose").tap();assert.equal(await morning.evaluate(()=>window.__auroraDebug.getPopulationStatus().engaged),null);
- await morning.locator("#compass").tap();assert((await morning.locator("#bookPages").innerText()).includes(matched.name));await morning.locator("#bookClose").tap();
+ await morning.locator("#compass").tap();assert((await readVisibleOverview(morning)).includes(matched.name));await morning.locator("#bookClose").tap();
  await morning.reload({waitUntil:"domcontentloaded"});await morning.waitForFunction(()=>window.__auroraDebug?.room==="hall"&&window.__auroraAssetStatus?.().metadataLoaded);
  assert.deepEqual(await morning.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")).narrativeProgress.contacts.met),[matched.id]);
  assert.deepEqual(errors,[]);console.log("REAL_MORNING_CITIZEN_TOUCH_FACE_DIALOGUE_GRIMOIRE_RELOAD_PASS",matched.name);

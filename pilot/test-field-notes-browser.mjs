@@ -1,3 +1,4 @@
+import {readVisibleOverview} from "./test-paged-ui-helpers.mjs";
 import assert from "node:assert/strict";import {readFile} from "node:fs/promises";import {chromium} from "playwright";
 import {LESSONS,emptyLessonProgress} from "./src/lesson-engine.js";
 import {applyLessonAction} from "./test-lesson-gesture-actions.mjs";
@@ -8,7 +9,7 @@ const executablePath=process.env.AURORA_CHROMIUM_PATH,browser=await chromium.lau
 const base={version:1,questStep:6,registration:5,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],actionDay:2,actionBlockIndex:12,arrivalDayClosed:true,temporusBonded:true};
 let lessonProgress=emptyLessonProgress(),academicAccess=emptyAcademicAccess();
 for(const e of ACADEMIC_ACCESS_EVENTS){const a=grantAcademicAccess(academicAccess,{...base,prepared:true},{sectorId:e.source,actorId:e.actor});assert(a.changed);academicAccess=a.progress;}
-for(const l of LESSONS.filter(l=>l.subjectId==="magia"||["y1_historia_01","y1_herbologia_01","y1_herbologia_02","y1_caligrafia_runica_01"].includes(l.id)))for(const stage of l.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){const a=applyLessonAction(lessonProgress,l.id,{type:stage.type==="dialogue"?"continue":"select",id});assert(a.ok);lessonProgress=a.progress;}
+for(const l of LESSONS.filter(l=>(l.subjectId==="magia"&&Number(l.id.split("_").at(-1))<=15)||["y1_historia_01","y1_herbologia_01","y1_herbologia_02","y1_caligrafia_runica_01"].includes(l.id)))for(const stage of l.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){const a=applyLessonAction(lessonProgress,l.id,{type:stage.type==="dialogue"?"continue":"select",id});assert(a.ok);lessonProgress=a.progress;}
 const story={...base,academicAccess,lessonProgress,narrativeProgress:{version:1,guardian:{accepted:true,reported:true},research:{...emptyResearch(),consulted:true,authorized:true,inspected:true,ghostConsulted:true,runes:RESEARCH_RUNES.map(r=>r.id),reviewed:true,night:"observed",seal:true}}};
 const wallet={version:1,studentCoins:8,cutsceneCompleted:true,inventory:[{id:"aurora_page_guardian_secret",name:"Anotação da guardiã",quantity:1},{id:"aurora_page_first_architects",name:"Folha dos primeiros arquitetos",quantity:1}]};
 const errors=[],mobile={viewport:{width:390,height:844},isMobile:true,hasTouch:true,acceptDownloads:true};
@@ -39,7 +40,7 @@ try{
  await p.locator("#todayToggle").tap();await p.locator("#narrativeAgenda button").tap();
  for(const id of ["y1_ch02_catalog","y1_ch05_route"])assert.equal(await p.locator('[data-mission-id="'+id+'"]').getAttribute("data-state"),"complete");
  await p.locator("#narrativeClose").tap();await p.locator("#todayClose").tap();
- await p.locator("#compass").tap();assert((await p.locator("#bookPages").innerText()).includes("Notas de procedência"));await p.locator("#bookClose").tap();
+ await p.locator("#compass").tap();assert((await readVisibleOverview(p)).includes("Notas de procedência"));await p.locator("#bookClose").tap();
  await p.locator("#journeyButton").tap();const [download]=await Promise.all([p.waitForEvent("download"),p.locator("#exportSave").tap()]);const file=await download.path(),data=JSON.parse(await readFile(file,"utf8"));assert.deepEqual(data.records[1].narrativeProgress.fieldNotes,after.narrativeProgress.fieldNotes);
  const other=await browser.newContext(mobile),q=await other.newPage();q.on("pageerror",e=>errors.push(e.message));q.on("dialog",d=>d.accept());await q.goto(url,{waitUntil:"domcontentloaded"});await ready(q,"court");await q.locator("#journeyButton").tap();await Promise.all([q.waitForEvent("domcontentloaded"),q.locator("#saveFile").setInputFiles(file)]);await ready(q,"garden");assert.deepEqual((await saved(q)).narrativeProgress.fieldNotes,after.narrativeProgress.fieldNotes);
  assert.deepEqual(errors,[]);console.log("FIELD_NOTES_TWO_OPTIONAL_REAL_TOUCH_THREE_GREENHOUSES_MAIN_UNINTERRUPTED_PORTABLE_PASS");await other.close();

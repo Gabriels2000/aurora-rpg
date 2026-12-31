@@ -40,6 +40,6 @@ advance(POTION_LAVENDER_ID,8);assert(lessonRecord(p,POTION_LAVENDER_ID).complete
 const location={version:1,room:POTION_SECTOR,x:layout.actors[0].x,z:layout.actors[0].z},portable={format:"Aurora.1",records:[location,{...base,lessonProgress:p},wallet,{version:1,hp:100,maxHp:100},null]};assert.deepEqual(validatePortableJourney(structuredClone(portable)),portable);
 const invalid=structuredClone(portable);invalid.records[1].lessonProgress.potionPractice.lavenderStep=9;assert.throws(()=>validatePortableJourney(invalid),/incompatível/);
 const legacy=structuredClone(p);delete legacy.potionPractice.lavenderStep;assert(isValidLessonProgress(legacy));assert.equal(activePotionPracticeView(legacy).lesson,POTION_LAVENDER_ID);
-world.refresh(original);assert(world.snapshot().identity);assert.equal(scene.meshes.length,count);assert.equal(world.snapshot().triangles,2990);assert(scene.getMeshByName("Poções · etiqueta circle O"));
+world.refresh(original);assert(world.snapshot().identity);assert.equal(scene.meshes.length,count);assert.equal(world.snapshot().triangles,2736);assert(scene.getMeshByName("Poções · etiqueta circle O"));
 world.dispose();parent.dispose();assert.equal(scene.meshes.length,0);scene.dispose();engine.dispose();
 console.log("POTION_LAVENDER_SEALED_REPLICA_INDEX_PROPERTY_ARCHIVE_PHYSICAL_GATE_PORTABLE_PASS",JSON.stringify({steps:8,batches:state.activeBatches,triangles:state.triangles,archived:state.lavender.archived}));
