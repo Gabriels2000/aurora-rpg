@@ -1,0 +1,89 @@
+[
+  {
+    "id": "04",
+    "count": 66,
+    "attendance": 10,
+    "teachers": [
+      "Lucien Bellamy"
+    ],
+    "poses": [
+      null
+    ],
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "walk": []
+  },
+  {
+    "id": "09",
+    "count": 85,
+    "attendance": 12,
+    "teachers": [
+      "Lucien Bellamy"
+    ],
+    "poses": [
+      null
+    ],
+    "drawCalls": 61,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.65,
+    "walk": [
+      "RHYTHM_WALK_IN 52 2.004110089715017e-8 1.935882168425192",
+      "RHYTHM_WALK_IN 81 -1.696323437941825e-8 -2.0560895985134744",
+      "RHYTHM_WALK_IN 107 -1.5837592545230623e-8 -6.057792247025934",
+      "RHYTHM_WALK_IN 131 -9.64870985364093e-10 -8.7108936934576",
+      "RHYTHM_WALK_IN 151 -2.571062237505422 -8.596847984657073",
+      "RHYTHM_WALK_IN 172 -4.7570580392909845 -8.600084548893673",
+      "RHYTHM_WALK_IN 198 -8.532670784696716 -8.59999959003477",
+      "RHYTHM_WALK_IN 224 -12.228058725783455 -8.599999780249284"
+    ]
+  },
+  {
+    "id": "15",
+    "count": 95,
+    "attendance": 12,
+    "teachers": [
+      "Lucien Bellamy"
+    ],
+    "poses": [
+      null
+    ],
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.9,
+    "walk": [
+      "RHYTHM_WALK_IN 42 2.0116518935784245e-8 1.9369061959561642",
+      "RHYTHM_WALK_IN 68 3.128920996083352e-8 -2.026911988346477",
+      "RHYTHM_WALK_IN 97 3.165726852323905e-8 -6.098631106227526",
+      "RHYTHM_WALK_IN 118 7.563357301527051e-9 -8.671855739721854",
+      "RHYTHM_WALK_IN 139 -2.5618069933711887 -8.598223336052673",
+      "RHYTHM_WALK_IN 159 -4.716401541206065 -8.600013661189703",
+      "RHYTHM_WALK_IN 186 -8.565112702563017 -8.599999999847007",
+      "RHYTHM_WALK_IN 214 -12.241446599285602 -8.600000193166391"
+    ]
+  },
+  {
+    "id": "21",
+    "count": 133,
+    "attendance": 16,
+    "teachers": [
+      "Lucien Bellamy"
+    ],
+    "poses": [
+      null
+    ],
+    "drawCalls": 63,
+    "activeLights": 3,
+    "estimatedSceneResourceMiB": 41.9,
+    "walk": [
+      "RHYTHM_WALK_IN 39 3.2352070361979537e-8 1.9794679680777032",
+      "RHYTHM_WALK_IN 65 3.052495886166355e-8 -2.010969276611848",
+      "RHYTHM_WALK_IN 92 -4.376244879203122e-8 -6.03413912148331",
+      "RHYTHM_WALK_IN 114 6.969035395962342e-9 -8.701132533074983",
+      "RHYTHM_WALK_IN 136 -2.504502842215435 -8.599817734814776",
+      "RHYTHM_WALK_IN 159 -4.748552161888905 -8.600003922466923",
+      "RHYTHM_WALK_IN 184 -8.52821142066954 -8.600000072148456",
+      "RHYTHM_WALK_IN 211 -12.20071752621575 -8.59999995520542"
+    ]
+  }
+]
