@@ -5490,18 +5490,22 @@ scene.onBeforeRenderObservable.add(() => {
   const ghostController=currentGhostController();ghostController?.update(player.position,now*.001,camera);
   const ghostActor=atriumSurfaceId?null:ghostController?.interaction(player.position);
   if(ghostActor&&!(preferredId&&nearbyActor?.id===preferredId)&&(!nearbyActor||Math.hypot(ghostActor.x-player.position.x,ghostActor.z-player.position.z)<Math.hypot(nearbyActor.x-player.position.x,nearbyActor.z-player.position.z)))nearbyActor=ghostActor;
-  if(!nearbyActor&&!atriumSurfaceId&&(inside||academicId||residenceHouse||cloisterActive||districtId||gardenActive))nearbyActor=socialActorNearby(populationSocialActors(),player.position,isMovementBlocked);
+  // Reuse the post-update population snapshot only within this interaction pass.
+  // Movement collision above still reads the live pre-update population.
+  let interactionPopulation;
+  const interactionActors=()=>interactionPopulation??(interactionPopulation=populationSocialActors());
+  if(!nearbyActor&&!atriumSurfaceId&&(inside||academicId||residenceHouse||cloisterActive||districtId||gardenActive))nearbyActor=socialActorNearby(interactionActors(),player.position,isMovementBlocked);
   // When reporting for or finishing detention, favor the actual visible
   // supervising caretaker over unrelated social/door interactions. The tutor
   // must still be physically nearby, inside the mapped workroom and in sight.
   if(academicId===DETENTION_SECTOR&&detentionProgress.receipts.length&&currentAreaLocation()?.id===DETENTION_ROOM){
    const order=currentDetention(detentionProgress);
    if(order&&!detentionTaskActor(detentionProgress)){
-    const supervisor=socialActorNearby(populationSocialActors().filter(a=>a.personId===DETENTION_SUPERVISOR&&a.roomId===DETENTION_ROOM),player.position,isMovementBlocked);
+    const supervisor=socialActorNearby(interactionActors().filter(a=>a.personId===DETENTION_SUPERVISOR&&a.roomId===DETENTION_ROOM),player.position,isMovementBlocked);
     if(supervisor)nearbyActor=supervisor;
    }
   }
-  if(nearbyActor?.kind==="info"&&!atriumSurfaceId&&(narrativeProgress.yearEncounters?.length===1||academicId==="academic-floor-4")){const candidates=populationSocialActors().filter(actor=>actor.kind==="teacher");const facts=candidates.length?getNarrativeFacts():null;const teacher=socialActorNearby(candidates.filter(actor=>yearEncounterTeacherFocus(narrativeProgress,facts,actor)||fundamentalTeacherOffer(narrativeProgress,facts,actor,activeRoom())),player.position,isMovementBlocked);if(teacher&&teacher.distance<=1.35&&teacher.distance<Math.hypot(nearbyActor.x-player.position.x,nearbyActor.z-player.position.z))nearbyActor=teacher;}
+  if(nearbyActor?.kind==="info"&&!atriumSurfaceId&&(narrativeProgress.yearEncounters?.length===1||academicId==="academic-floor-4")){const candidates=interactionActors().filter(actor=>actor.kind==="teacher");const facts=candidates.length?getNarrativeFacts():null;const teacher=socialActorNearby(candidates.filter(actor=>yearEncounterTeacherFocus(narrativeProgress,facts,actor)||fundamentalTeacherOffer(narrativeProgress,facts,actor,activeRoom())),player.position,isMovementBlocked);if(teacher&&teacher.distance<=1.35&&teacher.distance<Math.hypot(nearbyActor.x-player.position.x,nearbyActor.z-player.position.z))nearbyActor=teacher;}
   if(!hasLocalSector()&&actionBlockIndex===12&&narrativeProgress.research?.night){
     if(!sustainedLumen.borrowed){if(frameCount%12===0)selectNightLantern();
     const pulse=.9+.25*Math.sin(now*.004);
