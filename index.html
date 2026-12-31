@@ -43,14 +43,20 @@ const scenes={
 home:{name:"Casa da família",chapter:"Uma carta para mudar tudo",description:"A luz da manhã atravessa a janela. Sua família está reunida perto da mesa, onde repousa um envelope com o brasão da Academia Aurora.",objective:"Converse com sua família e leia a carta da Academia.",ground:"wood",weather:"indoors",bounds:[-7,7,-5,5],npcs:[{id:"family",name:"Sua família",x:-2,z:0,color:"#9c6658",text:"Estamos muito orgulhosos. A Academia Aurora será uma aventura enorme, mas lembre-se: você sempre terá um lar para onde voltar."}],objects:[{id:"letter",name:"Carta de admissão",x:2,z:-1,kind:"letter"},{id:"hearth",name:"Lareira acesa",x:-5,z:-2,kind:"fire"},{id:"photo",name:"Retrato da família",x:5,z:1,kind:"photo"}]},
 village:{name:"Vila Lúmen",chapter:"Preparativos em Vila Lúmen",description:"Ruas de pedra serpenteiam entre lojas antigas. Letreiros encantados brilham sob a luz fria. A lista de materiais da Academia está em sua mochila.",objective:"Visite a loja de varinhas e a livraria antes de seguir à estação.",ground:"stone",weather:"snow",bounds:[-9,9,-7,7],npcs:[{id:"shopkeeper",name:"Lojista",x:-4,z:0,color:"#b78b57",text:"Se procura materiais para a Academia, veio ao lugar certo. Uma boa varinha e um grimório resistente acompanham qualquer estudante."},{id:"traveler",name:"Viajante",x:5,z:2,color:"#668b91",text:"O trem parte da plataforma ao norte. Dizem que as montanhas ficam ainda mais bonitas no inverno."}],objects:[{id:"wandshop",name:"Varinha de Prata",x:-6,z:-2,kind:"shop"},{id:"bookshop",name:"Livraria Sete Estrelas",x:4,z:-3,kind:"bookshop"},{id:"station",name:"Estação",x:0,z:-6,kind:"station"},{id:"fountain",name:"Fonte antiga",x:0,z:2,kind:"fountain"}]},
 train:{name:"Expresso da Aurora",chapter:"A viagem até a Academia",description:"O trem corta vales cobertos de neve. Pela janela, montanhas azuladas se erguem entre nuvens baixas. Outros estudantes conversam nos vagões.",objective:"Converse com os estudantes e prepare-se para desembarcar.",ground:"train",weather:"indoors",bounds:[-8,8,-5,5],npcs:[{id:"student1",name:"Estudante viajante",x:-2,z:0,color:"#8d648c",text:"É sua primeira viagem? Dizem que cada casa tem tradições muito antigas. Estou curioso para descobrir a minha."},{id:"student2",name:"Estudante de cachecol",x:3,z:1,color:"#668b91",text:"Ouvi dizer que a biblioteca tem uma ala fechada. Talvez seja só uma lenda..."}],objects:[{id:"window",name:"Janela panorâmica",x:5,z:-2,kind:"window"},{id:"door",name:"Porta do vagão",x:0,z:-4,kind:"exit"}]},
-courtyard:{name:"Pátio da Academia",chapter:"O primeiro dia",description:"Torres antigas dominam o pátio nevado. Bandeiras se movem ao vento e luzes douradas flutuam sobre os caminhos de pedra. Estudantes seguem para o grande salão.",objective:"Explore o pátio e converse com Mira perto do círculo rúnico.",ground:"snow",weather:"snow",bounds:[-10,10,-8,8],npcs:[{id:"mira",name:"Mira Bell",x:2,z:-1,color:"#9a668e",text:"Bem-vindo à Academia! Sou Mira. O círculo rúnico reage a uma sequência musical. Se encontrar a câmara, tente tocar Sol, Mi e Lá."},{id:"monitor",name:"Monitor da Academia",x:-5,z:1,color:"#668da1",text:"O grande salão fica além das escadarias. A cerimônia de acolhimento será anunciada pelo quadro de avisos."}],objects:[{id:"rune",name:"Círculo rúnico",x:2,z:-4,kind:"rune"},{id:"lamp1",name:"Lanterna antiga",x:-7,z:-3,kind:"lamp"},{id:"hallgate",name:"Portões do grande salão",x:0,z:-7,kind:"gate"},{id:"notice",name:"Quadro de avisos",x:-5,z:-2,kind:"board"}]},
-hall:{name:"Grande salão",chapter:"As três casas",description:"O grande salão é iluminado por candelabros suspensos. Três estandartes ocupam o fundo: Aurora, Brumafria e Raizalta.",objective:"Conheça os símbolos das três casas e escolha onde deseja construir sua história.",ground:"hall",weather:"indoors",bounds:[-9,9,-7,7],npcs:[{id:"head",name:"Direção da Academia",x:0,z:-4,color:"#b18c5d",text:"A Academia valoriza coragem, estratégia, criatividade e cuidado. Sua casa será uma comunidade, mas suas escolhas definirão quem você se tornará."}],objects:[{id:"houseAurora",name:"Estandarte Aurora",x:-5,z:-3,kind:"house",house:"Aurora"},{id:"houseBruma",name:"Estandarte Brumafria",x:0,z:-3,kind:"house",house:"Brumafria"},{id:"houseRaiz",name:"Estandarte Raizalta",x:5,z:-3,kind:"house",house:"Raizalta"}]},
+courtyard:{name:"Pátio da Academia",chapter:"O primeiro dia",description:"Torres antigas dominam o pátio nevado. Bandeiras se movem ao vento e luzes douradas flutuam sobre os caminhos de pedra. Estudantes seguem para o grande salão.",objective:"Explore o pátio e converse com Mira perto do círculo rúnico.",ground:"snow",weather:"snow",bounds:[-10,10,-8,8],npcs:[{id:"mira",name:"Mira Bell",x:2,z:-1,color:"#9a668e",text:"Bem-vindo à Academia! Sou Mira. O círculo rúnico reage a uma sequência musical. Se encontrar a câmara, tente tocar Sol, Mi e Lá."},{id:"monitor",name:"Monitor da Academia",x:-5,z:1,color:"#668da1",text:"O grande salão fica além das escadarias. A cerimônia de acolhimento será anunciada pelo quadro de avisos."}],objects:[{id:"rune",name:"Círculo rúnico",x:2,z:-4,kind:"rune"},{id:"lamp1",name:"Lanterna antiga",x:-7,z:-3,kind:"lamp"},{id:"hallgate",name:"Portões do grande salão",x:0,z:-7,kind:"gate"},{id:"notice",name:"Quadro de avisos",x:-5,z:-2,kind:"board"},{id:"toBridge",name:"Ponte da muralha",x:6,z:-5,kind:"portal",target:"bridge"},{id:"toTower",name:"Torre norte",x:-6,z:-5,kind:"portal",target:"tower"}]},
+hall:{name:"Grande salão",chapter:"As três casas",description:"O grande salão é iluminado por candelabros suspensos. Três estandartes ocupam o fundo: Aurora, Brumafria e Raizalta.",objective:"Conheça os símbolos das três casas e escolha onde deseja construir sua história.",ground:"hall",weather:"indoors",bounds:[-9,9,-7,7],npcs:[{id:"head",name:"Direção da Academia",x:0,z:-4,color:"#b18c5d",text:"A Academia valoriza coragem, estratégia, criatividade e cuidado. Sua casa será uma comunidade, mas suas escolhas definirão quem você se tornará."}],objects:[{id:"houseAurora",name:"Estandarte Aurora",x:-5,z:-3,kind:"house",house:"Aurora"},{id:"houseBruma",name:"Estandarte Brumafria",x:0,z:-3,kind:"house",house:"Brumafria"},{id:"houseRaiz",name:"Estandarte Raizalta",x:5,z:-3,kind:"house",house:"Raizalta"},{id:"toWing",name:"Ala das torres",x:7,z:3,kind:"portal",target:"wing"},{id:"backCourt",name:"Voltar ao pátio",x:-7,z:4,kind:"portal",target:"courtyard"}]},
 music:{name:"Câmara das notas",chapter:"O enigma musical",description:"Uma sala esquecida guarda três pedestais de cristal. A inscrição na parede diz: Sol · Mi · Lá. A sequência deve ser tocada na ordem correta.",objective:"Selecione Nota Harmônica e interaja com Sol, Mi e Lá.",ground:"rune",weather:"indoors",bounds:[-6,6,-4,4],npcs:[],objects:[{id:"note1",name:"Pedestal Sol",x:-3,z:0,kind:"note",note:1},{id:"note2",name:"Pedestal Mi",x:0,z:0,kind:"note",note:2},{id:"note3",name:"Pedestal Lá",x:3,z:0,kind:"note",note:3},{id:"inscription",name:"Inscrição antiga",x:0,z:-3,kind:"inscription"}]},
 classroom:{name:"Sala de Fundamentos Arcanos",chapter:"A primeira aula",description:"Diagramas arcanos flutuam acima das mesas. Mestra Elowen prepara uma demonstração sobre foco, intenção e controle de mana.",objective:"Converse com Mestra Elowen e complete o exercício de Lume.",ground:"class",weather:"indoors",bounds:[-8,8,-6,6],npcs:[{id:"elowen",name:"Mestra Elowen",x:0,z:-3,color:"#8b79a9",text:"Toda magia começa com intenção. Para este exercício, aproxime-se do cristal e use Lume. Controle é mais importante que força."}],objects:[{id:"crystal",name:"Cristal de prática",x:0,z:1,kind:"crystal"},{id:"desk",name:"Mesa de estudos",x:-5,z:0,kind:"desk"},{id:"portalHerb",name:"Estufa de Herbologia",x:6,z:2,kind:"portal",target:"herbology"},{id:"portalDefense",name:"Pátio de treinamento",x:-6,z:2,kind:"portal",target:"defense"},{id:"portalDorm",name:"Dormitório",x:6,z:-4,kind:"portal",target:"dormitory"},{id:"portalLibrary",name:"Biblioteca",x:-6,z:-4,kind:"portal",target:"library"},{id:"portalHall",name:"Grande salão",x:0,z:-5,kind:"portal",target:"hall"}]},
 herbology:{name:"Estufa de Herbologia",chapter:"Aula de Herbologia",description:"O teto de vidro deixa a luz atravessar a umidade da estufa. Plantas mágicas se inclinam em direção aos estudantes.",objective:"Converse com o Professor Dorian Vell e identifique a Folha-Lua.",ground:"class",weather:"indoors",bounds:[-8,8,-6,6],npcs:[{id:"dorian",name:"Professor Dorian Vell",x:0,z:-3,color:"#668b68",text:"Na Herbologia, observar vem antes de tocar. A Folha-Lua reage à luz suave. Use Lume perto do canteiro e depois examine a planta."}],objects:[{id:"moonleaf",name:"Canteiro de Folha-Lua",x:0,z:1,kind:"plant"},{id:"portalClass",name:"Voltar à sala de aula",x:6,z:3,kind:"portal",target:"classroom"}]},
 defense:{name:"Pátio de treinamento",chapter:"Aula de Defesa e Combate",description:"Alvos de madeira e círculos de proteção ocupam o pátio. A instrutora observa a postura dos estudantes.",objective:"Converse com a Instrutora Kaela Thorn e demonstre um Escudo Íris.",ground:"snow",weather:"snow",bounds:[-8,8,-6,6],npcs:[{id:"kaela",name:"Instrutora Kaela Thorn",x:0,z:-3,color:"#a66b5c",text:"Defesa é atenção, não agressividade. Selecione Escudo Íris e lance a magia no círculo de treino."}],objects:[{id:"shieldTarget",name:"Círculo de proteção",x:0,z:1,kind:"target"},{id:"portalClass",name:"Voltar à sala de aula",x:6,z:3,kind:"portal",target:"classroom"}]},
 library:{name:"Biblioteca das Sete Torres",chapter:"Estudo e descoberta",description:"Estantes altas guardam livros de várias épocas. Uma mesa de leitura está coberta por mapas e anotações.",objective:"Consulte o Atlas da Academia e registre uma descoberta.",ground:"hall",weather:"indoors",bounds:[-8,8,-6,6],npcs:[{id:"librarian",name:"Bibliotecária",x:0,z:-3,color:"#8a789e",text:"A biblioteca está aberta aos estudantes. O Atlas da Academia mostra os caminhos entre as torres e os jardins."}],objects:[{id:"atlas",name:"Atlas da Academia",x:0,z:1,kind:"book"},{id:"portalClass",name:"Voltar à sala de aula",x:6,z:3,kind:"portal",target:"classroom"}]},
-dormitory:{name:"Dormitório da casa",chapter:"Um lugar para chamar de seu",description:"O dormitório reúne camas, baús e uma janela voltada para as torres. Seu broche repousa sobre a escrivaninha.",objective:"Conheça o dormitório e organize sua mochila.",ground:"wood",weather:"indoors",bounds:[-8,8,-6,6],npcs:[{id:"roommate",name:"Colega de dormitório",x:0,z:-3,color:"#728ba4",text:"Finalmente temos um quarto! Dizem que o primeiro ano passa depressa. Espero que a gente faça boas lembranças."}],objects:[{id:"chest",name:"Baú pessoal",x:0,z:1,kind:"chest"},{id:"portalClass",name:"Voltar à sala de aula",x:6,z:3,kind:"portal",target:"classroom"}]}
+dormitory:{name:"Dormitório da casa",chapter:"Um lugar para chamar de seu",description:"O dormitório reúne camas, baús e uma janela voltada para as torres. Seu broche repousa sobre a escrivaninha.",objective:"Conheça o dormitório e organize sua mochila.",ground:"wood",weather:"indoors",bounds:[-8,8,-6,6],npcs:[{id:"roommate",name:"Colega de dormitório",x:0,z:-3,color:"#728ba4",text:"Finalmente temos um quarto! Dizem que o primeiro ano passa depressa. Espero que a gente faça boas lembranças."}],objects:[{id:"chest",name:"Baú pessoal",x:0,z:1,kind:"chest"},{id:"portalClass",name:"Voltar à sala de aula",x:6,z:3,kind:"portal",target:"classroom"}]},
+bridge:{name:"Ponte da muralha",chapter:"Sobre o vão",description:"Uma ponte de pedra liga o pátio à reserva. Tochas quentes marcam o corrimão e o vão embaixo é só noite.",objective:"Atravesse a ponte ou volte ao pátio.",ground:"stone",weather:"snow",bounds:[-4,4,-8,8],npcs:[],objects:[{id:"backCourt",name:"Voltar ao pátio",x:0,z:6,kind:"portal",target:"courtyard"},{id:"toReserve",name:"Trilha da reserva",x:0,z:-6,kind:"portal",target:"reserve"}]},
+tower:{name:"Torre norte",chapter:"Degraus da torre",description:"Seteiras acesas sobem em volta de um núcleo de pedra. No alto, a passagem do corujal.",objective:"Suba até o corujal ou desça ao pátio.",ground:"stone",weather:"indoors",bounds:[-5,5,-5,5],npcs:[],objects:[{id:"backCourt",name:"Descer ao pátio",x:0,z:4,kind:"portal",target:"courtyard"},{id:"toOwl",name:"Corujal",x:0,z:-4,kind:"portal",target:"owlery"}]},
+owlery:{name:"Corujal",chapter:"O alto da torre",description:"Uma plataforma aberta guarda poleiros, palha e três corujas. O vento entra pelas seteiras.",objective:"Observe o corujal e volte à torre.",ground:"stone",weather:"snow",bounds:[-7,7,-7,7],npcs:[],objects:[{id:"backTower",name:"Voltar à torre",x:0,z:5,kind:"portal",target:"tower"}]},
+reserve:{name:"Reserva",chapter:"A borda da floresta",description:"Além da ponte, a trilha entra entre árvores altas e uma cerca baixa. A noite aqui é mais azul.",objective:"Percorra a reserva ou volte pela ponte.",ground:"stone",weather:"snow",bounds:[-9,9,-7,7],npcs:[],objects:[{id:"backBridge",name:"Voltar à ponte",x:0,z:6,kind:"portal",target:"bridge"}]},
+wing:{name:"Ala das torres",chapter:"O corredor",description:"Arcos de pedra repetem o castelo. As portas levam às salas, à estufa, à biblioteca, ao dormitório e ao santuário.",objective:"Escolha uma porta da ala.",ground:"hall",weather:"indoors",bounds:[-10,10,-4,4],npcs:[],objects:[{id:"toHall",name:"Grande salão",x:0,z:3,kind:"portal",target:"hall"},{id:"toClass",name:"Sala de Fundamentos",x:-7,z:0,kind:"portal",target:"classroom"},{id:"toHerb",name:"Estufa",x:-3,z:-3,kind:"portal",target:"herbology"},{id:"toLib",name:"Biblioteca",x:3,z:-3,kind:"portal",target:"library"},{id:"toDorm",name:"Dormitório",x:7,z:0,kind:"portal",target:"dormitory"},{id:"toSanc",name:"Santuário",x:0,z:-3,kind:"portal",target:"sanctuary"}]},
+sanctuary:{name:"Santuário",chapter:"As três luzes",description:"Uma nave curta. Três vitrais — ouro, gelo e musgo — acendem o altar. O resto fica em silêncio.",objective:"Veja os vitrais e volte à ala.",ground:"hall",weather:"indoors",bounds:[-7,7,-6,6],npcs:[],objects:[{id:"backWing",name:"Voltar à ala",x:0,z:5,kind:"portal",target:"wing"}]}
 };
 const initial={version:3,scene:"home",x:0,z:2,hp:100,mana:40,coins:80,day:1,period:"Manhã",house:"",spell:"lume",items:[],flags:[],musicStep:0,quests:{family:false,letter:false,wand:false,book:false,train:false,mira:false,music:false,house:false,lesson:false,herbology:false,defense:false,library:false,dormitory:false,term:false},updated:Date.now()};
 let g=structuredClone(initial),keys={},particles=[],logs=["Você chegou em casa. A carta da Academia ainda está fechada."],near=null,last=0,stepTimer=0,dialogReturn=null;
@@ -93,7 +99,7 @@ if(o.kind==="fountain"){say("A água da fonte brilha sob a luz azulada.");return
 if(o.kind==="window"){say("Do outro lado da janela, montanhas cobertas de neve passam lentamente.");return}
 if(o.kind==="inscription"){showDialog("Inscrição","Sol · Mi · Lá. A sequência deve ser tocada com Nota Harmônica.");return}
 say("Você observou "+o.name+".")}
-function cast(){const s=spells[g.spell];if(g.mana<s.cost){say("Mana insuficiente.");return}g.mana-=s.cost;particles.push({x:g.x,z:g.z,color:s.color,life:48});if(g.spell==="lume")say("Lume! Uma chama dourada ilumina o caminho.");if(g.spell==="aqua")say("Aqua Sopro! Cristais de gelo se espalham pelo ar.");if(g.spell==="ventus")say("Ventus! Uma corrente de vento percorre o ambiente.");if(g.spell==="shield")say("Escudo Íris! Uma barreira translúcida envolve você.");if(g.spell==="music")say("Nota Harmônica. Aproxime-se dos pedestais para tocar a sequência.");if(g.scene==="classroom"&&g.spell==="lume"&&g.flags.includes("lessonStarted")){let crystal=scenes.classroom.objects.find(o=>o.id==="crystal");if(Math.hypot(g.x-crystal.x,g.z-crystal.z)<2&&!g.flags.includes("lessonDone")){g.flags.push("lessonDone");completeQuest("lesson","Exercício de Lume concluído. Primeira aula registrada!");say("Mestra Elowen sorri: controle perfeito.")}}
+function cast(){const s=spells[g.spell];if(g.mana<s.cost){say("Mana insuficiente.");return}g.mana-=s.cost;g.lastCast={spell:g.spell,x:g.x,z:g.z,t:performance.now()};particles.push({x:g.x,z:g.z,color:s.color,life:48});if(g.spell==="lume")say("Lume! Uma chama dourada ilumina o caminho.");if(g.spell==="aqua")say("Aqua Sopro! Cristais de gelo se espalham pelo ar.");if(g.spell==="ventus")say("Ventus! Uma corrente de vento percorre o ambiente.");if(g.spell==="shield")say("Escudo Íris! Uma barreira translúcida envolve você.");if(g.spell==="music")say("Nota Harmônica. Aproxime-se dos pedestais para tocar a sequência.");if(g.scene==="classroom"&&g.spell==="lume"&&g.flags.includes("lessonStarted")){let crystal=scenes.classroom.objects.find(o=>o.id==="crystal");if(Math.hypot(g.x-crystal.x,g.z-crystal.z)<2&&!g.flags.includes("lessonDone")){g.flags.push("lessonDone");completeQuest("lesson","Exercício de Lume concluído. Primeira aula registrada!");say("Mestra Elowen sorri: controle perfeito.")}}
 if(g.scene==="herbology"&&g.spell==="lume"&&g.flags.includes("herbologyStarted")&&Math.hypot(g.x,g.z-1)<2&&!g.flags.includes("herbologyDone")){g.flags.push("herbologyDone");completeQuest("herbology","A Folha-Lua foi identificada na aula de Herbologia.");addItem("Registro: Folha-Lua");say("A Folha-Lua abre suas pétalas sob a luz dourada.")}
 if(g.scene==="defense"&&g.spell==="shield"&&g.flags.includes("defenseStarted")&&Math.hypot(g.x,g.z-1)<2&&!g.flags.includes("defenseDone")){g.flags.push("defenseDone");completeQuest("defense","Treino de Escudo Íris concluído na aula de Defesa e Combate.");addItem("Insígnia de defesa");say("O escudo envolve o círculo por alguns segundos. Kaela aprova sua postura.")}persist()}
 function selectSpell(id){g.spell=id;document.querySelectorAll("[data-spell]").forEach(b=>b.classList.toggle("active",b.dataset.spell===id));}
@@ -125,7 +131,7 @@ function move(dx,dz){const [xmin,xmax,zmin,zmax]=scenes[g.scene].bounds;let nx=c
 function renderPanels(){const done=Object.values(g.quests).filter(Boolean).length,total=Object.keys(g.quests).length;$("vitals").textContent="♥ "+g.hp+"　✦ "+g.mana;$("day").textContent="Dia "+g.day+" · "+g.period;$("clock").textContent=g.period==="Manhã"?"08:00":g.period==="Tarde"?"14:00":"19:00";$("inventory").textContent=g.items.join(" · ")||"Sua mochila está vazia.";$("resources").textContent=g.coins+" moedas · "+g.hp+" vitalidade · "+g.mana+" mana";$("journalText").textContent="Local: "+scenes[g.scene].name+". Casa: "+(g.house||"a escolher")+". Você começou sua jornada junto à família e recebeu o convite da Academia Aurora.";$("questList").textContent=done+" de "+total+" objetivos registrados. "+Object.entries(g.quests).filter(([k,v])=>v).map(([k])=>k).join(" · ");const root=$("slots");if(root){root.innerHTML="";for(let i=1;i<=3;i++){let v;try{v=JSON.parse(localStorage.getItem("aurora-slot-"+i))}catch{}let d=document.createElement("div");d.className="slot";let p=document.createElement("p");p.textContent="Espaço "+i+" · "+(v&&scenes[v.scene]?scenes[v.scene].name+" · "+new Date(v.updated).toLocaleString("pt-BR"):"Vazio");let a=document.createElement("button");a.textContent="Salvar aqui";a.onclick=()=>{localStorage.setItem("aurora-slot-"+i,JSON.stringify(g));say("Jornada salva no espaço "+i+".");renderPanels()};let b=document.createElement("button");b.textContent="Carregar";b.disabled=!v;b.onclick=()=>{if(v&&scenes[v.scene]){g={...structuredClone(initial),...v};setObjective();draw();persist();say("Salvamento carregado.")}};d.append(p,a,b);root.append(d)}}}
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));["story","journal","bag","classes","saves"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.tab));renderPanels()});
 $("journalBtn").onclick=()=>$('[data-tab="journal"]').click();$("bagBtn").onclick=()=>$('[data-tab="bag"]').click();$("saveBtn").onclick=()=>$('[data-tab="saves"]').click();
-$("mapBtn").onclick=()=>showDialog("Mapa da jornada","Sua jornada já alcançou: Casa da família · Vila Lúmen · Expresso da Aurora · Pátio da Academia · Grande salão · Câmara das notas · Sala de Fundamentos Arcanos · Estufa de Herbologia · Pátio de treinamento · Biblioteca das Sete Torres · Dormitório. As demais regiões serão abertas pelos próximos capítulos.");
+$("mapBtn").onclick=()=>showDialog("Mapa da jornada","Casa, Vila Lúmen, trem, pátio, ponte, reserva, torre, corujal, grande salão, ala, santuário, sala, estufa, defesa, biblioteca, dormitório e câmara das notas. As portas novas ficam no pátio e no salão.");
 $("interact").onclick=interact;$("quickSave").onclick=()=>{localStorage.setItem("aurora-slot-1",JSON.stringify(g));persist();say("Salvamento rápido concluído.")};
 $("export").onclick=()=>{let a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(g)],{type:"application/json"}));a.href=u;a.download="aurora-rpg-save.json";a.click();URL.revokeObjectURL(u)};
 $("import").onchange=async e=>{try{let v=JSON.parse(await e.target.files[0].text());if(!scenes[v.scene]||typeof v.x!=="number")throw Error();g={...structuredClone(initial),...v};setObjective();draw();persist();say("Backup importado.")}catch{alert("Não foi possível importar esse arquivo.")}};
@@ -137,176 +143,5 @@ function tick(t){let dt=Math.min(50,t-last);last=t;let dx=(keys.d||keys.arrowrig
 window.__auroraState=()=>({g,scenes});let saved=null;try{saved=JSON.parse(localStorage.getItem(SAVEKEY)||"null")}catch{}if(saved&&scenes[saved.scene])g={...structuredClone(initial),...saved};setObjective();renderPanels();draw();requestAnimationFrame(tick);
 })();
 </script>
-<script type="module">
-(async()=>{
-const host=document.querySelector('.screen');
-const canvas=document.createElement('canvas');canvas.id='world3d';host.prepend(canvas);
-const fallback=document.getElementById('world');
-try{
-const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
-const scene=new THREE.Scene();scene.background=new THREE.Color('#b8cbd2');scene.fog=new THREE.Fog('#b8cbd2',30,62);
-const camera=new THREE.OrthographicCamera(-13,13,8.125,-8.125,.1,120);
-const cameraOffset=new THREE.Vector3(17,20,17);camera.position.copy(cameraOffset);camera.lookAt(0,0,0);
-scene.add(new THREE.HemisphereLight(0xdcecff,0x56645c,1.75));
-const sun=new THREE.DirectionalLight(0xffe5c2,2.8);sun.position.set(-12,22,10);sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:.5,far:65});sun.shadow.bias=-.00025;scene.add(sun);
-const fill=new THREE.DirectionalLight(0x9bc7e4,.7);fill.position.set(10,8,-14);scene.add(fill);
-const mat=(c,r=.88,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const M={
-snow:mat('#dce8e9'),snowHi:mat('#f1f4ed'),ice:mat('#9dbbc5'),stone:mat('#737e85'),stone2:mat('#8e999a'),
-grass:mat('#526f60'),wood:mat('#604638'),wood2:mat('#806047'),wall:mat('#b6a18b'),wallLight:mat('#d0bea4'),
-roof:mat('#405267'),roof2:mat('#596878'),dark:mat('#292f38'),gold:mat('#d8b875',.34,.35),
-glass:new THREE.MeshStandardMaterial({color:'#a8dce5',roughness:.17,metalness:.15,emissive:'#315967',emissiveIntensity:.22}),
-warm:new THREE.MeshStandardMaterial({color:'#ffd99a',emissive:'#ffb957',emissiveIntensity:1.1}),
-leaf:mat('#2f5c50'),leaf2:mat('#477365'),bark:mat('#594235'),cloth:mat('#526a8d'),skin:mat('#d9aa88'),hair:mat('#47352e')
-};
-const world=new THREE.Group();scene.add(world);
-const actorRoot=new THREE.Group();scene.add(actorRoot);
-let actors=[],snowField=null,lastScene='',lastX=999,lastZ=999,walkTime=0,lastFrame=performance.now(),worldReady=false;
-const box=(parent,w,h,d,material,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
-const cyl=(parent,rt,rb,h,material,x,y,z,n=8)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),material);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o};
-const sphere=(parent,r,material,x,y,z,scale=[1,1,1])=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),material);o.position.set(x,y,z);o.scale.set(...scale);o.castShadow=true;parent.add(o);return o};
-function clearWorld(){while(world.children.length){const o=world.children.pop();o.geometry?.dispose();}actors.forEach(a=>scene.remove(a.root));actors=[];if(snowField){scene.remove(snowField);snowField.geometry.dispose();snowField.material.dispose();snowField=null}}
-function ground(id){
- const indoor=['home','hall','library','classroom','herbology','defense','dormitory','music'].includes(id);
- const base=indoor?(id==='home'||id==='dormitory'?M.wood:M.stone2):(id==='courtyard'||id==='village'?M.snow:M.stone);
- const plane=new THREE.Mesh(new THREE.PlaneGeometry(42,34),base);plane.rotation.x=-Math.PI/2;plane.position.y=-.18;plane.receiveShadow=true;world.add(plane);
- const tileMat=indoor?M.wallLight:M.snowHi;
- for(let x=-10;x<=10;x++)for(let z=-8;z<=8;z++){
-  if(indoor){const tile=box(world,1.92,.055,1.92,(x+z)%2?base:tileMat,x,-.09,z);tile.material=tile.material===tileMat?tileMat:base}
-  else if((x+z)%2===0){const tile=box(world,1.94,.07,1.94,((x*7+z*11)%5===0)?M.ice:M.snow,x,-.09,z);tile.receiveShadow=true}
- }
- if(!indoor){
-  const path=box(world,5.2,.08,26,M.stone2,0,-.035,0);path.material=mat('#aab4b3');
-  for(let z=-12;z<=12;z+=2){box(world,5.4,.035,.12,M.snowHi,0,.025,z)}
- }
-}
-function conifer(x,z,scale=1){
- const t=new THREE.Group();t.position.set(x,0,z);t.scale.setScalar(scale);
- cyl(t,.19,.26,1.15,M.bark,0,.57,0,7);
- for(let i=0;i<4;i++){const h=1.75-i*.12,r=1.0-i*.17;const c=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),i%2?M.leaf:M.leaf2);c.position.y=1.15+i*.56;c.castShadow=true;t.add(c)}
- const cap=new THREE.Mesh(new THREE.SphereGeometry(.96,9,6),M.snowHi);cap.scale.set(1,.12,1);cap.position.set(0,2.1,0);t.add(cap);world.add(t);
-}
-function shrub(x,z){const s=new THREE.Group();s.position.set(x,0,z);for(let i=0;i<5;i++)sphere(s,.34,M.leaf,(i-2)*.23,.28+(i%2)*.08,Math.sin(i)*.2);world.add(s)}
-function lamp(x,z){const p=new THREE.Group();p.position.set(x,0,z);cyl(p,.07,.1,2.35,M.dark,0,1.17,0);box(p,.56,.1,.56,M.dark,0,2.3,0);const glass=box(p,.38,.55,.38,M.warm,0,2.62,0);glass.material=M.warm;const glow=new THREE.PointLight(0xffcb7c,1.2,7,2);glow.position.set(0,2.7,0);p.add(glow);world.add(p)}
-function bench(x,z,rot=0){const b=new THREE.Group();b.position.set(x,0,z);b.rotation.y=rot;box(b,1.7,.16,.58,M.wood2,0,.72,0);for(let x of [-.68,.68]){box(b,.13,.68,.14,M.wood, x,.35,0);box(b,.13,.68,.14,M.wood,x,.35,-.2)}box(b,1.7,.62,.13,M.wood2,0,1.05,-.23);world.add(b)}
-function arch(x,z){
- const a=new THREE.Group();a.position.set(x,0,z);
- for(let px of [-2.25,2.25]){box(a,.55,4.8,.65,M.wallLight,px,2.4,0);box(a,.72,.25,.82,M.gold,px,4.75,0)}
- const beam=box(a,5,.65,.72,M.wallLight,0,4.8,0);
- const archTop=new THREE.Mesh(new THREE.TorusGeometry(2.1,.24,8,16,Math.PI),M.wallLight);archTop.position.y=4.95;archTop.rotation.z=Math.PI;archTop.castShadow=true;a.add(archTop);world.add(a)
-}
-function gabledBuilding(x,z,w,d,wallColor='#b9aa96',roofColor='#40536b',kind='school'){
- const g=new THREE.Group();g.position.set(x,0,z);
- const wm=mat(wallColor),rm=mat(roofColor),trim=M.wallLight;
- box(g,w,3.5,d,wm,0,1.75,0);
- // pitched roof: two long sloped planes and visible end gable
- const roofA=new THREE.Mesh(new THREE.BoxGeometry(w+.65,.22,d/2+ .55),rm);roofA.position.set(0,4.05,-d/4);roofA.rotation.x=-.58;roofA.castShadow=true;g.add(roofA);
- const roofB=new THREE.Mesh(new THREE.BoxGeometry(w+.65,.22,d/2+.55),rm);roofB.position.set(0,4.05,d/4);roofB.rotation.x=.58;roofB.castShadow=true;g.add(roofB);
- const ridge=box(g,w+.9,.24,.25,M.dark,0,4.62,0);
- for(let side of [-1,1]){
-  const end=new THREE.Mesh(new THREE.ConeGeometry(w*.53,1.7,4),rm);end.rotation.y=Math.PI/4;end.scale.set(1,.75,.65);end.position.set(0,4.05,side*(d/2+.05));end.castShadow=true;g.add(end);
-  for(let i=-1;i<=1;i++){const wx=i*w*.27;box(g,.82,1.05,.12,M.dark,wx,2.05,side*(d/2+.065));box(g,.62,.82,.08,M.glass,wx,2.1,side*(d/2+.14));box(g,.07,1,.06,M.gold,wx,2.1,side*(d/2+.2))}
- }
- box(g,1.15,2.35,.18,M.wood,0,1.18,d/2+.12);box(g,1.28,.12,.22,M.gold,0,2.38,d/2+.14);
- for(let px of [-w*.42,w*.42]){box(g,.18,3.75,.18,trim,px,1.87,d/2+.11);box(g,.18,3.75,.18,trim,px,1.87,-d/2-.11)}
- for(let k=0;k<Math.floor(w/2);k++){box(g,.12,.12,d+.3,M.gold,-w/2+k*2+.8,3.5,0)}
- if(kind==='tower'){const tower=cyl(g,1.05,.9,5.2,wm,w*.32,4.2,-d*.22,8);const cap=new THREE.Mesh(new THREE.ConeGeometry(1.35,2.2,8),rm);cap.position.set(w*.32,7.8,-d*.22);cap.castShadow=true;g.add(cap)}
- world.add(g);return g;
-}
-function makeCharacter(color='#668b91',hero=false){
- const root=new THREE.Group(),body=new THREE.Group();root.add(body);
- const robe=mat(color),skin=mat(hero?'#d9ae91':'#c99778'),hair=mat(hero?'#46372f':'#403139'),trim=mat(hero?'#d8bd7c':'#b7c5d0');
- const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.72,4,8),robe);torso.position.y=1.02;torso.castShadow=true;body.add(torso);
- const head=sphere(body,.27,skin,0,1.78,0,[.9,1.08,.9]);
- sphere(body,.275,hair,0,1.99,-.035,[1,.58,1]);sphere(body,.12,hair,-.2,1.78,.02,[.6,1.2,.8]);
- const scarf=box(body,.55,.13,.24,trim,0,1.42,.14);
- const armL=new THREE.Group(),armR=new THREE.Group();armL.position.set(-.38,1.38,0);armR.position.set(.38,1.38,0);
- for(const arm of [armL,armR]){const limb=cyl(arm,.11,.14,.68,robe,0,-.31,0,8);limb.rotation.z=.12; sphere(arm,.12,skin,0,-.68,.02)}
- body.add(armL,armR);
- const legL=new THREE.Group(),legR=new THREE.Group();legL.position.set(-.17,.58,0);legR.position.set(.17,.58,0);
- for(const leg of [legL,legR]){cyl(leg,.12,.15,.58,M.dark,0,-.24,0,8);box(leg,.22,.13,.38,M.dark,0,-.51,.08)}
- body.add(legL,legR);
- root.userData={body,torso,head,armL,armR,legL,legR,hero};return root;
-}
-function actor(color,x,z,hero=false){const root=makeCharacter(color,hero);root.position.set(x,0,z);scene.add(root);return root}
-function addTreeLine(){for(let x=-12;x<=12;x+=3){conifer(x,-10,.9+(Math.abs(x)%3)*.08);conifer(x,10,1)}}
-function sceneDecor(id,defs){
- const indoor=['home','hall','library','classroom','herbology','defense','dormitory','music'].includes(id);
- if(id==='courtyard'){
-  gabledBuilding(-7,-7,7,5,'#c4b8a7','#344c66','tower');gabledBuilding(7,-7,7,5,'#b8b5a9','#40546b');
-  arch(0,-5);addTreeLine();for(let x of [-9,-5,5,9]){lamp(x,-2);conifer(x,7,.82)}
-  for(let x=-6;x<=6;x+=3)for(let z=-1;z<=4;z+=3)shrub(x,z);
-  bench(-3,2,.3);bench(3,2,-.3);
-  const fountain=new THREE.Group();cyl(fountain,1.5,1.7,.45,M.stone2,0,.25,0,12);cyl(fountain,1.1,1.3,.3,M.ice,0,.58,0,12);cyl(fountain,.55,.6,.8,M.stone,0,1,0,10);cyl(fountain,.65,.7,.1,M.ice,0,1.43,0,12);const jet=cyl(fountain,.06,.08,1.5,M.glass,0,2.15,0,8);const glow=new THREE.PointLight(0x87d9ec,.8,4);glow.position.y=2;fountain.add(glow);fountain.position.set(0,0,3);world.add(fountain);
- }else if(id==='village'){
-  gabledBuilding(-7,-5,5,4,'#b99375','#604b5d');gabledBuilding(0,-7,5,4,'#c4b08e','#4d596a');gabledBuilding(7,-4,5,4,'#b8b9ae','#526779');
-  for(let x=-10;x<=10;x+=5){conifer(x,7,.85);lamp(x,1)}bench(0,3);
- }else if(id==='home'){
-  gabledBuilding(0,-6,10,6,'#a88770','#59404a');box(world,2,.25,1.4,M.wood2,-2,.18,1);box(world,1.5,.2,1.2,M.wood2,2,.18,1);
-  const hearth=new THREE.Group();box(hearth,1.6,1.6,.55,M.stone,-5,.8,-2);box(hearth,1,.9,.1,M.dark,-5,1,-1.68);const flame=new THREE.Mesh(new THREE.ConeGeometry(.28,.85,7),M.warm);flame.position.set(-5,1.2,-1.58);hearth.add(flame);world.add(hearth);
- }else if(id==='hall'){
-  gabledBuilding(0,-7,14,7,'#b4a28e','#3e485b','tower');for(let x of [-5,0,5]){cyl(world,.42,.55,4.8,M.wallLight,x,2.4,-1,10);cyl(world,.55,.55,.2,M.gold,x,4.85,-1,10)}
-  for(let x of [-7,-3,3,7])lamp(x,3);
- }else if(id==='library'){
-  for(let x of [-7,-3,1,5]){box(world,2.4,3.8,.55,M.wood,x,1.9,-5);for(let y of [.8,1.6,2.4,3.2])for(let k=-1;k<=1;k++)box(world,.34,.45,.36,[mat('#7c4d46'),mat('#536e79'),mat('#c2a66d'),mat('#47604f')][(Math.abs(k)+Math.floor(y))%4],x+k*.65,y,-4.62)}
-  for(let x of [-6,-2,2,6])box(world,2.4,1,.9,M.wood2,x,.55,2);
- }else if(id==='classroom'||id==='herbology'||id==='defense'||id==='music'){
-  gabledBuilding(0,-7,13,6,'#b9a995','#4c5364');
-  for(let x of [-6,-2,2,6]){box(world,1.8,.85,1.15,M.wood2,x,.48,1);box(world,1.9,.12,1.2,M.gold,x,.94,1)}
-  if(id==='herbology'){for(let x of [-7,-3,1,5]){cyl(world,.48,.55,.9,M.wood2,x,.45,3,8);for(let k=0;k<4;k++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.25,.9,5),M.leaf2);leaf.position.set(x+(k-1.5)*.15,1.35,3);leaf.rotation.z=(k-1.5)*.4;world.add(leaf)}}}
-  if(id==='defense'){for(let x of [-6,0,6]){cyl(world,.85,.85,.25,M.stone,x,.15,3,12);cyl(world,.55,.55,.18,M.gold,x,.35,3,12)}}
- }else if(id==='dormitory'){
-  gabledBuilding(0,-7,12,6,'#b8aa99','#4a5365');for(let x of [-6,-2,2,6]){box(world,2.4,.55,3,M.wood2,x,.35,1);box(world,2.5,.12,3.1,M.wallLight,x,.68,1);box(world,.6,.8,.12,M.gold,x,1.05,2.4)}
- }else if(id==='train'){
-  for(let x=-7;x<=7;x+=2.5){box(world,2.25,2.8,3.2,M.roof,x,1.4,0);box(world,1.8,1.2,.12,M.glass,x,1.7,1.63);box(world,2.1,.2,3.3,M.gold,x,2.8,0)}
-  for(let z of [-2.5,2.5])box(world,18,.18,.18,M.dark,0,.1,z);
- }else{
-  gabledBuilding(0,-7,10,6,'#b9aa98','#4c5364');
- }
- for(const o of (defs.objects||[])){
-  const p=new THREE.Group();p.position.set(o.x,0,o.z);
-  const k=o.kind;
-  if(k==='tree'){conifer(o.x,o.z,.8);continue}
-  if(k==='plant'||k==='fire'||k==='crystal'||k==='rune'||k==='note'){
-   if(k==='plant'){cyl(p,.32,.4,.55,M.wood2,0,.28,0,8);for(let j=0;j<5;j++){const l=new THREE.Mesh(new THREE.ConeGeometry(.18,.75,5),M.leaf2);l.position.set(Math.sin(j)*.22,.8,Math.cos(j)*.22);l.rotation.z=(j-2)*.24;p.add(l)}}
-   else if(k==='fire'){const flame=new THREE.Mesh(new THREE.ConeGeometry(.3,.9,7),M.warm);flame.position.y=.55;p.add(flame)}
-   else{const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.48),k==='crystal'?M.glass:M.ice);gem.position.y=.7;gem.castShadow=true;p.add(gem);const light=new THREE.PointLight(0x8bd9ee,.7,3);light.position.y=.8;p.add(light)}
-  }else if(k==='letter'||k==='book'||k==='atlas'){box(p,.65,.08,.48,M.wallLight,0,.35,0);box(p,.08,.1,.5,M.gold,0,.43,0)}
-  else if(k==='chest'){box(p,.9,.55,.6,M.wood2,0,.32,0);box(p,.94,.22,.64,M.gold,0,.67,0);box(p,.12,.18,.06,M.gold,0,.52,.34)}
-  else if(k==='lamp'){cyl(p,.06,.08,1.9,M.dark,0,.95,0);box(p,.34,.4,.34,M.warm,0,2,0)}
-  else{box(p,1.2,.8,.8,M.wood2,0,.4,0);box(p,1.25,.1,.85,M.gold,0,.85,0)}
-  world.add(p);
- }
- for(const n of (defs.npcs||[])){const a=actor(n.color||'#668b91',n.x,n.z,false);actors.push({root:a,phase:Math.random()*6})}
-}
-function makeSnow(){const count=750,positions=new Float32Array(count*3),vel=[];for(let i=0;i<count;i++){positions[i*3]=(Math.random()-.5)*34;positions[i*3+1]=Math.random()*17;positions[i*3+2]=(Math.random()-.5)*30;vel.push(.6+Math.random()*.7)}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));const material=new THREE.PointsMaterial({color:0xffffff,size:.075,transparent:true,opacity:.8,depthWrite:false});snowField=new THREE.Points(geo,material);snowField.userData.vel=vel;scene.add(snowField)}
-const hero=makeCharacter('#536d91',true);actorRoot.add(hero);
-function buildScene(id,defs){clearWorld();ground(id);sceneDecor(id,defs);if(['courtyard','village','defense'].includes(id))makeSnow();lastScene=id;worldReady=true}
-const clock=new THREE.Clock();
-function sync(){
- const state=window.__auroraState?.();if(!state)return;
- const {g,scenes}=state;const defs=scenes[g.scene];if(!defs)return;
- if(g.scene!==lastScene)buildScene(g.scene,defs);
- const dt=Math.min(clock.getDelta(),.05);
- const dx=g.x-lastX,dz=g.z-lastZ;const moving=Math.hypot(dx,dz)>.001;
- actorRoot.position.set(g.x,0,g.z);
- if(moving){walkTime+=dt*10;hero.rotation.y=Math.atan2(dx,dz);const swing=Math.sin(walkTime);hero.userData.legL.rotation.x=swing*.58;hero.userData.legR.rotation.x=-swing*.58;hero.userData.armL.rotation.x=-swing*.38;hero.userData.armR.rotation.x=swing*.38;hero.userData.body.position.y=Math.abs(Math.sin(walkTime*2))*.035}
- else{hero.userData.legL.rotation.x*=.72;hero.userData.legR.rotation.x*=.72;hero.userData.armL.rotation.x*=.72;hero.userData.armR.rotation.x*=.72;hero.userData.body.position.y=0}
- lastX=g.x;lastZ=g.z;
- const target=new THREE.Vector3(g.x,0,g.z);const desired=target.clone().add(cameraOffset);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
- if(snowField){const p=snowField.geometry.attributes.position.array;for(let i=0;i<p.length/3;i++){p[i*3]+=.12*dt;p[i*3+1]-=snowField.userData.vel[i]*dt;if(p[i*3+1]<0){p[i*3+1]=16;p[i*3]=(Math.random()-.5)*34}}snowField.geometry.attributes.position.needsUpdate=true}
- actors.forEach((a,i)=>{a.root.position.y=.025*Math.sin(clock.elapsedTime*1.4+a.phase)});
-}
-function resize(){const r=host.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height,false);const a=r.width/r.height;const h=8.5;camera.left=-h*a;camera.right=h*a;camera.top=h;camera.bottom=-h;camera.updateProjectionMatrix()}
-const ro=new ResizeObserver(resize);ro.observe(host);resize();
-if(fallback)fallback.style.opacity='0';
-function animate(){requestAnimationFrame(animate);sync();renderer.render(scene,camera)}
-animate();
-}catch(e){console.error('Aurora 2.5D renderer failed',e);canvas.remove();if(fallback)fallback.style.opacity='1'}
-})();
-</script></body></html>
+<script type="module" src="./aurora-render.js"></script>
+</body></html>
