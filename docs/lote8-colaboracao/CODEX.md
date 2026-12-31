@@ -131,3 +131,12 @@ CI 1011 falhou em comentário de wardrobe-textile. Verificador passou após corr
 
 ### Integração Muse · e6e8cd01af4bf29c3dbf63a6f0dc2bad3b6a02e5
 Inclui ce64829, pausa de renderização na aula e IDs únicos com guia manual preservado. Vite e ZIP íntegro, manifesto offline de 67 arquivos. Campanha, objetos encantados e WebKit passaram. No Chromium o envio simultâneo de pontos impediu ativar Conferir meu traço. Restaurado envio sequencial em lesson-test-actions.mjs, reteste Chromium aprovado com rota, opções neutras, oito aulas de Astronomia e Caligrafia 06. Sem mudança no bundle. Aguardando CI integral.
+
+### VIS-024–026 · work/aurora-lote8-codex-presencial
+
+- Base visual 478f320c1b08bf5fbff6ac013b22e2cb929d1e05. Dot remoto 7697947144cf9fc9456a0464c8f4e982b1ef1d15. Candidato local 53f1352 indisponível. Sem alterações em Santuário, Fundadores ou Transfiguração.
+- Build 49fca498529c381dd9168684e3ea56f2d6d1dbcc. Inventário e teste de rota e02d0caf2a821c39bec4d2bca2964cb1ae562af2, sem mudanças no cliente. Arquivos por bloco em git diff --name-only 478f320..e02d0ca.
+- main, classroom-desk, ui e lote8-campaign-ui vinculam agenda, grimório e missão à rota, professor e carteira. academic-sectors e runic-replicas adicionam uma estação com seis modelos alternáveis, três nomes provisórios. Sem liberar arquivo ou conceder relíquias.
+- visual-rhythm-practice e visual-rhythm-continuation-lessons passam de 5 para 8 roteiros, 16 padrões e 89 ações. Ano 1 de 98 para 101/280 roteiros. audit-visual-spaces.mjs gera inventario-presencial.json. 183 itens espaciais sem nova sala, 53 recintos acadêmicos com portas em 12 setores. audit-objects parcial com 75 linhas e 1015 adições históricas, sem comprovação de duplicação geral.
+- npm run build PASS, manifesto offline 67 entradas, aviso Vite de chunks acima de 500 kB. Testes Node de presença, réplicas, ritmo e aulas PASS. Chromium local PASS em Herbologia etapa 1, seis réplicas por toque e grimório em quatro resoluções após timeout inicial. Aula em 1920×1080 internos, 50 draws médios desde início, 34,72 MiB estimados e duas luzes. Amostra isolada.
+- Pendente em test-visual-rhythm-browser após ajustar relógio do teste, timeout no deslocamento até a bancada após falar com Bellamy. Repetir em build isolado e verificar trajeto. Migrar testes legados que abrem aula pelo caderno. Sem suíte completa de navegador, gates finais, offline real ou hardware. Faltam 179 roteiros nesta base, reconciliação do Dot, avaliações, encerramento, ampliação artística e inventário de materiais. Sem deploy.
