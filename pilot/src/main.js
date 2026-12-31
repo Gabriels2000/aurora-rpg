@@ -4950,11 +4950,12 @@ window.visualViewport?.addEventListener("resize", resizeRenderer, { passive: tru
 // and traces the lesson needs). Freeze the canvas while it is open; the
 // scene resumes untouched on close. Other dialogs that show the world
 // (practice, demos) keep rendering.
-let lessonDialogEl = null;
+let lessonDialogEl = null, practiceDialogEl = null;
 const renderFrame = () => {
   if (document.hidden || engine.isDisposed) return;
   lessonDialogEl ??= document.getElementById("lessonDialog");
-  if (lessonDialogEl?.open) return;
+  practiceDialogEl ??= document.getElementById("practiceChallenge");
+  if (lessonDialogEl?.open || practiceDialogEl?.open) return;
   try { scene.render(); }
   catch (error) { window.__auroraRenderError = String(error?.stack || error); setFatalError(error, "Falha durante a renderização do cenário"); }
 };
