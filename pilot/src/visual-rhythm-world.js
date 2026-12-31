@@ -83,6 +83,22 @@ export function mountVisualRhythm(scene,parent,plan){
    ctx.fillStyle=brass;ctx.fillRect(x+7,358,242,147);ctx.strokeStyle="#b89758";ctx.lineWidth=5;ctx.strokeRect(x+13,365,230,133);glyph(s,x+128,418,105,true,v.task.mode==="color"?rhythmColor(s):null);
    ctx.fillStyle="#f4e1b8";ctx.font="bold 20px sans-serif";ctx.textAlign="center";ctx.fillText(({circle:"CÍRCULO",double:"DUPLO",pause:"PAUSA",diamond:"LOSANGO"})[s],x+128,486);ctx.textAlign="start";
   }
+  // Original enamel work. Engrave the existing atlas only on a state change.
+  ctx.save();
+  for(let i=0;i<4;i++){
+   const x=i*256;
+   ctx.strokeStyle="#dbb771";ctx.lineWidth=2;
+   for(const side of [-1,1]){
+    ctx.save();ctx.translate(x+128+side*105,376);ctx.scale(-side,1);
+    ctx.beginPath();ctx.moveTo(0,30);ctx.lineTo(0,0);ctx.lineTo(30,0);
+    ctx.lineTo(12,14);ctx.closePath();ctx.stroke();
+    ctx.fillStyle="#f0d393";ctx.fillRect(4,4,5,5);
+    ctx.fillStyle=["#95d5bd","#dfb1ce","#a0cae4","#eabb8e"][i];
+    for(let n=0;n<=i;n++)ctx.fillRect(4,58+n*8,12,3);
+    ctx.restore();
+   }
+  }
+  ctx.restore();
   texture.update(false);
  }
  return {layout,actors:layout.actors,refresh,respond:tiles.play,refreshExam(v){exam=v;refresh(progress);},status(){return {practice:visualRhythmView(progress),exam,actors:layout.actors,atlas:{width:1024,height:512}};},dispose(){tiles.stop();mesh.dispose();mat.dispose(false,false);texture?.dispose();}};

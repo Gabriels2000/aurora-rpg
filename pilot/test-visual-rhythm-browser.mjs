@@ -1,3 +1,4 @@
+import {rhythmTouch} from "./rhythm-touch.mjs";
 import {openLessonCard} from "./test-paged-ui-helpers.mjs";
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
@@ -30,44 +31,8 @@ const read=()=>p.evaluate(()=>{const d=window.__auroraDebug,pos=d.player.positio
 // The product explicitly drops interactions while a camera transition owns
 // input. Its debug paused getter reports only pauseMovement, not that flag.
 // Wait for real transition + a fresh render frame before sending user input.
-async function rhythmInputReady(){
- await waitMovementReady(p);
- await p.waitForFunction(()=>{const d=window.__auroraDebug;return !!d&&!d.getCameraModeStatus()?.transition&&!document.getElementById("technicalHud")?.open;},undefined,{timeout:20000,polling:50});
- const frame=await p.evaluate(()=>window.__auroraDebug.frameCount);
- await p.waitForFunction(f=>window.__auroraDebug.frameCount>f,frame,{timeout:15000,polling:50});
- await waitMovementReady(p);
-}
+const {walk,rhythmInputReady}=rhythmTouch(p,ctx,read);
 async function ready(){await p.waitForFunction(()=>window.__auroraDebug?.getVisualRhythmStatus?.()&&window.__auroraDebug.frameCount>5,undefined,{timeout:90000});await rhythmInputReady();}
-// A pointer can remain deflected between the last sample and touchEnd.
-// Check the actual stopping position before accepting a waypoint. All
-// corrections share the original 45 s deadline and never repeat a tap.
-async function walk(x,z){
- await rhythmInputReady();
- const cdp=await ctx.newCDPSession(p),r=await p.locator("#touch").boundingBox();
- const cx=r.x+r.width/2,cy=r.y+r.height/2,R=Math.min(r.width,r.height)*.38;
- const send=(type,points)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints:points});
- const start=Date.now();
- let held=false,best=Infinity,stalled=0;
- try{
-  while(Date.now()-start<45000){
-   const q=await read(),dx=x-q.x,dz=z-q.z,dist=Math.hypot(dx,dz);
-   if(dist<.12){
-    if(!held)return;
-    await send("touchEnd",[]);held=false;
-    await rhythmInputReady();
-    continue;
-   }
-   if(dist<best-.012){best=dist;stalled=0;}
-   else if(++stalled>45)throw Error("route stuck "+JSON.stringify({x,z,q}));
-   if(!held){await send("touchStart",[{x:cx,y:cy,id:1}]);held=true;}
-   const fw=(dx*q.fx+dz*q.fz)/dist,rt=(dx*q.fz-dz*q.fx)/dist;
-   const amp=Math.min(.90,.23+dist*(dist<1.2?.27:.66));
-   await send("touchMove",[{x:cx+rt*R*amp,y:cy-fw*R*amp,id:1}]);
-   await p.waitForFunction(f=>window.__auroraDebug.frameCount>f,q.frame,{timeout:15000,polling:30});
-  }
-  throw Error("route timeout "+JSON.stringify({x,z,best,stalled,player:await read()}));
- }finally{if(held)await send("touchEnd",[]);await cdp.detach();}
-}
 const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.12);for(let i=0;i<=n;i++){const t=i/(n||1);if(academicBlocked(VISUAL_RHYTHM_SECTOR,a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t,visualRhythmPlan))return false;}return true;};
 function route(a,b){if(clear(a,b))return [b];const cell=.35,snap=q=>({x:Math.round(q.x/cell)*cell,z:Math.round(q.z/cell)*cell}),key=q=>q.x.toFixed(2)+":"+q.z.toFixed(2),start=snap(a),queue=[start],prior=new Map([[key(start),null]]);let goal=null;
  for(let n=0;n<queue.length&&queue.length<12000;n++){const q=queue[n];if(Math.hypot(q.x-b.x,q.z-b.z)<1.0&&clear(q,b)){goal=q;break;}for(const [dx,dz] of [[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,-1],[-1,1]]){const v=snap({x:q.x+dx*cell,z:q.z+dz*cell});if(!prior.has(key(v))&&v.x>-20.1&&v.x<-4.2&&v.z>-14.9&&v.z<-2.4&&clear(q,v)){prior.set(key(v),q);queue.push(v);}}}assert(goal,"No physical route");const path=[b];for(let q=goal;q;q=prior.get(key(q)))path.unshift(q);let q=a;const compact=[];while(path.length){let i=path.length-1;while(i>0&&!clear(q,path[i]))i--;q=path[i];compact.push(q);path.splice(0,i+1);}return compact;}
@@ -105,9 +70,14 @@ async function theory(id,final=false){
   await seat.tap();
   await p.locator("[data-lesson-attendance=present]").waitFor({timeout:15000});
   const presence=await p.evaluate(()=>({pose:window.__auroraDebug.residencePose?.active?.kind??null,teacher:document.querySelector(".lesson-teacher")?.textContent}));
+  assert.equal(presence.teacher,"Lucien Bellamy");
+  assert.equal(presence.pose,"sit");
+  const pose=await p.evaluate(()=>window.__auroraDebug.residencePose);
+  assert(Math.hypot(pose.pelvis.x-pose.active.x,pose.pelvis.z-pose.active.z)<.03);
+  assert(Math.abs(pose.pelvis.y-pose.active.y-.12)<.03);
   inputDiagnostics.push({event:"attendance",id,final,...presence});
   const l=LESSONS.find(x=>x.id===id);for(const [n,s] of l.stages.entries()){if(final?n!==7:n===7)continue;for(const a of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order)await tapLessonAction(p,a);}
- if(!final){assert(await p.locator("[data-physical-requirement=visual-rhythm]").isVisible());await tapLessonAction(p,"visual-rhythm-return");}else{assert((await p.locator("#lessonBody").innerText()).includes("8/8 · Domínio"));await p.locator("#lessonDialog .lesson-close").first().tap();}await waitMovementReady(p);}
+ if(!final){assert(await p.locator("[data-physical-requirement=visual-rhythm]").isVisible());await tapLessonAction(p,"visual-rhythm-return");}else{assert((await p.locator("#lessonBody").innerText()).includes("8/8 · Domínio"));await p.locator("#lessonDialog .lesson-close").first().tap();}await waitMovementReady(p);assert(!await p.evaluate(()=>window.__auroraDebug.residencePose?.active));}
 try{
  await p.goto(url,{waitUntil:"domcontentloaded"});await ready();const start=await read();
  if(walkIn){

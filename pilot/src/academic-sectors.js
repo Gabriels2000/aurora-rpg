@@ -155,7 +155,9 @@ function furnishings(room){
       for(const sign of [-1,1])for(const dz of [-d*.25,d*.25])f(room.kind==="obstacles"?"block":"dummy",sign*side(),dz,.85,.85,1.65);
       if(room.id==="sala_de_pratica_supervisionada"){f("dummy",0,-d*.25,.85,.85,1.65);f("dummy",0,d*.25,.85,.85,1.65);f("dummy",0,-d*.41,.85,.85,1.65);f("dummy",0,d*.41,.85,.85,1.65);}
       f("ring",0,0,Math.min(5.2,w*.52),Math.min(5.2,d*.45),.035,false);break;
-    case "runes":desks("rune");f("rune-board",0,back,3.1,.3,1.9);break;
+    case "runes":
+      if(room.id===ATELIER_ID&&!room.locked)f("atelier-stool",-.87,-2.05,.52,.52,.5);
+      desks("rune");f("rune-board",0,back,3.1,.3,1.9);break;
     case "observatory":
       for(const sign of [-1,1])f("telescope",sign*side(),-d*.24,1.8,1.8,2.2);for(const sign of [-1,1])f("reading",sign*side(),d*.24,2.2,1.25,.83);
       f("ring",0,0,Math.min(4.5,w*.43),Math.min(4.5,d*.4),.025,false);break;
@@ -1335,6 +1337,13 @@ export function makeAcademicSector(scene,id,state={}){
           mark(r,kind==="minerals"?"mineral-display-cabinet":"laboratory-bottle-rack");
         }else if(kind==="storage"){basementComposition("l8-service-racks-barrels-and-linen",basementRackParts(f,i),r,["wooden-service-racks-and-linen"]);mark(r,"storage-shelves");}else if(["library","mezzanine"].includes(kind)&&f.kind==="shelf"){lote8Composition("l8-library-dense-spines",libraryShelfParts(f,{variant:i}),r);mark(r,"bookcase");}else{shelf(f);mark(r,"bookcase");}
         break;
+      case "atelier-stool":
+        taper(wood,x,.055,z,.37,.50,.11);
+        taper(brass,x,.23,z,.16,.21,.27);
+        taper(wood,x,.385,z,.51,.23,.085);
+        taper(brass,x,.435,z,.52,.52,.026);
+        taper(cloth,x,.474,z,.43,.50,.052);
+        mark(r,"atelier-stool");break;
       case "board":case "rune-board":box(wood,x,h/2,z,w,h,d);box(dark,x,h*.56,z,w*.87,h*.69,d+.04);
         if(rid==="orientacao_academica"||rid==="coordenacao_academica")boardMap(x,h*.55,z+d*.6,w,h,cloth);
         else if(rid.includes("defesa")){for(const sx of [-1,0,1])shield(x+sx*w*.26,h*.61,z+d*.56,w*.18,h*.44,sx===0?wine:cloth);}
@@ -1538,18 +1547,21 @@ export function makeAcademicSector(scene,id,state={}){
   for(const part of wovenParts)part.material=woven;
   for(const m of wovenMaterials){groups.delete(m);m.dispose(false,false);}
   groups.set(woven,wovenParts);
-  // Preserve the existing 11-batch limit on the magic floor: untextured
-  // matte pigments share identical specular settings. Retain the original
-  // separately lit flagstone materials; their tones are visually important.
+  // Combine only opaque, static materials on the fourth floor.
   if(id==="academic-floor-4"){
-    const combine=(name,list,texture=null)=>{
-      const parts=list.flatMap(m=>groups.get(m)||[]);if(!parts.length)return;
-      const shared=new StandardMaterial(id+"-"+name,scene);shared.diffuseColor=Color3.White();
-      shared.specularColor=new Color3(.11,.10,.09);shared.specularPower=36;shared.diffuseTexture=texture;
-      for(const m of list){for(const part of groups.get(m)||[]){vertexTint(part,m);part.material=shared;}groups.delete(m);m.dispose(false,false);}
-      groups.set(shared,parts);
-    };
-    combine("matte-pigment-shared",[dark,brass,ivory],woven.diffuseTexture);
+    // Same shader, texture and specular values as the woven batch. Preserve
+    // the existing cloth colours and the normal-dependent brass highlights.
+    for(const m of [dark,brass,ivory]){
+      for(const part of groups.get(m)||[]){
+        vertexTint(part,m);part.material=woven;wovenParts.push(part);
+      }
+      groups.delete(m);m.dispose(false,false);
+    }
+    // Both floors already sample the same flagstone atlas at the same scale.
+    for(const m of [slate,warm])for(const part of groups.get(m))vertexTint(part,m);
+    slate.diffuseColor=Color3.White();
+    for(const part of groups.get(warm)){part.material=slate;groups.get(slate).push(part);}
+    groups.delete(warm);warm.dispose(false,false);
   }
   for(const [m,parts] of groups){
     // Stone is also shared by the upper shell, so don't dispose it early.

@@ -67,11 +67,29 @@ function framed(room,theme,index){
  const direction=room.side<0?1:-1,wall=direction>0?room.minX:room.maxX;
  const x=wall+direction*.25,z=room.z+(index?5.94:-5.94),y=.79,ry=direction>0?Math.PI/2:-Math.PI/2;
  const p=[solid("wood",x,y,z,.10,1.08,.86),plane(theme.tone,x+direction*.058,y,z,.70,.91,0,ry)];
- // Two diagonal paths, one luminous seal and a quiet band of metallic ink.
- p.push(plane("brass",x+direction*.061,y+.14,z,.56,.045,0,ry,Math.PI/4));
- p.push(plane("brass",x+direction*.063,y+.14,z,.56,.045,0,ry,-Math.PI/4));
- p.push(plane("glow",x+direction*.064,y+.14,z,.17,.17,0,ry,Math.PI/4));
- p.push(plane("ivory",x+direction*.064,y-.27,z,.46,.045,0,ry));
+ // Each pair reads as a study in two stages. Keep the four ink planes.
+ const ink=(mat,dy,w,h,angle=0,dz=0)=>p.push(plane(mat,x+direction*(.058+.002*p.length),y+dy,z+dz,w,h,0,ry,angle));
+ const sign=index?1:-1;
+ switch(theme.apparatus){
+  case "focus":
+   ink("brass",.08,.52,.52,Math.PI/4);
+   ink(theme.contrast,.08,.40,.40,Math.PI/4);
+   ink("glow",.08,.12,.12,Math.PI/4,sign*.075);
+   ink("ivory",-.32,.24,.024);break;
+  case "specimens":
+   for(const i of [-1,0,1])ink(i?"ivory":"glow",.04,.105,.4+sign*i*.24,0,i*.18);
+   ink("brass",-.32,.58,.03);break;
+  case "inscription-dial":
+   ink("brass",0,.04,.72);
+   ink("ivory",.14,.45,.04,sign*.72);
+   ink("ivory",-.14,.45,.04,-sign*.72);
+   ink("glow",0,.115,.115,Math.PI/4);break;
+  case "material-pair":
+   ink("brass",.18,.32,.32,index?0:Math.PI/4);
+   ink(theme.contrast,.18,.21,.21,index?0:Math.PI/4);
+   ink("glow",-.21,.22,.22,index?Math.PI/4:0);
+   ink("ivory",-.02,.032,.19);break;
+ }
  return {id:`framed-${theme.study}-${index+1}`,parts:p,anchor:{wall,direction}};
 }
 export function academicDensityArt(plan){

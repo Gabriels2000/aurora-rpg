@@ -38,7 +38,7 @@ try{for(const [name,state] of [['year1',first],['year1-admitted',{...first,funda
   }
  }
  const built=makeAcademicSector(scene,id,state),s=built.stats;
- assert.equal(JSON.stringify(p),before);assert(s.triangles<25000);assert.equal(s.batches,11);assert.equal(s.surfaceTextures,4);assert.equal(scene.lights.length,0);
+ assert.equal(JSON.stringify(p),before);assert(s.triangles<25000);assert.equal(s.batches,9);assert.equal(s.surfaceTextures,4);assert.equal(scene.lights.length,0);
  assert(s.hiddenContactTriangles>1000);assert(s.hiddenFloorCapTriangles>=24);assert.equal(built.magicEnvelopeStatus().rooms.length,2);
  const env=built.magicEnvelopeStatus().rooms;assert(env.every(r=>r.draws===1&&r.hiddenContactTriangles>0&&r.unreachableExteriorTriangles>0));
  for(const x of art){const d=s.roomDetailCompositions[x.id];assert(d.parts>50&&d.triangles>2*d.parts);assert(x.groups.every(g=>d.compositions.includes('density-'+g.id)));assert.equal(s.roomDensity[x.id].locked,x.locked);}

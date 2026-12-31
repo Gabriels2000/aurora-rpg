@@ -1,3 +1,4 @@
+import {sitAtAtelier} from "./atelier-seat.js";
 import {conversationShot,encounterLine} from "./cutscenes/year1-conversations.js";
 import {bindContextTouchAction} from "./context-touch-action.js";
 import {officeScenicCameraBlocked} from "./administrative-wings.js";
@@ -3748,8 +3749,10 @@ function socialDialogue(actor){
             return !!verifiedLessonSite(lesson,{actor:current,sector:room,clock:schoolClock({actionDay,actionBlockIndex}),authorized:permitted,ready:true});
           };
           if(!verify(nextLesson)){sector?.releaseCitizen?.();return speak("O professor não está mais disponível. Consulte a agenda e aproxime-se novamente.");}
-          const opened=lessonUI?.open(nextLesson.id,{teacherName:confirmed.teacher,place:confirmed.label,introductory:confirmed.introductory,verify,release:()=>sector?.releaseCitizen?.()});
-          if(!opened)sector?.releaseCitizen?.();
+          const stand=room==="academic-floor-7"?sitAtAtelier(academic?.plan,player,sector.engageCitizen(person.personId,player.position),residencePoseRig):null;
+          const release=()=>{stand?.();sector?.releaseCitizen?.();};
+          const opened=lessonUI?.open(nextLesson.id,{teacherName:confirmed.teacher,place:confirmed.label,introductory:confirmed.introductory,verify,release});
+          if(!opened)release();
         });
       });
       if(site.introductory){const note=document.createElement("small");note.textContent="Estação de introdução no Ano 1: "+site.label+". A sala especializada permanece reservada aos anos seguintes.";choices.append(note);}
