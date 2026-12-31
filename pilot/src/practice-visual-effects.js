@@ -77,5 +77,5 @@ export function makePracticeVisual(scene){
   state={active:true,wandVisible:true,trailVisible:trail.isEnabled(),source:xyz(startPoint),tip:xyz(tip),head:xyz(head),target:xyz(target),phase:phase.phase,alpha};
   return true;
  }
- stop();return {root,start,update,stop,tip,status:()=>({...state}),dispose(){stop();root.dispose(false,false);wandMaterial.dispose();trailMaterial.dispose();}};
+ stop();return {root,start,update,stop,tip,head,status:()=>({...state}),dispose(){stop();root.dispose(false,false);wandMaterial.dispose();trailMaterial.dispose();}};
 }

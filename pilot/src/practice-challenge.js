@@ -27,7 +27,13 @@ const profiles=freeze({
  refectio_minor:freeze({name:"Refectio Minor",color:"#f1dca0",aim:band(38,55),mode:"reconstruction",pieces:repairPieces,slots:repairSlots,
   object:"Disco fragmentado e modelo de encaixes",aimTask:"Centre a varinha no disco didático.",chargeTask:"Compare as bordas: arraste cada fragmento até seu encaixe correspondente (ou selecione e toque no encaixe).",success:"Três encaixes corretos; reconstrução autorizada."})
 });
-export const practiceChallengeProfile=id=>Object.hasOwn(profiles,id)?profiles[id]:null;
+export const practiceChallengeProfile=id=>{
+ if(Object.hasOwn(profiles,id))return profiles[id];
+ const match=/^course_(large|small|diagnose|pose|integrated|daily|safe|sequence|review|independent|feedback|retry|final)_(ventus|motus|aqua|flamma_minor|aeris_levitas|sphaera|custodia_minor|refectio_minor)$/.exec(id);
+ if(!match)return null;const [_,kind,spell]=match,base=profiles[spell],center=(base.aim.min+base.aim.max)/2,wide=kind==="large"?10:kind==="small"?3:kind==="pose"?5:kind==="feedback"?10:kind==="retry"||kind==="independent"?3:kind==="final"?4:kind==="safe"?5:(base.aim.max-base.aim.min)/2;
+ const labels={safe:"Solução segura",sequence:"Sequência",review:"Revisão orientada",independent:"Individual",feedback:"Primeira tentativa",retry:"Nova tentativa",final:"Demonstração final"};
+ return freeze({...base,name:(labels[kind]??"Revisão")+" · "+base.name,aim:band(Math.round(center-wide),Math.round(center+wide)),aimTask:(kind==="large"?"Mire dentro da janela do alvo amplo. ":kind==="small"?"A janela de mira é estreita; centre o alvo pequeno. ":kind==="diagnose"?"O painel começa desalinhado. Corrija a referência antes de aplicar. ":kind==="pose"?"Mantenha o corpo voltado ao suporte e firme a mira. ":"Confirme o alvo indicado. ")+base.aimTask});
+};
 const receipts=new WeakMap();
 const inBand=(value,b)=>value>=b.min&&value<=b.max;
 const clamp=value=>Math.min(100,Math.max(0,value));

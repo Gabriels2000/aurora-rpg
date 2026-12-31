@@ -14,7 +14,7 @@ import {waitMovementReady} from "./movement-ready.mjs";
 import {drawGesture} from "./lesson-test-actions.mjs";
 const url=process.env.AURORA_PREVIEW_URL||"http://127.0.0.1:4199",out=process.env.AURORA_CAPTURE_DIR||"/tmp/aurora-forbidden-library";await mkdir(out,{recursive:true});process.env.AURORA_CAPTURE_DIR=out;process.env.AURORA_NATIVE_SHOTS="1";
 const f=trailFixture(),story=structuredClone(f.story),wallet=f.wallet;
-for(const l of LESSONS.filter(l=>l.subjectId==="defesa_mistica"))for(const s of l.stages)for(const id of s.type==="dialogue"?["continue"]:s.type==="sequence"?s.order:[s.correct]){const r=fixtureAction(story.lessonProgress,l.id,{type:s.type==="dialogue"?"continue":"select",id});assert(r.ok,r.message);story.lessonProgress=r.progress;}
+for(const l of LESSONS.filter(l=>l.subjectId==="defesa_mistica"&&Number(l.id.split("_").at(-1))<=14))for(const s of l.stages)for(const id of s.type==="dialogue"?["continue"]:s.type==="sequence"?s.order:[s.correct]){const r=fixtureAction(story.lessonProgress,l.id,{type:s.type==="dialogue"?"continue":"select",id});assert(r.ok,r.message);story.lessonProgress=r.progress;}
 const locked=academicPlan(FORBIDDEN_SECTOR,academicStateFromSave(story,wallet)),north=locked.rooms.find(r=>r.id==="biblioteca_central").minZ;
 const spawn={x:0,z:-36};assert(!academicBlocked(locked.id,spawn.x,spawn.z,locked));
 const browser=await chromium.launch({headless:true,...(process.env.AURORA_CHROMIUM_PATH?{executablePath:process.env.AURORA_CHROMIUM_PATH}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--disable-background-timer-throttling"]});
@@ -53,6 +53,22 @@ async function ghost(){for(let i=0;i<20;i++){const q=await read(),g=(await page.
 async function shot(name){await page.setViewportSize({width:1920,height:1080});await premiumCapture(page,name);captures.push(name);await page.setViewportSize({width:844,height:390});}
 async function nearCamera(){await page.locator("#technicalHudToggle").tap();await page.locator("#cameraNearMode").tap();await page.waitForFunction(()=>{const s=window.__auroraDebug.getCameraModeStatus();return s.mode==="near"&&!s.transition;},null,{timeout:30000});}
 async function resetIfCaught(){const q=await read();if(q.dialog)await close();if(q.forbidden.record?.retreat){assert(await go(0,north+1));await page.waitForFunction(()=>!window.__auroraDebug.getForbiddenLibrary().record.retreat,null,{timeout:15000});await verifyDiscipline();return true;}return false;}
+// A patrol may catch Gabriel during the final touch-release/arrival frame.
+// Do not treat a completed route as success while a retreat is outstanding.
+// Retry the real route and preserve every genuine infraction/receipt.
+async function approachAndInteract(anchor,id,success){
+ for(let i=0;i<6;i++){
+  if(await resetIfCaught())continue;
+  if(!await go(anchor.x,anchor.z)){await resetIfCaught();continue;}
+  await page.waitForFunction(id=>window.__auroraDebug.getNearbyActor()===id||window.__auroraDebug.getForbiddenLibrary().record.retreat,id,{timeout:15000});
+  if(await resetIfCaught())continue;
+  await page.locator("#touchInteract").tap();
+  await page.waitForFunction(success,null,{timeout:15000});
+  if((await read()).forbidden.record.retreat){await resetIfCaught();continue;}
+  return;
+ }
+ throw Error("Protected route not yet completed: "+id);
+}
 async function inspectRelic(d){
  const standingZ=d.floor===plan.forbidden.height?d.zone.maxZ-.25:d.zone.minZ+.30;
  let reached=false;
@@ -75,11 +91,18 @@ async function inspectRelic(d){
  // Use the public touch-look control to frame the relic beside Gabriel
  // instead of hiding the artifact directly behind his head.
  const cdp=await context.newCDPSession(page);
+ // Find an unobscured portion of the actual render canvas, not a fixed
+ // coordinate that may be under a responsive HUD element. Await a visible
+ // game frame per real touch delta rather than coalescing eight movements.
+ const start=await page.evaluate(()=>{const canvas=document.getElementById("renderCanvas"),r=canvas.getBoundingClientRect();for(const fx of [.50,.55,.60,.45])for(const fy of [.63,.60,.57]){const x=r.x+r.width*fx,y=r.y+r.height*fy;if(document.elementFromPoint(x,y)===canvas&&document.elementFromPoint(x+96,y-144)===canvas)return {x,y};}return null;});
+ assert(start,"No unoccluded touch-look path on the real canvas");
+ const cameraBefore=await page.evaluate(()=>window.__auroraDebug.getCameraModeStatus());
  try{
-  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:420,y:245,id:1}]});
-  for(let i=1;i<=8;i++)await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:420+i*12,y:245-i*18,id:1}]});
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{...start,id:1}]});
+  for(let i=1;i<=8;i++){const frame=await page.evaluate(()=>window.__auroraDebug.frameCount);await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:start.x+i*12,y:start.y-i*18,id:1}]});await page.waitForFunction(f=>window.__auroraDebug.frameCount>f,frame,{timeout:15000,polling:30});}
  }finally{await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await cdp.detach();}
- await page.waitForFunction(()=>{const c=window.__auroraDebug.getCameraModeStatus();return c.mode==="near"&&!c.transition&&c.beta<1.18;},null,{timeout:15000});
+ try{await page.waitForFunction(()=>{const c=window.__auroraDebug.getCameraModeStatus();return c.mode==="near"&&!c.transition&&c.beta<1.18;},null,{timeout:15000});}
+ catch(error){console.log("RELIC_TOUCH_LOOK_FAILURE",JSON.stringify({id:d.id,start,before:cameraBefore,after:await page.evaluate(()=>window.__auroraDebug.getCameraModeStatus())}));throw error;}
  await shot(d.id+"-detail");
  await page.locator("#technicalHudToggle").tap();await page.locator("#cameraNearMode").tap();
  await page.waitForFunction(()=>{const c=window.__auroraDebug.getCameraModeStatus();return c.mode==="classic"&&!c.transition;},null,{timeout:30000});
@@ -129,13 +152,11 @@ try{
  await page.reload({waitUntil:"domcontentloaded"});await ready();assert(Math.abs((await read()).y-f.upperHeight)<.14);assert.equal((await read()).forbidden.record.stage,2);console.log("UPPER_SAVE_RELOAD_HEIGHT_PASS");
  assert(await go(23.5,f.stairZ));assert(await go(f.riseStart-.8,f.stairZ));assert(Math.abs((await read()).y-f.height)<.14);console.log("UPPER_PHYSICAL_DESCENT_PASS");
  // No scripted patrol manipulation. If caught, walk back physically and retry.
- let reached=false;for(let i=0;i<6&&!reached;i++){reached=await go(f.anchors.echo.x,f.anchors.echo.z);if(!reached)await resetIfCaught();}assert(reached,"stealth route not yet completed");
- await page.waitForFunction(id=>window.__auroraDebug.getNearbyActor()===id,FORBIDDEN_IDS.echo,{timeout:15000});await page.locator("#touchInteract").tap();
+ await approachAndInteract(f.anchors.echo,FORBIDDEN_IDS.echo,()=>window.__auroraDebug.getForbiddenLibrary().record.retreat||!!document.querySelector("[data-forbidden-echo]"));
  for(let round=0;round<2;round++){const symbol=round===0?"◇":"⊙";await page.waitForFunction(({round,symbol})=>document.querySelector("#narrativeChoices p")?.textContent.includes("Referência "+(round+1)+"/2: "+symbol),{round,symbol},{timeout:15000});for(let j=0;j<3;j++)await page.locator("[data-forbidden-echo]:not([disabled])").filter({hasText:symbol}).first().tap();}
  const modal=page.locator("#defensePracticeDialog[open]");await modal.waitFor({state:"visible"});await drawGesture(page,modal.locator(".gesture-board"),traceSample(DISSIPATIO_LIBRARY_PATTERN));await modal.locator(".gesture-controls button[data-lesson-action]").tap();
  await page.waitForFunction(()=>window.__auroraDebug.getForbiddenLibrary().record.stage===3,null,{timeout:30000});await close();console.log("DISSIPATIO_PASS");
- reached=false;for(let i=0;i<6&&!reached;i++){reached=await go(f.anchors.folio.x,f.anchors.folio.z);if(!reached)await resetIfCaught();}assert(reached);
- await page.waitForFunction(id=>window.__auroraDebug.getNearbyActor()===id,FORBIDDEN_IDS.folio,{timeout:15000});await page.locator("#touchInteract").tap();await close();assert.equal((await saved()).narrativeProgress.forbiddenLibrary.stage,4);console.log("MANUSCRIPT_PASS");await shot("forbidden-index-manuscript");
+ await approachAndInteract(f.anchors.folio,FORBIDDEN_IDS.folio,()=>window.__auroraDebug.getForbiddenLibrary().record.retreat||window.__auroraDebug.getForbiddenLibrary().record.stage===4);await close();assert.equal((await saved()).narrativeProgress.forbiddenLibrary.stage,4);console.log("MANUSCRIPT_PASS");await shot("forbidden-index-manuscript");
  await page.reload({waitUntil:"domcontentloaded"});await ready();assert.equal((await read()).forbidden.record.stage,4);await verifyDiscipline();assert((await read()).y< -2.85);
  let returned=false;for(let i=0;i<6&&!returned;i++){returned=await go(0,north+1);if(!returned)await resetIfCaught();}assert(returned);
  assert((await read()).y===0);console.log("RELOAD_ASCENT_PASS");await ghost();await page.locator("#touchInteract").tap();await page.locator("#forbidden-index-return").tap();await close();assert.equal((await saved()).narrativeProgress.forbiddenLibrary.stage,5);

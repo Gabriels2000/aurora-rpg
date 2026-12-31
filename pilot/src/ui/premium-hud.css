@@ -150,3 +150,607 @@ body #todayPanel{top:var(--aurora-today-panel-top,calc(320px + env(safe-area-ins
  body #todayToggle,body #journeyButton{top:max(var(--aurora-map-controls-top,0px),calc(270px + env(safe-area-inset-top)))}
  body #todayPanel{top:max(var(--aurora-today-panel-top,0px),calc(320px + env(safe-area-inset-top)))}
 }
+/* Compact secondary HUD buttons: authored SVGs and small readable captions;
+   native 44px tap area, unchanged dynamic row/agenda placement. */
+body #todayToggle,body #journeyButton {
+ box-sizing:border-box;width:44px;min-width:44px;height:44px;min-height:44px;
+ padding:3px;border-radius:8px;color:#f5dfa9;background:#101d2be8;
+ box-shadow:0 2px 5px #0005;cursor:pointer;
+}
+body #todayToggle {right:calc(14px + env(safe-area-inset-right))}
+body #journeyButton {right:calc(64px + env(safe-area-inset-right))}
+.secondary-hud-glyph {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none;font:700 10px/1 system-ui,sans-serif}
+.secondary-hud-glyph svg {display:block;width:20px;height:20px;flex:none}
+body #todayToggle[aria-expanded=true] {color:#fff2d3;background:#254e43}
+body #todayToggle:focus-visible,body #journeyButton:focus-visible {outline:2px solid #f6d589;outline-offset:2px}
+@media(max-width:760px),(orientation:landscape) and (max-height:600px){
+ body #todayToggle {right:calc(8px + env(safe-area-inset-right))}
+ body #journeyButton {right:calc(58px + env(safe-area-inset-right))}
+}
+
+/* Exploration-first compact UI. Atlas trigger and contextual objective stay
+   present in folded minimap mode; the choice lives in existing Options. */
+body #hudMapLabel{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--aurora-text);font:700 12px system-ui;padding:3px 8px}
+body #hudMapMode{min-width:112px;min-height:44px}
+body:not(.hud-comfort) #hud>.chip:first-child{flex:0 1 auto;min-height:44px;padding:6px 10px;font-size:11px;letter-spacing:.045em}
+body:not(.hud-comfort) #technicalHudToggle{min-width:44px;min-height:44px;padding:6px 9px;font-size:11px}
+body:not(.hud-comfort) #storyPanel.is-collapsed{box-sizing:border-box;width:min(330px,calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)));min-height:50px;padding:2px 4px 2px 8px}
+body:not(.hud-comfort) #storyPanel.is-collapsed #scheduleChip{font-size:9px}
+body:not(.hud-comfort) #storyPanel.is-collapsed #storySummary{font-size:11px}
+body:not(.hud-comfort) #miniMapPanel{box-sizing:border-box;width:126px;padding:5px;backdrop-filter:none;box-shadow:0 3px 8px #0005}
+body.mini-map-folded #miniMapPanel{min-width:92px;min-height:44px;display:flex;flex-direction:column;justify-content:center}
+body.mini-map-folded #miniMapPanel header{margin:0;min-height:27px}
+body.mini-map-folded #miniMapCanvas,body.mini-map-folded .mini-map-legend{display:none}
+body.mini-map-folded #miniMapPanel #miniMapCoords{display:none}
+body.mini-map-folded #miniMapPanel header strong{max-width:100%}
+body:not(.hud-comfort) #actions:not([hidden]){gap:4px;padding:3px;border-radius:22px}
+body:not(.hud-comfort) #actions button,body:not(.hud-comfort) #actions #magic{width:44px;height:44px;min-width:44px;min-height:44px}
+body:not(.hud-comfort) #actions svg{width:21px;height:21px}
+body:not(.hud-comfort) #touchInteract{min-height:44px;padding:7px 11px;font-size:11px}
+/* Keep modal borders within safe areas. A sticky title/close remains
+   available while longer agendas, classes and chronicles scroll. Do not
+   alter the separate touch drawing board or its geometry. */
+body #todayPanel{box-sizing:border-box;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:7px 10px;max-height:min(55dvh,var(--aurora-agenda-max-height,44dvh))}
+body #todayPanel header,body #lessonDialog:not(.gesture-active)>header,body #narrativeDialog>header{position:sticky;top:0;z-index:2;background:#101d2b;border-bottom:1px solid #b79a6044}
+body #todayPanel header{padding:0 2px;margin:0 0 5px}
+body #todayPanel header h2{font-size:14px}
+body #todayClose{box-sizing:border-box;width:44px;height:44px;min-width:44px;min-height:44px}
+body #todayPanel .today-section{margin-top:6px;padding-top:6px}
+body #todayPanel :is(button,select){min-height:44px}
+body #todayPanel #todayDay{margin:4px 0}
+body #todayPanel #lessonOpen{margin:2px 0}
+body #todayPanel :is(#todayMissionDetail,#todaySideQuest,#todayClasses,#todayAgenda,#endDayStatus){font-size:11px;line-height:1.45}
+body :is(#journey,#lessonDialog:not(.gesture-active),#narrativeDialog,#castleMap,#quickSpellDialog,#ambientSettings){box-sizing:border-box;max-width:calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));max-height:calc(100dvh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;scroll-padding-top:54px;-webkit-overflow-scrolling:touch}
+body #journey{width:min(340px,calc(100vw - 20px));padding:12px;overflow-wrap:anywhere;font-size:13px}
+body #journey h2{font-size:21px}
+body #journey p{margin:7px 0}
+body #journey button{margin-top:6px}
+body #lessonDialog:not(.gesture-active),body #narrativeDialog{padding:10px 12px}
+body #lessonDialog:not(.gesture-active)>header,body #narrativeDialog>header{padding:4px 0;gap:7px}
+body #lessonDialog:not(.gesture-active)>header h2,body #narrativeDialog>header h2{font-size:18px}
+body #lessonDialog:not(.gesture-active) .lesson-filters{margin:5px 0;gap:5px}
+body #lessonDialog:not(.gesture-active) .lesson-group{padding:7px}
+body #lessonDialog:not(.gesture-active) .lesson-list{gap:6px}
+body #lessonDialog:not(.gesture-active) .lesson-close,body #narrativeClose{min-width:44px;min-height:44px}
+body #storyDialog :is(button,select),body #narrativeChoices button{min-width:44px;min-height:44px}
+body #storyDialog{overscroll-behavior:contain;scroll-padding-bottom:54px}
+body #castleMap{padding:10px 12px}
+body #castleMap .map-dialog-header{padding:3px 0}
+body #castleMap :is(button,select,summary){min-height:44px}
+body #castleMap #closeCastleMap{min-width:44px;min-height:44px}
+body #book :is(.grim-action,.grim-details summary,.grim-filter,.grim-search,.grim-tab,#bookClose){min-height:44px}
+body #book .grim-details summary{box-sizing:border-box;display:list-item;padding-top:12px}
+body #book .grim-filter,body #book .grim-search{height:44px}
+@media(max-width:760px),(orientation:landscape) and (max-height:600px){
+ body:not(.hud-comfort) #miniMapPanel{width:100px;padding:4px}
+ body:not(.hud-comfort) #miniMapPanel header strong{font-size:10px;max-width:none}
+ body:not(.hud-comfort) #storyPanel.is-collapsed{max-width:calc(100vw - 16px)}
+ body #todayPanel{width:min(252px,calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)))}
+ body #castleMap #atlasCanvas{height:clamp(160px,42dvh,380px)}
+ body #book .grim-header{min-height:54px;padding:5px 7px}
+ body #book .grim-emblem{width:34px;height:34px}
+ body #book .grim-emblem svg{width:24px;height:24px}
+ body #book .grim-footer{min-height:24px;padding:4px 7px}
+}
+@media(max-width:600px) and (orientation:portrait){
+ body:not(.hud-comfort) #book .grim-tabs{padding:3px 4px;gap:3px}
+ body:not(.hud-comfort) #book .grim-tab{min-width:44px;min-height:44px;white-space:normal;padding:2px}
+ body:not(.hud-comfort) #book .grim-tools{padding:4px 6px;gap:4px}
+ body:not(.hud-comfort) #book .grim-tab span{font-size:10px}
+ body:not(.hud-comfort) #book .grim-tab .grim-icon{width:17px;height:17px}
+ body:not(.hud-comfort) #book .grim-header h2{font-size:23px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ body:not(.hud-comfort) #storyPanel.is-collapsed{width:min(260px,42vw)}
+ body #hudMapLabel{grid-column:auto}
+ body #hudMapMode{min-width:90px}
+ body #todayPanel{max-height:var(--aurora-agenda-max-height,44dvh)}
+}
+@media(min-width:900px) and (min-height:601px){
+ body #todayToggle,body #journeyButton{top:var(--aurora-map-controls-top,calc(270px + env(safe-area-inset-top)))}
+ body #todayPanel{top:var(--aurora-today-panel-top,calc(320px + env(safe-area-inset-top)))}
+}
+
+/* One clean chapter/annual view; the daily route uses the existing Agenda. */
+body #narrativeDialog [hidden]{display:none!important}
+body #narrativeDialog .chronicle-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:5px 0}
+body #narrativeDialog .chronicle-tabs button{min-height:44px;min-width:44px;padding:5px;font-size:12px;background:#16303d;color:#e5d8b8}
+body #narrativeDialog .chronicle-tabs button[aria-pressed=true]{background:#dbc18a;color:#152936;border-color:#f2dba9}
+body #narrativeDialog .chronicle-summary{color:#b8d1d0;font-size:11px;margin:6px 0;padding:7px;border-bottom:1px solid #b79a6044}
+body #narrativeDialog #campaignChecklistHost{padding:10px;background:#1c3643;border:1px solid #b79a6077;border-radius:10px;margin:6px 0}
+body #chronicleRoute{display:block;width:100%;min-height:44px;background:#dbc18a!important;color:#182836!important;margin:5px 0 12px}
+body #narrativeDialog #chronicleChapterTitle{margin:8px 0 3px}
+body #technicalDiagnostics summary{min-height:44px;display:list-item;box-sizing:border-box;padding:12px 3px;cursor:pointer;color:#e5d8b8;font:700 13px Georgia,serif}
+body #technicalDiagnostics:not([open]) > :not(summary){display:none!important}
+body #book .grim-shelf{margin:3px 0}
+body #todayClasses .today-go-class{min-height:44px}
+body #todayPanel #narrativeAgenda p{font-size:11px}
+body #todayPanel #narrativeAgenda h3{font-size:10px}
+
+body #technicalSetup{grid-column:1/-1;order:9;padding:0 3px;border-top:1px solid #b79a6050}
+body #technicalSetup summary{min-height:44px;display:list-item;box-sizing:border-box;padding:12px 3px;cursor:pointer;color:#e5d8b8;font:700 13px Georgia,serif}
+body #technicalSetup:not([open]) > :not(summary){display:none!important}
+body #technicalSetup .aurora-pwa-tools button{min-height:44px}
+
+/* In short landscape the opened agenda occupies the map column rather than a
+   96px strip; its native close remains visible, the quickbar and HP untouched. */
+@media(orientation:landscape) and (max-height:600px){
+ body:has(#todayPanel:not([hidden])) :is(#miniMapPanel,#todayToggle){visibility:hidden}
+}
+
+/* Original illustrated study, destination and mission cards; all icon art
+   is symbolic and local, never substitutes for the physical 3D scene. */
+.aurora-ui-art{display:block;max-width:100%;pointer-events:none;flex:none}
+body #narrativeDialog .chronicle-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+body #narrativeDialog .chronicle-tabs button{font-size:11px;padding:5px 2px}
+body #narrativeDialog #campaignChecklistHost{position:relative;background:linear-gradient(135deg,#284f55,#15303a);padding:12px 12px 8px}
+body #narrativeDialog #campaignChecklistHost>.aurora-ui-art{position:absolute;right:12px;top:12px;width:52px;height:52px}
+body #narrativeDialog #campaignChecklistHost [data-campaign-checklist]>h3,body #narrativeDialog #campaignChecklistHost [data-campaign-checklist]>p{padding-right:60px}
+body #narrativeDialog #campaignChecklistHost [data-campaign-checklist]>h3{font:700 17px Georgia,serif;color:#ffe4ae}
+body #narrativeDialog #campaignChecklistHost .campaign-step-detail{margin:4px 0;padding:0 6px;background:#132b35}
+body #narrativeDialog #campaignChecklistHost .campaign-step-detail summary{font-size:12px}
+body #narrativeDialog .chronicle-task-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0 10px}
+body #narrativeDialog .chronicle-task-card{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:7px;align-content:start;border:1px solid #b79a6077;border-radius:9px;padding:8px;background:#213b49;min-width:0}
+body #narrativeDialog .chronicle-task-card>.aurora-ui-art{width:34px;height:34px;grid-column:1;grid-row:1/span 2}
+body #narrativeDialog .chronicle-task-card>strong{grid-column:2;color:#f6e6c8;line-height:1.3}
+body #narrativeDialog .chronicle-task-card>span:not(.aurora-ui-art){grid-column:2;color:#e4c88f;font-weight:700}
+body #narrativeDialog .chronicle-task-card>:is(p,button){grid-column:1/-1}
+body #narrativeDialog .chronicle-task-card[data-ui-state=complete]{background:#203e3c;border-color:#78ad94;color:#d1ebdc}
+body #narrativeDialog .chronicle-task-card[data-ui-state=complete]>span:not(.aurora-ui-art):before{content:"✓ "}
+body #narrativeDialog .chronicle-task-card[data-ui-state=locked]{background:#263640;border-color:#81949b66}
+body #narrativeDialog .chronicle-task-card[data-ui-state=locked]>span:not(.aurora-ui-art):before{content:"○ "}
+body #narrativeDialog .chronicle-task-card button{min-height:44px}
+body #book .grim-profile{display:flex;align-items:center;gap:12px;border:1px solid #ad8f59;background:#decb9b;border-radius:10px;padding:8px;margin:0 0 10px}
+body #book .grim-profile img{width:42px;height:56px;object-fit:cover;border:1px solid #8e7548;border-radius:7px}
+body #book .grim-profile h2{font:700 19px Georgia,serif;color:#344e4a;margin:0}
+body #book .grim-profile p{color:#534936;margin:3px 0;font-size:12px}
+body #book .grim-subject-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}
+body #book .grim-subject-tile{float:none;display:grid;justify-items:center;align-content:start;gap:4px;width:100%;min-width:44px;min-height:126px;padding:7px;border:1px solid #8d7851;border-radius:9px;background:#1e3b45;color:#f7e8c0;text-align:center;box-shadow:inset 0 0 0 2px #c7a87033}
+body #book .grim-subject-tile .aurora-ui-art{width:64px;height:64px}
+body #book .grim-subject-tile strong{font:700 13px/1.2 Georgia,serif}
+body #book .grim-subject-tile small{font-size:10px;color:#d8dfd2;line-height:1.3}
+body #book .grim-subject-tile[aria-pressed=true]{border-color:#507d71;background:#375c58;outline:2px solid #d5b470}
+body #book .grim-lesson-index summary{display:list-item;cursor:pointer;color:#355f55;font:700 14px Georgia,serif;min-height:44px;padding:12px 3px}
+body #book .grim-lesson-index{scroll-margin-top:6px;margin:8px 0}
+body #castleMap #atlasQuickNavigation .atlas-tabs,body #castleMap #atlasQuickNavigation .atlas-floors{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
+body #castleMap .atlas-sector-tile{display:grid;justify-items:center;align-content:start;gap:4px;min-height:108px;background:#203f4d;text-align:center}
+body #castleMap .atlas-sector-tile .aurora-ui-art{width:52px;height:52px}
+body #castleMap .atlas-sector-tile[aria-pressed=true]{outline:2px solid #ebd298;background:#496a60;color:#fff0cb}
+body #castleMap .atlas-location-tile{display:flex;align-items:center;gap:7px}
+body #castleMap .atlas-location-tile .aurora-ui-art{width:32px;height:32px}
+@media(max-width:480px){
+ body #narrativeDialog .chronicle-task-cards{grid-template-columns:1fr}
+ body #book .grim-subject-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body #book .grim-subject-tile{min-height:124px}
+}
+
+body #castleMap #atlasQuickNavigation{scroll-margin-top:84px}
+body #castleMap .atlas-sector-tile{font-size:12px;overflow-wrap:normal;word-break:normal;padding:7px 4px}
+body #castleMap .atlas-sector-tile small{display:block;color:#c8dfd4;font-size:10px;line-height:1.2}
+body #castleMap .atlas-sector-tile[data-atlas-tile-access=locked]{border-color:#938f80;background:#283945}
+
+/* Premium original studio art pass. These are small local still-life
+   illustrations, not extra meshes, shaders or fabricated game screenshots. */
+.aurora-art-render{position:relative;overflow:hidden}
+.aurora-art-render>.aurora-art-fallback,.aurora-art-render>img{display:block;width:100%;height:100%;object-fit:contain}
+.aurora-art-render>img[hidden]{display:none!important}
+body #book .grim-subject-tile{
+ background:radial-gradient(ellipse at 50% 30%,#4b6d68 0,#264750 46%,#132d38 85%);color:#fff0cc;
+ border:1px solid #c7a66b;border-radius:7px;box-shadow:inset 0 0 0 3px #112b36,inset 0 0 0 4px #bc955856,0 4px 8px #312b1f28;
+ min-height:151px;padding:7px 6px 9px;gap:3px;
+}
+body #book .grim-subject-tile .aurora-ui-art{width:92px;height:92px;max-width:100%;filter:drop-shadow(0 3px 4px #07161d80)}
+body #book .grim-subject-tile strong{font:700 14px/1.18 Georgia,serif;color:#fff0c5}
+body #book .grim-subject-tile small{font:650 10px/1.2 system-ui;color:#d6e2d8}
+body #book .grim-subject-tile[aria-pressed=true]{outline:2px solid #d8b86b;box-shadow:inset 0 0 0 2px #e2c78b,inset 0 0 20px #92b5a326}
+body #book .grim-profile{background:linear-gradient(115deg,#e8d4a5,#f5e7c2);border-color:#b49962;box-shadow:inset 0 0 0 3px #e9d8af}
+body #book .grim-card-mark .aurora-art-render{width:29px;height:29px}
+body #narrativeDialog{background:linear-gradient(150deg,#263b45,#122431);border-color:#c49b5a;box-shadow:inset 0 0 0 3px #132a35,inset 0 0 0 4px #a98e5c55,0 22px 50px #0008}
+body #narrativeDialog header{background:linear-gradient(90deg,#1b3342,#101f2b);border-bottom-color:#b99d62}
+body #narrativeDialog .chronicle-tabs button[aria-pressed=true]{background:linear-gradient(145deg,#f4dfa5,#caa369);color:#263a36}
+body #narrativeDialog #campaignChecklistHost{border-color:#d6b476;background:radial-gradient(ellipse at 85% 20%,#416f6c,#213b48 60%,#20343d);box-shadow:inset 0 0 0 3px #1d3b43,inset 0 0 0 4px #bd9a6244;padding:11px 12px 8px}
+body #narrativeDialog #campaignChecklistHost>.aurora-ui-art{width:88px;height:88px;right:8px;top:5px;filter:drop-shadow(0 4px 4px #0b2027)}
+body #narrativeDialog #campaignChecklistHost [data-campaign-checklist]>:is(h3,p){padding-right:91px}
+body #narrativeDialog #campaignChecklistHost [data-campaign-checklist]>h3{font:700 19px/1.16 Georgia,serif;color:#fff0c4}
+body #chronicleRoute{background:linear-gradient(145deg,#f6e4ad,#c9a266)!important;color:#193d42!important;border:1px solid #e9d092!important;box-shadow:inset 0 1px 0 #fff2c8,0 3px 8px #071c2880;font-weight:850}
+body #chronicleRoute:focus-visible{outline:3px solid #90cfca;outline-offset:2px}
+body #narrativeDialog .chronicle-task-card{background:linear-gradient(135deg,#2e4952,#1b3442);border-color:#ba995f;box-shadow:inset 0 0 0 2px #172f3c}
+body #narrativeDialog .chronicle-task-card>strong{font:700 15px/1.25 Georgia,serif}
+body #narrativeDialog .chronicle-task-card>span:not(.aurora-ui-art){font-size:11px}
+body #narrativeDialog .chronicle-task-card>.aurora-ui-art{width:38px;height:38px}
+body #narrativeDialog .chronicle-task-card{grid-template-columns:38px minmax(0,1fr)}
+body #narrativeDialog .chronicle-task-card[data-ui-state=complete]{background:linear-gradient(135deg,#365b4d,#22443c);border-color:#95b28b}
+body #narrativeDialog .chronicle-task-card[data-ui-state=locked]{background:linear-gradient(135deg,#34424a,#23313a);border-color:#788c8c75}
+body #castleMap .atlas-sector-tile{background:radial-gradient(ellipse at 50% 22%,#52766a,#203e4b 60%,#132c38);border:1px solid #bc9b62;border-radius:7px;box-shadow:inset 0 0 0 3px #122a34,inset 0 0 0 4px #b99d5c44;min-height:126px;padding:4px 5px 7px}
+body #castleMap .atlas-sector-tile .aurora-ui-art{width:80px;height:80px;filter:drop-shadow(0 3px 3px #0b2227)}
+body #castleMap .atlas-sector-tile[data-atlas-tile-access=locked]{background:radial-gradient(ellipse,#62716b,#31414a 55%,#253339);border-color:#869088}
+body #castleMap .atlas-sector-tile[data-atlas-tile-access=locked] .aurora-ui-art{opacity:.78}
+@media(orientation:landscape) and (max-height:600px){
+ body #narrativeDialog #campaignChecklistHost>.aurora-ui-art{left:6px;right:auto;top:4px;width:78px;height:78px}
+ body #narrativeDialog #campaignChecklistHost [data-campaign-checklist]{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,29%);gap:4px 9px}
+ body #narrativeDialog #campaignChecklistHost [data-campaign-checklist]>:is(h3,p){grid-column:1;padding-left:77px;padding-right:0;margin:4px 0}
+ body #narrativeDialog #campaignChecklistHost #chronicleRoute{grid-column:2;grid-row:1/span 2;align-self:center;margin:0}
+ body #narrativeDialog #campaignChecklistHost [data-campaign-checklist]>:is(details,div){grid-column:1/-1}
+ body #book .grim-subject-grid{grid-template-columns:repeat(auto-fit,minmax(124px,1fr))}
+ body #book .grim-subject-tile{min-height:136px;padding:4px}
+ body #book .grim-subject-tile .aurora-ui-art{width:79px;height:79px}
+}
+
+body #castleMap .map-dialog-header{top:-10px;padding:10px 0 6px;background:#101d2b}
+
+/* Bounded reading surfaces: pagination is separate from game authority. */
+[data-paged-out]{display:none!important}
+.bounded-pages{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:5px 0;flex:none}
+.bounded-pages[hidden]{display:none!important}
+.bounded-pages>button{min-height:44px!important;min-width:44px!important;padding:0 9px!important;font-size:22px!important;line-height:1;float:none!important}
+.bounded-pages>button:disabled{opacity:.45;cursor:default}
+.bounded-pages>span{flex:1;text-align:center;font:700 12px/1.2 system-ui,sans-serif}
+body #narrativeDialog .chronicle-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+body #narrativeDialog .chronicle-tabs button{font-size:10px;min-width:0;padding:4px 2px}
+body #narrativeDialog .chronicle-memory-card{padding:8px;background:#1a3542;border:1px solid #a68c5a66;border-radius:8px;margin:4px 0}
+body #narrativeDialog #campaignChecklistHost [data-campaign-checklist]>div:not(:has(button:not([hidden]))){display:none}
+body #narrativeDialog #campaignChecklistHost [data-campaign-checklist]>div{display:flex;flex-wrap:wrap;gap:4px}
+body #narrativeDialog .chronicle-task-cards{margin:3px 0}
+body #narrativeDialog #narrativeContent details{padding:5px}
+body #narrativeDialog #narrativeContent details>summary{font-size:13px}
+body #narrativeDialog .chronicle-summary{padding:3px;margin:3px 0}
+@media(orientation:landscape) and (max-height:520px){
+ body #narrativeDialog{width:min(760px,calc(100vw - 20px));max-height:calc(100dvh - 16px);padding:7px 10px}
+ body #narrativeDialog header{position:static;padding:2px 0}
+ body #narrativeDialog h2{font-size:18px}
+ body #narrativeDialog .chronicle-summary{margin:2px 0}
+ body #narrativeDialog #narrativeContent .chronicle-task-cards{grid-template-columns:1fr}
+ body #narrativeDialog .chronicle-task-card{padding:5px}
+ body #narrativeDialog .chronicle-task-card p{margin:1px 0}
+ body #narrativeDialog #narrativeContent details>summary{padding:5px 3px}
+}
+body #book .grim-pager-footer{padding:0 8px;background:#ead9b1;color:#4a3d29;flex:none}
+body #book .grim-pager-footer:empty{display:none}
+body #book .grim-pager-footer button,body #book .bounded-pages button{color:#fff0c6;background:#25464a;border:1px solid #937744;border-radius:7px}
+body #book .grim-academic-summary>summary{min-height:44px;display:list-item;padding:8px;color:#34594d;cursor:pointer;font-weight:700}
+body #book .grim-catalog-back{margin:0 0 4px;min-height:44px}
+body #book .grim-subject-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body #book .grim-subject-tile{min-height:118px}
+body #book .grim-subject-tile .aurora-ui-art{width:66px;height:66px}
+body #book .grim-panel .grim-section-title{margin:4px 0}
+body #book .grim-panel .grim-count{margin:3px 0!important}
+@media(orientation:landscape) and (max-height:520px){
+ body #book .grim-tools{padding:2px 8px}
+ body #book .grim-search,body #book .grim-filter{min-height:44px}
+ body #book .grim-panel{padding:3px 8px}
+ body #book .grim-chapter{margin:0 0 3px;padding:1px 0 4px}
+ body #book .grim-chapter-icon{width:30px;height:30px}
+ body #book .grim-chapter h2{font-size:17px}
+ body #book .grim-chapter p{margin:1px 0;font-size:11px}
+ body #book .grim-subject-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body #book .grim-subject-tile{min-height:86px;padding:3px 4px}
+ body #book .grim-subject-tile .aurora-ui-art{width:40px;height:40px}
+ body #book .grim-subject-tile strong{font-size:12px}
+ body #book .grim-footer{display:none}
+ body #book .grim-section-title{font-size:12px}
+}
+body #castleMap #atlasPagedSectors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+body #castleMap #atlasPagedSectors .atlas-sector-tile{min-height:110px}
+body #castleMap #atlasPagedSectors .atlas-sector-tile .aurora-ui-art{width:65px;height:65px}
+body #castleMap #atlasPlacesList{max-height:none;overflow:visible}
+body #castleMap #atlasPlaces,body #castleMap #atlasQuickNavigation{border:1px solid #ab8e5a66;border-radius:8px;margin:3px 0;padding:0 6px}
+body #castleMap #atlasPlaces summary,body #castleMap #atlasQuickNavigation summary{padding:10px 4px;min-height:44px}
+body #castleMap[data-atlas-view]:not([data-atlas-view=plant]) .atlas-layout,body #castleMap[data-atlas-view]:not([data-atlas-view=plant]) #atlasSectorPickerLabel{display:none!important}
+body #castleMap[data-atlas-view=atlasPlaces] #atlasQuickNavigation,body #castleMap[data-atlas-view=atlasQuickNavigation] #atlasPlaces,body #castleMap[data-atlas-view=castleMasterOverview] :is(#atlasPlaces,#atlasQuickNavigation){display:none}
+body #castleMap[data-atlas-view=atlasPlaces] #castleMasterOverview,body #castleMap[data-atlas-view=atlasQuickNavigation] #castleMasterOverview{display:none}
+body #castleMap #atlasLegendDetails:not([open]) #atlasLegend{display:none}
+body #castleMap[data-atlas-view]:not([data-atlas-view=plant]) #atlasLegendDetails{display:none}
+@media(orientation:landscape) and (max-height:520px){
+ body #castleMap #atlasPagedSectors{grid-template-columns:repeat(4,minmax(0,1fr))}
+ body #castleMap #atlasPagedSectors .atlas-sector-tile{min-height:92px}
+ body #castleMap #atlasPagedSectors .atlas-sector-tile .aurora-ui-art{width:49px;height:49px}
+ body #castleMap #atlasCanvas{height:clamp(92px,30dvh,160px)}
+ body #castleMap .atlas-map{display:grid;grid-template-columns:minmax(0,1fr) 180px;align-items:center}
+ body #castleMap .atlas-map canvas{grid-column:1;grid-row:2/5}
+ body #castleMap #atlasSelectedSector{grid-column:1/-1}
+ body #castleMap .atlas-map .atlas-controls{grid-column:2}
+ body #castleMap #atlasSelection{grid-column:1/-1;padding:4px}
+ body #castleMap #atlasSectorPickerLabel{margin:2px}
+ body #castleMap .map-dialog-header{position:static;padding:2px}
+ body #castleMap #atlasPlaces,body #castleMap #atlasQuickNavigation{display:inline-block;width:49%;vertical-align:top}
+ body #castleMap[data-atlas-view]:not([data-atlas-view=plant]) :is(#atlasPlaces,#atlasQuickNavigation)[open]{display:block;width:100%}
+}
+/* Author grid/flex rules must never override native hidden semantics. */
+body #castleMap [hidden],body #book [hidden]{display:none!important}
+body #technicalHudControls #fullscreenSettings{grid-column:1/-1;order:7;display:grid;grid-template-columns:minmax(130px,auto) minmax(0,1fr);gap:3px 8px;align-items:center;padding:3px 0}
+body #technicalHudControls #fullscreenToggle{min-height:44px;min-width:44px;margin:0;white-space:normal}
+body #technicalHudControls #fullscreenStatus{font:11px/1.3 system-ui,sans-serif;margin:0;color:#e5d8b8}
+body #technicalHudControls #fullscreenSettings small{grid-column:1/-1;font:10px/1.25 system-ui,sans-serif;color:#b6c8c8}
+body #todayPanel #todayTabs{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:3px;margin:4px 0}
+body #todayPanel #todayTabs button{min-height:44px;min-width:44px;padding:4px 1px;font:700 11px system-ui,sans-serif;border:1px solid #a99160;background:#1b3544;color:#efdfbb;border-radius:7px}
+body #todayPanel #todayTabs button[aria-pressed=true]{background:#e2c68e;color:#17333d}
+body #todayPanel [hidden]{display:none!important}
+body #todayPanel{width:min(330px,calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)));top:var(--aurora-today-panel-top,130px);max-height:var(--aurora-agenda-max-height,54dvh)}
+body:has(#todayPanel:not([hidden])) :is(#miniMapPanel,#todayToggle){visibility:hidden}
+body #todayPanel .today-section{margin-top:4px;padding-top:4px}
+body #todayPanel #todayClasses li{padding:3px;margin:0;list-style:none}
+body #todayPanel #todayClasses .today-go-class{margin-top:4px}
+body #todayPanel .bounded-pages{margin:2px 0}
+body #todayPanel .bounded-pages button{border:1px solid #b79a60;color:#f3e6c7;background:#203a48;border-radius:8px}
+body #todayPanel #todayAgenda li{font-size:11px;line-height:1.4}
+body #journeyDangerZone summary,body #storyAdditionalDetails summary{min-height:44px;padding:10px 4px;cursor:pointer;font-weight:700;color:#e0c58a}
+body #journeyDangerZone p{font-size:12px;color:#c4d4d5}
+body #journeyDangerZone #resetProgress{color:#fae4cf;border:1px solid #bc625f}
+@media(orientation:landscape) and (max-height:520px){
+ body #todayPanel{width:min(365px,44vw);max-height:var(--aurora-agenda-max-height,220px)}
+ body #todayPanel #todayTabs{margin:1px 0}
+ body #todayPanel header{margin:0}
+ body #todayPanel #todayDay{margin:1px 0}
+ body #todayPanel .today-section{margin:2px 0;padding:2px 0}
+ body #todayPanel #todayTabs button{font-size:10px}
+ body #todayPanel #todayAgenda li{padding:1px 5px}
+ body #todayPanel #lessonAccess:not([hidden]) h3,body #todayPanel #narrativeAgenda:not([hidden]) h3{display:none}
+}
+body #technicalHudControls #technicalPages{grid-column:1/-1;order:0;display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:4px}
+body #technicalHudControls #technicalPages button{min-height:44px;border:1px solid #b79a60;border-radius:7px;background:#203c49;color:#ebdcbc;font:700 11px system-ui,sans-serif;padding:4px}
+body #technicalHudControls #technicalPages button[aria-pressed=true]{background:#e0c58b;color:#19333d}
+body #technicalHudControls[data-settings-page=game]>:is(#technicalSetup,#technicalDiagnostics,#fullscreenSettings){display:none!important}
+body #technicalHudControls[data-settings-page=display]>:not(#technicalHudHeading,#technicalPages,#technicalSetup,#fullscreenSettings){display:none!important}
+body #technicalHudControls[data-settings-page=diagnostics]>:not(#technicalHudHeading,#technicalPages,#technicalDiagnostics){display:none!important}
+body #technicalHudControls[data-settings-page=display] #technicalSetup>summary,body #technicalHudControls[data-settings-page=diagnostics] #technicalDiagnostics>summary{display:none}
+@media(orientation:landscape) and (max-height:520px){
+ body #todayPanel[data-today-scope=current]{display:grid;grid-template-columns:1fr 1fr;gap:2px 7px}
+ body #todayPanel[data-today-scope=current]>:is(header,#todayDay,#todayTabs){grid-column:1/-1}
+ body #todayPanel[data-today-scope=current] #todaySideQuest{grid-column:1;margin:0}
+ body #todayPanel[data-today-scope=current] #narrativeAgenda{grid-column:2;grid-row:4/span 2}
+ body #todayPanel[data-today-scope=lessons]{display:grid;grid-template-columns:1fr 1fr;gap:2px 7px}
+ body #todayPanel[data-today-scope=lessons]>:is(header,#todayDay,#todayTabs){grid-column:1/-1}
+}
+/* Two action buttons sit next to pagination, rather than under three tiles.
+   The complete curriculum is still opened as its own detail view. */
+body #book .grim-pager-footer{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px}
+body #book .grim-pager-footer>.bounded-pages{flex:1;min-width:150px}
+body #book .grim-catalog-actions{display:flex;gap:5px;flex:none}
+body #book .grim-catalog-actions button{margin:3px 0;padding:6px 8px;min-height:44px}
+body #book .grim-academic-summary:not([open]){display:none!important}
+body #book .grim-academic-summary[open]>summary{display:none}
+@media(orientation:landscape) and (max-height:520px){
+ body #narrativeDialog #chronicleChapterTitle{display:none}
+ body #narrativeDialog #narrativeContent details>summary{min-height:44px;margin:0;padding:4px}
+ body #narrativeDialog #narrativeContent details{margin:2px 0; padding:4px}
+ body #narrativeDialog #narrativeContent h3{margin:2px 0}
+ body #narrativeDialog .chronicle-task-card{grid-template-columns:36px minmax(0,1fr) minmax(132px,28%);align-items:start}
+ body #narrativeDialog .chronicle-task-card>.aurora-ui-art{grid-column:1;grid-row:1/span 2}
+ body #narrativeDialog .chronicle-task-card>:is(strong,span:not(.aurora-ui-art),p){grid-column:2}
+ body #narrativeDialog .chronicle-task-card>button{grid-column:3;grid-row:1/span 3;align-self:center;margin:0;padding:5px}
+ body #narrativeDialog .chronicle-task-card>p{font-size:11px;line-height:1.3}
+ body #book .grim-subject-tile{min-height:83px}
+ body #book .grim-catalog-actions button{font-size:11px}
+ body #todayPanel[data-today-scope=current]{width:min(425px,50vw)}
+ body #todayPanel #narrativeAgenda button{font-size:12px;padding:3px}
+ body #todayPanel #narrativeAgenda p{font-size:10px;margin:2px 0}
+ body #todayPanel #todaySideQuest{font-size:10px;margin:1px 0}
+ body #todayPanel #todayCompleted{font-size:10px;margin:2px 0}
+ body #todayPanel #lessonSummary{font-size:10px}
+ body #technicalHud[open] #technicalHudControls{width:min(570px,calc(100vw - 24px));grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ body #technicalHudControls #cameraNearMode{grid-column:auto}
+ body #technicalHudControls #cameraNearNote{grid-column:span 2;font-size:10px;margin:0}
+ body #technicalHudControls #ambientSettingsOpen{grid-column:auto}
+ body #technicalHudControls #technicalHudHeading{font-size:18px}
+}
+body #castleMap #atlasPageTabs{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:4px;margin:3px 0}
+body #castleMap #atlasPageTabs button{min-height:44px;padding:3px;font-size:11px}
+body #castleMap #atlasPageTabs button[aria-pressed=true]{background:#ddc18a;color:#183342}
+body #castleMap #atlasMapActions{background:#193e45}
+body #castleMap #atlasMapActions .atlas-controls{padding:3px;gap:4px;flex-wrap:wrap}
+body #castleMap #atlasMapActions button{font-size:12px;min-height:44px;padding:5px 8px}
+body #castleMap #atlasMapActions #castleVistaButton{width:100%}
+body #castleMap #atlasSelectedSector{padding:5px 7px;font-size:12px}
+body #castleMap #atlasSelection{min-height:0;font-size:11px;padding:5px}
+body #castleMap #atlasCanvas{height:clamp(220px,38dvh,350px)}
+body #castleMap :is(#atlasQuickNavigation,#atlasPlaces,#castleMasterOverview,#atlasLegendDetails):not([open]){display:none!important}
+body #castleMap :is(#atlasQuickNavigation,#atlasPlaces,#castleMasterOverview,#atlasLegendDetails)[open]>summary{display:none!important}
+body #castleMap[data-atlas-view=atlasLegendDetails] #atlasLegendDetails{display:block!important}
+body #castleMap #atlasQuickNavigation>p{font-size:12px;margin:4px}
+@media(orientation:landscape) and (max-height:520px){
+ body #castleMap{width:calc(100vw - 22px);padding:6px 9px;max-height:calc(100dvh - 14px)}
+ body #castleMap h2{font-size:20px}
+ body #castleMap #castleMapLocation{margin:1px 0;font-size:10px}
+ body #castleMap #atlasPageTabs{margin:2px 0}
+ body #castleMap #atlasSectorPickerLabel{margin:2px 0;font-size:11px}
+ body #castleMap #atlasCanvas{height:155px;grid-column:1;grid-row:2}
+ body #castleMap .atlas-map{grid-template-columns:minmax(0,1fr) 240px;align-items:stretch}
+ body #castleMap #atlasMapActions{grid-column:2;grid-row:2;display:grid;align-content:start;grid-template-columns:1fr;gap:1px}
+ body #castleMap #atlasMapActions .atlas-controls{display:flex;flex-wrap:wrap;padding:2px;gap:3px}
+ body #castleMap #atlasMapActions button{font-size:11px;min-height:44px;padding:3px 6px}
+ body #castleMap #atlasSelection{grid-column:1/-1;grid-row:3}
+}
+/* Final editorial polish: quieter surfaces and warm accent only for the
+   primary next action, not every border. All miniature geometry is original. */
+body #narrativeDialog{border:1px solid #9d9a7a;box-shadow:0 18px 50px #08131dc0;background:linear-gradient(155deg,#233e49,#122630)}
+body #narrativeDialog header{border:0;background:none;padding-bottom:2px}
+body #narrativeDialog #narrativeClose{border-color:#54707a;background:#1a3540;color:#e8dcc2}
+body #narrativeDialog .chronicle-tabs button{border-color:#42636a;background:#18343d;color:#bcd0cc;border-radius:7px}
+body #narrativeDialog .chronicle-tabs button[aria-pressed=true]{background:#d8c394;color:#1a383e;border-color:#d8c394}
+body #narrativeDialog #campaignChecklistHost{background:radial-gradient(ellipse at 77% 30%,#496d68,#264951 54%,#1b3640);border-color:#557871;box-shadow:none;padding:14px}
+body #narrativeDialog #campaignChecklistHost [data-campaign-checklist]>h3{font-size:22px}
+body #narrativeDialog #campaignChecklistHost>.aurora-ui-art{width:98px;height:98px}
+body #narrativeDialog #campaignChecklistHost [data-campaign-checklist]>:is(h3,p){padding-right:102px}
+body #narrativeDialog #campaignChecklistHost .campaign-step-detail{border-color:#3e5660;background:#19323a}
+body #narrativeDialog .chronicle-task-card{border-color:#4e6a6b;box-shadow:none;border-radius:6px;background:#294650}
+body #narrativeDialog .chronicle-task-card[data-ui-state=complete]{border-color:#638c7a}
+body #narrativeDialog .chronicle-task-card button{border-color:#74918b}
+body #narrativeDialog details{border-color:#3f5961}
+body #narrativeDialog #chronicleAcknowledge:has(button[hidden]){display:none}
+body #narrativeDialog #chronicleAcknowledge button{font-size:12px;min-height:44px;width:100%;background:#283e46;border-color:#829184}
+body #castleMap #atlasPagedSectors .atlas-sector-tile{border-color:#546e67;box-shadow:none;background:radial-gradient(ellipse at 50% 25%,#58766d,#233d49 76%);border-radius:9px}
+body #castleMap #atlasPagedSectors .atlas-sector-tile[aria-pressed=true]{outline:2px solid #d8be83}
+body #castleMap #atlasPagedSectors .atlas-sector-tile[data-atlas-tile-access=locked]{border-color:#5f6d6a;background:radial-gradient(ellipse,#455e5d,#293940)}
+body #book .grim-subject-tile{border-color:#5c7c74;box-shadow:0 3px 6px #392b1d25;border-radius:9px}
+body #todayPanel #todayTabs button,body #technicalHudControls #technicalPages button{border-color:#4e6872;background:#213a45}
+body #todayPanel #todayTabs button[aria-pressed=true],body #technicalHudControls #technicalPages button[aria-pressed=true]{border-color:#c8b584;background:#d7c294}
+body #todayPanel #narrativeAgenda button{border-color:#597c7b;background:#31515a;font-size:13px}
+body #todayPanel #todayCompleted{font-size:12px;color:#bcd0cc;margin:4px 0}
+@media(orientation:landscape) and (max-height:520px){
+ body #narrativeDialog #campaignChecklistHost>.aurora-ui-art{width:87px;height:87px}
+ body #narrativeDialog #campaignChecklistHost [data-campaign-checklist]>:is(h3,p){padding-right:0;padding-left:91px}
+ body #narrativeDialog #campaignChecklistHost{padding:9px}
+ body #todayPanel #narrativeAgenda p{margin:1px;font-size:10px}
+}
+/* Diegetic identity: adventure journal, cartographic case, academic agenda,
+   and the existing parchment grimoire. Subtle gradients and engraved
+   dividers keep the free original art as the focal point. */
+body #narrativeDialog{background:radial-gradient(ellipse at 10% 0%,#43605c30,transparent 45%),linear-gradient(110deg,#273e43,#1b3038 8%,#142832 96%,#2d4848);border-radius:10px;border-color:#8c9277}
+body #narrativeDialog header h2:before{content:"✧ ";color:#d9c38b}
+body #narrativeDialog .chronicle-tabs button,body #atlasPageTabs button,body #todayTabs button{display:flex;align-items:center;justify-content:center;gap:3px}
+body #narrativeDialog .chronicle-tabs button>.aurora-ui-art,body #atlasPageTabs button>.aurora-ui-art,body #todayTabs button>.aurora-ui-art{width:20px;height:20px}
+body #castleMap{background:linear-gradient(110deg,#243c42,#162d36 9%,#1b343e 91%,#385150);border:1px solid #9a977a;border-radius:10px}
+body #castleMap .atlas-map{border-color:#b39a6c;box-shadow:inset 0 0 0 3px #96825827}
+body #castleMap #atlasPageTabs button{border-color:#59756c;background:linear-gradient(150deg,#2e504f,#263c44);color:#ede3c8}
+body #castleMap #atlasPageTabs button[aria-pressed=true]{background:#dfcb9c;color:#30483f}
+body #todayPanel{background:linear-gradient(105deg,#4b4b36,#283d3f 6%,#20363b 94%,#5c5c3e);border-color:#9a9471}
+body #todayPanel header h2:before{content:"✦ ";color:#d3b579}
+body #todayPanel .today-section h3{color:#dfc998}
+body #todayPanel #todayMissionTitle{font:700 15px/1.2 Georgia,serif;color:#f8e4af}
+body #technicalHudControls{border-color:#70857d!important;background:linear-gradient(145deg,#1c343c,#132a32)!important}
+body #technicalHudControls #technicalPages button{border-radius:6px}
+@media(max-width:480px) and (orientation:portrait){
+ body #narrativeDialog .chronicle-tabs button,body #castleMap #atlasPageTabs button{flex-direction:column;gap:1px;padding:2px 0}
+ body #narrativeDialog .chronicle-tabs button>.aurora-ui-art,body #castleMap #atlasPageTabs button>.aurora-ui-art{width:18px;height:18px}
+ body #todayPanel #todayTabs button>.aurora-ui-art{width:17px;height:17px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body #castleMap .atlas-map{grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto auto auto}
+ body #castleMap #atlasCanvas{height:135px;min-height:0}
+ body #castleMap #atlasMapActions{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-width:0}
+ body #castleMap #atlasMapActions .atlas-controls{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(44px,auto);padding:0;gap:2px;justify-content:stretch}
+ body #castleMap #atlasMapActions .atlas-controls button{min-width:44px;margin:0}
+ body #castleMap #atlasMapActions #atlasGuideSector{font-size:10px}
+ body #castleMap #atlasMapActions #castleVistaButton{width:100%;min-height:44px;margin:0}
+ body #castleMap #atlasSelectedSector{padding:2px 5px}
+ body #castleMap #atlasSelection{padding:3px 5px;margin:0}
+ body #castleMap .atlas-map{gap:0}
+ body #castleMap #atlasSectorPickerLabel{padding:0;margin:0}
+ body #castleMap #atlasPageTabs{gap:3px}
+ body #castleMap .map-dialog-header{margin:0;padding:0;background:none}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body #todayPanel{padding:4px 9px}
+ body #todayPanel #todaySideQuest{line-height:1.25}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body #todayPanel .bounded-pages{margin:0}
+ body #todayPanel[data-today-scope=routine] .today-section{border:0;padding:0;margin:0}
+ body #todayPanel[data-today-scope=routine] .today-section h3{display:none}
+ body #todayPanel[data-today-scope=lessons]{width:min(465px,55vw);grid-template-columns:minmax(145px,35%) minmax(0,1fr);gap:1px 6px}
+ body #todayPanel[data-today-scope=lessons] :is(.today-section){padding:0;margin:0;border:0}
+ body #todayPanel[data-today-scope=lessons] .today-section h3{display:none}
+ body #todayPanel[data-today-scope=lessons] #todayClasses li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;align-items:center;padding:0;font-size:10px;line-height:1.25}
+ body #todayPanel[data-today-scope=lessons] #todayClasses .today-go-class{margin:0;padding:4px;font-size:10px;min-width:44px}
+ body #todayPanel[data-today-scope=lessons] #todayCompleted{font-size:10px;margin:1px 0}
+ body #todayPanel[data-today-scope=lessons] #lessonAccess button{font-size:11px;padding:4px;margin:0}
+ body #todayPanel[data-today-scope=lessons] #lessonSummary{font-size:10px;line-height:1.25}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body #todayPanel[data-today-scope=rest] .today-section{padding:0;margin:0;border:0}
+ body #todayPanel[data-today-scope=rest] #endDayHeading{display:none}
+ body #todayPanel[data-today-scope=rest] :is(#endDayButton,#academicNextPeriod){margin:2px 0}
+ body #todayPanel[data-today-scope=rest] #endDayStatus{margin:2px 0}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body #todayPanel[data-today-scope=lessons]{padding-top:2px;padding-bottom:1px}
+}
+body #lessonDialog[data-lesson-catalog-view]{width:min(740px,calc(100vw - 18px));border-color:#837d61;border-radius:10px;background:linear-gradient(110deg,#314947,#203a40 7%,#192e36 95%,#53655a)}
+body #lessonDialog[data-lesson-catalog-view] header h2:before{content:"✧ ";color:#ddc48d}
+body #lessonDialog[data-lesson-catalog-view] header{background:none;border:0}
+body #lessonDialog[data-lesson-catalog-view] #lessonBody>p:first-child{font-size:12px;margin:4px 0}
+body #lessonDialog[data-lesson-catalog-view] .lesson-catalog-disciplines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+body #lessonDialog[data-lesson-catalog-view] button.lesson-catalog-tile{display:grid;justify-items:center;align-content:center;min-height:116px;gap:3px;background:radial-gradient(ellipse at 50% 22%,#4c7168,#243f48 74%);border:1px solid #6b8b7e;border-radius:9px;color:#fff0c7;padding:6px}
+body #lessonDialog[data-lesson-catalog-view] .lesson-catalog-tile .aurora-ui-art{width:72px;height:72px}
+body #lessonDialog[data-lesson-catalog-view] .lesson-catalog-tile strong{font:700 14px/1.2 Georgia,serif}
+body #lessonDialog[data-lesson-catalog-view] .lesson-catalog-count{font:600 11px/1.2 system-ui;color:#d3e1d5}
+body #lessonDialog[data-lesson-catalog-view] .lesson-catalog-navigation{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px}
+body #lessonDialog[data-lesson-catalog-view] .lesson-catalog-navigation .bounded-pages{flex:1;min-width:155px}
+body #lessonDialog[data-lesson-catalog-view] .lesson-catalog-navigation>button{font-size:12px;background:#284852;color:#f2deae;border-color:#70887c}
+body #lessonDialog[data-lesson-catalog-view] #lessonList{display:grid;grid-template-columns:1fr;gap:7px}
+body #lessonDialog[data-lesson-catalog-view] #lessonList .lesson-group{display:contents}
+body #lessonDialog[data-lesson-catalog-view] #lessonList .lesson-group>:is(h3,small){display:none}
+body #lessonDialog[data-lesson-catalog-view] .lesson-catalog-entry{display:grid;gap:4px;background:#27434a;border:1px solid #526d68;border-radius:9px;padding:5px}
+body #lessonDialog[data-lesson-catalog-view] .lesson-catalog-entry .lesson-card{border:0;background:none;padding:6px}
+body #lessonDialog[data-lesson-catalog-view] .lesson-catalog-entry .lesson-route{min-height:44px;background:#d8bf89;color:#203840;margin:0}
+body #lessonDialog [hidden],body #lessonDialog [data-paged-out]{display:none!important}
+@media(orientation:landscape) and (max-height:520px){
+ body #lessonDialog[data-lesson-catalog-view]{width:calc(100vw - 22px);max-height:calc(100dvh - 14px);padding:7px 10px}
+ body #lessonDialog[data-lesson-catalog-view] header h2{font-size:19px}
+ body #lessonDialog[data-lesson-catalog-view] #lessonBody>p:first-child{display:none}
+ body #lessonDialog[data-lesson-catalog-view] .lesson-filters{grid-template-columns:1.3fr 1fr 1fr;gap:4px;margin:5px 0}
+ body #lessonDialog[data-lesson-catalog-view] .lesson-filters label:first-child{grid-column:auto}
+ body #lessonDialog[data-lesson-catalog-view] .lesson-filters input,body #lessonDialog[data-lesson-catalog-view] .lesson-filters select{margin:1px 0;font-size:12px}
+ body #lessonDialog[data-lesson-catalog-view] .lesson-catalog-disciplines{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body #lessonDialog[data-lesson-catalog-view] button.lesson-catalog-tile{min-height:91px}
+ body #lessonDialog[data-lesson-catalog-view] .lesson-catalog-tile .aurora-ui-art{width:47px;height:47px}
+ body #lessonDialog[data-lesson-catalog-view] #lessonList{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body #lessonDialog[data-lesson-catalog-view] .lesson-catalog-entry .lesson-card{font-size:12px;line-height:1.3}
+ body #lessonDialog[data-lesson-catalog-view] .lesson-catalog-entry .lesson-route{font-size:11px;padding:4px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body #book .grim-panel[data-lesson-detail=true]>.grim-chapter{display:none}
+ body #book .grim-panel[data-lesson-detail=true] .grim-lesson-index>summary{display:none}
+ body #book .grim-panel[data-lesson-detail=true] .grim-lesson-index{margin:2px 0}
+ body #book .grim-panel[data-lesson-detail=true] .grim-card{padding:5px 8px;margin:2px 0}
+ body #book .grim-panel[data-lesson-detail=true] .grim-card .grim-description{font-size:11px!important;line-height:1.25!important;margin:3px 0!important}
+ body #book .grim-panel[data-lesson-detail=true] .grim-catalog-back{margin:0}
+}
+/* Illustrated parchment atlas: more height for the current exploration
+   fragment, with a whole-sector inset when zoomed. */
+body #castleMap #atlasMapActions #atlasFocusHere{font-size:11px;min-height:44px}
+body #castleMap #atlasCanvas{background:#e7d4aa}
+@media(orientation:landscape) and (max-height:520px){
+ body #castleMap #atlasSelectedSector{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ body #castleMap .atlas-map{grid-template-rows:auto auto;grid-template-columns:minmax(0,1fr) 259px}
+ body #castleMap #atlasCanvas{height:clamp(145px,43dvh,205px);grid-column:1;grid-row:1}
+ body #castleMap #atlasMapActions{grid-column:2;grid-row:1}
+ body #castleMap #atlasSelection{grid-row:2}
+ body #castleMap #atlasMapActions .atlas-controls{gap:2px;grid-auto-columns:minmax(44px,auto)}
+ body #castleMap #atlasMapActions #atlasReset,body #castleMap #atlasMapActions #atlasFocusHere{font-size:10px}
+}
+/* Atlas-only second art pass: an engraved field book instead of a utility
+   window. Keep every real control and 44px targets, with no scrolling. */
+body #castleMap{background:linear-gradient(100deg,#314f4b,#203b3f 6%,#1b333a 92%,#405950);border-color:#9a9674}
+body #castleMap h2{font:700 clamp(18px,3vw,25px) Georgia,serif;color:#eddcb5}
+body #castleMap #atlasPageTabs button{border-color:#4f7064;background:#284842;box-shadow:none}
+body #castleMap #atlasPageTabs button[aria-pressed=true]{background:#e2cc9d;color:#2e4b43}
+body #castleMap .atlas-map{border-color:#99845f;background:#d4bd8a}
+body #castleMap #atlasMapActions{background:linear-gradient(145deg,#2c4a42,#1b3639)}
+body #castleMap #atlasMapActions .atlas-controls{background:none}
+body #castleMap #atlasMapActions button{border-color:#6b867a;background:#2b4947;color:#f2e3bf;border-radius:5px}
+body #castleMap #atlasMapActions #atlasGuideSector{background:#d9be84;color:#29473e;border-color:#c5a771}
+body #castleMap #atlasSelection{font:600 11px/1.3 Georgia,serif;background:#223d3c;color:#f0e2c0}
+@media(orientation:landscape) and (max-height:520px){
+ body #castleMap .atlas-map{grid-template-columns:minmax(0,1fr) 232px}
+ body #castleMap #atlasCanvas{height:clamp(145px,43dvh,205px)}
+ body #castleMap #atlasMapActions #atlasReset,body #castleMap #atlasMapActions #atlasFocusHere{font-size:10px}
+ body #castleMap #atlasMapActions .atlas-controls{grid-auto-columns:minmax(44px,auto);gap:2px}
+ body #castleMap #atlasMapActions .atlas-controls button{padding:3px}
+}
+body #castleMap #atlasRotateMap{height:44px;min-height:44px;min-width:44px;flex:0 0 44px;font-size:21px;padding:0;border-color:#72907c;background:#294c47}
+body #castleMap #atlasRotateMap[aria-pressed=true]{background:#d7be86;color:#2c4b40}
+
+/* Atlas landscape: the three physical house thresholds form one readable
+   legend below the plan rather than overflowing the parchment dialog. */
+@media(orientation:landscape) and (max-height:520px){
+ body #castleMap .atlas-map:has(#atlasHousePortalLegend:not([hidden])){grid-template-rows:auto auto auto}
+ body #castleMap .atlas-map:has(#atlasHousePortalLegend:not([hidden])) #atlasCanvas{height:clamp(130px,36dvh,180px)}
+ body #castleMap #atlasHousePortalLegend:not([hidden]){grid-column:1/-1;grid-row:3;min-width:0;flex-wrap:nowrap!important;gap:3px!important;padding:2px 0!important;font-size:10px!important;line-height:1.15!important}
+ body #castleMap #atlasHousePortalLegend>li{flex:1 1 0;min-width:0;padding:3px 4px!important;margin:0;overflow-wrap:break-word}
+}
+
+/* Atlas as a field map: dedicate the landscape viewport to the parchment,
+   preserving 44px touch targets and the names of all three house thresholds. */
+@media(orientation:landscape) and (max-height:520px) and (min-height:360px){
+ body #castleMap{padding:4px 8px;max-height:calc(100dvh - 12px)}
+ body #castleMap .map-dialog-header{padding:2px 0}
+ body #castleMap h2{font-size:20px;line-height:1.16}
+ body #castleMap .atlas-map{grid-template-columns:minmax(0,1fr) 192px}
+ body #castleMap #atlasCanvas,
+ body #castleMap .atlas-map:has(#atlasHousePortalLegend:not([hidden])) #atlasCanvas{height:clamp(156px,44dvh,205px)}
+ body #castleMap #atlasMapActions{align-content:start;gap:1px}
+ body #castleMap #atlasMapActions button{font-size:10px;padding:2px 4px;min-height:44px}
+ body #castleMap #atlasMapActions .atlas-controls{grid-auto-columns:minmax(44px,1fr);gap:1px}
+ body #castleMap #atlasMapActions #atlasReset,body #castleMap #atlasMapActions #atlasFocusHere{line-height:1.1}
+}

@@ -1,3 +1,4 @@
+import {readVisibleOverview} from "./test-paged-ui-helpers.mjs";
 // Focused user-facing regression: run a local preview on port 4173 first.
 // AURORA_CHROMIUM_PATH may target an installed Chromium on restricted runners.
 // AURORA_EXPLORATION_ENGINE=webkit exercises the same mobile interaction in WebKit.
@@ -61,7 +62,7 @@ try {
   await moveTo(page,seal.id,seal.x,seal.z);
   await page.keyboard.press("1");await textIncludes(page,"já registrou");await page.locator("#dialogClose").click();
   await page.keyboard.press("g");await page.locator("#book").waitFor({state:"visible"});
-  const grim=await page.locator("#bookPages").innerText();
+  const grim=await readVisibleOverview(page);
   for(const d of discoveries)assert(grim.includes(d.item.name));
   assert(grim.includes("2 / 2"));
   await page.locator("#bookClose").click();
@@ -81,7 +82,7 @@ try {
     await ready(target,"court");
     await target.waitForFunction(()=>window.__auroraDebug?.getQuestStep()===6);
     await target.locator("#compass").tap();
-    const transferred=await target.locator("#bookPages").innerText();
+    const transferred=await readVisibleOverview(target);
     for(const d of discoveries)assert(transferred.includes(d.item.name));
     assert(transferred.includes("2 / 2"));
     await target.locator("#bookClose").tap();

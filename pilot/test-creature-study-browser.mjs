@@ -1,3 +1,4 @@
+import {openLessonCard} from "./test-paged-ui-helpers.mjs";
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
 import {mkdir,readFile,writeFile} from "node:fs/promises";
@@ -26,11 +27,11 @@ async function approach(i){const q=await read(),a=q.lab.actors[i];for(const v of
 const sample=async(label)=>{const q=await read();samples.push({label,practice:q.lab.practice,telemetry:q.telemetry});assert(q.telemetry.activeLights<=3&&q.telemetry.drawCalls<=150&&q.telemetry.estimatedSceneResourceMiB<=105);return q;};
 async function interact(key,answers=[]){const q=await read(),i=q.lab.actors.findIndex(a=>a.key===key);assert(i>=0);await approach(i);await p.locator("#touchInteract").tap();await p.locator("#dialogText").waitFor({state:"visible"});const msg=await p.locator("#dialogText").innerText();await sample("marca-"+key);for(const answer of answers){const choice=p.locator("[data-creature-study-answer='"+answer+"']");assert(await choice.isVisible());await choice.tap();await sample("ficha:"+answer);}await p.locator("#dialogClose").tap();return {state:await read(),msg};}
 async function photo(label){await p.setViewportSize({width:1920,height:1080});await p.waitForTimeout(250);await premiumCapture(p,label+"-classic");await p.locator("#renderCanvas").focus();await p.keyboard.press("c");await p.waitForFunction(()=>window.__auroraDebug.getCameraModeStatus()?.mode==="near"&&!window.__auroraDebug.getCameraModeStatus()?.transition,undefined,{timeout:20000});await p.keyboard.press("-");await p.keyboard.press("-");const c=await p.locator("#renderCanvas").boundingBox();await p.mouse.move(c.x+c.width*.50,c.y+c.height*.43);await p.mouse.down();await p.mouse.move(c.x+c.width*.50+100,c.y+c.height*.43-85,{steps:8});await p.mouse.up();await p.waitForTimeout(350);await premiumCapture(p,label);await p.keyboard.press("c");await p.waitForFunction(()=>window.__auroraDebug.getCameraModeStatus()?.mode==="classic",undefined,{timeout:20000});await p.setViewportSize({width:844,height:390});await p.waitForTimeout(200);}
-async function theory(id,final=false){await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();await p.locator("[data-lesson-id='"+id+"']").tap();const l=LESSONS.find(x=>x.id===id);for(const [n,s] of l.stages.entries()){if(final?n!==7:n===7)continue;for(const a of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order)await tapLessonAction(p,a);}
+async function theory(id,final=false){await p.locator("#todayToggle").tap();await p.locator("[data-today-scope=lessons]").tap();await p.locator("#lessonOpen").tap();await openLessonCard(p,"[data-lesson-id='"+id+"']","tap");const l=LESSONS.find(x=>x.id===id);for(const [n,s] of l.stages.entries()){if(final?n!==7:n===7)continue;for(const a of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order)await tapLessonAction(p,a);}
  if(!final){assert(await p.locator("[data-physical-requirement=creature-study]").isVisible());await tapLessonAction(p,"creature-study-return");}else{assert((await p.locator("#lessonBody").innerText()).includes("8/8 · Domínio"));await p.locator("#lessonDialog .lesson-close").first().tap();}await p.locator("#todayClose").tap();}
 try{
  await p.goto(url,{waitUntil:"domcontentloaded"});await ready();const start=await read();
- for(const [i,id] of CREATURE_STUDY_IDS.entries()){
+ for(const [i,id] of CREATURE_STUDY_IDS.slice(0,8).entries()){
   await theory(id);const premature=await interact("retreat");assert.equal(premature.state.lab.practice.step,0);
   const ex=CREATURE_EXERCISES[i];
   for(const [n,key] of ex.route.entries()){

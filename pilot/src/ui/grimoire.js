@@ -1,3 +1,5 @@
+import {mountBoundedPages,shortScreen} from "./bounded-pages.js";
+import {auroraUiArt,subjectArt} from "./aurora-ui-art.js";
 import {year1Coverage} from "../year1-coverage.js";
 import {CREATURE_STUDY_IDS,CREATURE_EXERCISES,creatureStudyView} from "../creature-study.js";
 import {transfigurationPracticeView,TRANSFIG_EXERCISES} from "../transfiguration-practice.js";
@@ -14,7 +16,7 @@ import glossary from "../../data/year1/glossary.json";
 const TAB_DATA=Object.freeze([
   ["overview","Visão geral","sun"],["spells","Feitiços","wand"],
   ["potions","Poções","flask"],["lessons","Aulas","book"],
-  ["bestiary","Bestiário","paw"],["achievements","Conquistas","shield"],
+  ["bestiary","Monstruário","paw"],["achievements","Conquistas","shield"],
   ["relics","Relíquias","seal"],["history","História","quill"]
 ]);
 const ICON_PATHS=Object.freeze({
@@ -29,7 +31,7 @@ const ICON_PATHS=Object.freeze({
   lock:"M6 10h12v11H6zm2 0V6a4 4 0 0 1 8 0v4m-4 4v3",
   star:"M12 2 15 9l7 3-7 3-3 7-3-7-7-3 7-3z"
 });
-const STATUS_LABEL={registered:"Registrado",available:"Disponível",progress:"Em estudo",planned:"Planejado",locked:"Bloqueado"};
+const STATUS_LABEL={registered:"Registrado",available:"Disponível",progress:"Em estudo",planned:"Ainda não estudado",locked:"Bloqueado"};
 const list=v=>Array.isArray(v)?v:[];
 const cap=(n,min,max)=>Math.min(max,Math.max(min,Number.isFinite(Number(n))?Number(n):min));
 const normalize=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
@@ -37,7 +39,7 @@ const houseName=h=>["Aurora","Brumafria","Raizalta"].includes(h)?h:null;
 
 export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpellReview,onArrivalAgenda,onMissionFocus,doc=dialog.ownerDocument}={}){
   const root=dialog.querySelector("#bookPages"),identity=dialog.querySelector("#grimoireIdentity");
-  let state={},active="overview",query="",filter="all",searchable=[];
+  let state={},active="overview",query="",filter="all",searchable=[],disciplineFilter="all",cardPager=null,tilePager=null,overviewPager=null,lessonCatalog=null;
   function el(tag,cls,text){
     const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n;
   }
@@ -48,6 +50,7 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
   }
   const tabs=el("nav","grim-tabs");tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","Capítulos do grimório");
   const main=el("div","grim-main");
+  const pageFooter=el("div","grim-pager-footer");
   const tools=el("div","grim-tools");
   const searchLabel=el("label","grim-search");searchLabel.append(glyph("quill"));
   const search=el("input","grim-search-input");search.type="search";search.placeholder="Buscar nesta aba";search.setAttribute("aria-label","Buscar no capítulo do grimório");searchLabel.append(search);
@@ -58,7 +61,7 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
   tools.append(searchLabel,select);
   const result=el("p","grim-result");result.setAttribute("aria-live","polite");
   const panel=el("section","grim-panel");panel.id="grimPanel";panel.setAttribute("role","tabpanel");panel.tabIndex=0;
-  main.append(tools,result,panel);root.replaceChildren(tabs,main);
+  main.append(tools,result,panel,pageFooter);root.replaceChildren(tabs,main);
   const tabButtons=new Map();
   for(const [id,label,icon] of TAB_DATA){
     const b=el("button","grim-tab");b.type="button";b.id="grimTab-"+id;b.dataset.grimTab=id;b.setAttribute("role","tab");b.setAttribute("aria-controls",panel.id);b.append(glyph(icon),el("span",null,label));
@@ -76,7 +79,8 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
 
   function addEntry(host,{title,description="",status="registered",badge,icon="star",meta="",detail="",bars=[],action,actionLabel,reviewId,locked=false}){
     const article=el("article","grim-card"+(locked?" grim-locked":""));article.dataset.status=status;
-    const top=el("div","grim-card-top"),mark=el("div","grim-card-mark");mark.append(glyph(icon));
+    const top=el("div","grim-card-top"),mark=el("div","grim-card-mark");const illustration=status==="registered"&&["wand","flask","paw"].includes(icon)?(icon==="wand"?"magia":icon==="flask"?"pocoes":"criaturas"):null;
+    mark.append(illustration?auroraUiArt(doc,illustration):glyph(icon));
     const names=el("div","grim-card-title");names.append(el("h3",null,title));
     if(meta)names.append(el("p","grim-meta",meta));
     top.append(mark,names,el("span","grim-badge grim-badge-"+status,badge||STATUS_LABEL[status]||status));article.append(top);
@@ -122,6 +126,7 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
   function learnedSpellCards(host){
     const learned=learnedNames();
     spellsCard(host);
+    if(state.narrativeView?.year2Nebella?.mastered===true)addEntry(host,{title:"Nebella Seca",icon:"wand",status:"registered",badge:"Competência · Ano 2",description:"Dispersão localizada de névoa na bancada supervisionada, registro docente concluído. Uso livre ainda não autorizado."});
     for(const name of learned.filter(n=>n!=="Lumen")){
       const detail=state.spellDetails?.[name];
       addEntry(host,{title:name,icon:"wand",status:"registered",badge:"Aprendido",description:typeof detail==="string"?detail:"Feitiço registrado pelo progresso da partida.",...reviewAction(name)});
@@ -162,9 +167,9 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
       const available=Boolean(state.lessonsAvailable)&&prerequisitesMet;
       const status=record.completed?"registered":!available?"locked":record.stage>0?"progress":"available";
       const card=addEntry(host,{title:lesson.title,icon:"book",meta:lesson.discipline+" · "+lesson.teacher,status,badge:record.completed?"Domínio":STATUS_LABEL[status],
-        description:record.completed?"Domínio registrado no grimório.":!prerequisitesMet?"Domine as lições anteriores desta disciplina para desbloquear.":!available?"Disponível após encerrar a chegada.":"Progresso guardado; continue a prática no caderno.",bars:[{label:"Etapas",value:record.stage,max:lesson.stages.length}],
-        locked:!available&&!record.completed,action:available?()=>onLessonOpen(lesson.id):undefined,actionLabel:record.completed?"Rever aula":record.stage?"Continuar aula":"Abrir aula"});
-      card.dataset.grimLesson=lesson.id;
+        description:record.completed?"Domínio registrado no grimório.":!prerequisitesMet?"Domine as lições anteriores desta disciplina para desbloquear.":!available?"Disponível após encerrar a chegada.":"Progresso guardado; retome com o professor no local e horário da aula.",bars:[{label:"Etapas",value:record.stage,max:lesson.stages.length}],
+        locked:!available&&!record.completed,action:available?()=>onLessonOpen(lesson.id):undefined,actionLabel:record.completed?"Rever aula":"Consultar / traçar rota"});
+      card.dataset.grimLesson=lesson.id;card.dataset.grimSubject=lesson.subjectId;
     }
   }
   function companionCard(host){
@@ -181,6 +186,8 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
   }
   function chronicle(host,{showCurrent=false}={}){
     const progress=state.narrativeView;
+    const y2=progress?.year2Opening;if(y2?.eligible)addEntry(host,{title:"O Sinal das Estufas",description:y2.done?"Relato preliminar registrado. O segundo selo continua protegido.":y2.count+"/"+y2.total+" · "+(y2.next?.label??"Retorno à Academia"),icon:"quill",status:y2.done?"registered":"available",badge:"Abertura do Ano 2"});
+    const roots=progress?.year2Roots;if(roots?.eligible||roots?.done)addEntry(host,{title:"Herbologia · Identificação por raízes",description:roots.done?"Competência introdutória de comparação registrada.":roots.waitingWeek?"Treino guiado registrado. Comparação individual na semana "+roots.nextWeek+".":roots.trainingDone?"Treino registrado. Compare as réplicas e apresente o relato a Lysandra.":roots.step+"/3 · treino com Lysandra e réplicas do Viveiro de Ervas.",icon:"quill",status:roots.done?"registered":"available",badge:"Ano 2 · competência introdutória"});
     if(!progress)return;
     const chapters=list(progress.chapters);
     host.append(el("p","grim-count",cap(progress.completedChapters,0,chapters.length)+" / "+chapters.length+" capítulos concluídos (meta do 1º ano)."));
@@ -219,12 +226,15 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
   }
   function overview(){
     const identityLine=(houseName(state.selectedHouse)?"Casa "+state.selectedHouse:"Casa por escolher")+" · Dia "+cap(state.actionDay,1,9999);
-    heading("A sua jornada",identityLine,"sun");
+    const profile=el("section","grim-profile");const portrait=el("img");
+    portrait.src="/assets/aurora_protagonist_portrait.webp";portrait.alt="Retrato do protagonista de Aurora";portrait.loading="lazy";
+    const info=el("div");info.append(el("h2",null,state.playerName||"Estudante"),el("p",null,identityLine+(state.narrativeView?.year2Calendar?.active?" · 2º ano · Semana "+state.narrativeView.year2Calendar.week:state.narrativeView?.year2Opening?.eligible?" · Ano 1 concluído":" · 1º ano")));profile.append(portrait,info);panel.append(profile);
+    heading("A sua jornada",Number.isInteger(state.narrativeView?.runeTarget)?list(state.narrativeView.runes).length+" / "+state.narrativeView.runeTarget+" runas registradas":"Registro acadêmico e descobertas reais","sun");
     const complete=lessons().filter(r=>r.record.completed).length;
-    stats([["Feitiços aprendidos",String(learnedNames().length),"wand"],["Aulas registradas",complete+" / "+LESSONS.length,"book"],["Descobertas",found().length+" / "+availableDiscoveries.length,"seal"],...(Number.isInteger(state.narrativeView?.runeTarget)?[["Runas",list(state.narrativeView.runes).length+" / "+state.narrativeView.runeTarget+" runas registradas","seal"]]:[])]);
+    stats([["Feitiços aprendidos",String(learnedNames().length),"wand"],["Aulas registradas",complete+" / "+LESSONS.length,"book"],["Descobertas",found().length+" / "+availableDiscoveries.length,"seal"]]);
     const next=section("Próximo passo");addEntry(next,{title:state.nextObjective?.title||"Explore a Academia",description:state.nextObjective?.detail||"",status:"available",badge:"Missão atual",icon:"quill",action:state.nextObjective?.action==="end-arrival"?onArrivalAgenda:undefined,actionLabel:"Abrir agenda Hoje"});
     const shelf=title=>{
-      const group=el("details","grim-shelf");
+      const group=el("details","grim-shelf");group.open=false;
       group.append(el("summary",null,title));panel.append(group);return group;
     };
     achievementCards(shelf("Conquistas e títulos"));
@@ -246,8 +256,8 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
         addEntry(targets,{title:s.name,description:mastered?"Aula dominada. Conclua o desafio de mira e controle e aplique o feitiço no alvo físico autorizado para registrá-lo.":"Conclua a aula canônica e demonstre a aplicação supervisionada; nenhum domínio foi concedido.",status:mastered?"available":"locked",badge:mastered?"Prática disponível":"Aula pendente",icon:"wand",locked:!mastered});
       }
     }
-    const planned=section("Currículo previsto — indisponível");
-    for(const spell of glossary.spells.filter(s=>s.uiName!=="Lumen"&&!learnedNames().includes(s.uiName)&&!PRACTICE_STATIONS.some(p=>p.name===s.uiName)))addEntry(planned,{title:spell.uiName,description:"Previsto no currículo do primeiro ano; ainda não implementado nem aprendido.",status:"planned",icon:"lock",locked:true});
+    const planned=section("Estudos ainda não disponíveis");
+    for(const spell of glossary.spells.filter(s=>s.uiName!=="Lumen"&&!learnedNames().includes(s.uiName)&&!PRACTICE_STATIONS.some(p=>p.name===s.uiName)))addEntry(planned,{title:spell.uiName,description:"Ainda não disponível para estudo no primeiro ano.",status:"planned",icon:"lock",locked:true});
   }
   function potions(){
     heading("Caderno de poções","Receitas aparecem somente após estudo ou experimento confirmado.","flask");
@@ -272,14 +282,47 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
     for(let i=0;i<glossary.potions.length;i++)addEntry(slots,{title:"Receita não estudada "+(i+1),status:"planned",icon:"lock",locked:true});
   }
   function classes(){
-    heading("Vida acadêmica","Aulas do primeiro ano registráveis nesta versão. O domínio exige cumprir as práticas e requisitos.","book");
+    heading("Vida acadêmica","1º ano · Escolha a disciplina e consulte os registros reais.","book");
     if(state.registration===5&&!state.arrivalDayClosed)addEntry(panel,{title:"Próximo passo: encerrar a chegada",description:"Sua matrícula está confirmada. Abra a agenda Hoje e encerre o dia para desbloquear as práticas do primeiro ano.",status:"available",icon:"sun",action:onArrivalAgenda,actionLabel:"Abrir agenda Hoje"});
-    const coverage=year1Coverage(state.lessonProgress,state.semesterMagicGrade);
+    const coverage=year1Coverage(state.lessonProgress,state.semesterMagicGrade,state.semesterHistoryGrade,state.semesterTransfigurationGrade,state.semesterHerbologyGrade,state.semesterDefenseGrade,state.semesterPotionGrade,state.semesterCreatureGrade,state.semesterAstronomyGrade,state.semesterRhythmGrade,state.semesterRunicGrade,{musica_arcana:state.semesterRhythmS2Grade,magia:state.semesterMagicS2Grade,historia:state.semesterHistoryS2Grade,astronomia:state.semesterAstronomyS2Grade,herbologia:state.semesterHerbologyS2Grade,pocoes:state.semesterPotionS2Grade,defesa_mistica:state.semesterDefenseFinalGrade,criaturas_intro:state.semesterCreatureFinalGrade,transfiguracao:state.semesterTransfigurationS2Grade,caligrafia_runica:state.semesterRunicS2Grade});
+    if(state.semesterMagicS2Grade){const g=state.semesterMagicS2Grade;addEntry(panel,{title:"Magia · 2º semestre",status:"registered",icon:"book",badge:"Avaliação registrada",description:"Nota "+g.total+"/100 · teoria "+g.theory+"/40 · prática "+g.practice+"/60 · tentativa "+g.attempt});}
     if(state.semesterMagicGrade){const g=state.semesterMagicGrade;addEntry(panel,{title:"Magia · 1º semestre",status:"registered",icon:"book",badge:"Avaliação registrada",description:"Nota "+g.total+"/100 · teoria "+g.theory+"/40 · prática "+g.practice+"/60 · tentativa "+g.attempt});}
+    if(state.semesterHistoryGrade){const g=state.semesterHistoryGrade;addEntry(panel,{title:"História da Magia · 1º semestre",status:"registered",icon:"book",badge:"Avaliação registrada",description:"Nota "+g.total+"/100 · teoria "+g.theory+"/40 · prática "+g.practice+"/60 · tentativa "+g.attempt});}
+    if(state.semesterHistoryS2Grade){const g=state.semesterHistoryS2Grade;addEntry(panel,{title:"História da Magia · 2º semestre",status:"registered",icon:"book",badge:"Avaliação registrada",description:"Nota "+g.total+"/100 · teoria "+g.theory+"/40 · prática "+g.practice+"/60 · tentativa "+g.attempt});}
+    if(state.semesterTransfigurationGrade){const g=state.semesterTransfigurationGrade;addEntry(panel,{title:"Transfiguração · 1º semestre",status:"registered",icon:"book",badge:"Avaliação registrada",description:"Nota "+g.total+"/100 · teoria "+g.theory+"/40 · prática "+g.practice+"/60 · tentativa "+g.attempt});}
+    if(state.semesterTransfigurationS2Grade){const g=state.semesterTransfigurationS2Grade;addEntry(panel,{title:"Transfiguração · 2º semestre",status:"registered",icon:"book",badge:"Avaliação registrada",description:"Nota "+g.total+"/100 · teoria "+g.theory+"/40 · prática "+g.practice+"/60 · tentativa "+g.attempt});}
+    if(state.semesterHerbologyGrade){const g=state.semesterHerbologyGrade;addEntry(panel,{title:"Herbologia · 1º semestre",status:"registered",icon:"book",badge:"Avaliação registrada",description:"Nota "+g.total+"/100 · teoria "+g.theory+"/40 · prática "+g.practice+"/60 · tentativa "+g.attempt});}
+    if(state.semesterHerbologyS2Grade){const g=state.semesterHerbologyS2Grade;addEntry(panel,{title:"Herbologia · 2º semestre",status:"registered",icon:"book",badge:"Avaliação registrada",description:"Nota "+g.total+"/100 · teoria "+g.theory+"/40 · prática "+g.practice+"/60 · tentativa "+g.attempt});}
+    if(state.semesterDefenseGrade){const g=state.semesterDefenseGrade;addEntry(panel,{title:"Defesa Contra as Artes Místicas · 1º semestre",status:"registered",icon:"book",badge:"Avaliação registrada",description:"Nota "+g.total+"/100 · teoria "+g.theory+"/40 · prática "+g.practice+"/60 · tentativa "+g.attempt});}
+    if(state.semesterCreatureGrade){const g=state.semesterCreatureGrade;addEntry(panel,{title:"Introdução às Criaturas · 1º semestre",status:"registered",icon:"book",badge:"Avaliação registrada",description:"Nota "+g.total+"/100 · teoria "+g.theory+"/40 · prática "+g.practice+"/60 · tentativa "+g.attempt});}
+    if(state.semesterAstronomyGrade){const g=state.semesterAstronomyGrade;addEntry(panel,{title:"Astronomia · 1º semestre",status:"registered",icon:"book",badge:"Avaliação registrada",description:"Nota "+g.total+"/100 · teoria "+g.theory+"/40 · prática "+g.practice+"/60 · tentativa "+g.attempt});}
+    if(state.semesterAstronomyS2Grade){const g=state.semesterAstronomyS2Grade;addEntry(panel,{title:"Astronomia · 2º semestre",status:"registered",icon:"book",badge:"Avaliação registrada",description:"Nota "+g.total+"/100 · teoria "+g.theory+"/40 · prática "+g.practice+"/60 · tentativa "+g.attempt});}
+    if(state.semesterRunicGrade){const g=state.semesterRunicGrade;addEntry(panel,{title:"Caligrafia Rúnica · 1º semestre",status:"registered",icon:"book",badge:"Avaliação registrada",description:"Nota "+g.total+"/100 · teoria "+g.theory+"/40 · prática "+g.practice+"/60 · tentativa "+g.attempt});}
+    if(state.semesterRunicS2Grade){const g=state.semesterRunicS2Grade;addEntry(panel,{title:"Caligrafia Rúnica · 2º semestre",status:"registered",icon:"book",badge:"Avaliação registrada",description:"Nota "+g.total+"/100 · teoria "+g.theory+"/40 · prática "+g.practice+"/60 · tentativa "+g.attempt});}
 
-    stats([["Aulas concluídas",coverage.completed+" / "+coverage.total,"book"],["Aulas implementadas",coverage.authored+" / "+coverage.total,"quill"],["Provas semestrais",coverage.implementedSemesterExams+" / "+coverage.semesterExams,"shield"]]);
+    if(state.semesterPotionGrade){const g=state.semesterPotionGrade;addEntry(panel,{title:"Poções · 1º semestre",status:"registered",icon:"book",badge:"Avaliação registrada",description:"Nota "+g.total+"/100 · teoria "+g.theory+"/40 · prática "+g.practice+"/60 · tentativa "+g.attempt});}
+    if(state.semesterPotionS2Grade){const g=state.semesterPotionS2Grade;addEntry(panel,{title:"Poções · 2º semestre",status:"registered",icon:"book",badge:"Avaliação registrada",description:"Nota "+g.total+"/100 · teoria "+g.theory+"/40 · prática "+g.practice+"/60 · tentativa "+g.attempt});}
+    if(state.semesterRhythmGrade){const g=state.semesterRhythmGrade;addEntry(panel,{title:"Música Arcana · 1º semestre",status:"registered",icon:"book",badge:"Avaliação registrada",description:"Nota "+g.total+"/100 · teoria "+g.theory+"/40 · prática "+g.practice+"/60 · tentativa "+g.attempt});}
+    if(state.semesterDefenseFinalGrade){const g=state.semesterDefenseFinalGrade;addEntry(panel,{title:"Defesa Contra as Artes Místicas · 2º semestre",status:"registered",icon:"book",badge:"Avaliação registrada",description:"Nota "+g.total+"/100 · teoria "+g.theory+"/40 · prática "+g.practice+"/60 · tentativa "+g.attempt});}
+    if(state.semesterCreatureFinalGrade){const g=state.semesterCreatureFinalGrade;addEntry(panel,{title:"Introdução às Criaturas · 2º semestre",status:"registered",icon:"book",badge:"Avaliação registrada",description:"Nota "+g.total+"/100 · teoria "+g.theory+"/40 · prática "+g.practice+"/60 · tentativa "+g.attempt});}
+    if(state.semesterRhythmS2Grade){const g=state.semesterRhythmS2Grade;addEntry(panel,{title:"Música Arcana · 2º semestre",status:"registered",icon:"book",badge:"Avaliação registrada",description:"Nota "+g.total+"/100 · teoria "+g.theory+"/40 · prática "+g.practice+"/60 · tentativa "+g.attempt});}
+    const tiles=section("Escolha a disciplina · Ano 1"),grid=el("div","grim-subject-grid");tiles.append(grid);
+    const back=el("button","grim-action grim-catalog-back","‹ Disciplinas");back.type="button";back.hidden=true;
+    const detailMode=()=>{lessonCatalog=true;tiles.hidden=true;back.hidden=false;back.textContent="‹ Disciplinas · "+(coverage.rows.find(r=>r.id===disciplineFilter)?.label??"Todas");listGroup.hidden=false;listGroup.open=true;applyFilters();panel.scrollTop=0;};
+    back.addEventListener("click",()=>{disciplineFilter="all";lessonCatalog=false;query="";filter="all";search.value="";select.value="all";tiles.hidden=false;back.hidden=true;listGroup.open=false;listGroup.hidden=true;applyFilters();panel.scrollTop=0;});
+    panel.append(back);
+    const listGroup=el("details","grim-lesson-index");listGroup.id="grimLessonIndex";listGroup.append(el("summary",null,"Consultar todas as aulas do 1º ano"));
+    const listBody=el("div");listGroup.append(listBody);
+    for(const row of coverage.rows){
+      const tile=el("button","grim-subject-tile");tile.type="button";tile.dataset.grimDiscipline=row.id;tile.setAttribute("aria-pressed","false");
+      tile.append(auroraUiArt(doc,subjectArt(row.id)),el("strong",null,row.label),el("small",null,row.completed+"/"+row.total+" concluídas"),el("small",null,row.authored+" aulas no caderno"));
+      tile.addEventListener("click",()=>{disciplineFilter=row.id;for(const b of grid.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b===tile));listGroup.open=true;listGroup.querySelector("summary").textContent=row.label+" · aulas do 1º ano";detailMode();});grid.append(tile);
+    }
+    const all=el("button","grim-action","Ver todas as disciplinas");all.type="button";all.addEventListener("click",()=>{disciplineFilter="all";for(const b of grid.querySelectorAll("button"))b.setAttribute("aria-pressed","false");listGroup.open=true;listGroup.querySelector("summary").textContent="Consultar todas as aulas do 1º ano";detailMode();});
+    const extraStart=Array.from(panel.children);
+    stats([["Aulas concluídas",coverage.completed+" / "+coverage.total,"book"],["Aulas no caderno",coverage.authored+" / "+coverage.total,"quill"],["Provas semestrais",coverage.implementedSemesterExams+" / "+coverage.semesterExams,"shield"]]);
     const scope=el("details","grim-details");scope.dataset.curriculumCoverage="year1";scope.append(el("summary",null,"Currículo e avaliações por disciplina"));
-    note(scope,"Aulas catalogadas ainda não implementadas não aparecem como jogáveis. A avaliação parcial dos nove fundamentos não é uma prova semestral integral. O primeiro ano não está encerrado.");
+    note(scope,"O currículo também reserva lições para estudo futuro. A avaliação dos nove fundamentos é uma etapa parcial e não é uma prova semestral.");
     for(const row of coverage.rows){const line=el("p","grim-note");line.dataset.curriculumSubject=row.id;line.textContent=row.label+" · "+row.category+" · "+row.completed+"/28 concluídas · "+row.authored+"/28 implementadas. "+row.semesters.map((s,i)=>"S"+(i+1)+": "+s.completed+"/14 concluídas · prova: "+({graded:"registrada",implemented:"implementada (ver critérios)", "not-implemented":"pendente"}[s.exam])).join("; ")+ ".";scope.append(line);}panel.append(scope);
     const tr=transfigurationPracticeView(normalizeLessonProgress(state.lessonProgress));
     const forms=section("Transfiguração · prática física independente dos feitiços");
@@ -290,14 +333,22 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
     }
     const defense=defensePracticeView(normalizeLessonProgress(state.lessonProgress));
     addEntry(panel,{title:"Defesa · prática com Voss",description:defense.step+" / "+defense.total+" etapas. "+defense.objective+" Sala de Defesa, terceiro nível. Técnicas didáticas sem desbloqueio de feitiço.",badge:defense.done?"Verificada":defense.ready?"Prática disponível":"Introdução pendente",status:defense.done?"registered":defense.ready?"available":"planned",icon:"book",locked:!defense.ready});
-    lessonCards(panel);
-    note(panel,"Escolha uma aula para consultar sua prática e seu progresso.");
+    const secondary=el("details","grim-academic-summary");secondary.append(el("summary",null,"Provas, currículo e práticas físicas"));for(const n of Array.from(panel.children).filter(n=>!extraStart.includes(n)))secondary.append(n);panel.append(secondary);
+    const catalogActions=el("nav","grim-catalog-actions");catalogActions.setAttribute("aria-label","Outras consultas acadêmicas");const showSummary=el("button","grim-action","Currículo e provas");showSummary.type="button";showSummary.addEventListener("click",()=>{secondary.open=true;});catalogActions.append(all,showSummary);pageFooter.append(catalogActions);
+    lessonCards(listBody);panel.append(listGroup);listGroup.hidden=true;
+    // Paginated discipline card directory. Rich illustrations stay unchanged.
+    tilePager=mountBoundedPages(doc,{host:pageFooter,label:"Páginas de disciplinas",items:()=>Array.from(grid.children),size:()=>shortScreen(doc)?3:4});
+    lessonCatalog=false;tilePager.refresh();
+    listGroup.addEventListener("toggle",()=>{if(listGroup.open&&!lessonCatalog)detailMode();});
+    secondary.addEventListener("toggle",()=>{if(secondary.open){tiles.hidden=true;back.hidden=false;lessonCatalog="summary";applyFilters();panel.scrollTop=0;}});
+    back.addEventListener("click",()=>{secondary.open=false;});
+    note(listGroup,"Progresso guardado; consulte as anotações ou retome com o professor no local e horário da aula.");
   }
   function bestiary(){
-    heading("Bestiário","O guia de criaturas e espécimes só revela entradas efetivamente estudadas.","paw");
+    heading("Monstruário","Fichas das criaturas descobertas e estudos supervisionados, sem revelar espécies ainda desconhecidas.","paw");
     const observed=list(state.narrativeView?.creatureEntries);
     if(!observed.length)addEntry(panel,{title:"Nenhuma espécie viva registrada",description:"Os modelos de estudo não representam um encontro com uma criatura viva. Nomes e registros de espécies permanecem ocultos até uma observação legítima.",status:"planned",icon:"paw",locked:true});
-    else {const sectionObserved=section("Observações realizadas no mundo");for(const entry of observed){const card=addEntry(sectionObserved,{title:entry.title,description:entry.detail,meta:entry.place,status:"registered",badge:"Observação presencial",icon:"paw"});card.dataset.creatureEncounter=entry.id;}}
+    else {const sectionObserved=section("Fichas de campo · criaturas descobertas");for(const entry of observed){const card=addEntry(sectionObserved,{title:entry.title,description:entry.detail,meta:"Descoberta · "+entry.place,status:"registered",badge:"Observação presencial",icon:"paw"});card.dataset.creatureEncounter=entry.id;}}
     const practice=section("Práticas de estudo supervisionadas");
     const progress=normalizeLessonProgress(state.lessonProgress);
     for(const [i,id] of CREATURE_STUDY_IDS.entries()){
@@ -344,7 +395,8 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
     for(const card of searchable){
       const status=card.dataset.status;
       const canFilter=filter==="all"||(filter==="registered"&&status==="registered")||(filter==="available"&&["available","progress"].includes(status))||(filter==="locked"&&["locked","planned"].includes(status));
-      card.hidden=!(canFilter&&(!keyword||normalize(card.textContent).includes(keyword)));
+      const matchDiscipline=active!=="lessons"||disciplineFilter==="all"||!card.dataset.grimSubject||card.dataset.grimSubject===disciplineFilter;
+      card.hidden=!(canFilter&&matchDiscipline&&(!keyword||normalize(card.textContent).includes(keyword)));
       if(!card.hidden)visible++;
     }
     for(const group of panel.querySelectorAll(".grim-shelf")){
@@ -353,14 +405,30 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
       group.hidden=searching&&!hit;
       if(searching)group.open=hit;
     }
+    const lessonIndex=panel.querySelector("#grimLessonIndex");if(lessonIndex&&(keyword||filter!=="all")){lessonIndex.hidden=false;lessonIndex.open=true;lessonCatalog=true;panel.querySelector(".grim-subject-grid")?.parentElement.setAttribute("hidden","");const back=panel.querySelector(".grim-catalog-back");if(back)back.hidden=false;}
+    if(active==="lessons"){
+      panel.dataset.lessonDetail=lessonCatalog===true?"true":"false";
+      const summary=panel.querySelector(".grim-academic-summary");if(summary)summary.hidden=lessonCatalog===true;const catalogActions=pageFooter.querySelector(".grim-catalog-actions");if(catalogActions)catalogActions.hidden=!!lessonCatalog;
+      if(lessonIndex)lessonIndex.hidden=lessonCatalog!==true;
+    }
+    if(tilePager){tilePager.refresh(true);if(lessonCatalog)tilePager.nav.hidden=true;}
+    cardPager?.refresh(true);overviewPager?.refresh(true);
     result.textContent=query||filter!=="all"?(visible?visible+" registro"+(visible===1?"":"s")+" encontrado"+(visible===1?"":"s"):"Nenhum registro corresponde à busca."):"";
   }
   function openTab(id){
-    active=TAB_DATA.some(t=>t[0]===id)?id:"overview";
+    active=TAB_DATA.some(t=>t[0]===id)?id:"overview";disciplineFilter="all";
     for(const [key,b]of tabButtons){const selected=key===active;b.setAttribute("aria-selected",String(selected));b.tabIndex=selected?0:-1;}
-    panel.setAttribute("aria-labelledby","grimTab-"+active);panel.replaceChildren();searchable=[];
+    delete panel.dataset.lessonDetail;panel.setAttribute("aria-labelledby","grimTab-"+active);panel.replaceChildren();pageFooter.replaceChildren();searchable=[];cardPager=null;tilePager=null;overviewPager=null;lessonCatalog=null;
     const pages={overview,spells,potions,lessons:classes,bestiary,achievements,relics,history};pages[active]();
-    query="";filter="all";search.value="";select.value="all";applyFilters();panel.scrollTop=0;
+    query="";filter="all";search.value="";select.value="all";
+    if(active==="overview"){
+      overviewPager=mountBoundedPages(doc,{host:pageFooter,label:"Páginas da jornada",items:()=>Array.from(panel.children).filter(n=>!n.matches(".grim-chapter")),size:()=>shortScreen(doc)?1:3});
+    }else{
+      cardPager=mountBoundedPages(doc,{host:pageFooter,label:"Páginas do grimório",items:()=>active==="lessons"?(lessonCatalog===true?searchable.filter(c=>c.closest("#grimLessonIndex")):lessonCatalog==="summary"?searchable.filter(c=>c.closest(".grim-academic-summary")):[]):searchable,size:()=>shortScreen(doc)?1:2,onChange:(_,visible)=>{
+        for(const group of panel.querySelectorAll(".grim-section"))if(group.querySelector(".grim-card"))group.toggleAttribute("data-paged-out",!Array.from(group.querySelectorAll(".grim-card")).some(c=>visible.has(c)));
+      }});
+    }
+    applyFilters();panel.scrollTop=0;
   }
   function render(next){
     state=next||{};
@@ -368,5 +436,6 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
     identity.textContent=(house?"Casa "+house:"Casa por escolher")+" · Dia "+cap(state.actionDay,1,9999);
     openTab("overview");
   }
+  doc.defaultView?.addEventListener("resize",()=>{if(dialog.open){cardPager?.refresh();tilePager?.refresh();if(tilePager&&lessonCatalog)tilePager.nav.hidden=true;overviewPager?.refresh();}});
   return {render,openTab,get activeTab(){return active;}};
 }

@@ -1,0 +1,3096 @@
+{
+  "scope": "Planos com permissões de inspeção. Dimensões em metros por limites X/Z. Atores são pontos candidatos. Sem validação de gameplay, materiais ou câmeras. Zonas externas aos recintos incluem anexos.",
+  "items": [
+    {
+      "group": "Acadêmico",
+      "area": "2º nível · Vida acadêmica e convivência",
+      "id": "orientacao_academica",
+      "label": "Orientação Acadêmica"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "2º nível · Vida acadêmica e convivência",
+      "id": "sala_dos_professores",
+      "label": "Sala dos Professores"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "2º nível · Vida acadêmica e convivência",
+      "id": "enfermaria",
+      "label": "Enfermaria"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "2º nível · Vida acadêmica e convivência",
+      "id": "coordenacao_academica",
+      "label": "Coordenação Acadêmica"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "2º nível · Vida acadêmica e convivência",
+      "id": "grande_salao_e_refeitorio",
+      "label": "Grande Salão e Refeitório"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "2º nível · Vida acadêmica e convivência",
+      "id": "sala_detencao",
+      "label": "Sala de Detenção"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "3º nível · Combate e treinamento",
+      "id": "sala_de_defesa",
+      "label": "Sala de Defesa Contra as Artes Místicas"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "3º nível · Combate e treinamento",
+      "id": "sala_de_defesa_teorica",
+      "label": "Sala de Defesa Teórica"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "3º nível · Combate e treinamento",
+      "id": "patio_de_treinamento",
+      "label": "Pátio de Treinamento"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "3º nível · Combate e treinamento",
+      "id": "circuito_de_obstaculos",
+      "label": "Circuito de Obstáculos"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "3º nível · Combate e treinamento",
+      "id": "arena_de_duelos",
+      "label": "Arena de Duelos"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "4º nível · Magia e encantamentos",
+      "id": "sala_de_magia_i",
+      "label": "Sala de Magia I"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "4º nível · Magia e encantamentos",
+      "id": "sala_de_demonstracoes",
+      "label": "Sala de Demonstrações"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "4º nível · Magia e encantamentos",
+      "id": "sala_de_pratica_supervisionada",
+      "label": "Sala de Prática Supervisionada"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "4º nível · Magia e encantamentos",
+      "id": "sala_de_magia_ii",
+      "label": "Sala de Magia II"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "4º nível · Magia e encantamentos",
+      "id": "sala_de_encantamentos",
+      "label": "Sala de Encantamentos"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "4º nível · Magia e encantamentos",
+      "id": "sala_de_transfiguracao",
+      "label": "Sala de Transfiguração"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "5º nível · Alquimia e ciências naturais",
+      "id": "laboratorio_de_pocoes",
+      "label": "Laboratório de Poções"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "5º nível · Alquimia e ciências naturais",
+      "id": "observatorio_de_criaturas",
+      "label": "Observatório de Criaturas"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "5º nível · Alquimia e ciências naturais",
+      "id": "laboratorio_de_alquimia",
+      "label": "Laboratório de Alquimia"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "5º nível · Alquimia e ciências naturais",
+      "id": "sala_de_minerais_e_cristais",
+      "label": "Sala de Minerais e Cristais"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "6º nível · Biblioteca e pesquisa",
+      "id": "sala_de_estudo_silencioso",
+      "label": "Sala de Estudo Silencioso"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "6º nível · Biblioteca e pesquisa",
+      "id": "arquivo_historico",
+      "label": "Arquivo Histórico"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "6º nível · Biblioteca e pesquisa",
+      "id": "laboratorio_de_pesquisa_em_grupo",
+      "label": "Laboratório de Pesquisa em Grupo"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "6º nível · Biblioteca e pesquisa",
+      "id": "broken_seals_archive_section",
+      "label": "Acervo dos Selos Partidos"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "6º nível · Biblioteca e pesquisa",
+      "id": "biblioteca_central",
+      "label": "Biblioteca Central"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "7º nível · Artes arcanas e runas",
+      "id": "atelie_de_runas_e_artes",
+      "label": "Ateliê de Runas e Artes"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "7º nível · Artes arcanas e runas",
+      "id": "sala_de_musica_arcana_visual",
+      "label": "Sala de Música Arcana Visual"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "7º nível · Artes arcanas e runas",
+      "id": "sala_de_composicao_visual",
+      "label": "Sala de Composição Visual"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "7º nível · Artes arcanas e runas",
+      "id": "arquivo_partituras_visuais",
+      "label": "Arquivo de Partituras Visuais"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "7º nível · Artes arcanas e runas",
+      "id": "base_torre_sul",
+      "label": "Acesso à Torre Sul"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "8º nível · Observatório e conhecimento avançado",
+      "id": "cartografia_celeste",
+      "label": "Sala de Cartografia Celeste"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "8º nível · Observatório e conhecimento avançado",
+      "id": "camara_instrumentos",
+      "label": "Câmara de Instrumentos Astronômicos"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "8º nível · Observatório e conhecimento avançado",
+      "id": "cartografia_rotas",
+      "label": "Sala de Cartografia de Rotas"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "8º nível · Observatório e conhecimento avançado",
+      "id": "observatorio_da_torre_norte",
+      "label": "Observatório da Torre Norte"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "Subsolo autorizado",
+      "id": "cozinha_central_do_castelo",
+      "label": "Cozinha Central do Castelo"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "Subsolo autorizado",
+      "id": "subsolo_autorizado",
+      "label": "Depósitos autorizados"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "Subsolo autorizado",
+      "id": "passagem_contrafortes",
+      "label": "Passagem dos Contrafortes"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "Subsolo autorizado",
+      "id": "estacao_portais",
+      "label": "Estação de Portais Selados"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "Subsolo autorizado",
+      "id": "camara_da_primeira_luz",
+      "label": "Câmara da Primeira Luz"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "Subsolo autorizado",
+      "id": "altar_dos_oito_selos",
+      "label": "Altar dos Oito Selos"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "Mezanino da Biblioteca",
+      "id": "mezanino_leitura",
+      "label": "Mezanino de leitura"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "Torre do Relógio",
+      "id": "vestibulo_relogio",
+      "label": "Vestíbulo do Relógio"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "Torre do Relógio",
+      "id": "escada_manutencao_relogio",
+      "label": "Escada de Manutenção"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "Torre do Relógio",
+      "id": "terraco_do_relogio",
+      "label": "Terraço do Relógio"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "Torre do Relógio",
+      "id": "cupula_relogio",
+      "label": "Cúpula Interna do Relógio"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "Torre do Relógio",
+      "id": "mirante_fundadores",
+      "label": "Mirante dos Fundadores"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "Torre Norte",
+      "id": "base_torre_norte",
+      "label": "Base de Acesso"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "Torre Norte",
+      "id": "patamar_observacao",
+      "label": "Patamar de Observação"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "Torre Norte",
+      "id": "observatorio_superior",
+      "label": "Observatório Superior"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "Torre Sul",
+      "id": "base_acesso_torre_sul",
+      "label": "Base da Torre Sul"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "Torre Sul",
+      "id": "atelie_visual_torre_sul",
+      "label": "Ateliê Visual"
+    },
+    {
+      "group": "Acadêmico",
+      "area": "Torre Sul",
+      "id": "mirante_protegido_torre_sul",
+      "label": "Mirante Protegido"
+    },
+    {
+      "group": "Térreo",
+      "area": "Galerias e atendimento",
+      "id": "reception",
+      "label": "Recepção principal"
+    },
+    {
+      "group": "Térreo",
+      "area": "Galerias e atendimento",
+      "id": "registry",
+      "label": "Secretaria acadêmica"
+    },
+    {
+      "group": "Térreo",
+      "area": "Galerias e atendimento",
+      "id": "director",
+      "label": "Diretoria"
+    },
+    {
+      "group": "Térreo",
+      "area": "Galerias e atendimento",
+      "id": "ceremony",
+      "label": "Salão de cerimônias"
+    },
+    {
+      "group": "Térreo",
+      "area": "Galerias e atendimento",
+      "id": "gallery",
+      "label": "Galeria central"
+    },
+    {
+      "group": "Térreo",
+      "area": "Galerias e atendimento",
+      "id": "stairs",
+      "label": "Grande escadaria"
+    },
+    {
+      "group": "Térreo",
+      "area": "Galerias e atendimento",
+      "id": "west",
+      "label": "Ala Oeste"
+    },
+    {
+      "group": "Térreo",
+      "area": "Galerias e atendimento",
+      "id": "east",
+      "label": "Ala Leste"
+    },
+    {
+      "group": "Térreo",
+      "area": "Galerias e atendimento",
+      "id": "trophy",
+      "label": "Galeria da Taça das Casas"
+    },
+    {
+      "group": "Térreo",
+      "area": "Galerias e atendimento",
+      "id": "portraits",
+      "label": "Galeria de Retratos e Estátuas"
+    },
+    {
+      "group": "Térreo",
+      "area": "Galerias e atendimento",
+      "id": "clubs",
+      "label": "Galeria de Clubes"
+    },
+    {
+      "group": "Térreo",
+      "area": "Galerias e atendimento",
+      "id": "common",
+      "label": "Salão de Convivência"
+    },
+    {
+      "group": "Térreo",
+      "area": "Galerias e atendimento",
+      "id": "local-gallery-passage",
+      "label": "Atalho de circulação"
+    },
+    {
+      "group": "Cerimônia",
+      "area": "Primeira Luz",
+      "id": "ceremony-selection",
+      "label": "Câmara da Bacia da Primeira Luz · Câmara da Cerimônia de Seleção"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Aurora",
+      "id": "aurora-0",
+      "label": "Comunal Aurora"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Aurora",
+      "id": "aurora-1",
+      "label": "Dormitório Aurora"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Aurora",
+      "id": "aurora-2",
+      "label": "Saleta de leitura"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Aurora",
+      "id": "aurora-3",
+      "label": "Vestiário"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Aurora",
+      "id": "aurora-4",
+      "label": "Ala feminina · corredor"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Aurora",
+      "id": "aurora-5",
+      "label": "Dormitório feminino · 1º ano"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Aurora",
+      "id": "aurora-6",
+      "label": "Ala feminina · saleta de armários"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Aurora",
+      "id": "aurora-7",
+      "label": "Ala masculina · corredor"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Aurora",
+      "id": "aurora-8",
+      "label": "Dormitório masculino · 1º ano"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Aurora",
+      "id": "aurora-9",
+      "label": "Ala masculina · saleta de armários"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Brumafria",
+      "id": "brumafria-0",
+      "label": "Comunal Brumafria"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Brumafria",
+      "id": "brumafria-1",
+      "label": "Dormitório Brumafria"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Brumafria",
+      "id": "brumafria-2",
+      "label": "Saleta de leitura"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Brumafria",
+      "id": "brumafria-3",
+      "label": "Vestiário"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Brumafria",
+      "id": "brumafria-4",
+      "label": "Ala feminina · corredor"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Brumafria",
+      "id": "brumafria-5",
+      "label": "Dormitório feminino · 1º ano"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Brumafria",
+      "id": "brumafria-6",
+      "label": "Ala feminina · saleta de armários"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Brumafria",
+      "id": "brumafria-7",
+      "label": "Ala masculina · corredor"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Brumafria",
+      "id": "brumafria-8",
+      "label": "Dormitório masculino · 1º ano"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Brumafria",
+      "id": "brumafria-9",
+      "label": "Ala masculina · saleta de armários"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Raizalta",
+      "id": "raizalta-0",
+      "label": "Comunal Raizalta"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Raizalta",
+      "id": "raizalta-1",
+      "label": "Dormitório Raizalta"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Raizalta",
+      "id": "raizalta-2",
+      "label": "Saleta de leitura"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Raizalta",
+      "id": "raizalta-3",
+      "label": "Vestiário"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Raizalta",
+      "id": "raizalta-4",
+      "label": "Ala feminina · corredor"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Raizalta",
+      "id": "raizalta-5",
+      "label": "Dormitório feminino · 1º ano"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Raizalta",
+      "id": "raizalta-6",
+      "label": "Ala feminina · saleta de armários"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Raizalta",
+      "id": "raizalta-7",
+      "label": "Ala masculina · corredor"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Raizalta",
+      "id": "raizalta-8",
+      "label": "Dormitório masculino · 1º ano"
+    },
+    {
+      "group": "Residências",
+      "area": "Casa Raizalta",
+      "id": "raizalta-9",
+      "label": "Ala masculina · saleta de armários"
+    },
+    {
+      "group": "Exterior",
+      "area": "Pátio",
+      "id": "court",
+      "label": "Pátio central"
+    },
+    {
+      "group": "Exterior",
+      "area": "Pátio",
+      "id": "arrival-alameda",
+      "label": "Alameda da Chegada"
+    },
+    {
+      "group": "Exterior",
+      "area": "Pátio",
+      "id": "arrival-pavilion",
+      "label": "Pavilhões de descanso"
+    },
+    {
+      "group": "Exterior",
+      "area": "Pátio",
+      "id": "arrival-terrace",
+      "label": "Terraço meridional"
+    },
+    {
+      "group": "Exterior",
+      "area": "Claustro",
+      "id": "cloister-west",
+      "label": "Galeria de leitura"
+    },
+    {
+      "group": "Exterior",
+      "area": "Claustro",
+      "id": "cloister-east",
+      "label": "Galeria de encontros"
+    },
+    {
+      "group": "Exterior",
+      "area": "Claustro",
+      "id": "cloister-north",
+      "label": "Arcada da memória"
+    },
+    {
+      "group": "Exterior",
+      "area": "Claustro",
+      "id": "cloister-south",
+      "label": "Arcada do retorno"
+    },
+    {
+      "group": "Exterior",
+      "area": "Claustro",
+      "id": "cloister-garden",
+      "label": "Jardim da fonte"
+    },
+    {
+      "group": "Exterior",
+      "area": "Pátio das Artes Arcanas",
+      "id": "court-artes",
+      "label": "Circulação geral"
+    },
+    {
+      "group": "Exterior",
+      "area": "Pátio das Artes Arcanas",
+      "id": "artes-plaza",
+      "label": "Largo de prática"
+    },
+    {
+      "group": "Exterior",
+      "area": "Pátio das Artes Arcanas",
+      "id": "artes-west",
+      "label": "Galeria dos materiais"
+    },
+    {
+      "group": "Exterior",
+      "area": "Pátio das Artes Arcanas",
+      "id": "artes-east",
+      "label": "Largo de observação"
+    },
+    {
+      "group": "Exterior",
+      "area": "Pátio das Artes Arcanas",
+      "id": "artes-north",
+      "label": "Pavilhão de estudos"
+    },
+    {
+      "group": "Exterior",
+      "area": "Pátio das Artes Arcanas",
+      "id": "artes-south",
+      "label": "Entrada do Claustro"
+    },
+    {
+      "group": "Exterior",
+      "area": "Pátio dos Fundadores",
+      "id": "court-fundadores",
+      "label": "Circulação geral"
+    },
+    {
+      "group": "Exterior",
+      "area": "Pátio dos Fundadores",
+      "id": "founders-memory",
+      "label": "Galeria das três casas"
+    },
+    {
+      "group": "Exterior",
+      "area": "Pátio dos Fundadores",
+      "id": "founders-grove-w",
+      "label": "Bosque oeste"
+    },
+    {
+      "group": "Exterior",
+      "area": "Pátio dos Fundadores",
+      "id": "founders-grove-e",
+      "label": "Bosque leste"
+    },
+    {
+      "group": "Exterior",
+      "area": "Pátio dos Fundadores",
+      "id": "founders-plaza",
+      "label": "Largo da memória"
+    },
+    {
+      "group": "Exterior",
+      "area": "Pátio dos Fundadores",
+      "id": "founders-south",
+      "label": "Entrada do Claustro"
+    },
+    {
+      "group": "Exterior",
+      "area": "Jardins",
+      "id": "greenhouse-1",
+      "label": "Estufa 1 · Botânica"
+    },
+    {
+      "group": "Exterior",
+      "area": "Jardins",
+      "id": "greenhouse-2",
+      "label": "Estufa 2 · Ervas"
+    },
+    {
+      "group": "Exterior",
+      "area": "Jardins",
+      "id": "greenhouse-3",
+      "label": "Estufa 3 · Coleções"
+    },
+    {
+      "group": "Exterior",
+      "area": "Jardins",
+      "id": "greenhouse-bridge-1",
+      "label": "Ponte das estufas"
+    },
+    {
+      "group": "Exterior",
+      "area": "Jardins",
+      "id": "greenhouse-bridge-2",
+      "label": "Ponte das estufas"
+    },
+    {
+      "group": "Exterior",
+      "area": "Jardins",
+      "id": "greenhouse-annex-botany",
+      "label": "Galeria de Botânica"
+    },
+    {
+      "group": "Exterior",
+      "area": "Jardins",
+      "id": "greenhouse-annex-herbs",
+      "label": "Viveiro de Ervas"
+    },
+    {
+      "group": "Exterior",
+      "area": "Jardins",
+      "id": "greenhouse-annex-collections",
+      "label": "Galeria de Coleções"
+    },
+    {
+      "group": "Exterior",
+      "area": "Jardins",
+      "id": "terrace-botany",
+      "label": "Pátio Botânico · observação"
+    },
+    {
+      "group": "Exterior",
+      "area": "Jardins",
+      "id": "terrace-herbs",
+      "label": "Pátio da Fonte"
+    },
+    {
+      "group": "Exterior",
+      "area": "Jardins",
+      "id": "terrace-collections",
+      "label": "Mirante dos Jardins"
+    },
+    {
+      "group": "Exterior",
+      "area": "Jardins",
+      "id": "garden-rear-bridge-1",
+      "label": "Ponte do viveiro"
+    },
+    {
+      "group": "Exterior",
+      "area": "Jardins",
+      "id": "garden-rear-bridge-2",
+      "label": "Ponte do viveiro"
+    },
+    {
+      "group": "Exterior",
+      "area": "Jardins",
+      "id": "garden-path",
+      "label": "Caminhos dos Jardins"
+    },
+    {
+      "group": "Exterior",
+      "area": "Jardins",
+      "id": "garden-botanical-reserve",
+      "label": "Reserva Botânica"
+    },
+    {
+      "group": "Exterior",
+      "area": "Jardins",
+      "id": "garden-monumental-bridge",
+      "label": "Ponte de Cantaria"
+    },
+    {
+      "group": "Exterior",
+      "area": "Jardins",
+      "id": "garden-lake-bank",
+      "label": "Margens do Lago Ornamental"
+    },
+    {
+      "group": "Exterior",
+      "area": "Jardins",
+      "id": "garden-lake-lookout",
+      "label": "Mirante do Lago"
+    },
+    {
+      "group": "Corujal",
+      "area": "Torre dos Mensageiros",
+      "id": "corujal-vestibule",
+      "label": "Patamar 1 · Vestíbulo"
+    },
+    {
+      "group": "Corujal",
+      "area": "Torre dos Mensageiros",
+      "id": "corujal-gallery",
+      "label": "Patamar 2 · Galeria"
+    },
+    {
+      "group": "Corujal",
+      "area": "Torre dos Mensageiros",
+      "id": "corujal-perches",
+      "label": "Patamar 3 · Corujal"
+    },
+    {
+      "group": "Corujal",
+      "area": "Torre dos Mensageiros",
+      "id": "corujal-stair",
+      "label": "Escadaria do Corujal"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L02-east-bridge",
+      "label": "Ponte · nível 2"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L02-spine",
+      "label": "Galeria · nível 2"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L03-spine",
+      "label": "Galeria · nível 3"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L04-spine",
+      "label": "Galeria · nível 4"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L05-spine",
+      "label": "Galeria · nível 5"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L06-spine",
+      "label": "Galeria · nível 6"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L07-spine",
+      "label": "Galeria · nível 7"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L08-spine",
+      "label": "Galeria · nível 8"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L02-flight-up-a",
+      "label": "Lance de escada · nível 2"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L02-half-landing",
+      "label": "Patamar intermediário · nível 2"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L02-flight-up-b",
+      "label": "Lance de escada · nível 2"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L03-flight-up-a",
+      "label": "Lance de escada · nível 3"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L03-half-landing",
+      "label": "Patamar intermediário · nível 3"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L03-flight-up-b",
+      "label": "Lance de escada · nível 3"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L04-flight-up-a",
+      "label": "Lance de escada · nível 4"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L04-half-landing",
+      "label": "Patamar intermediário · nível 4"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L04-flight-up-b",
+      "label": "Lance de escada · nível 4"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L05-flight-up-a",
+      "label": "Lance de escada · nível 5"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L05-half-landing",
+      "label": "Patamar intermediário · nível 5"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L05-flight-up-b",
+      "label": "Lance de escada · nível 5"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L06-flight-up-a",
+      "label": "Lance de escada · nível 6"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L06-half-landing",
+      "label": "Patamar intermediário · nível 6"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L06-flight-up-b",
+      "label": "Lance de escada · nível 6"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L07-flight-up-a",
+      "label": "Lance de escada · nível 7"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L07-half-landing",
+      "label": "Patamar intermediário · nível 7"
+    },
+    {
+      "group": "Vertical",
+      "area": "Átrio",
+      "id": "atrium-L07-flight-up-b",
+      "label": "Lance de escada · nível 7"
+    },
+    {
+      "group": "Circulação",
+      "area": "Corredores",
+      "id": "academic-floor-2",
+      "label": "2º nível · Vida acadêmica e convivência"
+    },
+    {
+      "group": "Circulação",
+      "area": "Corredores",
+      "id": "academic-floor-3",
+      "label": "3º nível · Combate e treinamento"
+    },
+    {
+      "group": "Circulação",
+      "area": "Corredores",
+      "id": "academic-floor-4",
+      "label": "4º nível · Magia e encantamentos"
+    },
+    {
+      "group": "Circulação",
+      "area": "Corredores",
+      "id": "academic-floor-5",
+      "label": "5º nível · Alquimia e ciências naturais"
+    },
+    {
+      "group": "Circulação",
+      "area": "Corredores",
+      "id": "academic-floor-6",
+      "label": "6º nível · Biblioteca e pesquisa"
+    },
+    {
+      "group": "Circulação",
+      "area": "Corredores",
+      "id": "academic-floor-7",
+      "label": "7º nível · Artes arcanas e runas"
+    },
+    {
+      "group": "Circulação",
+      "area": "Corredores",
+      "id": "academic-floor-8",
+      "label": "8º nível · Observatório e conhecimento avançado"
+    },
+    {
+      "group": "Circulação",
+      "area": "Corredores",
+      "id": "academic-basement",
+      "label": "Subsolo autorizado"
+    },
+    {
+      "group": "Circulação",
+      "area": "Corredores",
+      "id": "academic-library-mezzanine",
+      "label": "Mezanino da Biblioteca"
+    },
+    {
+      "group": "Circulação",
+      "area": "Corredores",
+      "id": "academic-clock-tower",
+      "label": "Torre do Relógio"
+    },
+    {
+      "group": "Circulação",
+      "area": "Corredores",
+      "id": "academic-north-tower",
+      "label": "Torre Norte"
+    },
+    {
+      "group": "Circulação",
+      "area": "Corredores",
+      "id": "academic-south-tower",
+      "label": "Torre Sul"
+    },
+    {
+      "group": "Anexos administrativos",
+      "area": "Térreo",
+      "id": "registry-annex",
+      "label": "Secretaria · Atendimento"
+    },
+    {
+      "group": "Anexos administrativos",
+      "area": "Térreo",
+      "id": "director-annex",
+      "label": "Diretoria · Gabinete"
+    },
+    {
+      "group": "Exterior",
+      "area": "Reserva Botânica",
+      "id": "garden-canopy-walk",
+      "label": "Bosque das Copas"
+    },
+    {
+      "group": "Exterior",
+      "area": "Reserva Botânica",
+      "id": "garden-prism-walk",
+      "label": "Alameda dos Prismas"
+    },
+    {
+      "group": "Projeto integrado",
+      "area": "4º nível",
+      "id": "escala-fundamental",
+      "label": "Escala Fundamental · 36 × 34 m"
+    }
+  ],
+  "sectors": [
+    {
+      "id": "academic-floor-2",
+      "metres": [
+        42,
+        91.15
+      ],
+      "zones": [
+        {
+          "id": "orientacao_academica",
+          "kind": "guidance",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "orientacao_academica",
+              "locked": false,
+              "axis": "x",
+              "x": -3.9,
+              "z": -8.6,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "desk": 4,
+            "shelf": 1,
+            "board": 1
+          },
+          "actorIds": [
+            "academic-info-orientacao_academica"
+          ]
+        },
+        {
+          "id": "sala_dos_professores",
+          "kind": "staff",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "sala_dos_professores",
+              "locked": false,
+              "axis": "x",
+              "x": 3.9,
+              "z": -8.6,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "desk": 4,
+            "shelf": 1,
+            "board": 1
+          },
+          "actorIds": [
+            "academic-info-sala_dos_professores"
+          ]
+        },
+        {
+          "id": "enfermaria",
+          "kind": "health",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "enfermaria",
+              "locked": false,
+              "axis": "x",
+              "x": -3.9,
+              "z": -21.799999999999997,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "bed": 4,
+            "cabinet": 1
+          },
+          "actorIds": [
+            "academic-info-enfermaria"
+          ]
+        },
+        {
+          "id": "coordenacao_academica",
+          "kind": "guidance",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "coordenacao_academica",
+              "locked": false,
+              "axis": "x",
+              "x": 3.9,
+              "z": -21.799999999999997,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "desk": 4,
+            "shelf": 1,
+            "board": 1
+          },
+          "actorIds": [
+            "academic-info-coordenacao_academica"
+          ]
+        },
+        {
+          "id": "grande_salao_e_refeitorio",
+          "kind": "banquet",
+          "metres": [
+            40.8,
+            54
+          ],
+          "doors": [
+            {
+              "roomId": "grande_salao_e_refeitorio",
+              "locked": false,
+              "axis": "z",
+              "x": 0,
+              "z": -28.4,
+              "width": 5.6
+            }
+          ],
+          "objects": {
+            "banquet": 4,
+            "dais": 1,
+            "house-banquet": 3,
+            "faculty-banquet": 1,
+            "banquet-buffet": 2
+          },
+          "actorIds": [
+            "academic-info-grande_salao_e_refeitorio"
+          ]
+        },
+        {
+          "id": "sala_detencao",
+          "kind": "detention",
+          "metres": [
+            15.45,
+            9.75
+          ],
+          "doors": [
+            {
+              "roomId": "sala_detencao",
+              "locked": false,
+              "axis": "x",
+              "x": -4.95,
+              "z": 4,
+              "width": 3
+            }
+          ],
+          "objects": {
+            "desk": 4,
+            "reading": 1,
+            "cabinet": 1,
+            "shelf": 1,
+            "crate": 2,
+            "board": 1
+          },
+          "actorIds": []
+        },
+        {
+          "id": "academic-floor-2-outside-rooms",
+          "objects": {},
+          "actorIds": [
+            "academic-stairs",
+            "academic-return",
+            "academic-up",
+            "academic-door-orientacao_academica",
+            "academic-door-sala_dos_professores",
+            "academic-door-enfermaria",
+            "academic-door-coordenacao_academica",
+            "academic-door-grande_salao_e_refeitorio",
+            "academic-door-sala_detencao"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "academic-floor-3",
+      "metres": [
+        52,
+        65.15
+      ],
+      "zones": [
+        {
+          "id": "sala_de_defesa",
+          "kind": "classroom",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "sala_de_defesa",
+              "locked": false,
+              "axis": "x",
+              "x": -3.9,
+              "z": -8.6,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "desk": 4,
+            "board": 1,
+            "demo": 1
+          },
+          "actorIds": [
+            "academic-info-sala_de_defesa"
+          ]
+        },
+        {
+          "id": "sala_de_defesa_teorica",
+          "kind": "classroom",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "sala_de_defesa_teorica",
+              "locked": false,
+              "axis": "x",
+              "x": 3.9,
+              "z": -8.6,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "desk": 4,
+            "board": 1,
+            "demo": 1
+          },
+          "actorIds": [
+            "academic-info-sala_de_defesa_teorica"
+          ]
+        },
+        {
+          "id": "patio_de_treinamento",
+          "kind": "training",
+          "metres": [
+            26.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "patio_de_treinamento",
+              "locked": false,
+              "axis": "x",
+              "x": -3.9,
+              "z": -21.799999999999997,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "dummy": 4,
+            "ring": 1,
+            "training-bench": 4
+          },
+          "actorIds": [
+            "observe-optics",
+            "observe-plates",
+            "observe-case",
+            "observe-records",
+            "academic-info-patio_de_treinamento"
+          ]
+        },
+        {
+          "id": "circuito_de_obstaculos",
+          "kind": "obstacles",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "circuito_de_obstaculos",
+              "locked": false,
+              "axis": "x",
+              "x": 3.9,
+              "z": -21.799999999999997,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "block": 4,
+            "ring": 1
+          },
+          "actorIds": [
+            "academic-info-circuito_de_obstaculos"
+          ]
+        },
+        {
+          "id": "arena_de_duelos",
+          "kind": "arena",
+          "metres": [
+            40.8,
+            28
+          ],
+          "doors": [
+            {
+              "roomId": "arena_de_duelos",
+              "locked": false,
+              "axis": "z",
+              "x": 0,
+              "z": -28.4,
+              "width": 5.6
+            }
+          ],
+          "objects": {
+            "dummy": 4,
+            "ring": 1,
+            "gallery-shield": 3,
+            "gallery-score": 3,
+            "gallery-stand": 4
+          },
+          "actorIds": [
+            "observe-arena_de_duelos-gallery",
+            "academic-info-arena_de_duelos"
+          ]
+        },
+        {
+          "id": "academic-floor-3-outside-rooms",
+          "objects": {},
+          "actorIds": [
+            "academic-stairs",
+            "academic-return",
+            "academic-up",
+            "academic-door-sala_de_defesa",
+            "academic-door-sala_de_defesa_teorica",
+            "academic-door-patio_de_treinamento",
+            "academic-door-circuito_de_obstaculos",
+            "academic-door-arena_de_duelos"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "academic-floor-4",
+      "metres": [
+        42,
+        84.35
+      ],
+      "zones": [
+        {
+          "id": "sala_de_magia_i",
+          "kind": "classroom",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "sala_de_magia_i",
+              "locked": false,
+              "axis": "x",
+              "x": -3.9,
+              "z": -8.6,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "desk": 4,
+            "board": 1,
+            "demo": 1
+          },
+          "actorIds": [
+            "academic-info-sala_de_magia_i"
+          ]
+        },
+        {
+          "id": "sala_de_demonstracoes",
+          "kind": "demonstration",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "sala_de_demonstracoes",
+              "locked": false,
+              "axis": "x",
+              "x": 3.9,
+              "z": -8.6,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "desk": 4,
+            "board": 1,
+            "demo": 1
+          },
+          "actorIds": [
+            "academic-info-sala_de_demonstracoes"
+          ]
+        },
+        {
+          "id": "sala_de_pratica_supervisionada",
+          "kind": "practice",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "sala_de_pratica_supervisionada",
+              "locked": false,
+              "axis": "x",
+              "x": -3.9,
+              "z": -21.799999999999997,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "dummy": 8,
+            "ring": 1
+          },
+          "actorIds": [
+            "academic-info-sala_de_pratica_supervisionada"
+          ]
+        },
+        {
+          "id": "sala_de_magia_ii",
+          "kind": "classroom",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "sala_de_magia_ii",
+              "locked": false,
+              "axis": "x",
+              "x": 3.9,
+              "z": -21.799999999999997,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "desk": 4,
+            "board": 1,
+            "demo": 1
+          },
+          "actorIds": [
+            "academic-info-sala_de_magia_ii"
+          ]
+        },
+        {
+          "id": "sala_de_encantamentos",
+          "kind": "runes",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "sala_de_encantamentos",
+              "locked": false,
+              "axis": "x",
+              "x": -3.9,
+              "z": -35,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "rune": 4,
+            "rune-board": 1
+          },
+          "actorIds": [
+            "academic-info-sala_de_encantamentos"
+          ]
+        },
+        {
+          "id": "sala_de_transfiguracao",
+          "kind": "demonstration",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "sala_de_transfiguracao",
+              "locked": false,
+              "axis": "x",
+              "x": 3.9,
+              "z": -35,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "desk": 4,
+            "board": 1,
+            "demo": 1
+          },
+          "actorIds": [
+            "academic-info-sala_de_transfiguracao"
+          ]
+        },
+        {
+          "id": "academic-floor-4-outside-rooms",
+          "objects": {},
+          "actorIds": [
+            "academic-stairs",
+            "academic-return",
+            "academic-up",
+            "academic-door-sala_de_magia_i",
+            "academic-door-sala_de_demonstracoes",
+            "academic-door-sala_de_pratica_supervisionada",
+            "academic-door-sala_de_magia_ii",
+            "academic-door-sala_de_encantamentos",
+            "academic-door-sala_de_transfiguracao",
+            "scale-lumen",
+            "scale-motus",
+            "scale-clarus",
+            "scale-custodia_minor",
+            "scale-aeris_levitas",
+            "scale-form"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "academic-floor-5",
+      "metres": [
+        42,
+        37.15
+      ],
+      "zones": [
+        {
+          "id": "laboratorio_de_pocoes",
+          "kind": "lab",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "laboratorio_de_pocoes",
+              "locked": false,
+              "axis": "x",
+              "x": -3.9,
+              "z": -8.6,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "lab": 4,
+            "cabinet": 1
+          },
+          "actorIds": [
+            "academic-info-laboratorio_de_pocoes"
+          ]
+        },
+        {
+          "id": "observatorio_de_criaturas",
+          "kind": "study",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "observatorio_de_criaturas",
+              "locked": false,
+              "axis": "x",
+              "x": 3.9,
+              "z": -8.6,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "reading": 4,
+            "shelf": 1
+          },
+          "actorIds": [
+            "academic-info-observatorio_de_criaturas"
+          ]
+        },
+        {
+          "id": "laboratorio_de_alquimia",
+          "kind": "lab",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "laboratorio_de_alquimia",
+              "locked": false,
+              "axis": "x",
+              "x": -3.9,
+              "z": -21.799999999999997,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "lab": 4,
+            "cabinet": 1
+          },
+          "actorIds": [
+            "academic-info-laboratorio_de_alquimia"
+          ]
+        },
+        {
+          "id": "sala_de_minerais_e_cristais",
+          "kind": "minerals",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "sala_de_minerais_e_cristais",
+              "locked": false,
+              "axis": "x",
+              "x": 3.9,
+              "z": -21.799999999999997,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "mineral": 4,
+            "cabinet": 1
+          },
+          "actorIds": [
+            "academic-info-sala_de_minerais_e_cristais"
+          ]
+        },
+        {
+          "id": "academic-floor-5-outside-rooms",
+          "objects": {},
+          "actorIds": [
+            "academic-stairs",
+            "academic-return",
+            "academic-up",
+            "academic-door-laboratorio_de_pocoes",
+            "academic-door-observatorio_de_criaturas",
+            "academic-door-laboratorio_de_alquimia",
+            "academic-door-sala_de_minerais_e_cristais"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "academic-floor-6",
+      "metres": [
+        42,
+        91.15
+      ],
+      "zones": [
+        {
+          "id": "sala_de_estudo_silencioso",
+          "kind": "study",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "sala_de_estudo_silencioso",
+              "locked": false,
+              "axis": "x",
+              "x": -3.9,
+              "z": -8.6,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "reading": 4,
+            "shelf": 1
+          },
+          "actorIds": [
+            "academic-info-sala_de_estudo_silencioso"
+          ]
+        },
+        {
+          "id": "arquivo_historico",
+          "kind": "archive",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "arquivo_historico",
+              "locked": false,
+              "axis": "x",
+              "x": 3.9,
+              "z": -8.6,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "shelf": 4,
+            "reading": 4
+          },
+          "actorIds": [
+            "academic-info-arquivo_historico"
+          ]
+        },
+        {
+          "id": "laboratorio_de_pesquisa_em_grupo",
+          "kind": "study",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "laboratorio_de_pesquisa_em_grupo",
+              "locked": false,
+              "axis": "x",
+              "x": -3.9,
+              "z": -21.799999999999997,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "reading": 4,
+            "shelf": 1
+          },
+          "actorIds": [
+            "academic-info-laboratorio_de_pesquisa_em_grupo"
+          ]
+        },
+        {
+          "id": "broken_seals_archive_section",
+          "kind": "archive",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "broken_seals_archive_section",
+              "locked": true,
+              "axis": "x",
+              "x": 3.9,
+              "z": -21.799999999999997,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "shelf": 4,
+            "reading": 4
+          },
+          "actorIds": []
+        },
+        {
+          "id": "biblioteca_central",
+          "kind": "library",
+          "metres": [
+            40.8,
+            54
+          ],
+          "doors": [
+            {
+              "roomId": "biblioteca_central",
+              "locked": false,
+              "axis": "z",
+              "x": 0,
+              "z": -28.4,
+              "width": 5.6
+            }
+          ],
+          "objects": {
+            "shelf": 4,
+            "reading": 4,
+            "rail": 1,
+            "monumental-stack": 8,
+            "monumental-reading": 4
+          },
+          "actorIds": [
+            "academic-info-biblioteca_central",
+            "academic-link-academic-library-mezzanine"
+          ]
+        },
+        {
+          "id": "academic-floor-6-outside-rooms",
+          "objects": {},
+          "actorIds": [
+            "academic-stairs",
+            "academic-return",
+            "academic-up",
+            "academic-door-sala_de_estudo_silencioso",
+            "academic-door-arquivo_historico",
+            "academic-door-laboratorio_de_pesquisa_em_grupo",
+            "academic-door-broken_seals_archive_section",
+            "academic-door-biblioteca_central"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "academic-floor-7",
+      "metres": [
+        42,
+        63.15
+      ],
+      "zones": [
+        {
+          "id": "atelie_de_runas_e_artes",
+          "kind": "runes",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "atelie_de_runas_e_artes",
+              "locked": false,
+              "axis": "x",
+              "x": -3.9,
+              "z": -8.6,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "rune": 4,
+            "rune-board": 1
+          },
+          "actorIds": [
+            "runic-replica-bench",
+            "academic-info-atelie_de_runas_e_artes"
+          ]
+        },
+        {
+          "id": "sala_de_musica_arcana_visual",
+          "kind": "runes",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "sala_de_musica_arcana_visual",
+              "locked": false,
+              "axis": "x",
+              "x": 3.9,
+              "z": -8.6,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "rune": 4,
+            "rune-board": 1
+          },
+          "actorIds": [
+            "academic-info-sala_de_musica_arcana_visual"
+          ]
+        },
+        {
+          "id": "sala_de_composicao_visual",
+          "kind": "runes",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "sala_de_composicao_visual",
+              "locked": false,
+              "axis": "x",
+              "x": -3.9,
+              "z": -21.799999999999997,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "rune": 4,
+            "rune-board": 1
+          },
+          "actorIds": [
+            "academic-info-sala_de_composicao_visual"
+          ]
+        },
+        {
+          "id": "arquivo_partituras_visuais",
+          "kind": "archive",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "arquivo_partituras_visuais",
+              "locked": false,
+              "axis": "x",
+              "x": 3.9,
+              "z": -21.799999999999997,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "shelf": 4,
+            "reading": 4
+          },
+          "actorIds": [
+            "academic-info-arquivo_partituras_visuais"
+          ]
+        },
+        {
+          "id": "base_torre_sul",
+          "kind": "landing",
+          "metres": [
+            40.8,
+            26
+          ],
+          "doors": [
+            {
+              "roomId": "base_torre_sul",
+              "locked": false,
+              "axis": "z",
+              "x": 0,
+              "z": -28.4,
+              "width": 5.6
+            }
+          ],
+          "objects": {
+            "rail": 2,
+            "gallery-chart": 5,
+            "gallery-plumb": 3,
+            "gallery-case": 2
+          },
+          "actorIds": [
+            "observe-base_torre_sul-gallery",
+            "academic-info-base_torre_sul",
+            "academic-link-academic-south-tower"
+          ]
+        },
+        {
+          "id": "academic-floor-7-outside-rooms",
+          "objects": {},
+          "actorIds": [
+            "academic-stairs",
+            "academic-return",
+            "academic-up",
+            "academic-door-atelie_de_runas_e_artes",
+            "academic-door-sala_de_musica_arcana_visual",
+            "academic-door-sala_de_composicao_visual",
+            "academic-door-arquivo_partituras_visuais",
+            "academic-door-base_torre_sul"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "academic-floor-8",
+      "metres": [
+        42,
+        63.15
+      ],
+      "zones": [
+        {
+          "id": "cartografia_celeste",
+          "kind": "observatory",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "cartografia_celeste",
+              "locked": false,
+              "axis": "x",
+              "x": -3.9,
+              "z": -8.6,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "telescope": 2,
+            "reading": 2,
+            "ring": 1
+          },
+          "actorIds": [
+            "academic-info-cartografia_celeste"
+          ]
+        },
+        {
+          "id": "camara_instrumentos",
+          "kind": "observatory",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "camara_instrumentos",
+              "locked": false,
+              "axis": "x",
+              "x": 3.9,
+              "z": -8.6,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "telescope": 2,
+            "reading": 2,
+            "ring": 1
+          },
+          "actorIds": [
+            "academic-info-camara_instrumentos"
+          ]
+        },
+        {
+          "id": "cartografia_rotas",
+          "kind": "study",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "cartografia_rotas",
+              "locked": false,
+              "axis": "x",
+              "x": -3.9,
+              "z": -21.799999999999997,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "reading": 4,
+            "shelf": 1
+          },
+          "actorIds": [
+            "academic-info-cartografia_rotas"
+          ]
+        },
+        {
+          "id": "observatorio_da_torre_norte",
+          "kind": "observatory",
+          "metres": [
+            40.8,
+            26
+          ],
+          "doors": [
+            {
+              "roomId": "observatorio_da_torre_norte",
+              "locked": false,
+              "axis": "z",
+              "x": 0,
+              "z": -28.4,
+              "width": 5.6
+            }
+          ],
+          "objects": {
+            "telescope": 2,
+            "reading": 2,
+            "ring": 1,
+            "gallery-orbit": 3,
+            "gallery-chart": 5,
+            "gallery-case": 2
+          },
+          "actorIds": [
+            "observe-observatorio_da_torre_norte-gallery",
+            "academic-info-observatorio_da_torre_norte",
+            "academic-link-academic-north-tower"
+          ]
+        },
+        {
+          "id": "academic-floor-8-outside-rooms",
+          "objects": {},
+          "actorIds": [
+            "academic-stairs",
+            "academic-return",
+            "academic-up",
+            "academic-door-cartografia_celeste",
+            "academic-door-camara_instrumentos",
+            "academic-door-cartografia_rotas",
+            "academic-door-observatorio_da_torre_norte"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "academic-basement",
+      "metres": [
+        42,
+        50.35
+      ],
+      "zones": [
+        {
+          "id": "cozinha_central_do_castelo",
+          "kind": "kitchen",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "cozinha_central_do_castelo",
+              "locked": false,
+              "axis": "x",
+              "x": -3.9,
+              "z": -8.6,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "counter": 2,
+            "hearth": 1
+          },
+          "actorIds": [
+            "academic-info-cozinha_central_do_castelo"
+          ]
+        },
+        {
+          "id": "subsolo_autorizado",
+          "kind": "storage",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "subsolo_autorizado",
+              "locked": false,
+              "axis": "x",
+              "x": 3.9,
+              "z": -8.6,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "shelf": 4,
+            "crate": 4
+          },
+          "actorIds": [
+            "academic-info-subsolo_autorizado"
+          ]
+        },
+        {
+          "id": "passagem_contrafortes",
+          "kind": "landing",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "passagem_contrafortes",
+              "locked": false,
+              "axis": "x",
+              "x": -3.9,
+              "z": -21.799999999999997,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "rail": 2
+          },
+          "actorIds": [
+            "academic-info-passagem_contrafortes"
+          ]
+        },
+        {
+          "id": "estacao_portais",
+          "kind": "practice",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "estacao_portais",
+              "locked": false,
+              "axis": "x",
+              "x": 3.9,
+              "z": -21.799999999999997,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "dummy": 4,
+            "ring": 1
+          },
+          "actorIds": [
+            "academic-info-estacao_portais"
+          ]
+        },
+        {
+          "id": "camara_da_primeira_luz",
+          "kind": "seal",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "camara_da_primeira_luz",
+              "locked": false,
+              "axis": "x",
+              "x": -3.9,
+              "z": -35,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "ring": 1,
+            "pedestal": 1
+          },
+          "actorIds": [
+            "academic-info-camara_da_primeira_luz"
+          ]
+        },
+        {
+          "id": "altar_dos_oito_selos",
+          "kind": "seal",
+          "metres": [
+            16.5,
+            13.2
+          ],
+          "doors": [
+            {
+              "roomId": "altar_dos_oito_selos",
+              "locked": false,
+              "axis": "x",
+              "x": 3.9,
+              "z": -35,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "ring": 1,
+            "pedestal": 1
+          },
+          "actorIds": [
+            "academic-info-altar_dos_oito_selos"
+          ]
+        },
+        {
+          "id": "academic-basement-outside-rooms",
+          "objects": {},
+          "actorIds": [
+            "academic-stairs",
+            "academic-return",
+            "academic-up",
+            "academic-door-cozinha_central_do_castelo",
+            "academic-door-subsolo_autorizado",
+            "academic-door-passagem_contrafortes",
+            "academic-door-estacao_portais",
+            "academic-door-camara_da_primeira_luz",
+            "academic-door-altar_dos_oito_selos"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "academic-library-mezzanine",
+      "metres": [
+        26,
+        49.75
+      ],
+      "zones": [
+        {
+          "id": "mezanino_leitura",
+          "kind": "mezzanine",
+          "metres": [
+            24.8,
+            39
+          ],
+          "doors": [
+            {
+              "roomId": "mezanino_leitura",
+              "locked": false,
+              "axis": "z",
+              "x": 0,
+              "z": -2,
+              "width": 5.6
+            }
+          ],
+          "objects": {
+            "shelf": 4,
+            "reading": 4,
+            "rail": 1,
+            "monumental-stack": 4,
+            "monumental-reading": 4
+          },
+          "actorIds": [
+            "academic-info-mezanino_leitura"
+          ]
+        },
+        {
+          "id": "academic-library-mezzanine-outside-rooms",
+          "objects": {},
+          "actorIds": [
+            "academic-stairs",
+            "academic-return",
+            "academic-up",
+            "academic-door-mezanino_leitura"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "academic-clock-tower",
+      "metres": [
+        26,
+        53.35
+      ],
+      "zones": [
+        {
+          "id": "vestibulo_relogio",
+          "kind": "clock",
+          "metres": [
+            8.5,
+            10.8
+          ],
+          "doors": [
+            {
+              "roomId": "vestibulo_relogio",
+              "locked": false,
+              "axis": "x",
+              "x": -3.9,
+              "z": -7.4,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "gear": 1,
+            "counter": 4
+          },
+          "actorIds": [
+            "academic-info-vestibulo_relogio"
+          ]
+        },
+        {
+          "id": "escada_manutencao_relogio",
+          "kind": "landing",
+          "metres": [
+            8.5,
+            10.8
+          ],
+          "doors": [
+            {
+              "roomId": "escada_manutencao_relogio",
+              "locked": true,
+              "axis": "x",
+              "x": 3.9,
+              "z": -7.4,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "rail": 2
+          },
+          "actorIds": []
+        },
+        {
+          "id": "terraco_do_relogio",
+          "kind": "observatory",
+          "metres": [
+            8.5,
+            10.8
+          ],
+          "doors": [
+            {
+              "roomId": "terraco_do_relogio",
+              "locked": false,
+              "axis": "x",
+              "x": -3.9,
+              "z": -18.200000000000003,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "telescope": 2,
+            "reading": 2,
+            "ring": 1
+          },
+          "actorIds": [
+            "academic-info-terraco_do_relogio"
+          ]
+        },
+        {
+          "id": "cupula_relogio",
+          "kind": "clock",
+          "metres": [
+            8.5,
+            10.8
+          ],
+          "doors": [
+            {
+              "roomId": "cupula_relogio",
+              "locked": false,
+              "axis": "x",
+              "x": 3.9,
+              "z": -18.200000000000003,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "gear": 1,
+            "counter": 4
+          },
+          "actorIds": [
+            "academic-info-cupula_relogio"
+          ]
+        },
+        {
+          "id": "mirante_fundadores",
+          "kind": "landing",
+          "metres": [
+            24.8,
+            21
+          ],
+          "doors": [
+            {
+              "roomId": "mirante_fundadores",
+              "locked": false,
+              "axis": "z",
+              "x": 0,
+              "z": -23.6,
+              "width": 5.6
+            }
+          ],
+          "objects": {
+            "rail": 2,
+            "gallery-clock": 2,
+            "gallery-case": 2,
+            "gallery-plumb": 2
+          },
+          "actorIds": [
+            "observe-mirante_fundadores-gallery",
+            "academic-info-mirante_fundadores"
+          ]
+        },
+        {
+          "id": "academic-clock-tower-outside-rooms",
+          "objects": {},
+          "actorIds": [
+            "academic-stairs",
+            "academic-return",
+            "academic-up",
+            "academic-door-vestibulo_relogio",
+            "academic-door-escada_manutencao_relogio",
+            "academic-door-terraco_do_relogio",
+            "academic-door-cupula_relogio",
+            "academic-door-mirante_fundadores"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "academic-north-tower",
+      "metres": [
+        26,
+        42.55
+      ],
+      "zones": [
+        {
+          "id": "base_torre_norte",
+          "kind": "landing",
+          "metres": [
+            8.5,
+            10.8
+          ],
+          "doors": [
+            {
+              "roomId": "base_torre_norte",
+              "locked": false,
+              "axis": "x",
+              "x": -3.9,
+              "z": -7.4,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "rail": 2
+          },
+          "actorIds": [
+            "academic-info-base_torre_norte"
+          ]
+        },
+        {
+          "id": "patamar_observacao",
+          "kind": "observatory",
+          "metres": [
+            8.5,
+            10.8
+          ],
+          "doors": [
+            {
+              "roomId": "patamar_observacao",
+              "locked": false,
+              "axis": "x",
+              "x": 3.9,
+              "z": -7.4,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "telescope": 2,
+            "reading": 2,
+            "ring": 1
+          },
+          "actorIds": [
+            "academic-info-patamar_observacao"
+          ]
+        },
+        {
+          "id": "observatorio_superior",
+          "kind": "observatory",
+          "metres": [
+            24.8,
+            21
+          ],
+          "doors": [
+            {
+              "roomId": "observatorio_superior",
+              "locked": false,
+              "axis": "z",
+              "x": 0,
+              "z": -12.8,
+              "width": 5.6
+            }
+          ],
+          "objects": {
+            "telescope": 2,
+            "reading": 2,
+            "ring": 1,
+            "gallery-chart": 4,
+            "gallery-orbit": 2
+          },
+          "actorIds": [
+            "observe-observatorio_superior-gallery",
+            "academic-info-observatorio_superior"
+          ]
+        },
+        {
+          "id": "academic-north-tower-outside-rooms",
+          "objects": {},
+          "actorIds": [
+            "academic-stairs",
+            "academic-return",
+            "academic-up",
+            "academic-door-base_torre_norte",
+            "academic-door-patamar_observacao",
+            "academic-door-observatorio_superior"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "academic-south-tower",
+      "metres": [
+        26,
+        42.55
+      ],
+      "zones": [
+        {
+          "id": "base_acesso_torre_sul",
+          "kind": "landing",
+          "metres": [
+            8.5,
+            10.8
+          ],
+          "doors": [
+            {
+              "roomId": "base_acesso_torre_sul",
+              "locked": false,
+              "axis": "x",
+              "x": -3.9,
+              "z": -7.4,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "rail": 2
+          },
+          "actorIds": [
+            "academic-info-base_acesso_torre_sul"
+          ]
+        },
+        {
+          "id": "atelie_visual_torre_sul",
+          "kind": "runes",
+          "metres": [
+            8.5,
+            10.8
+          ],
+          "doors": [
+            {
+              "roomId": "atelie_visual_torre_sul",
+              "locked": false,
+              "axis": "x",
+              "x": 3.9,
+              "z": -7.4,
+              "width": 3.05
+            }
+          ],
+          "objects": {
+            "rune": 4,
+            "rune-board": 1
+          },
+          "actorIds": [
+            "academic-info-atelie_visual_torre_sul"
+          ]
+        },
+        {
+          "id": "mirante_protegido_torre_sul",
+          "kind": "landing",
+          "metres": [
+            24.8,
+            21
+          ],
+          "doors": [
+            {
+              "roomId": "mirante_protegido_torre_sul",
+              "locked": false,
+              "axis": "z",
+              "x": 0,
+              "z": -12.8,
+              "width": 5.6
+            }
+          ],
+          "objects": {
+            "rail": 2,
+            "gallery-pigment": 2,
+            "gallery-case": 2,
+            "gallery-chart": 2
+          },
+          "actorIds": [
+            "observe-mirante_protegido_torre_sul-gallery",
+            "academic-info-mirante_protegido_torre_sul"
+          ]
+        },
+        {
+          "id": "academic-south-tower-outside-rooms",
+          "objects": {},
+          "actorIds": [
+            "academic-stairs",
+            "academic-return",
+            "academic-up",
+            "academic-door-base_acesso_torre_sul",
+            "academic-door-atelie_visual_torre_sul",
+            "academic-door-mirante_protegido_torre_sul"
+          ]
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "projeto_escala_2",
+      "name": "Escala Elementar",
+      "year": 2,
+      "width": 40,
+      "depth": 38,
+      "height": 15
+    },
+    {
+      "id": "projeto_escala_3",
+      "name": "Escala dos Encantamentos",
+      "year": 3,
+      "width": 34,
+      "depth": 42,
+      "height": 16
+    },
+    {
+      "id": "projeto_escala_4",
+      "name": "Escala das Relíquias",
+      "year": 4,
+      "width": 44,
+      "depth": 38,
+      "height": 16
+    },
+    {
+      "id": "projeto_escala_5",
+      "name": "Escala Superior",
+      "year": 5,
+      "width": 42,
+      "depth": 44,
+      "height": 18
+    },
+    {
+      "id": "projeto_escala_6",
+      "name": "Escala Transcendente",
+      "year": 6,
+      "width": 40,
+      "depth": 46,
+      "height": 22
+    },
+    {
+      "id": "projeto_escala_7",
+      "name": "Escala Arcana",
+      "year": 7,
+      "width": 70,
+      "depth": 60,
+      "height": 28
+    },
+    {
+      "id": "escala_mistica",
+      "name": "Escala Mística",
+      "year": 8,
+      "width": 54,
+      "depth": 54,
+      "height": 23
+    }
+  ],
+  "year1": {
+    "scripted": [
+      "y1_magia_01",
+      "y1_historia_01",
+      "y1_pocoes_01",
+      "y1_transfiguracao_01",
+      "y1_herbologia_01",
+      "y1_caligrafia_runica_01",
+      "y1_magia_02",
+      "y1_magia_03",
+      "y1_magia_04",
+      "y1_magia_05",
+      "y1_magia_06",
+      "y1_magia_07",
+      "y1_magia_08",
+      "y1_magia_09",
+      "y1_magia_10",
+      "y1_pocoes_02",
+      "y1_transfiguracao_02",
+      "y1_historia_02",
+      "y1_herbologia_02",
+      "y1_caligrafia_runica_02",
+      "y1_astronomia_01",
+      "y1_musica_arcana_01",
+      "y1_criaturas_intro_01",
+      "y1_caligrafia_runica_03",
+      "y1_pocoes_03",
+      "y1_transfiguracao_03",
+      "y1_historia_03",
+      "y1_herbologia_03",
+      "y1_astronomia_02",
+      "y1_musica_arcana_02",
+      "y1_criaturas_intro_02",
+      "y1_caligrafia_runica_04",
+      "y1_pocoes_04",
+      "y1_transfiguracao_04",
+      "y1_historia_04",
+      "y1_herbologia_04",
+      "y1_astronomia_03",
+      "y1_musica_arcana_03",
+      "y1_criaturas_intro_03",
+      "y1_caligrafia_runica_05",
+      "y1_pocoes_05",
+      "y1_pocoes_06",
+      "y1_pocoes_07",
+      "y1_pocoes_08",
+      "y1_pocoes_09",
+      "y1_pocoes_10",
+      "y1_pocoes_11",
+      "y1_pocoes_12",
+      "y1_pocoes_13",
+      "y1_pocoes_14",
+      "y1_magia_11",
+      "y1_magia_12",
+      "y1_magia_13",
+      "y1_magia_14",
+      "y1_magia_15",
+      "y1_historia_05",
+      "y1_historia_06",
+      "y1_historia_07",
+      "y1_historia_08",
+      "y1_historia_09",
+      "y1_historia_10",
+      "y1_historia_11",
+      "y1_historia_12",
+      "y1_historia_13",
+      "y1_historia_14",
+      "y1_musica_arcana_04",
+      "y1_musica_arcana_05",
+      "y1_musica_arcana_06",
+      "y1_musica_arcana_07",
+      "y1_musica_arcana_08",
+      "y1_criaturas_intro_04",
+      "y1_criaturas_intro_05",
+      "y1_criaturas_intro_06",
+      "y1_criaturas_intro_07",
+      "y1_criaturas_intro_08",
+      "y1_astronomia_04",
+      "y1_astronomia_05",
+      "y1_astronomia_06",
+      "y1_astronomia_07",
+      "y1_astronomia_08",
+      "y1_caligrafia_runica_06",
+      "y1_caligrafia_runica_07",
+      "y1_caligrafia_runica_08",
+      "y1_caligrafia_runica_09",
+      "y1_caligrafia_runica_10",
+      "y1_caligrafia_runica_11",
+      "y1_transfiguracao_05",
+      "y1_herbologia_05",
+      "y1_herbologia_06",
+      "y1_herbologia_07",
+      "y1_herbologia_08",
+      "y1_defesa_mistica_01",
+      "y1_defesa_mistica_02",
+      "y1_defesa_mistica_03",
+      "y1_defesa_mistica_04",
+      "y1_defesa_mistica_05",
+      "y1_defesa_mistica_06",
+      "y1_defesa_mistica_07",
+      "y1_defesa_mistica_08",
+      "y1_defesa_mistica_09",
+      "y1_defesa_mistica_10"
+    ],
+    "missing": [
+      "y1_magia_16",
+      "y1_magia_17",
+      "y1_magia_18",
+      "y1_magia_19",
+      "y1_magia_20",
+      "y1_magia_21",
+      "y1_magia_22",
+      "y1_magia_23",
+      "y1_magia_24",
+      "y1_magia_25",
+      "y1_magia_26",
+      "y1_magia_27",
+      "y1_magia_28",
+      "y1_pocoes_15",
+      "y1_pocoes_16",
+      "y1_pocoes_17",
+      "y1_pocoes_18",
+      "y1_pocoes_19",
+      "y1_pocoes_20",
+      "y1_pocoes_21",
+      "y1_pocoes_22",
+      "y1_pocoes_23",
+      "y1_pocoes_24",
+      "y1_pocoes_25",
+      "y1_pocoes_26",
+      "y1_pocoes_27",
+      "y1_pocoes_28",
+      "y1_transfiguracao_06",
+      "y1_transfiguracao_07",
+      "y1_transfiguracao_08",
+      "y1_transfiguracao_09",
+      "y1_transfiguracao_10",
+      "y1_transfiguracao_11",
+      "y1_transfiguracao_12",
+      "y1_transfiguracao_13",
+      "y1_transfiguracao_14",
+      "y1_transfiguracao_15",
+      "y1_transfiguracao_16",
+      "y1_transfiguracao_17",
+      "y1_transfiguracao_18",
+      "y1_transfiguracao_19",
+      "y1_transfiguracao_20",
+      "y1_transfiguracao_21",
+      "y1_transfiguracao_22",
+      "y1_transfiguracao_23",
+      "y1_transfiguracao_24",
+      "y1_transfiguracao_25",
+      "y1_transfiguracao_26",
+      "y1_transfiguracao_27",
+      "y1_transfiguracao_28",
+      "y1_historia_15",
+      "y1_historia_16",
+      "y1_historia_17",
+      "y1_historia_18",
+      "y1_historia_19",
+      "y1_historia_20",
+      "y1_historia_21",
+      "y1_historia_22",
+      "y1_historia_23",
+      "y1_historia_24",
+      "y1_historia_25",
+      "y1_historia_26",
+      "y1_historia_27",
+      "y1_historia_28",
+      "y1_herbologia_09",
+      "y1_herbologia_10",
+      "y1_herbologia_11",
+      "y1_herbologia_12",
+      "y1_herbologia_13",
+      "y1_herbologia_14",
+      "y1_herbologia_15",
+      "y1_herbologia_16",
+      "y1_herbologia_17",
+      "y1_herbologia_18",
+      "y1_herbologia_19",
+      "y1_herbologia_20",
+      "y1_herbologia_21",
+      "y1_herbologia_22",
+      "y1_herbologia_23",
+      "y1_herbologia_24",
+      "y1_herbologia_25",
+      "y1_herbologia_26",
+      "y1_herbologia_27",
+      "y1_herbologia_28",
+      "y1_astronomia_09",
+      "y1_astronomia_10",
+      "y1_astronomia_11",
+      "y1_astronomia_12",
+      "y1_astronomia_13",
+      "y1_astronomia_14",
+      "y1_astronomia_15",
+      "y1_astronomia_16",
+      "y1_astronomia_17",
+      "y1_astronomia_18",
+      "y1_astronomia_19",
+      "y1_astronomia_20",
+      "y1_astronomia_21",
+      "y1_astronomia_22",
+      "y1_astronomia_23",
+      "y1_astronomia_24",
+      "y1_astronomia_25",
+      "y1_astronomia_26",
+      "y1_astronomia_27",
+      "y1_astronomia_28",
+      "y1_musica_arcana_09",
+      "y1_musica_arcana_10",
+      "y1_musica_arcana_11",
+      "y1_musica_arcana_12",
+      "y1_musica_arcana_13",
+      "y1_musica_arcana_14",
+      "y1_musica_arcana_15",
+      "y1_musica_arcana_16",
+      "y1_musica_arcana_17",
+      "y1_musica_arcana_18",
+      "y1_musica_arcana_19",
+      "y1_musica_arcana_20",
+      "y1_musica_arcana_21",
+      "y1_musica_arcana_22",
+      "y1_musica_arcana_23",
+      "y1_musica_arcana_24",
+      "y1_musica_arcana_25",
+      "y1_musica_arcana_26",
+      "y1_musica_arcana_27",
+      "y1_musica_arcana_28",
+      "y1_criaturas_intro_09",
+      "y1_criaturas_intro_10",
+      "y1_criaturas_intro_11",
+      "y1_criaturas_intro_12",
+      "y1_criaturas_intro_13",
+      "y1_criaturas_intro_14",
+      "y1_criaturas_intro_15",
+      "y1_criaturas_intro_16",
+      "y1_criaturas_intro_17",
+      "y1_criaturas_intro_18",
+      "y1_criaturas_intro_19",
+      "y1_criaturas_intro_20",
+      "y1_criaturas_intro_21",
+      "y1_criaturas_intro_22",
+      "y1_criaturas_intro_23",
+      "y1_criaturas_intro_24",
+      "y1_criaturas_intro_25",
+      "y1_criaturas_intro_26",
+      "y1_criaturas_intro_27",
+      "y1_criaturas_intro_28",
+      "y1_caligrafia_runica_12",
+      "y1_caligrafia_runica_13",
+      "y1_caligrafia_runica_14",
+      "y1_caligrafia_runica_15",
+      "y1_caligrafia_runica_16",
+      "y1_caligrafia_runica_17",
+      "y1_caligrafia_runica_18",
+      "y1_caligrafia_runica_19",
+      "y1_caligrafia_runica_20",
+      "y1_caligrafia_runica_21",
+      "y1_caligrafia_runica_22",
+      "y1_caligrafia_runica_23",
+      "y1_caligrafia_runica_24",
+      "y1_caligrafia_runica_25",
+      "y1_caligrafia_runica_26",
+      "y1_caligrafia_runica_27",
+      "y1_caligrafia_runica_28",
+      "y1_defesa_mistica_11",
+      "y1_defesa_mistica_12",
+      "y1_defesa_mistica_13",
+      "y1_defesa_mistica_14",
+      "y1_defesa_mistica_15",
+      "y1_defesa_mistica_16",
+      "y1_defesa_mistica_17",
+      "y1_defesa_mistica_18",
+      "y1_defesa_mistica_19",
+      "y1_defesa_mistica_20",
+      "y1_defesa_mistica_21",
+      "y1_defesa_mistica_22",
+      "y1_defesa_mistica_23",
+      "y1_defesa_mistica_24",
+      "y1_defesa_mistica_25",
+      "y1_defesa_mistica_26",
+      "y1_defesa_mistica_27",
+      "y1_defesa_mistica_28"
+    ]
+  }
+}

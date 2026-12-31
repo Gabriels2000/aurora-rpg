@@ -13,7 +13,7 @@ import {waitMovementReady} from "./movement-ready.mjs";
 import {drawGesture} from "./lesson-test-actions.mjs";
 const url=process.env.AURORA_PREVIEW_URL||"http://127.0.0.1:4199",out=process.env.AURORA_CAPTURE_DIR||"/tmp/aurora-library-dissipatio";await mkdir(out,{recursive:true});
 const f=trailFixture(),story=structuredClone(f.story),wallet=f.wallet;
-for(const l of LESSONS.filter(l=>l.subjectId==="defesa_mistica"))for(const s of l.stages)for(const id of s.type==="dialogue"?["continue"]:s.type==="sequence"?s.order:[s.correct]){const r=fixtureAction(story.lessonProgress,l.id,{type:s.type==="dialogue"?"continue":"select",id});assert(r.ok,r.message);story.lessonProgress=r.progress;}
+for(const l of LESSONS.filter(l=>l.subjectId==="defesa_mistica"&&Number(l.id.split("_").at(-1))<=14))for(const s of l.stages)for(const id of s.type==="dialogue"?["continue"]:s.type==="sequence"?s.order:[s.correct]){const r=fixtureAction(story.lessonProgress,l.id,{type:s.type==="dialogue"?"continue":"select",id});assert(r.ok,r.message);story.lessonProgress=r.progress;}
 const plan=academicPlan(DISSIPATIO_LIBRARY_SECTOR,academicStateFromSave(story,wallet)),blocked=(x,z)=>academicBlocked(plan.id,x,z,plan),layout=dissipatioLibraryLayout(plan,blocked);assert(layout);
 const a=layout.actor;const spawn=[[1.4,0],[-1.4,0],[0,1.4],[0,-1.4]].map(([x,z])=>({x:a.x+x,z:a.z+z})).find(b=>Array.from({length:15},(_,i)=>i/14).every(t=>!blocked(b.x+(a.x-b.x)*t,b.z+(a.z-b.z)*t)));assert(spawn);
 const browser=await chromium.launch({headless:true,executablePath:process.env.AURORA_CHROMIUM_PATH||"/tmp/chromium",args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--disable-background-timer-throttling"]});

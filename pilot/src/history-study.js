@@ -38,7 +38,7 @@ const safeCopy=r=>({version:1,observed:HISTORY_STUDY_IDS.map((_,i)=>r.observed[i
 const count=m=>(m&1?1:0)+(m&2?1:0)+(m&4?1:0);
 export function validHistoryStudy(r,records={}){
  const newMastery=HISTORY_STUDY_IDS.slice(3).every((id,i)=>(records[id]?.stage??0)<8||r?.verified?.[i+3]===true);
- return newMastery&&(r===undefined||!!r&&typeof r==="object"&&!Array.isArray(r)&&Object.keys(r).length===4&&r.version===1&&Array.isArray(r.observed)&&[3,5,9,HISTORY_STUDY_IDS.length].includes(r.observed.length)&&Array.isArray(r.verified)&&r.verified.length===r.observed.length&&r.observed.every((m,i)=>Number.isInteger(m)&&m>=0&&m<=7&&typeof r.verified[i]==="boolean"&&(!r.verified[i]||m===7)&&(!m||records[HISTORY_STUDY_IDS[i]]?.stage>=3))&&Number.isInteger(r.mistakes)&&r.mistakes>=0&&r.mistakes<=9999);
+ return newMastery&&(r===undefined||!!r&&typeof r==="object"&&!Array.isArray(r)&&Object.keys(r).length===4&&r.version===1&&Array.isArray(r.observed)&&[3,5,9,13,19,HISTORY_STUDY_IDS.length].includes(r.observed.length)&&Array.isArray(r.verified)&&r.verified.length===r.observed.length&&r.observed.every((m,i)=>Number.isInteger(m)&&m>=0&&m<=7&&typeof r.verified[i]==="boolean"&&(!r.verified[i]||m===7)&&(!m||records[HISTORY_STUDY_IDS[i]]?.stage>=3))&&Number.isInteger(r.mistakes)&&r.mistakes>=0&&r.mistakes<=9999);
 }
 export const historyStudyAuthorized=(p,events)=>validHistoryStudy(p?.historyStudy,p?.records)&&(p?.historyStudy===undefined||events?.includes("orientation-first-year")===true);
 export function historyStudyView(progress,id){

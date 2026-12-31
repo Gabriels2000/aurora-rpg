@@ -1,3 +1,4 @@
+import {selectCampaignMission} from "./test-paged-ui-helpers.mjs";
 // Authorized prior Chapter 4 checkpoint. All portrait objectives are
 // completed via actual player movement, dialogue controls and portable save.
 import assert from "node:assert/strict";
@@ -38,9 +39,8 @@ try{
  await p.addInitScript(({story,wallet,position})=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify(position));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify(story));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify(wallet));},f);
  await p.goto(url,{waitUntil:"domcontentloaded"});await ready();
  assert(!(await saved()).narrativeProgress.portraitAccounts);
- if(!(await p.locator('#narrativePanel [data-open-narrative]').isVisible()))await p.locator("#missions").tap();await p.locator('#narrativePanel [data-open-narrative]').tap();
- const chapter=p.locator('details[data-chapter-id="y1_ch04"]');if(await chapter.getAttribute("open")===null)await chapter.locator("summary").tap();
- await p.locator('[data-campaign-focus="'+PORTRAIT_MISSION+'"]').tap();await p.locator("#narrativeClose").tap();if(await p.locator("#storyToggle").getAttribute("aria-expanded")==="true")await p.locator("#storyToggle").tap();await waitMovementReady(p);
+ await p.locator("#missions").tap();await p.locator("#narrativeDialog[open]").waitFor({state:"visible"});
+ await selectCampaignMission(p,"y1_ch04",PORTRAIT_MISSION);await p.locator("#narrativeClose").tap();if(await p.locator("#storyToggle").getAttribute("aria-expanded")==="true")await p.locator("#storyToggle").tap();await waitMovementReady(p);
  assert.equal((await saved()).campaignProgress.focus,PORTRAIT_MISSION);
  // Flexible order: second actual frame, then first.
  await walk(bActor.x,bActor.z,.18);await act(bActor.id);assert.equal((await saved()).narrativeProgress.portraitAccounts.heard.length,1);steps.push("second-frame");await shot("01-segunda-moldura");await close();

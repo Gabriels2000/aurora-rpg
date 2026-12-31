@@ -12,6 +12,13 @@ const page=await browser.newPage({viewport:{width:640,height:360}});observe(page
  await page.addInitScript(()=>{localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"hall",x:0,z:-47}));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({version:1,questStep:6,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],registration:5,actionDay:2,arrivalDayClosed:true}));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]}));});
 await ready(page);
 await page.waitForFunction(()=>window.__auroraDebug?.room==='hall'&&window.__auroraDebug.frameCount>8,null,{timeout:90000});
+// Read actual thin-instance matrices, not a simulated point grid. The
+// detail pair shares matrices, so de-duplicate all enabled model LODs.
+const central=await page.evaluate(()=>{const scene=window.__auroraDebug.camera.getScene(),byPoint=new Map();for(const m of scene.meshes){if(!m.name.startsWith("Velas flutuantes")||!m.isEnabled())continue;for(const matrix of m.thinInstanceGetWorldMatrices().slice(0,m.thinInstanceCount)){const p=matrix.getTranslation();if(Math.abs(p.x)<=14.6&&p.z<-31.8)byPoint.set(p.x.toFixed(1)+":"+p.z.toFixed(1),{x:p.x,y:p.y,z:p.z});}}return [...byPoint.values()];});
+assert.equal(central.length,8);for(const z of [-34,-38,-42,-46])assert.deepEqual(central.filter(p=>p.z===z).map(p=>p.x).sort((a,b)=>a-b),[-11,11]);
+assert(central.every(p=>p.y>3.8&&p.y<4.2&&Math.abs(p.x)>10.25&&p.z>-49.15));
+console.log("ATRIUM_ACTUAL_RENDERED_CANDLES_CLEAR_AXIS",central);
+
 async function capture(label){
 const [data,t]=await page.evaluate(async()=>{
 const d=window.__auroraDebug,s=d.camera.getScene(),e=s.getEngine();

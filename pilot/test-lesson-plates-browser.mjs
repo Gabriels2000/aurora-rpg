@@ -1,3 +1,5 @@
+import {openPresentLesson} from "./teaching-test-helpers.mjs";
+import {revealGrimoireText} from "./test-paged-ui-helpers.mjs";
 import {transfigurationAcademicAccess} from "./test-transfiguration-lab-fixture.mjs";
 import {astronomyAcademicAccess} from "./test-astronomy-fixture.mjs";
 import {potionAcademicAccess} from "./test-potion-lab-fixture.mjs";
@@ -16,12 +18,12 @@ const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:tru
 const ready=async p=>p.waitForFunction(()=>window.__auroraDebug?.room==="hall"&&window.__auroraAssetStatus?.().metadataLoaded&&!window.__auroraDebug.paused,{},{timeout:90000});
 const snapshot=p=>p.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")));
 const tap=(p,id)=>tapLessonAction(p,id);
-const open=async(p,id)=>{await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();await tap(p,id);};
+const open=openPresentLesson;
 try{
  const p=await ctx.newPage();p.on("pageerror",e=>errors.push(e.message));
  await p.addInitScript(({prior,access})=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"hall",x:0,z:-15.7}));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify({version:1,questStep:6,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],registration:5,actionDay:2,actionBlockIndex:0,arrivalDayClosed:true,lessonProgress:prior,academicAccess:access}));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]}));},{prior,access:astronomyAcademicAccess(transfigurationAcademicAccess(potionAcademicAccess))});
  await p.goto(url,{waitUntil:"domcontentloaded"});await ready(p);
- await p.locator("#todayToggle").tap();await p.locator("#lessonOpen").tap();
+ await p.locator("#todayToggle").tap();await p.locator("[data-today-scope=lessons]").tap();await p.locator("#lessonOpen").tap();
  assert.equal(await p.locator("[data-lesson-id]").count(),LESSONS.length);
  await p.locator("#lessonSubjectFilter").selectOption("astronomia");assert.equal(await p.locator("[data-lesson-id]").count(),LESSONS.filter(l=>l.subjectId==="astronomia").length);
  await p.locator("#lessonStateFilter").selectOption("available");assert.equal(await p.locator("[data-lesson-id]").count(),1);
@@ -30,8 +32,8 @@ try{
  await p.locator("#lessonSearch").fill("");await p.locator("#lessonSubjectFilter").selectOption("all");await p.locator("#lessonStateFilter").selectOption("all");
  await p.locator("#lessonDialog .lesson-close").first().tap();await p.locator("#todayClose").tap();
  console.log("LESSON_SUBJECT_STATUS_AND_ACCENT_INSENSITIVE_SEARCH_PASS");
- let first=true;for(const l of Y1_PLATE_LESSONS){
-  if(first){await open(p,l.id);first=false;}else{await tap(p,"back");await tap(p,l.id);}
+ for(const l of Y1_PLATE_LESSONS){
+  await open(p,l.id);
   for(const [n,s] of l.stages.entries()){
    await p.waitForFunction(n=>document.querySelector("#lessonBody [data-stage]")?.dataset.stage===String(n),n);
    if(n===7&&l.id==="y1_astronomia_03"){assert(await p.locator("[data-physical-requirement=astronomy]").isVisible());break;}
@@ -48,7 +50,7 @@ try{
     await tap(p,id);
     if(l.id==="y1_musica_arcana_03"&&n===4&&i===0){
      assert.equal((await snapshot(p)).lessonProgress.records[l.id].step,1);
-     await p.reload({waitUntil:"domcontentloaded"});await ready(p);await open(p,l.id);assert.equal(await p.locator(".lesson-plate").getAttribute("data-step"),"1");
+     await p.reload({waitUntil:"domcontentloaded"});await open(p,l.id);assert.equal(await p.locator(".lesson-plate").getAttribute("data-step"),"1");
      await p.setViewportSize({width:320,height:568});assert(await p.locator(".lesson-plate-svg").isVisible());
      assert(await p.evaluate(()=>document.querySelector("#lessonDialog").scrollWidth<=document.querySelector("#lessonDialog").clientWidth+2));
      await p.setViewportSize({width:844,height:390});assert(await p.locator(".lesson-plate-svg").isVisible());await p.setViewportSize({width:390,height:844});
@@ -60,6 +62,6 @@ try{
  }
  assert.equal(Object.keys((await snapshot(p)).lessonProgress.records).length,Object.keys(prior.records).length+Y1_PLATE_LESSONS.length);
  await p.locator("#lessonDialog .lesson-close").first().tap();await p.locator("#compass").tap();
- await p.locator('[data-grim-tab="lessons"]').tap();assert((await p.locator("#bookPages").innerText()).includes("Thal: terra"));await p.locator("#bookClose").tap();
+ await p.locator('[data-grim-tab="lessons"]').tap();await p.locator(".grim-search-input").fill("Thal: terra");assert((await revealGrimoireText(p,"Thal: terra")).includes("Thal: terra"));await p.locator("#bookClose").tap();
  assert.deepEqual(errors,[]);console.log("YEAR1_MENU_LESSONS_REAL_PLATES_WRONG_ANSWER_RESUME_MOBILE_PASS",useWebKit?"WebKit":"Chromium");
 }finally{await browser.close();}

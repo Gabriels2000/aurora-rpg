@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {NullEngine,Scene,TransformNode,Vector3} from "@babylonjs/core";
+import {NullEngine,Scene,TransformNode,Vector3,VertexBuffer} from "@babylonjs/core";
 import {academicPlan,academicBlocked,academicLocation} from "./src/academic-sectors.js";
 import {academicStateFromSave,grantAcademicAccess,emptyAcademicAccess} from "./src/academic-access.js";
 import {bookTrialLayout,createBookTrial,mountBookTrial,BOOK_DAMAGE,BOOK_RESISTANCE,bookTrialEligible,bookTrialCoherent} from "./src/lote8-book-trial.js";
@@ -28,7 +28,9 @@ assert.equal(hp.hp,100-BOOK_DAMAGE);assert.equal(hits,1);assert(!applyCommittedG
 trial.cancel();assert(trial.start(layout.actor,true));trial.update(center,.05);for(let i=0;i<20&&trial.snapshot().phase!=="warning";i++)trial.update(center,.05);
 for(let i=0;i<60&&trial.snapshot().phase!=="recover";i++)trial.update(side,.05);
 assert.equal(trial.snapshot().hitResult,"evaded");assert.equal(hits,1);
-const e=new NullEngine(),s=new Scene(e),root=new TransformNode("trial",s),real=mountBookTrial(s,root,layout,{blocked,onHit:hit});assert(real.start(layout.actor,true));real.update(center,.05);assert.equal(real.snapshot().phase,"approach");
+const e=new NullEngine(),s=new Scene(e),root=new TransformNode("trial",s),real=mountBookTrial(s,root,layout,{blocked,onHit:hit});assert(real.start(layout.actor,true));const art=s.meshes.filter(m=>m.parent?.name?.startsWith("Livro · folha"));assert.equal(art.length,2);
+for(const m of art){const c=m.getVerticesData(VertexBuffer.ColorKind),colors=new Set();for(let i=0;i<c.length;i+=4)colors.add(c.slice(i,i+3).join(","));assert(colors.size>20);assert(m.getVerticesData(VertexBuffer.NormalKind).every(Number.isFinite));assert(!m.isPickable);}
+assert.equal(s.textures.length,0);real.update(center,.05);assert.equal(real.snapshot().phase,"approach");
 const state={registered:true,spellUnlocked:true,accessEvents:access.events,lessonProgress:progress,spellPractice:practice};let record;
 for(let i=0;i<BOOK_RESISTANCE;i++){
  assert(!real.prepareCast(center,"motus",true).changed);assert(!real.prepareCast(center,"ventus",false).changed);assert(!real.prepareCast(layout.actor,"ventus",true).changed);
@@ -38,6 +40,7 @@ for(let i=0;i<BOOK_RESISTANCE;i++){
  assert(real.commitCast(r));assert(!real.commitCast(r));record=r.record;assert.equal(real.snapshot().visualRemaining,BOOK_RESISTANCE-i);
  real.syncImpact({active:true,variant:"ventus",phase:"release"});assert.equal(real.snapshot().visualRemaining,BOOK_RESISTANCE-i);
  real.syncImpact({active:true,variant:"ventus",phase:"response"});assert.equal(real.snapshot().visualRemaining,BOOK_RESISTANCE-i-1);
+ if(i===0){const anchor=real.targetActor().target;for(let j=0;j<5;j++)real.update(center,.05);assert(s.getTransformNodeByName("Livro · eixo articulado").rotation.x<-.08);assert.deepEqual(real.targetActor().target,anchor,"Visual recoil must not move the actual impact anchor");}
 }
 assert.equal(real.snapshot().phase,"complete");assert(!real.start(layout.actor,true,record));assert.equal(record.remaining,0);
 assert(bookTrialCoherent(record,practice,facts));assert(!bookTrialCoherent(record,undefined,facts));

@@ -108,3 +108,76 @@ DEFENSE_LESSONS_Y1.push(
  choice("Aplicação prática","Qual é o limite da barreira demonstrada?",[opt("local","O próprio aparelho de treino.","Correto: nenhum escudo pessoal ou feitiço foi concedido."),opt("door","Abrir uma porta do castelo.","A prática não altera permissões."),opt("combat","Usar em duelos livres.","Duelo não foi autorizado.")],"local")
  ])
 );
+const practiceChoices=(question,correct,wrong1,wrong2)=>choice("Prática acompanhada",question,[opt("wrong-one",wrong1,"Reveja o objeto e a autorização."),opt("verified",correct,"A prática física confirmou a escolha."),opt("wrong-two",wrong2,"Aplique somente a técnica já ensinada.")],"verified");
+const individual=(question,correct,wrong1,wrong2)=>choice("Exercício individual",question,[opt("wrong-one",wrong1,"Observe novamente o modelo."),opt("wrong-two",wrong2,"O resultado não corresponde ao exercício."),opt("verified",correct,"A segunda ação física foi verificada.")],"verified");
+const finalCheck=(question,correct,wrong1,wrong2)=>choice("Aplicação prática",question,[opt("verified",correct,"Conferência física registrada."),opt("wrong-one",wrong1,"O resultado precisa ser conferido."),opt("wrong-two",wrong2,"Não há autorização adicional.")],"verified");
+export const DEFENSE_LATER_LESSONS=[
+ continuation("y1_defesa_mistica_11","Desvio de efeitos em objetos","y1_defesa_mistica_10",[
+ line("Preparação","Voss preparou dois aparelhos isolados. Hoje um pulso didático chega ao contorno de guarda e muda sua trajetória para o lado."),
+ line("Introdução","Desviar não é dissipar: você ainda deve conseguir observar a emissão após o desvio. Use a guarda inicial estudada, apenas no modelo autorizado."),
+ line("Demonstração","A placa A permite o traçado guiado. A placa C exige o mesmo gesto sem guia. Os cristais continuarão visíveis, afastados do eixo central."),
+ practiceChoices("Qual resultado distingue o desvio da dissipação?","A emissão permanece, com trajetória alterada.","A emissão desaparece.","O objeto perde a matéria."),
+ individual("Qual limite deve ser mantido na segunda placa?","Repetir a guarda local no suporte autorizado.","Conjurar contra o colega.","Ampliar o efeito por todo o recinto."),
+ line("Correção e feedback","Compare o caminho dos dois cristais; nenhum outro objeto mudou."),
+ line("Registro no guia","Recue à marca C. Aguardar a trajetória terminar é parte da conferência."),
+ finalCheck("O efeito ainda está presente. O que conclui?","O desvio mudou a posição final, sem eliminar o pulso.","Houve dissipação.","O aluno recebeu uma nova magia.")
+ ]),
+ continuation("y1_defesa_mistica_12","Proteção de um objeto autorizado","y1_defesa_mistica_11",[
+ line("Preparação","Voss preparou a emissão de referência A e o objeto C. Apenas C receberá proteção."),
+ line("Introdução","A proteção do objeto preserva a manifestação didática. Selecione a ficha pela função, não pela força."),
+ line("Demonstração","Examine a referência A e selecione a ficha compatível. Vá até C e trace o contorno fechado já estudado. Compare depois da estabilização."),
+ practiceChoices("Qual característica deve manter o objeto?","A emissão intacta, agora protegida pelo contorno.","Eliminar toda a emissão.","Amplificar a emissão."),
+ individual("Que demonstração confirma a proteção?","O contorno fecha sem apagar o cristal.","A emissão muda para outro suporte.","Todos os objetos são protegidos."),
+ line("Correção e feedback","A seleção correta não é conjuração: o contorno verificado completou a segunda parte."),
+ line("Registro no guia","Retorne à posição segura C e confirme o estado físico."),
+ finalCheck("A proteção é válida em qual alcance?","Apenas neste objeto autorizado.","Em todos os colegas.","Em qualquer porta fechada.")
+ ]),
+ continuation("y1_defesa_mistica_13","Recuperação após falha","y1_defesa_mistica_12",[
+ line("Preparação","Voss preparou uma demonstração incompleta, não uma falha atribuída ao aluno. Observe o pulso que precisa ser interrompido."),
+ line("Introdução","Uma tentativa errada pode ser interrompida sem insistência nem punição de vida. Reavalie a pista antes de repetir."),
+ line("Demonstração","Na placa A, interrompa a emissão de teste; o cristal se recolhe. Releia a pista do contorno fechado e ensaie novamente. Confira o estado na marca A."),
+ practiceChoices("Qual é a primeira ação em uma tentativa que não estabiliza?","Interromper e observar a referência.","Insistir até descarregar tudo.","Aumentar a potência."),
+ individual("Como a recuperação é comprovada?","Refazer a guarda conforme a referência, após interromper.","Repetir sem examinar.","Abandonar a posição autorizada."),
+ line("Correção e feedback","O erro de um gesto não altera o modelo. A nova execução correta restabelece o objeto."),
+ line("Registro no guia","Confira o contorno após a tentativa concluída e recue."),
+ finalCheck("Após falhar, o que foi recuperado?","O controle no modelo, sem perda de vida.","Um novo escudo pessoal.","Acesso a técnicas de outros anos.")
+ ]),
+ continuation("y1_defesa_mistica_14","Desafio do primeiro semestre","y1_defesa_mistica_13",[
+ line("Preparação","Voss: este circuito é treino de fechamento do semestre, não uma avaliação formal nem um duelo."),
+ line("Introdução","Reúna somente técnicas já verificadas: contorno de proteção, guarda de desvio e observação a partir da marca."),
+ line("Demonstração","Proteja o aparelho A sem guia; depois desvie o pulso C sem guia. Confira ambos no final. Os objetos permanecem distintos."),
+ practiceChoices("Qual resultado deve permanecer na estação A?","O cristal intacto dentro do contorno verificado.","A emissão extinta.","A proteção do aluno."),
+ individual("Qual resultado deve permanecer em C?","O pulso desviado lateralmente, ainda visível.","Um novo ataque.","A eliminação de todas as emissões."),
+ line("Correção e feedback","Distinguir proteção e desvio no mesmo circuito demonstra aplicação dos fundamentos."),
+ line("Registro no guia","Retorne à marca C, confira as duas respostas e finalize a prática."),
+ finalCheck("O circuito concluiu qual etapa?","Treino das competências do primeiro semestre.","Uma licença para técnicas futuras.","A avaliação semestral de nota.")
+ ])
+];
+
+// Semester two: the curriculum titles and prerequisite chain are canonical.
+const s2Topics=[
+ ["Identificação da origem de um efeito","Observe A e a manifestação B; compare da marca C.","A fonte alimenta o fenômeno; o brilho é a manifestação.","O brilho é a fonte.","O efeito e a fonte são iguais.","Compare o resultado sem conjurar."],
+ ["Neutralização de pulsos místicos","Desvie A e interrompa somente C, mantendo B intacto.","A trajetória muda sem eliminar a emissão.","Todos os objetos devem desaparecer.","Aumente a intensidade do pulso.","Interrompa somente o pulso isolado."],
+ ["Dissipação de efeitos persistentes","Identifique o eco A e reproduza Dissipatio Minor no aparelho isolado.","O eco residual pode ser encerrado sem alterar a fonte.","Amplifique a emissão.","Use a mesma proteção para todas as placas.","Conferir a ausência do eco e o suporte preservado."],
+ ["Reversão de encantamentos didáticos","Escolha a restauração e acione a placa de reversão C; compare a referência.","A reversão devolve o modelo ao estado inicial.","Troque o modelo por outro.","Abra um artefato secreto.","Compare a posição original e a atual."],
+ ["Estabilização de mecanismos","Identifique a peça desalinhada A; ajuste e confira de longe.","O ajuste cessa quando o repouso é estável.","Force o suporte até deslocá-lo.","Amplie a emissão.","Observe o repouso do mecanismo."],
+ ["Custodia Minor, conforme seus pré-requisitos","Identifique a placa C, reproduza o gesto canônico de Custodia Minor e confira.","A película protege apenas a placa autorizada.","A proteção concede invulnerabilidade.","Proteja todos os colegas.","Aguardar a película e verificar seu alcance."],
+ ["Defesa contra impulsos de ar","Reconheça Ventus, desvie a emissão C com a guarda já aprendida.","O pulso é desviado sem contra-ataque.","Aumentar o pulso.","Conjurar contra o colega.","Confira a trajetória lateral."],
+ ["Proteção e movimentação de objetos","Proteja C, escolha Motus para a ficha A e confira a marca.","Somente a ficha autorizada percorre o trajeto curto.","Mover todos os objetos.","Ignorar o contorno de proteção.","Confirme o destino e a referência intacta."],
+ ["Contramedidas a ilusões simples","Identifique os sinais de base, selecione leitura Clarus e desfaça a projeção A no modelo.","A referência real fica preservada.","Destruir a fonte.","Aumentar a projeção.","Observe o suporte após o desaparecimento da representação."],
+ ["Defesa em equipe e cooperação","Com um colega presente, distribua observação e guarda local, sem atacar ninguém.","O colega observa e avisa; o aluno atua apenas no painel.","Conjurar contra o colega.","Dispensar o observador.","Confirme a guarda e a participação do colega."],
+ ["Enigmas de proteção em circuitos","Leia A, proteja C e percorra a marca de verificação B.","O contorno responde apenas na estação autorizada.","Desbloquear áreas interditadas.","Ignorar os sinais.","Confira o indicador de conclusão do modelo."],
+ ["Combinação de conhecimentos anteriores","Selecione proteção e estabilização, reproduza o contorno e confirme o ajuste.","Combinar competências conhecidas de maneira proporcional.","Inventar um feitiço novo.","Maximizar a força em todas as placas.","Confira a estabilidade do mecanismo."],
+ ["Simulação supervisionada na Sala de Defesa","Interrompa um pulso A, restaure o modelo C e verifique.","A sessão é controlada, reversível e restrita à maquete.","Vencer o professor em combate.","Continuar após detectar erro.","Confirme o retorno seguro."],
+ ["Desafio integrado de encerramento","Leia B, desvie A, recue para C; corrija qualquer gesto inválido.","Leitura, defesa e recuperação de erro preservam o recinto.","Obter poder ofensivo adicional.","Ignorar uma falha.","Confirme o resultado de encerramento."]
+];
+export const DEFENSE_S2_LESSONS=s2Topics.map(([title,brief,correct,w1,w2,verify],i)=>continuation("y1_defesa_mistica_"+(15+i),title,i===5?["y1_defesa_mistica_19","y1_magia_14"]:i===6?["y1_defesa_mistica_20","y1_magia_07"]:i===7?["y1_defesa_mistica_21","y1_magia_08"]:"y1_defesa_mistica_"+(14+i),[
+ line("Preparação","Voss: segundo semestre, após a avaliação anterior. "+title+"."),
+ line("Introdução","Observe a placa e a marca autorizadas; nenhuma técnica cria um novo poder nesta disciplina."),
+ line("Demonstração",brief),
+ practiceChoices("Quais são a função e o limite do procedimento?",correct,w1,w2),
+ individual("Qual ação corresponde à segunda estação?",brief,"Intervir em todos os objetos.","Ignorar o aparelho indicado."),
+ line("Correção e feedback","Compare o resultado material com a referência sem ampliar o efeito."),
+ line("Registro no guia",verify),
+ finalCheck("O que confirma a conclusão desta aula?",verify,"Sair sem conferir.","Receber um novo poder pessoal.")
+]));

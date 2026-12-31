@@ -62,19 +62,20 @@ export function updateMasterAtlas(dialog,options){
   summary.style.cssText="font-size:12px;margin:6px 0;color:#c1d2ce";section.append(summary);
   const hint=elem("p","Diagrama esquemático; não representa distâncias externas. Toque em um setor para consultar sua planta; não há viagem rápida.");
   hint.style.cssText="font-size:11px;color:#d4c4a2";section.append(hint);
-  const vertical=mountLote8VerticalAtlas(dialog,master,{records:options.atlasDiscoveryRecords??[],selectSector:id=>dialog.querySelector("[data-map-sector='"+id+"']")?.click()});
+  const choose=id=>{if(typeof options.selectSector==="function")options.selectSector(id);else dialog.querySelector("[data-map-sector='"+id+"']")?.click();};
+  const vertical=mountLote8VerticalAtlas(dialog,master,{records:options.atlasDiscoveryRecords??[],selectSector:choose});
   section.append(vertical.section);
   const classicElevation=elem("details");classicElevation.append(elem("summary","Elevação esquemática anterior"),elevation(master));section.append(classicElevation);
   const grid=elem("div");grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:6px";
   const floors=master.sectors.filter(s=>s.kind==="floor").sort((a,b)=>b.level-a.level);
-  const groups=[["Níveis principais",floors],["Torres, mezanino e subsolo",master.sectors.filter(s=>s.kind==="annex")],["Residências e exterior",master.sectors.filter(s=>s.kind==="residence"||s.kind==="exterior"||s.kind==="ceremony")]];
+  const groups=[["Níveis principais",floors],["Torres, mezanino e subsolo",master.sectors.filter(s=>s.kind==="annex")],["Residências e exterior",master.sectors.filter(s=>s.kind==="residence"||s.kind==="exterior"||s.kind==="ceremony")],["Pontes aéreas",master.sectors.filter(s=>s.kind==="bridge")]];
   for(const [name,sectors] of groups){
     const heading=elem("h3",name);heading.style.cssText="grid-column:1/-1;color:#e2c28d;font:600 12px Georgia;margin:8px 0 0";grid.append(heading);
     for(const s of sectors){
       const b=elem("button");b.type="button";b.dataset.masterSector=s.id;b.style.cssText="text-align:left;min-height:44px;overflow-wrap:break-word;line-height:1.3;font-size:12px;padding:8px;"+(s.status==="accessible"?"border-color:#9ac8af":"border-color:#786e61;background:#293343");
       b.append(elem("span",s.label),elem("small",(s.status==="accessible"?"Aberto":s.id==="ceremony-selection"&&options.ceremonyCompleted?"Cerimônia concluída":"Selado")+(s.id===master.currentSector?" · Você está aqui":"")));
       b.lastChild.style.cssText="display:block;margin-top:3px;font-size:10px;color:#c1d2ce";
-      b.addEventListener("click",()=>{const target=[...dialog.querySelectorAll("[data-map-sector]")].find(node=>node.dataset.mapSector===s.id);target?.click();details.open=false;});
+      b.addEventListener("click",()=>{choose(s.id);details.open=false;});
       grid.append(b);
     }
   }

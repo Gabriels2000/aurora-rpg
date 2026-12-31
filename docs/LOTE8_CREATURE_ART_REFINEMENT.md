@@ -1,0 +1,11 @@
+# Refinamento de criaturas existentes — 8735002
+
+Fatia de arte das duas observações físicas existentes da Raposa-de-Bruma e Pirilampo-real. Não adiciona espécie fictícia ao catálogo nem encontro, dano, permissão, captura, recompensa ou progresso; mantém os atores e rotas reais, as marcas e contagens 3/2/0 do Pirilampo. Nenhum arquivo de gameplay alterado. A arte Codex/Muse existente é preservada; Lumifelis tem hashes idênticos de posições, cores, normais e pose.
+
+- Raposa: substituição dos três elipsoides da cauda por superfície contínua, oito anéis e ponta de pelagem clara. Flexão graduada por distância da raiz em cada pose, sem física/rig novo, colares soltos ou junta quebrada. Marcas de pelagem tonal originais refinadas nos flancos. 2096→2016 triângulos, 6120→5482 vértices, uma malha.
+- Pirilampo: ambos olhos/antenas/casco pertencem ao corpo e não às asas; anteriormente o segundo olho era incluído na asa oposta. Nervuras sutis, antenas e linha dorsal; hover independente de 3 ou 2 insetos em fases diferentes, sem criar sinais luminosos extras. 660→1104 triângulos para três espécimes, 736 para dois, abaixo do gate de 3000. Uma malha por grupo, mesmo material emissivo sem luz dinâmica.
+- Sem novos assets/texturas/material/draw groups/luzes/colisores, sem APIs. A animação existente usa a mesma atualização de buffer ≤30Hz, região de visibilidade e reduced motion.
+
+Testes: legado creature-art, Raposa, Pirilampo e Lumifelis PASS; teste novo verifica continuidade de anéis, normais radiais min 0,710, anatomia dos olhos estável, fases distintas, descarte, zero luzes/texturas, hashes Lumifelis. Render de estúdio 640×480 usa os vértices, normais, índices e cores da geometria Babylon real em Blender com câmera/luzes fixas. Não é screenshot de gameplay e não prova FPS de iPhone. A diferença da Raposa é principalmente a silhueta contínua da cauda e os flancos; no Pirilampo antenas e asas são discretas à distância e animação é a maior melhoria. A qualidade permanece estilizada low-poly, não fotorrealista.
+
+Reprodução: export-creature-studio.mjs recebe caminho do creature-art.js original de 8735002 (em um checkout com dependências), escreve JSON; render-creature-art-review.py usa input e diretório de saída. Nenhum script requer internet.

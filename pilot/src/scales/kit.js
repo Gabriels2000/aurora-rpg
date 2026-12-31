@@ -1,8 +1,14 @@
-import {Mesh,VertexData,StandardMaterial,Color3,TransformNode} from "@babylonjs/core";
+import {Mesh,VertexData,StandardMaterial,Color3,TransformNode,RawTexture,Texture} from "@babylonjs/core";
+import {potionRingData} from "../potion-art-profile.js";
 import {firstStations} from "./plans.js";
 import {enrichFundamental} from "./fundamental-detail.js";
 const tau=Math.PI*2,stone="75828c",slate="293949",wood="724333",oak="a6643e",gold="ddac5f",ivory="f6d89d",teal="318d8c",red="903c51",light="8debdc";
 const pigments=[teal,red,"385681","c68040","49754e"];
+const leafShape={positions:[0,.12,-.5,-.35,0,-.12,-.5,0,.15,0,.20,.5,.5,0,.15,.35,0,-.12,0,.24,.03],indices:[0,1,6,1,2,6,2,3,6,3,4,6,4,5,6,5,0,6],normals:[],uvs:[.5,0,.15,.38,0,.65,.5,1,1,.65,.85,.38,.5,.53]};
+VertexData.ComputeNormals(leafShape.positions,leafShape.indices,leafShape.normals);
+const headShape=VertexData.CreateSphere({segments:5,diameter:1});
+const openTubeCache=new Map();
+function openTube(n,tip){const key=n+':'+tip;if(openTubeCache.has(key))return openTubeCache.get(key);const shape={positions:[],indices:[],normals:[],uvs:[]};for(let j=0;j<2;j++)for(let k=0;k<n;k++){const a=k*tau/n,r=j?.5*tip:.5;shape.positions.push(Math.cos(a)*r,j-.5,Math.sin(a)*r);shape.uvs.push(k/n,j);}for(let k=0;k<n;k++){const q=(k+1)%n;shape.indices.push(k,q,k+n,q,q+n,k+n);}VertexData.ComputeNormals(shape.positions,shape.indices,shape.normals);openTubeCache.set(key,shape);return shape;}
 const unit=VertexData.CreateBox({size:1}),flat=VertexData.CreateGround({width:1,height:1,subdivisions:1}),panel=VertexData.CreatePlane({size:1,sideOrientation:Mesh.DOUBLESIDE}),shapes=new Map();
 function round(n,tip){
  const key=n+"/"+tip;
@@ -11,22 +17,41 @@ function round(n,tip){
 }
 // Flat-shaded, baked edge shading. One vertex stream per architectural layer.
 export function layer(scene,parent,name,mat){
- const positions=[],indices=[],colors=[],normals=[];
- function put(shape,x,y,z,w,h,d,hex,angle=0,roll=0){
+ const positions=[],indices=[],colors=[],normals=[],uvs=[],uvs2=[];
+ const secondary=mat?.emissiveTexture?.coordinatesIndex===1;
+ function put(shape,x,y,z,w,h,d,hex,angle=0,roll=0,localUV=false){
    const c=Math.cos(angle),s=Math.sin(angle),a=Math.cos(roll),b=Math.sin(roll),base=positions.length/3;
    const col=parseInt(hex,16);
    for(let i=0;i<shape.positions.length;i+=3){
      const u=shape.positions[i]*w,v=shape.positions[i+1]*h,q=shape.positions[i+2]*d,l=u*a-v*b;
      positions.push(x+c*l+s*q,y+u*b+v*a,z-s*l+c*q);
      const nx=shape.normals[i],ny=shape.normals[i+1],nz=shape.normals[i+2],t=nx*a-ny*b;
-     normals.push(c*t+s*nz,nx*b+ny*a,-s*t+c*nz);
-     const shade=.82+.19*shape.positions[i+1]+.055*ny;
+     const wx=c*t+s*nz,wy=nx*b+ny*a,wz=-s*t+c*nz;
+     normals.push(wx,wy,wz);
+     // Continuous room-space grain; use the dominant transformed normal
+     // to map each crafted surface without stretching its long axis.
+     const px=positions.at(-3),py=positions.at(-2),pz=positions.at(-1);
+     if(localUV&&shape.uvs)uvs.push(shape.uvs[i/3*2],shape.uvs[i/3*2+1]);
+     else if(Math.abs(wy)>=Math.abs(wx)&&Math.abs(wy)>=Math.abs(wz))uvs.push(px*.88,pz*.88);
+     else if(Math.abs(wx)>Math.abs(wz))uvs.push(pz*.88,py*.88);
+     else uvs.push(px*.88,py*.88);
+     // Sculptures can carry authored per-vertex carving tones. Other existing
+     // kit geometry keeps exactly its original shading calculation.
+     if(secondary){const detail=shape.ornamentUV;uvs2.push(detail?.[i/3*2]??.04,detail?.[i/3*2+1]??.04);}
+     const shade=shape.vertexShade?.[i/3] ?? (.82+.19*shape.positions[i+1]+.055*ny);
      colors.push((col>>16)*shade/255,((col>>8)&255)*shade/255,(col&255)*shade/255,1);
    }
    for(const i of shape.indices)indices.push(i+base);
  }
  const box=(...args)=>put(unit,...args);
  const cyl=(x,y,z,d,h,color,n=10,tip=1)=>put(round(n,tip),x,y,z,d,h,d,color);
+ // Rings are genuine closed forged toroids with a four-sided tube, not
+ // repeated floating rectangles. Their vertices remain in the same batch.
+ const ring=(x,y,z,diameter,thickness,col,n=12,rx=0,ry=0)=>{
+   const v=potionRingData(diameter,thickness,n,rx,ry),shape={...v,normals:[]};
+   VertexData.ComputeNormals(shape.positions,shape.indices,shape.normals);
+   put(shape,x,y,z,1,1,1,col);
+ };
  const detailBox=(x,y,z,w,h,d,col,yaw=0,roll=0,vertical=false)=>{
    if(vertical&&d<=.06)put(panel,x+Math.sin(yaw)*d*.5,y,z+Math.cos(yaw)*d*.5,w,h,1,col,yaw,roll);
    else if(h<=.045&&!roll)put(flat,x,y+h*.5,z,w,1,d,col,yaw);
@@ -36,16 +61,47 @@ export function layer(scene,parent,name,mat){
  function finish(){
    if(!positions.length)return null;
    const mesh=new Mesh(name,scene),v=new VertexData();
-   Object.assign(v,{positions,indices,colors,normals});v.applyToMesh(mesh);
+   Object.assign(v,{positions,indices,colors,normals,uvs});if(secondary)v.uvs2=uvs2;v.applyToMesh(mesh);
    mesh.parent=parent;mesh.material=mat;mesh.isPickable=false;
    return mesh;
  }
- return {box,cyl,detailBox,finish};
+ const branch=(a,b,diameter,col,tip=.52,n=7)=>{const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],plan=Math.hypot(dx,dz);put(round(n,tip),(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,diameter,Math.hypot(plan,dy),diameter,col,-Math.atan2(dz,dx),-Math.atan2(plan,dy));};
+ const twig=(a,b,diameter,col,tip=.38,n=5)=>{const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],plan=Math.hypot(dx,dz);put(openTube(n,tip),(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,diameter,Math.hypot(plan,dy),diameter,col,-Math.atan2(dz,dx),-Math.atan2(plan,dy));};
+ // Flat engraved inlays preserve every motif while avoiding tubular hidden faces.
+ const flatRing=(x,y,z,diameter,width,col,n=16)=>{const shape={positions:[],indices:[],normals:[],uvs:[]},inner=Math.max(.025,.5-width/diameter);for(let j=0;j<2;j++)for(let k=0;k<n;k++){const a=k*tau/n,r=j?.5:inner;shape.positions.push(Math.cos(a)*r,0,Math.sin(a)*r);shape.uvs.push(Math.cos(a)*r+.5,Math.sin(a)*r+.5);}for(let k=0;k<n;k++){const q=(k+1)%n;shape.indices.push(k,k+n,q,q,k+n,q+n);}VertexData.ComputeNormals(shape.positions,shape.indices,shape.normals);put(shape,x,y,z,diameter,1,diameter,col);};
+ const leaf=(x,y,z,w,h,d,col,yaw=0,roll=0)=>put(leafShape,x,y,z,w,h,d,col,yaw,roll);
+ const sphere=(x,y,z,w,h,d,col,yaw=0,roll=0)=>put(headShape,x,y,z,w,h,d,col,yaw,roll);
+ const card=(x,y,z,w,h,col,yaw=0,roll=0)=>put(panel,x,y,z,w,h,1,col,yaw,roll,true);
+ // Optional authored sculpture, with normals computed at its actual
+ // proportions and existing baked texture/color batching.
+ const sculpture=(shape,x,y,z,w,h,d,col,yaw=0,roll=0)=>{
+   const normals=[],scaled=shape.positions.map((v,i)=>v*[w,h,d][i%3]);
+   VertexData.ComputeNormals(scaled,shape.indices,normals);
+   put({...shape,normals},x,y,z,w,h,d,col,yaw,roll);
+ };
+ return {box,cyl,ring,flatRing,detailBox,branch,twig,leaf,sphere,card,sculpture,finish};
+}
+// Original neutral micrograin, seamless and mipmapped. One 64² local
+// texture serves every existing vertex-colored architecture/furnishing
+// batch. It introduces no external assets, lights or shader variants.
+function scaleSurfaceGrain(scene,id){
+ const size=64,pixels=new Uint8Array(size*size*4);
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   const u=x/size,v=y/size;
+   const p=Math.imul(x+17,73856093)^Math.imul(y+29,19349663),noise=((p^(p>>>13))>>>0)/4294967295-.5;
+   const brush=Math.sin(tau*(u*14+.15*Math.sin(tau*v*3)))*.025;
+   const cloud=Math.sin(tau*(u*3+.2*Math.cos(tau*v*2)))*Math.sin(tau*v*4)*.035;
+   const shade=Math.round(255*Math.max(.79,Math.min(1,.935+brush+cloud+noise*.065)));
+   const i=(y*size+x)*4;pixels[i]=pixels[i+1]=pixels[i+2]=shade;pixels[i+3]=255;
+ }
+ const t=RawTexture.CreateRGBATexture(pixels,size,size,scene,true,false,Texture.TRILINEAR_SAMPLINGMODE);
+ t.name=id+" · grão artesanal local";t.wrapU=t.wrapV=Texture.WRAP_ADDRESSMODE;t.anisotropicFilteringLevel=2;return t;
 }
 export function buildScale(scene,plan,parent=null){
  const root=new TransformNode(plan.name,scene);root.parent=parent;
- const mat=new StandardMaterial(plan.id,scene);mat.specularColor.set(.065,.059,.045);mat.maxSimultaneousLights=3;
- if(plan.year===1)mat.emissiveColor.set(.035,.024,.013); // restrained warm bounce, no fourth light
+ const mat=new StandardMaterial(plan.id,scene);mat.specularColor.set(.075,.065,.047);mat.maxSimultaneousLights=3;
+ const grain=scaleSurfaceGrain(scene,plan.id);mat.diffuseTexture=grain;
+ if(plan.year===1)mat.emissiveColor.set(.045,.032,.016); // restrained warm bounce, no fourth light
  const base=layer(scene,root,"Pavimento e instrumentos",mat),walls=layer(scene,root,"Cantaria",mat),front=layer(scene,root,"Fachada",mat),roof=layer(scene,root,"Cobertura",mat);
  const {box,cyl}=base,{year,accent,teachers,zones,height:H}=plan,X=plan.width/2,Z=plan.depth/2;
  const supplies=[];
@@ -259,7 +315,7 @@ export function buildScale(scene,plan,parent=null){
    detailGlowMat=new StandardMaterial("Fundamental · bronze e âmbar",scene);
    detailGlowMat.emissiveColor.set(.36,.24,.09);detailGlowMat.specularColor.set(0,0,0);detailGlowMat.maxSimultaneousLights=3;
    const glow=layer(scene,root,"Pingentes de âmbar",detailGlowMat);
-   const details=l=>({box:l.detailBox,cyl:l.cyl});
+   const details=l=>({box:l.detailBox,cyl:l.cyl,ring:l.ring});
    const wallDetails={box:(x,y,z,w,h,d,col,yaw=0,roll=0)=>walls.detailBox(x,y,z,w,h,d,col,yaw,roll,true),cyl:walls.cyl};
    detail=enrichFundamental({base:details(base),walls:wallDetails,roof:details(roof),glow,stations:firstStations});
    detailGlowMesh=glow.finish();
@@ -350,5 +406,5 @@ export function buildScale(scene,plan,parent=null){
      if(t===1)m.started=null;
    }
  }
- return {root,supplies,stops,obstacles,stairs,seats,detail,trigger,update,view,dispose(){root.dispose();mat.dispose();detailGlowMat?.dispose();}};
+ return {root,supplies,stops,obstacles,stairs,seats,detail,trigger,update,view,dispose(){root.dispose();mat.dispose(false,false);detailGlowMat?.dispose();grain.dispose();}};
 }

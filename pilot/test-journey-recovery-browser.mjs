@@ -14,7 +14,7 @@ const wallet={version:1,studentCoins:8,cutsceneCompleted:true,inventory:[{id:"au
 let access=emptyAcademicAccess();
 for(const e of ACADEMIC_ACCESS_EVENTS){const a=grantAcademicAccess(access,{...base,prepared:true},{sectorId:e.source,actorId:e.actor});assert(a.changed);access=a.progress;}
 let lessons=emptyLessonProgress();
-for(const l of LESSONS.filter(l=>l.subjectId==="magia"||["y1_historia_01","y1_herbologia_01","y1_caligrafia_runica_01"].includes(l.id))){
+for(const l of LESSONS.filter(l=>(l.subjectId==="magia"&&Number(l.id.split("_").at(-1))<=15)||["y1_historia_01","y1_herbologia_01","y1_caligrafia_runica_01"].includes(l.id))){
  for(const stage of l.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){
   const a=applyLessonAction(lessons,l.id,{type:stage.type==="dialogue"?"continue":"select",id});assert(a.ok);lessons=a.progress;
  }

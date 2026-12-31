@@ -1,7 +1,7 @@
 /** Optional install/offline tools; game remains playable without ServiceWorker. */
 export async function mountPwaTools(){
  if(!import.meta.env.PROD||!('serviceWorker' in navigator)||!window.isSecureContext||window.Capacitor?.isNativePlatform?.())return;
- const details=document.getElementById('technicalHudControls');if(!details)return;
+ const details=document.getElementById('technicalSetupBody')??document.getElementById('technicalHudControls');if(!details)return;
  const row=document.createElement('div');row.className='aurora-pwa-tools';row.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;grid-column:1/-1;max-width:100%';
  const button=(name)=>{const el=document.createElement('button');el.type='button';el.className='chip';el.textContent=name;row.append(el);return el;};
  const prepare=button('Preparar offline'),install=button('Instalar Aurora'),remove=button('Liberar cache offline');remove.hidden=true;

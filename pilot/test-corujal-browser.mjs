@@ -5,7 +5,7 @@ import {readFile,mkdir,writeFile} from "node:fs/promises";
 import {resolve} from "node:path";
 import {chromium} from "playwright";
 import {waitMovementReady} from "./movement-ready.mjs";
-import {CORUJAL_ID,CORUJAL_LINK,CORUJAL_PARENT} from "./src/corujal.js";
+import {CORUJAL_ID,CORUJAL_LINK,CORUJAL_PARENT,CORUJAL_CURVES,corujalCurvePoint} from "./src/corujal.js";
 const url=process.env.AURORA_PREVIEW_URL||"http://127.0.0.1:4173",out=resolve(process.env.AURORA_CORUJAL_ARTIFACTS||"../artifacts/corujal");await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,...(process.env.AURORA_CHROMIUM_PATH?{executablePath:process.env.AURORA_CHROMIUM_PATH}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--disable-dev-shm-usage"]});
 const context=await browser.newContext({viewport:{width:900,height:620},acceptDownloads:true}),page=await context.newPage();
@@ -67,7 +67,14 @@ async function walkTo(page,target,limit=90000){
   }finally{for(const key of keys)await page.keyboard.up(key);}
 }
 
-const moves=[];
+const moves=[],useCurves=process.env.AURORA_CORUJAL_CURVED==="1";
+async function curvedFlight(curve,reverse=false){
+ for(let step=0;step<=18;step++){
+   const t=(reverse?18-step:step)*Math.PI/18,p=corujalCurvePoint(curve,t);
+   await go(p.x,p.z,curve.startY+3*t/Math.PI);
+   if(step===9&&!reverse)await hdCapture(curve.id+"-mid-ascent");
+ }
+}
 async function go(x,z,y){await walkTo(page,{x,z});const p=await position(page);assert(Math.abs(p.y-y)<.36,JSON.stringify({p,y}));moves.push(p);}
 try{
  await page.addInitScript(({story,wallet})=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify({version:1,room:"academic-floor-2",x:-12.15,z:-8.6}));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify(story));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify(wallet));},{story,wallet});
@@ -75,7 +82,8 @@ try{
  await interact("academic-info-orientacao_academica");await page.locator("#dialogClose").waitFor({state:"visible"});assert((await statue()).allowed);await page.locator("#dialogClose").click();await waitMovementReady(page);
  await go(CORUJAL_LINK.x,CORUJAL_LINK.z,0);await artCapture("orientation-door");await interact(CORUJAL_LINK.id);await ready(CORUJAL_ID);
  assert.equal((await statue()).visual.activeOwls,0);await artCapture("level-1");await hdCapture("level-1");
- await go(-4,7,0);await go(0,7,1.5);await go(4,7,3);await go(7,7,3);await artCapture("level-2");await go(7,2,3);await go(7,-3,4.71);await go(7,-9,6);
+ if(useCurves){await curvedFlight(CORUJAL_CURVES[0]);await go(7,7,3);await artCapture("level-2");await go(7,3.6,3);await curvedFlight(CORUJAL_CURVES[1]);await go(7,-8.4,6);await go(7,-9,6);}
+ else{await go(-4,7,0);await go(0,7,1.5);await go(4,7,3);await go(7,7,3);await artCapture("level-2");await go(7,2,3);await go(7,-3,4.71);await go(7,-9,6);}
  await page.waitForFunction(()=>window.__auroraDebug.getCorujalStatus().visual.activeOwls===4,undefined,{timeout:15000});
  await page.waitForFunction(()=>{const v=window.__auroraDebug.getCorujalStatus().visual;return v.flyingOwls===1&&v.flightPhase==="flight";},undefined,{timeout:15000,polling:50});
  const flight=await statue();assert.equal(flight.visual.flyingOwls,1);await page.screenshot({path:resolve(out,"one-owl-flight.png")});await hdCapture("one-owl-flight");
@@ -88,9 +96,10 @@ try{
  await page.locator("#miniMapPanel").click();assert((await page.locator("#castleMapLocation").innerText()).includes("Corujal"));await page.locator("#closeCastleMap").click();await waitMovementReady(page);
  await page.locator("#journeyButton").click();const download=page.waitForEvent("download");await page.locator("#exportSave").click();const file=await download;await file.saveAs(resolve(out,"partida.json"));const save=JSON.parse(await readFile(resolve(out,"partida.json"),"utf8"));assert.equal(save.records[0].room,CORUJAL_ID);assert(save.records[1].academicAccess.events.includes("orientation-first-year"));
  await page.locator("#journey").evaluate(el=>el.close());await page.reload({waitUntil:"domcontentloaded"});await ready(CORUJAL_ID);const restored=await position(page);assert(Math.hypot(restored.x-save.records[0].x,restored.z-save.records[0].z)<.1&&Math.abs(restored.y-6)<.1);assert.equal((await statue()).visual.activeOwls,4);
- await go(7,-3,4.71);await go(7,2,3);await go(7,7,3);await go(4,7,3);await go(0,7,1.5);await go(-4,7,0);await go(-7,8.8,0);await interact("corujal-exit");await ready(CORUJAL_PARENT);
+ if(useCurves){await go(7,-8.4,6);await curvedFlight(CORUJAL_CURVES[1],true);await go(7,3.6,3);await go(7,7,3);await curvedFlight(CORUJAL_CURVES[0],true);}
+ else{await go(7,-3,4.71);await go(7,2,3);await go(7,7,3);await go(4,7,3);await go(0,7,1.5);await go(-4,7,0);}await go(-7,8.8,0);await interact("corujal-exit");await ready(CORUJAL_PARENT);
  const end=await position(page),sector=await page.evaluate(()=>window.__auroraDebug.getSectorStatus());assert(Math.hypot(end.x-CORUJAL_LINK.x,end.z-CORUJAL_LINK.z)<.15);assert.equal(sector.lastCorujalDisposal.remainingChildren,0);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
- const report={moves,restored,end,sector,budget,flight,landed,nativeShots,errors,external};await writeFile(resolve(out,"manifest.json"),JSON.stringify(report,null,2));console.log("CORUJAL_REAL_ORIENTATION_ASCENT_THREE_LEVELS_RESTORE_RETURN_PASS",JSON.stringify(report));
+ const report={route:useCurves?"two-physical-half-turns":"legacy-straight",moves,restored,end,sector,budget,flight,landed,nativeShots,errors,external};await writeFile(resolve(out,"manifest.json"),JSON.stringify(report,null,2));console.log("CORUJAL_REAL_ORIENTATION_ASCENT_THREE_LEVELS_RESTORE_RETURN_PASS",JSON.stringify(report));
  // Optional actual panorama from a valid court coordinate. This is an
  // explicit visual fixture after the route report, not a walking assertion.
  if(process.env.AURORA_CORUJAL_EXTERIOR_ART==="1"){

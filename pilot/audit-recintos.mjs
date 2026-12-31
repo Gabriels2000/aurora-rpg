@@ -46,7 +46,7 @@ const {trailFixture}=await import(pathToFileURL(resolve(pilot,'trail-fixture.mjs
 const {narrativeFacts}=await load('narrative-engine.js');
 const {FORBIDDEN_SECTOR,FORBIDDEN_ROOM,FORBIDDEN_GHOST,forbiddenAction,eligibleForbidden,forbiddenHeight}=await load('forbidden-library.js');
 const trail=trailFixture(), fs=structuredClone(trail.story);
-for(const l of LESSONS.filter(l=>l.subjectId==='defesa_mistica'))for(const st of l.stages)for(const id of st.type==='dialogue'?['continue']:st.type==='choice'?[st.correct]:st.order){const r=applyLessonAction(fs.lessonProgress,l.id,{type:st.type==='dialogue'?'continue':'select',id});if(!r.ok)throw Error(r.message);fs.lessonProgress=r.progress;}
+for(const l of LESSONS.filter(l=>l.subjectId==='defesa_mistica'&&Number(l.id.split('_').at(-1))<=14))for(const st of l.stages)for(const id of st.type==='dialogue'?['continue']:st.type==='choice'?[st.correct]:st.order){const r=applyLessonAction(fs.lessonProgress,l.id,{type:st.type==='dialogue'?'continue':'select',id});if(!r.ok)throw Error(r.message);fs.lessonProgress=r.progress;}
 const ff=narrativeFacts(fs,trail.wallet),closed=academicPlan(FORBIDDEN_SECTOR,academicStateFromSave(fs,trail.wallet)),north=closed.rooms.find(r=>r.id==='biblioteca_central').minZ;
 if(closed.forbidden||!eligibleForbidden(ff))throw Error('forbidden gate fixture');
 const ghost={id:FORBIDDEN_GHOST,x:0,z:north+2},offer=forbiddenAction(undefined,ff,{actor:ghost,room:closed.id,type:'accept',position:{x:0,y:0,z:north+2},blocked:(x,z)=>academicBlocked(closed.id,x,z,closed)});

@@ -1,3 +1,5 @@
+import {mountForbiddenSurfaces} from "./forbidden-library-surfaces.js";
+import {styleColorsFor} from "./aurora-style-cards.js";
 import {paintSurface} from "./surface-patina.js";
 import {forbiddenRelics,mountForbiddenRelics} from "./forbidden-relics.js";
 import {evaluateLessonGesture} from "./lesson-gesture.js";
@@ -118,13 +120,15 @@ export function mountForbiddenLibrary(scene,parent,layout,record){
  const f=layout,root=new TransformNode("Biblioteca Proibida · subnível físico",scene);root.parent=parent;
  const batches=new Map(),shell=[],materials=[],stackZones=new Map();let stackZone=null;
  function mat(id,hex,em=0){const m=new StandardMaterial("forbidden-"+id,scene);m.diffuseColor=Color3.FromHexString(hex);m.specularColor=new Color3(.06,.06,.06);if(em)m.emissiveColor=m.diffuseColor.scale(em);materials.push(m);return m;}
- const stone=mat("weathered-stone","#616975"),dark=mat("dark-joints","#29323c"),wood=mat("old-oak","#654736"),brass=mat("tarnished-brass","#a27a46"),paper=mat("old-paper","#c4b28c"),wine=mat("faded-wine","#7b3e43"),green=mat("faded-green","#456364"),ash=mat("cobweb","#989c9d"),amber=mat("amber","#e9b966",.5);
- function batch(m,o,x,y,z,rz=0,ry=0,cut=false,rx=0){o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.material=m;if(m===stone)paintSurface(o,"stone",x*7+y*3+z);const key=(cut?"shell:":"main:")+(stackZone?.id??"core")+":"+m.name;if(!batches.has(key))batches.set(key,{material:m,cut,zone:stackZone,parts:[]});batches.get(key).parts.push(o);return o;}
- const solid=(m,x,y,z,w,h,d,rz=0,ry=0,cut=false,rx=0)=>batch(m,MeshBuilder.CreateBox("forbidden-part",{width:w,height:h,depth:d},scene),x,y,z,rz,ry,cut,rx);
+ const [stoneTone,darkTone,woodTone,brassTone]=styleColorsFor("academic-floor-6","biblioteca_proibida");
+ const stone=mat("weathered-stone",stoneTone),dark=mat("dark-joints",darkTone),wood=mat("old-oak",woodTone),brass=mat("tarnished-brass",brassTone),paper=mat("old-paper","#c4b28c"),wine=mat("faded-wine","#7b3e43"),green=mat("faded-green","#456364"),ash=mat("cobweb","#989c9d"),amber=mat("amber","#e9b966",.5);
+ const surfaces=mountForbiddenSurfaces(scene,{wood,stone,paper,wine,green});
+ function batch(m,o,x,y,z,rz=0,ry=0,cut=false,rx=0,art={}){o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.material=m;if(m===stone)paintSurface(o,"ancient-stone",x*7+y*3+z);surfaces.map(o,m,x,y,z,art);if(m===wood)surfaces.neutralWood(o);const key=(cut?"shell:":"main:")+(stackZone?.id??"core")+":"+m.name;if(!batches.has(key))batches.set(key,{material:m,cut,zone:stackZone,parts:[]});batches.get(key).parts.push(o);return o;}
+ const solid=(m,x,y,z,w,h,d,rz=0,ry=0,cut=false,rx=0,art={})=>batch(m,MeshBuilder.CreateBox("forbidden-part",{width:w,height:h,depth:d},scene),x,y,z,rz,ry,cut,rx,art);
  // Only visible faces of the tightly packed new spines are modelled;
  // each row still has occasional fully three-dimensional books. The oak
  // bookcase volume, trim, shelves and physical collision are unchanged.
- const spine=(m,x,y,z,w,h,face)=>batch(m,MeshBuilder.CreatePlane("forbidden-spine-face",{width:w,height:h,sideOrientation:Mesh.DOUBLESIDE},scene),x,y,z,0,face>0?Math.PI:0);
+ const spine=(m,x,y,z,w,h,face)=>batch(m,MeshBuilder.CreatePlane("forbidden-spine-face",{width:w,height:h,sideOrientation:Mesh.DOUBLESIDE},scene),x,y,z,0,face>0?Math.PI:0,false,0,{spine:true});
  const floor=f.height,mid=(f.back+f.lower)/2,north=f.north;
  // Visible masonry stairs with rail, risers and actual continuous height map.
  const run=f.upper-f.lower,N=16,tread=run/N,rise=-floor/N;
@@ -200,13 +204,13 @@ export function mountForbiddenLibrary(scene,parent,layout,record){
     stackZone.minZ=Math.min(stackZone.minZ,b.z-b.d/2);stackZone.maxZ=Math.max(stackZone.maxZ,b.z+b.d/2);
   }else stackZone=null;
   if(b.id.includes("shelf")||b.id.includes("wallcase")){
-   solid(wood,b.x,y0+b.h/2,b.z,b.w,b.h,b.d);
    const horizontal=b.w>b.d,len=horizontal?b.w:b.d,levels=Math.max(4,Math.floor(b.h/.60)),spacing=(b.h-.24)/levels,count=dense?6:Math.max(5,Math.min(13,Math.floor(len/.42)));
+   solid(wood,b.x,y0+b.h/2,b.z,b.w,b.h,b.d,0,0,false,0,{core:true,horizontal});
    for(const sx of [-1,1])solid(wood,b.x+(horizontal?sx*(b.w/2-.09):sx*(b.w/2+.02)),y0+b.h*.5,b.z+(horizontal?0:sx*.0),.14,b.h+.12,horizontal?b.d+.18:b.d+.08);
    for(let level=0;level<levels;level++){
-    const y=y0+.18+level*spacing;solid(brass,b.x,y,b.z,b.w+.15,.09,b.d+.15);
-    for(const face of [-1,1])for(let k=0;k<count;k++){const u=(k+.5)/count-.5,spineH=spacing*(.60+.22*((k+level)%3)/2),m=[paper,wine,green,brass,wood][(k+level+(face===1?0:2))%5];if(dense&&horizontal&&(k+level)%6!==0){spine(m,b.x+u*b.w,y+.09+spineH/2,b.z+face*(b.d/2+.045),b.w/count*.84,spineH,face);}
-      else solid(m,b.x+(horizontal?u*b.w:face*(b.w/2+.045)),y+.09+spineH/2,b.z+(horizontal?face*(b.d/2+.045):u*b.d),horizontal?b.w/count*.84:.115,spineH,horizontal?.115:b.d/count*.84);}
+    const y=y0+.18+level*spacing;solid(level%3===0?brass:wood,b.x,y,b.z,b.w+.15,.09,b.d+.15);
+    for(const face of [-1,1])for(let k=0;k<count;k++){const u=(k+.5)/count-.5,spineH=spacing*(.60+.22*((k+level)%3)/2),m=[paper,wine,green,paper,wine][(k+level+(face===1?0:2))%5];if(dense&&horizontal&&(k+level)%6!==0){spine(m,b.x+u*b.w,y+.09+spineH/2,b.z+face*(b.d/2+.045),b.w/count*.84,spineH,face);}
+      else solid(m,b.x+(horizontal?u*b.w:face*(b.w/2+.045)),y+.09+spineH/2,b.z+(horizontal?face*(b.d/2+.045):u*b.d),horizontal?b.w/count*.84:.115,spineH,horizontal?.115:b.d/count*.84,0,0,false,0,{spine:true});}
    }
    solid(brass,b.x,y0+b.h+.07,b.z,b.w+.22,.13,b.d+.22);solid(dark,b.x,y0+.10,b.z,b.w+.18,.14,b.d+.18);
    if(dense)for(const face of [-1,1]){solid(brass,b.x,y0+b.h-.08,b.z+face*(b.d/2+.10),.43,.16,.065);solid(dark,b.x,y0+b.h-.08,b.z+face*(b.d/2+.14),.30,.075,.018);}
@@ -251,7 +255,7 @@ export function mountForbiddenLibrary(scene,parent,layout,record){
  // Two shared meshes supply the winged books; rigid objects are purely
  // decorative, never harmful and never change quest/state/permissions.
  const coverSource=MeshBuilder.CreateBox("forbidden-flight-cover-source",{width:.62,height:.09,depth:.46},scene),pagesSource=MeshBuilder.CreateBox("forbidden-flight-pages-source",{width:.56,height:.09,depth:.40},scene);
- coverSource.material=wine;pagesSource.material=paper;coverSource.isVisible=false;pagesSource.isVisible=false;coverSource.parent=root;pagesSource.parent=root;coverSource.isPickable=false;pagesSource.isPickable=false;
+ surfaces.map(coverSource,wine,0,0,0);surfaces.map(pagesSource,paper,0,0,0);coverSource.material=wine;pagesSource.material=paper;coverSource.isVisible=false;pagesSource.isVisible=false;coverSource.parent=root;pagesSource.parent=root;coverSource.isPickable=false;pagesSource.isPickable=false;
  // All flying-book centres stay at least 2.95m above their own
  // walkable floor. Even at the lowest bob, their cover stays >2.7m
  // high, clearing heads and guards. Paths follow actual clear aisles.
@@ -308,5 +312,5 @@ export function mountForbiddenLibrary(scene,parent,layout,record){
    for(let i=0;i<flying.length;i++){const b=flying[i],distance=Math.hypot(position.x-b.a[0],position.z-b.a[2]),visible=inForbidden(f,position.x,position.z)&&(near?distance<15:distance<23);b.cover.setEnabled(visible);b.pages.setEnabled(visible);if(!visible)continue;const phase=t*(.72+i*.035)+i*1.7,x=b.a[0]+Math.sin(phase)*.92,y=b.a[1]+Math.sin(phase*1.3)*.18,z=b.a[2]+Math.cos(phase)*.52;const roll=.24*Math.sin(phase*2.4);b.cover.position.set(x,y,z);b.pages.position.set(x,y+.077,z);b.cover.rotation.set(.17*Math.sin(phase),phase*.52,roll);b.pages.rotation.copyFrom(b.cover.rotation);}
    relicWorld.update(position,near,t,inForbidden(f,position.x,position.z));
    echoes.update(now);
- },dispose(){echoes.dispose();root.dispose(false,false);for(const m of materials)m.dispose();}};
+ },dispose(){echoes.dispose();root.dispose(false,false);relicWorld.dispose();for(const m of materials)m.dispose();surfaces.dispose();}};
 }

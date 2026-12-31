@@ -1,3 +1,8 @@
+import {protectedGardenDistricts,protectedGardenDistrict,protectedGardenAuthorized,protectedGardenLockReason,protectedGardenBlocked,protectedGardenLocation,makeProtectedGardenDistrict} from "./wildlife-annex-access.js";
+import {mapExteriorFinish} from "./distant-masonry-atlas.js";
+import {styleColorsFor} from "./aurora-style-cards.js";
+import {SANCTUARY_ID,sanctuaryDef,sanctuaryBlocked,sanctuaryLocation} from "./sanctuary-plan.js";
+import {makeSanctuary} from "./sanctuary-world.js";
 import {drawCollection} from "./court-collections.js";
 // Lote 7-D: two genuine exterior sectors, with independent geometry/permissions.
 // Every route returns through its real Claustro gate. No invented founders,
@@ -78,27 +83,33 @@ export const outdoorDistricts=Object.freeze([
    lane("founders-observe",[[-4.3,-7.6],[-2.4,-7.6],[-2.4,-6.7],[-4.3,-6.7]],3)
   ])
 ]);
-export const districtById=id=>outdoorDistricts.find(d=>d.id===id)??null;
-export const districtByGate=id=>outdoorDistricts.find(d=>d.gate.id===id)??null;
+export const allOutdoorDistricts=Object.freeze([...outdoorDistricts,...protectedGardenDistricts]);
+export const districtById=id=>id===SANCTUARY_ID?sanctuaryDef:allOutdoorDistricts.find(d=>d.id===id)??null;
+export const districtByGate=id=>allOutdoorDistricts.find(d=>d.gate.id===id)??null;
 export const districtGates=outdoorDistricts.map(d=>d.gate);
 export function districtAuthorized(id,story,wallet){
+ if(protectedGardenDistrict(id))return protectedGardenAuthorized(id,story,wallet);
  const d=districtById(id);if(!d)return false;
  const state={...story,prepared:wallet?.cutsceneCompleted===true,cutsceneCompleted:wallet?.cutsceneCompleted===true};
  if(!academicArrivalComplete(state))return false;
  const events=normalizeAcademicAccess(story?.academicAccess,state).events;
  return events.includes("orientation-first-year")&&events.includes(d.orientation);
 }
-export function districtBlocked(id,x,z){const d=districtById(id);return !d||!Number.isFinite(x)||!Number.isFinite(z)||!d.plan.walkable.some(r=>contains(r,x,z,-.34))||d.plan.obstacles.some(r=>contains(r,x,z,.34));}
-export function districtLocation(id,x,z){const d=districtById(id);return d?.rooms.find(r=>contains(r.bounds,x,z))??{id,label:d?.label??"Pátio"};}
-export function districtLockReason(id){return id===ARTES_ID?"Conclua a Orientação Acadêmica e receba a orientação de Magia I no quarto nível.":"Conclua a Orientação Acadêmica e receba a orientação da Biblioteca Central no sexto nível.";}
-const palette={stone:"#65736b",cut:"#9a9d88",dark:"#343f47",slate:"#27394a",path:"#8e9484",moss:"#465e45",soil:"#3e4937",wood:"#78583c",leaf:"#416a49",leaf2:"#6d8654",flower:"#b8815a",gold:"#b89b5c",amber:"#e2ad62",paper:"#d7c8a4",teal:"#31796f",stone2:"#788173",stone3:"#899083",stone4:"#919785",shade:"#354b40",slate2:"#394b54",stoneWarm:"#8b8a74",leaf3:"#335c40",leaf4:"#80965a",flower2:"#d1b275",flower3:"#a66f61"};
+export function districtBlocked(id,x,z){if(protectedGardenDistrict(id))return protectedGardenBlocked(id,x,z);if(id===SANCTUARY_ID)return sanctuaryBlocked(x,z);const d=districtById(id);return !d||!Number.isFinite(x)||!Number.isFinite(z)||!d.plan.walkable.some(r=>contains(r,x,z,-.34))||d.plan.obstacles.some(r=>contains(r,x,z,.34));}
+export function districtLocation(id,x,z){if(protectedGardenDistrict(id))return protectedGardenLocation(id,x,z);if(id===SANCTUARY_ID)return sanctuaryLocation(x,z);const d=districtById(id);return d?.rooms.find(r=>contains(r.bounds,x,z))??{id,label:d?.label??"Pátio"};}
+export function districtLockReason(id){if(protectedGardenDistrict(id))return protectedGardenLockReason(id);return id===SANCTUARY_ID?"Conclua a matrícula, Lumen e receba a Orientação Acadêmica.":id===ARTES_ID?"Conclua a Orientação Acadêmica e receba a orientação de Magia I no quarto nível.":"Conclua a Orientação Acadêmica e receba a orientação da Biblioteca Central no sexto nível.";}
+const basePalette={stone:"#65736b",cut:"#9a9d88",dark:"#343f47",slate:"#27394a",path:"#8e9484",moss:"#465e45",soil:"#3e4937",wood:"#78583c",leaf:"#416a49",leaf2:"#6d8654",flower:"#b8815a",gold:"#b89b5c",amber:"#e2ad62",paper:"#d7c8a4",teal:"#31796f",stone2:"#788173",stone3:"#899083",stone4:"#919785",shade:"#354b40",slate2:"#394b54",stoneWarm:"#8b8a74",leaf3:"#335c40",leaf4:"#80965a",flower2:"#d1b275",flower3:"#a66f61"};
 export function makeOutdoorDistrict(scene,id){
+ if(protectedGardenDistrict(id))return makeProtectedGardenDistrict(scene,id);
+ if(id===SANCTUARY_ID)return makeSanctuary(scene);
  const d=districtById(id);if(!d)throw Error("Unknown outdoor district");
+ const [stoneTone,biomeTone,woodTone,goldTone]=styleColorsFor(id);
+ const palette={...basePalette,stone:stoneTone,wood:woodTone,gold:goldTone,...(id===ARTES_ID?{teal:biomeTone}:{moss:biomeTone})};
  const root=new TransformNode(d.label+" | setor",scene),groups=new Map(),batches=[],materials=[],occluders=[];
  const add=(mesh,key,x,y,z,rx=0,ry=0,rz=0,group="ground")=>{
   mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);const c=Color3.FromHexString(palette[key]||key).toLinearSpace(),values=new Float32Array(mesh.getTotalVertices()*4);
   for(let i=0;i<values.length;i+=4){values[i]=c.r;values[i+1]=c.g;values[i+2]=c.b;values[i+3]=1;}
-  mesh.setVerticesData(VertexBuffer.ColorKind,values);if(!groups.has(group))groups.set(group,[]);groups.get(group).push(mesh);return mesh;
+  mesh.setVerticesData(VertexBuffer.ColorKind,values);mapExteriorFinish(mesh,key);if(!groups.has(group))groups.set(group,[]);groups.get(group).push(mesh);return mesh;
  };
  const box=(k,x,y,z,w,h,depth,rx=0,ry=0,rz=0,g="ground")=>add(MeshBuilder.CreateBox("district part",{width:w,height:h,depth},scene),k,x,y,z,rx,ry,rz,g);
  const cyl=(k,x,y,z,top,bottom,h,n=9,g="ground")=>add(MeshBuilder.CreateCylinder("district round",{diameterTop:top,diameterBottom:bottom,height:h,tessellation:n},scene),k,x,y,z,0,0,0,g);
@@ -302,12 +313,13 @@ export function makeOutdoorDistrict(scene,id){
  // Distant academy, connected by unwalkable hillside, not a fake exit.
  box("moss",0,-.32,-23.0,38,.44,15.4);
  for(let s of [-1,1])for(let i=0;i<4;i++) {const x=s*(14.8+i%2*1.8),z=-18-i*2.4;cyl("wood",x,.9,z,.15,.25,1.8,6);cyl("leaf",x,2.1,z,.25,2.5,2.4,7);cyl("leaf2",x,3.16,z,.04,1.8,2.2,7);}
+ const exterior=makeCastleExterior(scene,{sector:"garden",parent:root}),atlas=exterior.batches[0].material.albedoTexture;
  for(const [g,parts] of groups){
   const m=Mesh.MergeMeshes(parts,true,true);m.name=d.label+" | "+g;m.parent=root;m.isPickable=false;m.checkCollisions=false;
-  const mat=new PBRMaterial(m.name+" material",scene);mat.albedoColor=Color3.White();mat.roughness=.94;mat.metallic=0;mat.maxSimultaneousLights=3;m.material=mat;mat.freeze();m.freezeWorldMatrix();materials.push(mat);batches.push(m);
+  const mat=new PBRMaterial(m.name+" material",scene);mat.albedoColor=Color3.White();mat.roughness=.94;mat.metallic=0;mat.albedoTexture=atlas;mat.maxSimultaneousLights=3;m.material=mat;mat.freeze();m.freezeWorldMatrix();materials.push(mat);batches.push(m);
   if(g!=="ground"){const b=m.getBoundingInfo().boundingBox;occluders.push({m,id:g,bounds:{minX:b.minimumWorld.x,minY:b.minimumWorld.y,minZ:b.minimumWorld.z,maxX:b.maximumWorld.x,maxY:b.maximumWorld.y,maxZ:b.maximumWorld.z}});}
  }
- const exterior=makeCastleExterior(scene,{sector:"garden",parent:root}),stats={batches:batches.length+exterior.batches.length,triangles:[...batches,...exterior.batches].reduce((n,m)=>n+m.getTotalIndices()/3,0)};
+ const stats={batches:batches.length+exterior.batches.length,triangles:[...batches,...exterior.batches].reduce((n,m)=>n+m.getTotalIndices()/3,0)};
  let disposed=false;
  return {id,root,plan:d.plan,actors:d.actors,stats,occluders,exterior,updateView(player,camera){for(const o of occluders)o.m.isVisible=exteriorClearsSight(camera,player,o.bounds);exterior.updateVisibility(camera,player);},dispose(){if(disposed)return {};disposed=true;exterior.dispose();root.dispose(false,false);for(const m of materials)m.dispose(false,false);return {disposedMeshes:batches.length+2,disposedMaterials:materials.length+2};}};
 }

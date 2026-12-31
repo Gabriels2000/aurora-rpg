@@ -6,6 +6,17 @@ import {planLote8Magic} from "./lote8-magic-intent.js";
 import {createLote8CastPresentation} from "./lote8-magic-effects.js";
 const clamp=v=>Math.max(0,Math.min(1,v));
 const smooth=v=>{v=clamp(v);return v*v*(3-2*v);};
+const GESTURES=Object.freeze({
+ clarus:[.18,-.09,-.09],ventus:[.10,.28,.26],motus:[.24,-.14,.32],aqua:[-.08,-.14,.18],
+ flamma_minor:[.32,-.20,0],aeris_levitas:[.38,-.10,0],sphaera:[.15,-.08,.25],
+ custodia_minor:[.28,-.13,-.21],refectio_minor:[-.08,.14,.18]
+});
+export function reviewGesture(spell,t,reduced=false){
+ if(reduced||!Number.isFinite(t)||t<0)return {pitch:0,yaw:0};
+ const [windup,release,sweep]=GESTURES[spell]??[.20,-.10,0];
+ const charge=smooth(t/.40),cast=smooth((t-.40)/.35),recover=1-smooth((t-1.25)/.75);
+ return {pitch:(windup*charge+(release-windup)*cast)*recover,yaw:sweep*(cast-smooth((t-.85)/.35))*recover};
+}
 export function createLote8MagicReview(scene,{anchor={x:0,y:0,z:0},reducedMotion=false,presentation=null,onEnd=()=>{}}={}){
  anchor={x:Number.isFinite(anchor?.x)?anchor.x:0,y:Number.isFinite(anchor?.y)?anchor.y:0,z:Number.isFinite(anchor?.z)?anchor.z:0};
  const root=new TransformNode("Lote8 · demonstração visual de revisão",scene);root.position.set(anchor.x,anchor.y,anchor.z);
@@ -15,7 +26,7 @@ export function createLote8MagicReview(scene,{anchor={x:0,y:0,z:0},reducedMotion
  function bind(mesh,parent,m,x,y,z){mesh.parent=parent;mesh.material=m;mesh.position.set(x,y,z);mesh.isPickable=false;return mesh;}
  const cyl=(name,parent,m,x,y,z,d,h,n=12)=>bind(MeshBuilder.CreateCylinder(name,{diameter:d,height:h,tessellation:n},scene),parent,m,x,y,z);
  const box=(name,parent,m,x,y,z,w,h,d)=>bind(MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene),parent,m,x,y,z);
- const ring=(name,parent,m,x,y,z,d,t=.06)=>bind(MeshBuilder.CreateTorus(name,{diameter:d,thickness:t,tessellation:18},scene),parent,m,x,y,z);
+ const ring=(name,parent,m,x,y,z,d,t=.06)=>bind(MeshBuilder.CreateTorus(name,{diameter:d,thickness:t,tessellation:12},scene),parent,m,x,y,z);
  cyl("Revisão-piso",root,stone,0,.07,0,2.8,.14,16);
  // Original geometric brass inlays around the platform, one shared-material
  // mesh. They make the demonstration look like an academy instrument rather
@@ -37,16 +48,24 @@ export function createLote8MagicReview(scene,{anchor={x:0,y:0,z:0},reducedMotion
  function tintPart(m,x,y,z,hex){m.position.set(x,y,z);const c=Color3.FromHexString(hex),color=new Float32Array(m.getTotalVertices()*4);for(let i=0;i<color.length;i+=4){color[i]=c.r;color[i+1]=c.g;color[i+2]=c.b;color[i+3]=1;}m.setVerticesData(VertexBuffer.ColorKind,color);return m;}
  const sphere=(x,y,z,w,h,d,hex)=>tintPart(MeshBuilder.CreateSphere("demo-form",{diameterX:w,diameterY:h,diameterZ:d,segments:4},scene),x,y,z,hex);
  const cube=(x,y,z,w,h,d,hex)=>tintPart(MeshBuilder.CreateBox("demo-form",{width:w,height:h,depth:d},scene),x,y,z,hex);
- const torso=tintPart(MeshBuilder.CreateCylinder("demo-tunic",{diameterTop:.29,diameterBottom:.43,height:.62,tessellation:8},scene),-.92,.61,0,"#306e72");
+ const torso=tintPart(MeshBuilder.CreateCylinder("demo-tunic",{diameterTop:.32,diameterBottom:.43,height:.57,tessellation:10},scene),-.92,.68,0,"#306e72");
+ // Rounded shoulders, coherent legs and a layered tunic. These static
+ // pieces merge into the original single actor mesh; the casting wrist
+ // remains the same separate articulate batch.
+ const boot=(z)=>sphere(-.905,.205,z,.28,.125,.145,"#29333d");
  const body=Mesh.MergeMeshes([torso,
-  sphere(-.92,1.06,0,.31,.35,.33,"#d7af86"),sphere(-.93,1.19,-.025,.35,.19,.36,"#a97643"),
-  sphere(-.752,1.065,.036,.04,.065,.064,"#d7af86"),cube(-.794,1.075,.105,.024,.032,.035,"#3a302a"),
-  cube(-.92,.92,0,.31,.075,.29,"#d6b45e"),cube(-.79,.79,0,.04,.035,.045,"#d6b45e"),
-  cube(-.93,.22,-.10,.25,.15,.15,"#333d43"),cube(-.93,.22,.10,.25,.15,.15,"#333d43"),
-  sphere(-1.05,.69,-.11,.15,.37,.15,"#306e72")],true,true);
+  sphere(-.92,1.075,0,.31,.31,.31,"#d7af86"),sphere(-.94,1.19,-.025,.35,.19,.36,"#b38b53"),
+  sphere(-.955,1.20,.12,.24,.15,.16,"#c29e66"),sphere(-.84,1.175,-.09,.15,.12,.14,"#ba9358"),
+  sphere(-.751,1.073,.003,.052,.055,.06,"#d7af86"),cube(-.797,1.095,.105,.022,.026,.035,"#3a302a"),
+  cube(-.797,1.095,-.105,.022,.026,.035,"#3a302a"),cube(-.797,1.13,.104,.022,.015,.063,"#936e44"),cube(-.797,1.13,-.104,.022,.015,.063,"#936e44"),
+  sphere(-.758,1.022,0,.022,.021,.065,"#9b6752"),
+  cube(-.92,.95,0,.31,.075,.29,"#d6b45e"),cube(-.80,.87,.055,.045,.17,.105,"#d6b45e"),
+  cube(-.79,.74,0,.04,.035,.045,"#d6b45e"),cube(-.78,.64,0,.04,.035,.045,"#d6b45e"),cube(-.78,.54,0,.04,.035,.045,"#d6b45e"),
+  sphere(-.92,.365,-.095,.145,.34,.155,"#344951"),sphere(-.92,.365,.095,.145,.34,.155,"#344951"),boot(-.10),boot(.10),
+  sphere(-1.025,.79,-.14,.17,.22,.18,"#306e72"),sphere(-1.035,.63,-.16,.14,.26,.14,"#306e72"),sphere(-1.035,.52,-.16,.11,.12,.11,"#d7af86")],true,true);
  bind(body,root,demonstrator,0,0,0);
  const wand=new TransformNode("Revisão · gesto do braço e varinha",scene);wand.parent=root;wand.position.set(-.80,.83,0);
- const arm=Mesh.MergeMeshes([sphere(.11,0,0,.27,.135,.14,"#306e72"),sphere(.24,0,0,.11,.115,.115,"#d7af86")],true,true);
+ const arm=Mesh.MergeMeshes([sphere(.055,0,0,.15,.17,.18,"#306e72"),sphere(.13,0,0,.24,.12,.13,"#306e72"),cube(.19,0,0,.048,.125,.135,"#d6b45e"),sphere(.24,0,0,.11,.115,.115,"#d7af86")],true,true);
  bind(arm,wand,demonstrator,0,0,0);
  const wandShaft=box("Varinha de demonstração",wand,trim,.37,0,0,.30,.035,.035);
  const wandTip=box("Ponta da varinha",wand,trim,.51,0,0,.07,.027,.027);
@@ -97,7 +116,7 @@ export function createLote8MagicReview(scene,{anchor={x:0,y:0,z:0},reducedMotion
  let active=null,startTime=0,ended=false,disposed=false,lumenLight=0,wandGesture=0;
  root.setEnabled(false);
  function reset(){
-  spinner.rotation.y=0;slider.position.x=-.25;fill.scaling.y=.03;fill.position.y=.08;repair.update(0);shield.visibility=0;shock.visibility=0;shock.position.z=.42;shape.scaling.set(.58,1.42,.82);aerisToken.position.y=.15;flammaGauge.scaling.x=.01;flammaGauge.position.x=-.20;crystal.scaling.setAll(1);crystal.rotation.y=0;clarity.visibility=.30;warm.emissiveColor.set(.04,.025,.012);litMaterial.alpha=0;wand.rotation.z=0;wand.position.y=.83;lumenLight=0;wandGesture=0;
+  spinner.rotation.y=0;slider.position.x=-.25;fill.scaling.y=.03;fill.position.y=.08;repair.update(0);shield.visibility=0;shock.visibility=0;shock.position.z=.42;shape.scaling.set(.58,1.42,.82);aerisToken.position.y=.15;flammaGauge.scaling.x=.01;flammaGauge.position.x=-.20;crystal.scaling.setAll(1);crystal.rotation.y=0;clarity.visibility=.30;warm.emissiveColor.set(.04,.025,.012);litMaterial.alpha=0;wand.rotation.z=0;wand.rotation.y=0;wand.position.y=.83;lumenLight=0;wandGesture=0;
  }
  function end(reason){
   const was=active;if(!was)return false;
@@ -120,7 +139,7 @@ export function createLote8MagicReview(scene,{anchor={x:0,y:0,z:0},reducedMotion
    lumenLight=smooth((t-.90)/.58)*fade;
    wandGesture=reducedMotion?0:(.37*charge-.55*release)*(1-smooth((t-1.5)/.48));
    wand.rotation.z=wandGesture;wand.position.y=.83+(reducedMotion?0:.13*charge*(1-release));
-   hand.set(anchor.x+wand.position.x+.55*Math.cos(wandGesture),anchor.y+wand.position.y+.55*Math.sin(wandGesture),anchor.z);
+   wand.computeWorldMatrix(true);hand.copyFrom(Vector3.TransformCoordinates(new Vector3(.545,0,0),wand.getWorldMatrix()));
    crystal.scaling.setAll(.85+.28*lumenLight);crystal.rotation.y=reducedMotion?0:Math.min(t,4.55)*.52;
    warm.emissiveColor.set(.04+.96*lumenLight,.025+.72*lumenLight,.012+.30*lumenLight);
    litMaterial.alpha=.78*lumenLight;
@@ -138,13 +157,13 @@ export function createLote8MagicReview(scene,{anchor={x:0,y:0,z:0},reducedMotion
   else if(active==="sphaera")shape.scaling.set(.58+.42*amount,1.42-.42*amount,.82+.18*amount);
   else if(active==="aeris_levitas")aerisToken.position.y=.15+.37*Math.sin(Math.PI*clamp((t-.60)/1.65));
   else if(active==="flamma_minor"){flammaGauge.scaling.x=Math.max(.01,20*amount);flammaGauge.position.x=-.20+.10*amount;}
-  const gesture=reducedMotion?0:.24*Math.sin(Math.PI*clamp(t/2.5));
-  wand.rotation.z=gesture;
-  hand.set(anchor.x+wand.position.x+.55*Math.cos(gesture),anchor.y+wand.position.y+.55*Math.sin(gesture),anchor.z);
+  const gesture=reviewGesture(active,t,reducedMotion);
+  wand.rotation.z=gesture.pitch;wand.rotation.y=gesture.yaw;
+  wand.computeWorldMatrix(true);hand.copyFrom(Vector3.TransformCoordinates(new Vector3(.545,0,0),wand.getWorldMatrix()));
   if(!fx.update(now,hand)){end("complete");return false;}
   return true;
  }
- const status=()=>({active,ended,presentation:fx.status(),stageEnabled:root.isEnabled(),response:{spinner:spinner.rotation.y,slider:slider.position.x,water:fill.scaling.y,flammaIndicator:flammaGauge.scaling.x/20,aerisHeight:aerisToken.position.y-.15,sphaeraProportion:shape.scaling.x/shape.scaling.y,custodiaShield:shield.visibility,refectioGap:repair.gap(),custodiaPulseZ:shock.position.z,lumenLight,wandGesture,demonstratorVisible:body.isEnabled(),armPitch:wand.rotation.z}});
+ const status=()=>({active,ended,presentation:fx.status(),stageEnabled:root.isEnabled(),response:{spinner:spinner.rotation.y,slider:slider.position.x,water:fill.scaling.y,flammaIndicator:flammaGauge.scaling.x/20,aerisHeight:aerisToken.position.y-.15,sphaeraProportion:shape.scaling.x/shape.scaling.y,custodiaShield:shield.visibility,refectioGap:repair.gap(),custodiaPulseZ:shock.position.z,lumenLight,wandGesture,demonstratorVisible:body.isEnabled(),armPitch:wand.rotation.z,armYaw:wand.rotation.y,tip:hand.asArray()}});
  function dispose(){if(disposed)return;end("dispose");disposed=true;if(!presentation)fx.dispose();root.dispose(false,false);for(const m of materials)m.dispose(false,false);}
  return {root,start,update,skip:()=>end("skipped"),stop:()=>end("closed"),status,dispose,anchor:Object.freeze({...anchor})};
 }

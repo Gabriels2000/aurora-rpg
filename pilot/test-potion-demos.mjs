@@ -40,6 +40,6 @@ assert.deepEqual(p.potionPractice,{version:1,step:6,measureStep:13,identifyStep:
 const location={version:1,room:POTION_SECTOR,x:layout.actors[0].x,z:layout.actors[0].z},portable={format:"Aurora.1",records:[location,{...base,lessonProgress:p},wallet,{version:1,hp:100,maxHp:100},null]};assert.deepEqual(validatePortableJourney(structuredClone(portable)),portable);
 for(const field of ["infusionStep","glowStep"]){const invalid=structuredClone(portable);invalid.records[1].lessonProgress.potionPractice[field]=99;assert.throws(()=>validatePortableJourney(invalid),/incompatível/);}
 const legacy=structuredClone(p);delete legacy.potionPractice.infusionStep;delete legacy.potionPractice.glowStep;assert(isValidLessonProgress(legacy));assert.equal(activePotionPracticeView(legacy).lesson,POTION_GLOW_ID);
-world.refresh(original);assert(world.snapshot().instrument);assert.equal(scene.meshes.length,count);assert.equal(world.snapshot().triangles,2990);
+world.refresh(original);assert(world.snapshot().instrument);assert.equal(scene.meshes.length,count);assert.equal(world.snapshot().triangles,2736);
 world.dispose();parent.dispose();assert.equal(scene.meshes.length,0);scene.dispose();engine.dispose();
 console.log("POTION_09_10_SEALED_INFUSION_MOTES_GLOW_RING_RESTORE_PHYSICAL_GATE_PORTABLE_PASS",JSON.stringify({steps:17,peak,tri,receipts:10}));

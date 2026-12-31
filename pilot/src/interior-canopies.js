@@ -140,6 +140,37 @@ export function receptionCanopy(scene,parent){
      box(0,top-.62,at,.5,.18,.5,"d3aa61");
      for(const bx of [-6.8,6.8])box(bx,top-.55,at,.34,.14,.34,"d3aa61");
    }
+   // The original ceiling stopped at z=-39.7, while the atrium shell
+   // begins at z=-48.2. Close the intervening gallery bay with a rising
+   // roof (not a new navigable floor), tapering into the tall atrium.
+   // This remains part of the original one near-only canopy batch.
+   const start=-39.7,end=-48.14,span=start-end,dy=2.26,slope=Math.atan2(dy,span);
+   box(0,top+dy/2,(start+end)/2,Math.hypot(span,dy),.32,28.6,"303848",Math.PI/2,slope);
+   for(let j=0;j<5;j++){
+     const at=start-(j+.5)*span/5,y=top+dy*(j+.5)/5;
+     box(0,y-.30,at,28.2,.36,.34,"5e392e");
+     for(const side of [-1,1]){
+       const wallTop=top+dy*j/5+.10,bottom=j===0?5.25:3.24;
+       box(side*14.10,(bottom+wallTop)/2,at,.36,wallTop-bottom,span/5+.035,"73808a");
+       box(side*14.1,bottom+.07,at,.44,.18,span/5+.04,"4c3541");
+       box(side*6.8,y-.30,at,.25,.22,.75,"a37d4c");
+     }
+     if(j%2===0){
+       kit.cyl(0,y-.93,at,.07,1.25,"d3aa61",5);
+       kit.cyl(0,y-1.64,at,.52,.36,"ffd799",7,.58);
+       for(const q of [-1,1])box(q*.39,y-1.5,at,.18,.50,.16,"539fa4",0,q*.22);
+     }
+   }
+   // Above the low classic wall, four civic heraldic panels and a
+   // polished crest are visible only with the real near-camera canopy.
+   for(const side of [-1,1])for(const zz of [-16.55,-23.4]){
+     const x=side*3.88;
+     box(x,2.55,zz,.095,1.65,1.42,"55372b");
+     box(x-side*.057,2.55,zz,.025,1.47,1.20,"ba9251");
+     box(x-side*.072,2.55,zz,.022,1.32,1.04,side>0?"683943":"254c61");
+     box(x-side*.087,2.62,zz,.023,.48,.48,"d6b66f",0,0);
+     for(const dy of [-.37,.37])box(x-side*.092,2.62+dy,zz,.026,.055,.72,"b38b50");
+   }
    for(let at=z0+4.5;at<z1-1;at+=4.6){
      kit.cyl(0,top-1.0,at,.07,1.35,"d3aa61",5);
      kit.cyl(0,top-1.82,at,.66,.36,"ffd799",7,.62);
@@ -148,7 +179,7 @@ export function receptionCanopy(scene,parent){
  // Bounded to the central space it covers: previously z>-41 alone kept this
  // slab enabled inside the wing rooms and at the south exit after leaving.
  const inside=gate(
-   (p,near)=>near&&Math.abs(p.x)<14.6&&p.z>-41.5&&p.z<-10.6,
-   (p,near)=>near&&Math.abs(p.x)<15.4&&p.z>-42.3&&p.z<-9.8);
- return {update(p,near){section.update(inside(p,near));},dispose(){section.dispose();}};
+   (p,near)=>near&&Math.abs(p.x)<14.6&&p.z>-48.2&&p.z<-10.6,
+   (p,near)=>near&&Math.abs(p.x)<15.4&&p.z>-49.0&&p.z<-9.8);
+ return {update(p,near){section.update(inside(p,near));},get shown(){return section.shown;},dispose(){section.dispose();}};
 }

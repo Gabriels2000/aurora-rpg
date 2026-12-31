@@ -1,8 +1,10 @@
+import {mountBoundedPages,shortScreen} from "./bounded-pages.js";
+import {auroraUiArt} from "./aurora-ui-art.js";
 import {notebookEvidenceFigure} from "../lote8-year1-mission-notebook-ui.js";
 import {YEAR1_NARRATIVE_DRAFT} from "../narrative-engine.js";
 import {mountCampaignChecklist} from "../lote8-campaign-ui.js";
 const phaseLabels=Object.freeze({complete:"Concluída",active:"Em andamento",locked:"Bloqueado",available:"Disponível",in_progress:"Em andamento",planned:"Planejada — não jogável"});
-export function mountNarrativeUI({getView,campaignSession=null,canOpen,clearInput,doc=document}){
+export function mountNarrativeUI({getView,campaignSession=null,canOpen,clearInput,onRoute=null,routeAvailable=()=>true,onAgenda=null,onFocus=null,doc=document}){
   const node=(tag,text,cls)=>{const e=doc.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
   const style=node("style");style.textContent=`
     #storyPanel.is-collapsed #narrativePanel{display:none!important}
@@ -33,16 +35,50 @@ export function mountNarrativeUI({getView,campaignSession=null,canOpen,clearInpu
     #narrativeDialog li p{margin:2px 0;color:#d5e0e3;font-size:12px}
   `;doc.head.append(style);
   const dialog=node("dialog");dialog.id="narrativeDialog";dialog.setAttribute("aria-labelledby","narrativeHeading");
-  const header=node("header"),title=node("h2","Crônicas de Aurora");title.id="narrativeHeading";
+  const header=node("header"),title=node("h2","Missões · Aurora");title.id="narrativeHeading";
   const close=node("button","Fechar");close.type="button";close.id="narrativeClose";header.append(title,close);dialog.append(header);
+  const nav=node("nav",undefined,"chronicle-tabs");nav.setAttribute("aria-label","Escopo das missões");
+  const day=node("button");day.append(auroraUiArt(doc,"historia"),node("span","Dia"));day.type="button";day.dataset.chronicleScope="day";day.addEventListener("click",()=>{dialog.close();onAgenda?.();});nav.append(day);
+  const scopeButtons=new Map(),scopes=[["chapter","Atual"],["tasks","Capítulo"],["year","Ano"],["extras","Extras"],["records","Memórias"]];
+  let scope="chapter",currentChapterId=null,chapterPager=null,recordPager=null,inspectedChapter=null;const missionPagers=new Map();
+  for(const [id,label] of scopes){const b=node("button");b.append(auroraUiArt(doc,({chapter:"quest",tasks:"caligrafia_runica",year:"library",extras:"exterior",records:"memory"})[id]),node("span",label));b.type="button";b.dataset.chronicleScope=id;b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>selectScope(id));nav.append(b);scopeButtons.set(id,b);}
+  dialog.append(nav);
+  const summary=node("p",undefined,"chronicle-summary");summary.id="chronicleSummary";dialog.append(summary);
   const campaignHost=node("div");campaignHost.id="campaignChecklistHost";dialog.append(campaignHost);
   const content=node("div");content.id="narrativeContent";dialog.append(content);doc.body.append(dialog);
-  const checklist=campaignSession?mountCampaignChecklist({session:campaignSession,container:campaignHost,doc}):null;
+  const checklist=campaignSession?mountCampaignChecklist({session:campaignSession,container:campaignHost,onChange:()=>{onFocus?.();syncFocus();},doc}):null;
+  let acknowledge=null;
+  if(checklist){
+    campaignHost.append(auroraUiArt(doc,"quest"));
+    // Acknowledgement is a real existing campaign operation, not the next
+    // objective. Put the same live button in the annual records view.
+    acknowledge=Array.from(campaignHost.children[0].children[3]?.children??[]).find(b=>b.textContent==="Registrar capítulo concluído")??null;
+    if(acknowledge)acknowledge.className="chronicle-acknowledge";
+  }
   campaignHost.hidden=!checklist;
+  const route=node("button","Acompanhar rota");route.type="button";route.id="chronicleRoute";
+  route.addEventListener("click",()=>{dialog.close();onRoute?.();});if(checklist){const host=campaignHost.children[0];host.insertBefore(route,host.children[2]);}else dialog.insertBefore(route,campaignHost);
+  function selectScope(id){
+    scope=scopes.some(s=>s[0]===id)?id:"chapter";inspectedChapter=null;
+    for(const [key,b] of scopeButtons)b.setAttribute("aria-pressed",String(key===scope));
+    campaignHost.hidden=!checklist||scope!=="chapter";route.hidden=scope!=="chapter"||!onRoute||!routeAvailable();
+    const ackSection=doc.getElementById("chronicleAcknowledge");if(ackSection)ackSection.hidden=scope!=="year";
+    content.hidden=scope==="chapter"&&!!checklist;
+    const records=doc.getElementById("chronicleRecords");if(records)records.hidden=scope!=="records";
+    const label=doc.getElementById("chronicleChapterTitle");if(label)label.hidden=scope==="records";if(label)label.textContent=scope==="extras"?"Missões opcionais":scope==="year"?"Capítulos do ano":"Tarefas do capítulo";
+    for(const chapter of Array.from(content.children).filter(node=>node.dataset.chapterId)){
+      chapter.hidden=scope==="records"||(["chapter","tasks"].includes(scope)&&chapter.dataset.chapterId!==currentChapterId)||(scope==="extras"&&chapter.dataset.hasExtra!=="true");
+      chapter.open=(["chapter","tasks"].includes(scope)&&chapter.dataset.chapterId===currentChapterId)||scope==="extras";
+      for(const child of Array.from(chapter.children)){if(child.dataset.missionCategory)child.hidden=scope==="extras"&&child.dataset.missionCategory==="main";}
+    }
+    const extraEmpty=doc.getElementById("chronicleExtraEmpty");if(extraEmpty)extraEmpty.hidden=scope!=="extras"||Array.from(content.children).some(c=>c.dataset.hasExtra==="true");
+    chapterPager?.refresh(true);recordPager?.refresh(true);for(const update of missionPagers.values())update(true);
+    dialog.scrollTop=0;
+  }
   function entry(id,target,before){
     const section=node("section");section.id=id;
     if(id==="narrativeAgenda"){section.className="today-section";section.append(node("h3","CRÔNICAS DO ANO"));}
-    const button=node("button","Abrir crônicas do 1º ano");button.type="button";button.dataset.openNarrative=id;
+    const button=node("button","Missões · capítulo e ano");button.type="button";button.dataset.openNarrative=id;
     const info=node("p");info.setAttribute("aria-live","polite");section.append(button,info);
     if(before)target.insertBefore(section,before);else target.append(section);
     button.addEventListener("click",open);return info;
@@ -50,6 +86,8 @@ export function mountNarrativeUI({getView,campaignSession=null,canOpen,clearInpu
   const hint=doc.getElementById("interactHint"),storyInfo=entry("narrativePanel",hint.parentElement,hint);
   const agenda=doc.getElementById("todayAgenda").closest(".today-section");
   const agendaInfo=entry("narrativeAgenda",agenda.parentElement,agenda);
+  const lessonAccess=doc.getElementById("lessonAccess"),narrativeAgenda=doc.getElementById("narrativeAgenda");
+  if(lessonAccess&&narrativeAgenda)lessonAccess.after(narrativeAgenda);
   function refresh(){
     const view=campaignSession?campaignSession.view():getView(),count=view.completedChapters;
     const text=(view.current?view.current.title+" · ":"")+count+" / "+YEAR1_NARRATIVE_DRAFT.chapters.length+" capítulos concluídos · "+view.runes.length+" / "+view.runeTarget+" runas";
@@ -57,8 +95,15 @@ export function mountNarrativeUI({getView,campaignSession=null,canOpen,clearInpu
     if(dialog.open)checklist?.refresh();
   }
   const followButtons=[];
+  function syncFocus(){
+    const id=campaignSession?.view().campaign.focus?.id;
+    for(const b of followButtons){
+      const selected=b.dataset.campaignFocus===id;
+      b.setAttribute("aria-pressed",String(selected));b.textContent=selected?"Acompanhando":"Acompanhar missão";
+    }
+  }
   function list(group,heading,canonicalGroup=group){
-    const h=node("h3",heading),ol=node("ol");
+    const h=node("h3",heading),ol=node("ol");h.dataset.missionCategory=ol.dataset.missionCategory=heading==="OPCIONAIS"?"extra":"main";ol.className="chronicle-task-cards";
     for(const [index,mission] of group.entries()){
       const canonical=canonicalGroup[index]??mission;
       const li=node("li");
@@ -69,18 +114,16 @@ export function mountNarrativeUI({getView,campaignSession=null,canOpen,clearInpu
       const earnedAhead=mission.concealed&&canonical.status==="complete";
       const displayStatus=earnedAhead?"complete":mission.status;
       li.dataset.uiState=displayStatus;
-      li.append(node("strong",earnedAhead?"Registro já conquistado":mission.title),node("span",phaseLabels[displayStatus]),
+      li.className="chronicle-task-card";li.append(auroraUiArt(doc,heading==="OPCIONAIS"?"memory":"quest"));li.append(node("strong",earnedAhead?"Registro já conquistado":mission.title),node("span",phaseLabels[displayStatus]),
         node("p",earnedAhead?"Evidência preservada; seu contexto aparece quando o capítulo for aberto.":mission.detail));
       if(checklist&&mission.playable&&!mission.concealed&&["available","in_progress"].includes(mission.status)){
         const follow=node("button","Acompanhar missão");follow.type="button";follow.dataset.campaignFocus=mission.id;
         follow.addEventListener("click",()=>{const result=checklist.focus(mission.id);
           if(result.ok){
-            for(const b of followButtons){
-              const selected=b===follow;b.setAttribute("aria-pressed",String(selected));
-              b.textContent=selected?"Acompanhando":"Acompanhar missão";
-            }
+            onFocus?.();
+            syncFocus();
           }
-          campaignHost.scrollIntoView?.({block:"start"});});
+          selectScope("chapter");});
         followButtons.push(follow);li.append(follow);
       }
       ol.append(li);
@@ -90,19 +133,19 @@ export function mountNarrativeUI({getView,campaignSession=null,canOpen,clearInpu
   function render(){
     const canonical=getView(),view=campaignSession?campaignSession.view():canonical;
     checklist?.refresh();
-    followButtons.length=0;
-    const records=node("div");records.id="chronicleRecords";records.hidden=false;
-    const toggle=node("button","Caderno de campo · "+view.runes.length+"/"+view.runeTarget+" runas");
-    toggle.type="button";toggle.setAttribute("aria-controls",records.id);toggle.setAttribute("aria-expanded","true");
-    toggle.addEventListener("click",()=>{records.hidden=!records.hidden;toggle.setAttribute("aria-expanded",String(!records.hidden));});
-    content.replaceChildren(node("h3","Capítulos do ano"));
+    followButtons.length=0;missionPagers.clear();
+    const records=node("div");records.id="chronicleRecords";records.hidden=true;
+    currentChapterId=view.current?.id??view.chapters.find(c=>c.status==="active")?.id??view.chapters.at(-1)?.id??null;
+    summary.textContent="Ano 1 · "+view.completedChapters+"/"+view.chapters.length+" capítulos · "+view.runes.length+" / "+view.runeTarget+" runas efetivamente registradas";
+    const chapterHeading=node("h3","Capítulos do ano");chapterHeading.id="chronicleChapterTitle";const extraEmpty=node("p","Nenhuma missão extra disponível nesta etapa. Continue a história.");extraEmpty.id="chronicleExtraEmpty";extraEmpty.hidden=true;content.replaceChildren(chapterHeading,extraEmpty);
+    if(acknowledge){const ackSection=node("section");ackSection.id="chronicleAcknowledge";ackSection.append(acknowledge);content.append(ackSection);}
+    records.append(node("h3","Caderno de campo"));
     // Do not reveal future outcomes in the player-facing chronicle. Evidence
     // already discovered may always be reviewed, irrespective of chapter focus.
     if(view.nightObserved||view.firstSeal)records.append(node("p",[
       ...(view.nightObserved?["Observação noturna: registrada"]:[]),
       ...(view.firstSeal?["Primeiro selo: aberto"]:[])
     ].join(" · ")));
-    records.append(node("p",view.runes.length+" / "+view.runeTarget+" runas efetivamente registradas"));
     for(const r of view.runes)records.append(node("p","✦ "+r.name+" · "+r.meaning+" · "+r.place));
     if(view.fieldNotes?.length){records.append(node("h3","Anotações opcionais"));for(const note of view.fieldNotes){records.append(node("p",note.title+" · "+note.place+" — "+note.detail));const figure=notebookEvidenceFigure(note,doc);if(figure)records.append(figure);}}
     if(view.botanyNotes?.length){
@@ -118,19 +161,50 @@ export function mountNarrativeUI({getView,campaignSession=null,canOpen,clearInpu
     if(view.castleNotes?.length){records.append(node("h3","ROTA E LIMIAR DA PRIMEIRA LUZ"));for(const note of view.castleNotes){const p=node("p",note.title+" · "+note.place+" — "+note.detail);p.dataset.castleNote="recorded";records.append(p);}}
     if(view.foundationAssessment?.answered)records.append(node("p","Avaliação parcial de fundamentos: "+view.foundationAssessment.answered+" / "+view.foundationAssessment.total+" competências verificadas. Encerramento final do ano permanece pendente."));
     for(const [chapterIndex,chapter] of [...view.chapters.entries()].sort((a,b)=>Number(b[1].status==="active")-Number(a[1].status==="active"))){
-      const details=node("details");details.dataset.chapterId=chapter.id;details.dataset.state=chapter.status;
-      details.open=true;
+      const details=node("details");details.dataset.chapterId=chapter.id;details.dataset.state=chapter.status;details.dataset.hasExtra=String(chapter.side.some(m=>!m.concealed&&["available","in_progress","complete"].includes(m.status)));
+      details.open=chapter.id===currentChapterId;
       const done=chapter.main.filter(m=>m.status==="complete").length;
       details.append(node("summary",chapter.title+" · "+phaseLabels[chapter.status]+" · "+done+"/3 principais"));
       details.append(...list(chapter.main,"MISSÕES PRINCIPAIS",canonical.chapters[chapterIndex]?.main),...list(chapter.side,"OPCIONAIS",canonical.chapters[chapterIndex]?.side));
+      const taskGroups=Array.from(details.querySelectorAll("ol.chronicle-task-cards"));
+      const taskItems=()=>taskGroups.flatMap(g=>Array.from(g.children));
+      // One common pager across required and optional tasks, in the exact
+      // existing order. Headings follow the current page, not a fake count.
+      const taskPager=mountBoundedPages(doc,{host:details,label:"Páginas de tarefas",items:taskItems,size:()=>shortScreen(doc)?1:2,onChange:(_,visible)=>{
+        for(const g of taskGroups){const show=Array.from(g.children).some(n=>visible.has(n));g.toggleAttribute("data-paged-out",!show);g.previousElementSibling?.toggleAttribute("data-paged-out",!show);}
+      }});
+      missionPagers.set(chapter.id,(reset=false)=>{for(const g of taskGroups)for(const n of g.children)n.hidden=g.hidden;taskPager.refresh(reset);});
+      details.addEventListener("toggle",()=>{
+        if(details.open)missionPagers.get(chapter.id)?.(true);
+        if(scope!=="year")return;
+        if(details.open){
+          inspectedChapter=details;
+          for(const other of Array.from(content.children).filter(n=>n.dataset.chapterId)){if(other!==details)other.open=false;other.toggleAttribute("data-paged-out",other!==details);}
+          if(chapterPager)chapterPager.nav.hidden=true;
+          const ack=doc.getElementById("chronicleAcknowledge");if(ack)ack.hidden=true;
+        }else if(inspectedChapter===details){
+          inspectedChapter=null;chapterPager?.refresh();const ack=doc.getElementById("chronicleAcknowledge");if(ack)ack.hidden=false;
+        }
+        dialog.scrollTop=0;
+      });
       content.append(details);
     }
-    content.append(toggle,records);
+    content.append(records);
+    const chapterItems=()=>Array.from(content.children).filter(n=>n.dataset.chapterId);
+    chapterPager=mountBoundedPages(doc,{host:content,label:"Páginas de capítulos",items:chapterItems,size:()=>scope==="extras"?1:shortScreen(doc)?2:6});
+    // Pair a note with its proof, and retain section headings alongside
+    // their first record; every record remains reachable.
+    const rows=Array.from(records.children),groups=[];
+    for(const row of rows){if(row.tagName==="FIGURE"&&groups.length){groups.at(-1).append(row);continue;}const previous=groups.at(-1);if(previous?.lastElementChild?.tagName==="H3"){previous.append(row);continue;}const group=node("section",undefined,"chronicle-memory-card");group.append(row);groups.push(group);}
+    records.append(...groups);
+    recordPager=mountBoundedPages(doc,{host:records,label:"Páginas do caderno",items:()=>groups,size:()=>shortScreen(doc)?1:3});
+    selectScope(scope);syncFocus();
   }
   function open(){
     if(!canOpen())return;
-    clearInput();render();dialog.showModal();dialog.scrollTop=0;
+    clearInput();scope="chapter";render();dialog.showModal();dialog.scrollTop=0;
   }
+  doc.defaultView?.addEventListener("resize",()=>{if(dialog.open){chapterPager?.refresh();if(scope==="year"&&inspectedChapter){for(const n of Array.from(content.children).filter(n=>n.dataset.chapterId))n.toggleAttribute("data-paged-out",n!==inspectedChapter);chapterPager.nav.hidden=true;}recordPager?.refresh();for(const update of missionPagers.values())update();}});
   close.addEventListener("click",()=>dialog.close());
   dialog.addEventListener("close",clearInput);
   refresh();return {dialog,refresh,open};

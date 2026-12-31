@@ -19,6 +19,19 @@ export async function premiumCapture(page,id){
   const distorted=Math.abs(projectionAspect/visibleAspect-1)>.035;
   return {viewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio},render:{width:e.getRenderWidth(),height:e.getRenderHeight(),dpr:1/e.getHardwareScalingLevel()},projection:{mode:c.mode,visibleAspect,projectionAspect,distorted},room:d.room,build:document.querySelector("#buildCommit")?.textContent,frame:d.frameCount};
  });
- try{if(meta.projection.distorted)throw Error("Capture rejected: projection/viewport aspect mismatch "+JSON.stringify(meta.projection));await page.screenshot({path:dir+"/"+id+".png",scale:"device",timeout:90000});await writeFile(dir+"/"+id+".json",JSON.stringify(meta,null,2));}
- finally{await page.evaluate(()=>{const e=window.__auroraDebug.camera.getScene().getEngine();e.setHardwareScalingLevel(window.__premiumCaptureScale);for(const fn of window.__premiumCaptureLoops)e.runRenderLoop(fn);});}
+ let restoration;
+ try{if(meta.projection.distorted)throw Error("Capture rejected: projection/viewport aspect mismatch "+JSON.stringify(meta.projection));await page.screenshot({path:dir+"/"+id+".png",scale:"device",timeout:90000});}
+ finally{
+   restoration=await page.evaluate(()=>{const e=window.__auroraDebug.camera.getScene().getEngine(),expected=window.__premiumCaptureScale,loops=window.__premiumCaptureLoops;
+     e.setHardwareScalingLevel(expected);
+     // Check the exact restored renderer value BEFORE any game frame can
+     // independently select a new adaptive quality level.
+     const actual=e.getHardwareScalingLevel(),restored=Math.abs(actual-expected)<.000001;
+     for(const fn of loops)e.runRenderLoop(fn);
+     return {expected,actual,restored,loops:loops.length};
+   });
+   if(!restoration.restored)throw Error("Native evidence failed to restore original hardware scale "+JSON.stringify(restoration));
+ }
+ meta.restoration=restoration;
+ await writeFile(dir+"/"+id+".json",JSON.stringify(meta,null,2));
 }

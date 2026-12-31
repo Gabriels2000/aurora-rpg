@@ -1,7 +1,7 @@
 // Sustained Lumen borrows the already-budgeted contextual lantern, never
 // introduces an extra dynamic light. One shared sphere geometry and two instances.
 import {Color3,MeshBuilder,StandardMaterial,Vector3} from "@babylonjs/core";
-const darkSectors=new Set(["court","court-artes","court-fundadores","cloister","academic-basement","academic-clock-tower"]);
+const darkSectors=new Set(["sanctuary-springs","court","court-artes","court-fundadores","cloister","academic-basement","academic-clock-tower"]);
 const darkRooms=new Set(["biblioteca_proibida","galeria_retratos_esquecidos","arquivo_runas_antigas","catacumbas_selos","arquivo_historico","subsolo_autorizado","broken_seals_archive_section"]);
 export function lumenDarkArea({sector,area,night=false}={}){return darkSectors.has(sector)||darkRooms.has(area)||night&&(sector==="garden"||sector==="messenger-tower");}
 export function createSustainedLumen(scene,lanternPool,{reducedMotion=false}={}){

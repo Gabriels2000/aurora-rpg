@@ -1,3 +1,5 @@
+import {verifiedLessonSite,lessonAttendanceMode} from './src/lesson-presence.js';
+import {deskPose,nextMeeting} from "./src/classroom-desk.js";
 import assert from 'node:assert/strict';
 import {NullEngine,Scene,TransformNode} from '@babylonjs/core';
 import {academicPlan,academicBlocked,canAccessAcademicRoom,academicLocation} from './src/academic-sectors.js';
@@ -21,9 +23,24 @@ for(const site of YEAR1_TEACHING_SITES){
  const nearby=[{x:where.idle.x,z:where.idle.z+.8},{x:where.idle.x+.8,z:where.idle.z},{x:where.idle.x-.8,z:where.idle.z}].find(p=>!blocked(p.x,p.z));assert(nearby);
  for(let t=0;t<.5;t+=.05)pop.update(nearby,t);
  const status=pop.snapshot(),demo=status.active.filter(a=>a.routine==='demonstrate');assert.equal(demo.length,1);assert.equal(demo[0].name,site.teacher);assert.equal(demo[0].roomId,site.room);assert.equal(demo[0].heldProp,'pointer');assert(status.active.every(a=>!blocked(a.x,a.z)));assert.equal(new Set(status.active.map(a=>a.id)).size,status.active.length);assert(status.active.length<=8);
+ const lesson=LESSONS.find(l=>l.teacher===site.teacher&&l.discipline===site.subject);
  const actor=pop.engageCitizen(teacher.id,nearby);assert(actor,site.subject+' actor not reachable');assert.deepEqual(scheduledTeachingSite(actor,site.sector,time,true),site);assert(!scheduledTeachingSite(actor,site.sector,time,false));assert(!scheduledTeachingSite({...actor,personId:'wrong'},site.sector,time,true));assert(!scheduledTeachingSite(actor,'hall',time,true));assert(!scheduledTeachingSite({...actor,roomId:'other-room'},site.sector,time,true));
+ const context={actor,sector:site.sector,clock:time,authorized:true,ready:true};
+ assert.deepEqual(verifiedLessonSite(lesson,context),site);
+ assert(!verifiedLessonSite(lesson,{...context,actor:null}));assert(!verifiedLessonSite(lesson,{...context,authorized:false}));assert(!verifiedLessonSite(lesson,{...context,ready:false}));
+ assert(!verifiedLessonSite(lesson,{...context,sector:'court'}));
+ assert(!verifiedLessonSite(lesson,{...context,actor:{...actor,roomId:'other-room'}}));
+ assert(!verifiedLessonSite(LESSONS.find(l=>l.teacher!==site.teacher),context));
+ const pending={completed:false},attendance={lessonId:lesson.id,teacherName:lesson.teacher,verify:l=>!!verifiedLessonSite(l,context)};
+ assert.equal(lessonAttendanceMode(lesson,pending,null),'notebook'); assert.equal(lessonAttendanceMode(lesson,pending,{lessonId:lesson.id,teacherName:lesson.teacher}),'notebook');
+ assert.equal(lessonAttendanceMode(lesson,pending,{...attendance,verify:()=>false}),'notebook');assert.equal(lessonAttendanceMode(lesson,pending,attendance),'present');
+ assert.equal(lessonAttendanceMode(lesson,{completed:true},null),'review');
+ assert.equal(nextMeeting(site.subject,clock.actionDay,clock.actionBlockIndex,schoolClock),"Agora");
+ assert.match(nextMeeting(site.subject,7,11,schoolClock),/^(Amanhã|Dia )/);
+ const seats=Array.from({length:16},(_,i)=>({x:actor.x+Math.sin(i*Math.PI/8)*1.28,y:0,z:actor.z+Math.cos(i*Math.PI/8)*1.28}));
+ assert(seats.some(p=>!blocked(p.x,p.z)&&(isGarden?gardenLocation(p.x,p.z):academicLocation(site.sector,p.x,p.z,plan)).id===site.room&&deskPose(p,actor,blocked)),site.subject+" sem espaço para carteira");
  pop.update(nearby,.6);const conversing=pop.socialActors().find(a=>a.personId===teacher.id);assert.deepEqual(scheduledTeachingSite(conversing,site.sector,time,true),site);
- currentClock={actionDay:clock.actionDay,actionBlockIndex:5};pop.update(nearby,.7);assert(!pop.socialActors().some(a=>a.teaching));assert(!scheduledTeachingSite(actor,site.sector,schoolClock(currentClock),true));
+ currentClock={actionDay:clock.actionDay,actionBlockIndex:5};pop.update(nearby,.7);assert(!pop.socialActors().some(a=>a.teaching));assert(!scheduledTeachingSite(actor,site.sector,schoolClock(currentClock),true));assert(!verifiedLessonSite(lesson,{...context,clock:schoolClock(currentClock)}));
  report.push({subject:site.subject,teacher:site.teacher,sector:site.sector,room:site.room,introductory:site.introductory,clock,position:where.idle,active:status.active.length,batches:status.activeBatches});
  pop.dispose();root.dispose();assert.equal(scene.meshes.length,0);assert.equal(scene.materials.length,0);
 }

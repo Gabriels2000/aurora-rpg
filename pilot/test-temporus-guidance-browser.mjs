@@ -29,7 +29,7 @@ try{
  console.log("TEMPORUS_REAL_AUTHORIZED_CLUE_NO_PICKUP_NO_PRESEAL_TRAIL_PASS");
  let access=emptyAcademicAccess(),lessons=emptyLessonProgress();
  for(const e of ACADEMIC_ACCESS_EVENTS){const a=grantAcademicAccess(access,{...base,prepared:true},{sectorId:e.source,actorId:e.actor});assert(a.changed);access=a.progress;}
- for(const l of LESSONS.filter(l=>l.subjectId==="magia"||["y1_historia_01","y1_herbologia_01","y1_caligrafia_runica_01"].includes(l.id)))for(const stage of l.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){const a=applyLessonAction(lessons,l.id,{type:stage.type==="dialogue"?"continue":"select",id});assert(a.ok);lessons=a.progress;}
+ for(const l of LESSONS.filter(l=>(l.subjectId==="magia"&&Number(l.id.split("_").at(-1))<=15)||["y1_historia_01","y1_herbologia_01","y1_caligrafia_runica_01"].includes(l.id)))for(const stage of l.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){const a=applyLessonAction(lessons,l.id,{type:stage.type==="dialogue"?"continue":"select",id});assert(a.ok);lessons=a.progress;}
  const night={...base,academicAccess:access,lessonProgress:lessons,actionBlockIndex:12,narrativeProgress:{version:1,guardian:{accepted:true,reported:true},research:{...emptyResearch(),consulted:true,authorized:true,inspected:true,ghostConsulted:true,runes:RESEARCH_RUNES.map(r=>r.id),reviewed:true,night:"observed",seal:true}}};
  const after=await start({room:"academic-basement",x:0,z:5.9},night,{...wallet,inventory:[{id:"aurora_page_guardian_secret",name:"Anotação da guardiã",quantity:1}]});
  const q=after.p;const trail=await ask(q,"temporusTrailButton");assert(trail.includes("marcou o trecho seguro"),trail);

@@ -1,7 +1,8 @@
 // Lote 7 · apresentação didática da Cerimônia de Seleção.
 // Canon houses.json defines values, colors and an influence of choices;
 // it does not define a question text or an assignment algorithm. These
-// original reflections never score or select a house. The player chooses.
+// original reflections suggest a compatible house without making the final
+// selection. The player explicitly chooses; old answer IDs remain valid.
 export const CEREMONY_ID="ceremony-selection";
 export const CEREMONY_LABEL="Câmara da Cerimônia de Seleção";
 export const CEREMONY_HOUSES=Object.freeze([
@@ -12,22 +13,27 @@ export const CEREMONY_HOUSES=Object.freeze([
 const choice=(id,label,house)=>Object.freeze({id,label,house});
 const question=(id,prompt,choices)=>Object.freeze({id,prompt,choices:Object.freeze(choices)});
 export const CEREMONY_QUESTIONS=Object.freeze([
-  question("curiosity","Ao encontrar algo desconhecido na Academia, o que você deseja cultivar?",[
-    choice("explore","Explorar, fazer perguntas e descobrir como funciona.","Aurora"),
-    choice("practice","Estudar com disciplina e testar cada etapa com cuidado.","Brumafria"),
-    choice("share","Observar o ambiente e aprender junto de outras pessoas.","Raizalta")
+  question("curiosity","Você encontra uma passagem desconhecida e um livro que ninguém conseguiu decifrar. O que faz primeiro?",[
+    choice("share","Reúno colegas com habilidades diferentes; buscamos uma maneira segura de investigar juntos.","Raizalta"),
+    choice("explore","Examino os símbolos e proponho uma hipótese que ainda não foi tentada.","Aurora"),
+    choice("practice","Registro o que já sabemos e preparo um método cuidadoso para testar cada pista.","Brumafria")
   ]),
-  question("challenge","Diante de um desafio difícil, qual atitude você quer lembrar?",[
-    choice("experiment","Experimentar uma ideia criativa e aprender com o resultado.","Aurora"),
-    choice("plan","Organizar um plano, perseverar e melhorar a estratégia.","Brumafria"),
-    choice("cooperate","Buscar equilíbrio e cooperar para superar a dificuldade.","Raizalta")
+  question("challenge","Durante uma aula prática, sua primeira tentativa falha. Você tem pouco tempo para encontrar uma solução. Qual atitude lhe vem naturalmente?",[
+    choice("plan","Divido o problema em etapas e insisto, corrigindo cada erro até dominar a técnica.","Brumafria"),
+    choice("cooperate","Escuto quem está ao meu lado e ajusto a solução às necessidades de todo o grupo.","Raizalta"),
+    choice("experiment","Mudo a forma de pensar o desafio e testo uma abordagem nova, observando o resultado.","Aurora")
   ]),
-  question("community","Que contribuição você gostaria de levar à comunidade escolar?",[
-    choice("knowledge","Compartilhar descobertas e despertar a curiosidade.","Aurora"),
-    choice("commitment","Cumprir compromissos com determinação e constância.","Brumafria"),
-    choice("care","Cuidar da natureza, das pessoas e das soluções práticas.","Raizalta")
+  question("community","Quando terminar seus estudos, qual legado você mais gostaria de deixar na Academia?",[
+    choice("knowledge","Uma descoberta que abra novos caminhos e inspire quem vier depois.","Aurora"),
+    choice("care","Uma comunidade mais unida, capaz de cuidar de suas pessoas e do mundo natural.","Raizalta"),
+    choice("commitment","Uma conquista difícil, alcançada com constância, que mostre aos outros o valor da perseverança.","Brumafria")
   ])
 ]);
+const affinities=Object.freeze({
+ Aurora:"curiosidade, conhecimento e criatividade",
+ Brumafria:"disciplina, perseverança e estratégia",
+ Raizalta:"cooperação, equilíbrio e cuidado"
+});
 const ids=new Set(CEREMONY_HOUSES.map(h=>h.id));
 export const ceremonyHouse=id=>CEREMONY_HOUSES.find(h=>h.id===id)??null;
 export const emptyCeremonyProgress=()=>({version:1,answers:[]});
@@ -68,4 +74,19 @@ export function ceremonyRings(progress){
     const answer=structurallyValid(progress)?q.choices.find(c=>c.id===progress.answers[i]):null;
     return answer?{active:true,color:ceremonyHouse(answer.house).ring,house:answer.house}:{active:false,color:"#75929B",house:null};
   });
+}
+
+// A correspondência narrativa é determinística, nunca uma atribuição
+// automática. Quando cada resposta aponta para uma casa, a última pergunta
+// expressa a prioridade de longo prazo e orienta a recomendação de empate.
+export function ceremonyRecommendation(progress){
+  if(!structurallyValid(progress)||progress.answers.length!==CEREMONY_QUESTIONS.length)return null;
+  const choices=CEREMONY_QUESTIONS.map((q,i)=>q.choices.find(c=>c.id===progress.answers[i]));
+  const counts=Object.fromEntries(CEREMONY_HOUSES.map(h=>[h.id,choices.filter(c=>c.house===h.id).length]));
+  const max=Math.max(...Object.values(counts)),tie=max===1;
+  const id=tie?choices.at(-1).house:CEREMONY_HOUSES.find(h=>counts[h.id]===max).id;
+  const house=ceremonyHouse(id);
+  return {id,house,counts,tie,reason:tie?
+    "Suas reflexões se equilibram entre as três casas. Sua prioridade de legado aponta para "+affinities[id]+".":
+    "Suas escolhas se aproximam sobretudo de "+affinities[id]+". A Bacia reconhece essa afinidade."};
 }

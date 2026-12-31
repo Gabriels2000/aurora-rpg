@@ -26,7 +26,9 @@ for(const plan of plans){
   }
  }
  assert(scene.meshes.every(m=>m.getVerticesData("position").every(Number.isFinite)));
+ assert.equal(scene.textures.length,1);const tex=scene.textures[0];assert(tex.name.endsWith("grão artesanal local"));assert.equal(tex.getSize().width,64);
+ assert(scene.meshes.every(m=>m.getVerticesData("uv").length===m.getTotalVertices()*2));
  console.log(plan.name,hall.seats.length,scene.meshes.length,scene.meshes.reduce((n,m)=>n+m.getTotalIndices()/3,0));
- hall.dispose();assert.equal(scene.meshes.length,0);
+ hall.dispose();assert.equal(scene.meshes.length,0);assert.equal(scene.textures.length,0);
 }
 scene.dispose();engine.dispose();

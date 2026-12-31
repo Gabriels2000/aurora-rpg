@@ -3,7 +3,7 @@ import {magicReviewComposition} from "../lote8-cinematic-framing.js";
 // is not a navigable sector; player, collision, clock and save remain intact.
 import {ArcRotateCamera,Color4,Scene} from "@babylonjs/core";
 import {quickSpellById} from "../quick-spells.js";
-import {createLote8MagicReviewCutscene} from "./lote8-magic-review.js";
+import {createLote8MagicReviewCutscene,reviewNarration} from "./lote8-magic-review.js";
 const ANCHOR=Object.freeze({x:120,y:0,z:120});
 const STYLE_ID="lote8-magic-review-style";
 const UI_ID="lote8-magic-review-controls";
@@ -19,22 +19,22 @@ function ensureControls(doc,skip){
   `;doc.head.append(style);
  }
  const panel=doc.createElement("section");panel.id=UI_ID;panel.hidden=true;panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-labelledby","lote8MagicReviewTitle");
- const text=doc.createElement("div"),title=doc.createElement("h2"),description=doc.createElement("p"),button=doc.createElement("button");
- title.id="lote8MagicReviewTitle";description.textContent="Demonstração visual. Nenhum progresso ou item é concedido.";text.append(title,description);
+ const text=doc.createElement("div"),title=doc.createElement("h2"),description=doc.createElement("p"),button=doc.createElement("button"),disclaimer=doc.createElement("p");
+ title.id="lote8MagicReviewTitle";description.id="lote8MagicReviewBeat";description.setAttribute("aria-live","polite");disclaimer.textContent="Revisão: nenhum progresso ou item é concedido.";text.append(title,description,disclaimer);
  button.id="lote8MagicReviewSkip";button.type="button";button.textContent="Voltar";button.setAttribute("aria-label","Encerrar revisão 3D");button.addEventListener("click",skip);panel.append(text,button);doc.body.append(panel);
- return {show(spell){title.textContent=(quickSpellById(spell)?.name??"Magia")+" · revisão 3D";description.textContent=spell==="lumen"?"Concentre a luz na ponta da varinha e acenda a lanterna.":"Demonstração visual. Nenhum progresso ou item é concedido.";panel.hidden=false;doc.body.classList.add("lote8-magic-review-active");button.focus({preventScroll:true});},hide(){panel.hidden=true;doc.body.classList.remove("lote8-magic-review-active");},dispose(){panel.remove();doc.body.classList.remove("lote8-magic-review-active");}};
+ return {beat(spell,step){const next=reviewNarration(spell,step);if(description.textContent!==next)description.textContent=next;},show(spell){title.textContent=(quickSpellById(spell)?.name??"Magia")+" · revisão 3D";description.textContent=reviewNarration(spell,"establish");panel.hidden=false;doc.body.classList.add("lote8-magic-review-active");button.focus({preventScroll:true});},hide(){panel.hidden=true;doc.body.classList.remove("lote8-magic-review-active");},dispose(){panel.remove();doc.body.classList.remove("lote8-magic-review-active");}};
 }
 export function mountLote8MagicRuntime({scene,engine,camera,doc=document,getState,canStart=()=>true,captureInput=()=>null,freezeInput=()=>{},restoreInput=()=>{},onProjectionRestore=()=>{},onFeedback=()=>{},focusReturn=()=>{},reducedMotion=()=>false}={}){
- let cutscene=null,active=false,blend=0,changedAspect=false,disposed=false,reviewTime=0,lastFrameTime=0;
+ let cutscene=null,active=false,blend=0,reactionFocus=0,changedAspect=false,disposed=false,reviewTime=0,lastFrameTime=0;
  const reviewColor=new Color4(.046,.083,.12,1);
  let restoredPose=null;
  const controls=ensureControls(doc,()=>skip());
  const aspect=()=>engine.getRenderWidth()/Math.max(1,engine.getRenderHeight());
- function resize(){if(!active)return false;const a=Math.max(.12,aspect()),half=magicReviewComposition(blend,a,reducedMotion()===true).halfHeight;
+ function resize(){if(!active)return false;const a=Math.max(.12,aspect()),half=magicReviewComposition(blend,a,reducedMotion()===true,reactionFocus).halfHeight;
   camera.orthoTop=half;camera.orthoBottom=-half;camera.orthoLeft=-half*a;camera.orthoRight=half*a;return true;}
  function position(frame={blend:0}){
-  blend=frame.blend??0;camera.mode=ArcRotateCamera.ORTHOGRAPHIC_CAMERA;camera.inertialAlphaOffset=0;camera.inertialBetaOffset=0;camera.inertialRadiusOffset=0;
-  const shot=magicReviewComposition(blend,aspect(),reducedMotion()===true);
+  blend=frame.blend??0;reactionFocus=frame.focus??0;if(frame.spell&&frame.beat)controls.beat(frame.spell,frame.beat);camera.mode=ArcRotateCamera.ORTHOGRAPHIC_CAMERA;camera.inertialAlphaOffset=0;camera.inertialBetaOffset=0;camera.inertialRadiusOffset=0;
+  const shot=magicReviewComposition(blend,aspect(),reducedMotion()===true,reactionFocus);
   camera.lowerBetaLimit=.82;camera.upperBetaLimit=1.23;camera.alpha=shot.alpha;camera.beta=shot.beta;camera.radius=shot.radius;
   camera.target.set(ANCHOR.x+shot.targetX,ANCHOR.y+shot.targetY,ANCHOR.z);scene.clearColor.copyFrom(reviewColor);scene.fogMode=Scene.FOGMODE_NONE;resize();
  }

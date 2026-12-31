@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {entranceGalleryFixtures} from "./src/entrance-rich-detail.js";
 import {readFileSync} from "node:fs";
 import {blocked,hallLocation,wingRooms,hallDialogue,stops,plan,WING_LAYOUT,expandedWingFurniture} from "./src/reception.js";
 import {gardenBlocked,greenhouses,bridges,gardenGate,gardenGateCollider,gardenSpawn,gardenReturn,gardenLocation,gardenAuthorized,makeGreenhouseGarden,makeGardenGateway} from "./src/greenhouse-garden.js";
@@ -31,6 +32,16 @@ for(const g of greenhouses){assert(gardenBlocked(g.x+2.65,-3.8));assert(!gardenB
 const story={questStep:6,registration:5,spellUnlocked:true,selectedHouse:"Aurora",litLanterns:["lantern1","lantern2","lantern3"]};
 assert(gardenAuthorized(story,{cutsceneCompleted:true}));assert(!gardenAuthorized({...story,registration:4},{cutsceneCompleted:true}));assert(!gardenAuthorized(story,{cutsceneCompleted:false}));
 assert(gardenGate.z<gardenGateCollider.minZ&&Math.abs(gardenGate.x)<12);
+assert.equal(entranceGalleryFixtures.length,10);
+for(const f of entranceGalleryFixtures){
+ assert(Math.abs(f.x)-f.w/2>13.5&&Math.abs(f.x)+f.w/2<14.35+.01);
+ assert(![-50.5,-39.5].some(z=>Math.abs(z-f.z)<1.75+f.d/2),"gallery doorway overlapped");
+ if(f.y===0){
+   for(let x=f.x-f.w/2-.34;x<=f.x+f.w/2+.34;x+=.025)
+     for(let z=f.z-f.d/2-.34;z<=f.z+f.d/2+.34;z+=.025)
+       assert(blocked(x,z),"new ground furniture cannot overlap existing walkable capsule: "+f.kind+" "+x+","+z);
+ }else assert(f.y>2.15,"elevated display must not intersect avatar");
+}
 const legacy=JSON.parse(readFileSync(new URL("./test-fixtures/legacy-g0-navigation.json",import.meta.url),"utf8"));
 const contains=(r,x,z,m)=>x>=r.minX-m&&x<=r.maxX+m&&z>=r.minZ-m&&z<=r.maxZ+m;
 function oldBlocked(x,z){return !legacy.walkable.some(r=>contains(r,x,z,-.34))||legacy.obstacles.some(r=>contains(r,x,z,.34));}

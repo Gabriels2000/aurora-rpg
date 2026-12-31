@@ -1,3 +1,4 @@
+import {selectCampaignMission} from "./test-paged-ui-helpers.mjs";
 // Authorized prior Chapter 4 checkpoint. Cooperative plate objectives are
 // completed via actual player movement, dialogue controls and portable save.
 import assert from "node:assert/strict";
@@ -52,8 +53,8 @@ try{
  await p.addInitScript(({story,wallet,position})=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify(position));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify(story));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify(wallet));},f);
  await p.goto(url,{waitUntil:"domcontentloaded"});await ready();
  assert(!(await saved()).narrativeProgress.clubCoop);
- if(!(await p.locator('#narrativePanel [data-open-narrative]').isVisible()))await p.locator("#missions").tap();await p.locator('#narrativePanel [data-open-narrative]').tap();
- const chapter=p.locator('details[data-chapter-id="y1_ch04"]');if(await chapter.getAttribute("open")===null)await chapter.locator("summary").tap();await p.locator('[data-campaign-focus="'+COOP_MISSION+'"]').tap();await p.locator("#narrativeClose").tap();if(await p.locator("#storyToggle").getAttribute("aria-expanded")==="true")await p.locator("#storyToggle").tap();await waitMovementReady(p);
+ await p.locator("#missions").tap();await p.locator("#narrativeDialog[open]").waitFor({state:"visible"});
+ await selectCampaignMission(p,"y1_ch04",COOP_MISSION);await p.locator("#narrativeClose").tap();if(await p.locator("#storyToggle").getAttribute("aria-expanded")==="true")await p.locator("#storyToggle").tap();await waitMovementReady(p);
  assert.equal((await saved()).campaignProgress.focus,COOP_MISSION);
  const peer=await approachPeer();
  assert.equal(peer.year,1);assert.equal(peer.routeId,"l7-gallery-east-club");
@@ -68,9 +69,9 @@ try{
  await p.reload({waitUntil:"domcontentloaded"});await ready();assert.equal((await saved()).narrativeProgress.clubCoop.stage,"a-verified");assert.equal((await status()).world.angles[0],CLUB_COOP_TARGET[0]);assert((await status()).peers.some(x=>x.personId===peer.personId));
  // A real period change makes the active partner go to class/transit, so
  // no co-op progress can be obtained without their physical presence.
- await p.locator("#todayToggle").tap();await p.locator("#academicNextPeriod").tap();await p.waitForFunction(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")).actionBlockIndex===1,null,{timeout:20000});await p.locator("#todayClose").tap();await waitMovementReady(p);
+ await p.locator("#todayToggle").tap();await p.locator("[data-today-scope=rest]").tap();await p.locator("#academicNextPeriod").tap();await p.waitForFunction(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")).actionBlockIndex===1,null,{timeout:20000});await p.locator("#todayClose").tap();await waitMovementReady(p);
  await p.waitForFunction(()=>window.__auroraDebug.getClubCoopStatus().peers.length===0,null,{timeout:20000});await walk(plateB.x,plateB.z,.16);await act(plateB.id);assert.match(await p.locator("#dialogText").innerText(),/não está junto/);assert.equal((await saved()).narrativeProgress.clubCoop.stage,"a-verified");steps.push("partner-absent");await close();
- await p.locator("#todayToggle").tap();for(const block of [2,3]){await p.locator("#academicNextPeriod").tap();await p.waitForFunction(n=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")).actionBlockIndex===n,block,{timeout:20000});}await p.locator("#todayClose").tap();await waitMovementReady(p);
+ await p.locator("#todayToggle").tap();await p.locator("[data-today-scope=rest]").tap();for(const block of [2,3]){await p.locator("#academicNextPeriod").tap();await p.waitForFunction(n=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")).actionBlockIndex===n,block,{timeout:20000});}await p.locator("#todayClose").tap();await waitMovementReady(p);
  await p.waitForFunction(id=>window.__auroraDebug.getClubCoopStatus().peers.some(x=>x.personId===id),peer.personId,{timeout:20000});steps.push("partner-returned");
  await act(plateB.id);
  for(let i=0;i<3;i++)await rotate();assert.equal((await status()).world.angles[1],CLUB_COOP_TARGET[1]);await close();await shot("03-placa-lun-alinhada");await act(plateB.id);await p.locator("#clubCoopCheck").tap();assert.equal((await saved()).narrativeProgress.clubCoop.stage,"b-verified");steps.push("b-verified");await close();

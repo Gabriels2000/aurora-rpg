@@ -1,3 +1,7 @@
+import {HERBOLOGY_FINAL} from "../herbology-year1-final-lessons.js";
+import {lessonCloseLifecycle} from "./lesson-close-lifecycle.js";
+import {lessonAttendanceMode} from "../lesson-presence.js";
+import {mountLessonCatalogPages} from "./lesson-catalog-pages.js";
 import {CREATURE_STUDY_IDS,creatureStudyView} from "../creature-study.js";
 import {DEFENSE_CONTINUATION_IDS,defenseContinuationView,defenseContinuationRequiredStep} from "../defense-continuation.js";
 import {DEFENSE_LESSON_ID,defensePracticeView,defenseRequiredStep} from "../defense-practice.js";
@@ -6,14 +10,15 @@ import {lessonGestureBoard,LESSON_GESTURE_CSS} from "./lesson-gesture-board.js";
 import {isIndependentStage,assessmentOptions} from "../lesson-assessment.js";
 import {lessonPlate,lessonOptionArt} from "./lesson-plates.js";
 import {magicPracticeDiagram} from "./magic-practice-diagram.js";
-import {VISUAL_RHYTHM_IDS,visualRhythmView} from "../visual-rhythm-practice.js";
+import {VISUAL_RHYTHM_IDS,rhythmGlyph,rhythmColor,visualRhythmView} from "../visual-rhythm-practice.js";
 import {HISTORY_STUDY_IDS,historyStudyView} from "../history-study.js";
+import {HERBOLOGY_ADVANCED} from "../herbology-advanced-lessons.js";
 import {HERBOLOGY_PHYSICAL_IDS,herbologyPracticeView} from "../herbology-practice.js";
 import {ASTRONOMY_IDS,astronomyPracticeView} from "../astronomy-practice.js";
 import {TRANSFIG_EXERCISES,transfigurationPracticeView} from "../transfiguration-practice.js";
 import {POTION_LESSON_ID,POTION_MEASURES_ID,POTION_IDENTIFY_ID,POTION_LAVENDER_ID,POTION_SOLAR_ID,POTION_ORDER_ID,POTION_MIX_ID,POTION_TIME_ID,POTION_INFUSION_ID,POTION_GLOW_ID,POTION_PHYSICAL_IDS,potionPracticeView} from "../potion-lab.js";
 import { LESSONS, applyLessonAction, lessonRecord, completedLessons, lessonPhysicalRequirement } from "../lesson-engine.js";
-export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearInput,routeForLesson,doc=document}) {
+export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearInput,routeForLesson,lessonLockReason=()=>null,lessonAllowed=()=>true,doc=document}) {
   const element=(tag,text,cls)=>{
     const node=doc.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;
   };
@@ -96,24 +101,37 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
   section.append(heading,button,summary);
   const agenda=doc.getElementById("todayAgenda");
   // Positioned before the long daily schedule, including on small touch screens.
-  agenda.closest(".today-section").before(section);
+  const mission=doc.getElementById("todayMissionTitle")?.closest(".today-section");
+  if(mission)mission.after(section);else agenda.closest(".today-section").before(section);
   const dialog=element("dialog");dialog.id="lessonDialog";dialog.setAttribute("aria-labelledby","lessonHeading");
   const header=element("header"),title=element("h2","Caderno de aulas");title.id="lessonHeading";
   const close=element("button","Fechar","lesson-close");close.type="button";close.setAttribute("aria-label","Fechar caderno de aulas");
   header.append(title,close);dialog.append(header);
   const body=element("div");body.id="lessonBody";dialog.append(body);doc.body.append(dialog);
   let attendance=null,active=null,feedback="",feedbackTone=null,selectedAnswer=null,reviewOpen=false,subjectFilter="all",stateFilter="all",searchQuery="";
-  const prerequisitesMet=lesson=>lesson.prerequisites.every(id=>lessonRecord(getProgress(),id)?.completed);
+  const prerequisitesMet=lesson=>lessonAllowed(lesson)&&!lessonLockReason(lesson)&&lesson.prerequisites.every(id=>lessonRecord(getProgress(),id)?.completed);
   function refresh(){
     const count=completedLessons(getProgress()).length;
     button.disabled=!available();
-    summary.textContent=available()?count+" / "+LESSONS.length+" aulas jogáveis concluídas. As demais aulas permanecem planejadas.":
+    summary.textContent=available()?count+" / "+LESSONS.length+" aulas concluídas no caderno. Outras lições aguardam abertura.":
       "As práticas-piloto ficam disponíveis depois do encerramento da chegada.";
   }
   function control(label,click,cls,id){
     const b=element("button",label,cls);b.type="button";if(id)b.dataset.lessonAction=id;b.addEventListener("click",click);return b;
   }
+  function endAttendance(){const previous=attendance;attendance=null;previous?.release?.();}
+  const closeLifecycle=lessonCloseLifecycle(()=>{endAttendance();clearInput();});
+  function leaveLesson(){
+    const presencial=!!attendance;
+    closeLifecycle.end();dialog.close();
+    if(presencial)doc.getElementById("renderCanvas")?.focus({preventScroll:true});
+  }
   function perform(action){
+    const lesson=LESSONS.find(l=>l.id===active);
+    if(lessonLockReason(lesson)||!lessonAllowed(lesson)){feedback=lessonLockReason(lesson)??"Conclua a avaliação presencial do primeiro semestre.";feedbackTone="blocked";render();return;}
+    if(lessonAttendanceMode(lesson,lessonRecord(getProgress(),active),attendance)!=="present"){
+      endAttendance();feedback="Aproxime-se do professor da disciplina durante a aula para continuar.";feedbackTone="blocked";render();return;
+    }
     const outcome=applyLessonAction(getProgress(),active,action);
     selectedAnswer=null;reviewOpen=false;
     if(outcome.changed && !saveProgress(outcome.progress)){
@@ -125,7 +143,9 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
     refresh();render();
     if(wasKeyboard)body.querySelector(".lesson-actions button:not(:disabled)")?.focus({preventScroll:true});
   }
+  let catalogPresentation=null;
   function render(){
+    catalogPresentation?.dispose();catalogPresentation=null;
     dialog.classList.remove("gesture-active");
     body.replaceChildren();
     if(!active){
@@ -138,37 +158,39 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
       const stateLabel=element("label","Situação"),states=element("select");states.id="lessonStateFilter";
       for(const [value,label] of [["all","Todas"],["available","Disponíveis"],["ongoing","Em andamento"],["complete","Concluídas"],["locked","Bloqueadas"]]){const o=element("option",label);o.value=value;states.append(o);}states.value=stateFilter;stateLabel.append(states);filters.append(searchLabel,subLabel,stateLabel);body.append(filters);
       const list=element("div",undefined,"lesson-list");list.id="lessonList";body.append(list);
+      catalogPresentation=mountLessonCatalogPages({doc,dialog,body,list,subjects,search,states,subjectList,rows:()=>{const progress=getProgress();return subjectList.map(([id])=>{const entries=LESSONS.filter(l=>l.subjectId===id);return {id,total:entries.length,completed:entries.filter(l=>lessonRecord(progress,l.id).completed).length};});}});
       function fill(){
         list.replaceChildren();
         const clean=v=>String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),query=clean(searchQuery).trim(),progress=getProgress();let shown=0;
         for(const [subject,name] of subjectList){
           if(subjectFilter!=="all"&&subjectFilter!==subject)continue;
           const lessons=LESSONS.filter(l=>l.subjectId===subject),group=element("section",undefined,"lesson-group");
-          group.append(element("h3",name),element("small",lessons.filter(l=>lessonRecord(progress,l.id).completed).length+" / "+lessons.length+" módulos concluídos nesta edição"));
+          group.append(element("h3",name),element("small",lessons.filter(l=>lessonRecord(progress,l.id).completed).length+" / "+lessons.length+" aulas concluídas no caderno"));
           let count=0;
           for(const lesson of lessons){
             const record=lessonRecord(progress,lesson.id),locked=!prerequisitesMet(lesson),state=record.completed?"complete":locked?"locked":record.stage?"ongoing":"available";
             if(stateFilter!=="all"&&state!==stateFilter||query&&!clean(lesson.title+" "+lesson.discipline+" "+lesson.teacher).includes(query))continue;
-            const b=control(lesson.discipline+" · "+lesson.title,()=>{active=lesson.id;feedback="";feedbackTone=null;selectedAnswer=null;reviewOpen=false;render();},"lesson-card",lesson.id);
+            const b=control(lesson.discipline+" · "+lesson.title,()=>{endAttendance();active=lesson.id;feedback="";feedbackTone=null;selectedAnswer=null;reviewOpen=false;render();},"lesson-card",lesson.id);
             b.dataset.lessonId=lesson.id;b.dataset.lessonState=state;b.disabled=locked;
-            b.append(element("span",record.completed?"Concluída":locked?"Bloqueada: conclua a aula anterior":record.stage?"Continuar · etapa "+(record.stage+1)+" / "+lesson.stages.length:"Começar"));group.append(b);count++;shown++;
+            b.append(element("span",record.completed?"Concluída":locked?(lessonLockReason(lesson)??"Bloqueada: conclua a aula anterior"):record.stage?"Etapa "+(record.stage+1)+" / "+lesson.stages.length+" · procure o docente":"Consultar · procure o docente"));group.append(b);count++;shown++;
             const route=!locked&&!record.completed&&routeForLesson?.(lesson);
             if(route){
               const go=element("button","Traçar rota · "+route.label,"lesson-route");go.type="button";
-              go.addEventListener("click",()=>{dialog.close();route.start();});group.append(go);
+              go.addEventListener("click",()=>{leaveLesson();route.start();});group.append(go);
             }
           }
           if(count)list.append(group);
         }
         if(!shown)list.append(element("p","Nenhuma aula corresponde aos filtros. Experimente outra disciplina ou termo."));
+        catalogPresentation?.refresh();
       }
       search.addEventListener("input",()=>{searchQuery=search.value;fill();});subjects.addEventListener("change",()=>{subjectFilter=subjects.value;fill();});states.addEventListener("change",()=>{stateFilter=states.value;fill();});fill();return;
     }
     const lesson=LESSONS.find(l=>l.id===active),record=lessonRecord(getProgress(),active);
-    body.append(control("← Voltar às aulas",()=>{active=null;feedback="";feedbackTone=null;selectedAnswer=null;reviewOpen=false;render();},"lesson-close","back"));
+    body.append(control("← Voltar às aulas",()=>{endAttendance();active=null;feedback="";feedbackTone=null;selectedAnswer=null;reviewOpen=false;render();},"lesson-close","back"));
     body.append(element("h3",lesson.discipline+" · "+lesson.title),element("p",lesson.teacher,"lesson-teacher"));
-    const presencial=attendance?.lessonId===lesson.id&&attendance.teacherName===lesson.teacher;
-    const context=element("p",presencial?"Iniciada presencialmente · "+attendance.place+(attendance.introductory?" · estação introdutória do Ano 1":""):"Estudo pelo caderno · consulte a agenda para a aula presencial.","lesson-phase");context.dataset.lessonAttendance=presencial?"present":"notebook";body.append(context);
+    const presencial=lessonAttendanceMode(lesson,record,attendance)==="present";
+    const context=element("p",presencial?"Iniciada presencialmente · "+attendance.place+(attendance.introductory?" · estação introdutória do Ano 1":"") :"Consulta ao caderno · a aula só avança presencialmente com o professor.","lesson-phase");context.dataset.lessonAttendance=presencial?"present":"notebook";body.append(context);
     const track=element("div",undefined,"lesson-stage-track");track.setAttribute("role","progressbar");track.setAttribute("aria-label","Etapas da aula");track.setAttribute("aria-valuenow",String(record.stage));track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax",String(lesson.stages.length));
     for(let i=0;i<lesson.stages.length;i++){const dot=element("span");dot.dataset.state=i<record.stage?"done":i===record.stage?"current":"pending";track.append(dot);}
     body.append(track);
@@ -178,6 +200,13 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
       if(POTION_PHYSICAL_IDS.includes(lesson.id)&&!potionPracticeView(getProgress(),lesson.id).done)body.append(element("p","Seu domínio anterior permanece válido. A nova prática física do Laboratório de Poções está disponível separadamente.","lesson-phase"));
       return;
     }
+    if(!presencial){
+      body.append(element("p","Para iniciar ou retomar, encontre o professor no recinto indicado durante a aula da disciplina. A agenda informa o horário interno. Nenhum progresso é concedido pelo caderno.","lesson-phase"));
+      const route=routeForLesson?.(lesson);
+      if(route)body.append(control("Traçar rota · "+route.label,()=>{leaveLesson();route.start();},"lesson-route","route-to-teacher"));
+      if(record.stage>1)body.append(element("p","Notas da introdução", "lesson-phase"),element("p",lesson.stages[1].text));
+      return;
+    }
     const stage=lesson.stages[record.stage];
     const phase=element("p",(record.stage+1)+"/"+lesson.stages.length+" · "+stage.phase,"lesson-phase");phase.dataset.stage=String(record.stage);
     body.append(phase);
@@ -185,16 +214,37 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
     const physical=lessonPhysicalRequirement(getProgress(),lesson.id);
     if(physical){
       const requirement=element("section",undefined,"lesson-workbench");requirement.style.display="block";requirement.dataset.physicalRequirement=physical.kind;requirement.dataset.stage=String(record.stage);
-      requirement.append(element("strong","Prática física obrigatória"),element("p",physical.kind==="creature-study"?"Estação de réplicas de Whitethorn · Sala de Estudo Silencioso · 6º nível. Receba a Orientação Acadêmica. O Observatório de Criaturas permanece fechado.":physical.kind==="visual-rhythm"?"Bancada temporária de Bellamy · Ateliê de Runas e Artes · 7º nível. Receba a orientação da Biblioteca. A Sala de Música Arcana Visual de anos posteriores continua fechada.":physical.kind==="history-study"?"Sala de Estudo Silencioso · 6º nível. A Orientação Acadêmica concede a circulação na Biblioteca; não entre no Arquivo Histórico restrito.":physical.kind==="herbology"?"Estufa de Botânica · Jardins. Receba a orientação da estufa antes de manipular o fichário didático.":physical.kind==="astronomy"?"Observatório da Torre Norte · 8º nível. Confirme a orientação no Ateliê de Runas para obter circulação.":physical.kind==="transfiguration"?"Sala de Demonstrações · 4º nível. Se não tiver acesso, conclua a Orientação Acadêmica.":"Laboratório de Poções · 5º nível. Se não tiver acesso, conclua a orientação na Estufa de Botânica."),element("p",physical.step+" / "+physical.total+" ações verificadas · "+physical.objective),control(physical.kind==="creature-study"?"Voltar à exploração · observar réplicas":physical.kind==="visual-rhythm"?"Voltar à exploração · ir ao ateliê":physical.kind==="history-study"?"Voltar à exploração · consultar as fontes":physical.kind==="herbology"?"Voltar à exploração · ir à estufa":physical.kind==="astronomy"?"Voltar à exploração · ir ao observatório":"Voltar à exploração · ir ao laboratório",()=>dialog.close(),"lesson-close",physical.kind==="creature-study"?"creature-study-return":physical.kind==="visual-rhythm"?"visual-rhythm-return":physical.kind==="history-study"?"history-study-return":physical.kind==="herbology"?"herbology-world-return":physical.kind==="astronomy"?"astronomy-world-return":physical.kind==="transfiguration"?"transfiguration-lab-return":"potion-lab-return"));body.append(requirement);return;
+      requirement.append(element("strong","Prática física obrigatória"),element("p",physical.kind==="magic-workshop"?"Magia · alvos supervisionados e objeto de conservação autorizado. Siga a instrução de Celestine.":physical.kind==="runic-workshop"?"Bancada de réplicas de Runehart · Ateliê de Runas e Artes · 7º nível.":physical.kind==="creature-study"?"Estação de réplicas de Whitethorn · Sala de Estudo Silencioso · 6º nível. Receba a Orientação Acadêmica. O Observatório de Criaturas permanece fechado.":physical.kind==="visual-rhythm"?"Bancada temporária de Bellamy · Ateliê de Runas e Artes · 7º nível. Receba a orientação da Biblioteca. A Sala de Música Arcana Visual de anos posteriores continua fechada.":physical.kind==="history-study"?"Sala de Estudo Silencioso · 6º nível. A Orientação Acadêmica concede a circulação na Biblioteca; não entre no Arquivo Histórico restrito.":physical.kind==="herbology"?(HERBOLOGY_FINAL.some(entry=>entry.id===lesson.id)?(HERBOLOGY_FINAL.find(entry=>entry.id===lesson.id).bench.center===0?"Viveiro de Ervas · Jardins.":"Galeria de Botânica · Jardins.")+" Visite os três suportes na ordem demonstrada e o fichário.":HERBOLOGY_ADVANCED.some(entry=>entry.id===lesson.id)?"Galeria de Coleções · Jardins. Compare as duas réplicas, a prancha e o fichário. A orientação da estufa permanece necessária.":"Estufa de Botânica · Jardins. Receba a orientação da estufa antes de manipular o fichário didático."):physical.kind==="astronomy"?"Observatório da Torre Norte · 8º nível. Confirme a orientação no Ateliê de Runas para obter circulação.":physical.kind==="transfiguration"?"Sala de Demonstrações · 4º nível. Se não tiver acesso, conclua a Orientação Acadêmica.":"Laboratório de Poções · 5º nível. Se não tiver acesso, conclua a orientação na Estufa de Botânica."),element("p",physical.step+" / "+physical.total+" ações verificadas · "+physical.objective),control(physical.kind==="magic-workshop"?"Voltar à exploração · praticar":physical.kind==="runic-workshop"?"Voltar à exploração · traçar na bancada":physical.kind==="creature-study"?"Voltar à exploração · observar réplicas":physical.kind==="visual-rhythm"?"Voltar à exploração · ir ao ateliê":physical.kind==="history-study"?"Voltar à exploração · consultar as fontes":physical.kind==="herbology"?"Voltar à exploração · ir à estufa":physical.kind==="astronomy"?"Voltar à exploração · ir ao observatório":"Voltar à exploração · ir ao laboratório",()=>leaveLesson(),"lesson-close",physical.kind==="magic-workshop"?"magic-workshop-return":physical.kind==="runic-workshop"?"runic-workshop-return":physical.kind==="creature-study"?"creature-study-return":physical.kind==="visual-rhythm"?"visual-rhythm-return":physical.kind==="history-study"?"history-study-return":physical.kind==="herbology"?"herbology-world-return":physical.kind==="astronomy"?"astronomy-world-return":physical.kind==="transfiguration"?"transfiguration-lab-return":"potion-lab-return"));body.append(requirement);return;
     }
     body.append(element("p",stage.text));
     if(CREATURE_STUDY_IDS.includes(lesson.id)&&record.stage>=3&&!creatureStudyView(getProgress(),lesson.id).done)body.append(element("p","A avaliação exige observar réplicas inanimadas, reconhecer a rota e registrar a evidência presencialmente.","lesson-phase"));
+    if(VISUAL_RHYTHM_IDS.includes(lesson.id)&&record.stage===2){
+      const strip=document.createElement("div");
+      const names={circle:"Círculo",diamond:"Losango",double:"Duplo",pause:"Pausa"};
+      const view=visualRhythmView(getProgress(),lesson.id);
+      if(view.task.mode!=="copy"){const hint=element("p",view.task.clue,"lesson-phase");body.append(hint);}
+      const cells=view.task.source.map((symbol,i)=>{
+        const cell=document.createElement("span");
+        cell.textContent=(view.task.labels?view.task.labels[i]+": ":"")+rhythmGlyph(symbol);
+        cell.setAttribute("aria-label",names[symbol]);
+        cell.style.cssText="display:inline-block;padding:.5em;border:1px solid currentColor;font-size:1.25em";
+        if(view.task.mode==="color")cell.style.color=rhythmColor(symbol);strip.append(cell);
+        return cell;
+      });
+      const replay=()=>cells.forEach((cell,i)=>{
+        cell.getAnimations?.().forEach(a=>a.cancel());
+        if(!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+          cell.animate?.([{backgroundColor:"#bc8c31",color:"#071e29"},{backgroundColor:"transparent"}],{duration:850,delay:i*900});
+      });
+      body.append(strip,control("Rever sequência",replay));
+      replay();
+    }
     if(VISUAL_RHYTHM_IDS.includes(lesson.id)&&record.stage>=3&&!visualRhythmView(getProgress(),lesson.id).done)body.append(element("p","A avaliação final exige dois padrões na bancada temporária de Bellamy, sem áudio ou limite de tempo.","lesson-phase"));
     if(HISTORY_STUDY_IDS.includes(lesson.id)&&record.stage>=3&&!historyStudyView(getProgress(),lesson.id).done)body.append(element("p","A avaliação final exige consultar e comparar três fontes físicas na Sala de Estudo Silencioso. São exercícios didáticos, não fatos novos da fundação.","lesson-phase"));
-    if(HERBOLOGY_PHYSICAL_IDS.includes(lesson.id)&&record.stage>=3&&!herbologyPracticeView(getProgress(),lesson.id).done)body.append(element("p","A avaliação final exige a observação física das réplicas na Estufa de Botânica. Nenhuma planta será recolhida.","lesson-phase"));
+    if(HERBOLOGY_PHYSICAL_IDS.includes(lesson.id)&&record.stage>=3&&!herbologyPracticeView(getProgress(),lesson.id).done)body.append(element("p","A avaliação final exige a observação física das réplicas nas estufas indicadas na missão. Nenhuma planta será recolhida.","lesson-phase"));
     if(ASTRONOMY_IDS.includes(lesson.id)&&record.stage>=3&&!astronomyPracticeView(getProgress(),lesson.id).done)body.append(element("p","A avaliação final exige observar e registrar a carta física no Observatório da Torre Norte (8º nível).","lesson-phase"));
     if(transfigIndex>=0&&record.stage>=3&&transfigurationPracticeView(getProgress()).steps[transfigIndex]<TRANSFIG_EXERCISES[transfigIndex].actions.length)body.append(element("p","A aplicação final exige transformar, restaurar e verificar a ficha na Sala de Demonstrações (4º nível).","lesson-phase"));
-    if(POTION_PHYSICAL_IDS.includes(lesson.id)&&record.stage>=3&&!potionPracticeView(getProgress(),lesson.id).done)body.append(element("p",lesson.id===POTION_LESSON_ID?"Para a aplicação final será necessário verificar a mistura-luz na bancada física do Laboratório de Poções (5º nível).":lesson.id===POTION_IDENTIFY_ID?"Para a aplicação final, confronte as etiquetas dos exemplares físicos e isole a divergência no Laboratório de Poções (5º nível).":lesson.id===POTION_LAVENDER_ID?"Para a aplicação final, compare a réplica lacrada da Lavanda Lunar com o índice e arquive a propriedade no Laboratório de Poções (5º nível).":lesson.id===POTION_SOLAR_ID?"Para a aplicação final, arquive as observações documentadas da Margarida Solar no Laboratório de Poções (5º nível).":lesson.id===POTION_ORDER_ID?"Para a aplicação final, confira a ordem das peças de treino em suportes separados no Laboratório de Poções (5º nível).":lesson.id===POTION_MIX_ID?"Para a aplicação final, observe e confirme o padrão de consistência no simulador fechado do Laboratório de Poções (5º nível).":lesson.id===POTION_TIME_ID?"Para a aplicação final, confira a faixa simbólica e os ciclos didáticos no Laboratório de Poções (5º nível).":lesson.id===POTION_INFUSION_ID?"Para a aplicação final, observe e arquive a demonstração visual da Infusão Calmante no Laboratório de Poções (5º nível).":lesson.id===POTION_GLOW_ID?"Para a aplicação final, observe a emissão do anel autorizado e restaure seu repouso no Laboratório de Poções (5º nível).":"Para a aplicação final, confira as escalas A e B no medidor físico do Laboratório de Poções (5º nível).","lesson-phase"));
+    if(POTION_PHYSICAL_IDS.includes(lesson.id)&&record.stage>=3&&!potionPracticeView(getProgress(),lesson.id).done)body.append(element("p",lesson.id===POTION_LESSON_ID?"Para a aplicação final será necessário verificar a mistura-luz na bancada física do Laboratório de Poções (5º nível).":lesson.id===POTION_IDENTIFY_ID?"Para a aplicação final, confronte as etiquetas dos exemplares físicos e isole a divergência no Laboratório de Poções (5º nível).":lesson.id===POTION_LAVENDER_ID?"Para a aplicação final, compare a réplica lacrada da Lavanda Lunar com o índice e arquive a propriedade no Laboratório de Poções (5º nível).":lesson.id===POTION_SOLAR_ID?"Para a aplicação final, arquive as observações documentadas da Margarida Solar no Laboratório de Poções (5º nível).":lesson.id===POTION_ORDER_ID?"Para a aplicação final, confira a ordem das peças de treino em suportes separados no Laboratório de Poções (5º nível).":lesson.id===POTION_MIX_ID?"Para a aplicação final, observe e confirme o padrão de consistência no simulador fechado do Laboratório de Poções (5º nível).":lesson.id===POTION_TIME_ID?"Para a aplicação final, confira a faixa simbólica e os ciclos didáticos no Laboratório de Poções (5º nível).":lesson.id===POTION_INFUSION_ID?"Para a aplicação final, observe e arquive a demonstração visual da Infusão Calmante no Laboratório de Poções (5º nível).":lesson.id===POTION_GLOW_ID?"Para a aplicação final, observe a emissão do anel autorizado e restaure seu repouso no Laboratório de Poções (5º nível).":lesson.id===POTION_MEASURES_ID?"Para a aplicação final, confira as escalas A e B no medidor físico do Laboratório de Poções (5º nível).":"Para a aplicação final de "+lesson.title+", execute e confira a prática física correspondente no Laboratório de Poções (5º nível). "+potionPracticeView(getProgress(),lesson.id).objective,"lesson-phase"));
     const independent=isIndependentStage(stage);
     if(independent){
       body.append(element("p","Avaliação individual · sem indicação da resposta. "+(record.mistakes?"Tentativas incorretas acumuladas: "+record.mistakes+".":"Observe o cenário e decida antes de responder."),"lesson-phase"));
@@ -208,14 +258,14 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
       const notice=element("section",undefined,"lesson-workbench");notice.style.display="block";
       notice.append(element("strong","Sala de Defesa · prática física "+practice.step+"/"+practice.total),
         element("p",(practice.step<gate?"Etapa aguardando prática física. ":"")+practice.objective));
-      if(practice.step<gate)notice.append(control("Voltar ao castelo",()=>{dialog.close();doc.getElementById("todayClose")?.click();},"lesson-close","defense-go-world"));
+      if(practice.step<gate)notice.append(control("Voltar ao castelo",()=>{leaveLesson();doc.getElementById("todayClose")?.click();},"lesson-close","defense-go-world"));
       body.append(notice);
     }
     if(DEFENSE_CONTINUATION_IDS.includes(lesson.id)&&record.stage>=3){
       const practice=defenseContinuationView(getProgress(),lesson.id),gate=defenseContinuationRequiredStep(record.stage);
       const notice=element("section",undefined,"lesson-workbench");notice.style.display="block";
       notice.append(element("strong","Sala de Defesa · observação física "+practice.step+"/"+practice.total),element("p",(practice.step<gate?"Etapa aguardando prática física. ":"")+practice.objective));
-      if(practice.step<gate)notice.append(control("Voltar ao castelo",()=>{dialog.close();doc.getElementById("todayClose")?.click();},"lesson-close","defense-continuation-go-world"));
+      if(practice.step<gate)notice.append(control("Voltar ao castelo",()=>{leaveLesson();doc.getElementById("todayClose")?.click();},"lesson-close","defense-continuation-go-world"));
       body.append(notice);
     }
     if(stage.simulation){
@@ -281,10 +331,11 @@ export function mountLessonUI({getProgress,saveProgress,available,canOpen,clearI
   }
   function open(id=null,context=null){
     if(!available()||!canOpen())return false;
-    clearInput();subjectFilter="all";stateFilter="all";searchQuery="";const requested=LESSONS.find(l=>l.id===id);active=requested&&prerequisitesMet(requested)?id:null;attendance=active&&context?.teacherName===requested.teacher?{lessonId:active,...context}:null;feedback="";feedbackTone=null;selectedAnswer=null;reviewOpen=false;render();dialog.showModal();return true;
+    closeLifecycle.begin();clearInput();subjectFilter="all";stateFilter="all";searchQuery="";const requested=LESSONS.find(l=>l.id===id);active=requested&&prerequisitesMet(requested)?id:null;attendance=active&&context?.teacherName===requested.teacher&&typeof context.verify==="function"?{...context,lessonId:active}:null;feedback="";feedbackTone=null;selectedAnswer=null;reviewOpen=false;try{render();dialog.showModal();return true;}catch(error){closeLifecycle.end();throw error;}
   }
   button.addEventListener("click",()=>open());
-  close.addEventListener("click",()=>dialog.close());
-  dialog.addEventListener("close",clearInput);
+  close.addEventListener("click",leaveLesson);
+  dialog.addEventListener("cancel",event=>{event.preventDefault();leaveLesson();});
+  dialog.addEventListener("close",()=>closeLifecycle.afterNativeClose(dialog.open));
   refresh();return {dialog,open,refresh};
 }

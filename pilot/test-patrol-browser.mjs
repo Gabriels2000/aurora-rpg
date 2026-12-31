@@ -1,3 +1,4 @@
+import {selectCampaignMission} from "./test-paged-ui-helpers.mjs";
 // Authorized prior Chapter 3 checkpoint. All four patrol objectives are
 // completed via actual player movement, dialogue controls and portable save.
 import assert from "node:assert/strict";
@@ -35,9 +36,8 @@ try{
  await p.addInitScript(({story,wallet,position})=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify(position));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify(story));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify(wallet));},f);
  await p.goto(url,{waitUntil:"domcontentloaded"});await ready(PATROL_SECTOR);
  assert(!(await saved()).narrativeProgress.patrolBriefing);
- if(!(await p.locator('#narrativePanel [data-open-narrative]').isVisible()))await p.locator("#missions").tap();await p.locator('#narrativePanel [data-open-narrative]').tap();
- const chapter=p.locator('details[data-chapter-id="y1_ch03"]');if(await chapter.getAttribute("open")===null)await chapter.locator("summary").tap();
- await p.locator('[data-campaign-focus="'+PATROL_MISSION+'"]').tap();await p.locator("#narrativeClose").tap();if(await p.locator("#storyToggle").getAttribute("aria-expanded")==="true")await p.locator("#storyToggle").tap();await waitMovementReady(p);
+ await p.locator("#missions").tap();await p.locator("#narrativeDialog[open]").waitFor({state:"visible"});
+ await selectCampaignMission(p,"y1_ch03",PATROL_MISSION);await p.locator("#narrativeClose").tap();if(await p.locator("#storyToggle").getAttribute("aria-expanded")==="true")await p.locator("#storyToggle").tap();await waitMovementReady(p);
  assert.equal((await saved()).campaignProgress.focus,PATROL_MISSION);
  // Reach the rear board through the actual orientation doorway and around
  // the solid desk (no direct manipulation of position or save).

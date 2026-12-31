@@ -1,5 +1,6 @@
-import {POTION_CLEAN_ID,POTION_HYGIENE_ID,POTION_RECIPE_ID,POTION_RATIO_ID} from "./potion-more-lessons.js";
-export {POTION_CLEAN_ID,POTION_HYGIENE_ID,POTION_RECIPE_ID,POTION_RATIO_ID};
+import {POTION_LATE,POTION_LATE_IDS,potionLateVisual} from "./potion-late-lessons.js";
+import {POTION_CLEAN_ID,POTION_HYGIENE_ID,POTION_RECIPE_ID,POTION_RATIO_ID,POTION_REACTION_ID,POTION_RHYTHM_ID,POTION_FOCUS_ID,POTION_INK_ID,POTION_S2_IDS} from "./potion-more-lessons.js";
+export {POTION_CLEAN_ID,POTION_HYGIENE_ID,POTION_RECIPE_ID,POTION_RATIO_ID,POTION_REACTION_ID,POTION_RHYTHM_ID,POTION_FOCUS_ID,POTION_INK_ID,POTION_S2_IDS};
 import {POTION_SOLAR_ID,POTION_ORDER_ID,POTION_MIX_ID,POTION_TIME_ID,POTION_INFUSION_ID,POTION_GLOW_ID} from "./potion-continuation.js";
 export {POTION_SOLAR_ID,POTION_ORDER_ID,POTION_MIX_ID,POTION_TIME_ID,POTION_INFUSION_ID,POTION_GLOW_ID};
 // Year-one physical practicum from the existing fictional lesson y1_pocoes_01.
@@ -52,7 +53,7 @@ export const POTION_LAVENDER_ACTIONS=Object.freeze([POTION_ACTORS.card,POTION_AC
 export const POTION_LAVENDER_TOTAL=POTION_LAVENDER_ACTIONS.length;
 const lavenderText=["Leia a ficha de referência da Lavanda Lunar.","Compare os símbolos das réplicas fechadas; procure o crescente.","Leve a réplica identificada até o suporte de comparação.","Consulte a propriedade descrita no índice, não a cor do recipiente.","Selecione a ficha de propriedade que o índice sustenta.","Recolha o exemplar fechado.","Devolva a réplica à bancada de origem.","Guarde a ficha de estudo na bandeja de registro."];
 const lavenderSuccess=["Ficha de estudo: a Lavanda Lunar é indicada pelo crescente. Compare a réplica com o índice; a propriedade é uma classificação curricular fictícia, não uma promessa de efeito.","Crescente correspondente à ficha da Lavanda Lunar. Transporte a réplica fechada.","Réplica no suporte de comparação. A cor do recipiente não demonstra propriedades.","Índice curricular: Infusão Calmante de Lavanda Lunar; propriedade estudada: calmante. Não é receita nem autorização de preparo.","Registro de propriedade calmante sustentado pelo índice. O recipiente permanece fechado.","Leve a réplica de volta à bancada.","Réplica devolvida; nenhuma mistura foi preparada.","Ficha de propriedade arquivada. A avaliação de Ashcombe está disponível; nenhuma receita ou efeito foi concedido."];
-export const POTION_PHYSICAL_IDS=Object.freeze([POTION_LESSON_ID,POTION_MEASURES_ID,POTION_IDENTIFY_ID,POTION_LAVENDER_ID,POTION_SOLAR_ID,POTION_ORDER_ID,POTION_MIX_ID,POTION_TIME_ID,POTION_INFUSION_ID,POTION_GLOW_ID,POTION_CLEAN_ID,POTION_HYGIENE_ID,POTION_RECIPE_ID,POTION_RATIO_ID]);
+export const POTION_PHYSICAL_IDS=Object.freeze([POTION_LESSON_ID,POTION_MEASURES_ID,POTION_IDENTIFY_ID,POTION_LAVENDER_ID,POTION_SOLAR_ID,POTION_ORDER_ID,POTION_MIX_ID,POTION_TIME_ID,POTION_INFUSION_ID,POTION_GLOW_ID,POTION_CLEAN_ID,POTION_HYGIENE_ID,POTION_RECIPE_ID,POTION_RATIO_ID,...POTION_S2_IDS]);
 export const POTION_SOLAR_ACTIONS=Object.freeze([POTION_ACTORS.card,POTION_ACTORS.b,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.card,POTION_ACTORS.pot,POTION_ACTORS.b,POTION_ACTORS.card]);
 export const POTION_ORDER_ACTIONS=Object.freeze([POTION_ACTORS.card,POTION_ACTORS.a,POTION_ACTORS.pot,POTION_ACTORS.b,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.pot,POTION_ACTORS.b,POTION_ACTORS.pot,POTION_ACTORS.a,POTION_ACTORS.card]);
 const solarText=["Consulte o cartão de referência da Margarida Solar.","Procure a réplica lacrada com disco.","Leve-a ao suporte de observação.","Consulte o índice e distinga identidade de efeito arcano.","Escolha a ficha que conserva apenas a evidência observada.","Recolha a réplica de estudo.","Devolva o exemplar à bancada de origem.","Arquive a ficha de observações."];
@@ -75,14 +76,21 @@ const newPractice={
  [POTION_CLEAN_ID]:{key:"cleanStep",actions:[POTION_ACTORS.card,POTION_ACTORS.a,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.pot,POTION_ACTORS.a,POTION_ACTORS.card],messages:["Leia a ficha de Limpeza Encantada.","Recolha a réplica lacrada A.","Coloque a réplica no suporte.","Observe o marcador turvo do modelo.","Acione a demonstração autorizada.","Confira a superfície que se tornou translúcida.","Desligue e recolha a réplica.","Devolva a réplica lacrada.","Arquive a mudança observada."]},
  [POTION_HYGIENE_ID]:{key:"hygieneStep",actions:[POTION_ACTORS.card,POTION_ACTORS.a,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.pot,POTION_ACTORS.a,POTION_ACTORS.b,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.pot,POTION_ACTORS.b,POTION_ACTORS.card],messages:["Leia o cartão dos dois utensílios.","Selecione o utensílio A.","Acione o primeiro ciclo didático.","Confira o indicador A.","Recolha A verificado.","Devolva A.","Selecione B sem assumir seu estado.","Acione o segundo ciclo.","Confira o indicador B.","Recolha B verificado.","Devolva B.","Registre ambos os estados."]},
  [POTION_RECIPE_ID]:{key:"recipeStep",actions:[POTION_ACTORS.card,POTION_ACTORS.b,POTION_ACTORS.pot,POTION_ACTORS.a,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.pot,POTION_ACTORS.a,POTION_ACTORS.pot,POTION_ACTORS.b,POTION_ACTORS.card],messages:["Leia a revisão B–A da ficha.","Selecione primeiro B, fechado.","Posicione B no primeiro suporte.","Selecione A, fechado.","Posicione A no segundo suporte.","Compare a ordem B–A no indicador.","Recolha A.","Devolva A.","Recolha B.","Devolva B.","Arquive a sequência confirmada."]},
- [POTION_RATIO_ID]:{key:"ratioStep",actions:[POTION_ACTORS.card,POTION_ACTORS.a,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.b,POTION_ACTORS.pot,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.card],messages:["Leia o cartão abstrato de duas marcas independentes.","Selecione o contador A.","Avance uma marca simbólica.","Confira A antes de trocar o contador.","Selecione o contador B.","Avance a primeira marca B.","Avance a segunda marca B.","Compare B com o cartão, preservando o registro de A.","Arquive ambas as leituras."]}
+ [POTION_RATIO_ID]:{key:"ratioStep",actions:[POTION_ACTORS.card,POTION_ACTORS.a,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.b,POTION_ACTORS.pot,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.card],messages:["Leia o cartão abstrato de duas marcas independentes.","Selecione o contador A.","Avance uma marca simbólica.","Confira A antes de trocar o contador.","Selecione o contador B.","Avance a primeira marca B.","Avance a segunda marca B.","Compare B com o cartão, preservando o registro de A.","Arquive ambas as leituras."]},
+ [POTION_REACTION_ID]:{key:"reactionStep",actions:[POTION_ACTORS.card,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.card],messages:["Leia a ficha de divergência.","Acione o simulador fechado de padrão irregular.","Observe a divergência âmbar no indicador.","Interrompa pelo comando autorizado.","Confira o retorno ao repouso.","Arquive a divergência e o repouso."]},
+ [POTION_RHYTHM_ID]:{key:"rhythmStep",actions:[POTION_ACTORS.card,POTION_ACTORS.a,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.b,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.pot,POTION_ACTORS.card],messages:["Leia o cartão de comparação de ritmo.","Selecione o padrão didático irregular.","Acione os motes do primeiro padrão.","Confira o primeiro marcador.","Selecione o padrão didático regular.","Acione o segundo padrão.","Confira o segundo marcador.","Devolva o simulador ao repouso.","Arquive as duas observações."]},
+ [POTION_FOCUS_ID]:{key:"focusStep",actions:[POTION_ACTORS.card,POTION_ACTORS.a,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.pot,POTION_ACTORS.a,POTION_ACTORS.card],messages:["Leia a ficha da Poção de Foco Leve.","Recolha a réplica lacrada A.","Coloque a réplica no suporte.","Observe a distribuição inicial dos motes.","Acione a convergência do simulador.","Confira o padrão concentrado.","Desative e recolha a réplica.","Devolva a réplica lacrada.","Arquive a observação visual."]},
+ [POTION_INK_ID]:{key:"inkStep",actions:[POTION_ACTORS.card,POTION_ACTORS.b,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.pot,POTION_ACTORS.gauge,POTION_ACTORS.pot,POTION_ACTORS.b,POTION_ACTORS.card],messages:["Leia a ficha da Tinta Reveladora.","Recolha a réplica lacrada B.","Coloque a réplica no suporte.","Confira a placa ainda sem marca visível.","Acione a revelação visual autorizada.","Compare a marca visível com a ficha.","Restaure o estado oculto.","Confira a ausência da marca.","Recolha a réplica lacrada.","Devolva o exemplar.","Arquive os dois estados e a restauração."]}
 };
+Object.assign(newPractice,Object.fromEntries(POTION_LATE.map(t=>[t.id,{key:t.key,actions:t.actions.map(k=>POTION_ACTORS[k]),messages:t.messages}])));
 export const POTION_MORE_PRACTICE=newPractice;
 export function validPotionPractice(record,records={}){
- if(record===undefined)return true;
+ if(record===undefined)return !POTION_S2_IDS.some(id=>records[id]?.stage===8);
  if(!record||typeof record!=="object"||Array.isArray(record)||record.version!==1||!Number.isInteger(record.step)||record.step<0||record.step>POTION_TOTAL)return false;
  const hasMeasure=Object.hasOwn(record,"measureStep"),hasIdentify=Object.hasOwn(record,"identifyStep"),hasLavender=Object.hasOwn(record,"lavenderStep"),hasSolar=Object.hasOwn(record,"solarStep"),hasOrder=Object.hasOwn(record,"orderStep"),hasMix=Object.hasOwn(record,"mixStep"),hasTime=Object.hasOwn(record,"timeStep"),hasInfusion=Object.hasOwn(record,"infusionStep"),hasGlow=Object.hasOwn(record,"glowStep"),hasClean=Object.hasOwn(record,"cleanStep"),hasHygiene=Object.hasOwn(record,"hygieneStep"),hasRecipe=Object.hasOwn(record,"recipeStep"),hasRatio=Object.hasOwn(record,"ratioStep");
- if(Object.keys(record).length!==2+Number(hasMeasure)+Number(hasIdentify)+Number(hasLavender)+Number(hasSolar)+Number(hasOrder)+Number(hasMix)+Number(hasTime)+Number(hasInfusion)+Number(hasGlow)+Number(hasClean)+Number(hasHygiene)+Number(hasRecipe)+Number(hasRatio)||(!hasMeasure&&!hasIdentify&&!hasLavender&&!hasSolar&&!hasOrder&&!hasMix&&!hasTime&&!hasInfusion&&!hasGlow&&!hasClean&&!hasHygiene&&!hasRecipe&&!hasRatio&&record.step===0))return false;
+ const s2Count=POTION_S2_IDS.filter(id=>Object.hasOwn(record,newPractice[id].key)).length;
+ if(Object.keys(record).length!==2+Number(hasMeasure)+Number(hasIdentify)+Number(hasLavender)+Number(hasSolar)+Number(hasOrder)+Number(hasMix)+Number(hasTime)+Number(hasInfusion)+Number(hasGlow)+Number(hasClean)+Number(hasHygiene)+Number(hasRecipe)+Number(hasRatio)+s2Count||Object.keys(record).length===2&&record.step===0)return false;
+ for(const id of POTION_S2_IDS){const spec=newPractice[id];if(records[id]?.stage===8&&record[spec.key]!==spec.actions.length)return false;}
  if(record.step>0&&!(records[POTION_LESSON_ID]?.stage>=3))return false;
  if(hasMeasure&&!(Number.isInteger(record.measureStep)&&record.measureStep>=1&&record.measureStep<=POTION_MEASURE_TOTAL&&records[POTION_LESSON_ID]?.stage===8&&records[POTION_MEASURES_ID]?.stage>=3))return false;
  if(hasIdentify&&!(Number.isInteger(record.identifyStep)&&record.identifyStep>=1&&record.identifyStep<=POTION_IDENTIFY_TOTAL&&records[POTION_LESSON_ID]?.stage===8&&records[POTION_MEASURES_ID]?.stage===8&&records[POTION_IDENTIFY_ID]?.stage>=3))return false;
@@ -95,9 +103,37 @@ export function validPotionPractice(record,records={}){
  for(const [id,spec] of Object.entries(newPractice))if(Object.hasOwn(record,spec.key)&&!(Number.isInteger(record[spec.key])&&record[spec.key]>=1&&record[spec.key]<=spec.actions.length&&POTION_PHYSICAL_IDS.slice(0,POTION_PHYSICAL_IDS.indexOf(id)).every(id=>records[id]?.stage===8)&&records[id]?.stage>=3))return false;
  return !hasGlow||(Number.isInteger(record.glowStep)&&record.glowStep>=1&&record.glowStep<=POTION_GLOW_ACTIONS.length&&POTION_PHYSICAL_IDS.slice(0,9).every(id=>records[id]?.stage===8)&&records[POTION_GLOW_ID]?.stage>=3);
 }
+// Recover only the new S2 chain, with no grandfathered stage-8 record.
+// Any missing/invalid physical evidence demotes that lesson to its last
+// theoretical stage and removes later dependent records; older earned work stays.
+export function recoverPotionS2Theory(progress){
+ const records={...progress.records},practice=progress.potionPractice&&typeof progress.potionPractice==="object"&&!Array.isArray(progress.potionPractice)?{...progress.potionPractice}:null;
+ let blocked=false;
+ for(const id of POTION_S2_IDS){const spec=newPractice[id],r=records[id],n=practice?.[spec.key];
+  if(blocked){delete records[id];if(practice)delete practice[spec.key];continue;}
+  const valid=Number.isInteger(n)&&n>=1&&n<=spec.actions.length&&r?.stage>=3&&POTION_PHYSICAL_IDS.slice(0,POTION_PHYSICAL_IDS.indexOf(id)).every(i=>records[i]?.stage===8);
+  if(practice&&Object.hasOwn(practice,spec.key)&&!valid)delete practice[spec.key];
+  if(r?.stage===8&&(!valid||n!==spec.actions.length)){records[id]={...r,stage:7,step:0};blocked=true;}
+ }
+ if(practice&&!validPotionPractice(practice,records)){
+  for(const id of POTION_S2_IDS){if(records[id]?.stage===8){records[id]={...records[id],stage:7,step:0};const index=POTION_S2_IDS.indexOf(id);for(const next of POTION_S2_IDS.slice(index+1))delete records[next];break;}}
+  return {...progress,records,potionPractice:undefined};
+ }
+ return {...progress,records,potionPractice:practice??undefined};
+}
 export const potionPracticeAuthorized=(progress,events)=>validPotionPractice(progress?.potionPractice,progress?.records)&&(progress?.potionPractice===undefined||events?.includes("botany-orientation")===true);
 export function potionPracticeView(progress,id=POTION_LESSON_ID){
  const record=validPotionPractice(progress?.potionPractice,progress?.records)?progress?.potionPractice:undefined;
+ if(POTION_S2_IDS.includes(id)){
+  const spec=newPractice[id],index=POTION_PHYSICAL_IDS.indexOf(id),step=record?.[spec.key]??0,total=spec.actions.length,ready=POTION_PHYSICAL_IDS.slice(0,index).every(i=>progress?.records?.[i]?.stage===8)&&progress?.records?.[id]?.stage>=3;
+  const late=potionLateVisual(id,step);if(late)return {lesson:id,ready,step,total,done:step===total,...late,next:spec.actions[step]??null,objective:!ready?"Conclua a aula anterior e a introdução.":step===total?"Modelo restaurado e observação arquivada.":spec.messages[step]};
+  const reaction=id===POTION_REACTION_ID,rhythm=id===POTION_RHYTHM_ID,focus=id===POTION_FOCUS_ID,ink=id===POTION_INK_ID;
+  const carried=focus&&[2,7].includes(step)?"a":ink&&[2,9].includes(step)?"b":null;
+  const placed=focus&&step>=3&&step<=6?"a":ink&&step>=3&&step<=8?"b":null;
+  const active=reaction?step>=2&&step<=3:rhythm?[3,4,6,7].includes(step):focus?step>=3&&step<=6:ink&&step>=5&&step<=6;
+  const pattern=reaction?active?"divergente":"repouso":rhythm?step>=2&&step<=4?"irregular":step>=5&&step<=7?"regular":"repouso":focus?step>=5&&step<=6?"convergente":active?"disperso":"repouso":active?"revelada":"oculta";
+  return {lesson:id,ready,step,total,done:step===total,carried,placed,active,pattern,verified:step>=(reaction?5:rhythm?7:focus?6:8),archived:step===total,next:spec.actions[step]??null,objective:!ready?"Conclua a aula anterior e a introdução desta aula.":step===total?"Modelo restaurado e observação arquivada.":spec.messages[step]};
+ }
  if(id===POTION_RECIPE_ID||id===POTION_RATIO_ID){
   const spec=newPractice[id],index=POTION_PHYSICAL_IDS.indexOf(id),step=record?.[spec.key]??0,total=spec.actions.length,ready=POTION_PHYSICAL_IDS.slice(0,index).every(i=>progress?.records?.[i]?.stage===8)&&progress?.records?.[id]?.stage>=3,recipe=id===POTION_RECIPE_ID;
   return {lesson:id,ready,step,total,done:step===total,carried:recipe?([2,9].includes(step)?"b":[4,7].includes(step)?"a":null):null,placed:recipe?[...((step>=3&&step<=8)?["b"]:[]),...((step>=5&&step<=6)?["a"]:[])]:[],scale:recipe?null:step>=5?"B":step>=2?"A":null,marks:recipe?0:step>=5?Math.max(0,Math.min(2,step-5)):step>=3?1:0,verified:step>=(recipe?6:8),archived:step===total,next:spec.actions[step]??null,objective:!ready?"Conclua as aulas anteriores e a introdução.":step===total?"Registro verificado e arquivado.":spec.messages[step]};
@@ -138,7 +174,7 @@ export function potionPracticeView(progress,id=POTION_LESSON_ID){
  return {lesson:POTION_LESSON_ID,ready,step,total:POTION_TOTAL,done:step===POTION_TOTAL,carried:step===2?"a":step===4?"b":null,next:actions[step]??null,objective:!ready?"Conclua as três primeiras etapas teóricas de Segurança no Laboratório.":step===POTION_TOTAL?"Prática física verificada e registrada.":descriptions[step]};
 }
 export function activePotionPracticeView(progress){
- for(const id of [POTION_RATIO_ID,POTION_RECIPE_ID,POTION_HYGIENE_ID,POTION_CLEAN_ID]){const v=potionPracticeView(progress,id);if(v.ready)return v;}
+ for(const id of [...POTION_S2_IDS].reverse().concat([POTION_RATIO_ID,POTION_RECIPE_ID,POTION_HYGIENE_ID,POTION_CLEAN_ID])){const v=potionPracticeView(progress,id);if(v.ready)return v;}
  const glow=potionPracticeView(progress,POTION_GLOW_ID),infusion=potionPracticeView(progress,POTION_INFUSION_ID),time=potionPracticeView(progress,POTION_TIME_ID),mix=potionPracticeView(progress,POTION_MIX_ID),order=potionPracticeView(progress,POTION_ORDER_ID),solar=potionPracticeView(progress,POTION_SOLAR_ID),lavender=potionPracticeView(progress,POTION_LAVENDER_ID),identity=potionPracticeView(progress,POTION_IDENTIFY_ID),measures=potionPracticeView(progress,POTION_MEASURES_ID),safety=potionPracticeView(progress);
  if(glow.ready&&(!glow.done||progress.records[POTION_GLOW_ID]?.stage!==8||infusion.done&&time.done&&mix.done&&order.done&&solar.done&&lavender.done&&identity.done&&measures.done&&safety.done))return glow;
  if(infusion.ready&&(!infusion.done||progress.records[POTION_INFUSION_ID]?.stage!==8||time.done&&mix.done&&order.done&&solar.done&&lavender.done&&identity.done&&measures.done&&safety.done))return infusion;
@@ -168,11 +204,12 @@ export function potionLabLayout(plan){
  ];
  return {room,pot,a,b,card,actors:Object.freeze(actors),impact:{x:pot.x-pot.w*.13,y:pot.h+.61,z:pot.z+pot.d*.19}};
 }
-export function applyPotionLabAction(progress,{registered=false,events=[],actorId,room,position,layout,isBlocked}={}){
+export function applyPotionLabAction(progress,{registered=false,events=[],actorId,room,position,layout,isBlocked,lateAuthorized=false}={}){
  const actor=layout?.actors.find(a=>a.id===actorId);if(!actor)return {handled:false,changed:false,progress};
  const view=activePotionPracticeView(progress);
  const fail=message=>({handled:true,changed:false,ok:false,progress,message});
  if(!registered||!events.includes("botany-orientation")||room!==POTION_SECTOR||!view.ready||!potionPracticeAuthorized(progress,events))return fail("Prática de Poções indisponível. Obtenha a autorização botânica e estude a introdução de Segurança no Laboratório.");
+ if(POTION_LATE_IDS.includes(view.lesson)&&!lateAuthorized)return fail("A partir da semana 17 e após a avaliação registrada de Poções do primeiro semestre.");
  if(!position||!Number.isFinite(position.x)||!Number.isFinite(position.z)||Math.hypot(position.x-actor.x,position.z-actor.z)>actor.radius+.035||!contain(layout.room,position.x,position.z,.10)||typeof isBlocked!=="function"||isBlocked(position.x,position.z))return fail("Aproxime-se fisicamente do instrumento na bancada autorizada.");
  // Check the short corridor from player to interaction anchor. Actual
  // furniture lies past that anchor; it cannot be used through a wall.

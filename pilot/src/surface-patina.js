@@ -10,6 +10,13 @@ export function paintSurface(mesh,finish,seed=0){
   if(finish==="leaf"){
    const rib=Math.max(0,1-3*Math.abs(x)),sun=.76+.22*y+.08*Math.sin(seed)+.14*rib;
    r=sun+.12*rib;g=sun+.09;b=sun-.06*rib;
+  }else if(finish==="ancient-stone"){
+   // Subtle mineral veins, damp foot and weathered upper arris, baked into
+   // existing vertices: helps the ancient vertical masonry read at scale.
+   const base=.85+.07*n[i+1]+.055*Math.sin(11*x+17*z+seed);
+   const damp=.07*Math.max(0,Math.min(1,-y))*(.65+.35*Math.cos(seed+x*2));
+   const grain=.025*Math.sin(31*x+19*z+7*y+seed);
+   r=base-damp+grain;g=base+.018-damp*.52+grain;b=base+.041-damp*.65+grain;
   }else if(finish==="stone"){
    const mineral=.84+.075*n[i+1]+.065*Math.sin(11*x+17*z+seed);
    r=mineral;g=mineral+.018;b=mineral+.046;

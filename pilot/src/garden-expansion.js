@@ -1,3 +1,7 @@
+import {renderFinalHerbologyModel} from "./herbology-year1-final-art.js";
+import {renderS2MoreHerbologyModel} from "./herbology-s2-more-art.js";
+import {renderAdvancedHerbologyModel} from "./herbology-advanced-art.js";
+import {viveiroSpecimen} from "./magical-specimen-art.js";
 // Additive Year 1 garden extension. All positions are sector-local and share
 // the exact same layout for walkability, collisions, geometric fixtures and atlas.
 // The original platforms/doors/bridges and research/NPC anchors stay unchanged.
@@ -58,7 +62,7 @@ export function expandedGardenLocation(x,z){
 }
 // Procedural garden architecture, aggregated by caller in its existing material
 // batches. No new lights, dynamic textures, particles or separate asset loads.
-export function renderGardenExpansion({materials,box,cylinder,leaf,roofBeam}){
+export function renderGardenExpansion({materials,box,cylinder,leaf,roofBeam,specimen}){
   const {moss,stone,wood,iron,water,glass,soil,fern,bloom,leafLight,petal}=materials;
   for(const f of gardenExpansion.floors){
     box(stone,f.x,-.28,f.z,f.w,.55,f.d);
@@ -123,7 +127,7 @@ export function renderGardenExpansion({materials,box,cylinder,leaf,roofBeam}){
   }
   for(const p of gardenExpansion.fixtures){
     if(p.kind==="fountain"){
-      // Octagonal shallow stone basin; static water plane, no costly reflections.
+      // Octagonal shallow stone basin; shared radial UV ripples, no reflections.
       cylinder(stone,p.x,.24,p.z,1.86,1.86,.48,8);
       cylinder(water,p.x,.49,p.z,1.55,1.55,.035,8);
       cylinder(stone,p.x,.73,p.z,.30,.52,.50,8);
@@ -151,7 +155,12 @@ export function renderGardenExpansion({materials,box,cylinder,leaf,roofBeam}){
       const z=p.z+(j-(count-1)/2)*(p.d-.34)/Math.max(1,count-1),x=p.x+(j%2?.17:-.17);
       cylinder(isCollection?stone:wood,x,.91,z,.39,.29,.30,8);
       cylinder(soil,x,1.065,z,.30,.30,.024,8);
-      cylinder(fern,x,1.23,z,.045,.06,.32,5);
+      const canonical=specimen&&viveiroSpecimen(p,j);
+      if(canonical){specimen({kind:canonical,x,y:1.075,z});}
+      else if(renderFinalHerbologyModel(p,j,{materials,box,cylinder,leaf,x,z})){/* Existing final study support. */}
+      else if(renderS2MoreHerbologyModel(p,j,{materials,box,cylinder,leaf,x,z})){/* Existing study support. */}
+      else if(renderAdvancedHerbologyModel(p,j,{materials,box,cylinder,leaf,x,z})){/* Existing pot now carries the physical study model. */}
+      else{cylinder(fern,x,1.23,z,.045,.06,.32,5);
       if(isCollection){
         for(let k=0;k<5;k++){const a=k*Math.PI*2/5;leaf(j%2?petal:bloom,x+Math.sin(a)*.14,1.40,z+Math.cos(a)*.14,.8,a,.55,.20,.27,.10);}
         cylinder(bloom,x,1.43,z,.16,.16,.075,6);
@@ -159,6 +168,7 @@ export function renderGardenExpansion({materials,box,cylinder,leaf,roofBeam}){
         for(let k=0;k<4;k++){const a=k*Math.PI/2;leaf(k%2?leafLight:fern,x+Math.sin(a)*.08,1.31,z+Math.cos(a)*.08,.1,a,.35,.16,.43,.09);}
       }else{
         for(let k=0;k<5;k++){const a=k*Math.PI*2/5;leaf(k%2?leafLight:fern,x+Math.sin(a)*.14,1.31,z+Math.cos(a)*.14,.35,a,.50,.27,.48,.11);}
+      }
       }
       box(stone,p.x+(.43*(j%2?1:-1)),.81,z,.18,.065,.24);
       box(iron,p.x+(.43*(j%2?1:-1)),.847,z-.025,.10,.009,.035);

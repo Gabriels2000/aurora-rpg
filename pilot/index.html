@@ -28,10 +28,12 @@
     #houseChoices{display:none;grid-template-columns:1fr;gap:6px;margin-top:10px}
     #houseChoices button{border:1px solid #c6a66e88;border-radius:9px;background:#1a3045;color:#f5efe3;text-align:left;padding:9px 10px;font-size:11px;line-height:1.35;cursor:pointer}
     #houseChoices button:focus-visible{outline:2px solid #e7c987;outline-offset:2px}
+    #houseChoices button[data-recommended="true"]{border:2px solid var(--house-accent,#e7c987);background:linear-gradient(120deg,#344e52,#18313d);box-shadow:inset 0 0 0 1px #dbc18b55;color:#fff3d8;font-weight:700}
+    #houseChoices button[data-recommended="false"]{border-left:3px solid var(--house-accent,#c6a66e)}
     #storyDialog{display:none;position:fixed;left:50%;bottom:clamp(22px,5vh,48px);transform:translateX(-50%);width:min(620px,calc(100vw - 28px));padding:22px 24px;background:linear-gradient(145deg,#182e45f7,#0a1727f7);border:1px solid #e0bd78;border-radius:20px;box-shadow:0 22px 70px #000a;backdrop-filter:blur(18px);z-index:40}
     #dialogText{font-size:14px;line-height:1.6;color:#f5efe3;margin:0 0 14px}
     #dialogClose,#touchInteract{border:1px solid #d6b878;border-radius:10px;padding:10px 16px;background:#c6a66e;color:#152236;font-weight:800;cursor:pointer}
-    #touchInteract{display:none;position:fixed;right:clamp(18px,4vw,40px);bottom:clamp(170px,25vh,220px);z-index:35;min-width:132px;min-height:52px;box-shadow:0 8px 24px #0008}
+    #touchInteract{display:none;touch-action:manipulation;position:fixed;right:clamp(18px,4vw,40px);bottom:clamp(170px,25vh,220px);z-index:35;min-width:132px;min-height:52px;box-shadow:0 8px 24px #0008}
     @media(max-width:760px){#storyPanel{top:62px;width:min(310px,calc(100vw - 28px));padding:12px 14px}#questDetail{font-size:11px}#storyDialog{bottom:155px;padding:16px 17px}#touch{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px)}#touch button{width:54px;height:54px}#touchInteract{bottom:158px;right:18px}}
     #hud{inset:14px 18px auto;align-items:flex-start}
     .chip{border-color:#d8bd8050;background:linear-gradient(145deg,#14263beF,#0b1724eF);box-shadow:0 8px 26px #0004;letter-spacing:.035em}
@@ -327,7 +329,7 @@
   </dialog>
   <div id="castleVistaCaption" hidden>✦ Academia Aurora · Vista panorâmica</div>
   <button type="button" id="castleVistaExit" hidden aria-label="Voltar à exploração">Voltar à exploração</button>
-  <button id="todayToggle" type="button" aria-expanded="false" aria-controls="todayPanel">☷ Hoje</button>
+  <button id="todayToggle" type="button" aria-label="Hoje" title="Hoje — agenda da Academia" aria-expanded="false" aria-controls="todayPanel"><span class="secondary-hud-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v5m8-5v5M4 10h16m-11 4h2m3 0h2m-7 3h2"/></svg><span>Hoje</span></span></button>
   <section id="todayPanel" hidden aria-labelledby="todayTitle">
     <header><h2 id="todayTitle">Hoje na Aurora</h2><button id="todayClose" type="button" aria-label="Fechar agenda">×</button></header>
     <p id="todayDay">Segunda · Dia 1</p>
@@ -342,7 +344,7 @@
     <div id="joystickKnob" aria-hidden="true"></div>
     <span class="joystick-center" aria-hidden="true">✦</span>
   </div>
-  <button id="journeyButton" aria-haspopup="dialog">Salvar</button>
+  <button id="journeyButton" type="button" aria-label="Salvar" title="Salvar — gerenciamento da partida" aria-haspopup="dialog"><span class="secondary-hud-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h12l3 3v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M8 3v7h8V3M8 21v-7h8v7"/></svg><span>Salvar</span></span></button>
   <dialog id="journey" aria-labelledby="saveTitle">
     <h2 id="saveTitle">Minha jornada</h2>
     <p id="currentSave"></p><p id="saveReport" role="status"></p>
@@ -359,7 +361,7 @@
       <form method="dialog"><button id="bookClose" aria-label="Fechar grimório" autofocus>Fechar</button></form>
     </header>
     <div id="bookPages"></div>
-    <footer class="grim-footer"><span>✦ REGISTRO DA ACADEMIA</span><span>Somente conquistas reais</span></footer>
+    <footer class="grim-footer"><span>✦ REGISTRO DA ACADEMIA</span><span>Conhecimento conquistado</span></footer>
   </dialog>
   <nav id="actions" aria-label="Ações rápidas" hidden>
     <button id="missions" aria-label="Missões" title="Missões"><svg viewBox="0 0 24 24"><path d="M5 4h13a2 2 0 0 1 2 2v12M5 4a2 2 0 0 0-2 2v2h4V6a2 2 0 0 0-2-2m2 4v11a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-2H10v2M10 9h7m-7 4h5"/></svg></button>
@@ -371,7 +373,6 @@
   <div id="sceneTransition" aria-hidden="true"></div>
   <script type="module" src="/src/main.js"></script>
   <script type="module" src="/src/ui/lote8-pwa.js"></script>
+<style>.today-go-class{display:block;margin-top:6px;min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid #d6b878;background:#1d3a4d;color:#ffe9b8;font:700 12px system-ui;cursor:pointer}#todayClasses li{margin-bottom:10px}#scheduleChip{font-size:10px;opacity:.85}</style>
 </body>
 </html>
-
-<style>.today-go-class{display:block;margin-top:6px;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid #d6b878;background:#1d3a4d;color:#ffe9b8;font:700 12px system-ui;cursor:pointer}#todayClasses li{margin-bottom:10px}#scheduleChip{font-size:10px;opacity:.85}</style>

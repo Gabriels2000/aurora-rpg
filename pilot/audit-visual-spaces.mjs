@@ -60,3 +60,38 @@ items.forEach(({group,area,id,label},i)=>console.log(`| ${i+1} | ${group} | ${ar
 console.log("\n## Expansões futuras\n\nSala do Conclave dos Arquimagos, 8º ano. Planejada, fora da contagem. Aguardar validação narrativa das demais passagens pelo Dot.");
 console.log("\n| Ano | Estudo modular fora da campanha | Piso previsto | L × P × H (m) |\n|---|---|---|---|");
 for(const p of scaleProjects.slice(1))console.log(`| ${p.year} | ${p.name} | ${p.floor??"a confirmar"} | ${p.width} × ${p.depth} × ${p.height} |`);
+
+// Optional machine-readable snapshot. Never expose privileged inspection data to the player.
+if(process.argv[2]){
+  const {readFileSync,writeFileSync}=await import("node:fs");
+  const {academicPlan}=await import("./src/academic-sectors.js");
+  const {LESSONS}=await import("./src/lesson-engine.js");
+  const state={questStep:6,registration:5,selectedHouse:"Aurora",spellUnlocked:true,prepared:true,
+    litLanterns:["lantern1","lantern2","lantern3"],year:8,masteredYear:7,fundamentalAdmitted:true,
+    permissions:academicSectors.flatMap(s=>[s.id,...s.rooms.map(r=>r.id)]),seals:[1]};
+  const dimensions=b=>b&&[b.minX,b.maxX,b.minZ,b.maxZ].every(Number.isFinite)?
+    [+(b.maxX-b.minX).toFixed(3),+(b.maxZ-b.minZ).toFixed(3)]:null;
+  const sectors=academicSectors.map(({id})=>{
+    const p=academicPlan(id,state);
+    const zones=p.rooms.map(r=>({id:r.id,kind:r.kind,metres:dimensions(r),
+      doors:p.doors.filter(d=>d.roomId===r.id),
+      contains:({x,z})=>x>=r.minX&&x<=r.maxX&&z>=r.minZ&&z<=r.maxZ}));
+    zones.push({id:id+"-outside-rooms",contains:()=>true});
+    for(const z of zones){z.objects={};z.actorIds=[];}
+    for(const prop of p.props){
+      const {objects}=zones.find(z=>z.contains(prop));
+      objects[prop.kind]=(objects[prop.kind]??0)+1;
+    }
+    for(const a of p.actors)zones.find(z=>z.contains(a)).actorIds.push(a.id);
+    return {id,metres:dimensions(p.bounds),zones};
+  });
+  const catalog=JSON.parse(readFileSync(new URL("./data/year1/lessons.json",import.meta.url))).lessons;
+  const scripted=new Set(LESSONS.map(l=>l.id));
+  const missing=catalog.filter(l=>!scripted.has(l.id)).map(l=>l.id);
+  assert.equal(scripted.size+missing.length,catalog.length);
+  writeFileSync(process.argv[2],JSON.stringify({
+    scope:"Planos com permissões de inspeção. Dimensões em metros por limites X/Z. Atores são pontos candidatos. Sem validação de gameplay, materiais ou câmeras. Zonas externas aos recintos incluem anexos.",
+    items,sectors,projects:scaleProjects.slice(1).map(({id,name,year,width,depth,height})=>({id,name,year,width,depth,height})),
+    year1:{scripted:[...scripted],missing}
+  },null,2)+"\n");
+}

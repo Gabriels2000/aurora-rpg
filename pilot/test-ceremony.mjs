@@ -1,13 +1,23 @@
 import assert from "node:assert/strict";
 import {NullEngine,Scene,Vector3,VertexBuffer} from "@babylonjs/core";
-import {CEREMONY_ID,CEREMONY_QUESTIONS,emptyCeremonyProgress,canEnterCeremony,isCeremonyProgressValid,answerCeremony,canChooseCeremonyHouse,ceremonyRings} from "./src/ceremony-state.js";
+import {CEREMONY_ID,CEREMONY_QUESTIONS,emptyCeremonyProgress,canEnterCeremony,isCeremonyProgressValid,answerCeremony,canChooseCeremonyHouse,ceremonyRings,ceremonyRecommendation} from "./src/ceremony-state.js";
 import {ceremonyPlan,ceremonyBlocked,canRestoreCeremonyPosition,makeCeremonyRoom} from "./src/ceremony-room.js";
 import {validatePortableJourney} from "./src/journey.js";
 const story={version:1,questStep:5,registration:0,selectedHouse:null,spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"]};
 assert(canEnterCeremony(story));for(const invalid of [{questStep:4},{registration:1},{selectedHouse:"Aurora"},{spellUnlocked:false},{litLanterns:["lantern1","lantern1","lantern3"]}])assert(!canEnterCeremony({...story,...invalid}));
 let progress=emptyCeremonyProgress();assert(!canChooseCeremonyHouse(progress,story,"Aurora"));assert(!answerCeremony(progress,story,"care").changed);
-for(const q of CEREMONY_QUESTIONS){const next=answerCeremony(progress,story,q.choices[0].id);assert(next.changed);progress=next.progress;}
+for(const q of CEREMONY_QUESTIONS){const next=answerCeremony(progress,story,q.choices.find(c=>c.house==="Aurora").id);assert(next.changed);progress=next.progress;}
 assert.equal(ceremonyRings(progress).filter(x=>x.active).length,3);assert(ceremonyRings(progress).every(x=>x.house==="Aurora"));assert(canChooseCeremonyHouse(progress,story,"Raizalta"));assert(!canChooseCeremonyHouse(progress,story,"fake"));
+assert.equal(ceremonyRecommendation(progress).id,"Aurora");
+assert.equal(ceremonyRecommendation(emptyCeremonyProgress()),null);
+let combinations=0;for(const a of CEREMONY_QUESTIONS[0].choices)for(const b of CEREMONY_QUESTIONS[1].choices)for(const c of CEREMONY_QUESTIONS[2].choices){
+ const p={version:1,answers:[a.id,b.id,c.id]},r=ceremonyRecommendation(p),expected=[a,b,c].map(c=>c.house);
+ const max=Math.max(...Object.values(r.counts));assert.equal(r.counts[r.id],max);
+ if(r.tie)assert.equal(r.id,expected[2]);
+ for(const house of ["Aurora","Brumafria","Raizalta"])assert(canChooseCeremonyHouse(p,story,house));
+ combinations++;
+}
+assert.equal(combinations,27);
 assert(!isCeremonyProgressValid(progress,{...story,questStep:4}));assert(isCeremonyProgressValid(progress,{...story,questStep:6,selectedHouse:"Raizalta"}));assert(isCeremonyProgressValid(undefined,{...story,questStep:6,selectedHouse:"Raizalta"}));
 const backup=(s,pos)=>({format:"Aurora.1",records:[{version:1,room:CEREMONY_ID,...pos},s,null,null,null]});
 assert(validatePortableJourney(backup({...story,ceremonyProgress:progress},ceremonyPlan.entry)));

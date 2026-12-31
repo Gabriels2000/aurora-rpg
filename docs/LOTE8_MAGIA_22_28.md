@@ -1,0 +1,12 @@
+# Magia 22–28 — finalização do bloco de aulas, segundo semestre
+Base 635b1bf4dbee5676e18e9f1357eed4bbefe911f4. Sete IDs e tópicos exatos, 21 etapas de prática (32 ações: 26 conjurações em aparelhos, 3 inspeções e 3 aplicações/observações legítimas no mundo). Sem novo feitiço, área, objeto, luz ou prêmio. A presença docente inicial e cada retorno a Celestine reutilizam o gate presencial existente; estação supervisionada exige horário e autorização, posição e colisão verificadas. O bloco preserva 1–21, práticas originais e efeitos.
+- 22: seleção de técnica segura (placa Custodia, ficha Aeris, marcador Flamma).
+- 23: três pares ordenados, seis respostas físicas e recibos independentes.
+- 24: inspeção e correção dos suportes antes de Motus e Refectio, dosagem Aqua.
+- 25: execução individual em janela de mira estreita; dois pulsos, duas dimensões e proteção temporária.
+- 26: nova tentativa real de Motus com janela menor, mais aplicação de feedback em Ventus.
+- 27: caminhar às três instalações autorizadas no castelo (mostrador, placa e rosácea), conjurar ou verificar registro anterior, retornar à professora. Sem dupla recompensa; save exige recibo original de cada aplicação.
+- 28: circuito final dos oito aparelhos, respostas distintas autorizadas e verificadas. Lumen/Clarus permanecem nas práticas originais, sem inventar efeitos livres.
+- Migração de record steps 18→39 no primeiro novo exercício, 18 válido até então. Correção de recibo truncado restaura somente progresso válido; sem habilidade ou permissão nova.
+- Node/NullEngine: 32 ações/26 casts, gate físico sem responder para pular, recibos reais do controlador, falso recibo rejeitado, bloqueio, distância, autorização, supervisão, cast inadequado, efeito real de cada estação via planLote8Magic, portable save, ausência de observação e recuperação adulterada. Geometria física dos oito aparelhos idêntica 4388 triângulos; zero luz nova.
+- Harness: AURORA_MAGIC_WORKSHOP_NUMBER=22..28 node test-magic-workshop-browser.mjs. Atividades anteriores são checkpoint estrutural, não gameplay comprovado. 27 testa novas aplicações de Ventus/Motus e verificação da rosácea já registrada; toda rota via movimento real e UI, captura/reload/export. Browser e iPhone físico não executados nesta fatia. Prova S2 separada. Preservado comportamento anterior de calendário/agenda do módulo; não migrar saves legítimos já existentes sem decisão de integração.

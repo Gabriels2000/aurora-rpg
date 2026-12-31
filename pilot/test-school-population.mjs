@@ -54,7 +54,8 @@ const e2=new NullEngine(),s2=new Scene(e2),f2=academicPlan("academic-floor-2",ba
 const expandedBanquetRoutes=academicPopulationRoutes(f2,b2);
 assert.equal(validPopulationRoutes(FLOOR2_POPULATION_ROUTES,b2).length,12);
 assert(FLOOR2_POPULATION_ROUTES.every(old=>expandedBanquetRoutes.some(route=>route.id===old.id)),"legacy floor2 route lost");
-assert.equal(expandedBanquetRoutes.length,17);
+assert.equal(expandedBanquetRoutes.filter(r=>!r.festivalParticipant).length,17);
+assert.equal(expandedBanquetRoutes.filter(r=>r.festivalParticipant).length,3);
 assert.equal(expandedBanquetRoutes.filter(r=>r.id.includes("-north-")).length,5);
 let mealClock={actionDay:1,actionBlockIndex:5};const mealPop=mountSchoolPopulation(s2,new TransformNode('banquet',s2),{blocked:b2,routes:academicPopulationRoutes(f2,b2),area:'academic',getClock:()=>mealClock,includeGhost:false,includeFloatingTome:false});
 mealPop.update({x:0,z:-37.4},0);const meal=mealPop.snapshot();assert(meal.active.length>=4&&meal.active.length<=8);assert(meal.active.every(a=>a.routine==='eat'&&a.heldProp==='food'&&!a.moving&&!b2(a.x,a.z)));const eating=meal.active[0];mealPop.update({x:0,z:-37.4},.09);assert.notEqual(mealPop.snapshot().active.find(a=>a.id===eating.id).gesture.rightPitch,eating.gesture.rightPitch);

@@ -1,3 +1,5 @@
+import {expeditionTarget,expeditionCount} from "./sanctuary-expedition.js";
+import {SANCTUARY_ID,sanctuaryHeight} from "./sanctuary-plan.js";
 import {CARE_SECTOR,CARE_STATION,careCount} from "./infirmary-care.js";
 import {WING_TARGET} from "./lote8-wing-trial.js";
 import {BOOK_TARGET,BOOK_SECTOR} from "./lote8-book-trial.js";
@@ -63,6 +65,10 @@ export function planLote8Magic({spell,state={},mode="live",kind="free",room,orig
   if(room!=="academic-floor-4"||!s||s.spell!==spell||!sameAnchor(actor,practiceActor(s))||!authority?.handled||authority.cast!==spell||authority.station?.id!==s.id)
    return fail("target","Este alvo não está autorizado para essa aplicação supervisionada.");
   anchor=practiceActor(s);destination=point(s,2.06);radius=s.radius;requiresCommit=authority.changed===true;
+ }else if(kind==="sanctuary-expedition"){
+  const s=expeditionTarget(actor.id);
+  if(room!==SANCTUARY_ID||!s||s.spell!==spell||available!=="learned"||!state.registered||!state.accessEvents?.includes("orientation-first-year")||!state.accessEvents?.includes("coordination-service-routes")||!sameAnchor(actor,s.anchor)||authority?.handled!==true||authority.changed!==true||authority.cast!==spell||authority.target!==s||expeditionCount(authority.record)!==s.count||!Number.isFinite(origin?.y)||Math.abs(origin.y-sanctuaryHeight(origin.x,origin.z))>.18)return fail("target","Evidência do Santuário não autorizada.");
+  anchor=s.anchor;destination=s.target;radius=anchor.radius;requiresCommit=true;
  }else if(kind==="castle-target"){
   const t=castleMagicTarget(actor.id);
   if(!t||t.room!==room||t.spell!==spell||!sameAnchor(actor,t)||!authority?.handled||authority.cast!==spell||authority.target?.id!==t.id||authority.changed!==true||!Number.isFinite(origin?.y)||Math.abs(origin.y)>.25)return fail("target","Este objeto não está autorizado para essa aplicação.");
@@ -103,7 +109,7 @@ export function planLote8Magic({spell,state={},mode="live",kind="free",room,orig
  // Supervised support half-size .425 + player capsule .34 (diagonal .941);
  // lantern3 has half-size .45 + capsule. Only these authored target types
  // get the bounded terminal support exclusion; unrelated targets do not.
- if(!clearMagicLine(origin,destination,isBlocked,{endpointAllowance:kind==="practice"||kind==="arrival-lantern"||kind==="castle-target"||kind==="defense-inscription"||kind==="infirmary-care"?.96:kind==="book-training"||kind==="wing-training"?0:.55}))return fail("obstacle","Um obstáculo bloqueia o trajeto da magia.");
+ if(!clearMagicLine(origin,destination,isBlocked,{endpointAllowance:kind==="practice"||kind==="arrival-lantern"||kind==="castle-target"||kind==="defense-inscription"||kind==="infirmary-care"||kind==="sanctuary-expedition"?.96:kind==="book-training"||kind==="wing-training"?0:.55}))return fail("obstacle","Um obstáculo bloqueia o trajeto da magia.");
  return success({spell,mode,kind,room,actorId:actor.id,target:destination,requiresCommit,message:"Trajeto livre e alvo correspondente. A resolução permanece no motor existente."});
 }
 // To display an effect that represents a new saved achievement, the original

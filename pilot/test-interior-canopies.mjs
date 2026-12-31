@@ -37,6 +37,11 @@ receptionRoof.update({x:0,z:-20},false);assert(!scene.meshes.some(m=>m.isEnabled
 receptionRoof.update({x:0,z:-20},true);
 assert.equal(scene.meshes.filter(m=>m.isEnabled()).length,1);
 assert(scene.meshes[0].getVerticesData("position").every(Number.isFinite));
+const centralRoof=scene.meshes[0];centralRoof.computeWorldMatrix(true);
+assert(centralRoof.getBoundingInfo().boundingBox.minimumWorld.z<=-48.1);
+assert(centralRoof.getBoundingInfo().boundingBox.maximumWorld.y<9);
+for(const z of [-42,-45,-47.9]){receptionRoof.update({x:0,z},true);assert(receptionRoof.shown,"uncovered central transition");}
+receptionRoof.update({x:0,z:-50},true);assert(!receptionRoof.shown,"gallery roof intruded into actual atrium");
 // Bounded: no slab inside wing rooms, past the north arch or at the exit.
 receptionRoof.update({x:40,z:-35},true);assert(!scene.meshes.some(m=>m.isEnabled()),"reception slab inside wing room");
 receptionRoof.update({x:0,z:-20},true);assert.equal(scene.meshes.filter(m=>m.isEnabled()).length,1);

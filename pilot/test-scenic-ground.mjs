@@ -21,6 +21,7 @@ for(const [id,bounds,interior] of cases){
  const mesh=scene.meshes[0];
  assert.equal(scene.meshes.length,1);assert.equal(scene.lights.length,0);
  assert(!mesh.isPickable&&!mesh.checkCollisions);
+ if(id==="court"){assert(mesh.metadata.courtLandform&&mesh.metadata.trees>=24);assert(mesh.getTotalIndices()/3<2500);const n=mesh.getVerticesData("normal");for(let i=1;i<17*19*3;i+=3)assert(n[i]>.9,"landscape top faces the sky");mesh.setEnabled(false);mesh.visibility=0;view.set(id,bounds,interior);assert(mesh.isEnabled()&&mesh.visibility===1);}
  view.set(id,bounds,interior);assert.equal(scene.meshes[0],mesh);
  const v=mesh.getVerticesData("position");assert(v.every(Number.isFinite));
  for(let i=0;i<v.length;i+=3){

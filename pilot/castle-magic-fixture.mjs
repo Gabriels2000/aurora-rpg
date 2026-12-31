@@ -16,7 +16,7 @@ export function castleMagicFixture(position={version:1,room:"hall",x:30.85,z:-53
  const wallet={version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]};
  let story={version:1,questStep:6,registration:5,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],actionDay:2,actionBlockIndex:0,actionMinute:0,arrivalDayClosed:true,lessonProgress:emptyLessonProgress(),narrativeProgress:emptyNarrativeProgress()};
  const access=grantAcademicAccess(emptyAcademicAccess(),{...story,prepared:true},{sectorId:"academic-floor-2",actorId:"academic-info-orientacao_academica"});assert(access.changed);story.academicAccess=access.progress;
- for(const l of LESSONS.filter(l=>l.subjectId==="magia"))for(const stage of l.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){
+ for(const l of LESSONS.filter(l=>l.subjectId==="magia"&&Number(l.id.split("_").at(-1))<=15))for(const stage of l.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){
   const r=applyLessonAction(story.lessonProgress,l.id,stage.type==="dialogue"?{type:"continue"}:{type:"select",id});assert(r.ok,l.id+" "+id+" "+r.message);story.lessonProgress=r.progress;
  }
  if(supervised)for(const s of PRACTICE_STATIONS){

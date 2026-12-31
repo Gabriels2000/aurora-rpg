@@ -26,3 +26,12 @@ assert(GALLERY_EXTENSION_FURNITURE.every(p=>Math.abs(p.x)>LEGACY_GALLERY_EDGE&&b
 const routes=validPopulationRoutes(GALLERY_EXTENSION_ROUTES,blocked);assert.equal(routes.length,4,"new contextual routes not collision safe");
 assert(newClear>oldClear*1.15);
 console.log("LOTE7_GALLERY_LEGACY_COORDINATES_NEW_AREA_COLLISION_ROUTES_PASS",{oldClear,newClear,additionalProps:GALLERY_EXTENSION_FURNITURE.length});
+
+// Actual CI route regression: fixture at (-35.7,-37.6) remains valid but
+// the new gallery cabinet obstructs the old horizontal destination.
+// Check the new route, plus clearance, without moving a collider.
+assert(!blocked(-35.7,-37.6));assert(blocked(-44,-37.6));
+for(let z=-37.6;z>=-38.95;z-=.05)assert(!blocked(-35.7,z));
+for(let x=-35.7;x>=-44.2;x-=.05)for(const z of [-39.17,-38.95,-38.73])assert(!blocked(x,z));
+assert.equal(hallLocation(-44.2,-38.95).id,hallLocation(-44,-37.6).id);
+console.log("RETRATOS_DEEP_GALLERY_ALTERNATE_AISLE_COLLISION_PASS");

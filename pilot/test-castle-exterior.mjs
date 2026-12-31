@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import {NullEngine,Scene} from "@babylonjs/core";
-import {EXTERIOR_PROFILE,makeCastleExterior,exteriorClearsSight} from "./src/castle-exterior.js";
+import {NullEngine,Scene,VertexBuffer} from "@babylonjs/core";
+import {EXTERIOR_PROFILE,makeCastleExterior,exteriorClearsSight,distantMasonryTint} from "./src/castle-exterior.js";
 const engine=new NullEngine(),scene=new Scene(engine);
 assert.equal(EXTERIOR_PROFILE.levelCount,8);assert.deepEqual(EXTERIOR_PROFILE.canonicalTowers,["Torre do Relógio","Torre Norte","Torre Sul"]);assert(EXTERIOR_PROFILE.scenicOnly);assert.equal(EXTERIOR_PROFILE.messengerTower.levels,3);assert(EXTERIOR_PROFILE.messengerTower.scenicOnly);assert.equal(EXTERIOR_PROFILE.messengerTower.minY,0);assert(EXTERIOR_PROFILE.messengerTower.x<-27&&EXTERIOR_PROFILE.messengerTower.z<-31);
 const court=makeCastleExterior(scene,{sector:"court"}),garden=makeCastleExterior(scene,{sector:"garden"});
@@ -16,6 +16,17 @@ for(const [model,maxZ] of [[court,-12.2],[garden,-29]]){
 }
 assert(court.bounds.maxX-court.bounds.minX>=62);assert(court.bounds.maxY>=32);
 assert(triangles(court)<2200);assert(triangles(garden)<triangles(court)*.75);
+// Same meshes and materials; the near facade remains original, the garden
+// masonry alone receives an authored, bounded depth tint in its vertex data.
+const base=[.10,.16,.21],near=distantMasonryTint(base,28,0),far=distantMasonryTint(base,45,21);
+assert(far.every((x,i)=>x>near[i]&&x-base[i]<.045));
+assert.deepEqual(distantMasonryTint(base,999,999),far);
+const closeMasonry=court.batches[0].getVerticesData(VertexBuffer.ColorKind);
+const farMasonry=garden.batches[0].getVerticesData(VertexBuffer.ColorKind);
+const quantizedDistinct=d=>new Set(Array.from({length:d.length/4},(_,i)=>Array.from(d.slice(i*4,i*4+3)).map(x=>x.toFixed(3)).join(','))).size;
+assert(quantizedDistinct(farMasonry)>quantizedDistinct(closeMasonry));
+for(const m of [...court.batches,...garden.batches])assert.equal(m.material.maxSimultaneousLights,3);
+assert.deepEqual([triangles(court),triangles(garden)],[2184,1587]);
 const counts={court:triangles(court),garden:triangles(garden)};
 const observers=scene.onBeforeRenderObservable.observers.length;
 garden.dispose();assert.equal(scene.onBeforeRenderObservable.observers.filter(o=>!o._willBeUnregistered).length,observers-1);

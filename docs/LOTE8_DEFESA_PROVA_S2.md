@@ -1,0 +1,12 @@
+# Prova final de Defesa — Ano 1, semestre 2
+Módulo isolado pilot/src/year1-defense-final.js. Escopo curricular exatamente aulas 15–28; semana interna 31; exige também prova S1 realmente submetida. Quatro questões baseadas no conteúdo (40), três casos presenciais independentes (60): proteção e deslocamento limitado; referência e contramedida; interrupção, ajuste e retorno seguro. Cada caso vale 20; erro reduz 2. Recuperação preserva melhor nota. Exige Voss no recinto e horário, alcance físico, linha livre, gesto reconhecido e estabilidade da animação. Sem magia nova, XP ou dano.
+
+Teste node test-defense-final.mjs a partir de pilot: gera legitimamente exame S1 no motor, avança calendário interno e fichas de aula, prova S2 em duas tentativas (88 e 100), 20 ações físicas em NullEngine, 2698 triângulos do aparelho existente, registro independente, formato/serialização e negativos. Não é teste de navegador nem publicação.
+
+## Contrato de integração (reservado ao integrador)
+- Cadastrar campo separado semesterDefenseFinal no objeto narrative; nunca sobrescrever semesterDefenseExam.
+- Para isValidNarrativeProgress usar validDefenseFinalShape(p.semesterDefenseFinal); em coerência/normalização/clonagem usar validDefenseFinal(record,{...facts, defenseS1:p.semesterDefenseExam}), cloneDefenseFinal com os mesmos fatos. Ausência de S1 ou S2 incompleto deve rejeitar o registro.
+- View defenseFinalView(record,{...getNarrativeFacts(),defenseS1:narrativeProgress.semesterDefenseExam}), renderizar título 2º semestre e questões/recuperação pelo mesmo renderer de Defesa. Manter opção de primeira prova; não iniciar duas simultâneas. Exibir selo/nota da segunda separadamente.
+- Ações defenseFinalTeacherAction(record,facts,{actor:current,room,type,question,answer,confirmed:true}); práticas defenseFinalPracticeAction(record,facts,{actorId,room,position,layout,isBlocked,settled,supervised,type,points}). A API segue S1. Persistir record usado em seguida, refresh do mesmo aparelho e animateBarrier(result).
+- Usar defenseExamActors já existente para os seis atores, selecionar a prova ativa (S1 ou S2) pelo estado, não pela mera presença de registro. defenseFinalGrade retorna {theory,practice,total,attempt} ou nulo. Caderno/cobertura só passa para 11 provas plenamente implementadas depois da integração e validação de navegador.
+- main.js, narrative-engine.js, grimoire e cobertura deliberadamente não alterados nesta fatia. Não alegar persistência em save do jogo nem execução no navegador até a integração. R$0, sem deploy/push.

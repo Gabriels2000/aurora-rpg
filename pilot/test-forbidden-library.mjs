@@ -11,7 +11,7 @@ import {DISSIPATIO_LIBRARY_PATTERN} from "./src/dissipatio-ambient.js";
 import {FORBIDDEN_SECTOR,FORBIDDEN_GHOST,FORBIDDEN_ROOM,eligibleForbidden,forbiddenAction,forbiddenHeight,detectedByPatrol,mountForbiddenLibrary} from "./src/forbidden-library.js";
 import {validatePortableJourney} from "./src/journey.js";
 const f=trailFixture(),story=structuredClone(f.story);
-for(const l of LESSONS.filter(l=>l.subjectId==="defesa_mistica"))for(const s of l.stages)for(const id of s.type==="dialogue"?["continue"]:s.type==="sequence"?s.order:[s.correct]){const r=fixtureAction(story.lessonProgress,l.id,{type:s.type==="dialogue"?"continue":"select",id});assert(r.ok,r.message);story.lessonProgress=r.progress;}
+for(const l of LESSONS.filter(l=>l.subjectId==="defesa_mistica"&&Number(l.id.split("_").at(-1))<=14))for(const s of l.stages)for(const id of s.type==="dialogue"?["continue"]:s.type==="sequence"?s.order:[s.correct]){const r=fixtureAction(story.lessonProgress,l.id,{type:s.type==="dialogue"?"continue":"select",id});assert(r.ok,r.message);story.lessonProgress=r.progress;}
 const facts=narrativeFacts(story,f.wallet);assert(eligibleForbidden(facts),JSON.stringify(facts));
 const locked=academicPlan(FORBIDDEN_SECTOR,academicStateFromSave(story,f.wallet)),north=locked.rooms.find(r=>r.id==="biblioteca_central").minZ;
 assert(!locked.forbidden);assert(academicBlocked(locked.id,0,north-3,locked));
@@ -112,12 +112,22 @@ for(const d of layout.relics){
  const after=world.relicStatus().find(a=>a.id===d.id);
  assert(after.inspection>.5);
  assert.notDeepEqual([before.position,before.rotation,before.accent],[after.position,after.rotation,after.accent]);
+ if(d.id.endsWith("astrolabe")||d.id.endsWith("echo"))assert.notDeepEqual(before.third,after.third);
  artifactMetrics.push({id:d.id,meshes:after.meshes,triangles:after.triangles});
 }
 assert(artifactMetrics.reduce((n,a)=>n+a.meshes,0)<=18);
+assert(artifactMetrics.reduce((n,a)=>n+a.triangles,0)<=21000);
+assert(artifactMetrics[0].triangles>7000&&artifactMetrics[1].triangles>5000&&artifactMetrics[2].triangles>4000);
+const redoma=scene.getMaterialByName("forbidden-relic-aged-glass");assert(redoma&&redoma.alpha>0&&redoma.alpha<.3&&redoma.disableDepthWrite);
+const palette=scene.getMaterialByName("forbidden-relic-painted-palette");
+const painted=scene.meshes.find(m=>m.material===palette&&m.isVerticesDataPresent("color"));assert(painted);
+// The current Muse patina is multiplied into the recovered base palette,
+// rather than erased when batching the richer geometry.
+const rgb=painted.getVerticesData("color");assert(new Set(Array.from(rgb)).size>18);
+
 world.update({x:0,z:north+30},{mode:0},2500,completedEcho);
 assert(world.relicStatus().every(a=>!a.visible));
 const disabled=world.relicStatus();world.update({x:0,z:north+30},{mode:0},3500,completedEcho);assert.deepEqual(world.relicStatus(),disabled);
 console.log("FORBIDDEN_RELICS_VISUAL_INSPECTION_REACHABILITY_CULLING_AND_NO_REWARD_PASS",JSON.stringify({artifactMetrics,extraLights:scene.lights.length}));
-world.dispose();parent.dispose();assert.equal(scene.meshes.length,0);scene.dispose();engine.dispose();
+world.dispose();parent.dispose();assert.equal(scene.meshes.length,0);assert(!scene.getMaterialByName("forbidden-relic-aged-glass")&&!scene.getMaterialByName("forbidden-relic-painted-palette"));scene.dispose();engine.dispose();
 console.log("FORBIDDEN_LIBRARY_DESCEND_3M_COLLISION_GHOST_LUMEN_DISSIPATIO_MANUSCRIPT_PATROL_PORTABLE_PASS",JSON.stringify({lowerCases:lowerCases.length,upperCases:upperCases.length,totalCases:bookcases.length,lowerArea,upperArea,totalArea:lowerArea+upperArea,upperHeight:layout.upperHeight,lowerHeight:layout.height,books:flyingCount}));

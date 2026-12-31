@@ -1,3 +1,4 @@
+import {openLessonCard} from "./test-paged-ui-helpers.mjs";
 // Fast focused exercise of the real dialog, independently of the 3D renderer.
 // Keep both complete browser suites in CI.
 import assert from "node:assert/strict";
@@ -38,7 +39,7 @@ try{
  assert.equal(await p.locator("#lessonDialog").isVisible(),false);
  await p.locator("#lessonOpen").tap();
  await p.locator("#lessonSubjectFilter").selectOption("all");
- await p.locator('[data-lesson-id="'+target.id+'"]').tap();
+ await openLessonCard(p,'[data-lesson-id="'+target.id+'"]',"tap");
  const record=()=>p.evaluate(id=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")).lessonProgress.records[id],target.id);
  for(const [n,s] of target.stages.entries()){
   if(s.type==="dialogue"){await tapLessonAction(p,"continue");continue;}

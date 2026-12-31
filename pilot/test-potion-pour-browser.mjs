@@ -24,6 +24,13 @@ try{for(const [id,n] of [["a",2],["b",4]]){
  try{p.on("pageerror",e=>errors.push(e.message));p.on("console",m=>{if(m.type()==="error")errors.push(m.text())});p.on("request",r=>{if(!r.url().startsWith(url+"/")&&!r.url().startsWith("blob:"))external.push(r.url())});
  await p.addInitScript(({story,location,wallet})=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify(location));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify(story));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify(wallet));},{story,location,wallet});
  await p.goto(url,{waitUntil:"domcontentloaded"});await p.waitForFunction(()=>{const d=window.__auroraDebug,a=window.__auroraAssetStatus?.();return d?.room==="academic-floor-5"&&d.getPotionLabStatus()?.carrying&&a?.protagonistLoaded&&!a.fatal&&d.frameCount>5&&!d.paused&&d.getNearbyActor()==="potion-lab-cauldron"},undefined,{timeout:90000});
+ if(id==="a"){
+  // First inspect the normal classic camera and its actual wider zoom.
+  await premiumCapture(p,"00-pocoes-classico-1920x1080");
+  await p.locator("#renderCanvas").focus();for(let j=0;j<2;j++)await p.keyboard.press("-");
+  await premiumCapture(p,"00b-pocoes-classico-amplo-1920x1080");
+  await p.keyboard.press("Home");
+ }
  await p.locator("#renderCanvas").focus();await p.keyboard.press("c");await p.waitForFunction(()=>{const c=window.__auroraDebug.getCameraModeStatus();return c.mode==="near"&&!c.transition},undefined,{timeout:20000});
  // Actual camera control to expose the right shoulder and cauldron rather than
  // using architecture-inspector camera or rewriting the player transform.

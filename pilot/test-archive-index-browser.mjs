@@ -1,3 +1,4 @@
+import {selectCampaignMission} from "./test-paged-ui-helpers.mjs";
 // Physical source-catalog route in the authorized Library. No coordinate writes after initial checkpoint.
 import assert from "node:assert/strict";
 import {mkdir,writeFile,readFile} from "node:fs/promises";
@@ -41,8 +42,8 @@ const inspect=async actor=>{await act(actor.id);assert(await p.locator("#archive
 try{
  await p.addInitScript(({story,wallet,position})=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify(position));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify(story));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify(wallet));},f);
  await p.goto(url,{waitUntil:"domcontentloaded"});await ready();assert(!(await saved()).narrativeProgress.archiveIndex);
- if(!(await p.locator('#narrativePanel [data-open-narrative]').isVisible()))await p.locator("#missions").tap();await p.locator('#narrativePanel [data-open-narrative]').tap();
- const chapter=p.locator('details[data-chapter-id="y1_ch06"]');if(await chapter.getAttribute("open")===null)await chapter.locator("summary").tap();await p.locator('[data-campaign-focus="'+ARCHIVE_MISSION+'"]').tap();await p.locator("#narrativeClose").tap();if(await p.locator("#storyToggle").getAttribute("aria-expanded")==="true")await p.locator("#storyToggle").tap();await waitMovementReady(p);
+ await p.locator("#missions").tap();await p.locator("#narrativeDialog[open]").waitFor({state:"visible"});
+ await selectCampaignMission(p,"y1_ch06",ARCHIVE_MISSION);await p.locator("#narrativeClose").tap();if(await p.locator("#storyToggle").getAttribute("aria-expanded")==="true")await p.locator("#storyToggle").tap();await waitMovementReady(p);
  await route([[index.x,-8.6],[index.x,index.z]]);await act(index.id);assert.deepEqual((await saved()).narrativeProgress.archiveIndex,{version:1,copies:[],filed:false});steps.push("requested");await shot("01-indice-pedido");await close();
  await route(pathToLibrary);await walk(a.x,a.z,.15);await inspect(a);await p.locator("#archiveCollate").tap();assert.deepEqual((await saved()).narrativeProgress.archiveIndex.copies,[a.id]);steps.push("architect");await shot("02-cota-p03");await close();
  await p.reload({waitUntil:"domcontentloaded"});await ready();assert.deepEqual((await saved()).narrativeProgress.archiveIndex.copies,[a.id]);

@@ -1,3 +1,4 @@
+import {POTION_LATE_IDS,POTION_LATE_LESSONS} from "./potion-late-lessons.js";
 // Fictional nonconsumable training demonstrations; no real formulas,
 // ingredients, concentrations, medicine, or use on characters.
 export const POTION_CLEAN_ID="y1_pocoes_11",POTION_HYGIENE_ID="y1_pocoes_12",POTION_RECIPE_ID="y1_pocoes_13",POTION_RATIO_ID="y1_pocoes_14";
@@ -46,3 +47,53 @@ export const POTION_MORE_LESSONS=[
  c("Aplicação prática","A tem uma marca e B tem uma. O que falta?",[o("wrong","Acrescentar uma marca a A","O padrão não seria o solicitado."),o("b","Acrescentar uma marca a B e conferir","Correto."),o("finish","Arquivar sem conferir","Registro incompleto.")],"b")
  ]}
 ];
+
+// S2 canonical topics, 15–18, from year1/lessons.json. Exact titles and
+// prerequisites; no pharmacology, real ingredients, recipes or promises.
+export const POTION_REACTION_ID="y1_pocoes_15",POTION_RHYTHM_ID="y1_pocoes_16",POTION_FOCUS_ID="y1_pocoes_17",POTION_INK_ID="y1_pocoes_18";
+export const POTION_S2_IDS=Object.freeze([POTION_REACTION_ID,POTION_RHYTHM_ID,POTION_FOCUS_ID,POTION_INK_ID,...POTION_LATE_IDS]);
+const topic=(id,title,prerequisite,stages)=>({id,subjectId:"pocoes",discipline:"Poções",teacher:"Dorian Ashcombe",title,year:1,prerequisites:[prerequisite],stages});
+POTION_MORE_LESSONS.push(
+ topic(POTION_REACTION_ID,"Reconhecer reação inadequada",POTION_RATIO_ID,[
+  d("Preparação","Ashcombe apresenta um simulador fechado de luz, com ficha de referência azul e padrão irregular âmbar. Nenhuma reação química real será produzida."),
+  d("Introdução","Reconheça uma reação inadequada comparando a forma e os indicadores. O padrão irregular é deliberadamente programado para o exercício; não inferimos causa por cor ou cheiro."),
+  d("Demonstração","Observe a indicação divergente, pare o modelo pelo comando autorizado e só então confira repouso. Registre que a divergência foi observada e não improvisada."),
+  c("Prática acompanhada","A ficha indica um padrão uniforme, mas o simulador exibe motes dispersos. O que está documentado?",[o("guess","Uma causa específica da divergência","Não é demonstrada."),o("invalid","O padrão observado não corresponde à referência","Correto."),o("ignore","A reação é adequada se ainda brilha","O brilho não comprova correspondência.")],"invalid"),
+  s("Exercício individual","Ordene a resposta ao simulador divergente.",[o("stop","Interromper pelo controle didático","Depois de observar."),o("inspect","Comparar ficha e padrão","Primeiro."),o("verify","Verificar retorno ao repouso","Após interromper."),o("record","Registrar a divergência","Somente após verificar.")],["inspect","stop","verify","record"]),
+  d("Correção e feedback","A causa não foi diagnosticada. O domínio desta aula é distinguir incompatibilidade e demonstrar a resposta segura no simulador."),
+  d("Registro no guia","Na bancada, acione o padrão divergente programado, observe o indicador, interrompa e arquive."),
+  c("Aplicação prática","O simulador foi interrompido; a causa permanece desconhecida. Qual registro é correto?",[o("cause","Atribuir uma causa pela cor","Sem evidência."),o("resume","Voltar a acionar sem verificar","Não autorizado."),o("hold","Registrar a divergência e o repouso, sem atribuir causa","Correto.")],"hold")
+ ]),
+ topic(POTION_RHYTHM_ID,"Ajustar ritmo de mistura",POTION_REACTION_ID,[
+  d("Preparação","O contador simbólico e os motes de luz representam padrões de circulação de um simulador fechado. Não há velocidades, durações ou misturas reais."),
+  d("Introdução","Compare três posições de um seletor: repouso, irregular e regular. O cartão didático pede que se confira primeiro o padrão irregular e depois o regular."),
+  d("Demonstração","Selecione o primeiro padrão, observe o movimento e confira a leitura. Ajuste ao segundo padrão, compare de novo e restaure o repouso."),
+  c("Prática acompanhada","O indicador muda, mas os motes ainda mostram ritmo irregular. Qual informação é suficiente?",[o("compare","O movimento ainda não corresponde ao cartão","Correto."),o("trust","A leitura garante a uniformidade","É preciso observar."),o("time","É preciso esperar uma duração real","O exercício não usa tempo real.")],"compare"),
+  s("Exercício individual","Organize a comparação dos dois padrões.",[o("first","Conferir padrão irregular","Primeiro padrão."),o("change","Ajustar seletor ao padrão regular","Depois da observação."),o("compare","Conferir o segundo padrão","Não confunda os registros."),o("restore","Restaurar e arquivar","Etapa final.")],["first","change","compare","restore"]),
+  d("Correção e feedback","O ritmo é uma leitura gráfica, não uma fórmula de preparo. A meta é comparar evidências e ajustar o marcador fictício."),
+  d("Registro no guia","Selecione, observe e confira os dois padrões em ordem. Deixe o seletor em repouso."),
+  c("Aplicação prática","O segundo padrão não foi conferido. O que falta?",[o("close","Arquivar ambos como completos","Falta evidência."),o("read","Conferir o segundo padrão antes de arquivar","Correto."),o("guess","Estimá-lo pelo primeiro","São leituras distintas.")],"read")
+ ]),
+ topic(POTION_FOCUS_ID,"Poção de Foco Leve",POTION_RHYTHM_ID,[
+  d("Preparação","A Poção de Foco Leve consta do repertório fictício. Trabalharemos somente com uma réplica genérica lacrada e um alvo inanimado de convergência luminosa."),
+  d("Introdução","A representação didática de foco é a convergência visual dos motes no indicador. O nome da poção não estabelece efeitos em pessoas ou sua composição."),
+  d("Demonstração","Selecione a réplica autorizada, encaixe no suporte, observe o alvo antes e depois do comando, confira o padrão e devolva a réplica fechada."),
+  c("Prática acompanhada","O alvo apresenta um padrão concentrado. Qual informação foi demonstrada?",[o("effect","Um efeito em estudantes","O alvo é inanimado."),o("model","A convergência luminosa no simulador","Correto."),o("recipe","Uma fórmula de preparo","Nenhuma fórmula é revelada.")],"model"),
+  s("Exercício individual","Organize a demonstração da Poção de Foco Leve.",[o("select","Conferir a réplica","Primeiro."),o("place","Colocar fechada no suporte","Após identificação."),o("observe","Comparar o indicador","Observe o modelo autorizado."),o("return","Desativar, devolver e registrar","Finalize após conferir.")],["select","place","observe","return"]),
+  d("Correção e feedback","A convergência é somente o recurso visual do modelo. Não se comprova benefício, fórmula, ingestão ou permissão para uso em terceiros."),
+  d("Registro no guia","Na bancada, compare o padrão disperso e o convergente; restaure a réplica e o indicador."),
+  c("Aplicação prática","Alguém atribui um efeito pessoal ao modelo. Como registrar?",[o("only","Somente o padrão visual autorizado","Correto."),o("test","Verificar em outra pessoa","A aula não autoriza."),o("guess","Atribuir uma composição pelo nome","Não é evidência.")],"only")
+ ]),
+ topic(POTION_INK_ID,"Poção de Tinta Reveladora",POTION_FOCUS_ID,[
+  d("Preparação","Uma réplica lacrada, uma placa didática e uma marca reservada ao simulador representam a Tinta Reveladora fictícia. Não abra nem aplique substâncias."),
+  d("Introdução","O comando visual alterna a placa entre dois estados: marca oculta e marca revelada. Compare com o cartão autorizado; não se trata de receita ou licença para utilizar a tinta fora da aula."),
+  d("Demonstração","Identifique a réplica, coloque no suporte, observe a placa, ative sua marca e compare os dois estados. Restaure o estado oculto, retire e devolva a réplica."),
+  c("Prática acompanhada","O que identifica o resultado da demonstração?",[o("color","A cor do recipiente sozinho","Não define o resultado."),o("world","Qualquer inscrição do castelo","A placa é o único alvo autorizado."),o("mark","A marca da placa didática comparada à ficha","Correto.")],"mark"),
+  s("Exercício individual","Ordene a comparação da placa.",[o("before","Observar a marca inicialmente oculta","Comece pela referência."),o("reveal","Acionar o modelo no alvo","Depois da observação."),o("read","Conferir a marca visível","Registre o contraste."),o("restore","Restaurar a placa e o suporte","Após conferir.")],["before","reveal","read","restore"]),
+  d("Correção e feedback","A revelação de uma marca programada comprova apenas aquela alternância visual; não demonstra composição ou aplicação em outros objetos."),
+  d("Registro no guia","Na bancada, revele a marca, confira o indicador, restaure-a e arquive."),
+  c("Aplicação prática","A placa voltou a ficar sem marca visível após a restauração. O que foi demonstrado?",[o("permanent","Uma revelação permanente","O estado foi restaurado."),o("reversible","A alternância reversível no alvo autorizado","Correto."),o("global","Uma licença de revelar qualquer inscrição","Não concedida.")],"reversible")
+ ])
+);
+
+POTION_MORE_LESSONS.push(...POTION_LATE_LESSONS);

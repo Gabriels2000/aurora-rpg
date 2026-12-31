@@ -1,3 +1,4 @@
+import {revealLessonCard} from "./test-paged-ui-helpers.mjs";
 // Drive the same visible controls and actual geometry used by players. Never
 // bypass validation or mutate saved progress.
 import {GESTURE_PATTERNS} from "./src/lesson-gesture.js";
@@ -22,6 +23,7 @@ export async function drawGesture(page,svg,points,{touch=true}={}){
  }
 }
 export async function tapLessonAction(page,id){
+ if(id.startsWith("y1_")&&await page.locator("#lessonSubjectFilter").isVisible()){await (await revealLessonCard(page,id)).tap();return;}
  const card=page.locator("#lessonDialog .gesture-card");
  if(await card.count()&&await card.getAttribute("data-action")===id){
   const key=await card.getAttribute("data-gesture");

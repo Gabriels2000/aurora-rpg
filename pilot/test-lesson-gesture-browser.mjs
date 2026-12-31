@@ -1,3 +1,4 @@
+import {openLessonCard} from "./test-paged-ui-helpers.mjs";
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
 import {mkdir} from "node:fs/promises";
@@ -18,7 +19,7 @@ const ui=mountLessonUI({getProgress:()=>progress,saveProgress:p=>{progress=p;loc
 </script></body></html>`}));
 const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("test-lesson-progress")));
 const stage=async n=>page.waitForFunction(n=>document.querySelector("#lessonBody [data-stage]")?.dataset.stage===String(n),n);
-const open=async()=>{await page.locator("#lessonOpen").tap();await page.locator('[data-lesson-id="y1_magia_05"]').tap();};
+const open=async()=>{await page.locator("#lessonOpen").tap();await openLessonCard(page,'[data-lesson-id="y1_magia_05"]',"tap");};
 const card=()=>page.locator(".gesture-card"),board=()=>card().locator(".gesture-board"),submit=()=>card().locator("button[data-lesson-action]");
 const shot=process.env.AURORA_GESTURE_CAPTURE_DIR;
 async function layout(width,height){

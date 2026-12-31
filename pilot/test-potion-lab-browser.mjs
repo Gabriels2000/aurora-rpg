@@ -1,3 +1,4 @@
+import {revealGrimoireText} from "./test-paged-ui-helpers.mjs";
 import {tapLessonAction} from "./lesson-test-actions.mjs";
 import assert from "node:assert/strict";
 import {readFile,mkdir,writeFile} from "node:fs/promises";
@@ -79,7 +80,7 @@ try{
  await nativeSetup();await shot("04-mistura-estavel-instrumento-azul");await mobileSetup();
  const complete=(await saved()).lessonProgress;assert.equal(complete.records.y1_pocoes_01.stage,7,"physical exercise cannot award the whole lesson");assert.equal(complete.potionPractice.step,6);await interact();assert.deepEqual((await saved()).lessonProgress,complete);await close();
  // Actual grimoire shows completed physical exercise without recipe grant.
- await p.locator("#compass").tap();await p.locator("[data-grim-tab='potions']").tap();assert((await p.locator("#bookPages").innerText()).includes("Prática física verificada"));await p.locator("#bookClose").tap();
+ await p.locator("#compass").tap();await p.locator("[data-grim-tab='potions']").tap();assert((await revealGrimoireText(p,"Prática física verificada")).includes("Prática física verificada"));await p.locator("#bookClose").tap();
  // Export and reload through actual controls; inspect portable record.
  await p.locator("#journeyButton").tap();const [download]=await Promise.all([p.waitForEvent("download"),p.locator("#exportSave").tap()]);const bytes=await readFile(await download.path()),record=JSON.parse(bytes);assert.deepEqual(record.records[1].lessonProgress,complete);
  await p.locator("#journey form button").tap();await p.reload({waitUntil:"domcontentloaded"});await ready();assert.deepEqual((await saved()).lessonProgress,complete);assert.equal((await lab()).step,6);

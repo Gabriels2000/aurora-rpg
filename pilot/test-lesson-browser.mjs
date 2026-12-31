@@ -1,3 +1,5 @@
+import {openPresentLesson} from "./teaching-test-helpers.mjs";
+import {openLessonCard,readVisibleOverview,revealLessonCard} from "./test-paged-ui-helpers.mjs";
 import {verifiedPotionCheckpoint,potionAcademicAccess} from "./test-potion-lab-fixture.mjs";
 import {tapLessonAction} from "./lesson-test-actions.mjs";
 // Run against local Vite preview on port 4173; optional installed Chromium path.
@@ -24,10 +26,7 @@ async function ready(page,room){
 const snapshot=page=>page.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")));
 const tap=(p,id)=>tapLessonAction(p,id);
 async function stage(page,n){await page.waitForFunction(n=>document.querySelector("#lessonBody [data-stage]")?.dataset.stage===String(n),n);}
-async function open(page,id){
-  await page.locator("#todayToggle").tap();await page.locator("#lessonOpen").tap();
-  await page.locator("#lessonDialog [data-lesson-id='"+id+"']").tap();
-}
+async function open(page,id){await openPresentLesson(page,id);}
 const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,userAgent:"Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",acceptDownloads:true});
 try{
   const page=await mobile.newPage();inspect(page);
@@ -39,11 +38,11 @@ try{
     localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify({version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]}));
   },{physical:verifiedPotionCheckpoint(),access:potionAcademicAccess});
   await page.goto(url,{waitUntil:"domcontentloaded"});await ready(page,"hall");
-  await page.locator("#todayToggle").tap();await page.locator("#lessonOpen").tap();
+  await page.locator("#todayToggle").tap();await page.locator("[data-today-scope=lessons]").tap();await page.locator("#lessonOpen").tap();
   for(const l of LESSONS.filter(l=>l.id.endsWith("_02")&&l.subjectId!=="magia")){
     assert(await page.locator("#lessonDialog [data-lesson-id='"+l.id+"']").isDisabled(),"Follow-on lesson must be locked");
   }
-  await page.locator("#lessonDialog [data-lesson-id='y1_magia_01']").tap();await stage(page,0);
+  await open(page,"y1_magia_01");await stage(page,0);
   assert((await page.locator("#lessonBody").innerText()).includes("Celestine Arvand"));
   await tap(page,"continue");await stage(page,1);
   await tap(page,"continue");await stage(page,2);
@@ -54,7 +53,7 @@ try{
   await tap(page,"inspect");await tap(page,"target");
   assert.equal((await snapshot(page)).lessonProgress.records.y1_magia_01.step,2);
   // A reload resumes precisely at the unfinished practical step.
-  await page.reload({waitUntil:"domcontentloaded"});await ready(page,"hall");
+  await page.reload({waitUntil:"domcontentloaded"});await ready(page,"academic-floor-4");
   await open(page,"y1_magia_01");await stage(page,3);
   assert((await page.locator(".lesson-field").innerText()).includes("2 / 3"));
   await tap(page,"cast");await stage(page,4);
@@ -62,7 +61,7 @@ try{
   await tap(page,"continue");await stage(page,6);await tap(page,"continue");await stage(page,7);
   await tap(page,"cancel");await tap(page,"reinspect");await tap(page,"retarget");await tap(page,"cast");
   assert((await page.locator("#lessonBody").innerText()).includes("8/8 · Domínio"));
-  await tap(page,"back");await page.locator("#lessonDialog [data-lesson-id='y1_historia_01']").tap();
+  await open(page,"y1_historia_01");
   assert((await page.locator("#lessonBody").innerText()).includes("Magnus Everhart"));
   for(let n=0;n<3;n++){await stage(page,n);await tap(page,"continue");}
   await stage(page,3);await tap(page,"comment");await stage(page,3);
@@ -71,14 +70,14 @@ try{
   await tap(page,"continue");await stage(page,6);await tap(page,"continue");await stage(page,7);assert(await page.locator("[data-physical-requirement=history-study]").isVisible());
   // Poções: use the simulated mixing bench, then resume the partially
   // completed order after reload instead of restarting or granting mastery.
-  await tap(page,"back");await page.locator("#lessonDialog [data-lesson-id='y1_pocoes_01']").tap();
+  await open(page,"y1_pocoes_01");
   assert((await page.locator("#lessonBody").innerText()).includes("Dorian Ashcombe"));
   await stage(page,3);assert(await page.locator('.lesson-workbench[data-kind="potion"]').count());
   await tap(page,"bruma");await stage(page,3);
   assert((await page.locator("#lessonFeedback").innerText()).includes("depois da base"));
   await tap(page,"check");
   assert.equal((await snapshot(page)).lessonProgress.records.y1_pocoes_01.step,1);
-  await page.reload({waitUntil:"domcontentloaded"});await ready(page,"hall");
+  await page.reload({waitUntil:"domcontentloaded"});await ready(page,"academic-floor-5");
   await open(page,"y1_pocoes_01");await stage(page,3);
   assert((await page.locator(".lesson-workbench").innerText()).includes("1 / 4"));
   for(const id of ["orvalina","bruma","verify"])await tap(page,id);
@@ -93,7 +92,7 @@ try{
 
   // Transfiguração: reversible pattern sequence, an independent second
   // pattern and a responsible response to an unstable result.
-  await tap(page,"back");await page.locator("#lessonDialog [data-lesson-id='y1_transfiguracao_01']").tap();
+  await open(page,"y1_transfiguracao_01");
   assert((await page.locator("#lessonBody").innerText()).includes("Eveline Thorne"));
   for(let n=0;n<3;n++){await stage(page,n);await tap(page,"continue");}
   await stage(page,3);assert((await page.locator('.lesson-workbench[data-kind="transform"]').innerText()).includes("quadrado"));
@@ -109,7 +108,7 @@ try{
 
   // Herbologia: identify a model from two cues, match its care instructions,
   // and stop safely when the label is missing. No real harvesting is implied.
-  await tap(page,"back");await page.locator("#lessonDialog [data-lesson-id='y1_herbologia_01']").tap();
+  await open(page,"y1_herbologia_01");
   assert((await page.locator("#lessonBody").innerText()).includes("Lysandra Florent"));
   for(let n=0;n<3;n++){await stage(page,n);await tap(page,"continue");}
   await stage(page,3);assert((await page.locator('.lesson-workbench[data-kind="plant"]').innerText()).includes("selo de gota"));
@@ -126,10 +125,7 @@ try{
   const newIds=["y1_caligrafia_runica_01","y1_caligrafia_runica_02","y1_caligrafia_runica_03","y1_caligrafia_runica_04"];
   for(const id of newIds){
     const lesson=LESSONS.find(l=>l.id===id);
-    await tap(page,"back");
-    const button=page.locator("#lessonDialog [data-lesson-id='"+id+"']");
-    assert(await button.isEnabled(),id+" did not unlock after legitimate prerequisite");
-    await button.tap();
+    await open(page,id);
     for(const [n,s] of lesson.stages.entries()){
       await stage(page,n);
       if(s.type==="dialogue"){await tap(page,"continue");continue;}
@@ -150,15 +146,15 @@ try{
 
   // Closing dialogue never changes the date or grants unstated rewards.
   const after=await snapshot(page);
-  assert.equal(after.actionDay,2);assert.equal(after.actionBlockIndex,0);
+  assert(after.actionDay>=2);assert.equal(after.actionBlockIndex,4); // Runehart scheduled block
   assert.equal(after.lessonProgress.records.y1_magia_01.stage,8);
   assert.equal(after.lessonProgress.records.y1_historia_01.stage,7);
   for(const id of ["y1_pocoes_01"]){
     assert.equal(after.lessonProgress.records[id].stage,8);assert(after.lessonProgress.records[id].mistakes>=1);
   }
-  await page.locator("#lessonDialog .lesson-close").first().tap();await page.locator("#todayClose").tap();
+  await page.locator("#lessonDialog .lesson-close").first().tap();if(await page.locator("#todayClose").isVisible())await page.locator("#todayClose").tap();
   await page.locator("#compass").tap();
-  const journal=await page.locator("#bookPages").innerText();
+  const journal=await readVisibleOverview(page);
   for(const topic of ["A segurança no uso da magia","Regras do laboratório e segurança"])assert(journal.includes(topic));
   await page.locator("#bookClose").tap();await page.locator("#journeyButton").tap();
   const [download]=await Promise.all([page.waitForEvent("download"),page.locator("#exportSave").tap()]);
@@ -167,17 +163,17 @@ try{
   try{
     const target=await desktop.newPage();inspect(target);target.on("dialog",d=>d.accept());
     await target.goto(url,{waitUntil:"domcontentloaded"});await ready(target,"court");
-    await target.locator("#todayToggle").click();assert(await target.locator("#lessonOpen").isDisabled());
+    await target.locator("#todayToggle").click();await target.locator("[data-today-scope=lessons]").click();assert(await target.locator("#lessonOpen").isDisabled());
     await target.locator("#todayClose").click();await target.locator("#journeyButton").click();
     await Promise.all([target.waitForEvent("domcontentloaded"),target.locator("#saveFile").setInputFiles(file)]);
-    await ready(target,"hall");
+    await ready(target,"academic-floor-7");
     assert.deepEqual((await snapshot(target)).lessonProgress,after.lessonProgress);
-    await target.locator("#todayToggle").click();
+    await target.locator("#todayToggle").click();await target.locator("[data-today-scope=lessons]").click();
     assert((await target.locator("#lessonSummary").innerText()).includes(Object.values(after.lessonProgress.records).filter(r=>r.stage===8).length+" / "+LESSONS.length));
     await target.locator("#lessonOpen").click();
     const list=await target.locator("#lessonBody").innerText();
     assert(list.includes("Concluída")&&list.includes("Magia")&&list.includes("História")&&list.includes("Poções")&&list.includes("Transfiguração")&&list.includes("Herbologia"));
-    await target.locator("#lessonDialog [data-lesson-id='y1_magia_01']").click();
+    await openLessonCard(target,"#lessonDialog [data-lesson-id='y1_magia_01']","click");
     assert((await target.locator("#lessonBody").innerText()).includes("Domínio registrado"));
     assert.deepEqual((await snapshot(target)).lessonProgress,after.lessonProgress);
   }finally{await desktop.close();}

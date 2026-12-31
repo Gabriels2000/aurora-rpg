@@ -37,3 +37,6 @@ A API Poly Haven tornou-se gratuita também para uso comercial em 18/07/2026, co
 Nenhum arquivo novo de Kenney, Quaternius, ambientCG, ShareTextures, OpenGameArt, Blendkit/BlenderKit ou Poly Pizza foi incorporado por esta auditoria. Atenção especial: QAL Quaternius atual e os termos "Custom CC0" de ShareTextures não devem ser tratados como CC0 irrestrita, e cada licença de Poly Pizza/Blendkit/OGA deve ser verificada individualmente. A rota R$0 continua com assets locais/procedurais.
 
 Para a distribuição da engine, executar o gerador local de avisos em pilot/scripts/write-third-party-notices.mjs antes de Vite se integrado ao pipeline. Ele usa textos LICENSE/NOTICE da versão realmente instalada, sem rede. Não substitui a auditoria das licenças de assets.
+
+### Ilustrações originais da interface (30/12/2026)
+Dezesseis medalhões/still lifes renderizados a partir de geometria original no Blender local (script em `pilot/scripts/render-academic-ui-art.py`), compactados por Pillow. Uso autorizado no projeto Aurora RPG; nenhuma dependência externa ou arte de franquia. Os cartões do Atlas são maquetes simbólicas, não fotografias nem plantas dos recintos. Manifesto de hashes e tamanho real: `docs/ui-art-original.json`. Nenhuma miniatura de sala antiga foi inserida como se pertencesse ao candidato atual.

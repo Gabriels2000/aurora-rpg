@@ -46,6 +46,7 @@ export function enrichFundamental({base,walls,roof,glow,stations}){
    symbols++;
  }
  function arc3(layer,x,y,z,r,n,tone,yaw=0){
+   if(layer.ring){layer.ring(x,y,z,r*2,.055,tone,n,Math.PI/2,yaw);return;}
    const b=local(layer,x,y,z,yaw);
    for(let j=0;j<n;j++){
      const a=j*tau/n;
@@ -59,6 +60,10 @@ export function enrichFundamental({base,walls,roof,glow,stations}){
    arc3(base,x,y,z,r,18,brass);
    arc3(base,x,y,z,r*.85,16,copper,Math.PI/2);
    arc3(base,x,y,z,r*.74,14,brass,Math.PI/4);
+   for(let k=0;k<8;k++){const a=k*tau/8;
+     const px=x+Math.cos(a)*r*.88,py=y+Math.sin(a)*r*.88;
+     box(px,py,z,.055,.055,.052,k%2?paper:copper,0,a);
+   }
    crystal(x,y,z,.28,.47,tone);furnishings++;
  }
  // Deliberately warm tiled floor borders and jewel-toned carpet only on

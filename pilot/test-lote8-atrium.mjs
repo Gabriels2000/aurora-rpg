@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {NullEngine,Scene,TransformNode,VertexBuffer} from '@babylonjs/core';
-import {ATRIUM_LEVELS,ATRIUM_LOD,ATRIUM_BOUNDS,atriumViewState,atriumConnectionEvidence,mountLote8Atrium} from './src/lote8-atrium.js';
+import {NullEngine,Scene,TransformNode,VertexBuffer,MeshBuilder} from '@babylonjs/core';
+import {ATRIUM_LEVELS,ATRIUM_LOD,ATRIUM_BOUNDS,atriumViewState,atriumConnectionEvidence,mountLote8Atrium,paintAtriumTread} from './src/lote8-atrium.js';
 import {GRAND_STAIR,grandStairHeight,grandStairLandingAvailable,staircaseLandings,grandStairReturn} from './src/grand-staircase.js';
 import {blocked,plan} from './src/reception.js';
 import {canAccessAcademicSector} from './src/academic-sectors.js';
@@ -29,6 +29,7 @@ assert.equal(atriumViewState({x:0,z:-50},{x:0,z:-32}),'near');
 assert.equal(atriumViewState({x:0,z:-50},{x:0,z:-65}),'hidden');
 assert.equal(atriumViewState({x:20,z:-50},{x:0,z:-32}),'hidden');
 const engine=new NullEngine(),scene=new Scene(engine),parent=new TransformNode('existing hall',scene);
+const sample=MeshBuilder.CreateBox('tread contrast unit',{size:1},scene);sample.setVerticesData(VertexBuffer.ColorKind,new Float32Array(sample.getTotalVertices()*4).fill(1));paintAtriumTread(sample);const c=sample.getVerticesData(VertexBuffer.ColorKind),n=sample.getVerticesData(VertexBuffer.NormalKind);for(let i=0,j=0;i<n.length;i+=3,j+=4)assert(Math.abs(c[j]-(n[i+1]>.5?1:n[i+1]<-.5?.76:.86))<1e-6);sample.dispose();
 const baseline={meshes:scene.meshes.length,materials:scene.materials.length,lights:scene.lights.length,textures:scene.textures.length,nodes:scene.transformNodes.length};
 for(let cycle=0;cycle<2;cycle++){
  const atrium=mountLote8Atrium(scene,parent);const first=atrium.snapshot();

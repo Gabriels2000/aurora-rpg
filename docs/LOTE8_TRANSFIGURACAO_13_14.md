@@ -1,0 +1,12 @@
+# Ano 1 — Transfiguração 13–14
+
+Delta de e010649. Conclui os roteiros runtime do 1º semestre de Transfiguração, não a aprovação do semestre. As duas aulas têm os IDs, títulos e professora Eveline Thorne do catálogo oficial, oito etapas, pré-requisitos 12→13→14. Sem criar feitiços, ativos, luzes, permissões ou recompensa.
+
+- 13 Precisão do gesto: duas práticas na instrução docente e novo gesto real com o aluno fisicamente diante da ficha A, utilizando a placa didática existente. Traço incorreto não avança nem transforma; verificação idêntica ao motor original de gestos, validação de contexto e alvo no momento de confirmar. Depois do gesto válido, A transforma gradualmente, o estudante verifica e restaura. Sete ações físicas.
+- 14 Sequência de transformação: A quadrada→círculo, depois B quadrada→losango, estados coexistem e são reconstruídos em reload. Confere ambas; restauração inversa obrigatória B→A. Cada operação verdadeiramente modifica o buffer do alvo e preserva o outro, onze ações físicas. Dois gestos de treino específicos e resposta final sobre a sequência observada.
+
+18 ações novas testadas localmente com traços reais no avaliador, tentativa invertida, clique não pode ignorar gesto, posição incorreta bloqueada, duas formas simultâneas, tentativa de restaurar fora da ordem, persistência, restauração, exportação coerente e recuperação de save inválido. Regressões anteriores mantidas. Fase 10–14 totaliza 41 novas ações (23+18). Testes transfiguration-practice, lessons, year1-coverage, lesson-gesture, lesson-assessment, teaching-presence, lote8-refined-vfx, journey-integrity, defense-practice, academic-density-art e academic-sectors aprovados. As quatro variantes de densidade permanecem 21.830/21.870/24.932/24.972 triângulos e 11 lotes; nenhum orçamento alterado.
+
+Harness browser AURORA_TRANSFIG_LESSON_NUMBER=13 ou 14 (além de 10–12), com gesto físico invertido e correção, e recarga de estados; ainda NÃO executado. A placa existente recebe apenas título/instrução próprios, não novo sistema de UI nem mudança em Defesa. Cinematografia docente específica, FPS físico e validação final ainda pendentes.
+
+113/280 roteiros runtime; 14/28 em Transfiguração (1º semestre com roteiros). 2/20 mecanismos de prova semestral ainda implementados, avaliação de Transfiguração não contabilizada. 59/60 registros de missões estruturados, não campanha concluída. Sem deploy, R$0.

@@ -1,3 +1,4 @@
+import {selectCampaignMission} from "./test-paged-ui-helpers.mjs";
 // Physical evidence classification and correction. Only the initial checkpoint uses a fixture.
 import assert from "node:assert/strict";
 import {mkdir,writeFile,readFile} from "node:fs/promises";
@@ -45,8 +46,8 @@ async function back(){await walk(8.1,confirm.z,.15);await walk(8.1,maybe.z,.15);
 try{
  await p.addInitScript(({story,wallet,position})=>{if(localStorage.getItem("aurora-pilot-v1"))return;localStorage.setItem("aurora-pilot-v1",JSON.stringify(position));localStorage.setItem("aurora-rpg-save-v1",JSON.stringify(story));localStorage.setItem("aurora-rpg-economy-v1",JSON.stringify(wallet));},f);
  await p.goto(url,{waitUntil:"domcontentloaded"});await ready();assert(!(await state()));
- if(!(await p.locator('#narrativePanel [data-open-narrative]').isVisible()))await p.locator("#missions").tap();await p.locator('#narrativePanel [data-open-narrative]').tap();
- const chapter=p.locator('details[data-chapter-id="y1_ch06"]');if(await chapter.getAttribute("open")===null)await chapter.locator("summary").tap();await p.locator('[data-campaign-focus="'+HISTORY_REVIEW_MISSION+'"]').tap();await p.locator("#narrativeClose").tap();if(await p.locator("#storyToggle").getAttribute("aria-expanded")==="true")await p.locator("#storyToggle").tap();await waitMovementReady(p);
+ await p.locator("#missions").tap();await p.locator("#narrativeDialog[open]").waitFor({state:"visible"});
+ await selectCampaignMission(p,"y1_ch06",HISTORY_REVIEW_MISSION);await p.locator("#narrativeClose").tap();if(await p.locator("#storyToggle").getAttribute("aria-expanded")==="true")await p.locator("#storyToggle").tap();await waitMovementReady(p);
  await approach(architect);await shot("01-ficha-fonte");await p.locator("#historyReviewTake").tap();assert.equal((await state()).held,"architect");await close();
  await walk(0,architect.z,.13);const carried=(await status()).cards.find(c=>c.id==="architect"),q=await read();assert(carried.visible&&Math.hypot(carried.position[0]-q.x,carried.position[2]-q.z)<1.3);steps.push("carried");
  await p.reload({waitUntil:"domcontentloaded"});await ready();assert.equal((await state()).held,"architect");await p.waitForFunction(()=>window.__auroraDebug.getHistoryReviewStatus().cards.find(c=>c.id==="architect").visible);await shot("02-ficha-na-mao");steps.push("held-restored");

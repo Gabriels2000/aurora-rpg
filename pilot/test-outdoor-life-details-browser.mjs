@@ -48,7 +48,12 @@ async function capture(name){
  const file=out+"/"+name+".png",data=await readFile(file),meta=JSON.parse(await readFile(out+"/"+name+".json","utf8"));
  assert.equal(data.readUInt32BE(16),1920);assert.equal(data.readUInt32BE(20),1080);
  assert.deepEqual([meta.render.width,meta.render.height],[1920,1080]);assert.equal(meta.projection.distorted,false);
- assert.equal(await page.evaluate(()=>window.__auroraDebug.telemetry().effectiveDpr),evidence.telemetry.effectiveDpr,"native evidence must restore gameplay scale");
+ // The previous 0.25→0.15 failure came from reading adaptive policy
+ // after resumed frames. Demand exact restoration before resuming instead.
+ assert(meta.restoration?.restored&&Math.abs(meta.restoration.actual-meta.restoration.expected)<.000001,"native evidence must restore exact gameplay hardware scale before resuming");
+ const after=await snapshot(name+"-auto-after-native");
+ assert.equal(after.telemetry.renderPolicy.requested,evidence.telemetry.renderPolicy.requested,"native evidence must not change the requested quality profile");
+ assert(after.telemetry.effectiveDpr>0&&after.telemetry.effectiveDpr<=1.5,"invalid post-capture adaptive DPR");
  shots.push({file,screen:[1920,1080],internal:[meta.render.width,meta.render.height],native:true,mode:evidence.mode.mode,renderer:evidence.telemetry.rendererName,sha:meta.build,projection:meta.projection});
 }
 async function cameraNear(){await openOptions();const control=page.locator("#cameraNearMode");await control.waitFor({state:"visible"});assert(await control.isEnabled(),"third person unavailable");await control.click();await page.waitForFunction(()=>{const s=window.__auroraDebug.getCameraModeStatus();return s.mode==="near"&&!s.transition;},undefined,{timeout:90000,polling:150});}

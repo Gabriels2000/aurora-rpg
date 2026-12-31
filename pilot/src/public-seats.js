@@ -6,6 +6,7 @@
 import {CLOISTER_ID,cloisterActors,cloisterPlan,cloisterBlocked} from "./cloister-court.js";
 import {FUNDADORES_ID,districtById,districtBlocked} from "./outdoor-districts.js";
 import {offices} from "./administrative-wings.js";
+import {entranceGalleryFixtures} from "./entrance-rich-detail.js";
 const freeze=Object.freeze;
 const claustro=cloisterPlan.obstacles.find(o=>o.id==="cloister-bench-3");
 const founders=districtById(FUNDADORES_ID),bench=founders.props.find(p=>p.id==="founders-seat-1"&&p.type==="bench");
@@ -22,6 +23,7 @@ for(const office of offices)for(const [i,f] of office.furniture.entries()){
  const front=f.z<-23?0:Math.PI;
  generic.push(anchor("hall",`seat-office-${office.side>0?"dir":"sec"}-${i}`,f.x,f.z,front,office.director?"Cadeira da Diretoria":"Assento da Secretaria"));
 }
+for(const f of entranceGalleryFixtures.filter(x=>x.kind==="bench"))generic.push(anchor("hall",`seat-entry-gallery-${f.side}`,f.x,f.z,-f.side*Math.PI/2,"Banco da galeria central"));
 for(const [x,z,label] of [[-43,-32,"Banco da galeria"],[-44.5,-48.3,"Banco da galeria"],[-33.5,-32,"Banco da galeria"],[27.6,-45.25,"Banco da galeria"],[-27.6,-45.25,"Banco da galeria"]])
  generic.push(anchor("hall",`seat-gallery-${x}-${z}`,x,z,0,label));
 for(const side of [-1,1]){
@@ -38,29 +40,39 @@ for(const [i,o] of cloisterPlan.obstacles.entries()){
  generic.push(anchor(CLOISTER_ID,`seat-${o.id}`,(o.minX+o.maxX)/2,(o.minZ+o.maxZ)/2,Math.PI/2,"Banco do claustro"));
 }
 const genericById=new Map(generic.map(a=>[a.room+":"+a.id,a]));
+// Only the currently supplied plan may expose dynamic chairs. Unlike the fixed
+// canonical anchors, prop-derived seats must be replaced on a sector rebuild.
+const dynamicByRoom=new Map();
+const asActor=a=>({id:a.id,label:a.label,kind:"seat",radius:1.6,
+ x:a.x+Math.sin(a.yaw)*1.05,z:a.z+Math.cos(a.yaw)*1.05,
+ message:a.label+"."});
 export function seatActors(room,plan=null){
- const actors=generic.filter(a=>a.room===room).map(a=>({
-  id:a.id,label:a.label,kind:"seat",radius:1.6,
-  x:a.x+Math.sin(a.yaw)*1.05,z:a.z+Math.cos(a.yaw)*1.05,
-  message:a.label+"."
- }));
- // Props bench/chair declarados pelo setor ativo (acadêmico, distritos…)
- for(const p of plan?.props??[]){
+ const actors=generic.filter(a=>a.room===room).map(asActor);
+ const dynamic=new Map();
+ const district=districtById(room);
+ // District plans contain collision rectangles; authored furniture lives on
+ // the district descriptor rather than plan.props.
+ for(const p of district?.props??plan?.props??[]){
   const kind=p.kind??p.type;
-  if(kind!=="bench"&&kind!=="chair")continue;
+  if((kind!=="bench"&&kind!=="chair")||!Number.isFinite(p.x)||!Number.isFinite(p.z))continue;
+  // The east founders bench already has a dedicated canonical interaction.
+  if(room===FUNDADORES_ID&&p.id===bench.id)continue;
   const id="seat-prop-"+(p.id??`${p.x}-${p.z}`);
-  if(actors.some(a=>a.id===id)||genericById.has(room+":"+id))continue;
-  const yaw=Number.isFinite(p.yaw)?p.yaw:0;
-  genericById.set(room+":"+id,anchor(room,id,p.x,p.z,yaw,kind==="bench"?"Banco":"Cadeira"));
-  actors.push({id,label:kind==="bench"?"Banco":"Cadeira",kind:"seat",radius:1.6,
-   x:p.x+Math.sin(yaw)*1.05,z:p.z+Math.cos(yaw)*1.05,message:"Um lugar para sentar."});
+  if(genericById.has(room+":"+id)||dynamic.has(id))continue;
+  const a=anchor(room,id,p.x,p.z,Number.isFinite(p.yaw)?p.yaw:district?Math.PI:0,kind==="bench"?"Banco":"Cadeira");
+  const actor=asActor(a);
+  if(district&&(districtBlocked(room,actor.x,actor.z)||!districtBlocked(room,a.x,a.z)))continue;
+  dynamic.set(id,a);actors.push(actor);
  }
+ dynamicByRoom.clear();
+ dynamicByRoom.set(room,dynamic);
  return actors;
 }
+const registeredSeat=(room,id)=>genericById.get(room+":"+id)??dynamicByRoom.get(room)?.get(id);
 export function publicSeatTarget(room,actorId){
  const s=seatSpecs[room];
  if(s&&s.actor.id===actorId)return s.target;
- const a=genericById.get(room+":"+actorId);
+ const a=registeredSeat(room,actorId);
  return a?freeze({kind:"sit",x:a.x,z:a.z,y:.63,yaw:a.yaw,label:a.label}):null;
 }
 export function canStartPublicSeat({room,actor,target,position,authorized}={}){
@@ -75,8 +87,12 @@ export function canStartPublicSeat({room,actor,target,position,authorized}={}){
   const dx=position.x-target.x,dz=position.z-target.z;
   return dx*Math.sin(target.yaw)+dz*Math.cos(target.yaw)>.35;
  }
- const a=genericById.get(room+":"+actor.id);
- if(!a||target.kind!=="sit")return false;
+ const a=registeredSeat(room,actor.id);
+ if(!a)return false;
+ if(districtById(room)&&(districtBlocked(room,position.x,position.z)||!districtBlocked(room,a.x,a.z)))return false;
+ const canonicalActor=asActor(a),canonicalTarget=publicSeatTarget(room,actor.id);
+ if(["id","kind","x","z","radius"].some(k=>actor[k]!==canonicalActor[k]))return false;
+ if(["kind","x","y","z","yaw"].some(k=>target[k]!==canonicalTarget[k]))return false;
  if(Math.hypot(position.x-actor.x,position.z-actor.z)>(actor.radius??1.6)+.35)return false;
  const dx=position.x-target.x,dz=position.z-target.z;
  return dx*Math.sin(target.yaw)+dz*Math.cos(target.yaw)>.2;

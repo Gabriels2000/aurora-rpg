@@ -16,7 +16,7 @@ if(out)await mkdir(out,{recursive:true});
 const base={version:1,questStep:6,registration:5,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],actionDay:2,actionBlockIndex:0,arrivalDayClosed:true,lessonProgress:emptyLessonProgress(),narrativeProgress:emptyNarrativeProgress()};
 const wallet={version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]};
 const grant=grantAcademicAccess(emptyAcademicAccess(),{...base,prepared:true},{sectorId:"academic-floor-2",actorId:"academic-info-orientacao_academica"});assert(grant.changed);base.academicAccess=grant.progress;
-for(const lesson of LESSONS.filter(l=>l.subjectId==="magia"))for(const stage of lesson.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){const r=applyLessonAction(base.lessonProgress,lesson.id,{type:stage.type==="dialogue"?"continue":"select",id});assert(r.ok&&r.changed);base.lessonProgress=r.progress;}
+for(const lesson of LESSONS.filter(l=>l.subjectId==="magia"&&Number(l.id.split("_").at(-1))<=15))for(const stage of lesson.stages)for(const id of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){const r=applyLessonAction(base.lessonProgress,lesson.id,{type:stage.type==="dialogue"?"continue":"select",id});assert(r.ok&&r.changed);base.lessonProgress=r.progress;}
 const read=p=>p.evaluate(()=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")).narrativeProgress.spellPractice);
 const status=(p,id)=>p.evaluate(id=>window.__auroraDebug.getPracticeStatus().find(s=>s.id===id),id);
 async function open(station){

@@ -1,7 +1,9 @@
+import {completeMagicWorkshopFixture} from "./test-magic-workshop-fixture.mjs";
+import {completeRunicWorkshopFixture} from "./test-runic-workshop-fixture.mjs";
 import {createDissipatioSelection} from "./src/defense-dissipatio-foundation.js";
 import {createPracticeChallenge} from "./src/practice-challenge.js";
 import {completeCreatureStudyFixture} from "./test-creature-study-fixture.mjs";
-import {DEFENSE_CONTINUATION_IDS,DEFENSE_IDENTIFY,DEFENSE_CLARUS,defenseContinuationRequiredStep,defenseContinuationLayout,defenseContinuationView,applyDefenseContinuationAction} from "./src/defense-continuation.js";
+import {DEFENSE_CONTINUATION_IDS,DEFENSE_IDENTIFY,DEFENSE_CLARUS,defenseLaterSpec,defenseContinuationRequiredStep,defenseContinuationLayout,defenseContinuationView,applyDefenseContinuationAction} from "./src/defense-continuation.js";
 // Test helper: replay geometric samples through the real evaluator, rather
 // than granting the expected action or editing a lesson record.
 import {LESSONS,applyLessonAction as actualAction,lessonRecord,lessonPhysicalRequirement} from "./src/lesson-engine.js";
@@ -46,8 +48,9 @@ function completeDefenseContinuation(progress,id,required){
  const f=defenseFixture();
  while(defenseContinuationView(progress,id).step<required){
   const view=defenseContinuationView(progress,id),actor=f.continuationLayout.actors.find(a=>a.id===view.next);
-  const common={registered:true,events:f.events,actorId:actor.id,room:DEFENSE_SECTOR,position:actor,layout:f.continuationLayout,isBlocked:f.isBlocked,spellUnlocked:true,settled:true,dissipatioSettled:true,yaw:actor.target?Math.atan2(actor.target.x-actor.x,actor.target.z-actor.z):0};
+  const common={registered:true,events:f.events,actorId:actor.id,room:DEFENSE_SECTOR,position:actor,layout:f.continuationLayout,isBlocked:f.isBlocked,spellUnlocked:true,settled:true,dissipatioSettled:true,s2Authorized:true,supervised:true,peer:{kind:"student",roomId:"sala_de_defesa",personId:"student-cassian",label:"Cassian Alvar"},yaw:actor.target?Math.atan2(actor.target.x-actor.x,actor.target.z-actor.z):0};
   let result=applyDefenseContinuationAction(progress,common);
+  if(result.choices&&id!==DEFENSE_IDENTIFY)result=applyDefenseContinuationAction(progress,{...common,type:"classify",answer:defenseLaterSpec(id)?.items[view.step]?.answer??"guard"});
   if(id===DEFENSE_IDENTIFY)result=applyDefenseContinuationAction(progress,{...common,type:"classify",answer:["source","manifestation","effect"][view.step]});
   if(actor.spell)result=applyDefenseContinuationAction(progress,{...common,type:"cast",spell:actor.spell});
   if(result.gestureRequired)result=applyDefenseContinuationAction(progress,{...common,type:"gesture",points:traceSample(result.pattern)});
@@ -71,7 +74,7 @@ export function traceSample(pattern){
  return [...dense,pattern.points.at(-1).slice()];
 }
 export function applyLessonAction(progress,id,action){
- const physical=lessonPhysicalRequirement(progress,id);if(physical&&action?.type==="select")progress=physical.kind==="creature-study"?completeCreatureStudyFixture(progress,id):physical.kind==="visual-rhythm"?completeVisualRhythmFixture(progress,id):physical.kind==="history-study"?completeHistoryStudyFixture(progress,id):physical.kind==="herbology"?completeHerbologyFixture(progress,id):physical.kind==="astronomy"?completeAstronomyFixture(progress,id):physical.kind==="transfiguration"?completeTransfigurationFixture(progress,id):completePotionLabFixture(progress,id);
+ const physical=lessonPhysicalRequirement(progress,id);if(physical&&action?.type==="select")progress=physical.kind==="magic-workshop"?completeMagicWorkshopFixture(progress,id):physical.kind==="runic-workshop"?completeRunicWorkshopFixture(progress,id):physical.kind==="creature-study"?completeCreatureStudyFixture(progress,id):physical.kind==="visual-rhythm"?completeVisualRhythmFixture(progress,id):physical.kind==="history-study"?completeHistoryStudyFixture(progress,id):physical.kind==="herbology"?completeHerbologyFixture(progress,id):physical.kind==="astronomy"?completeAstronomyFixture(progress,id):physical.kind==="transfiguration"?completeTransfigurationFixture(progress,id):completePotionLabFixture(progress,id,{lateAuthorized:/^y1_pocoes_(19|2[0-8])$/.test(id)});
  const r=lessonRecord(progress,id),s=LESSONS.find(l=>l.id===id)?.stages[r?.stage];
  if(id===DEFENSE_LESSON_ID&&s?.type==="choice"&&action?.type==="select"&&action.id===s.correct&&defenseRequiredStep(r.stage)>0)progress=completeDefensePractice(progress,defenseRequiredStep(r.stage));
  if(DEFENSE_CONTINUATION_IDS.includes(id)&&s&&s.type!=="dialogue"&&action?.type==="select"&&action.id===(s.type==="choice"?s.correct:s.order[r.step])&&defenseContinuationRequiredStep(r.stage)>0)progress=completeDefenseContinuation(progress,id,defenseContinuationRequiredStep(r.stage));

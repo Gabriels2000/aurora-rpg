@@ -16,7 +16,7 @@ const world=mountCreatureStudy(scene,sector.root,creaturePlan);assert(world&&sce
 let p=emptyLessonProgress(),actions=0,wrong=0;
 const act=(key,extra={})=>{const a=l.actors.find(a=>a.key===key);return applyCreatureStudyAction(p,{registered:true,events:creatureAccess.events,actorId:a.id,room:CREATURE_SECTOR,position:a,layout:l,isBlocked:blocked,...extra});};
 assert(!act("observe").changed);
-for(const [i,id] of CREATURE_STUDY_IDS.entries()){
+for(const [i,id] of CREATURE_STUDY_IDS.slice(0,8).entries()){
  const lesson=LESSONS.find(l=>l.id===id);for(const [n,s] of lesson.stages.entries()){if(n===7)break;for(const a of s.type==="dialogue"?["continue"]:s.type==="choice"?[s.correct]:s.order){const r=applyLessonAction(p,id,{type:s.type==="dialogue"?"continue":"select",id:a});assert(r.ok,r.message);p=r.progress;}}
  assert.equal(lessonPhysicalRequirement(p,id)?.kind,"creature-study");assert(!applyLessonAction(p,id,{type:"select",id:lesson.stages[7].correct}).changed);
  assert(!act("observe",{events:[]}).changed);assert(!act("observe",{room:"hall"}).changed);assert(!act("observe",{position:{x:0,z:0}}).changed);

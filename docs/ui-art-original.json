@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "source": "pilot/scripts/render-academic-ui-art.py",
+  "pack": "pilot/scripts/pack-academic-ui-art.py",
+  "generator": "Blender 4.3.2 Cycles original geometry; Pillow WebP",
+  "externalDownloads": 0,
+  "costBRL": 0,
+  "entries": [
+    {
+      "name": "magia",
+      "path": "pilot/public/assets/ui-art/magia.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 21876,
+      "sha256": "f7678849fbd968f59b37bc88b3081eb7f0b6fadaa955561ae39af278d20f38ef",
+      "kind": "original symbolic rendered still life; not a screenshot"
+    },
+    {
+      "name": "pocoes",
+      "path": "pilot/public/assets/ui-art/pocoes.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 19666,
+      "sha256": "82508b15e3417c06a9cb26a8fd9962f57df50d6a5d6660c37c9026a41b5c2a36",
+      "kind": "original symbolic rendered still life; not a screenshot"
+    },
+    {
+      "name": "transfiguracao",
+      "path": "pilot/public/assets/ui-art/transfiguracao.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 23060,
+      "sha256": "e2c6f736744c72e02e2f89e43d5065dca9424704654145f84ecc604ac5a6b431",
+      "kind": "original symbolic rendered still life; not a screenshot"
+    },
+    {
+      "name": "historia",
+      "path": "pilot/public/assets/ui-art/historia.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 19230,
+      "sha256": "a9610b271b3291db41648a5d05562bc84a703e2b5e45165f70d6d065b16b7ae3",
+      "kind": "original symbolic rendered still life; not a screenshot"
+    },
+    {
+      "name": "herbologia",
+      "path": "pilot/public/assets/ui-art/herbologia.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 22652,
+      "sha256": "397b1c5d60772891fb6d708f7298d116b9f5c5453cf413d17bbb11e372202940",
+      "kind": "original symbolic rendered still life; not a screenshot"
+    },
+    {
+      "name": "defesa",
+      "path": "pilot/public/assets/ui-art/defesa.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 19124,
+      "sha256": "8ce2daa4924366f93a65883fcc1e109e27eafba7b42668c212d5bf47d9f92c11",
+      "kind": "original symbolic rendered still life; not a screenshot"
+    },
+    {
+      "name": "astronomia",
+      "path": "pilot/public/assets/ui-art/astronomia.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 24346,
+      "sha256": "a74cdca27eb2a2c13a5461882da6f9818e2084cbd4a9b60e1d0172b6261a39b3",
+      "kind": "original symbolic rendered still life; not a screenshot"
+    },
+    {
+      "name": "musica_arcana",
+      "path": "pilot/public/assets/ui-art/musica_arcana.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 27980,
+      "sha256": "bccf3ac24fafd91649f0f91581cdcf50ffad295a2c0fa0ab298a603b8c18603e",
+      "kind": "original symbolic rendered still life; not a screenshot"
+    },
+    {
+      "name": "criaturas",
+      "path": "pilot/public/assets/ui-art/criaturas.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 18172,
+      "sha256": "f4c7d56d2501c68519e930ab3ee548530b23586341ff0878e9377ece645191fd",
+      "kind": "original symbolic rendered still life; not a screenshot"
+    },
+    {
+      "name": "caligrafia_runica",
+      "path": "pilot/public/assets/ui-art/caligrafia_runica.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 17818,
+      "sha256": "4b40351800bfb0bc0992e5e02aa1d39eece313ce1d1f357034a3727f6231f833",
+      "kind": "original symbolic rendered still life; not a screenshot"
+    },
+    {
+      "name": "quest",
+      "path": "pilot/public/assets/ui-art/quest.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 20400,
+      "sha256": "bffc833fd639df2d1863c10e34405b21123c6ebf30f9af7b1d3b0dd1fa9018cf",
+      "kind": "original symbolic rendered still life; not a screenshot"
+    },
+    {
+      "name": "floor",
+      "path": "pilot/public/assets/ui-art/floor.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 18694,
+      "sha256": "6862c074abfffc877017fa2f8ad568a323abf734fda7c015ebb20cc2554747c6",
+      "kind": "original symbolic rendered still life; not a screenshot"
+    },
+    {
+      "name": "exterior",
+      "path": "pilot/public/assets/ui-art/exterior.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 25058,
+      "sha256": "361509fefa32e6ac05de21da346a09ef5e003267c73cd5fa5bdbeb82731505b6",
+      "kind": "original symbolic rendered still life; not a screenshot"
+    },
+    {
+      "name": "library",
+      "path": "pilot/public/assets/ui-art/library.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 24964,
+      "sha256": "abfa9cddaddae20b670cadab83c6e0a01f2a94d3cf8a82b36d76b6cdc872c024",
+      "kind": "original symbolic rendered still life; not a screenshot"
+    },
+    {
+      "name": "tower",
+      "path": "pilot/public/assets/ui-art/tower.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 16470,
+      "sha256": "fadfacbcefc09626e9226e1210262ffec8602ed42127e464e8df89701c25ae74",
+      "kind": "original symbolic rendered still life; not a screenshot"
+    },
+    {
+      "name": "residence",
+      "path": "pilot/public/assets/ui-art/residence.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 18662,
+      "sha256": "f67892e8e475c0efc70a8e9b11a94017a004abf5f494c64027087823f97aa74a",
+      "kind": "original symbolic rendered still life; not a screenshot"
+    }
+  ]
+}

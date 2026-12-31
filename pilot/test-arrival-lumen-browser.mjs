@@ -8,6 +8,7 @@ import {ARRIVAL_LUMEN_GESTURE} from "./src/arrival-lumen.js";
 import {drawGesture} from "./lesson-test-actions.mjs";
 import {waitMovementReady} from "./movement-ready.mjs";
 import {validatePortableJourney} from "./src/journey.js";
+import {captureRefinedPhase} from "./capture-refined-phase.mjs";
 import {premiumCapture} from "./premium-capture.mjs";
 const url=process.env.AURORA_TEST_URL||"http://127.0.0.1:4173",out=process.env.AURORA_ARRIVAL_LUMEN_EVIDENCE||"arrival-lumen-evidence";await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,...(process.env.AURORA_CHROMIUM_PATH?{executablePath:process.env.AURORA_CHROMIUM_PATH}:{}),args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--disable-dev-shm-usage"]});
@@ -65,7 +66,11 @@ try{
  await drawGesture(p,board,ARRIVAL_LUMEN_GESTURE.points);await submit.tap();
  await p.waitForFunction(()=>window.__auroraDebug.getQuestStep()===4,null,{timeout:15000});assert((await save()).spellUnlocked);assert(!(await status()).teacher.active);await p.locator("#dialogClose").tap();await waitMovementReady(p);
  for(const [i,[id,x,z]] of [["lantern1",-6.8,-4.7],["lantern2",6.8,-4.7],["lantern3",3.8,7.4]].entries()){
-  await routeTo(x,z,id);await p.locator("#touchInteract").tap();
+  await routeTo(x,z,id);
+  let phaseCapture=null;if(process.env.AURORA_REFINED_PHASES==="1"){await p.setViewportSize({width:1920,height:1080});await waitMovementReady(p);await p.locator("#renderCanvas").focus();await p.keyboard.press("+");await p.keyboard.press("+");await p.waitForFunction(()=>!window.__auroraDebug.getCastPresentation()?.active,null,{timeout:15000});
+   const phase=["gather","release","response"][i];phaseCapture=captureRefinedPhase(p,"lumen-"+phase,{kind:"cast",spell:"lumen",phase,out});}
+  await p.locator("#touchInteract").tap();
+  if(phaseCapture){await phaseCapture;await p.keyboard.press("-");await p.keyboard.press("-");await p.setViewportSize({width:390,height:844});}
   await p.waitForFunction(id=>JSON.parse(localStorage.getItem("aurora-rpg-save-v1")).litLanterns.includes(id),id,{timeout:15000});assert.equal((await save()).litLanterns.length,i+1);
   await shot("0"+(i+3)+"-"+id);await p.locator("#dialogClose").tap();await waitMovementReady(p);
   if(i===0){await p.reload({waitUntil:"domcontentloaded"});await ready();assert.equal((await save()).litLanterns.length,1);assert((await save()).spellUnlocked);assert(!await dialog.isVisible());}

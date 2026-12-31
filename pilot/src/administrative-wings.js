@@ -2,6 +2,18 @@
 // galleries open through one clear bay, away from the Raizalta threshold.
 export const officeBay={min:-18.35,max:-15.55};
 const rect=(minX,maxX,minZ,maxZ)=>({minX,maxX,minZ,maxZ});
+// Decorative upper enclosure is not a walkable floor. Share its real
+// dimensions with the near-camera ray so the camera cannot peek through
+// the stairs or upper deck while Gabriel remains on the legitimate floor.
+export const officeScenicCameraVolumes=Object.freeze([-1,1].flatMap(side=>[
+ {kind:"deck",x:side*33,y:3.35,z:-24.1,w:13,h:.22,d:3.4},
+ ...Array.from({length:9},(_,i)=>({kind:"step",x:side*(38.6-i*.42),y:.2+i*.37,z:-18.6,w:1.5,h:.16,d:.95})),
+ ...Array.from({length:9},(_,i)=>({kind:"rail",x:side*(38.6-i*.42),y:.62+i*.37,z:-18.05,w:.06,h:.7,d:.06}))
+]).map(Object.freeze));
+export function officeScenicCameraBlocked(x,z,y){
+ if(![x,y,z].every(Number.isFinite)||Math.abs(x)<25.5||z<-27||z>-14||y<0||y>5)return false;
+ return officeScenicCameraVolumes.some(b=>Math.abs(x-b.x)<=b.w/2+.13&&Math.abs(y-b.y)<=b.h/2+.13&&Math.abs(z-b.z)<=b.d/2+.13);
+}
 export const offices=[-1,1].map(side=>{
   const area=(a,b,c,d)=>rect(side<0?-b:a,side<0?-a:b,c,d);
   const director=side>0;
@@ -60,6 +72,55 @@ export const offices=[-1,1].map(side=>{
   return {side,director,walls,furniture,
     floor:area(13.68,39.5,-26,-14),threshold:area(12.7,14.55,officeBay.min,officeBay.max)};
 });
+export function drawAdminFurniture(f,director,{box,cone,oak,walnut,brass,shadow,blue,leaf,wine,ivory,ember}){
+ const {kind,x,z,w,d}=f,cloth=director?wine:blue,B=(m,dx,y,dz,ww,hh,dd)=>box(m,x+dx,y,z+dz,ww,hh,dd);
+ if(kind==="library"||kind==="files"){
+  B(walnut,0,1.67,-d*.42,w,3.34,d*.16);B(oak,-w*.46,1.67,0,w*.08,3.34,d);B(oak,w*.46,1.67,0,w*.08,3.34,d);B(walnut,0,.11,0,w,.22,d);B(oak,0,3.26,0,w,.16,d);
+  if(kind==="library"){
+   const slot=(w-.30)/7,chestShelf=director&&[28.6,37].includes(x);
+   for(let i=0;i<6;i++)B(oak,0,.24+i*.56,0,w*.84,.065,d*.83);
+   if(chestShelf){B(walnut,-w*.22,.43,0,w*.31,.30,d*.69);B(brass,-w*.22,.605,0,w*.32,.055,d*.72);B(brass,-w*.22,.455,d*.37,.12,.13,.038);}
+   for(let i=0;i<5;i++)for(let j=0;j<7;j++){
+    if(chestShelf&&i===0&&j<3)continue;
+    const h=.29+((i*7+j*3)%5)*.034,ww=slot*(.74+((i+j)%3)*.066),dx=(j-3)*slot,depth=d*(.43+(j%3)*.09),dz=d*.36-depth*.5;
+    B([wine,blue,leaf,ivory,shadow][(i+j*3)%5],dx,.275+i*.56+h/2,dz,ww,h,depth);
+    if((i+j)%3===0)B(brass,dx,.32+i*.56+h*.58,dz+depth/2-.006,ww*.62,.025,.012);
+   }
+  }else for(let i=0;i<5;i++){
+    const y=.49+i*.58;
+    for(const dx of [-w*.22,w*.22]){
+     B(oak,dx,y,d*.115,w*.42,.46,d*.62);
+     B(ivory,dx,y+.055,d*.438,w*.23,.095,d*.024);
+     B(brass,dx,y-.10,d*.475,w*.14,.047,d*.045);
+    }
+  }
+  return;
+ }
+ if(kind==="chair"||kind==="bench"){
+  const front=z<-23?1:-1,backHeight=kind==="chair"?.91:.55;
+  for(const sx of [-1,1])for(const sz of [-1,1])B(walnut,sx*w*.35,.23,sz*d*.34,w*.125,.46,d*.14);
+  B(oak,0,.46,0,w*.96,.14,d*.93);B(cloth,0,.61,-front*d*.04,w*.87,.18,d*.76);
+  B(walnut,0,.66+backHeight/2,-front*d*.395,w*.94,backHeight,d*.19);B(cloth,0,.70+backHeight/2,-front*d*.305,w*.74,backHeight*.77,d*.085);B(brass,0,.66+backHeight,-front*d*.395,w*.90,.052,d*.19);
+  return;
+ }
+ if(kind!=="desk"&&kind!=="counter")return;
+ if(w<1.2){
+  for(const sx of [-1,1])B(walnut,sx*w*.32,.36,0,w*.14,.72,d*.74);
+  B(oak,0,.78,0,w,.13,d);B(cloth,0,.878,0,w*.54,.07,d*.58);B(ivory,0,.922,0,w*.46,.035,d*.49);return;
+ }
+ const counter=kind==="counter",n=counter?Math.min(5,Math.ceil(w/2)):2;
+ B(oak,0,1.14,0,w,.14,d);B(walnut,0,1.017,0,w*.96,.11,d*.92);
+ for(const sx of [-1,1])B(walnut,sx*w*.40,.53,0,w*.16,1.06,d*.88);
+ B(walnut,0,.56,-d*.34,w*.77,.94,d*.22);
+ for(let i=0;i<n;i++){
+  const dx=((i+.5)/n-.5)*w;
+  B(oak,dx,.56,d*.37,w/n*.82,.67,d*.15);B(walnut,dx,.56,d*.448,w/n*.72,.49,d*.058);B(brass,dx,.68,d*.48,w/n*.19,.045,d*.035);
+ }
+ const pw=Math.min(.64,w*.22),pd=Math.min(.48,d*.43);
+ B(ivory,-w*.19,1.235,0,pw,.055,pd);for(let i=0;i<3;i++)B(shadow,-w*.19,1.266,(i-1)*pd*.21,pw*.68,.008,.013);
+ if(counter){B(walnut,w*.22,1.29,0,pw,.16,pd);B(ivory,w*.22,1.39,0,pw*.91,.04,pd*.85);B(brass,w*.22,1.43,0,pw*.21,.035,pd*.23);}
+ else{const lx=x+w*.31,r=Math.min(.13,d*.15);cone(brass,lx,1.44,z,r*.58,r*1.65,.44,8);cone(ember,lx,1.79,z,r*1.85,r*2.25,.30,8);B(wine,0,1.23,-d*.26,pw*.50,.04,pd*.55);}
+}
 export function drawOffices({box,cone,orb,picture,stone,oak,brass,walnut,shadow,blue,leaf,wine,ivory,ember,ice}){
   for(const {side,director,walls,furniture} of offices){
     const cloth=director?wine:blue;
@@ -72,7 +133,13 @@ export function drawOffices({box,cone,orb,picture,stone,oak,brass,walnut,shadow,
     }
     box(cloth,side*26.6,.011,-20,23.6,.022,8.9);
     for(const x of [14.96,25.04])box(brass,side*x,.026,-20,.055,.01,8.64);
-    for(const z of [-24.27,-15.73])box(brass,side*20,.026,z,10.1,.01,.055);
+    for(const z of [-24.27,-15.73]){
+      box(brass,side*20,.026,z,10.1,.01,.055);
+      // Continue the original inlaid carpet border across the expanded
+      // bay. Existing front doors and all walking/collision are unchanged.
+      box(brass,side*32,.026,z,13.82,.01,.055);
+    }
+    box(brass,side*38.91,.026,-20,.055,.01,8.64);
     for(const z of [-18.48,-15.42]){
       box(walnut,side*13.91,1.76,z,.45,3.52,.24);
       for(const y of [.26,3.32])box(brass,side*13.91,y,z,.50,.15,.3);
@@ -87,60 +154,9 @@ export function drawOffices({box,cone,orb,picture,stone,oak,brass,walnut,shadow,
     }else{
       for(const sign of [-1,1])box(ivory,-9.85,2.98,-16.95+sign*.22,.06,.46,.41).rotation.y=sign*.13;
     }
-    // Wall-facing cabinet fronts and raised book spines.
-    for(const {kind,x,z,w,d} of furniture){
-      if(kind==="library"||kind==="files"){
-        box(walnut,x,1.67,z,w,3.34,d);
-        box(brass,x,3.35,z,w,.08,d+.1);
-        for(let i=0;i<5;i++){
-          const y=.44+i*.58;
-          box(oak,x,y-.25,z+.38,w,.065,.16);
-          if(kind==="files"){
-            const drawerW=Math.min(1.15,w*.44),drawerX=Math.min(.62,w*.25);
-            for(const dx of [-drawerX,drawerX]){
-              box(oak,x+dx,y,z+.42,drawerW,.44,.09);
-              box(ivory,x+dx,y+.05,z+.48,.41,.12,.035);
-              box(brass,x+dx,y-.10,z+.5,.21,.06,.085);
-            }
-          }else for(let j=0;j<9;j++){
-            const h=.31+((i*3+j*5)%7)*.028;
-            box([wine,blue,leaf,ivory,shadow][(i+j*3)%5],x-1.06+j*.265,y-.21+h/2,z+.42,.22,h,.14);
-          }
-        }
-      }else if(kind==="relic"){
-        cone(walnut,x,.56,z,.65,.85,1.12,8);
-        cone(brass,x,1.16,z,.85,.85,.12,8);
-        orb(ice,x,1.54,z,.55,.55,.55);
-        for(const a of [-.48,.48])box(brass,x,1.54,z,.06,1.12,.06).rotation.z=a;
-      }else if(kind==="bench"||kind==="chair"){
-        const front=z<-23?1:-1;
-        for(const sx of [-1,1])for(const sz of [-1,1])
-          box(walnut,x+sx*(w/2-.10),.24,z+sz*d*.36,.12,.48,.12);
-        box(oak,x,.42,z,w*.98,.12,d*.97);
-        box(cloth,x,.92,z-front*d*.35,w-.17,.51,.08);
-        box(cloth,x,.54,z,w,.18,d);
-        box(oak,x,.88,z-front*d*.44,w,kind==="chair"?1.11:.73,.13);
-        box(brass,x,kind==="chair"?1.44:1.25,z-front*d*.44,w,.05,.16);
-      }else{
-        box(walnut,x,.55,z,w-.14,1.1,d-.1);
-        box(oak,x,1.14,z,w,.14,d);
-        for(const sign of [-1,1]){
-          const px=x+sign*w*.31;
-          box(oak,px,.57,z+d/2-.028,w*.26,.64,.067);
-          box(walnut,px,.57,z+d/2+.016,w*.26-.13,.5,.036);
-        }
-        box(walnut,x,1.036,z,w+.07,.064,d+.07);
-        for(const y of [.17,.98])box(brass,x,y,z+d/2,w,.047,.046);
-        for(const sign of [-1,1]){
-          box(ivory,x+sign*.45,1.23,z,.75,.04,.54).rotation.y=sign*.12;
-          for(let i=0;i<4;i++)box(shadow,x+sign*.45,1.254,z-.13+.082*i,.4,.009,.018);
-          const lx=x+sign*(w/2-.34);
-          cone(brass,lx,1.47,z,.055,.17,.55,8);
-          cone(ember,lx,1.87,z,.30,.55,.34,8);
-          box(brass,lx,.54,z+d/2,.27,.27,.06).rotation.z=Math.PI/4;
-        }
-      }
-    }
+    // Open-backed, individually raised joinery with actual physical depth.
+    for(const f of furniture){const {kind,x,z}=f;if(kind!=="relic"){drawAdminFurniture(f,director,{box,cone,oak,walnut,brass,shadow,blue,leaf,wine,ivory,ember});continue;}
+      cone(walnut,x,.56,z,.65,.85,1.12,8);cone(brass,x,1.16,z,.85,.85,.12,8);orb(ice,x,1.54,z,.55,.55,.55);for(const a of [-.48,.48])box(brass,x,1.54,z,.06,1.12,.06).rotation.z=a;}
     // Recessed side bays with stepped capitals and paired sconces.
     for(const z of [-24.38,-21.5,-18.5,-15.62]){
       box(walnut,side*26,3.25,z,.23,6.5,.38);
@@ -167,34 +183,33 @@ export function drawOffices({box,cone,orb,picture,stone,oak,brass,walnut,shadow,
     // Instanced expansion detail, merged into the existing material
     // batches (no new draw calls, no new collision): wainscot stiles along
     // the south wall, rug diamonds, threshold cue and paired sconces.
-    for(let x=14.6;x<=25.4;x+=1.35){
+    for(let x=14.6;x<=38.25;x+=1.35){
       box(walnut,side*x,.78,-14.33,.16,1.56,.14);
       box(brass,side*x,1.60,-14.33,.20,.07,.17);
       box(cloth,side*(x+.675),.78,-14.36,.95,1.30,.07);
     }
-    for(let x=15.6;x<=24.4;x+=1.6)for(const z of [-23.2,-16.8])
+    for(let x=15.6;x<=38.4;x+=1.6)for(const z of [-23.2,-16.8])
       box(brass,side*x,.034,z,.30,.012,.30).rotation.y=Math.PI/4;
     // Entrance feedback: ember diamonds flanking the bay on both faces.
     for(const face of [12.95,14.35])for(const z of [officeBay.min+.25,officeBay.max-.25]){
       box(brass,side*face,.030,z,.34,.014,.34).rotation.y=Math.PI/4;
       box(ember,side*face,.042,z,.20,.014,.20).rotation.y=Math.PI/4;
     }
-    for(const x of [16.4,20,23.6]){
+    for(const x of [16.4,20,23.6,28.3,32.0,36.4]){
       box(brass,side*x,2.55,-14.32,.10,.42,.12);
       cone(ember,side*x,2.92,-14.48,.24,.36,.42,8);
     }
-    // --- Expansão triplicada: mezanino com escadaria interna (2 níveis),
+    // --- Expansão horizontal: mezanino cenográfico, sem rota vertical neste setor,
     // itens mágicos flutuantes/escondidos e secretaria longa de arquivo.
-    box(walnut,side*33,3.35,-24.1,13,.22,3.4); // laje do mezanino
+    for(const v of officeScenicCameraVolumes.filter(v=>Math.sign(v.x)===side&&v.kind==="deck"))box(walnut,v.x,v.y,v.z,v.w,v.h,v.d); // laje do mezanino
     for(let x=27;x<=39;x+=1.5)box(brass,side*x,3.95,-22.55,.07,1.0,.07);
     box(oak,side*33,4.42,-22.55,13,.09,.12);
-    for(let i=0;i<9;i++)box(oak,side*(38.6-i*.42),.2+i*.37,-18.6,1.5,.16,.95); // escadaria viva
-    for(let i=0;i<9;i++)box(brass,side*(38.6-i*.42),.62+i*.37,-18.05,.06,.7,.06);
+    for(const v of officeScenicCameraVolumes.filter(v=>Math.sign(v.x)===side&&v.kind!=="deck"))box(v.kind==="step"?oak:brass,v.x,v.y,v.z,v.w,v.h,v.d); // escadaria cenográfica (navegação vertical futura)
     if(director){
       // Globo estelar, relógio temporal, espelho de memórias, lareira, orbe, baús
-      orb(ice,side*33,1.75,-21.6,.85,.85,.85);
-      cone(walnut,side*33,.65,-21.6,.5,.9,1.3,8);
-      for(const a of [0,1.05,2.1])box(brass,side*33,1.75,-21.6,.05,1.9,.05).rotation.z=a;
+      orb(ice,side*32.95,1.91,-22.85,.54,.54,.54);
+      cone(walnut,side*32.95,1.36,-22.85,.26,.38,.27,8);
+      for(const a of [0,1.05,2.1])box(brass,side*32.95,1.91,-22.85,.035,.75,.035).rotation.z=a;
       box(walnut,side*38.9,2.6,-20,.35,3.6,1.5);
       orb(ivory,side*38.68,3.3,-20,.62,.62,.18);
       box(shadow,side*38.62,3.3,-20,.06,.5,.06).rotation.x=.7;
@@ -202,10 +217,10 @@ export function drawOffices({box,cone,orb,picture,stone,oak,brass,walnut,shadow,
       box(walnut,side*30,2.7,-14.45,2.2,3.1,.18);
       box(ice,side*30,2.7,-14.32,1.85,2.75,.08);
       box(ember,side*30,2.7,-14.26,.5,.5,.05).rotation.z=Math.PI/4;
-      box(stone,side*35.5,.85,-14.55,2.6,1.7,.7);
-      cone(ember,side*35.5,.62,-14.35,.75,1.0,.8,8);
-      box(walnut,side*35.5,1.85,-14.5,2.9,.18,.85);
-      for(const x of [27.6,37.9]){box(walnut,side*x,.42,-15.15,1.25,.84,.8);box(brass,side*x,.88,-15.15,1.3,.14,.85);box(ember,side*x,.55,-14.72,.2,.2,.06).rotation.z=Math.PI/4;}
+      box(stone,side*35.5,.90,-14.34,2.6,1.76,.24);
+      box(shadow,side*35.5,.72,-14.48,1.72,1.10,.03);
+      box(ember,side*35.5,.59,-14.50,.90,.52,.018);
+      box(walnut,side*35.5,1.85,-14.38,2.9,.18,.26);
       // Livros e itens sobrenaturais flutuando, alguns escondidos no mezanino
       for(let i=0;i<10;i++){
         const x=28+i*1.15,y=2.5+((i*37)%10)*.16,z=-19.5-((i*53)%10)*.42;
@@ -243,7 +258,10 @@ export function officeRoofs({scene,root,Mesh,MeshBuilder,upperWall,walnut}){
       const m=MeshBuilder.CreateBox("Estrutura",{width,height:h,depth},scene);
       m.position.set(side*x,y,z);m.rotation.z=side*angle;parts.push(m);
     }
-    beam(20,height,-20,12.84,.24,12.18);
+    // The expanded office spans x=13.68..39.50 on each side.
+    // A continuous roof slab covers the full enclosure, not just the
+    // legacy west/east cabinet. Preserve the original single roof batch.
+    beam(26.59,height,-20,26.10,.24,12.18);
     // Roof over the old desks and the passage connecting both floor slabs.
     beam(8.93,4.31,-20,9.81,.16,10.36);
     for(const z of [-24.5,-21.7,-18.7,-15.4])beam(8.92,4.13,z,9.8,.24,.22);
@@ -253,14 +271,14 @@ export function officeRoofs({scene,root,Mesh,MeshBuilder,upperWall,walnut}){
     beam(10.1,3.81,-16.95,.27,.96,2.8);
     for(const z of [-15,-25])beam(7.08,3.96,z,6.14,.64,.29);
     for(const z of [-24.9,-21.7,-18.5,-15.3]){
-      beam(20,height-.4,z,12.55,.56,.32);
-      for(const sign of [-1,1])beam(20+sign*5.25,height-1.27,z,2.64,.29,.29,-sign*.79);
+      beam(26.59,height-.4,z,25.75,.56,.32);
+      for(const sign of [-1,1])beam(26.59+sign*11.84,height-1.27,z,2.64,.29,.29,-sign*.79);
     }
-    for(const x of [16,20,24])beam(x,height-.24,-20,.27,.26,12);
+    for(const x of [16,20,24,28.6,32.6,36.6])beam(x,height-.24,-20,.27,.26,12);
     // Coffered ceiling grid, instanced into the same merged roof mesh.
-    for(let z=-24.9;z<=-15.1;z+=1.63)beam(20,height-.52,z,12.55,.20,.18);
-    for(const x of [14.6,17.8,22.2,25.4])beam(x,height-.52,-20,.18,.20,11.6);
-    for(const x of [16.2,20,23.8])for(const z of [-23.3,-20,-16.7])
+    for(let z=-24.9;z<=-15.1;z+=1.63)beam(26.59,height-.52,z,25.75,.20,.18);
+    for(const x of [14.6,17.8,22.2,25.4,28.8,32.2,35.6,38.0])beam(x,height-.52,-20,.18,.20,11.6);
+    for(const x of [16.2,20,23.8,28.4,32.2,36.2])for(const z of [-23.3,-20,-16.7])
       beam(x,height-.78,z,.42,.30,.42);
     const mesh=Mesh.MergeMeshes(parts,true,true);
     mesh.parent=root;mesh.material=walnut;mesh.isPickable=false;

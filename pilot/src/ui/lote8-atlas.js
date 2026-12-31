@@ -8,7 +8,7 @@ import {herbariumActors,herbariumDone} from "../lote8-year1-mission-herbarium.js
 import {PORTRAIT_PASSAGE} from "../portrait-passage-state.js";
 const access=s=>s?.status==="accessible";
 const byId=(master,id)=>master?.sectors?.find(s=>s.id===id);
-const MODE_LABEL=Object.freeze({"house-portal":"Entrada da comunal","house-portal-return":"Retorno pela comunal","physical-stair":"Escada física","atrium-physical-route":"Escadaria física do Átrio","atrium-physical-return":"Retorno físico do Átrio","physical-stair-return":"Escada física de retorno","stairs-menu":"Menu de escadaria","orientation-door":"Porta de orientação","room-link":"Passagem da sala","ceremony-portal":"Portal da cerimônia",portal:"Portal",gate:"Portão","exterior-threshold":"Porta física exterior",return:"Retorno"});
+const MODE_LABEL=Object.freeze({"house-portal":"Entrada da comunal","house-portal-return":"Retorno pela comunal","physical-stair":"Escada física","physical-bridge":"Ponte física","atrium-physical-route":"Escadaria física do Átrio","atrium-physical-return":"Retorno físico do Átrio","physical-stair-return":"Escada física de retorno","stairs-menu":"Menu de escadaria","orientation-door":"Porta de orientação","room-link":"Passagem da sala","ceremony-portal":"Portal da cerimônia",portal:"Portal",gate:"Portão","exterior-threshold":"Porta física exterior",return:"Retorno"});
 const compactLabel=s=>String(s.label).replace(/^\d+º nível\s*·\s*/,"");
 const knownModes=Object.keys(MODE_LABEL);
 export function recordedAtlasDiscoveries({items=[],portraitPassage,fieldNotes,castleMagic,herbarium,castleReview,altarAnchor}={}){
@@ -34,7 +34,7 @@ export function buildVerticalAtlasModel(master,selected=master?.currentSector,re
    accessibleRooms:access(s)?s.rooms?.filter(r=>r.status==="accessible").length??0:null});
  const floors=source.filter(s=>s.kind==="floor").sort((a,b)=>b.level-a.level).map(format);
  const basement=source.filter(s=>s.kind==="annex"&&s.id==="academic-basement").map(format);
- const annexes=source.filter(s=>s.kind==="annex"&&s.id!=="academic-basement").map(format);
+ const annexes=source.filter(s=>(s.kind==="annex"||s.kind==="bridge")&&s.id!=="academic-basement").map(format);
  const grounds=source.filter(s=>["exterior","residence","ceremony"].includes(s.kind)).map(format);
  const routes=[];
  if(access(selection))for(const e of master.edges??[]){

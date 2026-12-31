@@ -1,3 +1,4 @@
+import {styleColorsFor} from "./aurora-style-cards.js";
 import {Color3,Mesh,MeshBuilder,StandardMaterial,TransformNode,VertexData} from "@babylonjs/core";
 import {CEREMONY_ID,CEREMONY_LABEL,CEREMONY_HOUSES,ceremonyHouse,ceremonyRings,canEnterCeremony} from "./ceremony-state.js";
 const rect=(minX,maxX,minZ,maxZ)=>Object.freeze({minX,maxX,minZ,maxZ});
@@ -31,7 +32,8 @@ export function makeCeremonyRoom(scene,{reducedMotion=false}={}){
     if(emissive)m.emissiveColor=c.scale(emissive);
     materials.push(m);groups.set(m,[]);upperGroups.set(m,[]);ceilingGroups.set(m,[]);return m;
   }
-  const slate=material("ardosia","#3D565F"),stone=material("cantaria","#84908E"),warm=material("calcario","#C0B09A"),dark=material("sombra","#334550"),wood=material("nogueira","#765840"),brass=material("latao","#C7A15A"),water=material("agua","#478B94",.19),glow=material("luz","#F5C77D",.33);
+  const [stoneTone,waterTone,woodTone,brassTone]=styleColorsFor(CEREMONY_ID);
+  const slate=material("ardosia","#3D565F"),stone=material("cantaria",stoneTone),warm=material("calcario","#C0B09A"),dark=material("sombra","#334550"),wood=material("nogueira",woodTone),brass=material("latao",brassTone),water=material("agua",waterTone,.19),glow=material("luz","#F5C77D",.33);
   const banners=CEREMONY_HOUSES.map((h,i)=>material("estandarte-"+i,h.banner));
   function collect(m,mesh,upper=false){mesh.material=m;(upper==="ceiling"?ceilingGroups:upper?upperGroups:groups).get(m).push(mesh);return mesh;}
   function box(m,x,y,z,w,h,d,ry=0,rz=0,upper=false){const o=MeshBuilder.CreateBox("ceremony-part",{width:w,height:h,depth:d},scene);o.position.set(x,y,z);o.rotation.set(0,ry,rz);return collect(m,o,upper);}

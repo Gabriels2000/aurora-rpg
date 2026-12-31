@@ -1,8 +1,10 @@
+import {AERIAL_PORTALS,cutAerialPortals} from "./aerial-bridge-geometry.js";
+import {styleColorsFor} from "./aurora-style-cards.js";
 import {CORUJALUME_MARKS} from "./creature-encounter.js";
 // Original tower annex. No new spells, pet, correspondence, or calendar grants.
 // Three physical levels use a non-overlapping heightfield, so the existing
 // X/Z save and deterministic player collision remain authoritative.
-import {Color3,Mesh,MeshBuilder,StandardMaterial,TransformNode,RawTexture,Texture,VertexBuffer} from "@babylonjs/core";
+import {Color3,Mesh,MeshBuilder,StandardMaterial,TransformNode,RawTexture,Texture,VertexBuffer,VertexData} from "@babylonjs/core";
 import {academicArrivalComplete} from "./academic-sectors.js";
 export const CORUJAL_ID="messenger-tower";
 export const CORUJAL_LABEL="Torre dos Mensageiros · Corujal";
@@ -13,30 +15,53 @@ const box=(id,x,z,w,d)=>Object.freeze({id,...rect(x-w/2,x+w/2,z-d/2,z+d/2)});
 const contains=(r,x,z,m=0)=>x>=r.minX+m&&x<=r.maxX-m&&z>=r.minZ+m&&z<=r.maxZ-m;
 const level1=rect(-11,-3.0,-8,10),level2=rect(3,11,1,10),level3=rect(3,11,-14,-6);
 const flight1=rect(-3.5,3.5,5,9),flight2=rect(5,9,-6.5,1.5);
-const walkable=Object.freeze([level1,level2,level3,flight1,flight2,rect(-4,4,5,9),rect(5,9,-7,2)]);
+const legacyWalkable=Object.freeze([level1,level2,level3,flight1,flight2,rect(-4,4,5,9),rect(5,9,-7,2)]);
+// Two genuine half-turn stairways in separate external tower bays. Each
+// footprint is unique in X/Z; the existing portable save needs no new height
+// field and neither old stairway nor permissions is replaced.
+export const CORUJAL_CURVES=Object.freeze([
+ Object.freeze({id:'corujal-curved-south',cx:0,cz:9.65,radius:7,halfWidth:1.42,startY:0,orientation:'south'}),
+ Object.freeze({id:'corujal-curved-east',cx:10.65,cz:-2.4,radius:6,halfWidth:1.42,startY:3,orientation:'east'})
+]);
+export const CORUJAL_CURVE_STEPS=18;
+export function corujalCurvePoint(c,theta,r=c.radius){
+ return c.orientation==='south'?{x:c.cx-r*Math.cos(theta),z:c.cz+r*Math.sin(theta)}:{x:c.cx+r*Math.sin(theta),z:c.cz+r*Math.cos(theta)};
+}
+function curveCoordinates(c,x,z){
+ const dx=x-c.cx,dz=z-c.cz,u=c.orientation==='south'?-dx:dz,v=c.orientation==='south'?dz:dx;
+ if(v<0)return null;return {theta:Math.atan2(v,u),r:Math.hypot(u,v)};
+}
+function curveAt(x,z,margin=.34){
+ for(const c of CORUJAL_CURVES){const q=curveCoordinates(c,x,z);if(q&&Math.abs(q.r-c.radius)<=c.halfWidth-margin)return {c,...q};}return null;
+}
+// Map approximation: small tiles tracing the real annulus, not a fake
+// rectangular room. Exact collision below remains authoritative.
+const curveMapTiles=CORUJAL_CURVES.flatMap(c=>Array.from({length:37},(_,i)=>{const p=corujalCurvePoint(c,i*Math.PI/36);return rect(p.x-.91,p.x+.91,p.z-.91,p.z+.91);}));
+const walkable=Object.freeze([...legacyWalkable,...curveMapTiles]);
 const obstacles=Object.freeze([box("registry", -9.3,-5.4,1.9,1.0),box("parcel-shelves",-9.7,2.3,1.8,3.1),
  box("middle-table",9.6,6.3,1.9,2.1),box("perch-west",3.85,-11.3,1.2,3.0),box("perch-east",10.15,-11.3,1.2,3.0),box("feed-bin",7,-12.5,2.0,1.0)]);
 const entry=Object.freeze({x:-7,z:7}),exit=Object.freeze({id:"corujal-exit",label:"Voltar à orientação",x:-7,z:8.8,radius:1.6,kind:"corujal-return"});
 const actors=Object.freeze([exit,Object.freeze({id:"corujal-desk",label:"Vestíbulo dos Mensageiros",x:-7,z:-4.8,radius:1.5,kind:"corujal-info",message:"Vestíbulo de circulação e armazenamento. A correspondência e sua eventual entrega não fazem parte desta etapa."}),
  Object.freeze({id:"corujal-middle",label:"Galeria de preparação",x:7,z:5,radius:1.45,kind:"corujal-info",message:"Galeria intermediária. Suba a segunda escadaria para observar as corujas; os objetos ficam no lugar."}),
- Object.freeze({id:"corujal-perch",label:"Corujal",x:7,z:-9,radius:1.6,kind:"corujal-info",message:"Quatro corujas observam a academia de seus poleiros. São habitantes do Corujal, não companheiros recrutáveis."})]);
+ Object.freeze({id:"corujal-perch",label:"Corujal",x:7,z:-9,radius:1.6,kind:"corujal-info",message:"Quatro corujas alternam voos curtos e descanso nos poleiros. São habitantes do Corujal, não companheiros recrutáveis."})]);
 const rooms=Object.freeze([
  Object.freeze({id:"corujal-vestibule",label:"Patamar 1 · Vestíbulo",bounds:level1,x:-7,z:0,height:0}),
  Object.freeze({id:"corujal-gallery",label:"Patamar 2 · Galeria",bounds:level2,x:7,z:5,height:3}),
  Object.freeze({id:"corujal-perches",label:"Patamar 3 · Corujal",bounds:level3,x:7,z:-10,height:6})
 ]);
-export const corujalPlan=Object.freeze({id:CORUJAL_ID,label:CORUJAL_LABEL,bounds:rect(-11.6,11.6,-14.6,10.6),walkable,obstacles,entry,actors,rooms,anchors:Object.freeze(Object.fromEntries([...actors.map(a=>[a.id,a]),["entrance",entry]]))});
+export const corujalPlan=Object.freeze({id:CORUJAL_ID,label:CORUJAL_LABEL,bounds:rect(-11.6,18.67,-14.6,18.67),walkable,obstacles,entry,actors,rooms,anchors:Object.freeze(Object.fromEntries([...actors.map(a=>[a.id,a]),["entrance",entry]]))});
 export function canEnterCorujal(state){
  const permanent=Array.isArray(state?.permanentPermissions)?state.permanentPermissions:[];
  return academicArrivalComplete(state)&&permanent.includes("academic-floor-4")&&permanent.includes("academic-floor-6")&&!state?.temporaryRestrictions?.includes(CORUJAL_ID);
 }
 export function corujalBlocked(x,z){
  if(!Number.isFinite(x)||!Number.isFinite(z))return true;
- return !walkable.some(r=>contains(r,x,z,.34))||obstacles.some(r=>contains(r,x,z,-.34));
+ return (!legacyWalkable.some(r=>contains(r,x,z,.34))&&!curveAt(x,z))||obstacles.some(r=>contains(r,x,z,-.34));
 }
 export function canRestoreCorujalPosition(state,x,z){return canEnterCorujal(state)&&!corujalBlocked(x,z);}
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 export function corujalHeight(x,z){
+ const curved=curveAt(x,z,0);if(curved&&!legacyWalkable.some(r=>contains(r,x,z,.34)))return curved.c.startY+3*curved.theta/Math.PI;
  if(x< -3)return 0;
  if(z>=5&&x<=3)return clamp((x+3)*.5,0,3);
  if(z>1)return 3;
@@ -63,17 +88,19 @@ function surfaceTexture(scene,kind){
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
    const i=(y*n+x)*4,noise=((x*73+y*151+x*y*19)%37)/37;
    const grain=kind==="wood"?Math.sin(y*.49+Math.sin(x*.14)*1.8)*12+Math.sin(y*.16+x*.035)*7:Math.sin(x*.23+y*.19)*9+Math.sin(x*.67-y*.39)*5;
-   const seam=kind==="wood"&&y%32<1?15:kind==="stone"&&y%32<1?11:0;
+   const row=Math.floor(y/32),brickX=(x+(row%2)*16)%32,brickY=y%32;
+   const seam=kind==="wood"&&y%32<1?15:kind==="stone"?(Math.min(brickX,32-brickX,brickY,32-brickY)<2?37:Math.min(brickX,32-brickX,brickY,32-brickY)<4?13:0):0;
    const v=clamp(Math.round(221+grain+noise*17-seam),165,255);
    data[i]=v;data[i+1]=v;data[i+2]=v;data[i+3]=255;
  }
  const texture=RawTexture.CreateRGBATexture(data,n,n,scene,true,false,Texture.TRILINEAR_SAMPLINGMODE);
  texture.wrapU=texture.wrapV=Texture.WRAP_ADDRESSMODE;texture.uScale=texture.vScale=2;return texture;
 }
-export function makeCorujal(scene,{reducedMotion=false}={}){
+export function makeCorujal(scene,{reducedMotion=false,aerialBridgeOpen=false,aerialPortals=null}={}){
  const root=new TransformNode(CORUJAL_ID,scene),materials=[],textures=[],buckets=new Map(),cutawayBuckets=new Map(),ceilingBuckets=new Map();
  const mat=(name,hex,em=0)=>{const m=new StandardMaterial(CORUJAL_ID+"-"+name,scene);m.diffuseColor=Color3.FromHexString(hex);m.specularColor=new Color3(.09,.09,.08);if(em)m.emissiveColor=m.diffuseColor.scale(em);materials.push(m);buckets.set(m,[]);cutawayBuckets.set(m,[]);ceilingBuckets.set(m,[]);return m;};
- const stone=mat("stone","#6D8186"),edge=mat("trim","#B7A07B"),wood=mat("oak","#775940"),dark=mat("slate","#344956"),brass=mat("brass","#B9954A"),glass=mat("glass","#8DC3CE",.14),white=mat("ivory","#E6D9BF"),brown=mat("plumage","#8B7058"),eye=mat("eye","#222D38"),straw=mat("straw","#C6A568"),lamp=mat("amber-lantern","#FFD091",.38);
+ const [stoneTone,darkTone,woodTone,brassTone]=styleColorsFor(CORUJAL_ID);
+ const stone=mat("stone",stoneTone),edge=mat("trim","#B7A07B"),wood=mat("oak",woodTone),dark=mat("slate",darkTone),brass=mat("brass",brassTone),glass=mat("glass","#8DC3CE",.14),white=mat("ivory","#E6D9BF"),brown=mat("plumage","#8B7058"),eye=mat("eye","#222D38"),straw=mat("straw","#C6A568"),lamp=mat("amber-lantern","#FFD091",.38);
  for(const [m,kind] of [[wood,"wood"],[stone,"stone"]]){const t=surfaceTexture(scene,kind);m.diffuseTexture=t;textures.push(t);}
 
  function part(m,x,y,z,w,h,d,ry=0,cutaway=false){const b=MeshBuilder.CreateBox("corujal-piece",{width:w,height:h,depth:d},scene);b.position.set(x,y,z);b.rotation.y=ry;b.material=m;(cutaway==="ceiling"?ceilingBuckets:cutaway?cutawayBuckets:buckets).get(m).push(b);return b;}
@@ -99,12 +126,53 @@ export function makeCorujal(scene,{reducedMotion=false}={}){
  for(let i=0;i<15;i++){const z=1-(i+.5)*7/15,y=3+(i+1)*.2;part(stone,7,y-.22,z,4,.44,7/15);part(edge,7,y+.018,z,3.96,.035,7/15);}
  // Walls and parapets along solid edges, leaving both stair mouths open.
  const wall=(x,y,z,w,d)=>{part(stone,x,y+.67,z,w,1.34,d);part(edge,x,y+1.35,z,w+.06,.14,d+.06);};
- wall(-11,0,1,.32,18);wall(-7,0,-8,8,.32);wall(-7,0,10,8,.32);wall(-3,0,-1.5,.32,13);wall(-3,0,9.5,.32,1);
- wall(11,3,5.5,.32,9);wall(7,3,10,8,.32);wall(3,3,3,.32,4);wall(3,3,9.5,.32,1);wall(4,3,1,2,.32);wall(10,3,1,2,.32);
- wall(3,6,-10,.32,8);wall(11,6,-10,.32,8);wall(7,6,-14,8,.32);wall(4,6,-6,2,.32);wall(10,6,-6,2,.32);
+ wall(-11,0,1,.32,18);wall(-7,0,-8,8,.32);wall(-9.7,0,10,2.6,.32);wall(-4.3,0,10,2.6,.32);wall(-3,0,-1.5,.32,13);wall(-3,0,9.5,.32,1);
+ wall(11,3,1.59,.32,1.18);wall(11,3,7.51,.32,4.98);wall(4.3,3,10,2.6,.32);wall(9.7,3,10,2.6,.32);wall(3,3,3,.32,4);wall(3,3,9.5,.32,1);wall(4,3,1,2,.32);wall(10,3,1,2,.32);
+ const portals=aerialPortals??[{...AERIAL_PORTALS[CORUJAL_ID],open:aerialBridgeOpen}];
+ for(const r of cutAerialPortals([{x:3,z:-10,w:.32,d:8},{x:7,z:-14,w:8,d:.32}],portals.filter(g=>g.open)))wall(r.x,6,r.z,r.w,r.d);
+ for(const g of portals){
+  const north=g.axis==="z",frame=(m,x,y,z,w,h,d)=>part(m,x,y,z,north?d:w,h,north?w:d);
+  for(const d of [-1,1]){const x=g.x+(north?d*(g.halfWidth+.17):0),z=g.z+(north?0:d*(g.halfWidth+.17));frame(stone,x,7.45,z,.43,2.90,.29);frame(edge,x,8.88,z,.52,.20,.40);}
+  frame(wood,g.x,9.02,g.z,.46,.26,g.halfWidth*2+.62);
+  if(!g.open){frame(dark,g.x+(north?0:.18),7.4,g.z+(north?.18:0),.13,2.8,g.halfWidth*2);frame(brass,g.x+(north?0:.27),7.4,g.z+(north?.27:0),.08,.20,.28);}
+ }
+ wall(11,6,-11.91,.32,4.18);wall(11,6,-6.49,.32,.98);wall(4,6,-6,2,.32);wall(10,6,-6,2,.32);
  for(const side of [-1,1]){
    for(let i=0;i<15;i++){const x=-3+(i+.5)*.4,y=(i+1)*.2;part(dark,x,y+.43,7+side*2,.09,.86,.10);part(brass,x,y+.87,7+side*2,.47,.10,.14);}
    for(let i=0;i<15;i++){const z=1-(i+.5)*7/15,y=3+(i+1)*.2;part(dark,7+side*2,y+.43,z,.10,.86,.09);part(brass,7+side*2,y+.87,z,.14,.10,.53);}
+ }
+ // Solid curved stair wedges with a continuous physical ramp height
+ // derived from the very same polar coordinate. Their tread height differs
+ // from the continuous avatar height by at most 3/18m.
+ function wedge(c,i){
+   const a=i*Math.PI/CORUJAL_CURVE_STEPS,b=(i+1)*Math.PI/CORUJAL_CURVE_STEPS,
+      low=c.startY+3*i/CORUJAL_CURVE_STEPS,high=c.startY+3*(i+1)/CORUJAL_CURVE_STEPS;
+   const pts=[corujalCurvePoint(c,a,c.radius-c.halfWidth),corujalCurvePoint(c,b,c.radius-c.halfWidth),corujalCurvePoint(c,b,c.radius+c.halfWidth),corujalCurvePoint(c,a,c.radius+c.halfWidth)];
+   const area=pts.reduce((v,p,j)=>{const q=pts[(j+1)%4];return v+p.x*q.z-q.x*p.z;},0);if(area<0)pts.reverse();
+   const pos=[],idx=[],uv=[],norm=[];
+   const face=(q)=>{const k=pos.length/3;for(const p of q){pos.push(...p);uv.push(p[0]*.45,p[2]*.45);}idx.push(k,k+1,k+2,k,k+2,k+3);};
+   const at=(p,y)=>[p.x,y,p.z];face(pts.map(p=>at(p,high)));face([...pts].reverse().map(p=>at(p,low-.24)));
+   for(let j=0;j<4;j++){const p=pts[j],q=pts[(j+1)%4];face([at(q,high),at(p,high),at(p,low-.24),at(q,low-.24)]);}
+   VertexData.ComputeNormals(pos,idx,norm);
+   const mesh=new Mesh('corujal-curved-tread',scene);mesh.setVerticesData(VertexBuffer.PositionKind,pos);mesh.setVerticesData(VertexBuffer.NormalKind,norm);mesh.setVerticesData(VertexBuffer.UVKind,uv);mesh.setIndices(idx);mesh.material=stone;buckets.get(stone).push(mesh);
+   // Brass/wood nosing exactly follows the arc's radial line.
+   const l=corujalCurvePoint(c,b,c.radius-c.halfWidth),r=corujalCurvePoint(c,b,c.radius+c.halfWidth),dx=r.x-l.x,dz=r.z-l.z;
+   part(edge,(l.x+r.x)/2,high+.02,(l.z+r.z)/2,Math.hypot(dx,dz),.04,.09,-Math.atan2(dz,dx));
+ }
+ function joinRail(m,a,b,y0,y1,width){
+   const dx=b.x-a.x,dz=b.z-a.z,dy=y1-y0,len=Math.hypot(dx,dz,dy);
+   const q=part(m,(a.x+b.x)/2,(y0+y1)/2,(a.z+b.z)/2,len+.025,width,width,-Math.atan2(dz,dx));
+   q.rotationQuaternion=null;q.rotation.z=Math.atan2(dy,Math.hypot(dx,dz));
+ }
+ for(const c of CORUJAL_CURVES){
+   for(let i=0;i<CORUJAL_CURVE_STEPS;i++)wedge(c,i);
+   for(const side of [-1,1])for(let i=0;i<CORUJAL_CURVE_STEPS;i++){
+     const a=i*Math.PI/CORUJAL_CURVE_STEPS,b=(i+1)*Math.PI/CORUJAL_CURVE_STEPS,r=c.radius+side*(c.halfWidth-.07),p=corujalCurvePoint(c,a,r),q=corujalCurvePoint(c,b,r),y=c.startY+3*i/CORUJAL_CURVE_STEPS,yy=c.startY+3*(i+1)/CORUJAL_CURVE_STEPS;
+     joinRail(brass,p,q,y+.91,yy+.91,.10);
+     if(i%2===0){part(dark,p.x,y+.46,p.z,.10,.92,.10);part(brass,p.x,y+.89,p.z,.15,.11,.15);}
+   }
+   // Grounded radial pilasters visibly support both side annexes.
+   for(const t of [Math.PI/4,Math.PI/2,3*Math.PI/4]){const p=corujalCurvePoint(c,t,c.radius+c.halfWidth-.22),h=c.startY+3*t/Math.PI-.32;part(stone,p.x,h/2-.1,p.z,.49,h+.2,.49);part(edge,p.x,h-.10,p.z,.68,.22,.68);part(dark,p.x,.19,p.z,.74,.30,.74);if(h>1.3){part(brass,p.x,h-.30,p.z,.54,.10,.54);part(edge,p.x,h*.5,p.z,.56,.12,.56);}}
  }
  // Registry, parcel shelves and middle trestle within authoritative footprints.
  part(wood,-9.3,0.48,-5.4,1.9,.95,1);part(edge,-9.3,.98,-5.4,1.94,.10,1.05);bundle(-9.52,1.04,-5.4,.62,.43,.12);bundle(-8.92,1.04,-5.47,.48,.36,-.18);
@@ -119,6 +187,16 @@ export function makeCorujal(scene,{reducedMotion=false}={}){
  for(const z of [2.1,5.55,9.05])part(dark,10.84,3.66,z,.20,1.30,.22);
  for(const x of [-10.6,-7,-3.4])part(wood,x,1.29,-7.83,.24,.26,.22);
 
+ // A messenger's richly appointed desk and labelled alcove details,
+ // within the original collider or wall volume, not in transit.
+ for(let i=0;i<5;i++){const z=1.05+i*.56;part(brass,-8.80,.55+i%3*.60,z,.06,.10,.10);part(edge,-8.78,.72+i%3*.60,z,.065,.12,.23);}
+ for(const z of [-6.4,-3.5,-.6,5.0,7.7]){part(wood,-10.80,1.08,z,.20,.48,.86);part(brass,-10.68,1.08,z,.06,.29,.53);part(dark,-10.63,1.09,z,.045,.20,.35);}
+ for(const z of [5.1,7.8,9.15]){part(wood,10.79,4.09,z,.22,.55,.75);part(brass,10.65,4.08,z,.04,.29,.52);}
+ // Wall-mounted decorative objects and archive bundles follow each
+ // original landing's function. No new collider or collectible is implied.
+ for(const z of [-6.5,-3.6,-.7,5.0,7.7]){part(edge,-10.66,1.36,z,.12,.10,.97);for(const dz of [-.37,.37])part(brass,-10.65,.93,z+dz,.10,.22,.10);}
+ for(const z of [5.35,6.05,6.76]){bundle(9.72,4.08,z,.42,.28,.22);part(brass,9.2,4.10,z,.14,.09,.16);}
+ for(const x of [3.85,10.15])for(const z of [-10.4,-12.2]){part(wood,x,6.16,z+.55,.92,.17,.27);part(straw,x,6.27,z+.55,.72,.04,.22);part(brass,x,6.39,z-.34,.48,.08,.08);}
  // Upper airy gable, four physical perches. Column/fixture volumes are
  // outside the traversal axis; high wall relief leaves camera visibility.
  for(const x of [3.85,10.15]){for(const z of [-10.4,-12.2]){part(wood,x,6.7,z,.26,1.4,.26);part(edge,x,7.42,z,1.18,.16,.56);part(dark,x,6.12,z,1.2,.24,.62);
@@ -196,7 +274,7 @@ export function makeCorujal(scene,{reducedMotion=false}={}){
    }
    node.setEnabled(false);owls.push({node,head,wings,x,z,i});
  }
- let closeOwls=0,disposed=false,upperHidden=false,ceilingVisible=false,activeFlight=null,armed=true,completedFlights=0,flightPhase="perched",lastTime=0;
+ let closeOwls=0,disposed=false,upperHidden=false,ceilingVisible=false,activeFlight=null,armed=true,nextAmbientFlightAt=0,lastAmbientOwl=-1,completedFlights=0,flightPhase="perched",lastTime=0;
  let encounterStage=0,encounterEnabled=false,observationLanded=false,upperNow=false;
  const observationMark=MeshBuilder.CreateDisc('corujalume-observation-marker',{radius:.28,tessellation:12},scene);observationMark.parent=root;observationMark.rotation.x=Math.PI/2;observationMark.material=brass;observationMark.isPickable=false;observationMark.setEnabled(false);
  function refreshEncounter(stage,enabled){encounterStage=stage;encounterEnabled=enabled;}
@@ -212,9 +290,9 @@ export function makeCorujal(scene,{reducedMotion=false}={}){
    const hide=!!cameraPosition&&cameraPosition.z<position.z-.7;if(hide!==upperHidden){upperHidden=hide;for(const m of cutaway)m.setEnabled(!hide);}
    const upper=position.y>5.7;upperNow=upper;const mark=CORUJALUME_MARKS[encounterStage];observationMark.setEnabled(!!mark&&encounterEnabled&&upper);if(mark)observationMark.position.set(mark.x,6.052,mark.z);
    if(!upper){if(activeFlight){resetOwl(activeFlight.owl);activeFlight=null;}if(position.y<3.8)armed=true;flightPhase="perched";}
-   if(upper&&armed&&!activeFlight&&!reducedMotion&&!(encounterEnabled&&encounterStage<=1)){
-     const near=owls.map(o=>({owl:o,d:Math.hypot(position.x-o.x,position.z-o.z)})).sort((a,b)=>a.d-b.d)[0];
-     if(near.d<3.9){activeFlight={owl:near.owl,start:lastTime};armed=false;}
+   if(upper&&(armed||lastTime>=nextAmbientFlightAt)&&!activeFlight&&!reducedMotion&&!(encounterEnabled&&encounterStage<=1)){
+     const near=owls.map(o=>({owl:o,d:Math.hypot(position.x-o.x,position.z-o.z)})).filter(v=>v.d<3.9).sort((a,b)=>(a.owl.i===lastAmbientOwl)-(b.owl.i===lastAmbientOwl)||a.d-b.d)[0];
+     if(near){activeFlight={owl:near.owl,start:lastTime};armed=false;lastAmbientOwl=near.owl.i;nextAmbientFlightAt=lastTime+OWL_FLIGHT_MS+25000;}
    }
    closeOwls=0;
    for(const owl of owls){
@@ -230,8 +308,8 @@ export function makeCorujal(scene,{reducedMotion=false}={}){
      }else if(!reducedMotion){for(const w of owl.wings)w.node.rotation.z=w.side*.028*Math.sin(lastTime*.0017+owl.i);}
    }
  }
- const stats=()=>({room:CORUJAL_ID,batches:batches.length,owlDrawGroups:owls.reduce((n,o)=>n+o.node.getChildMeshes(false).length,0),triangles:root.getChildMeshes(false).reduce((n,m)=>n+m.getTotalIndices()/3,0),owls:owls.length,activeOwls:closeOwls,upperHidden,ceilingVisible,levels:3,flyingOwls:activeFlight?1:0,flightOwl:activeFlight?.owl.i??null,flightPhase,completedFlights,textureBytes:textures.length*128*128*4*4/3});
- return {id:CORUJAL_ID,root,plan:corujalPlan,actors,updateView,stats,refreshEncounter,requestObservationFlight,encounterStatus,get encounterActors(){const a=CORUJALUME_MARKS[encounterStage];return a&&encounterEnabled&&upperNow?[a]:[];},dispose(){if(disposed)return {disposed:true,remainingChildren:0};disposed=true;const rootChildrenBefore=root.getChildMeshes(false).length;root.dispose(false,false);for(const m of materials)m.dispose(false,false);for(const t of textures)t.dispose();return {disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
+ const stats=()=>({room:CORUJAL_ID,batches:batches.length,owlDrawGroups:owls.reduce((n,o)=>n+o.node.getChildMeshes(false).length,0),triangles:root.getChildMeshes(false).reduce((n,m)=>n+m.getTotalIndices()/3,0),owls:owls.length,activeOwls:closeOwls,upperHidden,ceilingVisible,levels:3,curvedFlights:CORUJAL_CURVES.length,curvedTreads:CORUJAL_CURVES.length*CORUJAL_CURVE_STEPS,flyingOwls:activeFlight?1:0,flightOwl:activeFlight?.owl.i??null,flightPhase,completedFlights,textureBytes:textures.length*128*128*4*4/3});
+ return {id:CORUJAL_ID,root,plan:corujalPlan,actors,aerialBridgeOpen:aerialBridgeOpen===true,aerialPortals:portals,updateView,stats,refreshEncounter,requestObservationFlight,encounterStatus,get encounterActors(){const a=CORUJALUME_MARKS[encounterStage];return a&&encounterEnabled&&upperNow?[a]:[];},dispose(){if(disposed)return {disposed:true,remainingChildren:0};disposed=true;const rootChildrenBefore=root.getChildMeshes(false).length;root.dispose(false,false);for(const m of materials)m.dispose(false,false);for(const t of textures)t.dispose();return {disposed:true,rootChildrenBefore,remainingChildren:root.getChildMeshes(false).length};}};
 }
 
 // A visible original door relief sits on the existing orientation west wall.

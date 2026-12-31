@@ -62,10 +62,10 @@ export function mountPracticeStations(scene,parent,plan,{reducedMotion=false}={}
    bind(MeshBuilder.CreateCylinder("Aqua Minor · superfície",{diameter:.39,height:.025,tessellation:16},scene),movable,colored,0,.097,0);
    movable.scaling.set(.01,1,.01);
   }
-  stations.push({s,anchor,movable,start:null,casts:0,done:false});
+  stations.push({s,anchor,movable,start:null,casts:0,done:false,suppressed:false});
  }
  const actors=stations.map(({s})=>practiceActor(s));
- function cast(id,now){const st=stations.find(x=>x.s.spell===id);if(st){st.start=now;st.casts++;st.done=false;st.peak=0;st.deflected=false;}}
+ function cast(id,now){const st=stations.find(x=>x.s.spell===id);if(st&&!st.suppressed){st.start=now;st.casts++;st.done=false;st.peak=0;st.deflected=false;}}
  function update(now){for(const st of stations){if(st.start===null)continue;const t=reducedMotion&&!["aeris_levitas","custodia_minor"].includes(st.s.spell)?1:Math.min(1,Math.max(0,(now-st.start-SUPERVISED_RESPONSE_DELAY_MS)/1100)),e=t*t*(3-2*t);
    if(st.s.spell==="ventus")st.movable.rotation.y=2*Math.PI*(st.casts-1+e)*2;
    else if(st.s.spell==="motus")st.movable.position.x=st.casts%2?-.22+.44*e:.22-.44*e;
@@ -77,6 +77,7 @@ export function mountPracticeStations(scene,parent,plan,{reducedMotion=false}={}
    else {st.movable.scaling.set(Math.max(.01,e),1,Math.max(.01,e));st.movable.position.y=.12*e;}
    if(t===1){st.start=null;st.done=true;}
  }}
+ function suppress(id,value){const st=stations.find(x=>x.s.spell===id);if(!st)return false;st.suppressed=!!value;st.anchor.setEnabled(!st.suppressed);return true;}
  function dispose(){root.dispose(false,false);for(const m of materials)m.dispose();}
- return {root,actors,cast,update,snapshot:()=>stations.map(st=>({id:st.s.id,casts:st.casts,done:st.done,rotation:st.movable.rotation.y,x:st.movable.position.x,scale:st.movable.scaling.x,waterLevel:st.movable.position.y,...(st.s.spell==="refectio_minor"?{fragmentGap:st.movable.metadata.repair.gap(),fragmentCount:st.movable.metadata.repair.count()}:{}),...(st.s.spell==="custodia_minor"?{shieldVisible:st.movable.metadata.barrier.visibility>0,deflected:st.deflected===true,pulseZ:st.movable.metadata.pulse.position.z}:{}),...(st.s.spell==="sphaera"?{shapeX:st.movable.scaling.x,shapeY:st.movable.scaling.y,shapeZ:st.movable.scaling.z}:{}),...(st.s.spell==="aeris_levitas"?{height:st.movable.position.y,peakHeight:st.peak??0}:{}),...(st.s.spell==="flamma_minor"?{indicatorLevel:st.movable.scaling.x}:{})})),dispose};
+ return {root,actors,cast,update,suppress,snapshot:()=>stations.map(st=>({id:st.s.id,casts:st.casts,done:st.done,rotation:st.movable.rotation.y,x:st.movable.position.x,scale:st.movable.scaling.x,waterLevel:st.movable.position.y,...(st.s.spell==="refectio_minor"?{fragmentGap:st.movable.metadata.repair.gap(),fragmentCount:st.movable.metadata.repair.count()}:{}),...(st.s.spell==="custodia_minor"?{shieldVisible:st.movable.metadata.barrier.visibility>0,deflected:st.deflected===true,pulseZ:st.movable.metadata.pulse.position.z}:{}),...(st.s.spell==="sphaera"?{shapeX:st.movable.scaling.x,shapeY:st.movable.scaling.y,shapeZ:st.movable.scaling.z}:{}),...(st.s.spell==="aeris_levitas"?{height:st.movable.position.y,peakHeight:st.peak??0}:{}),...(st.s.spell==="flamma_minor"?{indicatorLevel:st.movable.scaling.x}:{})})),dispose};
 }
