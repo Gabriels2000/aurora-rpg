@@ -1,3 +1,4 @@
+import {tileResponse} from "./visual-rhythm-response.js";
 import {Mesh,VertexData,StandardMaterial,DynamicTexture,Color3} from "@babylonjs/core";
 import {visualRhythmLayout,visualRhythmView,RHYTHM_SYMBOLS,rhythmColor} from "./visual-rhythm-practice.js";
 // One local atlas, five physical surfaces, never an audio engine. The upper
@@ -16,7 +17,8 @@ export function mountVisualRhythm(scene,parent,plan){
   // The atlas follows the physical reading side: +X to the left.
   const tile=3-i;quad(t.x,desk.h+.130,t.z,.46,.36,tile*.25+.008,(tile+1)*.25-.008,.70,.988);
  }
- const vd=new VertexData();vd.positions=positions;vd.indices=indices;vd.uvs=uvs;vd.normals=normals;vd.applyToMesh(mesh);
+ const vd=new VertexData();vd.positions=positions;vd.indices=indices;vd.uvs=uvs;vd.normals=normals;vd.applyToMesh(mesh,true);
+ const tiles=tileResponse(scene,mesh,layout,positions);
  const texture=typeof document!=="undefined"?new DynamicTexture("silent-visual-rhythm-local",{width:1024,height:512},scene,false):null,ctx=texture?.getContext();
  const mat=new StandardMaterial("silent-panel-shared-material",scene);mat.diffuseColor=Color3.White();mat.specularColor=Color3.Black();mat.emissiveColor=new Color3(.20,.20,.19);if(texture)mat.diffuseTexture=texture;mesh.material=mat;
  let progress=null,key="",exam=null;
@@ -83,5 +85,5 @@ export function mountVisualRhythm(scene,parent,plan){
   }
   texture.update(false);
  }
- return {layout,actors:layout.actors,refresh,refreshExam(v){exam=v;refresh(progress);},status(){return {practice:visualRhythmView(progress),exam,actors:layout.actors,atlas:{width:1024,height:512}};},dispose(){mesh.dispose();mat.dispose(false,false);texture?.dispose();}};
+ return {layout,actors:layout.actors,refresh,respond:tiles.play,refreshExam(v){exam=v;refresh(progress);},status(){return {practice:visualRhythmView(progress),exam,actors:layout.actors,atlas:{width:1024,height:512}};},dispose(){tiles.stop();mesh.dispose();mat.dispose(false,false);texture?.dispose();}};
 }

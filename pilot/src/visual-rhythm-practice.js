@@ -1,3 +1,4 @@
+import {correction} from "./visual-rhythm-response.js";
 // Original academic visual patterns supplied by the Aurora Year 1 lessons.
 // No notes, sound, musical recording, audio clock, tempo, or external service.
 export const VISUAL_RHYTHM_IDS=Object.freeze(["y1_musica_arcana_01","y1_musica_arcana_02","y1_musica_arcana_03","y1_musica_arcana_04","y1_musica_arcana_05","y1_musica_arcana_06","y1_musica_arcana_07","y1_musica_arcana_08","y1_musica_arcana_09","y1_musica_arcana_10","y1_musica_arcana_11","y1_musica_arcana_12","y1_musica_arcana_13","y1_musica_arcana_14","y1_musica_arcana_15","y1_musica_arcana_16","y1_musica_arcana_17","y1_musica_arcana_18","y1_musica_arcana_19","y1_musica_arcana_20","y1_musica_arcana_21","y1_musica_arcana_22","y1_musica_arcana_23","y1_musica_arcana_24","y1_musica_arcana_25","y1_musica_arcana_26","y1_musica_arcana_27","y1_musica_arcana_28"]);
@@ -105,7 +106,7 @@ export function applyVisualRhythmAction(progress,{registered,events,actorId,room
  if(actor.key!==v.next){
   if(actor.key==="panel"&&v.phase==="select")return {handled:true,changed:false,ok:true,progress,message:v.task.clue+" · Modelo: "+v.task.source.map((s,i)=>(v.task.labels?v.task.labels[i]+":":"")+rhythmGlyph(s)).join(" ")+" · Registro: "+v.record.map(rhythmGlyph).join(" ")+" · "+v.objective};
   if(v.phase!=="select")return fail(v.objective);
-  record.mistakes=Math.min(9999,record.mistakes+1);return change(false,"Essa ficha não coincide com a posição atual. Compare o modelo e o registro antes de tentar novamente.");
+  record.mistakes=Math.min(9999,record.mistakes+1);return change(false,correction(v,rhythmGlyph(actor.key)));
  }
  record.steps[v.index]++;
  const after=visualRhythmView({...progress,visualRhythm:record},v.id);

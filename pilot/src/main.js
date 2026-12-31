@@ -1,3 +1,4 @@
+import {conversationShot,encounterLine} from "./cutscenes/year1-conversations.js";
 import {bindContextTouchAction} from "./context-touch-action.js";
 import {officeScenicCameraBlocked} from "./administrative-wings.js";
 import {AERIAL_BRIDGE_ID} from "./aerial-bridge-geometry.js";
@@ -1670,7 +1671,9 @@ function releaseResidencePose(){
   if(ended||choices)document.getElementById("dialogClose").textContent="Continuar";
   choices?.remove();
 }
+let conversationReaction=null;
 function closeDialog(options=null) {
+  conversationReaction?.skip();conversationReaction=null;
   document.body.classList.remove("ceremony-feedback");
   clearCeremonyChoices();
   releaseResidencePose();
@@ -2082,6 +2085,7 @@ function moveThroughExteriorLink(link){
   const target=link.to.room;changeRoom(target==="hall",target==="garden",null,null,null,target===CLOISTER_ID,false,null,link);return true;
 }
 function speak(text,tone=null,label=null) {
+  conversationReaction?.skip();conversationReaction=null;
   clearCeremonyChoices();
   releaseResidencePose();
   document.getElementById("residenceChoices")?.remove();
@@ -3205,7 +3209,9 @@ function visit(useLight = false) {
     if(result.status==="collected"){
       narrativeUI?.refresh();
       if(useLight&&intent)playLumen(false,"lumen",intent.target,intent,true);
-      return speak("Descoberta registrada no grimório! "+discovery.item.name+" • "+discovery.item.detail);
+      speak("Descoberta registrada no grimório! "+discovery.item.name+" • "+discovery.item.detail);
+      if(!useLight&&id==="discovery-archivists-chest")playConversation("discovery",discovery);
+      return;
     }
     if(result.status==="claimed"){speak("Você já registrou esta descoberta no grimório.");if(!useLight)appendFoundationFragments(id);return;}
     if(result.status==="light-needed")return speak("O relevo esconde uma anotação. Use Lumen para revelar o que está gravado.");
@@ -3396,6 +3402,13 @@ function serviceStaffDialogue(actor){
   }else if(optional.handled&&optional.message)document.getElementById("dialogText").textContent+="\n\n"+optional.message;
   dialog.insertBefore(choice,document.getElementById("dialogClose"));return true;
 }
+function playConversation(kind,current){
+    const room=activeRoom();
+    if(!dialogOpen||restoring||transitionBusy||panoramaMode||residencePoseRig?.active||hybridCamera?.transitionBusy)return;
+    conversationReaction=conversationShot({scene,camera,model:protagonistRoot,player,actor:current,kind,
+      reduced:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true,
+      visible:()=>dialogOpen&&room===activeRoom()&&!restoring&&!transitionBusy&&!hybridCamera?.transitionBusy&&!document.hidden});
+  }
 function socialDialogue(actor){
   if(!actor?.personId||actor.kind==="service"||!actor.id?.startsWith("school-citizen-"))return false;
   const sector=academicId?academic:residenceHouse?residence:districtId?district:cloisterActive?cloister:gardenActive?garden:inside?hall:null,person=sector?.engageCitizen?.(actor.personId,player.position);
@@ -3427,6 +3440,7 @@ function socialDialogue(actor){
         const answer=applyContactAction(narrativeProgress,getNarrativeFacts(),{type:"social-answer",actor:current,room,episode:offer.episode,choice:option.id});
         if(answer.changed&&!saveNarrativeProgress(answer.progress)){speak("Não foi possível guardar a conversa. Tente novamente.");return;}
         speak(answer.message||"Este momento já passou. Você pode conversar novamente quando houver algo novo.");
+        if(answer.changed&&room.startsWith("residence-"))playConversation("visit",current);
       });
       choices.append(button);
     }
@@ -3434,7 +3448,10 @@ function socialDialogue(actor){
   }
   const encounter=yearEncounterOffer(narrativeProgress,getNarrativeFacts(),person,room);
   if(encounter){const group=document.createElement("div");group.id="yearEncounterOptions";group.style.cssText="display:grid;gap:7px;margin-bottom:10px";const label=document.createElement("p");label.textContent=encounter.prompt;group.append(label);
-    for(const option of encounter.choices){const button=document.createElement("button");button.type="button";button.dataset.yearEncounter=option.id;button.textContent=option.label;button.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";button.onclick=()=>{if(!dialogOpen||activeRoom()!==room)return;const current=sector?.engageCitizen?.(person.personId,player.position);if(!current)return speak("Aproxime-se novamente.");const r=yearEncounterAction(narrativeProgress,getNarrativeFacts(),{actor:current,room,choice:option.id,confirmed:true});if(r.changed&&saveNarrativeProgress({...narrativeProgress,yearEncounters:r.record}))speak(r.message,"success","Os encontros do ano");};group.append(button);}
+    for(const option of encounter.choices){const button=document.createElement("button");button.type="button";button.dataset.yearEncounter=option.id;button.textContent=option.label;button.style.cssText="min-height:44px;padding:8px;border:1px solid #d9b677;border-radius:8px;background:#18344a;color:#ffe8bf";button.onclick=()=>{if(!dialogOpen||activeRoom()!==room)return;const current=sector?.engageCitizen?.(person.personId,player.position);if(!current)return speak("Aproxime-se novamente.");const r=yearEncounterAction(narrativeProgress,getNarrativeFacts(),{actor:current,room,choice:option.id,confirmed:true});if(r.changed&&saveNarrativeProgress({...narrativeProgress,yearEncounters:r.record})){
+        speak(encounterLine(option.id)+r.message,"success","Os encontros do ano");
+        playConversation(encounter.kind,current);
+      }};group.append(button);}
     dialog.insertBefore(group,document.getElementById("dialogClose"));
   }
   // Only the currently rendered, reachable, scheduled instructor can
@@ -3977,6 +3994,7 @@ function interact() {
       const result=applyVisualRhythmAction(lessonProgress,{registered:arrivalDayClosed&&arrivalComplete(getDayState()),events:academicAccess.events,actorId:actor.id,room:activeRoom(),position:player.position,layout:world.layout,isBlocked:isMovementBlocked});
       if(result.handled){
         if(result.changed&&!saveLessonProgress(result.progress))return speak("Não foi possível registrar o padrão. Tente novamente.");
+        if(result.changed)world.respond(actor.id,result.ok);
         if(result.changed&&result.ok){const desk=world.layout.desk;player.rotation.y=Math.atan2(desk.x-player.position.x,desk.z-player.position.z);}
         return speak(result.message,result.completed?"success":result.ok?null:"blocked","Música Arcana visual · Lucien Bellamy");
       }
