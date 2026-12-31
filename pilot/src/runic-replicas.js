@@ -21,7 +21,16 @@ export function mountReplica(scene,parent,actor){
  function put(mesh,x,y,z,color,group){
   mesh.position.set(x,y,z);
   const rgb=Color3.FromHexString(color),v=[];
-  for(let i=0;i<mesh.getTotalVertices();i++)v.push(rgb.r,rgb.g,rgb.b,1);
+  // Local patina and warm edge highlights survive batching in vertex colors.
+  const pos=mesh.getVerticesData(VertexBuffer.PositionKind);
+  const metal=color===gold||color==="#925938";
+  for(let i=0;i<pos.length;i+=3){
+   const u=x+pos[i],h=y+pos[i+1],w=z+pos[i+2];
+   const grain=Math.sin(39*u+21*h+13*w)*Math.cos(17*h-11*u);
+   const tarnish=metal?Math.max(0,grain-.22)*.38:0;
+   const value=color===light?1:.92+.075*grain+.08*Math.tanh(pos[i+1]*11);
+   v.push(rgb.r*value*(1-tarnish),rgb.g*value,rgb.b*value+tarnish*.43,1);
+  }
   mesh.setVerticesData(VertexBuffer.ColorKind,v);group.push(mesh);return mesh;
  }
  function box(x,y,z,w,h,d,color,angle=0,g=fixed){
@@ -172,6 +181,34 @@ export function mountReplica(scene,parent,actor){
   }
  }
  const merge=parts=>{const m=Mesh.MergeMeshes(parts,true,true);m.parent=root;m.material=mat;m.isPickable=false;return m;};
+ // Distinct fittings share the existing two draw batches.
+ if(model===0||model===2){
+   const width=model===0?1.95:1.36;
+   for(let i=-4;i<=4;i++){
+     box(i*width*.092,.077,.33,.055,.055,.024,gold,Math.PI/4);
+     box(i*width*.092,.077,.348,.025,.025,.014,jade,Math.PI/4);
+   }
+ }else if(model===1){
+   for(let i=0;i<16;i++){
+     const a=(i+.5)*Math.PI/8;
+     put(MeshBuilder.CreateBox("engaste",{width:.047,height:.048,depth:.033},scene),
+       Math.sin(a)*.986,.08,Math.cos(a)*.986,i%4?gold:light,fixed).rotation.y=a;
+   }
+ }else if(model===4){
+   for(const side of [-1,1]){
+    box(.49*side,.155,0,.29,.03,.41,gold);
+    box(.49*side,.197,.102,.08,.08,.055,jade,Math.PI/4);
+   }
+ }else if(model===5){
+   box(-.149,.902,.402,.133,.056,.018,"#633d2a",0,moving);
+   box(-.149,.882,.418,.036,.043,.016,gold,0,moving);
+   box(0,1.347,.304,.191,.031,.155,"#453129",0,moving);
+ }else{
+   for(let i=0;i<12;i++){
+    const angle=i*Math.PI/6;
+    box(.418*Math.sin(angle),1.13+.418*Math.cos(angle),.259,.019,.037,.018,i%3?gold:light,-angle);
+   }
+ }
  merge(fixed);const pointer=merge(moving);
  let goal=0,progress=0;
  function pose(){
@@ -189,6 +226,8 @@ export function mountReplica(scene,parent,actor){
  const observer=scene.onBeforeRenderObservable.add(()=>{
   if(progress===goal)return;
   progress=Math.min(goal,progress+Math.min(.12,scene.getEngine().getDeltaTime()*.003));pose();
+  const pulse=progress===goal?0:Math.sin((progress%1)*Math.PI);
+  mat.emissiveColor.set(.19*pulse,.135*pulse,.055*pulse);
  });
  return {advance(){
    if(goal===progress)goal++;
