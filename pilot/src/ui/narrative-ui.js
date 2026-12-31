@@ -102,6 +102,7 @@ export function mountNarrativeUI({getView,campaignSession=null,canOpen,clearInpu
       ...(view.nightObserved?["Observação noturna: registrada"]:[]),
       ...(view.firstSeal?["Primeiro selo: aberto"]:[])
     ].join(" · ")));
+    records.append(node("p",view.runes.length+" / "+view.runeTarget+" runas efetivamente registradas"));
     for(const r of view.runes)records.append(node("p","✦ "+r.name+" · "+r.meaning+" · "+r.place));
     if(view.fieldNotes?.length){records.append(node("h3","Anotações opcionais"));for(const note of view.fieldNotes){records.append(node("p",note.title+" · "+note.place+" — "+note.detail));const figure=notebookEvidenceFigure(note,doc);if(figure)records.append(figure);}}
     if(view.botanyNotes?.length){

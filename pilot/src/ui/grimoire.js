@@ -221,10 +221,10 @@ export function mountGrimoire(dialog,{onLessonOpen=()=>{},onTemporusOpen,onSpell
     const identityLine=(houseName(state.selectedHouse)?"Casa "+state.selectedHouse:"Casa por escolher")+" · Dia "+cap(state.actionDay,1,9999);
     heading("A sua jornada",identityLine,"sun");
     const complete=lessons().filter(r=>r.record.completed).length;
-    stats([["Feitiços aprendidos",String(learnedNames().length),"wand"],["Aulas registradas",complete+" / "+LESSONS.length,"book"],["Descobertas",found().length+" / "+availableDiscoveries.length,"seal"]]);
+    stats([["Feitiços aprendidos",String(learnedNames().length),"wand"],["Aulas registradas",complete+" / "+LESSONS.length,"book"],["Descobertas",found().length+" / "+availableDiscoveries.length,"seal"],...(Number.isInteger(state.narrativeView?.runeTarget)?[["Runas",list(state.narrativeView.runes).length+" / "+state.narrativeView.runeTarget+" runas registradas","seal"]]:[])]);
     const next=section("Próximo passo");addEntry(next,{title:state.nextObjective?.title||"Explore a Academia",description:state.nextObjective?.detail||"",status:"available",badge:"Missão atual",icon:"quill",action:state.nextObjective?.action==="end-arrival"?onArrivalAgenda:undefined,actionLabel:"Abrir agenda Hoje"});
     const shelf=title=>{
-      const group=el("details","grim-shelf");group.open=true;
+      const group=el("details","grim-shelf");
       group.append(el("summary",null,title));panel.append(group);return group;
     };
     achievementCards(shelf("Conquistas e títulos"));
