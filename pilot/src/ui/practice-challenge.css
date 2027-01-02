@@ -1,0 +1,48 @@
+#practiceChallenge{box-sizing:border-box;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin:auto;overflow:auto;padding:16px;border:1px solid #d2ae70;border-radius:14px;background:#142a38;color:#f5e6c4;box-shadow:0 10px 44px #0009;font:500 15px/1.35 system-ui,sans-serif;--spell-color:#9de0c6}
+#practiceChallenge::backdrop{background:rgba(6,14,20,.4)}
+#practiceChallenge header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+#practiceChallenge h2{font:700 19px/1.2 Georgia,serif;margin:2px 0}
+#practiceChallenge .practice-kicker{display:block;text-transform:uppercase;letter-spacing:.1em;font-size:10px;color:var(--spell-color);font-weight:700}
+#practiceChallenge .practice-object{margin:4px 0 10px;color:#c6d5dd;font-size:13px}
+#practiceChallenge .practice-steps{display:flex;gap:8px;margin:6px 0 10px;color:#b5c6cc}
+#practiceChallenge .practice-steps span{flex:1;padding:5px 10px;border:1px solid #667881;border-radius:6px;text-align:center;font-size:12px}
+#practiceChallenge .practice-steps .practice-active{border-color:var(--spell-color);color:var(--spell-color);background:#243e4b}
+#practiceChallenge .practice-steps .practice-done{border-color:#89bd9e;color:#b9e9c7}
+#practiceChallengeInstruction{margin:9px 0}
+#practiceChallenge label{display:block;font-size:12px;color:#c6d5dd}
+#practiceChallenge section[hidden]{display:none}
+#practiceChallenge .practice-range{display:block;appearance:none;-webkit-appearance:none;width:100%;height:28px;box-sizing:border-box;margin:10px 0 4px;background:linear-gradient(to right,#263e50 0 var(--band-start),#92d3b0 var(--band-start) var(--band-end),#263e50 var(--band-end) 100%);border:1px solid #829aa4;border-radius:8px;touch-action:pan-y}
+#practiceChallenge .practice-range::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:24px;height:36px;border:2px solid #fff1ce;border-radius:6px;background:var(--spell-color);box-shadow:0 2px 4px #0009}
+#practiceChallenge .practice-range::-moz-range-thumb{width:22px;height:32px;border:2px solid #fff1ce;border-radius:6px;background:var(--spell-color);box-shadow:0 2px 4px #0009}
+#practiceChallenge .practice-meter{position:relative;height:29px;margin:14px 0 4px;border:1px solid #829aa4;border-radius:8px;background:#263e50;overflow:hidden;--energy:0%}
+#practiceChallenge .practice-meter span{position:absolute;top:0;bottom:0;display:block}
+#practiceChallenge .practice-meter-fill{left:0;width:var(--energy);background:var(--spell-color);opacity:.8}
+#practiceChallenge .practice-meter-zone{left:var(--band-start);right:calc(100% - var(--band-end));border-left:2px solid #b5e3bc;border-right:2px solid #b5e3bc;background:repeating-linear-gradient(135deg,#a4e6bf70 0,#a4e6bf70 5px,#a4e6bf20 5px,#a4e6bf20 10px)}
+#practiceChallenge .practice-meter-needle{left:clamp(0px,calc(var(--energy) - 1px),calc(100% - 2px));width:3px;background:#fff1ce;box-shadow:0 0 4px #fff}
+#practiceChallenge .practice-detail{font-size:12px;color:#b4c9d2;margin:8px 0}
+#practiceChallenge button{font:700 14px system-ui,sans-serif;cursor:pointer;min-height:44px;border:1px solid #cfad76;border-radius:8px;padding:8px 12px}
+#practiceChallenge button:focus-visible,#practiceChallenge input:focus-visible{outline:2px solid #fff1ce;outline-offset:3px}
+#practiceChallenge .practice-primary{display:block;width:100%;background:#254457;color:#fcf0d5}
+#practiceChallenge .practice-secondary{background:#172d3b;color:#e9d6b5}
+#practiceHold{touch-action:none;user-select:none;-webkit-user-select:none}
+#practiceHold[data-holding="true"]{background:#3f645a;color:#fff}
+#practiceChallenge .practice-feedback{margin:8px 0 0;min-height:1.2em;font-size:13px;color:#bddecf}
+#practiceChallenge .practice-feedback[data-tone="blocked"]{color:#fac9a4}
+@media(max-height:420px){#practiceChallenge{padding:11px;max-height:calc(100dvh - 18px);width:min(660px,calc(100vw - 32px))}#practiceChallenge header{margin-bottom:3px}#practiceChallenge .practice-steps{margin:4px 0}#practiceChallenge .practice-object,#practiceChallengeInstruction{margin:4px 0}#practiceChallenge .practice-detail{margin:4px 0}#practiceChallenge .practice-feedback{margin-top:4px}}
+#practiceChallenge[data-mode="translation"] #practiceMotion{background:linear-gradient(to right,#273e54 0 var(--band-start),#b9a7e4 var(--band-start) var(--band-end),#273e54 var(--band-end) 100%);border-bottom:4px solid #977ab8}
+#practiceChallenge[data-mode="charge"] .practice-meter-fill{background:repeating-linear-gradient(0deg,#78c8e7 0,#78c8e7 5px,#68b6d8 5px,#68b6d8 8px)}
+
+#practiceChallenge[data-spell="flamma_minor"] .practice-meter-fill{background:#f0a05b}
+#practiceChallenge[data-spell="flamma_minor"] .practice-meter-zone{border-color:#ffcc91;background:repeating-linear-gradient(135deg,#ffcb8d80 0,#ffcb8d80 5px,#ffcb8d20 5px,#ffcb8d20 10px)}
+
+#practiceChallenge .practice-height-preview{position:relative;height:76px;width:min(100%,200px);margin:4px auto;border-bottom:5px solid #a48b64;border-left:2px solid #a48b64;border-right:2px solid #a48b64;background:#18313b;border-radius:5px} #practiceChallenge .practice-height-preview i{position:absolute;left:8%;right:8%;bottom:56%;border-top:2px dashed #b1efd6} #practiceChallenge .practice-height-preview b{position:absolute;left:43%;width:14%;height:10px;background:#b1efd6;border:1px solid #eef7db;box-shadow:0 0 7px #b1efd688;border-radius:4px} #practiceChallenge .practice-height-preview[hidden]{display:none!important}
+
+#practiceChallenge .practice-shape-preview{position:relative;height:70px;width:90px;margin:4px auto;border-radius:6px;background:#18313b} #practiceChallenge .practice-shape-preview i,#practiceChallenge .practice-shape-preview b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;box-sizing:border-box} #practiceChallenge .practice-shape-preview i{width:53px;height:53px;border:2px dashed #e5d7ad;z-index:1} #practiceChallenge .practice-shape-preview b{background:#eea9ca66;border:2px solid #eea9ca} #practiceChallenge .practice-shape-preview[hidden]{display:none!important}
+
+#practiceChallenge[data-mode="shield"] .practice-meter-zone{background:#68b8f373;border-color:#98d5ff} #practiceChallenge[data-mode="shield"] .practice-meter-fill{background:#6488b0} #practiceChallenge[data-mode="shield"] .practice-primary[data-holding="true"]{background:#68b8f3;color:#142737}
+
+#practiceChallenge #practiceNodeGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:7px 0} #practiceChallenge .practice-node{min-height:49px;border:1px solid #89a6b3;background:linear-gradient(135deg,#2b4351,#16303d);color:#dfedf1;border-radius:9px;font:700 32px Georgia;cursor:pointer} #practiceChallenge .practice-node:disabled{opacity:.25;background:#24414b;cursor:default} #practiceChallenge #practiceReference{font-size:16px;color:#f0e4b9;font-weight:700;text-align:center}
+
+#practiceChallenge #practiceSlotGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:5px 0} #practiceChallenge .repair-piece,#practiceChallenge .repair-slot{min-height:55px;display:grid;place-items:center;touch-action:none;user-select:none;cursor:grab} #practiceChallenge .repair-piece[aria-pressed="true"],#practiceChallenge .repair-dragging{outline:2px solid #f0dc9b} #practiceChallenge .repair-slot{border:1px dashed #c7ac77;background:#192e3a;border-radius:9px;cursor:pointer} #practiceChallenge .fragment-shape{display:block;width:37px;height:37px;background:linear-gradient(135deg,#f1dca0,#967747);pointer-events:none} #practiceChallenge [data-shape="triangular"] .fragment-shape{clip-path:polygon(50% 0,100% 100%,0 100%)} #practiceChallenge [data-shape="curvo"] .fragment-shape{border-radius:50% 50% 0 0;clip-path:polygon(0 100%,0 50%,10% 25%,25% 8%,50% 0,75% 8%,90% 25%,100% 50%,100% 100%)} #practiceChallenge [data-shape="dentado"] .fragment-shape{clip-path:polygon(0 0,100% 0,100% 100%,45% 100%,45% 58%,0 58%)} #practiceChallenge .repair-slot:not([data-occupied="true"]) .fragment-shape{background:#536775;opacity:.75} #practiceChallenge .repair-slot[data-occupied="true"]{border:1px solid #d7c18d;opacity:.83} #practiceChallenge #practiceReference{font-size:14px;text-align:center;color:#f1dca0}
+
+#practiceChallenge .repair-piece{position:relative} #practiceChallenge .repair-dragging{z-index:3;cursor:grabbing;box-shadow:0 6px 15px #0007;transition:none!important}

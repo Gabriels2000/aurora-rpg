@@ -1,0 +1,3465 @@
+{
+  "version": 1,
+  "source": "pre-Lote 7 academic plans, original authorized Year 1 fixture",
+  "story": {
+    "version": 1,
+    "questStep": 6,
+    "selectedHouse": "Aurora",
+    "spellUnlocked": true,
+    "litLanterns": [
+      "lantern1",
+      "lantern2",
+      "lantern3"
+    ],
+    "registration": 5,
+    "actionDay": 2,
+    "actionBlockIndex": 0,
+    "arrivalDayClosed": true,
+    "academicAccess": {
+      "version": 1,
+      "events": [
+        "orientation-first-year",
+        "coordination-service-routes",
+        "defense-orientation",
+        "botany-orientation",
+        "library-guidance",
+        "runes-guidance",
+        "south-tower-base",
+        "north-tower-base"
+      ],
+      "permanent": [
+        "academic-basement",
+        "academic-clock-tower",
+        "academic-floor-2",
+        "academic-floor-3",
+        "academic-floor-4",
+        "academic-floor-5",
+        "academic-floor-6",
+        "academic-floor-7",
+        "academic-floor-8",
+        "academic-library-mezzanine",
+        "academic-north-tower",
+        "academic-south-tower",
+        "atelie_de_runas_e_artes",
+        "base_acesso_torre_sul",
+        "base_torre_norte",
+        "base_torre_sul",
+        "biblioteca_central",
+        "coordenacao_academica",
+        "cozinha_central_do_castelo",
+        "enfermaria",
+        "grande_salao_e_refeitorio",
+        "laboratorio_de_pocoes",
+        "mezanino_leitura",
+        "observatorio_da_torre_norte",
+        "orientacao_academica",
+        "patio_de_treinamento",
+        "sala_de_defesa",
+        "sala_de_defesa_teorica",
+        "sala_de_demonstracoes",
+        "sala_de_estudo_silencioso",
+        "sala_de_magia_i",
+        "sala_de_pratica_supervisionada",
+        "subsolo_autorizado",
+        "vestibulo_relogio"
+      ]
+    }
+  },
+  "wallet": {
+    "version": 1,
+    "studentCoins": 8,
+    "cutsceneCompleted": true,
+    "inventory": []
+  },
+  "sectors": [
+    {
+      "id": "academic-floor-2",
+      "bounds": {
+        "minX": -21,
+        "maxX": 21,
+        "minZ": -47,
+        "maxZ": 8.15
+      },
+      "walkable": [
+        {
+          "minX": -4.55,
+          "maxX": 4.55,
+          "minZ": -29.25,
+          "maxZ": 7.6
+        },
+        {
+          "minX": -20.4,
+          "maxX": -3.05,
+          "minZ": -15.2,
+          "maxZ": -2
+        },
+        {
+          "minX": 3.05,
+          "maxX": 20.4,
+          "minZ": -15.2,
+          "maxZ": -2
+        },
+        {
+          "minX": -20.4,
+          "maxX": -3.05,
+          "minZ": -28.4,
+          "maxZ": -15.2
+        },
+        {
+          "minX": 3.05,
+          "maxX": 20.4,
+          "minZ": -28.4,
+          "maxZ": -15.2
+        },
+        {
+          "minX": -20.4,
+          "maxX": 20.4,
+          "minZ": -46.4,
+          "maxZ": -27.549999999999997
+        }
+      ],
+      "obstacles": [
+        {
+          "minX": -4.07,
+          "maxX": -3.73,
+          "minZ": -2,
+          "maxZ": 1,
+          "id": "wall"
+        },
+        {
+          "minX": 3.73,
+          "maxX": 4.07,
+          "minZ": -2,
+          "maxZ": 1,
+          "id": "wall"
+        },
+        {
+          "minX": -4.075,
+          "maxX": 4.075,
+          "minZ": 7.59,
+          "maxZ": 7.91,
+          "id": "wall"
+        },
+        {
+          "minX": -20.57,
+          "maxX": -20.229999999999997,
+          "minZ": -15.2,
+          "maxZ": -2,
+          "id": "wall"
+        },
+        {
+          "minX": -20.57,
+          "maxX": -3.7299999999999986,
+          "minZ": -15.37,
+          "maxZ": -15.03,
+          "id": "wall"
+        },
+        {
+          "minX": -20.57,
+          "maxX": -3.7299999999999986,
+          "minZ": -2.17,
+          "maxZ": -1.83,
+          "id": "wall"
+        },
+        {
+          "minX": -4.08,
+          "maxX": -3.7199999999999998,
+          "minZ": -15.2,
+          "maxZ": -10.125,
+          "id": "wall"
+        },
+        {
+          "minX": -4.08,
+          "maxX": -3.7199999999999998,
+          "minZ": -7.074999999999999,
+          "maxZ": -2,
+          "id": "wall"
+        },
+        {
+          "minX": -18.02,
+          "maxX": -15.52,
+          "minZ": -12.335999999999999,
+          "maxZ": -10.936,
+          "id": "desk-orientacao_academica"
+        },
+        {
+          "minX": -18.02,
+          "maxX": -15.52,
+          "minZ": -6.132000000000001,
+          "maxZ": -4.732,
+          "id": "desk-orientacao_academica"
+        },
+        {
+          "minX": -8.779999999999998,
+          "maxX": -6.2799999999999985,
+          "minZ": -12.335999999999999,
+          "maxZ": -10.936,
+          "id": "desk-orientacao_academica"
+        },
+        {
+          "minX": -8.779999999999998,
+          "maxX": -6.2799999999999985,
+          "minZ": -6.132000000000001,
+          "maxZ": -4.732,
+          "id": "desk-orientacao_academica"
+        },
+        {
+          "minX": -17.87,
+          "maxX": -15.67,
+          "minZ": -14.375,
+          "maxZ": -13.825,
+          "id": "shelf-orientacao_academica"
+        },
+        {
+          "minX": -8.829999999999998,
+          "maxX": -6.229999999999999,
+          "minZ": -14.24,
+          "maxZ": -13.959999999999999,
+          "id": "board-orientacao_academica"
+        },
+        {
+          "minX": 20.229999999999997,
+          "maxX": 20.57,
+          "minZ": -15.2,
+          "maxZ": -2,
+          "id": "wall"
+        },
+        {
+          "minX": 3.7299999999999986,
+          "maxX": 20.57,
+          "minZ": -15.37,
+          "maxZ": -15.03,
+          "id": "wall"
+        },
+        {
+          "minX": 3.7299999999999986,
+          "maxX": 20.57,
+          "minZ": -2.17,
+          "maxZ": -1.83,
+          "id": "wall"
+        },
+        {
+          "minX": 3.7199999999999998,
+          "maxX": 4.08,
+          "minZ": -15.2,
+          "maxZ": -10.125,
+          "id": "wall"
+        },
+        {
+          "minX": 3.7199999999999998,
+          "maxX": 4.08,
+          "minZ": -7.074999999999999,
+          "maxZ": -2,
+          "id": "wall"
+        },
+        {
+          "minX": 3.69,
+          "maxX": 4.11,
+          "minZ": -10.125,
+          "maxZ": -7.074999999999999,
+          "id": "locked-sala_dos_professores"
+        },
+        {
+          "minX": 6.2799999999999985,
+          "maxX": 8.779999999999998,
+          "minZ": -12.335999999999999,
+          "maxZ": -10.936,
+          "id": "desk-sala_dos_professores"
+        },
+        {
+          "minX": 6.2799999999999985,
+          "maxX": 8.779999999999998,
+          "minZ": -6.132000000000001,
+          "maxZ": -4.732,
+          "id": "desk-sala_dos_professores"
+        },
+        {
+          "minX": 15.52,
+          "maxX": 18.02,
+          "minZ": -12.335999999999999,
+          "maxZ": -10.936,
+          "id": "desk-sala_dos_professores"
+        },
+        {
+          "minX": 15.52,
+          "maxX": 18.02,
+          "minZ": -6.132000000000001,
+          "maxZ": -4.732,
+          "id": "desk-sala_dos_professores"
+        },
+        {
+          "minX": 6.429999999999998,
+          "maxX": 8.629999999999999,
+          "minZ": -14.375,
+          "maxZ": -13.825,
+          "id": "shelf-sala_dos_professores"
+        },
+        {
+          "minX": 15.469999999999999,
+          "maxX": 18.07,
+          "minZ": -14.24,
+          "maxZ": -13.959999999999999,
+          "id": "board-sala_dos_professores"
+        },
+        {
+          "minX": -20.57,
+          "maxX": -20.229999999999997,
+          "minZ": -28.4,
+          "maxZ": -15.199999999999998,
+          "id": "wall"
+        },
+        {
+          "minX": -20.57,
+          "maxX": -3.7299999999999986,
+          "minZ": -28.57,
+          "maxZ": -28.229999999999997,
+          "id": "wall"
+        },
+        {
+          "minX": -4.08,
+          "maxX": -3.7199999999999998,
+          "minZ": -28.4,
+          "maxZ": -23.324999999999996,
+          "id": "wall"
+        },
+        {
+          "minX": -4.08,
+          "maxX": -3.7199999999999998,
+          "minZ": -20.275,
+          "maxZ": -15.199999999999998,
+          "id": "wall"
+        },
+        {
+          "minX": -17.62,
+          "maxX": -15.92,
+          "minZ": -26.292999999999996,
+          "maxZ": -23.642999999999997,
+          "id": "bed-enfermaria"
+        },
+        {
+          "minX": -17.62,
+          "maxX": -15.92,
+          "minZ": -19.956999999999997,
+          "maxZ": -17.307,
+          "id": "bed-enfermaria"
+        },
+        {
+          "minX": -8.379999999999999,
+          "maxX": -6.679999999999999,
+          "minZ": -26.292999999999996,
+          "maxZ": -23.642999999999997,
+          "id": "bed-enfermaria"
+        },
+        {
+          "minX": -8.379999999999999,
+          "maxX": -6.679999999999999,
+          "minZ": -19.956999999999997,
+          "maxZ": -17.307,
+          "id": "bed-enfermaria"
+        },
+        {
+          "minX": -13.399999999999999,
+          "maxX": -10.899999999999999,
+          "minZ": -27.674999999999997,
+          "maxZ": -26.924999999999997,
+          "id": "cabinet-enfermaria"
+        },
+        {
+          "minX": 20.229999999999997,
+          "maxX": 20.57,
+          "minZ": -28.4,
+          "maxZ": -15.199999999999998,
+          "id": "wall"
+        },
+        {
+          "minX": 3.7299999999999986,
+          "maxX": 20.57,
+          "minZ": -28.57,
+          "maxZ": -28.229999999999997,
+          "id": "wall"
+        },
+        {
+          "minX": 3.7199999999999998,
+          "maxX": 4.08,
+          "minZ": -28.4,
+          "maxZ": -23.324999999999996,
+          "id": "wall"
+        },
+        {
+          "minX": 3.7199999999999998,
+          "maxX": 4.08,
+          "minZ": -20.275,
+          "maxZ": -15.199999999999998,
+          "id": "wall"
+        },
+        {
+          "minX": 6.2799999999999985,
+          "maxX": 8.779999999999998,
+          "minZ": -25.535999999999998,
+          "maxZ": -24.136,
+          "id": "desk-coordenacao_academica"
+        },
+        {
+          "minX": 6.2799999999999985,
+          "maxX": 8.779999999999998,
+          "minZ": -19.331999999999997,
+          "maxZ": -17.932,
+          "id": "desk-coordenacao_academica"
+        },
+        {
+          "minX": 15.52,
+          "maxX": 18.02,
+          "minZ": -25.535999999999998,
+          "maxZ": -24.136,
+          "id": "desk-coordenacao_academica"
+        },
+        {
+          "minX": 15.52,
+          "maxX": 18.02,
+          "minZ": -19.331999999999997,
+          "maxZ": -17.932,
+          "id": "desk-coordenacao_academica"
+        },
+        {
+          "minX": 6.429999999999998,
+          "maxX": 8.629999999999999,
+          "minZ": -27.574999999999996,
+          "maxZ": -27.025,
+          "id": "shelf-coordenacao_academica"
+        },
+        {
+          "minX": 15.469999999999999,
+          "maxX": 18.07,
+          "minZ": -27.439999999999998,
+          "maxZ": -27.159999999999997,
+          "id": "board-coordenacao_academica"
+        },
+        {
+          "minX": -20.57,
+          "maxX": -20.229999999999997,
+          "minZ": -46.4,
+          "maxZ": -28.4,
+          "id": "wall"
+        },
+        {
+          "minX": 20.229999999999997,
+          "maxX": 20.57,
+          "minZ": -46.4,
+          "maxZ": -28.4,
+          "id": "wall"
+        },
+        {
+          "minX": -20.57,
+          "maxX": 20.57,
+          "minZ": -46.57,
+          "maxZ": -46.23,
+          "id": "wall"
+        },
+        {
+          "minX": -20.4,
+          "maxX": -2.8000000000000007,
+          "minZ": -28.58,
+          "maxZ": -28.22,
+          "id": "wall"
+        },
+        {
+          "minX": 2.8000000000000007,
+          "maxX": 20.4,
+          "minZ": -28.58,
+          "maxZ": -28.22,
+          "id": "wall"
+        },
+        {
+          "minX": -8.168999999999999,
+          "maxX": -6.518999999999999,
+          "minZ": -42.98,
+          "maxZ": -31.82,
+          "id": "banquet-grande_salao_e_refeitorio"
+        },
+        {
+          "minX": -15.512999999999998,
+          "maxX": -13.863,
+          "minZ": -42.98,
+          "maxZ": -31.82,
+          "id": "banquet-grande_salao_e_refeitorio"
+        },
+        {
+          "minX": 6.518999999999999,
+          "maxX": 8.168999999999999,
+          "minZ": -42.98,
+          "maxZ": -31.82,
+          "id": "banquet-grande_salao_e_refeitorio"
+        },
+        {
+          "minX": 13.863,
+          "maxX": 15.512999999999998,
+          "minZ": -42.98,
+          "maxZ": -31.82,
+          "id": "banquet-grande_salao_e_refeitorio"
+        },
+        {
+          "minX": -6.5,
+          "maxX": 6.5,
+          "minZ": -46.025,
+          "maxZ": -44.574999999999996,
+          "id": "dais-grande_salao_e_refeitorio"
+        }
+      ],
+      "rooms": [
+        {
+          "id": "orientacao_academica",
+          "label": "Orientação Acadêmica",
+          "kind": "guidance",
+          "year": 1,
+          "side": -1,
+          "wide": false,
+          "minX": -20.4,
+          "maxX": -3.9,
+          "minZ": -15.2,
+          "maxZ": -2,
+          "x": -12.149999999999999,
+          "z": -8.6,
+          "locked": false
+        },
+        {
+          "id": "sala_dos_professores",
+          "label": "Sala dos Professores",
+          "kind": "staff",
+          "year": 1,
+          "permission": true,
+          "side": 1,
+          "wide": false,
+          "minX": 3.9,
+          "maxX": 20.4,
+          "minZ": -15.2,
+          "maxZ": -2,
+          "x": 12.149999999999999,
+          "z": -8.6,
+          "locked": true
+        },
+        {
+          "id": "enfermaria",
+          "label": "Enfermaria",
+          "kind": "health",
+          "year": 1,
+          "side": -1,
+          "wide": false,
+          "minX": -20.4,
+          "maxX": -3.9,
+          "minZ": -28.4,
+          "maxZ": -15.2,
+          "x": -12.149999999999999,
+          "z": -21.799999999999997,
+          "locked": false
+        },
+        {
+          "id": "coordenacao_academica",
+          "label": "Coordenação Acadêmica",
+          "kind": "guidance",
+          "year": 1,
+          "side": 1,
+          "wide": false,
+          "minX": 3.9,
+          "maxX": 20.4,
+          "minZ": -28.4,
+          "maxZ": -15.2,
+          "x": 12.149999999999999,
+          "z": -21.799999999999997,
+          "locked": false
+        },
+        {
+          "id": "grande_salao_e_refeitorio",
+          "label": "Grande Salão e Refeitório",
+          "kind": "banquet",
+          "year": 1,
+          "wide": true,
+          "side": 0,
+          "minX": -20.4,
+          "maxX": 20.4,
+          "minZ": -46.4,
+          "maxZ": -28.4,
+          "x": 0,
+          "z": -37.4,
+          "locked": false
+        }
+      ],
+      "props": [
+        {
+          "kind": "desk",
+          "x": -16.77,
+          "z": -11.636,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "desk",
+          "x": -16.77,
+          "z": -5.432,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "desk",
+          "x": -7.5299999999999985,
+          "z": -11.636,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "desk",
+          "x": -7.5299999999999985,
+          "z": -5.432,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "shelf",
+          "x": -16.77,
+          "z": -14.1,
+          "w": 2.2,
+          "d": 0.55,
+          "h": 1.9,
+          "solid": true
+        },
+        {
+          "kind": "board",
+          "x": -7.5299999999999985,
+          "z": -14.1,
+          "w": 2.6,
+          "d": 0.28,
+          "h": 1.8,
+          "solid": true
+        },
+        {
+          "kind": "desk",
+          "x": 7.5299999999999985,
+          "z": -11.636,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "desk",
+          "x": 7.5299999999999985,
+          "z": -5.432,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "desk",
+          "x": 16.77,
+          "z": -11.636,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "desk",
+          "x": 16.77,
+          "z": -5.432,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "shelf",
+          "x": 7.5299999999999985,
+          "z": -14.1,
+          "w": 2.2,
+          "d": 0.55,
+          "h": 1.9,
+          "solid": true
+        },
+        {
+          "kind": "board",
+          "x": 16.77,
+          "z": -14.1,
+          "w": 2.6,
+          "d": 0.28,
+          "h": 1.8,
+          "solid": true
+        },
+        {
+          "kind": "bed",
+          "x": -16.77,
+          "z": -24.967999999999996,
+          "w": 1.7,
+          "d": 2.65,
+          "h": 0.52,
+          "solid": true
+        },
+        {
+          "kind": "bed",
+          "x": -16.77,
+          "z": -18.631999999999998,
+          "w": 1.7,
+          "d": 2.65,
+          "h": 0.52,
+          "solid": true
+        },
+        {
+          "kind": "bed",
+          "x": -7.5299999999999985,
+          "z": -24.967999999999996,
+          "w": 1.7,
+          "d": 2.65,
+          "h": 0.52,
+          "solid": true
+        },
+        {
+          "kind": "bed",
+          "x": -7.5299999999999985,
+          "z": -18.631999999999998,
+          "w": 1.7,
+          "d": 2.65,
+          "h": 0.52,
+          "solid": true
+        },
+        {
+          "kind": "cabinet",
+          "x": -12.149999999999999,
+          "z": -27.299999999999997,
+          "w": 2.5,
+          "d": 0.75,
+          "h": 1.75,
+          "solid": true
+        },
+        {
+          "kind": "desk",
+          "x": 7.5299999999999985,
+          "z": -24.836,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "desk",
+          "x": 7.5299999999999985,
+          "z": -18.631999999999998,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "desk",
+          "x": 16.77,
+          "z": -24.836,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "desk",
+          "x": 16.77,
+          "z": -18.631999999999998,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "shelf",
+          "x": 7.5299999999999985,
+          "z": -27.299999999999997,
+          "w": 2.2,
+          "d": 0.55,
+          "h": 1.9,
+          "solid": true
+        },
+        {
+          "kind": "board",
+          "x": 16.77,
+          "z": -27.299999999999997,
+          "w": 2.6,
+          "d": 0.28,
+          "h": 1.8,
+          "solid": true
+        },
+        {
+          "kind": "banquet",
+          "x": -7.343999999999999,
+          "z": -37.4,
+          "w": 1.65,
+          "d": 11.16,
+          "h": 0.84,
+          "solid": true
+        },
+        {
+          "kind": "banquet",
+          "x": -14.687999999999999,
+          "z": -37.4,
+          "w": 1.65,
+          "d": 11.16,
+          "h": 0.84,
+          "solid": true
+        },
+        {
+          "kind": "banquet",
+          "x": 7.343999999999999,
+          "z": -37.4,
+          "w": 1.65,
+          "d": 11.16,
+          "h": 0.84,
+          "solid": true
+        },
+        {
+          "kind": "banquet",
+          "x": 14.687999999999999,
+          "z": -37.4,
+          "w": 1.65,
+          "d": 11.16,
+          "h": 0.84,
+          "solid": true
+        },
+        {
+          "kind": "dais",
+          "x": 0,
+          "z": -45.3,
+          "w": 13,
+          "d": 1.45,
+          "h": 0.68,
+          "solid": true
+        }
+      ],
+      "doors": [
+        {
+          "roomId": "orientacao_academica",
+          "locked": false,
+          "axis": "x",
+          "x": -3.9,
+          "z": -8.6,
+          "width": 3.05
+        },
+        {
+          "roomId": "sala_dos_professores",
+          "locked": true,
+          "axis": "x",
+          "x": 3.9,
+          "z": -8.6,
+          "width": 3.05
+        },
+        {
+          "roomId": "enfermaria",
+          "locked": false,
+          "axis": "x",
+          "x": -3.9,
+          "z": -21.799999999999997,
+          "width": 3.05
+        },
+        {
+          "roomId": "coordenacao_academica",
+          "locked": false,
+          "axis": "x",
+          "x": 3.9,
+          "z": -21.799999999999997,
+          "width": 3.05
+        },
+        {
+          "roomId": "grande_salao_e_refeitorio",
+          "locked": false,
+          "axis": "z",
+          "x": 0,
+          "z": -28.4,
+          "width": 5.6
+        }
+      ],
+      "actors": [
+        {
+          "id": "academic-stairs",
+          "label": "Escadaria principal",
+          "x": 0,
+          "z": 6.7,
+          "radius": 1.9,
+          "kind": "stairs",
+          "message": "Escadaria · circulação"
+        },
+        {
+          "id": "academic-return",
+          "label": "Voltar ao térreo",
+          "x": -2.25,
+          "z": 5.6,
+          "radius": 1.35,
+          "kind": "return",
+          "destination": "hall"
+        },
+        {
+          "id": "academic-up",
+          "label": "Outros andares",
+          "x": 2.25,
+          "z": 5.6,
+          "radius": 1.35,
+          "kind": "stairs"
+        },
+        {
+          "id": "academic-door-orientacao_academica",
+          "label": "Orientação Acadêmica",
+          "x": -2.7,
+          "z": -8.6,
+          "radius": 1.65,
+          "kind": "door",
+          "roomId": "orientacao_academica",
+          "locked": false,
+          "message": "Entrada de Orientação Acadêmica"
+        },
+        {
+          "id": "academic-info-orientacao_academica",
+          "label": "Orientação Acadêmica",
+          "x": -12.149999999999999,
+          "z": -8.6,
+          "radius": 1.9,
+          "kind": "info",
+          "roomId": "orientacao_academica",
+          "message": "A orientação acadêmica reúne avisos, responsáveis e registros do estudante. Fale com a equipe quando as atividades escolares estiverem disponíveis."
+        },
+        {
+          "id": "academic-door-sala_dos_professores",
+          "label": "Sala dos Professores",
+          "x": 2.7,
+          "z": -8.6,
+          "radius": 1.65,
+          "kind": "door",
+          "roomId": "sala_dos_professores",
+          "locked": true,
+          "message": "Acesso condicionado à autorização de um responsável."
+        },
+        {
+          "id": "academic-door-enfermaria",
+          "label": "Enfermaria",
+          "x": -2.7,
+          "z": -21.799999999999997,
+          "radius": 1.65,
+          "kind": "door",
+          "roomId": "enfermaria",
+          "locked": false,
+          "message": "Entrada de Enfermaria"
+        },
+        {
+          "id": "academic-info-enfermaria",
+          "label": "Enfermaria",
+          "x": -12.149999999999999,
+          "z": -21.799999999999997,
+          "radius": 1.9,
+          "kind": "info",
+          "roomId": "enfermaria",
+          "message": "Enfermaria • Leitos e materiais de apoio. Nenhum procedimento está disponível nesta etapa."
+        },
+        {
+          "id": "academic-door-coordenacao_academica",
+          "label": "Coordenação Acadêmica",
+          "x": 2.7,
+          "z": -21.799999999999997,
+          "radius": 1.65,
+          "kind": "door",
+          "roomId": "coordenacao_academica",
+          "locked": false,
+          "message": "Entrada de Coordenação Acadêmica"
+        },
+        {
+          "id": "academic-info-coordenacao_academica",
+          "label": "Coordenação Acadêmica",
+          "x": 12.149999999999999,
+          "z": -21.799999999999997,
+          "radius": 1.9,
+          "kind": "info",
+          "roomId": "coordenacao_academica",
+          "message": "A orientação acadêmica reúne avisos, responsáveis e registros do estudante. Fale com a equipe quando as atividades escolares estiverem disponíveis."
+        },
+        {
+          "id": "academic-door-grande_salao_e_refeitorio",
+          "label": "Grande Salão e Refeitório",
+          "x": 0,
+          "z": -27.15,
+          "radius": 1.65,
+          "kind": "door",
+          "roomId": "grande_salao_e_refeitorio",
+          "locked": false,
+          "message": "Entrada de Grande Salão e Refeitório"
+        },
+        {
+          "id": "academic-info-grande_salao_e_refeitorio",
+          "label": "Grande Salão e Refeitório",
+          "x": 0,
+          "z": -37.4,
+          "radius": 1.9,
+          "kind": "info",
+          "roomId": "grande_salao_e_refeitorio",
+          "message": "O grande salão serve às refeições e aos atos coletivos das casas. As mesas e o caminho central permanecem livres para circulação."
+        }
+      ],
+      "anchors": {
+        "entrance": {
+          "id": "entrance",
+          "x": 0,
+          "z": 5.9
+        },
+        "academic-stairs": {
+          "id": "academic-stairs",
+          "label": "Escadaria principal",
+          "x": 0,
+          "z": 6.7,
+          "radius": 1.9,
+          "kind": "stairs",
+          "message": "Escadaria · circulação"
+        },
+        "academic-return": {
+          "id": "academic-return",
+          "label": "Voltar ao térreo",
+          "x": -2.25,
+          "z": 5.6,
+          "radius": 1.35,
+          "kind": "return",
+          "destination": "hall"
+        },
+        "academic-up": {
+          "id": "academic-up",
+          "label": "Outros andares",
+          "x": 2.25,
+          "z": 5.6,
+          "radius": 1.35,
+          "kind": "stairs"
+        },
+        "academic-door-orientacao_academica": {
+          "id": "academic-door-orientacao_academica",
+          "label": "Orientação Acadêmica",
+          "x": -2.7,
+          "z": -8.6,
+          "radius": 1.65,
+          "kind": "door",
+          "roomId": "orientacao_academica",
+          "locked": false,
+          "message": "Entrada de Orientação Acadêmica"
+        },
+        "academic-info-orientacao_academica": {
+          "id": "academic-info-orientacao_academica",
+          "label": "Orientação Acadêmica",
+          "x": -12.149999999999999,
+          "z": -8.6,
+          "radius": 1.9,
+          "kind": "info",
+          "roomId": "orientacao_academica",
+          "message": "A orientação acadêmica reúne avisos, responsáveis e registros do estudante. Fale com a equipe quando as atividades escolares estiverem disponíveis."
+        },
+        "academic-door-sala_dos_professores": {
+          "id": "academic-door-sala_dos_professores",
+          "label": "Sala dos Professores",
+          "x": 2.7,
+          "z": -8.6,
+          "radius": 1.65,
+          "kind": "door",
+          "roomId": "sala_dos_professores",
+          "locked": true,
+          "message": "Acesso condicionado à autorização de um responsável."
+        },
+        "academic-door-enfermaria": {
+          "id": "academic-door-enfermaria",
+          "label": "Enfermaria",
+          "x": -2.7,
+          "z": -21.799999999999997,
+          "radius": 1.65,
+          "kind": "door",
+          "roomId": "enfermaria",
+          "locked": false,
+          "message": "Entrada de Enfermaria"
+        },
+        "academic-info-enfermaria": {
+          "id": "academic-info-enfermaria",
+          "label": "Enfermaria",
+          "x": -12.149999999999999,
+          "z": -21.799999999999997,
+          "radius": 1.9,
+          "kind": "info",
+          "roomId": "enfermaria",
+          "message": "Enfermaria • Leitos e materiais de apoio. Nenhum procedimento está disponível nesta etapa."
+        },
+        "academic-door-coordenacao_academica": {
+          "id": "academic-door-coordenacao_academica",
+          "label": "Coordenação Acadêmica",
+          "x": 2.7,
+          "z": -21.799999999999997,
+          "radius": 1.65,
+          "kind": "door",
+          "roomId": "coordenacao_academica",
+          "locked": false,
+          "message": "Entrada de Coordenação Acadêmica"
+        },
+        "academic-info-coordenacao_academica": {
+          "id": "academic-info-coordenacao_academica",
+          "label": "Coordenação Acadêmica",
+          "x": 12.149999999999999,
+          "z": -21.799999999999997,
+          "radius": 1.9,
+          "kind": "info",
+          "roomId": "coordenacao_academica",
+          "message": "A orientação acadêmica reúne avisos, responsáveis e registros do estudante. Fale com a equipe quando as atividades escolares estiverem disponíveis."
+        },
+        "academic-door-grande_salao_e_refeitorio": {
+          "id": "academic-door-grande_salao_e_refeitorio",
+          "label": "Grande Salão e Refeitório",
+          "x": 0,
+          "z": -27.15,
+          "radius": 1.65,
+          "kind": "door",
+          "roomId": "grande_salao_e_refeitorio",
+          "locked": false,
+          "message": "Entrada de Grande Salão e Refeitório"
+        },
+        "academic-info-grande_salao_e_refeitorio": {
+          "id": "academic-info-grande_salao_e_refeitorio",
+          "label": "Grande Salão e Refeitório",
+          "x": 0,
+          "z": -37.4,
+          "radius": 1.9,
+          "kind": "info",
+          "roomId": "grande_salao_e_refeitorio",
+          "message": "O grande salão serve às refeições e aos atos coletivos das casas. As mesas e o caminho central permanecem livres para circulação."
+        }
+      },
+      "entry": {
+        "id": "entrance",
+        "x": 0,
+        "z": 5.9
+      },
+      "routes": [
+        {
+          "id": "f2-entry",
+          "waypoints": [
+            [
+              -2.2,
+              3
+            ],
+            [
+              -2.2,
+              -4
+            ],
+            [
+              -0.5,
+              -4
+            ],
+            [
+              -0.5,
+              3
+            ]
+          ],
+          "speed": 0.95,
+          "phase": 0,
+          "area": "academic"
+        },
+        {
+          "id": "f2-south-east",
+          "waypoints": [
+            [
+              1.5,
+              2
+            ],
+            [
+              1.5,
+              -9
+            ],
+            [
+              2.7,
+              -9
+            ],
+            [
+              2.7,
+              2
+            ]
+          ],
+          "speed": 1.1,
+          "phase": 3,
+          "area": "academic"
+        },
+        {
+          "id": "f2-corridor-west",
+          "waypoints": [
+            [
+              -2.7,
+              -9
+            ],
+            [
+              -2.7,
+              -20
+            ],
+            [
+              -1.2,
+              -20
+            ],
+            [
+              -1.2,
+              -9
+            ]
+          ],
+          "speed": 1.02,
+          "phase": 4,
+          "area": "academic"
+        },
+        {
+          "id": "f2-corridor-east",
+          "waypoints": [
+            [
+              1.5,
+              -10
+            ],
+            [
+              1.5,
+              -23
+            ],
+            [
+              2.7,
+              -23
+            ],
+            [
+              2.7,
+              -10
+            ]
+          ],
+          "speed": 1.06,
+          "phase": 6,
+          "area": "academic"
+        },
+        {
+          "id": "f2-antechamber",
+          "waypoints": [
+            [
+              -1.6,
+              -23
+            ],
+            [
+              -1.6,
+              -28
+            ],
+            [
+              1.6,
+              -28
+            ],
+            [
+              1.6,
+              -23
+            ]
+          ],
+          "speed": 0.9,
+          "phase": 2,
+          "area": "academic"
+        },
+        {
+          "id": "f2-orientation",
+          "waypoints": [
+            [
+              -2,
+              -8.6
+            ],
+            [
+              -9,
+              -8.6
+            ],
+            [
+              -9,
+              -7.9
+            ],
+            [
+              -2,
+              -7.9
+            ]
+          ],
+          "speed": 0.95,
+          "phase": 1,
+          "area": "academic",
+          "behavior": "orient",
+          "role": "teacher",
+          "idle": {
+            "x": -8.4,
+            "z": -8.6,
+            "yaw": 0.4
+          }
+        },
+        {
+          "id": "f2-banquet-west-aisle",
+          "waypoints": [
+            [
+              -11,
+              -32
+            ],
+            [
+              -11,
+              -42
+            ],
+            [
+              -9.5,
+              -42
+            ],
+            [
+              -9.5,
+              -32
+            ]
+          ],
+          "speed": 0.9,
+          "phase": 2,
+          "area": "banquet",
+          "behavior": "eat",
+          "idle": {
+            "x": -9.5,
+            "z": -36.8,
+            "yaw": 1.5707963267948966
+          }
+        },
+        {
+          "id": "f2-banquet-east-aisle",
+          "waypoints": [
+            [
+              9.5,
+              -32
+            ],
+            [
+              9.5,
+              -42
+            ],
+            [
+              11,
+              -42
+            ],
+            [
+              11,
+              -32
+            ]
+          ],
+          "speed": 0.9,
+          "phase": 4,
+          "area": "banquet",
+          "behavior": "eat",
+          "idle": {
+            "x": 9.5,
+            "z": -38.5,
+            "yaw": -1.5707963267948966
+          }
+        },
+        {
+          "id": "f2-banquet-center",
+          "waypoints": [
+            [
+              -3.4,
+              -32
+            ],
+            [
+              -3.4,
+              -43
+            ],
+            [
+              -1.2,
+              -43
+            ],
+            [
+              -1.2,
+              -32
+            ]
+          ],
+          "speed": 1,
+          "phase": 1,
+          "area": "banquet",
+          "behavior": "eat",
+          "idle": {
+            "x": -5.7,
+            "z": -36.8,
+            "yaw": -1.5707963267948966
+          }
+        },
+        {
+          "id": "f2-banquet-center-east",
+          "waypoints": [
+            [
+              1.3,
+              -32
+            ],
+            [
+              1.3,
+              -42
+            ],
+            [
+              3.4,
+              -42
+            ],
+            [
+              3.4,
+              -32
+            ]
+          ],
+          "speed": 1,
+          "phase": 4,
+          "area": "banquet",
+          "behavior": "eat",
+          "idle": {
+            "x": 5.7,
+            "z": -38.5,
+            "yaw": 1.5707963267948966
+          }
+        },
+        {
+          "id": "f2-banquet-far-west",
+          "waypoints": [
+            [
+              -18,
+              -32
+            ],
+            [
+              -18,
+              -42
+            ],
+            [
+              -17,
+              -42
+            ],
+            [
+              -17,
+              -32
+            ]
+          ],
+          "speed": 0.9,
+          "phase": 7,
+          "area": "banquet",
+          "behavior": "eat",
+          "idle": {
+            "x": -16,
+            "z": -39.8,
+            "yaw": 1.5707963267948966
+          }
+        },
+        {
+          "id": "f2-banquet-far-east",
+          "waypoints": [
+            [
+              17,
+              -32
+            ],
+            [
+              17,
+              -42
+            ],
+            [
+              18,
+              -42
+            ],
+            [
+              18,
+              -32
+            ]
+          ],
+          "speed": 0.9,
+          "phase": 8,
+          "area": "banquet",
+          "behavior": "eat",
+          "idle": {
+            "x": 16,
+            "z": -39.8,
+            "yaw": -1.5707963267948966
+          }
+        }
+      ]
+    },
+    {
+      "id": "academic-floor-6",
+      "bounds": {
+        "minX": -21,
+        "maxX": 21,
+        "minZ": -47,
+        "maxZ": 8.15
+      },
+      "walkable": [
+        {
+          "minX": -4.55,
+          "maxX": 4.55,
+          "minZ": -29.25,
+          "maxZ": 7.6
+        },
+        {
+          "minX": -20.4,
+          "maxX": -3.05,
+          "minZ": -15.2,
+          "maxZ": -2
+        },
+        {
+          "minX": 3.05,
+          "maxX": 20.4,
+          "minZ": -15.2,
+          "maxZ": -2
+        },
+        {
+          "minX": -20.4,
+          "maxX": -3.05,
+          "minZ": -28.4,
+          "maxZ": -15.2
+        },
+        {
+          "minX": 3.05,
+          "maxX": 20.4,
+          "minZ": -28.4,
+          "maxZ": -15.2
+        },
+        {
+          "minX": -20.4,
+          "maxX": 20.4,
+          "minZ": -46.4,
+          "maxZ": -27.549999999999997
+        }
+      ],
+      "obstacles": [
+        {
+          "minX": -4.07,
+          "maxX": -3.73,
+          "minZ": -2,
+          "maxZ": 1,
+          "id": "wall"
+        },
+        {
+          "minX": 3.73,
+          "maxX": 4.07,
+          "minZ": -2,
+          "maxZ": 1,
+          "id": "wall"
+        },
+        {
+          "minX": -4.075,
+          "maxX": 4.075,
+          "minZ": 7.59,
+          "maxZ": 7.91,
+          "id": "wall"
+        },
+        {
+          "minX": -20.57,
+          "maxX": -20.229999999999997,
+          "minZ": -15.2,
+          "maxZ": -2,
+          "id": "wall"
+        },
+        {
+          "minX": -20.57,
+          "maxX": -3.7299999999999986,
+          "minZ": -15.37,
+          "maxZ": -15.03,
+          "id": "wall"
+        },
+        {
+          "minX": -20.57,
+          "maxX": -3.7299999999999986,
+          "minZ": -2.17,
+          "maxZ": -1.83,
+          "id": "wall"
+        },
+        {
+          "minX": -4.08,
+          "maxX": -3.7199999999999998,
+          "minZ": -15.2,
+          "maxZ": -10.125,
+          "id": "wall"
+        },
+        {
+          "minX": -4.08,
+          "maxX": -3.7199999999999998,
+          "minZ": -7.074999999999999,
+          "maxZ": -2,
+          "id": "wall"
+        },
+        {
+          "minX": -18.02,
+          "maxX": -15.52,
+          "minZ": -12.335999999999999,
+          "maxZ": -10.936,
+          "id": "reading-sala_de_estudo_silencioso"
+        },
+        {
+          "minX": -18.02,
+          "maxX": -15.52,
+          "minZ": -6.132000000000001,
+          "maxZ": -4.732,
+          "id": "reading-sala_de_estudo_silencioso"
+        },
+        {
+          "minX": -8.779999999999998,
+          "maxX": -6.2799999999999985,
+          "minZ": -12.335999999999999,
+          "maxZ": -10.936,
+          "id": "reading-sala_de_estudo_silencioso"
+        },
+        {
+          "minX": -8.779999999999998,
+          "maxX": -6.2799999999999985,
+          "minZ": -6.132000000000001,
+          "maxZ": -4.732,
+          "id": "reading-sala_de_estudo_silencioso"
+        },
+        {
+          "minX": -13.7,
+          "maxX": -10.599999999999998,
+          "minZ": -14.435,
+          "maxZ": -13.764999999999999,
+          "id": "shelf-sala_de_estudo_silencioso"
+        },
+        {
+          "minX": 20.229999999999997,
+          "maxX": 20.57,
+          "minZ": -15.2,
+          "maxZ": -2,
+          "id": "wall"
+        },
+        {
+          "minX": 3.7299999999999986,
+          "maxX": 20.57,
+          "minZ": -15.37,
+          "maxZ": -15.03,
+          "id": "wall"
+        },
+        {
+          "minX": 3.7299999999999986,
+          "maxX": 20.57,
+          "minZ": -2.17,
+          "maxZ": -1.83,
+          "id": "wall"
+        },
+        {
+          "minX": 3.7199999999999998,
+          "maxX": 4.08,
+          "minZ": -15.2,
+          "maxZ": -10.125,
+          "id": "wall"
+        },
+        {
+          "minX": 3.7199999999999998,
+          "maxX": 4.08,
+          "minZ": -7.074999999999999,
+          "maxZ": -2,
+          "id": "wall"
+        },
+        {
+          "minX": 3.69,
+          "maxX": 4.11,
+          "minZ": -10.125,
+          "maxZ": -7.074999999999999,
+          "id": "locked-arquivo_historico"
+        },
+        {
+          "minX": 4.274999999999999,
+          "maxX": 5.124999999999998,
+          "minZ": -13.45,
+          "maxZ": -10.349999999999998,
+          "id": "shelf-arquivo_historico"
+        },
+        {
+          "minX": 19.174999999999997,
+          "maxX": 20.025,
+          "minZ": -13.45,
+          "maxZ": -10.349999999999998,
+          "id": "shelf-arquivo_historico"
+        },
+        {
+          "minX": 4.274999999999999,
+          "maxX": 5.124999999999998,
+          "minZ": -6.85,
+          "maxZ": -3.75,
+          "id": "shelf-arquivo_historico"
+        },
+        {
+          "minX": 19.174999999999997,
+          "maxX": 20.025,
+          "minZ": -6.85,
+          "maxZ": -3.75,
+          "id": "shelf-arquivo_historico"
+        },
+        {
+          "minX": 6.2799999999999985,
+          "maxX": 8.779999999999998,
+          "minZ": -12.335999999999999,
+          "maxZ": -10.936,
+          "id": "reading-arquivo_historico"
+        },
+        {
+          "minX": 6.2799999999999985,
+          "maxX": 8.779999999999998,
+          "minZ": -6.132000000000001,
+          "maxZ": -4.732,
+          "id": "reading-arquivo_historico"
+        },
+        {
+          "minX": 15.52,
+          "maxX": 18.02,
+          "minZ": -12.335999999999999,
+          "maxZ": -10.936,
+          "id": "reading-arquivo_historico"
+        },
+        {
+          "minX": 15.52,
+          "maxX": 18.02,
+          "minZ": -6.132000000000001,
+          "maxZ": -4.732,
+          "id": "reading-arquivo_historico"
+        },
+        {
+          "minX": -20.57,
+          "maxX": -20.229999999999997,
+          "minZ": -28.4,
+          "maxZ": -15.199999999999998,
+          "id": "wall"
+        },
+        {
+          "minX": -20.57,
+          "maxX": -3.7299999999999986,
+          "minZ": -28.57,
+          "maxZ": -28.229999999999997,
+          "id": "wall"
+        },
+        {
+          "minX": -4.08,
+          "maxX": -3.7199999999999998,
+          "minZ": -28.4,
+          "maxZ": -23.324999999999996,
+          "id": "wall"
+        },
+        {
+          "minX": -4.08,
+          "maxX": -3.7199999999999998,
+          "minZ": -20.275,
+          "maxZ": -15.199999999999998,
+          "id": "wall"
+        },
+        {
+          "minX": -4.11,
+          "maxX": -3.69,
+          "minZ": -23.324999999999996,
+          "maxZ": -20.275,
+          "id": "locked-laboratorio_de_pesquisa_em_grupo"
+        },
+        {
+          "minX": -18.02,
+          "maxX": -15.52,
+          "minZ": -25.535999999999998,
+          "maxZ": -24.136,
+          "id": "reading-laboratorio_de_pesquisa_em_grupo"
+        },
+        {
+          "minX": -18.02,
+          "maxX": -15.52,
+          "minZ": -19.331999999999997,
+          "maxZ": -17.932,
+          "id": "reading-laboratorio_de_pesquisa_em_grupo"
+        },
+        {
+          "minX": -8.779999999999998,
+          "maxX": -6.2799999999999985,
+          "minZ": -25.535999999999998,
+          "maxZ": -24.136,
+          "id": "reading-laboratorio_de_pesquisa_em_grupo"
+        },
+        {
+          "minX": -8.779999999999998,
+          "maxX": -6.2799999999999985,
+          "minZ": -19.331999999999997,
+          "maxZ": -17.932,
+          "id": "reading-laboratorio_de_pesquisa_em_grupo"
+        },
+        {
+          "minX": -13.7,
+          "maxX": -10.599999999999998,
+          "minZ": -27.634999999999998,
+          "maxZ": -26.964999999999996,
+          "id": "shelf-laboratorio_de_pesquisa_em_grupo"
+        },
+        {
+          "minX": 20.229999999999997,
+          "maxX": 20.57,
+          "minZ": -28.4,
+          "maxZ": -15.199999999999998,
+          "id": "wall"
+        },
+        {
+          "minX": 3.7299999999999986,
+          "maxX": 20.57,
+          "minZ": -28.57,
+          "maxZ": -28.229999999999997,
+          "id": "wall"
+        },
+        {
+          "minX": 3.7199999999999998,
+          "maxX": 4.08,
+          "minZ": -28.4,
+          "maxZ": -23.324999999999996,
+          "id": "wall"
+        },
+        {
+          "minX": 3.7199999999999998,
+          "maxX": 4.08,
+          "minZ": -20.275,
+          "maxZ": -15.199999999999998,
+          "id": "wall"
+        },
+        {
+          "minX": 3.69,
+          "maxX": 4.11,
+          "minZ": -23.324999999999996,
+          "maxZ": -20.275,
+          "id": "locked-broken_seals_archive_section"
+        },
+        {
+          "minX": 4.274999999999999,
+          "maxX": 5.124999999999998,
+          "minZ": -26.65,
+          "maxZ": -23.549999999999997,
+          "id": "shelf-broken_seals_archive_section"
+        },
+        {
+          "minX": 19.174999999999997,
+          "maxX": 20.025,
+          "minZ": -26.65,
+          "maxZ": -23.549999999999997,
+          "id": "shelf-broken_seals_archive_section"
+        },
+        {
+          "minX": 4.274999999999999,
+          "maxX": 5.124999999999998,
+          "minZ": -20.049999999999997,
+          "maxZ": -16.949999999999996,
+          "id": "shelf-broken_seals_archive_section"
+        },
+        {
+          "minX": 19.174999999999997,
+          "maxX": 20.025,
+          "minZ": -20.049999999999997,
+          "maxZ": -16.949999999999996,
+          "id": "shelf-broken_seals_archive_section"
+        },
+        {
+          "minX": 6.2799999999999985,
+          "maxX": 8.779999999999998,
+          "minZ": -25.535999999999998,
+          "maxZ": -24.136,
+          "id": "reading-broken_seals_archive_section"
+        },
+        {
+          "minX": 6.2799999999999985,
+          "maxX": 8.779999999999998,
+          "minZ": -19.331999999999997,
+          "maxZ": -17.932,
+          "id": "reading-broken_seals_archive_section"
+        },
+        {
+          "minX": 15.52,
+          "maxX": 18.02,
+          "minZ": -25.535999999999998,
+          "maxZ": -24.136,
+          "id": "reading-broken_seals_archive_section"
+        },
+        {
+          "minX": 15.52,
+          "maxX": 18.02,
+          "minZ": -19.331999999999997,
+          "maxZ": -17.932,
+          "id": "reading-broken_seals_archive_section"
+        },
+        {
+          "minX": -20.57,
+          "maxX": -20.229999999999997,
+          "minZ": -46.4,
+          "maxZ": -28.4,
+          "id": "wall"
+        },
+        {
+          "minX": 20.229999999999997,
+          "maxX": 20.57,
+          "minZ": -46.4,
+          "maxZ": -28.4,
+          "id": "wall"
+        },
+        {
+          "minX": -20.57,
+          "maxX": 20.57,
+          "minZ": -46.57,
+          "maxZ": -46.23,
+          "id": "wall"
+        },
+        {
+          "minX": -20.4,
+          "maxX": -2.8000000000000007,
+          "minZ": -28.58,
+          "maxZ": -28.22,
+          "id": "wall"
+        },
+        {
+          "minX": 2.8000000000000007,
+          "maxX": 20.4,
+          "minZ": -28.58,
+          "maxZ": -28.22,
+          "id": "wall"
+        },
+        {
+          "minX": -20.025,
+          "maxX": -19.174999999999997,
+          "minZ": -43.449999999999996,
+          "maxZ": -40.35,
+          "id": "shelf-biblioteca_central"
+        },
+        {
+          "minX": 19.174999999999997,
+          "maxX": 20.025,
+          "minZ": -43.449999999999996,
+          "maxZ": -40.35,
+          "id": "shelf-biblioteca_central"
+        },
+        {
+          "minX": -20.025,
+          "maxX": -19.174999999999997,
+          "minZ": -34.449999999999996,
+          "maxZ": -31.349999999999998,
+          "id": "shelf-biblioteca_central"
+        },
+        {
+          "minX": 19.174999999999997,
+          "maxX": 20.025,
+          "minZ": -34.449999999999996,
+          "maxZ": -31.349999999999998,
+          "id": "shelf-biblioteca_central"
+        },
+        {
+          "minX": -12.674,
+          "maxX": -10.174,
+          "minZ": -42.24,
+          "maxZ": -40.839999999999996,
+          "id": "reading-biblioteca_central"
+        },
+        {
+          "minX": -12.674,
+          "maxX": -10.174,
+          "minZ": -33.78,
+          "maxZ": -32.379999999999995,
+          "id": "reading-biblioteca_central"
+        },
+        {
+          "minX": 10.174,
+          "maxX": 12.674,
+          "minZ": -42.24,
+          "maxZ": -40.839999999999996,
+          "id": "reading-biblioteca_central"
+        },
+        {
+          "minX": 10.174,
+          "maxX": 12.674,
+          "minZ": -33.78,
+          "maxZ": -32.379999999999995,
+          "id": "reading-biblioteca_central"
+        },
+        {
+          "minX": -5,
+          "maxX": 5,
+          "minZ": -45.39,
+          "maxZ": -45.209999999999994,
+          "id": "rail-biblioteca_central"
+        }
+      ],
+      "rooms": [
+        {
+          "id": "sala_de_estudo_silencioso",
+          "label": "Sala de Estudo Silencioso",
+          "kind": "study",
+          "year": 1,
+          "side": -1,
+          "wide": false,
+          "minX": -20.4,
+          "maxX": -3.9,
+          "minZ": -15.2,
+          "maxZ": -2,
+          "x": -12.149999999999999,
+          "z": -8.6,
+          "locked": false
+        },
+        {
+          "id": "arquivo_historico",
+          "label": "Arquivo Histórico",
+          "kind": "archive",
+          "year": 2,
+          "side": 1,
+          "wide": false,
+          "minX": 3.9,
+          "maxX": 20.4,
+          "minZ": -15.2,
+          "maxZ": -2,
+          "x": 12.149999999999999,
+          "z": -8.6,
+          "locked": true
+        },
+        {
+          "id": "laboratorio_de_pesquisa_em_grupo",
+          "label": "Laboratório de Pesquisa em Grupo",
+          "kind": "study",
+          "year": 3,
+          "side": -1,
+          "wide": false,
+          "minX": -20.4,
+          "maxX": -3.9,
+          "minZ": -28.4,
+          "maxZ": -15.2,
+          "x": -12.149999999999999,
+          "z": -21.799999999999997,
+          "locked": true
+        },
+        {
+          "id": "broken_seals_archive_section",
+          "label": "Acervo dos Selos Partidos",
+          "kind": "archive",
+          "year": 8,
+          "restricted": true,
+          "permission": true,
+          "side": 1,
+          "wide": false,
+          "minX": 3.9,
+          "maxX": 20.4,
+          "minZ": -28.4,
+          "maxZ": -15.2,
+          "x": 12.149999999999999,
+          "z": -21.799999999999997,
+          "locked": true
+        },
+        {
+          "id": "biblioteca_central",
+          "label": "Biblioteca Central",
+          "kind": "library",
+          "year": 1,
+          "wide": true,
+          "link": "academic-library-mezzanine",
+          "side": 0,
+          "minX": -20.4,
+          "maxX": 20.4,
+          "minZ": -46.4,
+          "maxZ": -28.4,
+          "x": 0,
+          "z": -37.4,
+          "locked": false
+        }
+      ],
+      "props": [
+        {
+          "kind": "reading",
+          "x": -16.77,
+          "z": -11.636,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": -16.77,
+          "z": -5.432,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": -7.5299999999999985,
+          "z": -11.636,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": -7.5299999999999985,
+          "z": -5.432,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "shelf",
+          "x": -12.149999999999999,
+          "z": -14.1,
+          "w": 3.1,
+          "d": 0.67,
+          "h": 1.9,
+          "solid": true
+        },
+        {
+          "kind": "shelf",
+          "x": 4.699999999999998,
+          "z": -11.899999999999999,
+          "w": 0.85,
+          "d": 3.1,
+          "h": 2.05,
+          "solid": true
+        },
+        {
+          "kind": "shelf",
+          "x": 19.599999999999998,
+          "z": -11.899999999999999,
+          "w": 0.85,
+          "d": 3.1,
+          "h": 2.05,
+          "solid": true
+        },
+        {
+          "kind": "shelf",
+          "x": 4.699999999999998,
+          "z": -5.3,
+          "w": 0.85,
+          "d": 3.1,
+          "h": 2.05,
+          "solid": true
+        },
+        {
+          "kind": "shelf",
+          "x": 19.599999999999998,
+          "z": -5.3,
+          "w": 0.85,
+          "d": 3.1,
+          "h": 2.05,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": 7.5299999999999985,
+          "z": -11.636,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": 7.5299999999999985,
+          "z": -5.432,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": 16.77,
+          "z": -11.636,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": 16.77,
+          "z": -5.432,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": -16.77,
+          "z": -24.836,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": -16.77,
+          "z": -18.631999999999998,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": -7.5299999999999985,
+          "z": -24.836,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": -7.5299999999999985,
+          "z": -18.631999999999998,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "shelf",
+          "x": -12.149999999999999,
+          "z": -27.299999999999997,
+          "w": 3.1,
+          "d": 0.67,
+          "h": 1.9,
+          "solid": true
+        },
+        {
+          "kind": "shelf",
+          "x": 4.699999999999998,
+          "z": -25.099999999999998,
+          "w": 0.85,
+          "d": 3.1,
+          "h": 2.05,
+          "solid": true
+        },
+        {
+          "kind": "shelf",
+          "x": 19.599999999999998,
+          "z": -25.099999999999998,
+          "w": 0.85,
+          "d": 3.1,
+          "h": 2.05,
+          "solid": true
+        },
+        {
+          "kind": "shelf",
+          "x": 4.699999999999998,
+          "z": -18.499999999999996,
+          "w": 0.85,
+          "d": 3.1,
+          "h": 2.05,
+          "solid": true
+        },
+        {
+          "kind": "shelf",
+          "x": 19.599999999999998,
+          "z": -18.499999999999996,
+          "w": 0.85,
+          "d": 3.1,
+          "h": 2.05,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": 7.5299999999999985,
+          "z": -24.836,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": 7.5299999999999985,
+          "z": -18.631999999999998,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": 16.77,
+          "z": -24.836,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": 16.77,
+          "z": -18.631999999999998,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "shelf",
+          "x": -19.599999999999998,
+          "z": -41.9,
+          "w": 0.85,
+          "d": 3.1,
+          "h": 2.05,
+          "solid": true
+        },
+        {
+          "kind": "shelf",
+          "x": 19.599999999999998,
+          "z": -41.9,
+          "w": 0.85,
+          "d": 3.1,
+          "h": 2.05,
+          "solid": true
+        },
+        {
+          "kind": "shelf",
+          "x": -19.599999999999998,
+          "z": -32.9,
+          "w": 0.85,
+          "d": 3.1,
+          "h": 2.05,
+          "solid": true
+        },
+        {
+          "kind": "shelf",
+          "x": 19.599999999999998,
+          "z": -32.9,
+          "w": 0.85,
+          "d": 3.1,
+          "h": 2.05,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": -11.424,
+          "z": -41.54,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": -11.424,
+          "z": -33.08,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": 11.424,
+          "z": -41.54,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": 11.424,
+          "z": -33.08,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "rail",
+          "x": 0,
+          "z": -45.3,
+          "w": 10,
+          "d": 0.18,
+          "h": 1.02,
+          "solid": true
+        }
+      ],
+      "doors": [
+        {
+          "roomId": "sala_de_estudo_silencioso",
+          "locked": false,
+          "axis": "x",
+          "x": -3.9,
+          "z": -8.6,
+          "width": 3.05
+        },
+        {
+          "roomId": "arquivo_historico",
+          "locked": true,
+          "axis": "x",
+          "x": 3.9,
+          "z": -8.6,
+          "width": 3.05
+        },
+        {
+          "roomId": "laboratorio_de_pesquisa_em_grupo",
+          "locked": true,
+          "axis": "x",
+          "x": -3.9,
+          "z": -21.799999999999997,
+          "width": 3.05
+        },
+        {
+          "roomId": "broken_seals_archive_section",
+          "locked": true,
+          "axis": "x",
+          "x": 3.9,
+          "z": -21.799999999999997,
+          "width": 3.05
+        },
+        {
+          "roomId": "biblioteca_central",
+          "locked": false,
+          "axis": "z",
+          "x": 0,
+          "z": -28.4,
+          "width": 5.6
+        }
+      ],
+      "actors": [
+        {
+          "id": "academic-stairs",
+          "label": "Escadaria principal",
+          "x": 0,
+          "z": 6.7,
+          "radius": 1.9,
+          "kind": "stairs",
+          "message": "Escadaria · circulação"
+        },
+        {
+          "id": "academic-return",
+          "label": "Voltar ao térreo",
+          "x": -2.25,
+          "z": 5.6,
+          "radius": 1.35,
+          "kind": "return",
+          "destination": "hall"
+        },
+        {
+          "id": "academic-up",
+          "label": "Outros andares",
+          "x": 2.25,
+          "z": 5.6,
+          "radius": 1.35,
+          "kind": "stairs"
+        },
+        {
+          "id": "academic-door-sala_de_estudo_silencioso",
+          "label": "Sala de Estudo Silencioso",
+          "x": -2.7,
+          "z": -8.6,
+          "radius": 1.65,
+          "kind": "door",
+          "roomId": "sala_de_estudo_silencioso",
+          "locked": false,
+          "message": "Entrada de Sala de Estudo Silencioso"
+        },
+        {
+          "id": "academic-info-sala_de_estudo_silencioso",
+          "label": "Sala de Estudo Silencioso",
+          "x": -12.149999999999999,
+          "z": -8.6,
+          "radius": 1.9,
+          "kind": "info",
+          "roomId": "sala_de_estudo_silencioso",
+          "message": "Espaço de leitura e investigação. As atividades correspondentes dependem do currículo."
+        },
+        {
+          "id": "academic-door-arquivo_historico",
+          "label": "Arquivo Histórico",
+          "x": 2.7,
+          "z": -8.6,
+          "radius": 1.65,
+          "kind": "door",
+          "roomId": "arquivo_historico",
+          "locked": true,
+          "message": "Área de estudos avançados; exige o domínio dos fundamentos dos anos anteriores."
+        },
+        {
+          "id": "academic-door-laboratorio_de_pesquisa_em_grupo",
+          "label": "Laboratório de Pesquisa em Grupo",
+          "x": -2.7,
+          "z": -21.799999999999997,
+          "radius": 1.65,
+          "kind": "door",
+          "roomId": "laboratorio_de_pesquisa_em_grupo",
+          "locked": true,
+          "message": "Área de estudos avançados; exige o domínio dos fundamentos dos anos anteriores."
+        },
+        {
+          "id": "academic-door-broken_seals_archive_section",
+          "label": "Acervo dos Selos Partidos",
+          "x": 2.7,
+          "z": -21.799999999999997,
+          "radius": 1.65,
+          "kind": "door",
+          "roomId": "broken_seals_archive_section",
+          "locked": true,
+          "message": "Acervo protegido. Acesso público proibido; não há passagem disponível."
+        },
+        {
+          "id": "academic-door-biblioteca_central",
+          "label": "Biblioteca Central",
+          "x": 0,
+          "z": -27.15,
+          "radius": 1.65,
+          "kind": "door",
+          "roomId": "biblioteca_central",
+          "locked": false,
+          "message": "Entrada de Biblioteca Central"
+        },
+        {
+          "id": "academic-info-biblioteca_central",
+          "label": "Biblioteca Central",
+          "x": 0,
+          "z": -37.4,
+          "radius": 1.9,
+          "kind": "info",
+          "roomId": "biblioteca_central",
+          "message": "Biblioteca Central • Estantes, mesas de leitura e acesso ao mezanino quando autorizado."
+        },
+        {
+          "id": "academic-link-academic-library-mezzanine",
+          "label": "Escadaria · Mezanino da Biblioteca",
+          "x": 0,
+          "z": -35,
+          "radius": 1.45,
+          "kind": "link",
+          "destination": "academic-library-mezzanine"
+        }
+      ],
+      "anchors": {
+        "entrance": {
+          "id": "entrance",
+          "x": 0,
+          "z": 5.9
+        },
+        "academic-stairs": {
+          "id": "academic-stairs",
+          "label": "Escadaria principal",
+          "x": 0,
+          "z": 6.7,
+          "radius": 1.9,
+          "kind": "stairs",
+          "message": "Escadaria · circulação"
+        },
+        "academic-return": {
+          "id": "academic-return",
+          "label": "Voltar ao térreo",
+          "x": -2.25,
+          "z": 5.6,
+          "radius": 1.35,
+          "kind": "return",
+          "destination": "hall"
+        },
+        "academic-up": {
+          "id": "academic-up",
+          "label": "Outros andares",
+          "x": 2.25,
+          "z": 5.6,
+          "radius": 1.35,
+          "kind": "stairs"
+        },
+        "academic-door-sala_de_estudo_silencioso": {
+          "id": "academic-door-sala_de_estudo_silencioso",
+          "label": "Sala de Estudo Silencioso",
+          "x": -2.7,
+          "z": -8.6,
+          "radius": 1.65,
+          "kind": "door",
+          "roomId": "sala_de_estudo_silencioso",
+          "locked": false,
+          "message": "Entrada de Sala de Estudo Silencioso"
+        },
+        "academic-info-sala_de_estudo_silencioso": {
+          "id": "academic-info-sala_de_estudo_silencioso",
+          "label": "Sala de Estudo Silencioso",
+          "x": -12.149999999999999,
+          "z": -8.6,
+          "radius": 1.9,
+          "kind": "info",
+          "roomId": "sala_de_estudo_silencioso",
+          "message": "Espaço de leitura e investigação. As atividades correspondentes dependem do currículo."
+        },
+        "academic-door-arquivo_historico": {
+          "id": "academic-door-arquivo_historico",
+          "label": "Arquivo Histórico",
+          "x": 2.7,
+          "z": -8.6,
+          "radius": 1.65,
+          "kind": "door",
+          "roomId": "arquivo_historico",
+          "locked": true,
+          "message": "Área de estudos avançados; exige o domínio dos fundamentos dos anos anteriores."
+        },
+        "academic-door-laboratorio_de_pesquisa_em_grupo": {
+          "id": "academic-door-laboratorio_de_pesquisa_em_grupo",
+          "label": "Laboratório de Pesquisa em Grupo",
+          "x": -2.7,
+          "z": -21.799999999999997,
+          "radius": 1.65,
+          "kind": "door",
+          "roomId": "laboratorio_de_pesquisa_em_grupo",
+          "locked": true,
+          "message": "Área de estudos avançados; exige o domínio dos fundamentos dos anos anteriores."
+        },
+        "academic-door-broken_seals_archive_section": {
+          "id": "academic-door-broken_seals_archive_section",
+          "label": "Acervo dos Selos Partidos",
+          "x": 2.7,
+          "z": -21.799999999999997,
+          "radius": 1.65,
+          "kind": "door",
+          "roomId": "broken_seals_archive_section",
+          "locked": true,
+          "message": "Acervo protegido. Acesso público proibido; não há passagem disponível."
+        },
+        "academic-door-biblioteca_central": {
+          "id": "academic-door-biblioteca_central",
+          "label": "Biblioteca Central",
+          "x": 0,
+          "z": -27.15,
+          "radius": 1.65,
+          "kind": "door",
+          "roomId": "biblioteca_central",
+          "locked": false,
+          "message": "Entrada de Biblioteca Central"
+        },
+        "academic-info-biblioteca_central": {
+          "id": "academic-info-biblioteca_central",
+          "label": "Biblioteca Central",
+          "x": 0,
+          "z": -37.4,
+          "radius": 1.9,
+          "kind": "info",
+          "roomId": "biblioteca_central",
+          "message": "Biblioteca Central • Estantes, mesas de leitura e acesso ao mezanino quando autorizado."
+        },
+        "academic-link-academic-library-mezzanine": {
+          "id": "academic-link-academic-library-mezzanine",
+          "label": "Escadaria · Mezanino da Biblioteca",
+          "x": 0,
+          "z": -35,
+          "radius": 1.45,
+          "kind": "link",
+          "destination": "academic-library-mezzanine"
+        }
+      },
+      "entry": {
+        "id": "entrance",
+        "x": 0,
+        "z": 5.9
+      },
+      "routes": [
+        {
+          "id": "academic-floor-6-circulation-0",
+          "waypoints": [
+            [
+              -2,
+              4
+            ],
+            [
+              -2,
+              -12
+            ],
+            [
+              -1.58,
+              -12
+            ],
+            [
+              -1.58,
+              4
+            ]
+          ],
+          "speed": 0.97,
+          "phase": 0,
+          "area": "academic"
+        },
+        {
+          "id": "academic-floor-6-circulation-1",
+          "waypoints": [
+            [
+              1.1,
+              4
+            ],
+            [
+              1.1,
+              -12
+            ],
+            [
+              1.52,
+              -12
+            ],
+            [
+              1.52,
+              4
+            ]
+          ],
+          "speed": 0.97,
+          "phase": 2,
+          "area": "academic"
+        },
+        {
+          "id": "academic-floor-6-circulation-2",
+          "waypoints": [
+            [
+              -0.6,
+              -12
+            ],
+            [
+              -0.6,
+              -28
+            ],
+            [
+              -0.18,
+              -28
+            ],
+            [
+              -0.18,
+              -12
+            ]
+          ],
+          "speed": 0.97,
+          "phase": 4,
+          "area": "academic"
+        },
+        {
+          "id": "sala_de_estudo_silencioso-student-0",
+          "waypoints": [
+            [
+              -13.550000000000004,
+              -7.049999999999995
+            ],
+            [
+              -13.170000000000003,
+              -7.049999999999995
+            ]
+          ],
+          "speed": 0.8,
+          "phase": 0,
+          "area": "library",
+          "role": "student",
+          "behavior": "read",
+          "roomId": "sala_de_estudo_silencioso",
+          "idle": {
+            "x": -13.550000000000004,
+            "z": -7.049999999999995,
+            "yaw": 3.141592653589793
+          }
+        },
+        {
+          "id": "sala_de_estudo_silencioso-student-1",
+          "waypoints": [
+            [
+              -10.950000000000003,
+              -7.049999999999995
+            ],
+            [
+              -10.570000000000002,
+              -7.049999999999995
+            ]
+          ],
+          "speed": 0.8,
+          "phase": 1,
+          "area": "library",
+          "role": "student",
+          "behavior": "read",
+          "roomId": "sala_de_estudo_silencioso",
+          "idle": {
+            "x": -10.950000000000003,
+            "z": -7.049999999999995,
+            "yaw": 3.141592653589793
+          }
+        },
+        {
+          "id": "sala_de_estudo_silencioso-student-2",
+          "waypoints": [
+            [
+              -14.850000000000005,
+              -5.099999999999994
+            ],
+            [
+              -14.470000000000004,
+              -5.099999999999994
+            ]
+          ],
+          "speed": 0.8,
+          "phase": 2,
+          "area": "library",
+          "role": "student",
+          "behavior": "read",
+          "roomId": "sala_de_estudo_silencioso",
+          "idle": {
+            "x": -14.850000000000005,
+            "z": -5.099999999999994,
+            "yaw": 3.141592653589793
+          }
+        },
+        {
+          "id": "sala_de_estudo_silencioso-student-3",
+          "waypoints": [
+            [
+              -9.650000000000002,
+              -5.099999999999994
+            ],
+            [
+              -9.270000000000001,
+              -5.099999999999994
+            ]
+          ],
+          "speed": 0.8,
+          "phase": 3,
+          "area": "library",
+          "role": "student",
+          "behavior": "read",
+          "roomId": "sala_de_estudo_silencioso",
+          "idle": {
+            "x": -9.650000000000002,
+            "z": -5.099999999999994,
+            "yaw": 3.141592653589793
+          }
+        },
+        {
+          "id": "biblioteca_central-teacher",
+          "waypoints": [
+            [
+              0.10000000000000031,
+              -42.800000000000004
+            ],
+            [
+              0.4800000000000003,
+              -42.800000000000004
+            ]
+          ],
+          "speed": 0.8,
+          "phase": 0,
+          "area": "history",
+          "role": "teacher",
+          "behavior": "demonstrate",
+          "roomId": "biblioteca_central",
+          "idle": {
+            "x": 0.10000000000000031,
+            "z": -42.800000000000004,
+            "yaw": 0
+          }
+        },
+        {
+          "id": "biblioteca_central-student-0",
+          "waypoints": [
+            [
+              -1.1999999999999997,
+              -35.65000000000002
+            ],
+            [
+              -0.8199999999999997,
+              -35.65000000000002
+            ]
+          ],
+          "speed": 0.8,
+          "phase": 0,
+          "area": "history",
+          "role": "student",
+          "behavior": "read",
+          "roomId": "biblioteca_central",
+          "idle": {
+            "x": -1.1999999999999997,
+            "z": -35.65000000000002,
+            "yaw": 3.141592653589793
+          }
+        },
+        {
+          "id": "biblioteca_central-student-1",
+          "waypoints": [
+            [
+              1.4000000000000004,
+              -35.65000000000002
+            ],
+            [
+              1.7800000000000002,
+              -35.65000000000002
+            ]
+          ],
+          "speed": 0.8,
+          "phase": 1,
+          "area": "history",
+          "role": "student",
+          "behavior": "read",
+          "roomId": "biblioteca_central",
+          "idle": {
+            "x": 1.4000000000000004,
+            "z": -35.65000000000002,
+            "yaw": 3.141592653589793
+          }
+        },
+        {
+          "id": "biblioteca_central-student-2",
+          "waypoints": [
+            [
+              -3.1499999999999995,
+              -33.700000000000024
+            ],
+            [
+              -2.7699999999999996,
+              -33.700000000000024
+            ]
+          ],
+          "speed": 0.8,
+          "phase": 2,
+          "area": "history",
+          "role": "student",
+          "behavior": "read",
+          "roomId": "biblioteca_central",
+          "idle": {
+            "x": -3.1499999999999995,
+            "z": -33.700000000000024,
+            "yaw": 3.141592653589793
+          }
+        },
+        {
+          "id": "biblioteca_central-student-3",
+          "waypoints": [
+            [
+              3.35,
+              -33.700000000000024
+            ],
+            [
+              3.73,
+              -33.700000000000024
+            ]
+          ],
+          "speed": 0.8,
+          "phase": 3,
+          "area": "history",
+          "role": "student",
+          "behavior": "read",
+          "roomId": "biblioteca_central",
+          "idle": {
+            "x": 3.35,
+            "z": -33.700000000000024,
+            "yaw": 3.141592653589793
+          }
+        }
+      ]
+    },
+    {
+      "id": "academic-library-mezzanine",
+      "bounds": {
+        "minX": -13,
+        "maxX": 13,
+        "minZ": -15.6,
+        "maxZ": 8.15
+      },
+      "walkable": [
+        {
+          "minX": -4.55,
+          "maxX": 4.55,
+          "minZ": -2.85,
+          "maxZ": 7.6
+        },
+        {
+          "minX": -12.4,
+          "maxX": 12.4,
+          "minZ": -15,
+          "maxZ": -1.15
+        }
+      ],
+      "obstacles": [
+        {
+          "minX": -4.07,
+          "maxX": -3.73,
+          "minZ": -2,
+          "maxZ": 1,
+          "id": "wall"
+        },
+        {
+          "minX": 3.73,
+          "maxX": 4.07,
+          "minZ": -2,
+          "maxZ": 1,
+          "id": "wall"
+        },
+        {
+          "minX": -4.075,
+          "maxX": 4.075,
+          "minZ": 7.59,
+          "maxZ": 7.91,
+          "id": "wall"
+        },
+        {
+          "minX": -12.57,
+          "maxX": -12.23,
+          "minZ": -15,
+          "maxZ": -2,
+          "id": "wall"
+        },
+        {
+          "minX": 12.23,
+          "maxX": 12.57,
+          "minZ": -15,
+          "maxZ": -2,
+          "id": "wall"
+        },
+        {
+          "minX": -12.57,
+          "maxX": 12.57,
+          "minZ": -15.17,
+          "maxZ": -14.83,
+          "id": "wall"
+        },
+        {
+          "minX": -12.4,
+          "maxX": -2.799999999999999,
+          "minZ": -2.18,
+          "maxZ": -1.82,
+          "id": "wall"
+        },
+        {
+          "minX": 2.799999999999999,
+          "maxX": 12.4,
+          "minZ": -2.18,
+          "maxZ": -1.82,
+          "id": "wall"
+        },
+        {
+          "minX": -12.025,
+          "maxX": -11.174999999999999,
+          "minZ": -13.3,
+          "maxZ": -10.2,
+          "id": "shelf-mezanino_leitura"
+        },
+        {
+          "minX": 11.174999999999999,
+          "maxX": 12.025,
+          "minZ": -13.3,
+          "maxZ": -10.2,
+          "id": "shelf-mezanino_leitura"
+        },
+        {
+          "minX": -12.025,
+          "maxX": -11.174999999999999,
+          "minZ": -6.8,
+          "maxZ": -3.7,
+          "id": "shelf-mezanino_leitura"
+        },
+        {
+          "minX": 11.174999999999999,
+          "maxX": 12.025,
+          "minZ": -6.8,
+          "maxZ": -3.7,
+          "id": "shelf-mezanino_leitura"
+        },
+        {
+          "minX": -8.194,
+          "maxX": -5.694000000000001,
+          "minZ": -12.19,
+          "maxZ": -10.790000000000001,
+          "id": "reading-mezanino_leitura"
+        },
+        {
+          "minX": -8.194,
+          "maxX": -5.694000000000001,
+          "minZ": -6.08,
+          "maxZ": -4.68,
+          "id": "reading-mezanino_leitura"
+        },
+        {
+          "minX": 5.694000000000001,
+          "maxX": 8.194,
+          "minZ": -12.19,
+          "maxZ": -10.790000000000001,
+          "id": "reading-mezanino_leitura"
+        },
+        {
+          "minX": 5.694000000000001,
+          "maxX": 8.194,
+          "minZ": -6.08,
+          "maxZ": -4.68,
+          "id": "reading-mezanino_leitura"
+        },
+        {
+          "minX": -5,
+          "maxX": 5,
+          "minZ": -13.99,
+          "maxZ": -13.81,
+          "id": "rail-mezanino_leitura"
+        }
+      ],
+      "rooms": [
+        {
+          "id": "mezanino_leitura",
+          "label": "Mezanino de leitura",
+          "kind": "mezzanine",
+          "year": 1,
+          "wide": true,
+          "side": 0,
+          "minX": -12.4,
+          "maxX": 12.4,
+          "minZ": -15,
+          "maxZ": -2,
+          "x": 0,
+          "z": -8.5,
+          "locked": false
+        }
+      ],
+      "props": [
+        {
+          "kind": "shelf",
+          "x": -11.6,
+          "z": -11.75,
+          "w": 0.85,
+          "d": 3.1,
+          "h": 2.05,
+          "solid": true
+        },
+        {
+          "kind": "shelf",
+          "x": 11.6,
+          "z": -11.75,
+          "w": 0.85,
+          "d": 3.1,
+          "h": 2.05,
+          "solid": true
+        },
+        {
+          "kind": "shelf",
+          "x": -11.6,
+          "z": -5.25,
+          "w": 0.85,
+          "d": 3.1,
+          "h": 2.05,
+          "solid": true
+        },
+        {
+          "kind": "shelf",
+          "x": 11.6,
+          "z": -5.25,
+          "w": 0.85,
+          "d": 3.1,
+          "h": 2.05,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": -6.944000000000001,
+          "z": -11.49,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": -6.944000000000001,
+          "z": -5.38,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": 6.944000000000001,
+          "z": -11.49,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "reading",
+          "x": 6.944000000000001,
+          "z": -5.38,
+          "w": 2.5,
+          "d": 1.4,
+          "h": 0.83,
+          "solid": true
+        },
+        {
+          "kind": "rail",
+          "x": 0,
+          "z": -13.9,
+          "w": 10,
+          "d": 0.18,
+          "h": 1.02,
+          "solid": true
+        }
+      ],
+      "doors": [
+        {
+          "roomId": "mezanino_leitura",
+          "locked": false,
+          "axis": "z",
+          "x": 0,
+          "z": -2,
+          "width": 5.6
+        }
+      ],
+      "actors": [
+        {
+          "id": "academic-stairs",
+          "label": "Escadaria principal",
+          "x": 0,
+          "z": 6.7,
+          "radius": 1.9,
+          "kind": "stairs",
+          "message": "Escadaria · circulação"
+        },
+        {
+          "id": "academic-return",
+          "label": "Voltar · Biblioteca Central",
+          "x": -2.25,
+          "z": 5.6,
+          "radius": 1.35,
+          "kind": "return",
+          "destination": "academic-floor-6"
+        },
+        {
+          "id": "academic-up",
+          "label": "Outros andares",
+          "x": 2.25,
+          "z": 5.6,
+          "radius": 1.35,
+          "kind": "stairs"
+        },
+        {
+          "id": "academic-door-mezanino_leitura",
+          "label": "Mezanino de leitura",
+          "x": 0,
+          "z": -0.75,
+          "radius": 1.65,
+          "kind": "door",
+          "roomId": "mezanino_leitura",
+          "locked": false,
+          "message": "Entrada de Mezanino de leitura"
+        },
+        {
+          "id": "academic-info-mezanino_leitura",
+          "label": "Mezanino de leitura",
+          "x": 0,
+          "z": -8.5,
+          "radius": 1.9,
+          "kind": "info",
+          "roomId": "mezanino_leitura",
+          "message": "Mezanino • Galeria de leitura com guarda-corpos e acesso pela escadaria."
+        }
+      ],
+      "anchors": {
+        "entrance": {
+          "id": "entrance",
+          "x": 0,
+          "z": 5.9
+        },
+        "academic-stairs": {
+          "id": "academic-stairs",
+          "label": "Escadaria principal",
+          "x": 0,
+          "z": 6.7,
+          "radius": 1.9,
+          "kind": "stairs",
+          "message": "Escadaria · circulação"
+        },
+        "academic-return": {
+          "id": "academic-return",
+          "label": "Voltar · Biblioteca Central",
+          "x": -2.25,
+          "z": 5.6,
+          "radius": 1.35,
+          "kind": "return",
+          "destination": "academic-floor-6"
+        },
+        "academic-up": {
+          "id": "academic-up",
+          "label": "Outros andares",
+          "x": 2.25,
+          "z": 5.6,
+          "radius": 1.35,
+          "kind": "stairs"
+        },
+        "academic-door-mezanino_leitura": {
+          "id": "academic-door-mezanino_leitura",
+          "label": "Mezanino de leitura",
+          "x": 0,
+          "z": -0.75,
+          "radius": 1.65,
+          "kind": "door",
+          "roomId": "mezanino_leitura",
+          "locked": false,
+          "message": "Entrada de Mezanino de leitura"
+        },
+        "academic-info-mezanino_leitura": {
+          "id": "academic-info-mezanino_leitura",
+          "label": "Mezanino de leitura",
+          "x": 0,
+          "z": -8.5,
+          "radius": 1.9,
+          "kind": "info",
+          "roomId": "mezanino_leitura",
+          "message": "Mezanino • Galeria de leitura com guarda-corpos e acesso pela escadaria."
+        }
+      },
+      "entry": {
+        "id": "entrance",
+        "x": 0,
+        "z": 5.9
+      },
+      "routes": [
+        {
+          "id": "academic-library-mezzanine-circulation-0",
+          "waypoints": [
+            [
+              -2,
+              4
+            ],
+            [
+              -2,
+              1.1749999999999998
+            ],
+            [
+              -1.58,
+              1.1749999999999998
+            ],
+            [
+              -1.58,
+              4
+            ]
+          ],
+          "speed": 0.97,
+          "phase": 0,
+          "area": "academic"
+        },
+        {
+          "id": "academic-library-mezzanine-circulation-1",
+          "waypoints": [
+            [
+              1.1,
+              4
+            ],
+            [
+              1.1,
+              1.1749999999999998
+            ],
+            [
+              1.52,
+              1.1749999999999998
+            ],
+            [
+              1.52,
+              4
+            ]
+          ],
+          "speed": 0.97,
+          "phase": 2,
+          "area": "academic"
+        },
+        {
+          "id": "academic-library-mezzanine-circulation-2",
+          "waypoints": [
+            [
+              -0.6,
+              1.1749999999999998
+            ],
+            [
+              -0.6,
+              -1.6500000000000001
+            ],
+            [
+              -0.18,
+              -1.6500000000000001
+            ],
+            [
+              -0.18,
+              1.1749999999999998
+            ]
+          ],
+          "speed": 0.97,
+          "phase": 4,
+          "area": "academic"
+        },
+        {
+          "id": "mezanino_leitura-student-0",
+          "waypoints": [
+            [
+              -1.6499999999999968,
+              -6.849999999999996
+            ],
+            [
+              -1.269999999999997,
+              -6.849999999999996
+            ]
+          ],
+          "speed": 0.8,
+          "phase": 0,
+          "area": "library",
+          "role": "student",
+          "behavior": "read",
+          "roomId": "mezanino_leitura",
+          "idle": {
+            "x": -1.6499999999999968,
+            "z": -6.849999999999996,
+            "yaw": 3.141592653589793
+          }
+        },
+        {
+          "id": "mezanino_leitura-student-1",
+          "waypoints": [
+            [
+              1.6000000000000032,
+              -6.849999999999996
+            ],
+            [
+              1.980000000000003,
+              -6.849999999999996
+            ]
+          ],
+          "speed": 0.8,
+          "phase": 1,
+          "area": "library",
+          "role": "student",
+          "behavior": "read",
+          "roomId": "mezanino_leitura",
+          "idle": {
+            "x": 1.6000000000000032,
+            "z": -6.849999999999996,
+            "yaw": 3.141592653589793
+          }
+        },
+        {
+          "id": "mezanino_leitura-student-2",
+          "waypoints": [
+            [
+              -3.5999999999999965,
+              -4.899999999999995
+            ],
+            [
+              -3.2199999999999966,
+              -4.899999999999995
+            ]
+          ],
+          "speed": 0.8,
+          "phase": 2,
+          "area": "library",
+          "role": "student",
+          "behavior": "read",
+          "roomId": "mezanino_leitura",
+          "idle": {
+            "x": -3.5999999999999965,
+            "z": -4.899999999999995,
+            "yaw": 3.141592653589793
+          }
+        },
+        {
+          "id": "mezanino_leitura-student-3",
+          "waypoints": [
+            [
+              3.550000000000003,
+              -4.899999999999995
+            ],
+            [
+              3.930000000000003,
+              -4.899999999999995
+            ]
+          ],
+          "speed": 0.8,
+          "phase": 3,
+          "area": "library",
+          "role": "student",
+          "behavior": "read",
+          "roomId": "mezanino_leitura",
+          "idle": {
+            "x": 3.550000000000003,
+            "z": -4.899999999999995,
+            "yaw": 3.141592653589793
+          }
+        }
+      ]
+    }
+  ]
+}

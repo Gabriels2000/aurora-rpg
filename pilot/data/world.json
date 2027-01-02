@@ -1,0 +1,3945 @@
+{
+  "version": "1.0.0",
+  "school": "Academia Aurora",
+  "floors": [
+    {
+      "floor": 1,
+      "name": "Térreo e recepção",
+      "description": "recepção principal, entrada da Academia, corredores de ligação, escadarias e distribuição vertical entre os oito andares principais"
+    },
+    {
+      "floor": 2,
+      "name": "Vida acadêmica e convivência",
+      "description": "salas de professores, coordenação, enfermaria, orientação acadêmica, clubes e convivência"
+    },
+    {
+      "floor": 3,
+      "name": "Combate e treinamento",
+      "description": "combate, defesa, estratégia, duelos supervisionados, condicionamento e simulações"
+    },
+    {
+      "floor": 4,
+      "name": "Magia e encantamentos",
+      "description": "fundamentos, controle de energia, encantamentos, prática e experimentação supervisionada"
+    },
+    {
+      "floor": 5,
+      "name": "Alquimia e ciências naturais",
+      "description": "laboratórios de alquimia, botânica, minerais, criaturas, ingredientes e experimentos"
+    },
+    {
+      "floor": 6,
+      "name": "Biblioteca e pesquisa",
+      "description": "biblioteca central, arquivos históricos, estudo silencioso, coleções raras, projetos e pesquisa em grupo",
+      "restrictedSection": {
+        "id": "broken_seals_archive_section",
+        "name": "Acervo dos Selos Partidos",
+        "status": "proibido",
+        "age": "seção muito antiga",
+        "accessProtection": {
+          "controlled": true,
+          "authorizationRequired": true,
+          "intrusionTraces": true
+        },
+        "guardianTrace": {
+          "ghostId": "ghost_archive",
+          "role": "Guardião da Biblioteca/Arquivo"
+        },
+        "contents": "tomos das cinco Magias Restritas e registros históricos protegidos",
+        "noFreeAccess": true,
+        "archiveId": "broken_seals_archive"
+      }
+    },
+    {
+      "floor": 7,
+      "name": "Artes arcanas e runas",
+      "description": "runologia, música mágica visual, encantamentos avançados, acústica arcana, instrumentos e salas de composição"
+    },
+    {
+      "floor": 8,
+      "name": "Observatório e conhecimento avançado",
+      "description": "astronomia mágica, estudos celestes, cartografia, pesquisa, observatório e arquivos de fenômenos"
+    }
+  ],
+  "specialSpaces": [
+    "Subsolo: depósitos, arquivos restritos, câmaras autorizadas e manutenção",
+    "Torre Norte: observatório",
+    "Torre Sul: artes e estudos rítmicos",
+    "Pátio da Academia",
+    "Jardins",
+    "Estufas",
+    "Terrenos de treinamento",
+    "Subsolo do Pátio: Câmara da Primeira Luz, cozinha central, arquivos restritos e acessos autorizados",
+    "Galeria da Taça das Casas: troféus, placas de vencedores e registros históricos",
+    "Câmara da Primeira Luz: hub pessoal evolutivo com altar dos oito selos, alvo rúnico, caldeirão e registro acadêmico de consulta a espécimes estudados",
+    "Ala Leste: residência e passagens associadas à Casa Aurora",
+    "Ala Oeste: residência e passagens associadas à Casa Brumafria",
+    "Ala Sul: residência e passagens associadas à Casa Raizalta",
+    "6º andar da Biblioteca: Acervo dos Selos Partidos, seção muito antiga e proibida, com acesso protegido e rastros ligados ao Guardião da Biblioteca/Arquivo",
+    "Torre do Relógio: torre de circulação vertical, terraço de observação, cúpula interna e mirante histórico, liberados progressivamente."
+  ],
+  "academicAreas": [
+    {
+      "sector": "Administração/recepção",
+      "name": "Recepção principal"
+    },
+    {
+      "sector": "Administração/recepção",
+      "name": "Secretaria acadêmica"
+    },
+    {
+      "sector": "Administração/recepção",
+      "name": "Diretoria"
+    },
+    {
+      "sector": "Administração/recepção",
+      "name": "Salão de cerimônias"
+    },
+    {
+      "sector": "Salas de aula e magia",
+      "name": "Sala de Magia I"
+    },
+    {
+      "sector": "Salas de aula e magia",
+      "name": "Sala de Magia II"
+    },
+    {
+      "sector": "Salas de aula e magia",
+      "name": "Sala de Encantamentos"
+    },
+    {
+      "sector": "Salas de aula e magia",
+      "name": "Sala de Transfiguração"
+    },
+    {
+      "sector": "Salas de aula e magia",
+      "name": "Sala de demonstrações"
+    },
+    {
+      "sector": "Salas de aula e magia",
+      "name": "Sala de prática supervisionada"
+    },
+    {
+      "sector": "Salas de aula e magia",
+      "name": "Sala de defesa teórica"
+    },
+    {
+      "sector": "Alquimia e ciências",
+      "name": "Laboratório de Poções"
+    },
+    {
+      "sector": "Alquimia e ciências",
+      "name": "Laboratório de Alquimia"
+    },
+    {
+      "sector": "Alquimia e ciências",
+      "name": "Estufa de Botânica"
+    },
+    {
+      "sector": "Alquimia e ciências",
+      "name": "Sala de Minerais e Cristais"
+    },
+    {
+      "sector": "Alquimia e ciências",
+      "name": "Observatório de Criaturas"
+    },
+    {
+      "sector": "Biblioteca e pesquisa",
+      "name": "Biblioteca Central"
+    },
+    {
+      "sector": "Biblioteca e pesquisa",
+      "name": "Arquivo Histórico"
+    },
+    {
+      "sector": "Biblioteca e pesquisa",
+      "name": "Sala de Estudo Silencioso"
+    },
+    {
+      "sector": "Biblioteca e pesquisa",
+      "name": "Laboratório de Pesquisa em Grupo"
+    },
+    {
+      "sector": "Combate e treinamento",
+      "name": "Arena de Duelos"
+    },
+    {
+      "sector": "Combate e treinamento",
+      "name": "Sala de Defesa"
+    },
+    {
+      "sector": "Combate e treinamento",
+      "name": "Pátio de Treinamento"
+    },
+    {
+      "sector": "Combate e treinamento",
+      "name": "Circuito de Obstáculos"
+    },
+    {
+      "sector": "Artes e astronomia",
+      "name": "Ateliê de Runas e Artes"
+    },
+    {
+      "sector": "Artes e astronomia",
+      "name": "Sala de Música Arcana Visual"
+    },
+    {
+      "sector": "Artes e astronomia",
+      "name": "Observatório da Torre Norte"
+    },
+    {
+      "sector": "Convivência e alimentação",
+      "name": "Grande Salão e Refeitório"
+    },
+    {
+      "sector": "Convivência e alimentação",
+      "name": "Salão de Convivência"
+    },
+    {
+      "sector": "Convivência e alimentação",
+      "name": "Galeria de Clubes"
+    },
+    {
+      "sector": "Saúde e apoio",
+      "name": "Enfermaria"
+    },
+    {
+      "sector": "Saúde e apoio",
+      "name": "Orientação Acadêmica"
+    },
+    {
+      "sector": "Circulação e especiais",
+      "name": "Pátio da Academia"
+    },
+    {
+      "sector": "Circulação e especiais",
+      "name": "Jardins e Estufas Externas"
+    },
+    {
+      "sector": "Circulação e especiais",
+      "name": "Escadarias e Galerias"
+    },
+    {
+      "sector": "Circulação e especiais",
+      "name": "Subsolo autorizado"
+    },
+    {
+      "sector": "Subsolo e mistérios",
+      "name": "Câmara da Primeira Luz"
+    },
+    {
+      "sector": "Subsolo e convivência",
+      "name": "Cozinha Central do Castelo"
+    },
+    {
+      "sector": "História e competições",
+      "name": "Galeria da Taça das Casas"
+    },
+    {
+      "sector": "História e mistérios",
+      "name": "Altar dos Oito Selos"
+    },
+    {
+      "sector": "Convivência e exploração",
+      "name": "Galerias de Retratos e Estátuas Interativas"
+    }
+  ],
+  "academicAreaCount": 41,
+  "population": {
+    "students": 192,
+    "staff": 37,
+    "total": 229,
+    "currentNamedStaff": 40,
+    "serviceStaff": 4,
+    "currentTotal": 232,
+    "studentsPerYear": 24,
+    "studentsPerHousePerYear": 8
+  },
+  "discipline": {
+    "levels": [
+      {
+        "level": 1,
+        "name": "Leve",
+        "response": "advertência"
+      },
+      {
+        "level": 2,
+        "name": "Moderada",
+        "response": "pontos e tarefa"
+      },
+      {
+        "level": 3,
+        "name": "Grave",
+        "response": "audiência"
+      },
+      {
+        "level": 4,
+        "name": "Muito grave",
+        "response": "processo formal"
+      }
+    ],
+    "factors": [
+      "intenção",
+      "conhecimento da regra",
+      "dano",
+      "ajuda a colega",
+      "reincidência"
+    ]
+  },
+  "government": {
+    "system": "República Mágica",
+    "presidency": {
+      "election": "eleito",
+      "termYears": 5,
+      "reelectionLimit": 1,
+      "currentPresident": "a definir no próximo documento de lore"
+    },
+    "parliament": [
+      "Câmara dos Representantes",
+      "Senado Arcano"
+    ],
+    "supremeCourt": "Suprema Corte Arcana",
+    "ministries": [
+      "Educação e Conhecimento",
+      "Segurança e Proteção",
+      "Saúde e Bem-estar",
+      "Relações Exteriores",
+      "Justiça",
+      "Ciência e Desenvolvimento",
+      "Meio Ambiente e Criaturas",
+      "Economia e Comércio"
+    ],
+    "academyLink": "Vinculada ao Ministério da Educação e Conhecimento, com autonomia acadêmica.",
+    "politicalCurrents": [
+      "Aliança da Tradição",
+      "Movimento da Renovação",
+      "Liga do Equilíbrio",
+      "Frente da Justiça"
+    ],
+    "institutions": [
+      "Banco Central Arcano",
+      "Banco Mágico",
+      "Polícia Arcana",
+      "Guarda de Fronteiras",
+      "Hospital Central",
+      "Arquivo Nacional",
+      "Conselho de Academias",
+      "Agência de Criaturas",
+      "Serviço Diplomático",
+      "Comissão Eleitoral"
+    ],
+    "studentCouncil": [
+      "presidente",
+      "vice-presidente",
+      "representantes das três casas",
+      "monitores",
+      "clubes",
+      "comissão de eventos",
+      "comissão disciplinar supervisionada"
+    ]
+  },
+  "undefinedLore": [
+    "nome e história do Presidente atual",
+    "fundador da República Mágica",
+    "capital política",
+    "cidades",
+    "regiões",
+    "fronteiras"
+  ],
+  "clubs": [
+    "astronomia",
+    "música visual",
+    "exploração",
+    "duelos"
+  ],
+  "services": [
+    "Biblioteca: empréstimos, livros raros e pesquisas",
+    "Enfermaria: atendimento e recuperação",
+    "Refeitório",
+    "Dormitórios: armários, descanso e convivência",
+    "Mural acadêmico: horários, avisos, resultados e eventos",
+    "Deveres de casa com prazo",
+    "Grupos de estudo"
+  ],
+  "personalLife": [
+    "mochila e inventário",
+    "correspondências de família, amigos e professores",
+    "aniversários",
+    "mesada, pequenas compras e recompensas",
+    "excursões",
+    "intercâmbio",
+    "férias com atividades opcionais e gancho narrativo",
+    "uniforme escolar padrão único; a cor de identificação muda conforme a casa escolhida"
+  ],
+  "studentCouncilElections": "Eleições anuais entre estudantes mais velhos, com debates e rivalidades.",
+  "combatTypes": [
+    "Duelos acadêmicos supervisionados: ataque, escudo, esquiva, contra-encantamento e pontuação",
+    "Batalhas em competições: chaveamento, equipes, finais e histórico",
+    "Batalhas narrativas ligadas à história principal"
+  ],
+  "flight": {
+    "startsYear": 2,
+    "subject": "Voo em Vassouras",
+    "skills": [
+      "equilíbrio",
+      "decolagem",
+      "aterrissagem",
+      "velocidade",
+      "competição aérea"
+    ]
+  },
+  "apparition": {
+    "startsYear": 6,
+    "subject": "Aparatação",
+    "requirements": [
+      "idade mínima",
+      "domínio comprovado"
+    ],
+    "safeDestinations": true,
+    "protectedLocationsBlock": true
+  },
+  "nonVerbalMagic": [
+    {
+      "year": 1,
+      "focus": "pronúncia e movimento completo"
+    },
+    {
+      "year": 2,
+      "focus": "precisão"
+    },
+    {
+      "year": 3,
+      "focus": "combinações fluidas"
+    },
+    {
+      "year": 4,
+      "focus": "redução de movimentos"
+    },
+    {
+      "year": 5,
+      "focus": "execução rápida"
+    },
+    {
+      "year": 6,
+      "focus": "introdução não verbal"
+    },
+    {
+      "year": 7,
+      "focus": "combinações não verbais"
+    },
+    {
+      "year": 8,
+      "focus": "maestria individual"
+    }
+  ],
+  "eventsPlayable": false,
+  "verticalSlice": {
+    "priority": "1º ano completo antes de expansão",
+    "scope": [
+      "5 matérias principais",
+      "4 eletivas",
+      "turma de 24 alunos",
+      "1 comunal",
+      "aulas interativas",
+      "notas",
+      "1 campeonato",
+      "1 evento narrativo",
+      "Taça das Casas"
+    ],
+    "doNotModelAllAreasOrAllNpcsAtOnce": true,
+    "implementationFence": "cânone dos oito anos não autoriza expansão 3D além do Vertical Slice do 1º Ano"
+  },
+  "ghostResidents": [
+    {
+      "id": "ghost_aurora",
+      "name": "Guardião da Casa Aurora",
+      "house": "Aurora",
+      "domain": "memórias, enigmas e atalhos da Ala Leste",
+      "sharedRig": "ghost_translucent_blue_silver"
+    },
+    {
+      "id": "ghost_brumafria",
+      "name": "Guardião da Casa Brumafria",
+      "house": "Brumafria",
+      "domain": "histórias de duelos, honra e atalhos da Ala Oeste",
+      "sharedRig": "ghost_translucent_blue_silver"
+    },
+    {
+      "id": "ghost_raizalta",
+      "name": "Guardião da Casa Raizalta",
+      "house": "Raizalta",
+      "domain": "segredos botânicos, estufas e Ala Sul",
+      "sharedRig": "ghost_translucent_blue_silver"
+    },
+    {
+      "id": "ghost_archive",
+      "name": "Guardião da Biblioteca/Arquivo",
+      "house": null,
+      "domain": "pistas de História da Magia e passagens para o Subsolo",
+      "sharedRig": "ghost_translucent_blue_silver"
+    }
+  ],
+  "nightPatrol": {
+    "startsAt": "21:00",
+    "endsAt": "22:00",
+    "activeGhosts": true,
+    "hiddenPassagesVisuallyHinted": true,
+    "consequences": [
+      "advertência",
+      "perda proporcional de pontos"
+    ],
+    "requiresProportionalResponse": true
+  },
+  "foundationCollectibles": {
+    "name": "Páginas e fragmentos da fundação",
+    "distributedAcrossFloors": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "linkedToEightSeals": true
+  },
+  "firstLightChamber": {
+    "location": "Subsolo do Pátio",
+    "access": "permanente do 1º ao 8º ano",
+    "unlockRule": "um selo/ala interna por ano mediante domínio demonstrado nas matérias",
+    "modularGlbCount": 1,
+    "features": [
+      "alvo rúnico para Magia/Duelo",
+      "caldeirão pessoal para Poções/Alquimia",
+      "altar dos oito selos, relíquias e páginas da fundação",
+      "paletas das casas Aurora, Brumafria e Raizalta",
+      "convites opcionais a colegas de confiança",
+      "ponto de registro de descobertas e caminho de retorno; sem atividades de cultivo ou alterações no ambiente"
+    ]
+  },
+  "interactivePortraitsAndStatues": {
+    "enabledInCanon": true,
+    "purpose": [
+      "humor",
+      "dicas de passagens secretas",
+      "pistas ambientais"
+    ]
+  },
+  "kitchenAndTrophyGallery": {
+    "centralKitchen": "Cozinha Central é somente cenário de serviço e passagem; não possui mecânicas de preparo de alimentos.",
+    "houseCupGallery": "histórico das competições, placas dos vencedores e segredos de ex-alunos"
+  },
+  "restrictedArchive": {
+    "id": "broken_seals_archive",
+    "floor": 6,
+    "building": "Biblioteca",
+    "status": "proibido",
+    "accessProtection": {
+      "controlled": true,
+      "authorizationRequired": true,
+      "intrusionTraces": true
+    },
+    "guardianGhostId": "ghost_archive",
+    "linkedSpellIds": [
+      "umbra_mentis",
+      "frango_nexus",
+      "haurio_lux",
+      "vinculum_vocis",
+      "scindo_mora"
+    ]
+  },
+  "castleExpansion": {
+    "version": "1.2.0",
+    "canonicalRule": "O castelo se expande por domínio, selo, arco narrativo, descoberta, permissão ou escolha com consequência; nunca por calendário isolado.",
+    "progressionYears": 8,
+    "academicAreaPlanCount": 41,
+    "areaProgression": [
+      {
+        "id": "recepcao_principal",
+        "name": "Recepção principal",
+        "sector": "Administração/recepção",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "serviço institucional, orientação, documentos e missões",
+        "npcRefs": [
+          "Aldren Valemont",
+          "Seraphina Veyr"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.3–0.8 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "secretaria_academica",
+        "name": "Secretaria acadêmica",
+        "sector": "Administração/recepção",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "serviço institucional, orientação, documentos e missões",
+        "npcRefs": [
+          "Aldren Valemont",
+          "Seraphina Veyr"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.3–0.8 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "diretoria",
+        "name": "Diretoria",
+        "sector": "Administração/recepção",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "permission",
+          "requirement": "Convocação formal de Aldren Valemont.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "serviço institucional, orientação, documentos e missões",
+        "npcRefs": [
+          "Aldren Valemont",
+          "Seraphina Veyr"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.3–0.8 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "salao_de_cerimonias",
+        "name": "Salão de cerimônias",
+        "sector": "Administração/recepção",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "serviço institucional, orientação, documentos e missões",
+        "npcRefs": [
+          "Aldren Valemont",
+          "Seraphina Veyr"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "1.0–1.8 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "médio-alto"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "sala_de_magia_i",
+        "name": "Sala de Magia I",
+        "sector": "Salas de aula e magia",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "aula jogável, exercício guiado e avaliação apenas do conteúdo ensinado",
+        "npcRefs": [
+          "Celestine Arvand",
+          "Dorian Ashcombe",
+          "Eveline Thorne",
+          "Magnus Everhart"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "sala_de_magia_ii",
+        "name": "Sala de Magia II",
+        "sector": "Salas de aula e magia",
+        "year": 2,
+        "arcId": "year_2_arc",
+        "unlock": {
+          "type": "dominio_e_convite",
+          "requirement": "Domínio dos fundamentos do 1º ano + aula/convite/descoberta específica; o calendário sozinho não libera.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "aula jogável, exercício guiado e avaliação apenas do conteúdo ensinado",
+        "npcRefs": [
+          "Celestine Arvand",
+          "Dorian Ashcombe",
+          "Eveline Thorne",
+          "Magnus Everhart"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "sala_de_encantamentos",
+        "name": "Sala de Encantamentos",
+        "sector": "Salas de aula e magia",
+        "year": 2,
+        "arcId": "year_2_arc",
+        "unlock": {
+          "type": "dominio_e_convite",
+          "requirement": "Domínio dos fundamentos do 1º ano + aula/convite/descoberta específica; o calendário sozinho não libera.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "aula jogável, exercício guiado e avaliação apenas do conteúdo ensinado",
+        "npcRefs": [
+          "Celestine Arvand",
+          "Dorian Ashcombe",
+          "Eveline Thorne",
+          "Magnus Everhart"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "sala_de_transfiguracao",
+        "name": "Sala de Transfiguração",
+        "sector": "Salas de aula e magia",
+        "year": 2,
+        "arcId": "year_2_arc",
+        "unlock": {
+          "type": "dominio_e_convite",
+          "requirement": "Domínio dos fundamentos do 1º ano + aula/convite/descoberta específica; o calendário sozinho não libera.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "aula jogável, exercício guiado e avaliação apenas do conteúdo ensinado",
+        "npcRefs": [
+          "Celestine Arvand",
+          "Dorian Ashcombe",
+          "Eveline Thorne",
+          "Magnus Everhart"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "sala_de_demonstracoes",
+        "name": "Sala de demonstrações",
+        "sector": "Salas de aula e magia",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "aula jogável, exercício guiado e avaliação apenas do conteúdo ensinado",
+        "npcRefs": [
+          "Celestine Arvand",
+          "Dorian Ashcombe",
+          "Eveline Thorne",
+          "Magnus Everhart"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "sala_de_pratica_supervisionada",
+        "name": "Sala de prática supervisionada",
+        "sector": "Salas de aula e magia",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "aula jogável, exercício guiado e avaliação apenas do conteúdo ensinado",
+        "npcRefs": [
+          "Celestine Arvand",
+          "Dorian Ashcombe",
+          "Eveline Thorne",
+          "Magnus Everhart"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "sala_de_defesa_teorica",
+        "name": "Sala de defesa teórica",
+        "sector": "Salas de aula e magia",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "aula jogável, exercício guiado e avaliação apenas do conteúdo ensinado",
+        "npcRefs": [
+          "Celestine Arvand",
+          "Dorian Ashcombe",
+          "Eveline Thorne",
+          "Magnus Everhart"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "laboratorio_de_pocoes",
+        "name": "Laboratório de Poções",
+        "sector": "Alquimia e ciências",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "laboratório, cultivo, observação e experimentos seguros",
+        "npcRefs": [
+          "Dorian Ashcombe",
+          "Lysandra Florent",
+          "Morgana Whitethorn"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "laboratorio_de_alquimia",
+        "name": "Laboratório de Alquimia",
+        "sector": "Alquimia e ciências",
+        "year": 3,
+        "arcId": "year_3_arc",
+        "unlock": {
+          "type": "pesquisa_e_permissao",
+          "requirement": "Concluir os exercícios de pesquisa e demonstrar domínio de técnicas dos anos anteriores; obter autorização docente.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "laboratório, cultivo, observação e experimentos seguros",
+        "npcRefs": [
+          "Dorian Ashcombe",
+          "Lysandra Florent",
+          "Morgana Whitethorn"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "estufa_de_botanica",
+        "name": "Estufa de Botânica",
+        "sector": "Alquimia e ciências",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "laboratório, cultivo, observação e experimentos seguros",
+        "npcRefs": [
+          "Dorian Ashcombe",
+          "Lysandra Florent",
+          "Morgana Whitethorn"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.8–1.6 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "alto"
+        },
+        "status": "IMPLEMENTADO_SLICE_LIMITADO"
+      },
+      {
+        "id": "sala_de_minerais_e_cristais",
+        "name": "Sala de Minerais e Cristais",
+        "sector": "Alquimia e ciências",
+        "year": 3,
+        "arcId": "year_3_arc",
+        "unlock": {
+          "type": "pesquisa_e_permissao",
+          "requirement": "Concluir os exercícios de pesquisa e demonstrar domínio de técnicas dos anos anteriores; obter autorização docente.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "laboratório, cultivo, observação e experimentos seguros",
+        "npcRefs": [
+          "Dorian Ashcombe",
+          "Lysandra Florent",
+          "Morgana Whitethorn"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "observatorio_de_criaturas",
+        "name": "Observatório de Criaturas",
+        "sector": "Alquimia e ciências",
+        "year": 2,
+        "arcId": "year_2_arc",
+        "unlock": {
+          "type": "dominio_e_convite",
+          "requirement": "Domínio dos fundamentos do 1º ano + aula/convite/descoberta específica; o calendário sozinho não libera.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "laboratório, cultivo, observação e experimentos seguros",
+        "npcRefs": [
+          "Dorian Ashcombe",
+          "Lysandra Florent",
+          "Morgana Whitethorn"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "biblioteca_central",
+        "name": "Biblioteca Central",
+        "sector": "Biblioteca e pesquisa",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "pesquisa, leitura, pistas, glossário e trabalhos",
+        "npcRefs": [
+          "Magnus Everhart",
+          "Guardião da Biblioteca/Arquivo"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "arquivo_historico",
+        "name": "Arquivo Histórico",
+        "sector": "Biblioteca e pesquisa",
+        "year": 2,
+        "arcId": "year_2_arc",
+        "unlock": {
+          "type": "dominio_e_convite",
+          "requirement": "Domínio dos fundamentos do 1º ano + aula/convite/descoberta específica; o calendário sozinho não libera.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "pesquisa, leitura, pistas, glossário e trabalhos",
+        "npcRefs": [
+          "Magnus Everhart",
+          "Guardião da Biblioteca/Arquivo"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "sala_de_estudo_silencioso",
+        "name": "Sala de Estudo Silencioso",
+        "sector": "Biblioteca e pesquisa",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "pesquisa, leitura, pistas, glossário e trabalhos",
+        "npcRefs": [
+          "Magnus Everhart",
+          "Guardião da Biblioteca/Arquivo"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.3–0.8 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "laboratorio_de_pesquisa_em_grupo",
+        "name": "Laboratório de Pesquisa em Grupo",
+        "sector": "Biblioteca e pesquisa",
+        "year": 3,
+        "arcId": "year_3_arc",
+        "unlock": {
+          "type": "pesquisa_e_permissao",
+          "requirement": "Concluir os exercícios de pesquisa e demonstrar domínio de técnicas dos anos anteriores; obter autorização docente.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "pesquisa, leitura, pistas, glossário e trabalhos",
+        "npcRefs": [
+          "Magnus Everhart",
+          "Guardião da Biblioteca/Arquivo"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "arena_de_duelos",
+        "name": "Arena de Duelos",
+        "sector": "Combate e treinamento",
+        "year": 2,
+        "arcId": "year_2_arc",
+        "unlock": {
+          "type": "dominio_e_convite",
+          "requirement": "Domínio dos fundamentos do 1º ano + aula/convite/descoberta específica; o calendário sozinho não libera.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "treino supervisionado, defesa e prática de movimento",
+        "npcRefs": [
+          "Theron Voss"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "sala_de_defesa",
+        "name": "Sala de Defesa Contra as Artes Místicas",
+        "sector": "Combate e treinamento",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "aulas obrigatórias de Defesa Contra as Artes Místicas, observação de manifestações didáticas, proteção e contramedidas supervisionadas; sem liberar duelos ou magias restritas",
+        "npcRefs": [
+          "Theron Voss"
+        ],
+        "interactiveObjects": [
+          "quadro de demonstração",
+          "alvos didáticos de defesa",
+          "placa de gestos e contramedidas",
+          "instrumentos de observação e registro"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "patio_de_treinamento",
+        "name": "Pátio de Treinamento",
+        "sector": "Combate e treinamento",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "treino supervisionado, defesa e prática de movimento",
+        "npcRefs": [
+          "Theron Voss"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.8–1.6 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "alto"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "circuito_de_obstaculos",
+        "name": "Circuito de Obstáculos",
+        "sector": "Combate e treinamento",
+        "year": 2,
+        "arcId": "year_2_arc",
+        "unlock": {
+          "type": "dominio_e_convite",
+          "requirement": "Domínio dos fundamentos do 1º ano + aula/convite/descoberta específica; o calendário sozinho não libera.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "treino supervisionado, defesa e prática de movimento",
+        "npcRefs": [
+          "Theron Voss"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.8–1.6 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "alto"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "atelie_de_runas_e_artes",
+        "name": "Ateliê de Runas e Artes",
+        "sector": "Artes e astronomia",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "eletiva, observação e composição visual silenciosa",
+        "npcRefs": [
+          "Isolde Ravenshade",
+          "Lucien Bellamy",
+          "Elias Runehart"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "sala_de_musica_arcana_visual",
+        "name": "Sala de Música Arcana Visual",
+        "sector": "Artes e astronomia",
+        "year": 2,
+        "arcId": "year_2_arc",
+        "unlock": {
+          "type": "dominio_e_convite",
+          "requirement": "Domínio dos fundamentos do 1º ano + aula/convite/descoberta específica; o calendário sozinho não libera.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "eletiva, observação e composição visual silenciosa",
+        "npcRefs": [
+          "Isolde Ravenshade",
+          "Lucien Bellamy",
+          "Elias Runehart"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "observatorio_da_torre_norte",
+        "name": "Observatório da Torre Norte",
+        "sector": "Artes e astronomia",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "eletiva, observação e composição visual silenciosa",
+        "npcRefs": [
+          "Isolde Ravenshade",
+          "Lucien Bellamy",
+          "Elias Runehart"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.8–1.6 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "alto"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "grande_salao_e_refeitorio",
+        "name": "Grande Salão e Refeitório",
+        "sector": "Convivência e alimentação",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "descanso, encontros, refeição e eventos",
+        "npcRefs": [
+          "Elowen",
+          "Beatrice Honeywell"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "1.0–1.8 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "médio-alto"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "salao_de_convivencia",
+        "name": "Salão de Convivência",
+        "sector": "Convivência e alimentação",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "descanso, encontros, refeição e eventos",
+        "npcRefs": [
+          "Elowen",
+          "Beatrice Honeywell"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "1.0–1.8 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "médio-alto"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "galeria_de_clubes",
+        "name": "Galeria de Clubes",
+        "sector": "Convivência e alimentação",
+        "year": 2,
+        "arcId": "year_2_arc",
+        "unlock": {
+          "type": "dominio_e_convite",
+          "requirement": "Domínio dos fundamentos do 1º ano + aula/convite/descoberta específica; o calendário sozinho não libera.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "descanso, encontros, refeição e eventos",
+        "npcRefs": [
+          "Elowen",
+          "Beatrice Honeywell"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "enfermaria",
+        "name": "Enfermaria",
+        "sector": "Saúde e apoio",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "recuperação, orientação e apoio acadêmico",
+        "npcRefs": [
+          "A DEFINIR"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.3–0.8 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "orientacao_academica",
+        "name": "Orientação Acadêmica",
+        "sector": "Saúde e apoio",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "recuperação, orientação e apoio acadêmico",
+        "npcRefs": [
+          "A DEFINIR"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.3–0.8 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "patio_da_academia",
+        "name": "Pátio da Academia",
+        "sector": "Circulação e especiais",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "inicio",
+          "requirement": "Abertura inicial do jogo; já existe como slice jogável.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "navegação, descoberta, portas seladas e pontos de interesse",
+        "npcRefs": [
+          "Elowen"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "já implementado: 2.47 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "IMPLEMENTADO_SLICE_LIMITADO"
+      },
+      {
+        "id": "jardins_e_estufas_externas",
+        "name": "Jardins e Estufas Externas",
+        "sector": "Circulação e especiais",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "navegação, descoberta, portas seladas e pontos de interesse",
+        "npcRefs": [
+          "Elowen"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.8–1.6 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "alto"
+        },
+        "implementedLayout": {
+          "sectorId": "garden",
+          "legacyAnchorsPreserved": true,
+          "existingGreenhouses": 3,
+          "walkableAnnexes": ["Galeria de Botânica", "Viveiro de Ervas", "Galeria de Coleções"],
+          "observationTerraces": ["Pátio Botânico · observação", "Pátio da Fonte", "Mirante dos Jardins"],
+          "existingBridges": 2,
+          "additionalBridges": 2,
+          "bounds": { "minX": -34.5, "maxX": 34.5, "minZ": -62.8, "maxZ": 7.7 },
+          "preReserveBounds": { "minX": -22, "maxX": 22, "minZ": -26.1, "maxZ": 7.7 },
+          "botanicalReserveAndLake": {
+            "reserve": "Reserva Botânica · trilhas e canteiros de observação",
+            "lake": "Lago Ornamental · margens caminháveis e água inacessível",
+            "bridge": "Ponte de Cantaria · ligação física entre a reserva e o Mirante do Lago",
+            "additionalMonumentalBridge": 1,
+            "access": "mesma permissão dos Jardins; sem novos domínios ou atividades de coleta; a água é exclusivamente contemplativa"
+          },
+          "access": "mesma permissão do setor existente; não libera áreas ou aulas futuras",
+          "scope": "expansão física caminhável, bancadas, plantas de consulta e fonte estática; sem coleta, cultivo ou novo domínio"
+        },
+        "status": "IMPLEMENTADO_SLICE_LIMITADO"
+      },
+      {
+        "id": "escadarias_e_galerias",
+        "name": "Escadarias e Galerias",
+        "sector": "Circulação e especiais",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "navegação, descoberta, portas seladas e pontos de interesse",
+        "npcRefs": [
+          "Elowen"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "subsolo_autorizado",
+        "name": "Subsolo autorizado",
+        "sector": "Circulação e especiais",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "navegação, descoberta, portas seladas e pontos de interesse",
+        "npcRefs": [
+          "Elowen"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "camara_da_primeira_luz",
+        "name": "Câmara da Primeira Luz",
+        "sector": "Subsolo e mistérios",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "selo",
+          "requirement": "Demonstrar domínio dos fundamentos e conquistar o primeiro selo; compartimentos posteriores exigem um selo anual cada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "hub pessoal, selos e descobertas narrativas",
+        "npcRefs": [
+          "Guardião da Biblioteca/Arquivo",
+          "A DEFINIR"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.6–1.3 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "médio-alto"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "cozinha_central_do_castelo",
+        "name": "Cozinha Central do Castelo",
+        "sector": "Subsolo e convivência",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "serviço de cozinha, ingredientes e missão curta",
+        "npcRefs": [
+          "Beatrice Honeywell"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "galeria_da_taca_das_casas",
+        "name": "Galeria da Taça das Casas",
+        "sector": "História e competições",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "dominio_ou_descoberta",
+          "requirement": "Concluir a etapa de chegada correspondente e demonstrar o fundamento ensinado; receber orientação/permissão quando indicada.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "registro de pontos, troféus e eventos da Taça",
+        "npcRefs": [
+          "Aldren Valemont",
+          "Celestine Arvand",
+          "Theron Voss",
+          "Lysandra Florent"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "altar_dos_oito_selos",
+        "name": "Altar dos Oito Selos",
+        "sector": "História e mistérios",
+        "year": 1,
+        "arcId": "year_1_arc",
+        "unlock": {
+          "type": "selo",
+          "requirement": "Conquistar o selo anual correspondente; nunca abre todos os oito de uma vez.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "descoberta de relíquias e progresso dos selos",
+        "npcRefs": [
+          "Guardião da Biblioteca/Arquivo"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.6–1.3 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      },
+      {
+        "id": "galerias_de_retratos_e_estatuas_interativas",
+        "name": "Galerias de Retratos e Estátuas Interativas",
+        "sector": "Convivência e exploração",
+        "year": 2,
+        "arcId": "year_2_arc",
+        "unlock": {
+          "type": "dominio_e_convite",
+          "requirement": "Domínio dos fundamentos do 1º ano + aula/convite/descoberta específica; o calendário sozinho não libera.",
+          "calendarAlone": false,
+          "visibleWhileLocked": true,
+          "lockedDoor": "porta/portão físico com cadeado rúnico e pista do pré-requisito"
+        },
+        "playableFunction": "diálogos, pistas, atalhos e histórias do castelo",
+        "npcRefs": [
+          "Guardião da Casa Aurora",
+          "Guardião da Casa Brumafria",
+          "Guardião da Casa Raizalta",
+          "Guardião da Biblioteca/Arquivo"
+        ],
+        "interactiveObjects": [
+          "quadro/placa da área",
+          "objeto principal da função jogável",
+          "ponto de interação contextual"
+        ],
+        "discovery": {
+          "mapReveal": "somente após descoberta",
+          "fields": [
+            "andar",
+            "nome",
+            "objetivo",
+            "POIs descobertos"
+          ],
+          "secretAutoReveal": false
+        },
+        "firstOpeningCutscene": {
+          "template": "castle-wing-unlock-v1",
+          "durationTargetSeconds": 5,
+          "skippable": true,
+          "reducedMotion": true,
+          "silent": true,
+          "registerJournal": true,
+          "registerToday": true
+        },
+        "assetBudget": {
+          "glbTarget": "0.7–1.4 MB",
+          "triangleTarget": "5k–30k conforme classe; validar por área",
+          "drawCallsTarget": "15–40 conforme classe; validar por área",
+          "textureTarget": "WebP local 512px; 1K apenas hero prop aprovado",
+          "risk": "baixo-médio"
+        },
+        "status": "NÃO IMPLEMENTADO"
+      }
+    ],
+    "cutsceneTemplate": {
+      "id": "castle-wing-unlock-v1",
+      "silent": true,
+      "durationTargetSeconds": 5,
+      "skippable": true,
+      "reducedMotion": true,
+      "sequence": [
+        "tremor visual leve da câmera sem alterar o alvo persistente",
+        "poeira/partículas discretas locais",
+        "runas emissivas acendem em sequência",
+        "cadeado/selo gira e se recolhe",
+        "luz vaza pela fresta",
+        "portas abrem devagar sem atravessar o jogador",
+        "névoa/luz interna revela a área",
+        "nome da ala, andar e objetivo aparecem",
+        "diário e aba Hoje registram a descoberta",
+        "minimapa revela apenas a área e POIs descobertos"
+      ],
+      "revisit": "entrada normal sem cerimônia completa",
+      "safety": [
+        "restaurar input em finally",
+        "não alterar posição do jogador",
+        "preservar D-pad, WASD/setas, câmera e colisões",
+        "salvar unlock antes e depois da cutscene",
+        "se reduzir movimento, usar fade curto",
+        "não usar música, vozes, dublagem, narração ou SFX individuais na cutscene; ambiente contextual opcional não é iniciado por eventos"
+      ]
+    },
+    "rules": {
+      "allAreasHaveGameplayFunction": true,
+      "lockedAreasVisibleAsSealedDoors": true,
+      "calendarAloneNeverUnlocks": true,
+      "minimapOnlyAfterDiscovery": true,
+      "secretsAutoReveal": false,
+      "firstOpeningCutsceneRequired": true,
+      "noDecorativeOnlyWings": true,
+      "oneAreaPerVerticalSlice": true,
+      "noMassModeling": true,
+      "noNewNpcPopulationBeforeSliceNeed": true,
+      "zeroAudio": true,
+      "zeroExternalRuntimeCdn": true,
+      "meshoptCompressionForbidden": true,
+      "courtyardGlbMaxBytes": 3000000,
+      "protagonistGlbMaxBytes": 1500000,
+      "budgetBRL": 0,
+      "previewDeploymentRequiresGreenCiAndExplicitUserConfirmation": true,
+      "allowedBranch": "rebuild/blender-babylon-pilot",
+      "forbiddenBranches": [
+        "main"
+      ],
+      "productionChangesForbidden": true
+    },
+    "implementationOrder": [
+      "stabilização do pátio e CI",
+      "Recepção principal e corredor de ligação",
+      "Sala de Magia I",
+      "Laboratório de Poções",
+      "Biblioteca Central e Sala de Estudo Silencioso",
+      "Estufa de Botânica e jardim inicial",
+      "comunal da casa escolhida",
+      "Grande Salão e Cozinha Central",
+      "Galeria da Taça e primeiro Altar/Selo",
+      "Sala de Defesa e Arena de Duelos",
+      "demais áreas do 1º ano",
+      "auditoria completa do 1º ano",
+      "planejamento do 2º ano"
+    ],
+    "completionGate": [
+      "CI verde no SHA exato",
+      "WebKit D-pad quatro direções e fallback touch",
+      "WASD/setas quatro direções",
+      "colisões",
+      "autosave e restauração",
+      "safe-area",
+      "cutscene testada e pulável",
+      "minimapa/diário/Hoje atualizados",
+      "capturas antes/depois",
+      "FPS e memória medidos",
+      "teste físico Safari iPhone",
+      "teste físico Intel UHD 620",
+      "licença de cada asset registrada",
+      "nenhuma regressão visual ou de desempenho"
+    ],
+    "physicalHardwareStatus": "NÃO MEDIDO até execução em aparelho real",
+    "supplementalModules": [
+      {
+        "id": "antecamara_das_chaves",
+        "name": "Antecâmara das Chaves",
+        "floor": 1,
+        "year": 1,
+        "parentArea": "Recepção principal",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 1; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "triagem de permissões e leitura de pistas das portas seladas",
+        "keyProps": [
+          "painel de chaves",
+          "fechadura rúnica",
+          "livro de autorizações"
+        ],
+        "itemRefs": [
+          "chave_de_latão",
+          "permissao_selada"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "claustro_dos_arcos",
+        "name": "Claustro dos Arcos",
+        "floor": 1,
+        "year": 1,
+        "parentArea": "Pátio da Academia",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 1; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "rota de circulação, encontro e descoberta de atalhos visíveis",
+        "keyProps": [
+          "arcos de pedra",
+          "marcos direcionais",
+          "banco de passagem"
+        ],
+        "itemRefs": [
+          "mapa_dobrável"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "ponte_coberta",
+        "name": "Ponte Coberta do Pátio",
+        "floor": 1,
+        "year": 1,
+        "parentArea": "Pátio da Academia",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 1; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "travessia entre setores com vista para o jardim inferior",
+        "keyProps": [
+          "parapeitos",
+          "colunas",
+          "placas de orientação"
+        ],
+        "itemRefs": [
+          "mapa_dobrável"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "galeria_dos_brasoes",
+        "name": "Galeria dos Brasões",
+        "floor": 1,
+        "year": 1,
+        "parentArea": "Salão de cerimônias",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 1; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "apresentação histórica das três casas e consulta de feitos",
+        "keyProps": [
+          "três brasões",
+          "placas históricas",
+          "livro de registro"
+        ],
+        "itemRefs": [
+          "registro_das_casas"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "sala_dos_mapas",
+        "name": "Sala dos Mapas de Orientação",
+        "floor": 1,
+        "year": 1,
+        "parentArea": "Recepção principal",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 1; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "consultar rotas já descobertas e avisos institucionais",
+        "keyProps": [
+          "mapa mural",
+          "mesa de consulta",
+          "quadro de avisos"
+        ],
+        "itemRefs": [
+          "atlas_de_aurora"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "corredor_dos_retratos",
+        "name": "Corredor dos Retratos Iniciais",
+        "floor": 1,
+        "year": 2,
+        "parentArea": "Galerias de Retratos e Estátuas Interativas",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 2; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "diálogos curtos, pistas e senha de passagem",
+        "keyProps": [
+          "molduras",
+          "pedestais",
+          "placa de regras"
+        ],
+        "itemRefs": [
+          "senha_de_retrato"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "terraco_do_relogio",
+        "name": "Terraço do Relógio",
+        "floor": 8,
+        "year": 2,
+        "parentArea": "Torre do Relógio",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 2; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "observar marcos do céu e ler inscrições de manutenção",
+        "keyProps": [
+          "mostrador externo",
+          "luneta fixa",
+          "marcos celestes"
+        ],
+        "itemRefs": [
+          "carta_celeste"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "cartografia_celeste",
+        "name": "Sala de Cartografia Celeste",
+        "floor": 8,
+        "year": 2,
+        "parentArea": "Observatório da Torre Norte",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 2; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "montar mapas de constelações ensinadas e registrar observações",
+        "keyProps": [
+          "mesa celeste",
+          "mapas dobráveis",
+          "régua angular"
+        ],
+        "itemRefs": [
+          "carta_celeste",
+          "caderno_de_campo"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "camara_instrumentos",
+        "name": "Câmara de Instrumentos Astronômicos",
+        "floor": 8,
+        "year": 2,
+        "parentArea": "Observatório da Torre Norte",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 2; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "calibrar instrumentos e comparar observações",
+        "keyProps": [
+          "astrolábio",
+          "luneta",
+          "tripé de observação"
+        ],
+        "itemRefs": [
+          "lente_de_observacao"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "preparacao_expedicoes",
+        "name": "Galeria de Preparação de Expedições",
+        "floor": 5,
+        "year": 3,
+        "parentArea": "Jardins e Estufas Externas",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 3; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "preparar missão de campo e conferir autorização/equipamentos",
+        "keyProps": [
+          "armário de campo",
+          "mapa de rota",
+          "bancada"
+        ],
+        "itemRefs": [
+          "kit_de_campo",
+          "autorizacao_de_expedicao"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "deposito_conservacao",
+        "name": "Depósito de Conservação",
+        "floor": 5,
+        "year": 3,
+        "parentArea": "Laboratório de Alquimia",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 3; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "guardar amostras e materiais catalogados com segurança",
+        "keyProps": [
+          "armários fechados",
+          "bandejas",
+          "etiquetas"
+        ],
+        "itemRefs": [
+          "frasco_de_amostra",
+          "etiqueta_de_catalogacao"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "catalogacao_reliquias",
+        "name": "Sala de Catalogação de Relíquias",
+        "floor": 6,
+        "year": 3,
+        "parentArea": "Arquivo Histórico",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 3; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "registrar procedência, estado e contexto de objetos históricos",
+        "keyProps": [
+          "mesa de catalogação",
+          "lupa",
+          "suportes"
+        ],
+        "itemRefs": [
+          "ficha_de_reliquia",
+          "lente_de_observacao"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "passagem_contrafortes",
+        "name": "Passagem dos Contrafortes",
+        "floor": 0,
+        "year": 4,
+        "parentArea": "Subsolo autorizado",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 4; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "rota subterrânea com travas físicas e leitura de marcas arquitetônicas",
+        "keyProps": [
+          "arcos de sustentação",
+          "portas de manutenção",
+          "marcos de segurança"
+        ],
+        "itemRefs": [
+          "chave_de_latão"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "restauracao_arcana",
+        "name": "Oficina de Restauração Arcana",
+        "floor": 4,
+        "year": 4,
+        "parentArea": "Ateliê de Runas e Artes",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 4; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "restaurar inscrições e objetos históricos sob supervisão",
+        "keyProps": [
+          "bancada de precisão",
+          "suportes",
+          "painel de runas"
+        ],
+        "itemRefs": [
+          "giz_runico",
+          "kit_de_restauracao"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "mapas_historicos",
+        "name": "Galeria de Mapas Históricos",
+        "floor": 6,
+        "year": 4,
+        "parentArea": "Arquivo Histórico",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 4; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "comparar plantas antigas e descobrir alterações arquitetônicas",
+        "keyProps": [
+          "mapas em gavetas",
+          "mesa iluminada",
+          "índice histórico"
+        ],
+        "itemRefs": [
+          "planta_historica",
+          "ficha_de_reliquia"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "sala_conselho",
+        "name": "Sala do Conselho Acadêmico",
+        "floor": 2,
+        "year": 5,
+        "parentArea": "Orientação Acadêmica",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 5; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "consultar decisões institucionais e participar de audiência autorizada",
+        "keyProps": [
+          "mesa de conselho",
+          "assentos",
+          "livro de atas"
+        ],
+        "itemRefs": [
+          "convocacao_oficial"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "camara_diplomatica",
+        "name": "Câmara Diplomática",
+        "floor": 2,
+        "year": 5,
+        "parentArea": "Diretoria",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 5; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "receber delegações e resolver missões institucionais",
+        "keyProps": [
+          "mesa de tratados",
+          "estandartes",
+          "arquivo de credenciais"
+        ],
+        "itemRefs": [
+          "credencial_diplomatica"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "arquivo_tratados",
+        "name": "Arquivo de Tratados",
+        "floor": 6,
+        "year": 5,
+        "parentArea": "Biblioteca Central",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 5; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "pesquisar acordos e consequências políticas com permissão",
+        "keyProps": [
+          "estantes compactas",
+          "gavetas de documentos",
+          "mesa de leitura"
+        ],
+        "itemRefs": [
+          "dossie_de_tratado"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "estacao_portais",
+        "name": "Estação de Portais Selados",
+        "floor": 0,
+        "year": 6,
+        "parentArea": "Subsolo autorizado",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 6; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "estudar rotas de transporte e validar destino antes de qualquer travessia",
+        "keyProps": [
+          "marcos de destino",
+          "painel de autorização",
+          "anel de contenção"
+        ],
+        "itemRefs": [
+          "passe_de_rota"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "cartografia_rotas",
+        "name": "Sala de Cartografia de Rotas",
+        "floor": 8,
+        "year": 6,
+        "parentArea": "Observatório da Torre Norte",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 6; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "planejar deslocamentos entre regiões já conhecidas",
+        "keyProps": [
+          "mapa de rotas",
+          "régua de escala",
+          "mesa de planejamento"
+        ],
+        "itemRefs": [
+          "atlas_de_rotas"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "camara_mediacao",
+        "name": "Câmara de Mediação",
+        "floor": 2,
+        "year": 7,
+        "parentArea": "Orientação Acadêmica",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 7; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "resolver conflitos entre estudantes com registro de consequências",
+        "keyProps": [
+          "mesa circular",
+          "livro de acordos",
+          "assentos"
+        ],
+        "itemRefs": [
+          "termo_de_acordo"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "sala_audiencias",
+        "name": "Sala de Audiências",
+        "floor": 2,
+        "year": 7,
+        "parentArea": "Diretoria",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 7; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "acompanhar processos formais e decisões proporcionais",
+        "keyProps": [
+          "bancada",
+          "livro de registro",
+          "documentos lacrados"
+        ],
+        "itemRefs": [
+          "convocacao_oficial",
+          "registro_de_audiencia"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "atelie_projeto_final",
+        "name": "Ateliê de Projeto Final",
+        "floor": 7,
+        "year": 8,
+        "parentArea": "Ateliê de Runas e Artes",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 8; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "desenvolver e apresentar projeto de especialização",
+        "keyProps": [
+          "bancadas modulares",
+          "painel de apresentação",
+          "arquivo de projeto"
+        ],
+        "itemRefs": [
+          "dossie_de_projeto"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "galeria_legado",
+        "name": "Galeria do Legado",
+        "floor": 6,
+        "year": 8,
+        "parentArea": "Biblioteca Central",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 8; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "consultar consequências e marcos históricos conquistados",
+        "keyProps": [
+          "painel cronológico",
+          "livro de legado",
+          "vitrines de contexto"
+        ],
+        "itemRefs": [
+          "registro_de_legado"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "mirante_fundadores",
+        "name": "Mirante dos Fundadores",
+        "floor": 8,
+        "year": 8,
+        "parentArea": "Torre do Relógio",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 8; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "contemplar a Academia e concluir a leitura do legado institucional",
+        "keyProps": [
+          "marcos dos fundadores",
+          "luneta fixa",
+          "placa histórica"
+        ],
+        "itemRefs": [
+          "registro_de_legado"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "cupula_relogio",
+        "name": "Cúpula Interna do Relógio",
+        "floor": 8,
+        "year": 8,
+        "parentArea": "Torre do Relógio",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 8; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "investigar o mecanismo arquitetônico e concluir a rota da torre",
+        "keyProps": [
+          "engrenagens estáticas",
+          "passarelas protegidas",
+          "painel de manutenção"
+        ],
+        "itemRefs": [
+          "planta_historica"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      }
+    ],
+    "functionalItemCatalog": [
+      {
+        "id": "chave_de_latão",
+        "name": "Chave de Latão",
+        "category": "acesso",
+        "yearAvailable": 1,
+        "function": "abre uma fechadura comum após autorização; não substitui selo narrativo",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "permissao_selada",
+        "name": "Permissão Selada",
+        "category": "documento",
+        "yearAvailable": 1,
+        "function": "comprova autorização institucional para uma porta ou arquivo",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "mapa_dobrável",
+        "name": "Mapa Dobrável de Aurora",
+        "category": "navegação",
+        "yearAvailable": 1,
+        "function": "registra somente rotas descobertas pelo jogador",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "atlas_de_aurora",
+        "name": "Atlas de Aurora",
+        "category": "navegação",
+        "yearAvailable": 1,
+        "function": "consulta de setores já revelados e marcos confirmados",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "registro_das_casas",
+        "name": "Registro das Casas",
+        "category": "documento",
+        "yearAvailable": 1,
+        "function": "consulta de feitos e pontuação legítima das três casas",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "senha_de_retrato",
+        "name": "Senha de Retrato",
+        "category": "acesso",
+        "yearAvailable": 2,
+        "function": "responde a um retrato específico após pista e diálogo",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "carta_celeste",
+        "name": "Carta Celeste",
+        "category": "estudo",
+        "yearAvailable": 2,
+        "function": "apoia observação de constelações ensinadas",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "caderno_de_campo",
+        "name": "Caderno de Campo",
+        "category": "estudo",
+        "yearAvailable": 2,
+        "function": "registra observações autorizadas em aula ou expedição",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "lente_de_observacao",
+        "name": "Lente de Observação",
+        "category": "ferramenta",
+        "yearAvailable": 2,
+        "function": "permite examinar inscrições, espécimes e detalhes de pesquisa",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "kit_de_campo",
+        "name": "Kit de Campo",
+        "category": "ferramenta",
+        "yearAvailable": 3,
+        "function": "confere equipamento de segurança para missão de campo",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "autorizacao_de_expedicao",
+        "name": "Autorização de Expedição",
+        "category": "documento",
+        "yearAvailable": 3,
+        "function": "libera participação em expedição específica",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "frasco_de_amostra",
+        "name": "Frasco de Amostra",
+        "category": "ferramenta",
+        "yearAvailable": 3,
+        "function": "transporta uma amostra de laboratório identificada",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "etiqueta_de_catalogacao",
+        "name": "Etiqueta de Catalogação",
+        "category": "documento",
+        "yearAvailable": 3,
+        "function": "vincula amostra a registro de origem e contexto",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "ficha_de_reliquia",
+        "name": "Ficha de Relíquia",
+        "category": "documento",
+        "yearAvailable": 3,
+        "function": "registra procedência, estado e histórico de relíquia",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "giz_runico",
+        "name": "Giz Rúnico",
+        "category": "ferramenta",
+        "yearAvailable": 4,
+        "function": "marca traços temporários em exercícios supervisionados",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "kit_de_restauracao",
+        "name": "Kit de Restauração",
+        "category": "ferramenta",
+        "yearAvailable": 4,
+        "function": "apoia reparo de inscrições e objetos sob supervisão",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "planta_historica",
+        "name": "Planta Histórica",
+        "category": "documento",
+        "yearAvailable": 4,
+        "function": "compara arquitetura atual com registros antigos",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "convocacao_oficial",
+        "name": "Convocação Oficial",
+        "category": "documento",
+        "yearAvailable": 5,
+        "function": "abre uma audiência ou encontro institucional específico",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "credencial_diplomatica",
+        "name": "Credencial Diplomática",
+        "category": "acesso",
+        "yearAvailable": 5,
+        "function": "identifica delegação autorizada em missão política",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "dossie_de_tratado",
+        "name": "Dossiê de Tratado",
+        "category": "documento",
+        "yearAvailable": 5,
+        "function": "reúne fontes verificadas para uma missão diplomática",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "passe_de_rota",
+        "name": "Passe de Rota",
+        "category": "acesso",
+        "yearAvailable": 6,
+        "function": "autoriza apenas o destino de transporte previamente validado",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "atlas_de_rotas",
+        "name": "Atlas de Rotas",
+        "category": "navegação",
+        "yearAvailable": 6,
+        "function": "planeja rotas entre destinos já descobertos",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "termo_de_acordo",
+        "name": "Termo de Acordo",
+        "category": "documento",
+        "yearAvailable": 7,
+        "function": "registra acordo de mediação e consequências",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "registro_de_audiencia",
+        "name": "Registro de Audiência",
+        "category": "documento",
+        "yearAvailable": 7,
+        "function": "acompanha decisão formal e sua justificativa",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "dossie_de_projeto",
+        "name": "Dossiê de Projeto Final",
+        "category": "documento",
+        "yearAvailable": 8,
+        "function": "organiza pesquisa e apresentação de especialização",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "registro_de_legado",
+        "name": "Registro do Legado",
+        "category": "documento",
+        "yearAvailable": 8,
+        "function": "consolida marcos e escolhas finais confirmados",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      }
+    ],
+    "supplementalModuleCount": 26,
+    "functionalItemCount": 26,
+    "productionFence": {
+      "oneSupplementalModulePerSlice": true,
+      "loadParentSectorOnly": true,
+      "allSupplementalModulesAtOnceForbidden": true
+    },
+    "residentialWingPlans": [
+      {
+        "house": "Casa Aurora",
+        "wing": "Ala Leste",
+        "status": "PLANNED",
+        "loadRule": "somente se esta for a casa escolhida; não carregar as outras residências",
+        "levels": 3,
+        "rooms": [
+          "Vestíbulo do Brasão",
+          "Salão Comunal",
+          "Corredor dos Dormitórios",
+          "Sala de Estudos",
+          "Mural de Avisos",
+          "Terraço Protegido"
+        ],
+        "functionalProps": [
+          "brasão",
+          "bancos",
+          "mesas de estudo",
+          "baús de uso narrativo",
+          "quadro de avisos"
+        ]
+      },
+      {
+        "house": "Casa Brumafria",
+        "wing": "Ala Oeste",
+        "status": "PLANNED",
+        "loadRule": "somente se esta for a casa escolhida; não carregar as outras residências",
+        "levels": 3,
+        "rooms": [
+          "Vestíbulo do Brasão",
+          "Salão Comunal",
+          "Corredor dos Dormitórios",
+          "Sala de Estratégia",
+          "Arquivo de Feitos",
+          "Galeria Interior"
+        ],
+        "functionalProps": [
+          "brasão",
+          "bancos",
+          "mesa de estratégia",
+          "armário de registros",
+          "quadro de avisos"
+        ]
+      },
+      {
+        "house": "Casa Raizalta",
+        "wing": "Ala Sul",
+        "status": "PLANNED",
+        "loadRule": "somente se esta for a casa escolhida; não carregar as outras residências",
+        "levels": 3,
+        "rooms": [
+          "Vestíbulo do Brasão",
+          "Salão Comunal",
+          "Corredor dos Dormitórios",
+          "Sala de Estudos Naturais",
+          "Arquivo de Expedições",
+          "Varanda Interna"
+        ],
+        "functionalProps": [
+          "brasão",
+          "bancos",
+          "mesas de estudo",
+          "armário de expedições",
+          "quadro de avisos"
+        ]
+      }
+    ],
+    "towerExpansion": [
+      {
+        "tower": "Torre Norte",
+        "function": "observação e cartografia celeste",
+        "modules": [
+          "Base de Acesso",
+          "Escada Helicoidal",
+          "Patamar de Observação",
+          "Sala de Cartografia Celeste",
+          "Câmara de Instrumentos Astronômicos",
+          "Observatório Superior"
+        ],
+        "status": "PLANNED"
+      },
+      {
+        "tower": "Torre Sul",
+        "function": "artes arcanas visuais e estudos rítmicos silenciosos",
+        "modules": [
+          "Base da Torre",
+          "Ateliê Visual",
+          "Sala de Composição Visual",
+          "Arquivo de Partituras Visuais",
+          "Mirante Protegido"
+        ],
+        "status": "PLANNED"
+      },
+      {
+        "tower": "Torre do Relógio",
+        "function": "circulação, manutenção e legado histórico",
+        "modules": [
+          "Vestíbulo",
+          "Escada de Manutenção",
+          "Terraço do Relógio",
+          "Cúpula Interna do Relógio",
+          "Mirante dos Fundadores"
+        ],
+        "status": "PLANNED"
+      }
+    ]
+  },
+  "canonicalScopeExclusions": {
+    "prohibited": [
+      "skins",
+      "pesca",
+      "culinária",
+      "xadrez",
+      "fotografia/modo foto",
+      "jardinagem",
+      "decoração",
+      "colecionáveis pesados",
+      "uniformes extras",
+      "outros pets",
+      "pets sem função"
+    ],
+    "singlePet": {
+      "id": "coelho_temporus",
+      "name": "Coelho Temporus",
+      "appearance": "coelho branco",
+      "rule": "único pet autorizado no cânone",
+      "functions": [
+        "entregar e buscar cartas na aba Correio",
+        "abrir fenda visual para farejar personagens próximos",
+        "farejar passagens secretas",
+        "avisar ronda noturna",
+        "buscar item perdido",
+        "marcar caminho de volta na Câmara da Primeira Luz"
+      ],
+      "asset": {
+        "singleLightweightModelRequired": true,
+        "modelPresent": true,
+        "modelStatus": "IMPLEMENTADO",
+        "noAudio": true,
+        "lazyLoad": true
+      },
+      "implementedFunctions": ["farejar personagens próximos por fenda visual"],
+      "status": "PARCIALMENTE IMPLEMENTADO — encontro voluntário, companhia e faro de personagens próximos; demais funções pendentes"
+    }
+  },
+  "schoolSystems": {
+    "events": {
+      "description": "eventos escolares com etapas, objetivos, participação e consequências jogáveis",
+      "year1Scope": [
+        "Cerimônia de ingresso",
+        "evento narrativo Mistério da Primeira Luz",
+        "primeiro evento competitivo da turma"
+      ],
+      "status": "PARCIALMENTE IMPLEMENTADO — dois eventos jogáveis do 1º ano; o terceiro evento e demais arcos NÃO IMPLEMENTADOS",
+      "engine": "motor persistente; somente os dois eventos declarados em school-events-year1.json possuem definição executável",
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PARTIALLY_IMPLEMENTED",
+      "implementedEventIds": [
+        "year1_arrival_ceremony",
+        "year1_first_light"
+      ],
+      "canonicalSpecialEventCount": 10,
+      "implementedYear1EventCount": 2,
+      "unimplementedSpecialEventCount": 10
+    },
+    "achievements": {
+      "titles": true,
+      "criteriaMustBeExplicit": true,
+      "noMissableCoreProgress": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "houseCup": {
+      "points": true,
+      "liveScoreboard": true,
+      "individualAndHouseRanking": true,
+      "annualHistory": true,
+      "eventResults": true,
+      "antiExploit": "pontuação única por ação/objetivo, sem repetição farmável",
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "moralityDiscipline": {
+      "levels": [
+        {
+          "level": 1,
+          "name": "Leve"
+        },
+        {
+          "level": 2,
+          "name": "Moderada"
+        },
+        {
+          "level": 3,
+          "name": "Grave"
+        },
+        {
+          "level": 4,
+          "name": "Muito grave"
+        }
+      ],
+      "factors": [
+        "intenção",
+        "conhecimento da regra",
+        "dano",
+        "contexto",
+        "reincidência",
+        "reparação"
+      ],
+      "proportionalConsequences": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "relationships": {
+      "dimensions": [
+        "amizade",
+        "rivalidade",
+        "confiança"
+      ],
+      "consequences": [
+        "diálogos",
+        "convites",
+        "ajuda em aula/eventos",
+        "testemunhos",
+        "rotas narrativas"
+      ],
+      "noSingleGoodMeter": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "portraits": {
+      "secretPassages": true,
+      "passwordRequired": true,
+      "portraitDialogue": "texto, sem áudio",
+      "unlockAction": "senha correta abre passagem física e registra descoberta",
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "uniform": {
+      "oneStandardSchoolUniform": true,
+      "houseColorChangesWithSelection": true,
+      "status": "NÃO IMPLEMENTADO",
+      "appearanceCustomizationForbidden": true,
+      "onlyStandardUniform": true
+    },
+    "potionNotebook": {
+      "recipesOnlyForPotions": true,
+      "recordOnlyAfterStudyOrExperiment": true,
+      "noFoodRecipes": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "fieldGuides": {
+      "bestiary": "somente criaturas estudadas",
+      "herbarium": "somente plantas estudadas",
+      "unknownEntriesRemainSilhouetteOrQuestionMark": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "noticeBoard": {
+      "sections": [
+        "avisos",
+        "eventos",
+        "prazos",
+        "resultados da Taça das Casas"
+      ],
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "discoveryJournal": {
+      "records": "descobertas efetivamente realizadas",
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "newGamePlus": {
+      "keepsCumulativeSpellbook": true,
+      "keepsMasteredSpellsAndTechniques": true,
+      "doesNotAutoUnlockStoryAreas": true,
+      "status": "NÃO IMPLEMENTADO"
+    }
+  },
+  "year1ImplementationOrder": [
+    {
+      "order": 1,
+      "system": "Eventos jogáveis + objetivos/estado de evento",
+      "scope": "Cerimônia e Mistério da Primeira Luz",
+      "status": "MOTOR IMPLEMENTADO; UI e gatilhos de gameplay NÃO IMPLEMENTADOS"
+    },
+    {
+      "order": 2,
+      "system": "Conquistas com títulos",
+      "scope": "marcos reais do 1º ano",
+      "status": "NÃO IMPLEMENTADO"
+    },
+    {
+      "order": 3,
+      "system": "Taça das Casas",
+      "scope": "pontos, placar, histórico e validação anti-farm",
+      "status": "NÃO IMPLEMENTADO"
+    },
+    {
+      "order": 4,
+      "system": "Moral/disciplina e relações",
+      "scope": "quatro níveis e consequências em NPCs",
+      "status": "NÃO IMPLEMENTADO"
+    },
+    {
+      "order": 5,
+      "system": "Retratos e passagens secretas",
+      "scope": "senha textual e abertura de passagem",
+      "status": "NÃO IMPLEMENTADO"
+    },
+    {
+      "order": 6,
+      "system": "Coelho Temporus",
+      "scope": "um modelo leve e seis funções definidas",
+      "status": "PARCIALMENTE IMPLEMENTADO — encontro voluntário, companhia e faro de personagens próximos; demais funções pendentes"
+    },
+    {
+      "order": 7,
+      "system": "Uniforme, cadernos e guias",
+      "scope": "uniforme único, receitas de Poções, bestiário/herbário como recursos acadêmicos de consulta e catalogação de espécimes estudados; sem atividades práticas de plantio, cultivo ou colheita",
+      "status": "NÃO IMPLEMENTADO"
+    },
+    {
+      "order": 8,
+      "system": "Quadro, diário e New Game+",
+      "scope": "registros persistentes e grimório cumulativo",
+      "status": "NÃO IMPLEMENTADO"
+    }
+  ],
+  "eventsPlayableStatus": "PARTIALLY_IMPLEMENTED"
+}

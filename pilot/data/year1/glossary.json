@@ -1,0 +1,149 @@
+{
+  "version": "1.0.0",
+  "spells": [
+    {
+      "name": "Lumen",
+      "internalClip": "CastLume",
+      "uiName": "Lumen"
+    },
+    {
+      "name": "Ventus",
+      "internalClip": null,
+      "uiName": "Ventus"
+    },
+    {
+      "name": "Motus",
+      "internalClip": null,
+      "uiName": "Motus"
+    },
+    {
+      "name": "Aqua Minor",
+      "internalClip": null,
+      "uiName": "Aqua Minor"
+    },
+    {
+      "name": "Flamma Minor",
+      "internalClip": null,
+      "uiName": "Flamma Minor"
+    },
+    {
+      "name": "Clarus",
+      "internalClip": null,
+      "uiName": "Clarus"
+    },
+    {
+      "name": "Aeris Levitas",
+      "internalClip": null,
+      "uiName": "Aeris Levitas"
+    },
+    {
+      "name": "Sphaera",
+      "internalClip": null,
+      "uiName": "Sphaera"
+    },
+    {
+      "name": "Custodia Minor",
+      "internalClip": null,
+      "uiName": "Custodia Minor"
+    },
+    {
+      "name": "Dissipatio Minor",
+      "internalClip": null,
+      "uiName": "Dissipatio Minor",
+      "status": "SUPERVISED_RUNTIME",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "lessonRef": "y1_defesa_mistica_10",
+      "function": "Dissipar manifestações místicas leves e autorizadas em alvos didáticos. Não rompe selos, não neutraliza magias restritas, não interfere em personagens.",
+      "source": "Nome latino original proposto após autorização de Gabriel para criação de feitiços; domínio exige desafio e aplicação reais."
+    },
+    {
+      "name": "Refectio Minor",
+      "internalClip": null,
+      "uiName": "Refectio Minor",
+      "discipline": "Magia",
+      "lessonRef": "y1_magia_15",
+      "status": "SUPERVISED_RUNTIME",
+      "function": "Restaurar gradualmente pequenos objetos inanimados autorizados por alinhamento de fragmentos. Não repara portas, selos, personagens, criaturas ou mecanismos restritos.",
+      "source": "Nome e função aprovados por Gabriel; demonstração supervisionada exige aula, desafio físico e aplicação legítima."
+    }
+  ],
+  "potions": [
+    "Infusão Calmante de Lavanda Lunar",
+    "Poção de Brilho Suave",
+    "Poção de Limpeza Encantada",
+    "Poção de Foco Leve",
+    "Poção de Tinta Reveladora",
+    "Poção de Orvalho Luminoso",
+    "Poção de Conservação de Flores"
+  ],
+  "plants": [
+    "Lírio de Luz",
+    "Musgo Prateado",
+    "Trevo das Brumas",
+    "Raiz-de-Âmbar",
+    "Lavanda Lunar",
+    "Margarida Solar",
+    "Samambaia Sussurrante",
+    "Cogumelo Estelar",
+    "Rosa de Gelo",
+    "Hera de Prata",
+    "Dente-de-Leão Celeste",
+    "Orquídea Nebulosa",
+    "Brotos de Cristal",
+    "Mandrágora Jovem"
+  ],
+  "constellations": [
+    "Cervo Prateado",
+    "Coroa Boreal",
+    "Três Lanternas"
+  ],
+  "creatures": [
+    "Lumifelis",
+    "Corujalume",
+    "Raposa-de-Bruma",
+    "Coelho-de-Cristal",
+    "Pirilampo-real"
+  ],
+  "runes": [
+    {
+      "name": "Ael",
+      "meaning": "luz"
+    },
+    {
+      "name": "Vor",
+      "meaning": "proteção"
+    },
+    {
+      "name": "Nym",
+      "meaning": "água"
+    },
+    {
+      "name": "Thal",
+      "meaning": "terra"
+    },
+    {
+      "name": "Aer",
+      "meaning": "ar"
+    },
+    {
+      "name": "Ignis",
+      "meaning": "fogo"
+    },
+    {
+      "name": "Lun",
+      "meaning": "lua"
+    },
+    {
+      "name": "Sol",
+      "meaning": "sol"
+    },
+    {
+      "name": "Syl",
+      "meaning": "vida vegetal"
+    },
+    {
+      "name": "Mor",
+      "meaning": "memória"
+    }
+  ]
+}

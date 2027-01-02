@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import {NullEngine,Scene} from "@babylonjs/core";
+import {nearestVisibleClue,safeReturnTrail,createTemporusTrailHint} from "./src/temporus-guidance.js";
+const start={x:0,z:0},target={x:6,z:0},bounds={minX:-2,maxX:8,minZ:-3,maxZ:3};
+const obstacle=(x,z)=>x>=2&&x<=3&&Math.abs(z)<1.4;
+const clues=[{id:"sealed",x:1,z:0,available:true,locked:true},{id:"unearned",x:1,z:1,available:false},{id:"behind",x:4,z:0,available:true},{id:"visible",x:0,z:2,available:true}];
+assert.equal(nearestVisibleClue({player:start,clues,blocked:obstacle,bonded:true,visible:true}).id,"visible");
+assert.equal(nearestVisibleClue({player:start,clues,blocked:obstacle,bonded:false,visible:true}),null);
+assert.equal(nearestVisibleClue({player:start,clues:clues.slice(0,3),blocked:obstacle,bonded:true,visible:true}),null);
+const markers=safeReturnTrail({start,target,bounds,blocked:obstacle});assert(markers.length>=3&&markers.length<=7);assert(markers.every(p=>!obstacle(p.x,p.z)));assert(markers.some(p=>Math.abs(p.z)>=1.4));
+assert.deepEqual(safeReturnTrail({start,target,bounds,blocked:(x,z)=>x>=2&&x<=3}),[]);
+const engine=new NullEngine(),scene=new Scene(engine);const hint=createTemporusTrailHint(scene);
+hint.show(markers,5,"hall");assert.equal(hint.getStatus().visible,true);assert.equal(hint.getStatus().count,markers.length);assert.equal(scene.lights.length,0);assert.equal(scene.meshes.length,1);
+hint.update(10,"court");assert.equal(hint.getStatus().visible,false);hint.show(markers,20,"hall");assert.equal(scene.meshes.length,1);hint.update(19000,"hall");assert.equal(hint.getStatus().visible,false);hint.dispose();assert.equal(scene.meshes.length,0);engine.dispose();
+console.log("TEMPORUS_AUTHORIZED_CLUE_COLLISION_SAFE_TRAIL_BOUNDED_POOL_PASS");

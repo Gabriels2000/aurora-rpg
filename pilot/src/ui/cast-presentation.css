@@ -1,0 +1,19 @@
+/* A restrained narrative card, no camera lock or full-screen overlays. */
+#storyDialog{border-top:2px solid #e0bd78;max-height:min(68vh,580px);overflow:auto;overscroll-behavior:contain}
+#storyDialog[data-tone="lumen"]{border-color:#eac37d;box-shadow:0 20px 65px #000a,0 0 18px #edb95b28}
+#storyDialog[data-tone="clarus"]{border-color:#92e1fa;box-shadow:0 20px 65px #000a,0 0 18px #7bd7ff32}
+#storyDialog[data-tone="success"]{border-color:#90c9b2}
+#storyDialog[data-tone="blocked"]{border-color:#d6a27b}
+#storyDialog .spell-result-label{font:800 10px/1.2 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f5d090;margin:0 0 7px}
+#storyDialog[data-tone="clarus"] .spell-result-label{color:#a4e9ff}
+#storyDialog[data-tone="success"] .spell-result-label{color:#b9e5ce}
+#storyDialog[data-tone="blocked"] .spell-result-label{color:#ffd5b0}
+#storyDialog .spell-result-label[hidden]{display:none}
+#storyDialog #dialogClose{min-height:44px}
+@media(max-height:460px){#storyDialog{max-height:70vh}}
+#storyDialog[data-tone="ventus"]{border-color:#9fe6c9}
+#storyDialog[data-tone="motus"]{border-color:#c9b1f6}
+#storyDialog[data-tone="aqua"]{border-color:#86d8f6}
+#storyDialog[data-tone="ventus"] .spell-result-label{color:#c2f2dc}
+#storyDialog[data-tone="motus"] .spell-result-label{color:#e1cfff}
+#storyDialog[data-tone="aqua"] .spell-result-label{color:#b1edff}

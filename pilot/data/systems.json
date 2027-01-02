@@ -1,0 +1,303 @@
+{
+  "version": "1.0.0",
+  "actionBlockTime": true,
+  "pausedTimeAdvances": false,
+  "clubs": [
+    "astronomia",
+    "música visual",
+    "exploração",
+    "duelos"
+  ],
+  "services": [
+    "Biblioteca: empréstimos, livros raros e pesquisas",
+    "Enfermaria: atendimento e recuperação",
+    "Refeitório",
+    "Dormitórios: armários, descanso e convivência",
+    "Mural acadêmico: horários, avisos, resultados e eventos",
+    "Deveres de casa com prazo",
+    "Grupos de estudo"
+  ],
+  "personalLife": [
+    "mochila e inventário",
+    "correspondências de família, amigos e professores",
+    "aniversários",
+    "mesada, pequenas compras e recompensas",
+    "excursões",
+    "intercâmbio",
+    "férias com atividades opcionais e gancho narrativo",
+    "uniforme escolar único com variação de cor por casa"
+  ],
+  "studentCouncil": {
+    "structure": [
+      "presidente",
+      "vice-presidente",
+      "representantes das três casas",
+      "monitores",
+      "clubes",
+      "comissão de eventos",
+      "comissão disciplinar supervisionada"
+    ],
+    "elections": "Eleições anuais entre estudantes mais velhos, com debates e rivalidades."
+  },
+  "discipline": {
+    "levels": [
+      {
+        "level": 1,
+        "name": "Leve",
+        "response": "advertência"
+      },
+      {
+        "level": 2,
+        "name": "Moderada",
+        "response": "pontos e tarefa"
+      },
+      {
+        "level": 3,
+        "name": "Grave",
+        "response": "audiência"
+      },
+      {
+        "level": 4,
+        "name": "Muito grave",
+        "response": "processo formal"
+      }
+    ],
+    "factors": [
+      "intenção",
+      "conhecimento da regra",
+      "dano",
+      "contexto",
+      "reincidência",
+      "reparação"
+    ]
+  },
+  "houseCup": {
+    "points": {
+      "excellentLesson": 10,
+      "exceptionalWork": 15,
+      "winCompetition": 30,
+      "helpPeer": 5,
+      "academicChallenge": 10,
+      "representAcademy": 20,
+      "exemplaryCooperation": 10
+    },
+    "scoreboards": [
+      "individual",
+      "coletivo da casa",
+      "histórico anual das competições"
+    ]
+  },
+  "sports": [
+    "Corrida de vassouras",
+    "Duelos esportivos",
+    "Arquearia",
+    "Esgrima",
+    "Patinação no gelo",
+    "Corrida de obstáculos"
+  ],
+  "competitions": [
+    "Copa das Casas",
+    "Copa de Poções",
+    "Torneio de Duelos",
+    "Campeonato de Voo"
+  ],
+  "combat": {
+    "types": [
+      "Duelos acadêmicos supervisionados: ataque, escudo, esquiva, contra-encantamento e pontuação",
+      "Batalhas em competições: chaveamento, equipes, finais e histórico",
+      "Batalhas narrativas ligadas à história principal"
+    ]
+  },
+  "flight": {
+    "startsYear": 2,
+    "subject": "Voo em Vassouras",
+    "skills": [
+      "equilíbrio",
+      "decolagem",
+      "aterrissagem",
+      "velocidade",
+      "competição aérea"
+    ]
+  },
+  "apparition": {
+    "startsYear": 6,
+    "subject": "Aparatação",
+    "requirements": [
+      "idade mínima",
+      "domínio comprovado"
+    ],
+    "safeDestinations": true,
+    "protectedLocationsBlock": true
+  },
+  "nonVerbalMagic": [
+    {
+      "year": 1,
+      "focus": "pronúncia e movimento completo"
+    },
+    {
+      "year": 2,
+      "focus": "precisão"
+    },
+    {
+      "year": 3,
+      "focus": "combinações fluidas"
+    },
+    {
+      "year": 4,
+      "focus": "redução de movimentos"
+    },
+    {
+      "year": 5,
+      "focus": "execução rápida"
+    },
+    {
+      "year": 6,
+      "focus": "introdução não verbal"
+    },
+    {
+      "year": 7,
+      "focus": "combinações não verbais"
+    },
+    {
+      "year": 8,
+      "focus": "maestria individual"
+    }
+  ],
+  "events": {
+    "playable": false,
+    "list": [
+      "Cerimônia de abertura",
+      "Festival das Casas",
+      "Feira de Alquimia",
+      "Campeonato de Duelos",
+      "Festival de Música Arcana",
+      "Semana de Exploração",
+      "Baile acadêmico",
+      "Feira de Ciências Arcanas",
+      "Cerimônia de premiação",
+      "Encerramento do ano letivo"
+    ],
+    "year1": [
+      "Cerimônia de ingresso",
+      "Mistério da Primeira Luz",
+      "evento competitivo inicial"
+    ],
+    "canonical": true,
+    "planned": true,
+    "implementationStatus": "PARTIALLY_IMPLEMENTED",
+    "implementedEventIds": [
+      "year1_arrival_ceremony",
+      "year1_first_light"
+    ],
+    "canonicalSpecialEventCount": 10,
+    "implementedYear1EventCount": 2,
+    "unimplementedSpecialEventCount": 10
+  },
+  "assessment": {
+    "scale": [
+      0,
+      100
+    ],
+    "weights": {
+      "theoreticalExams": 20,
+      "practicalExams": 30,
+      "projects": 25,
+      "exercisesParticipation": 15,
+      "continuous": 10
+    },
+    "annualAverage": "50% semestre 1 + 50% semestre 2",
+    "bands": [
+      {
+        "min": 90,
+        "max": 100,
+        "label": "Excelente"
+      },
+      {
+        "min": 80,
+        "max": 89,
+        "label": "Muito bom"
+      },
+      {
+        "min": 70,
+        "max": 79,
+        "label": "Bom"
+      },
+      {
+        "min": 60,
+        "max": 69,
+        "label": "Aprovado"
+      },
+      {
+        "min": 40,
+        "max": 59,
+        "label": "Recuperação"
+      },
+      {
+        "min": 0,
+        "max": 39,
+        "label": "Risco de reprovação"
+      }
+    ],
+    "recoveryOpportunities": true,
+    "examMayOnlyAssessTaughtContent": true,
+    "masteryRequiresPracticeAndFeedback": true
+  },
+  "materials": [
+    "Livro didático",
+    "Caderno do aluno",
+    "Manual prático",
+    "Biblioteca",
+    "Glossário",
+    "Índice de feitiços e técnicas",
+    "Fichário de criaturas e plantas",
+    "Caderno de experimentos",
+    "Histórico de notas",
+    "Guias de revisão",
+    "Materiais de recuperação"
+  ],
+  "pets": {
+    "onlyPet": "coelho_temporus",
+    "functions": [
+      "Correio: entrega e busca de cartas",
+      "farejar personagens próximos",
+      "farejar passagens secretas",
+      "alertar ronda noturna",
+      "buscar item perdido",
+      "marcar caminho de retorno à Câmara"
+    ],
+    "singleLightweightModel": true,
+    "audio": false,
+    "implementedFunctions": ["farejar personagens próximos por fenda visual"],
+    "status": "PARCIALMENTE IMPLEMENTADO — encontro voluntário, companhia e faro de personagens próximos; demais funções pendentes"
+  },
+  "schoolSystemsRef": "world.schoolSystems",
+  "exclusions": [
+    "skins",
+    "pesca",
+    "culinária",
+    "xadrez",
+    "fotografia/modo foto",
+    "jardinagem",
+    "decoração",
+    "colecionáveis pesados",
+    "uniformes extras",
+    "outros pets",
+    "pets sem função"
+  ],
+  "potionNotebook": {
+    "recipesOnlyForPotions": true,
+    "recordOnlyAfterStudyOrExperiment": true,
+    "status": "NÃO IMPLEMENTADO"
+  },
+  "bestiaryHerbarium": {
+    "showOnlyStudiedEntries": true,
+    "status": "NÃO IMPLEMENTADO",
+    "description": "Recurso acadêmico de consulta, estudo e catalogação de criaturas e espécimes efetivamente estudados; sem atividades práticas de plantio, cultivo ou colheita.",
+    "studyOnly": true
+  },
+  "newGamePlus": {
+    "preserveCumulativeSpellbook": true,
+    "requireStoryUnlocksAgain": true,
+    "status": "NÃO IMPLEMENTADO"
+  }
+}

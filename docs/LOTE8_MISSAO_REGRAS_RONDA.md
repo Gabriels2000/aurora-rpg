@@ -1,0 +1,15 @@
+# Ano 1 — As regras da ronda (C03.4)
+Fatia implementada e validada em Chromium/SwiftShader, sem validação física. Preserva o ID `y1_ch03_patrol` e a autorização legítima original de pesquisa.
+
+A atividade exige matrícula, orientação acadêmica e a autorização legítima já concedida por Elowen no capítulo anterior. O jogador aproxima-se fisicamente do quadro de circulação existente no recinto Orientação Acadêmica, estuda o croqui e seleciona horário interno e percurso permitido. O alvo é derivado da geometria do quadro, sem remover mobiliário ou colisores. Em seguida, retorna pelo corredor, escadaria e entrada física do castelo, identifica o ponto de espera diurno junto ao mural do pátio e procura Elowen. A professora revisa a ciência das regras e o pedido. A autorização de pesquisa original permanece válida; a confirmação específica de observação às 21h exige os dez sinais, os conhecimentos canônicos e a decisão separada em `researchAction`.
+
+O resultado registra ciência da ronda no diário e grimório. Não altera relógio, registros de pesquisa, permissões, moedas, feitiços, inventário ou XP; não cria nova licença de acesso. O jogador pode seguir a campanha principal sem a opcional. Cada passo revalida setor, ator, distância, altura e linha de aproximação; registro causal, idempotente e compatível com Aurora.1. Incoerência local opcional é descartada conservando fatos legítimos.
+
+Testes: `node pilot/test-patrol-mission.mjs` — posição derivada do quadro real, tentativa inválida/fora do alcance, seleção incorreta recusada, quatro etapas, persistência, import adulterado rejeitado, nenhum bypass da noite. Regressões: campanha, narrativa, jornada, herbário, fantasmas, caderno, orientação, Defesa02/03 e Poções02. `pilot/test-patrol-browser.mjs` aprovado em deslocamento real por joystick incluindo descida física ao térreo e percurso até o mural e Elowen, resposta incorreta, reload e exportação.
+
+Snapshot isolado 8417f57 (root 0f290e8 mais alterações existentes de Poções02, fantasmas C02.5 e Defesa02/03). Sem push/deploy.
+
+## Evidência real
+Código-fonte isolado 8de3dbd6c67a; selo BUILD capturado herdado do snapshot integrador: “aurora-integ” (não é SHA). Vite PASS, manifesto offline 61 recursos/11.799.142 bytes. Teste completo aprovado na primeira tentativa: 22 deslocamentos via joystick, quadro/croqui e escolha incorreta recusada, retomada após reload, descida física de altura >2 m a <0,3 m, caminhada pelo térreo e saída para o pátio, ponto de espera, revisão por Elowen, repetição e exportação Aurora.1. Zero erros JS e requisições externas. Pesquisa, permissões, moedas, inventário e bloco interno 07h permanecem intactos. Nenhum pedido antecipa a noite.
+
+Amostra em fallback SwiftShader 58×126: 67 draw calls, 34,76 MiB estimados, 2 luzes, 14,89 FPS, p95 30,7 ms, p99 45,9 ms, pico 1.390,4 ms. Não é aprovação de desempenho em protocolo controlado nem medição física. Capturas reais 1920×1080 foram produzidas separadamente; o croqui é legível, porém a caixa cobre o quadro, e no pátio a vista final da interação achata a aparência dos personagens; auditá-la antes de aprovação gráfica. Não enviar como prova de acabamento visual.

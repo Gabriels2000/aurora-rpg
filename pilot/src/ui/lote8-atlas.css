@@ -1,0 +1,56 @@
+/* Original schematic relief: HTML/CSS controls, no external images, canvas
+   pass or animated GPU filter. All positions symbolic, never travel routes. */
+#castleMap .l8-vertical-atlas{--l8-ink:#162f38;--l8-paper:#e8d8b1;--l8-gold:#ad8c56;--l8-teal:#315f58;margin:8px 0 14px;padding:12px;border:1px solid #b79a60;border-radius:12px;background:#112a35;color:#f0e3c8;min-width:0}
+#castleMap .l8-atlas-title{border-bottom:1px solid #a5875166;padding-bottom:8px}
+#castleMap .l8-atlas-title h3{font:700 20px Georgia,serif;color:#efd6a2;margin:0}
+#castleMap .l8-atlas-title p,#castleMap .l8-atlas-legend{font:500 11px/1.5 system-ui;margin:4px 0;color:#c6d6d0}
+#castleMap .l8-atlas-current{font:700 12px/1.4 system-ui;color:#f4e5b6;margin:9px 0}
+#castleMap .l8-atlas-figure{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:10px;background:linear-gradient(145deg,#e9dab7,#c9b37e);padding:10px;border:1px solid #ac905b;border-radius:9px}
+#castleMap .l8-atlas-stack,#castleMap .l8-atlas-annex{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+#castleMap .l8-atlas-roof{width:68%;height:35px;background:#2c4c4d;clip-path:polygon(0 100%,50% 0,100% 100%);display:grid;place-items:end center;color:#e7c986;font:700 17px Georgia,serif}
+#castleMap .l8-atlas-roof span{padding-bottom:3px}
+#castleMap .l8-atlas-annex h4{margin:3px 0;color:#344b43;font:700 13px Georgia,serif;text-align:center}
+#castleMap .l8-atlas-sector{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:6px;width:100%;min-width:0;min-height:48px;padding:6px 8px;line-height:1.2;border:1px solid #7d714d;border-radius:3px;background:#3d6359;color:#fff2d4;box-shadow:inset 0 2px #efe0b126,inset 0 -3px #1e3b3566;position:relative}
+#castleMap .l8-atlas-stack .l8-atlas-sector{width:var(--l8-level-width,94%);border-left:4px solid #8c784f;border-right:4px solid #8c784f}
+#castleMap .l8-atlas-stack .l8-atlas-sector:last-child{width:100%;background-color:#414c4c;border-style:double}
+#castleMap .l8-atlas-sector[data-state=locked]{background:repeating-linear-gradient(135deg,#77745e 0,#77745e 7px,#72715e 7px,#72715e 13px);color:#fff2d4}
+#castleMap .l8-atlas-sector[aria-pressed=true]{outline:2px solid #f6cb74;outline-offset:1px;background:#173c43;color:#fff1cd}
+#castleMap .l8-atlas-sector[aria-current=location]{border-color:#f2bf64;box-shadow:inset 0 0 0 2px #f2bf64;background:#194d50}
+#castleMap .l8-atlas-sector:focus-visible{outline:3px solid #152f39;outline-offset:2px}
+#castleMap .l8-atlas-sector-body{min-width:0;display:grid;gap:3px;flex:1}
+#castleMap .l8-atlas-sector strong{font:700 12px/1.2 system-ui;overflow-wrap:anywhere}
+#castleMap .l8-atlas-state{font:550 10px/1.25 system-ui;color:#efe6cf}
+#castleMap .l8-atlas-level-number{font:700 18px Georgia,serif;flex:none;color:#eacb85}
+#castleMap .l8-atlas-state-glyph{font-size:15px;color:#e7cb87;flex:none}
+#castleMap .l8-atlas-annex .l8-atlas-sector{border-radius:12px 12px 4px 4px;min-height:52px}
+#castleMap .l8-atlas-grounds{margin:8px 0;border:1px solid #a5875166;border-radius:8px;padding:0 8px 8px}
+#castleMap .l8-atlas-grounds summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font:700 13px Georgia,serif;color:#efd7a8}
+#castleMap .l8-atlas-ground-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#castleMap .l8-atlas-selection{border:1px solid #a5875166;padding:10px;border-radius:8px;background:#101f2c}
+#castleMap .l8-atlas-selection h4{font:700 13px Georgia,serif;color:#e9ce91;margin:8px 0 4px}
+#castleMap .l8-atlas-selection h4:first-child{font-size:16px;margin-top:0}
+#castleMap .l8-atlas-selection-state{font:500 12px/1.45 system-ui;color:#d6ddd6;margin:0}
+#castleMap .l8-atlas-routes,#castleMap .l8-atlas-discoveries{font:500 12px/1.4 system-ui;display:grid;gap:3px;padding-left:18px;margin:4px 0 10px}
+#castleMap .l8-atlas-legend{padding-top:8px}
+@media(max-width:480px){
+ #castleMap .l8-vertical-atlas{padding:8px}
+ #castleMap .l8-atlas-figure{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:5px;padding:6px}
+ #castleMap .l8-atlas-stack .l8-atlas-sector{width:100%;border-left-width:2px;border-right-width:2px}
+ #castleMap .l8-atlas-sector{padding:6px 4px;gap:3px;min-height:48px}
+ #castleMap .l8-atlas-sector strong{font-size:11px}
+ #castleMap .l8-atlas-state{font-size:10px}
+ #castleMap .l8-atlas-level-number{font-size:14px}
+ #castleMap .l8-atlas-state-glyph{font-size:12px}
+}
+@media(max-width:360px){
+ #castleMap .l8-atlas-figure{grid-template-columns:1fr}
+ #castleMap .l8-atlas-annex{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ #castleMap .l8-atlas-annex h4{grid-column:1/-1}
+}
+
+/* The existing minimap remains the only map trigger. Keep its heading within
+   the same fixed panel footprint; no extra controls over the touch viewport. */
+body #miniMapPanel header{min-width:0;gap:4px}
+body #miniMapPanel header strong{min-width:0;max-width:53%;overflow-wrap:normal;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+body #miniMapPanel #miniMapCoords{min-width:0;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body #miniMapPanel header .map-expand{flex:0 0 auto}

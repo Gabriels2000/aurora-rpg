@@ -1,0 +1,71 @@
+{
+  "version": "1.0.0",
+  "description": "Schema canônico para fichas de NPCs e famílias; dados biográficos ainda não definidos devem permanecer sem preenchimento.",
+  "fields": {
+    "identity": {
+      "required": [
+        "name",
+        "surname",
+        "age",
+        "birthday"
+      ]
+    },
+    "appearance": {
+      "type": "object"
+    },
+    "family": {
+      "type": "object",
+      "persistRelationships": true
+    },
+    "origin": {
+      "enum": [
+        "famílias mágicas antigas",
+        "famílias mágicas recentes",
+        "acadêmica",
+        "comerciantes e artesãos",
+        "exploradores",
+        "política",
+        "origem difícil",
+        "sem tradição mágica"
+      ]
+    },
+    "house": {
+      "enum": [
+        "aurora",
+        "brumafria",
+        "raizalta",
+        null
+      ]
+    },
+    "personality": {
+      "type": "array"
+    },
+    "interests": {
+      "type": "array"
+    },
+    "history": {
+      "type": "string"
+    },
+    "relationships": {
+      "type": "object",
+      "properties": [
+        "friends",
+        "rivals",
+        "family",
+        "teachers"
+      ]
+    },
+    "routine": {
+      "type": "array"
+    },
+    "objectives": {
+      "type": "array"
+    },
+    "secrets": {
+      "type": "array",
+      "visibility": "narrative-gated"
+    }
+  },
+  "familyContinuity": "Irmãos, parentescos e vínculos persistem em diálogos e eventos.",
+  "requiredFieldGroups": 12
+}

@@ -1,0 +1,1111 @@
+{
+  "version": "1.0.0",
+  "canonical": true,
+  "schoolYears": 8,
+  "semesters": 2,
+  "weeksPerSemester": 16,
+  "teachingWeeksPerSemester": 14,
+  "assessmentWeeksPerSemester": 1,
+  "closingWeeksPerSemester": 1,
+  "coreSubjects": [
+    {
+      "id": "magia",
+      "name": "Magia",
+      "teacher": "Celestine Arvand",
+      "continuous": true,
+      "progression": [
+        {
+          "year": 1,
+          "focus": "Fundamentos"
+        },
+        {
+          "year": 2,
+          "focus": "Elementos"
+        },
+        {
+          "year": 3,
+          "focus": "Encantamentos"
+        },
+        {
+          "year": 4,
+          "focus": "Defesa e aplicação"
+        },
+        {
+          "year": 5,
+          "focus": "Intermediária",
+          "advancedModule": "Feitiços Avançados",
+          "advancedFocus": "controle de feitiços mais complexos e maior precisão",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        },
+        {
+          "year": 6,
+          "focus": "Não verbal",
+          "advancedModule": "Feitiços Avançados",
+          "advancedFocus": "conjuração não verbal em progressão e recuperação de falha",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        },
+        {
+          "year": 7,
+          "focus": "Integrada",
+          "advancedModule": "Feitiços Avançados",
+          "advancedFocus": "integração de múltiplos feitiços dominados",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        },
+        {
+          "year": 8,
+          "focus": "Maestria",
+          "advancedModule": "Feitiços Avançados",
+          "advancedFocus": "maestria, combinação e contenção de efeitos",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        }
+      ]
+    },
+    {
+      "id": "pocoes",
+      "name": "Poções",
+      "teacher": "Dorian Ashcombe",
+      "continuous": true,
+      "progression": [
+        {
+          "year": 1,
+          "focus": "Ingredientes"
+        },
+        {
+          "year": 2,
+          "focus": "Preparações simples"
+        },
+        {
+          "year": 3,
+          "focus": "Combinações"
+        },
+        {
+          "year": 4,
+          "focus": "Compostos complexos"
+        },
+        {
+          "year": 5,
+          "focus": "Avançadas",
+          "advancedModule": "Poções Avançadas",
+          "advancedFocus": "composição avançada fictícia e controle de reação",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        },
+        {
+          "year": 6,
+          "focus": "Experimentação",
+          "advancedModule": "Poções Avançadas",
+          "advancedFocus": "experimentação supervisionada com ingredientes canônicos",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        },
+        {
+          "year": 7,
+          "focus": "Formulações próprias",
+          "advancedModule": "Poções Avançadas",
+          "advancedFocus": "formulação própria fictícia com avaliação",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        },
+        {
+          "year": 8,
+          "focus": "Criação de fórmulas",
+          "advancedModule": "Poções Avançadas",
+          "advancedFocus": "criação e revisão de fórmulas fictícias autorizadas",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        }
+      ]
+    },
+    {
+      "id": "transfiguracao",
+      "name": "Transfiguração",
+      "teacher": "Eveline Thorne",
+      "continuous": true,
+      "progression": [
+        {
+          "year": 1,
+          "focus": "Princípios"
+        },
+        {
+          "year": 2,
+          "focus": "Objetos pequenos"
+        },
+        {
+          "year": 3,
+          "focus": "Transformações simples"
+        },
+        {
+          "year": 4,
+          "focus": "Matéria e estrutura"
+        },
+        {
+          "year": 5,
+          "focus": "Complexas",
+          "advancedModule": "Transfiguração Avançada",
+          "advancedFocus": "transformações complexas de objetos com reversão",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        },
+        {
+          "year": 6,
+          "focus": "Avançada",
+          "advancedModule": "Transfiguração Avançada",
+          "advancedFocus": "deformação e restauração supervisionadas",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        },
+        {
+          "year": 7,
+          "focus": "Especializadas",
+          "advancedModule": "Transfiguração Avançada",
+          "advancedFocus": "transformações especializadas em contextos autorizados",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        },
+        {
+          "year": 8,
+          "focus": "Domínio avançado",
+          "advancedModule": "Transfiguração Avançada",
+          "advancedFocus": "domínio avançado e estabilidade das formas",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        }
+      ]
+    },
+    {
+      "id": "historia",
+      "name": "História da Magia",
+      "teacher": "Magnus Everhart",
+      "continuous": true,
+      "progression": [
+        {
+          "year": 1,
+          "focus": "Antiguidade"
+        },
+        {
+          "year": 2,
+          "focus": "Grandes civilizações"
+        },
+        {
+          "year": 3,
+          "focus": "Guerras arcanas"
+        },
+        {
+          "year": 4,
+          "focus": "Grandes descobertas"
+        },
+        {
+          "year": 5,
+          "focus": "Contemporânea",
+          "advancedModule": "História da Magia Avançada",
+          "advancedFocus": "fontes contemporâneas e contexto",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        },
+        {
+          "year": 6,
+          "focus": "Proibida e controversa",
+          "advancedModule": "História da Magia Avançada",
+          "advancedFocus": "estudo crítico de controvérsias autorizadas",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        },
+        {
+          "year": 7,
+          "focus": "Pesquisa histórica",
+          "advancedModule": "História da Magia Avançada",
+          "advancedFocus": "pesquisa de fontes e legado",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        },
+        {
+          "year": 8,
+          "focus": "Legado mágico",
+          "advancedModule": "História da Magia Avançada",
+          "advancedFocus": "síntese histórica e projeto de investigação",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        }
+      ]
+    },
+    {
+      "id": "herbologia",
+      "name": "Herbologia",
+      "teacher": "Lysandra Florent",
+      "continuous": true,
+      "progression": [
+        {
+          "year": 1,
+          "focus": "Plantas básicas"
+        },
+        {
+          "year": 2,
+          "focus": "Cultivo"
+        },
+        {
+          "year": 3,
+          "focus": "Plantas raras"
+        },
+        {
+          "year": 4,
+          "focus": "Plantas perigosas"
+        },
+        {
+          "year": 5,
+          "focus": "Hibridização",
+          "advancedModule": "Herbologia Avançada",
+          "advancedFocus": "hibridização e observação de espécies canônicas",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        },
+        {
+          "year": 6,
+          "focus": "Ecossistemas",
+          "advancedModule": "Herbologia Avançada",
+          "advancedFocus": "estudo de ecossistemas mágicos",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        },
+        {
+          "year": 7,
+          "focus": "Especializada",
+          "advancedModule": "Herbologia Avançada",
+          "advancedFocus": "pesquisa especializada e identificação",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        },
+        {
+          "year": 8,
+          "focus": "Pesquisa e aplicação",
+          "advancedModule": "Herbologia Avançada",
+          "advancedFocus": "pesquisa e aplicação acadêmica supervisionada",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        }
+      ]
+    },
+    {
+      "id": "defesa_mistica",
+      "name": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "continuous": true,
+      "progression": [
+        {
+          "year": 1,
+          "focus": "Fundamentos, observação e proteção supervisionada"
+        },
+        {
+          "year": 2,
+          "focus": "Defesas elementares e contramedidas controladas"
+        },
+        {
+          "year": 3,
+          "focus": "Encantamentos defensivos e cooperação"
+        },
+        {
+          "year": 4,
+          "focus": "Proteção de mecanismos e reversão"
+        },
+        {
+          "year": 5,
+          "focus": "Defesa integrada e análise de efeitos",
+          "advancedModule": "Defesa Mística Avançada",
+          "advancedFocus": "proteção integrada e contramedidas de maior dificuldade",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        },
+        {
+          "year": 6,
+          "focus": "Estudo autorizado das defesas de magias restritas; sem aprendizagem automática",
+          "advancedModule": "Defesa Mística Avançada",
+          "advancedFocus": "estudo autorizado de defesas restritas, sem concessão automática de poder ofensivo",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        },
+        {
+          "year": 7,
+          "focus": "Contramedidas avançadas e investigação",
+          "advancedModule": "Defesa Mística Avançada",
+          "advancedFocus": "estratégias de contenção e reparação",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        },
+        {
+          "year": 8,
+          "focus": "Maestria defensiva, ética e reparação",
+          "advancedModule": "Defesa Mística Avançada",
+          "advancedFocus": "maestria defensiva e responsabilidade arcana",
+          "requiresEarlierCompetencies": true,
+          "futureImplementationStatus": "PLANNED"
+        }
+      ]
+    }
+  ],
+  "yearlyElectives": [
+    {
+      "id": "astronomia",
+      "name": "Astronomia",
+      "teacher": "Isolde Ravenshade",
+      "year": 1,
+      "offered": true
+    },
+    {
+      "id": "musica_arcana",
+      "name": "Música Arcana",
+      "teacher": "Lucien Bellamy",
+      "year": 1,
+      "offered": true,
+      "audio": false,
+      "modality": "visual/rítmica"
+    },
+    {
+      "id": "criaturas_intro",
+      "name": "Introdução às Criaturas",
+      "teacher": "Morgana Whitethorn",
+      "year": 1,
+      "offered": true
+    },
+    {
+      "id": "caligrafia_runica",
+      "name": "Caligrafia Rúnica",
+      "teacher": "Elias Runehart",
+      "year": 1,
+      "offered": true
+    },
+    {
+      "id": "voo_vassouras",
+      "name": "Voo em Vassouras",
+      "teacher": "Cassian Windermere",
+      "year": 2,
+      "offered": true
+    },
+    {
+      "id": "defesa_pessoal",
+      "name": "Defesa Pessoal",
+      "teacher": "Theron Voss",
+      "year": 2,
+      "offered": true
+    },
+    {
+      "id": "rastreamento_criaturas",
+      "name": "Rastreamento de Criaturas",
+      "teacher": "Oliver Fairwind",
+      "year": 2,
+      "offered": true
+    },
+    {
+      "id": "cartografia",
+      "name": "Cartografia Mágica",
+      "teacher": "Oliver Fairwind",
+      "year": 2,
+      "offered": true
+    },
+    {
+      "id": "runologia",
+      "name": "Runologia",
+      "teacher": "Elias Runehart",
+      "year": 3,
+      "offered": true
+    },
+    {
+      "id": "criaturas_magicas",
+      "name": "Criaturas Mágicas",
+      "teacher": "Morgana Whitethorn",
+      "year": 3,
+      "offered": true
+    },
+    {
+      "id": "encantamentos_objetos",
+      "name": "Encantamentos de Objetos",
+      "teacher": "Selene Nightingale",
+      "year": 3,
+      "offered": true
+    },
+    {
+      "id": "duelo",
+      "name": "Duelo",
+      "teacher": "Theron Voss",
+      "year": 3,
+      "offered": true
+    },
+    {
+      "id": "alquimia",
+      "name": "Alquimia",
+      "teacher": "Arabella Mooncrest",
+      "year": 4,
+      "offered": true
+    },
+    {
+      "id": "adivinhacao",
+      "name": "Adivinhação",
+      "teacher": "Ambrose Sterling",
+      "year": 4,
+      "offered": true
+    },
+    {
+      "id": "historia_reliquias",
+      "name": "História das Relíquias",
+      "teacher": "Helena Blackthorn",
+      "year": 4,
+      "offered": true
+    },
+    {
+      "id": "estrategia_magica",
+      "name": "Estratégia Mágica",
+      "teacher": "Victor Draven",
+      "year": 4,
+      "offered": true
+    },
+    {
+      "id": "magia_elemental",
+      "name": "Magia Elemental",
+      "teacher": "Aurora Valehart",
+      "year": 5,
+      "offered": true
+    },
+    {
+      "id": "artefatos",
+      "name": "Artefatos Mágicos",
+      "teacher": "Gideon Forge",
+      "year": 5,
+      "offered": true
+    },
+    {
+      "id": "cura_magica",
+      "name": "Cura Mágica",
+      "teacher": "Elara Moonveil",
+      "year": 5,
+      "offered": true
+    },
+    {
+      "id": "astronomia_avancada",
+      "name": "Astronomia Avançada",
+      "teacher": "Lyra Starling",
+      "year": 5,
+      "offered": true
+    },
+    {
+      "id": "aparatacao",
+      "name": "Aparatação",
+      "teacher": "Alistair Crowe",
+      "year": 6,
+      "offered": true
+    },
+    {
+      "id": "magia_nao_verbal",
+      "name": "Magia Não Verbal",
+      "teacher": "Nerissa Vane",
+      "year": 6,
+      "offered": true
+    },
+    {
+      "id": "criaturas_avancadas",
+      "name": "Criaturas Avançadas",
+      "teacher": "Rowan Greymoor",
+      "year": 6,
+      "offered": true
+    },
+    {
+      "id": "musica_harmonia",
+      "name": "Música e Harmonia",
+      "teacher": "Lucien Bellamy",
+      "year": 6,
+      "offered": true
+    },
+    {
+      "id": "magia_espacial",
+      "name": "Magia Espacial",
+      "teacher": "Evander Frost",
+      "year": 7,
+      "offered": true
+    },
+    {
+      "id": "magia_experimental",
+      "name": "Magia Experimental",
+      "teacher": "Octavia Wren",
+      "year": 7,
+      "offered": true
+    },
+    {
+      "id": "defesa_avancada",
+      "name": "Defesa Avançada",
+      "teacher": "Bastian Ironwood",
+      "year": 7,
+      "offered": true
+    },
+    {
+      "id": "pesquisa_arcana",
+      "name": "Pesquisa Arcana",
+      "teacher": "Vivienne Solstice",
+      "year": 7,
+      "offered": true
+    },
+    {
+      "id": "especializacao_arcana",
+      "name": "Especialização Arcana",
+      "teacher": "Raphael Evermoon",
+      "year": 8,
+      "offered": true
+    },
+    {
+      "id": "magia_integrada",
+      "name": "Magia Integrada",
+      "teacher": "Célia Dawnmere",
+      "year": 8,
+      "offered": true
+    },
+    {
+      "id": "etica_magica",
+      "name": "Ética Mágica",
+      "teacher": "Amara Silverleaf",
+      "year": 8,
+      "offered": true
+    },
+    {
+      "id": "projeto_independente",
+      "name": "Projeto Independente",
+      "teacher": "Sebastian Vale",
+      "year": 8,
+      "offered": true
+    }
+  ],
+  "additionalElectives": [
+    {
+      "id": "extra_1",
+      "name": "Pintura Encantada",
+      "category": "artes",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_2",
+      "name": "Teatro e Ilusionismo",
+      "category": "artes",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_3",
+      "name": "Escrita Encantada",
+      "category": "artes",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_4",
+      "name": "Dança Arcana",
+      "category": "artes",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_5",
+      "name": "Cristalografia Mágica",
+      "category": "ciencias",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_6",
+      "name": "Astrologia Arcana",
+      "category": "ciencias",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_7",
+      "name": "Línguas Antigas",
+      "category": "ciencias",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_8",
+      "name": "Física dos Fenômenos Arcanos",
+      "category": "ciencias",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_9",
+      "name": "Meteorologia Mágica",
+      "category": "ciencias",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_10",
+      "name": "Arqueologia Arcana",
+      "category": "exploracao",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_11",
+      "name": "Sobrevivência em Territórios Mágicos",
+      "category": "exploracao",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_12",
+      "name": "Navegação e Orientação",
+      "category": "exploracao",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_13",
+      "name": "Tratamento e Cuidado de Criaturas",
+      "category": "exploracao",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_14",
+      "name": "Política e Governo Mágico",
+      "category": "sociedade",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_15",
+      "name": "Economia e Comércio Arcano",
+      "category": "sociedade",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_16",
+      "name": "Direito e Legislação Mágica",
+      "category": "sociedade",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_17",
+      "name": "Etiqueta e Diplomacia",
+      "category": "sociedade",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_18",
+      "name": "Proteções e Contrafeitiços",
+      "category": "especiais",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_19",
+      "name": "Primeiros Socorros Mágicos",
+      "category": "especiais",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "extra_20",
+      "name": "Engenharia de Artefatos",
+      "category": "especiais",
+      "offeredInCatalog": true
+    },
+    {
+      "id": "escala_mistica",
+      "name": "Escala Mística",
+      "teacher": "Aurelia Veymont",
+      "eligibleYear": 8,
+      "teachers": [
+        "Aurelia Veymont",
+        "Cassiel Ardenthal",
+        "Ilyra Caelborne",
+        "Darian Noctevor"
+      ],
+      "offered": true,
+      "countsTowardElectiveLimit": true,
+      "selectionRule": "No oitavo ano pode ser escolhida como uma das quatro eletivas, em alternativa a uma oferta regular. Todas as ofertas anteriores permanecem no catálogo.",
+      "prerequisites": "Competências demonstradas nos anos anteriores, avaliação avançada e autorização docente. Não concede feitiços não aprendidos.",
+      "focus": "Integração, contenção, precisão, conjuração não verbal progressiva e combinação dos feitiços mais complexos legitimamente dominados; prova final em ambiente supervisionado, com ética e recuperação de falhas.",
+      "implementationStatus": "PLANNED",
+      "plannedLessonCount": 28,
+      "teachingModules": [
+        {
+          "teacher": "Aurelia Veymont",
+          "specialty": "Coordenação; integração e combinação avançada de magia",
+          "lessons": 7
+        },
+        {
+          "teacher": "Cassiel Ardenthal",
+          "specialty": "Potência, precisão e controle de energia arcana",
+          "lessons": 7
+        },
+        {
+          "teacher": "Ilyra Caelborne",
+          "specialty": "Conjuração não verbal e magia de intenção",
+          "lessons": 7
+        },
+        {
+          "teacher": "Darian Noctevor",
+          "specialty": "Proteção, contrafeitiços e contenção avançada",
+          "lessons": 7
+        }
+      ],
+      "assessmentPlan": {
+        "type": "duelo_final_supervisionado",
+        "count": 1,
+        "teacherPhases": [
+          {
+            "teacher": "Aurelia Veymont",
+            "focus": "Coordenação; integração e combinação avançada de magia"
+          },
+          {
+            "teacher": "Cassiel Ardenthal",
+            "focus": "Potência, precisão e controle de energia arcana"
+          },
+          {
+            "teacher": "Ilyra Caelborne",
+            "focus": "Conjuração não verbal e magia de intenção"
+          },
+          {
+            "teacher": "Darian Noctevor",
+            "focus": "Proteção, contrafeitiços e contenção avançada"
+          }
+        ],
+        "criteria": [
+          "combinar técnicas legitimamente dominadas",
+          "defender e contra-atacar manifestações autorizadas",
+          "usar mecanismos e cenário original",
+          "controle de intensidade e segurança",
+          "recuperar estratégia sem penalidade abusiva"
+        ],
+        "intermediateChallenges": "Desafios práticos originais de exploração e combinação de magia, sem provas formais adicionais.",
+        "noAutomaticRestrictedUnlock": true
+      },
+      "visitingArchmages": true,
+      "plannedAssessments": 1,
+      "futureRoomPlan": {
+        "name": "Sala do Conclave dos Arquimagos",
+        "id": "sala_do_conclave_dos_arquimagos",
+        "floor": 8,
+        "architecture": "Maior sala de aula da Academia: salão circular monumental, quatro setores de 24 carteiras, quatro estações docentes, alvos, biblioteca de consulta, galerias superiores, paredes rúnicas e arena central transformável.",
+        "access": "Ano 8, competências comprovadas, matrícula na eletiva e autorização dos docentes.",
+        "implementationStatus": "PLANNED_FUTURE",
+        "countedInCurrentPhysicalRooms": false,
+        "noEarlyAccess": true,
+        "plannedSeatingCapacity": 96,
+        "visitorPolicy": "Alunos do oitavo ano e universitários mágicos visitantes autorizados; lugares físicos não equivalem a NPCs ativos. Usar população virtualizada e LOD, sem aumentar o quadro regular."
+      }
+    }
+  ],
+  "electivesPerYear": 4,
+  "lessonCycle": [
+    "Chegada",
+    "Explicação",
+    "Exercício",
+    "Avaliação",
+    "Conclusão"
+  ],
+  "lessonModalities": [
+    {
+      "id": "A",
+      "name": "Desenho de símbolos e gestos",
+      "input": [
+        "mouse",
+        "touch"
+      ],
+      "touchTolerance": true
+    },
+    {
+      "id": "B",
+      "name": "Minigames de execução",
+      "examples": [
+        "caldeirão",
+        "temperatura",
+        "ritmo visual sem áudio",
+        "pontaria"
+      ]
+    },
+    {
+      "id": "C",
+      "name": "Perguntas e interpretação",
+      "examples": [
+        "História",
+        "botânica",
+        "situações"
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Demonstrações e decisões",
+      "examples": [
+        "demonstração",
+        "diálogo com consequências"
+      ]
+    }
+  ],
+  "musicArcanaAudio": false,
+  "assessment": {
+    "scale": [
+      0,
+      100
+    ],
+    "weights": {
+      "theoreticalExams": 20,
+      "practicalExams": 30,
+      "projects": 25,
+      "exercisesParticipation": 15,
+      "continuous": 10
+    },
+    "annualAverage": "50% semestre 1 + 50% semestre 2",
+    "bands": [
+      {
+        "min": 90,
+        "max": 100,
+        "label": "Excelente"
+      },
+      {
+        "min": 80,
+        "max": 89,
+        "label": "Muito bom"
+      },
+      {
+        "min": 70,
+        "max": 79,
+        "label": "Bom"
+      },
+      {
+        "min": 60,
+        "max": 69,
+        "label": "Aprovado"
+      },
+      {
+        "min": 40,
+        "max": 59,
+        "label": "Recuperação"
+      },
+      {
+        "min": 0,
+        "max": 39,
+        "label": "Risco de reprovação"
+      }
+    ],
+    "recoveryOpportunities": true,
+    "examMayOnlyAssessTaughtContent": true,
+    "masteryRequiresPracticeAndFeedback": true
+  },
+  "specializationTracks": [
+    {
+      "id": "duel_guardian_strategist",
+      "name": "Guardião de Duelo & Estratégia",
+      "fromYear": 4,
+      "toYear": 8,
+      "subjects": [
+        "Combate",
+        "Defesa",
+        "Duelo",
+        "Estratégia"
+      ],
+      "focus": "tática, proteção, precisão e liderança"
+    },
+    {
+      "id": "alchemist_botanist",
+      "name": "Alquimista & Botânico",
+      "fromYear": 4,
+      "toYear": 8,
+      "subjects": [
+        "Poções",
+        "Alquimia",
+        "Herbologia",
+        "Cura"
+      ],
+      "focus": "formulações, cultivo, ecossistemas e cuidado"
+    },
+    {
+      "id": "archivist_runologist",
+      "name": "Arquivista & Runólogo",
+      "fromYear": 4,
+      "toYear": 8,
+      "subjects": [
+        "História",
+        "Runologia",
+        "Línguas Antigas",
+        "Pesquisa"
+      ],
+      "focus": "fontes, tradução, inscrições e investigação"
+    },
+    {
+      "id": "naturalist_explorer",
+      "name": "Naturalista & Explorador",
+      "fromYear": 4,
+      "toYear": 8,
+      "subjects": [
+        "Criaturas",
+        "Voo",
+        "Cartografia",
+        "Sobrevivência"
+      ],
+      "focus": "observação, orientação, expedição e preservação"
+    },
+    {
+      "id": "diplomat_arcane_lawgiver",
+      "name": "Diplomata & Legislador Arcano",
+      "fromYear": 4,
+      "toYear": 8,
+      "subjects": [
+        "Ética",
+        "Política",
+        "Direito",
+        "Etiqueta"
+      ],
+      "focus": "negociação, instituições, responsabilidade e legislação"
+    }
+  ],
+  "specializationRules": {
+    "availableFromYear": 4,
+    "availableThroughYear": 8,
+    "primaryTrackLimit": 1,
+    "secondaryTrackOptional": true,
+    "combineTwoTracks": "ritmo mais exigente; maior custo de tempo opcional, sem bloquear matérias centrais",
+    "tracksAreDeepeningPaths": true,
+    "noNewMandatorySubjects": true,
+    "affects": [
+      "projetos",
+      "mentores",
+      "desafios",
+      "oportunidades",
+      "finais"
+    ],
+    "doesNotReplaceCoreSubjects": true
+  },
+  "restrictedMagicModule": {
+    "id": "restricted_magic_and_defenses",
+    "name": "Magias Restritas e Defesas",
+    "locationRef": "broken_seals_archive",
+    "accessFromYear": 6,
+    "spells": [
+      {
+        "id": "umbra_mentis",
+        "name": "Umbra Mentis",
+        "effect": "manipulação e invasão mental",
+        "restricted": true,
+        "defense": {
+          "id": "speculum_mentis",
+          "name": "Speculum Mentis",
+          "purpose": "proteger autonomia mental, detectar intrusão e desfazer influência"
+        }
+      },
+      {
+        "id": "frango_nexus",
+        "name": "Frango Nexus",
+        "effect": "ruptura de vínculos e selos mágicos",
+        "restricted": true,
+        "defense": {
+          "id": "nodus_restituo",
+          "name": "Nodus Restituo",
+          "purpose": "estabilizar vínculos, recompor selos e impedir rupturas em cadeia"
+        }
+      },
+      {
+        "id": "haurio_lux",
+        "name": "Haurio Lux",
+        "effect": "dreno de luz e energia arcana",
+        "restricted": true,
+        "defense": {
+          "id": "lux_refugium",
+          "name": "Lux Refugium",
+          "purpose": "conter o dreno, proteger a fonte e restaurar energia gradualmente"
+        }
+      },
+      {
+        "id": "vinculum_vocis",
+        "name": "Vinculum Vocis",
+        "effect": "silenciamento e subjugação da voz e vontade",
+        "restricted": true,
+        "defense": {
+          "id": "vox_libera",
+          "name": "Vox Libera",
+          "purpose": "romper coerção vocal e restituir comunicação e autonomia"
+        }
+      },
+      {
+        "id": "scindo_mora",
+        "name": "Scindo Mora",
+        "effect": "fratura e corrupção temporal proibida",
+        "restricted": true,
+        "defense": {
+          "id": "ordo_temporis",
+          "name": "Ordo Temporis",
+          "purpose": "conter a fratura e ancorar a sequência causal sem reescrever acontecimentos"
+        }
+      }
+    ],
+    "defenseSection": {
+      "principles": [
+        "proteção",
+        "detecção de efeito",
+        "quebra segura de efeito",
+        "prevenção e reparação"
+      ],
+      "noOffensiveEscalation": true
+    },
+    "playerChoice": {
+      "requiredForEachTome": true,
+      "playerMustChoosePerSpell": true,
+      "noAutomaticLearning": true,
+      "options": [
+        {
+          "id": "learn_restricted_spell",
+          "label": "Aprender o feitiço",
+          "effects": [
+            "ética mágica",
+            "confiança dos NPCs",
+            "finais"
+          ]
+        },
+        {
+          "id": "study_defense_only",
+          "label": "Estudar apenas a defesa/contrafeitiço",
+          "effects": [
+            "proteção",
+            "quebra de efeito",
+            "prevenção"
+          ]
+        },
+        {
+          "id": "refuse_and_seal",
+          "label": "Recusar o uso e ajudar a selar o tomo",
+          "effects": [
+            "ética mágica",
+            "confiança",
+            "integridade dos selos"
+          ]
+        }
+      ],
+      "playerChoiceIsFree": true,
+      "canCompleteGameWithoutLearningAnyRestrictedSpell": true,
+      "learnedRestrictedSpellRequiredForFinale": false
+    }
+  },
+  "supremeTemporalMagic": {
+    "id": "temporus",
+    "name": "Temporus",
+    "description": "magia temporal suprema e extremamente avançada, capaz de manipular o tempo conforme a vontade do conjurador",
+    "teacher": "Aldren Valemont",
+    "teachingRule": "Aldren Valemont ensina exclusivamente ao NPC presente no momento crítico exato, apenas para evitar mortes iminentes.",
+    "playerLearns": false,
+    "trigger": "momento crítico exato em que vidas seriam perdidas sem intervenção",
+    "ethicalCounterpoint": "contraponto ético direto a Scindo Mora: preservar vidas sem fraturar ou corromper a linha temporal",
+    "limits": [
+      "não permite viagem temporal livre, repetição de eventos ou conveniência narrativa",
+      "não apaga consequências comuns nem resolve conflitos retroativamente"
+    ],
+    "cost": [
+      "exaustão arcana extrema",
+      "dano temporal residual e risco de perda irreversível de memória ou força vital",
+      "uma única intervenção estritamente necessária"
+    ],
+    "antiTrivialization": "exceção narrativa irrepetível como ferramenta de gameplay; não desbloqueável pelo jogador",
+    "teacherRole": "diretor",
+    "recipient": "NPC",
+    "exclusiveTeacher": true,
+    "onlyAtCriticalMoment": true,
+    "onlyToPreventDeaths": true
+  },
+  "advancedStudies": {
+    "fromYear": 5,
+    "preserveCoreIds": true,
+    "nonverbalProgression": "Preparação orientada no ano 5, disciplina específica e execução progressiva no ano 6, integração nos anos 7–8; somente após domínio gestual/teórico e prática legítima.",
+    "year8ElectiveSelection": {
+      "slots": 4,
+      "regularOptions": 4,
+      "extraOption": "escala_mistica",
+      "noAutomaticRestrictedUnlock": true,
+      "noExtraStaffCount": true
+    },
+    "implementationStatus": "PLANNED"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "version": "1.0.0",
+  "ui": {
+    "speakerPortrait": true,
+    "speakerName": true,
+    "optionalTypingEffect": true,
+    "selectableChoices": true,
+    "knowledgeUnlockedOptions": true,
+    "conversationHistory": true,
+    "questActivityIndicator": true,
+    "fastForward": true
+  },
+  "pacing": {
+    "routine": "curto",
+    "important": "com consequências"
+  },
+  "audio": false,
+  "openingCeremony": {
+    "id": "year1_opening",
+    "title": "Cerimônia de Ingresso",
+    "choices": [
+      "observar em silêncio",
+      "conversar com um colega",
+      "perguntar sobre as casas"
+    ],
+    "consequences": "Influenciar relações e pistas sem bloquear conteúdo essencial."
+  },
+  "firstLight": {
+    "id": "mystery_first_light",
+    "title": "Mistério da Primeira Luz",
+    "stages": [
+      "sinal discreto no medalhão",
+      "investigação no pátio",
+      "pista no arquivo",
+      "decisão acompanhada por Elowen"
+    ],
+    "playable": true
+  }
+}

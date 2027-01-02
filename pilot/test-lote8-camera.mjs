@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import { CAMERA_MODE, NEAR_CAMERA, cameraPreferences, nearCameraZone, nearMovementBasis, safeNearRadius, makeLote8Camera, behindPlayerYaw, readCameraPreferences } from "./src/lote8-camera.js";
+import {academicPlan,academicBlocked} from "./src/academic-sectors.js";
+import {cameraHalfHeight} from "./src/camera-controls.js";
+import {ArcRotateCamera,Camera,NullEngine,Scene,Vector3} from "@babylonjs/core";
+const engine=new NullEngine(),scene=new Scene(engine),camera=new ArcRotateCamera("same",Math.PI/2-.16,.94,22,new Vector3(0,2.25,0),scene);
+camera.mode=Camera.ORTHOGRAPHIC_CAMERA;camera.lowerBetaLimit=.82;camera.upperBetaLimit=1.08;camera.minZ=.2;camera.orthoTop=9.2;camera.orthoBottom=-9.2;camera.orthoRight=16.3;camera.orthoLeft=-16.3;
+const base={alpha:camera.alpha,beta:camera.beta,radius:camera.radius,fov:camera.fov};
+const m=new Map();const storage={getItem:key=>m.get(key),setItem:(key,val)=>m.set(key,val)};
+let p={x:0,y:0,z:0,yaw:0},room="court",blocked=()=>false,allow=true,reduced=false,clears=0,projections=0,changes=0;
+const controller=makeLote8Camera({camera,getPlayer:()=>p,getRoom:()=>room,getZone:(r,p)=>nearCameraZone(r,p,r==="hall"?null:{walkable:[{minX:-10.6,maxX:10.6,minZ:-10.7,maxZ:11.6}]}),isBlocked:(x,z)=>blocked(x,z),storage,onClassicProjection:()=>{projections++;camera.orthoTop=cameraHalfHeight(16/9,false);},clearInput:()=>clears++,reducedMotion:()=>reduced,allow:()=>allow,onChange:()=>changes++});
+const tick=(n=16)=>{for(let i=0;i<n;i++)controller.update(.04);};
+assert.equal(controller.snapshot().mode,CAMERA_MODE.CLASSIC);assert.equal(camera.mode,Camera.ORTHOGRAPHIC_CAMERA);
+assert.equal(nearCameraZone("hall",p,{walkable:[{}]}),false);assert.equal(nearCameraZone("court",{...p,z:12},{walkable:[{}]}),false);
+const potionState={questStep:6,registration:5,spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],selectedHouse:"Aurora",prepared:true,year:1,masteredYear:0,permissions:["academic-floor-5","laboratorio_de_pocoes"]};
+const potionPlan=academicPlan("academic-floor-5",potionState),lab=potionPlan.rooms.find(r=>r.id==="laboratorio_de_pocoes");
+assert.equal(lab.locked,false);const labPoint={x:lab.x,y:0,z:lab.z};
+assert(nearCameraZone("academic-floor-5",labPoint,potionPlan));
+assert(nearCameraZone("academic-floor-5",{x:0,y:0,z:5.9},potionPlan));
+assert(!nearCameraZone("academic-floor-5",labPoint,{...potionPlan,rooms:[{...lab,locked:true}]}));
+assert(nearCameraZone("academic-floor-5",{...labPoint,x:lab.minX+.1},potionPlan));
+for(const r of ["court","hall","garden","cloister","messenger-tower","academic-floor-2","academic-floor-8","academic-basement","residence-aurora"]){assert(nearCameraZone(r,{x:1,y:6,z:1},{walkable:[{minX:0,maxX:2,minZ:0,maxZ:2}]}));assert(!nearCameraZone(r,{x:3,y:0,z:1},{walkable:[{minX:0,maxX:2,minZ:0,maxZ:2}]}));}
+let safePoses=0;for(let x=lab.minX+1;x<lab.maxX-1;x++)for(let z=lab.minZ+1;z<lab.maxZ-1;z++){if(academicBlocked("academic-floor-5",x,z,potionPlan))continue;const pos={x,y:0,z};for(const alpha of [0,Math.PI/2,Math.PI,3*Math.PI/2])if(safeNearRadius(pos,alpha,1.2,NEAR_CAMERA.radius,(px,pz)=>academicBlocked("academic-floor-5",px,pz,potionPlan))>=NEAR_CAMERA.minRadius)safePoses++;}
+assert(safePoses>0,"authorized Potion lab must contain safe camera poses");
+assert.equal(controller.toggle(),true);assert.ok(controller.transitionBusy);tick();assert.ok(!controller.transitionBusy);assert.equal(camera.mode,Camera.PERSPECTIVE_CAMERA);assert.ok(Math.abs(Math.sin(camera.alpha-behindPlayerYaw(0)))<1e-6);
+assert.equal(scene.cameras.length,1);assert.ok(camera.radius>=NEAR_CAMERA.minRadius&&camera.radius<=NEAR_CAMERA.maxRadius);assert.equal(camera.target.y,NEAR_CAMERA.pivot);
+assert.deepEqual(p,{x:0,y:0,z:0,yaw:0});
+const direction=controller.basis;assert.ok(direction.forward.z>.99);assert.ok(direction.right.x>.99);
+for(const a of [0,.5,Math.PI/2,Math.PI,4]){const b=nearMovementBasis(a);assert.ok(Math.abs(b.forward.x*b.right.x+b.forward.z*b.right.z)<1e-9);assert.ok(Math.abs(Math.hypot(b.forward.x,b.forward.z)-1)<1e-9);}
+assert.equal(controller.look(70,200),true);tick();assert.ok(camera.beta<=NEAR_CAMERA.maxBeta);assert.ok(camera.alpha<behindPlayerYaw(0));
+controller.recenter();tick(35);assert.ok(Math.abs(camera.alpha-behindPlayerYaw(0))<.005);
+controller.setZoom(1.45);tick(35);assert.ok(camera.radius<2.5);controller.setZoom(.72);tick(35);assert.ok(camera.radius>4);
+blocked=(x,z)=>z<-2.1;controller.recenter();tick(2);assert.ok(camera.radius<2.4&&camera.radius>=NEAR_CAMERA.minRadius);const limited=camera.radius;
+blocked=()=>false;tick(1);assert.ok(camera.radius>limited&&camera.radius<3.2);tick(35);assert.ok(camera.radius>3.4);
+allow=false;const prior=camera.alpha;assert.equal(controller.look(15,0),false);tick(1);assert.equal(controller.snapshot().owner,"paused");assert.equal(camera.alpha,prior);allow=true;tick(1);assert.equal(controller.snapshot().owner,"exploration");
+p={x:1.1,y:0,z:2.9,yaw:0};tick(3);assert.equal(camera.target.x,p.x);assert.equal(camera.target.z,p.z);
+room="hall";tick(1);assert.equal(controller.snapshot().mode,"classic");assert.equal(controller.snapshot().reason,"zone-fallback");assert.equal(camera.mode,Camera.ORTHOGRAPHIC_CAMERA);assert.equal(camera.alpha,base.alpha);assert.equal(camera.beta,base.beta);assert.equal(camera.radius,base.radius);assert.equal(camera.target.x,p.x);assert.equal(readCameraPreferences(storage).mode,"near");assert.ok(projections>0);
+assert.equal(controller.toggle(),false);assert.equal(camera.mode,Camera.ORTHOGRAPHIC_CAMERA);
+room="court";p={x:0,y:0,z:0,yaw:0};blocked=(x,z)=>z<-.5;assert.equal(controller.toggle(),false);assert.equal(controller.snapshot().reason,"blocked-no-safe-near-pose");
+blocked=()=>false;reduced=true;assert.equal(controller.toggle(),true);assert.equal(controller.transitionBusy,false);assert.equal(camera.mode,Camera.PERSPECTIVE_CAMERA);
+controller.relinquish("panorama");assert.equal(camera.mode,Camera.ORTHOGRAPHIC_CAMERA);assert.equal(controller.snapshot().mode,"classic");
+assert.ok(controller.toggle());reduced=false;assert.ok(controller.toggle());assert.equal(controller.snapshot().transition,"exit");tick();assert.equal(camera.mode,Camera.ORTHOGRAPHIC_CAMERA);assert.equal(readCameraPreferences(storage).mode,"classic");assert.ok(clears>3&&changes>3);
+assert.equal(safeNearRadius(p,behindPlayerYaw(0),1.2,4,()=>false),4);assert.ok(safeNearRadius(p,behindPlayerYaw(0),1.2,4,(x,z)=>z<-.5)<NEAR_CAMERA.minRadius);
+assert.deepEqual(cameraPreferences({mode:"injected",sensitivity:99}),{version:1,mode:"classic",sensitivity:1.7});
+assert.equal(cameraHalfHeight(16/9,false,1),9.2);
+scene.dispose();engine.dispose();
+console.log("LOTE8_CAMERA_UNIT_PASS",JSON.stringify({singleCamera:true,projection:"classic+perspective",safeRadius:true,zoneFallback:true,physicalPositionUnchanged:true,preference:true,modalPause:true,reducedMotion:true}));

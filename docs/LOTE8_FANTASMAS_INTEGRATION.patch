@@ -1,0 +1,129 @@
+--- a/pilot/src/narrative-engine.js
++++ b/pilot/src/narrative-engine.js
+@@ -1,3 +1,4 @@
++import {validGhostObservations,ghostObservationsCoherent,ghostObservationView} from "./lote8-ghost-canon.js";
+ import {validPortraitPassage,coherentPortraitPassage} from "./portrait-passage-state.js";
+ import {validFieldNotes,fieldNotesCoherent,salvageFieldNotes,fieldNotesAction,fieldNotesView} from "./field-notes.js";
+ import {validContacts,contactsCoherent,knownContacts,meetContact,cloneContacts,salvageContacts,contactMemoryAction} from "./social-progress.js";
+@@ -20,7 +21,7 @@
+ export function isValidNarrativeProgress(p){
+   return !!p&&p.version===1&&typeof p.guardian?.accepted==="boolean"&&
+     typeof p.guardian.reported==="boolean"&&(!p.guardian.reported||p.guardian.accepted)&&
+-    (p.research===undefined||validResearch(p.research))&&validBotany(p.botany)&&validHistoryInvestigation(p.historyInvestigation)&&validRunicReview(p.runicReview)&&validTranslation(p.translation)&&validCastleReview(p.castleReview)&&validFoundationAssessment(p.foundationAssessment)&&validPractice(p.spellPractice)&&validContacts(p.contacts)&&validFieldNotes(p.fieldNotes)&&validPortraitPassage(p.portraitPassage);
++    (p.research===undefined||validResearch(p.research))&&validBotany(p.botany)&&validHistoryInvestigation(p.historyInvestigation)&&validRunicReview(p.runicReview)&&validTranslation(p.translation)&&validCastleReview(p.castleReview)&&validFoundationAssessment(p.foundationAssessment)&&validPractice(p.spellPractice)&&validContacts(p.contacts)&&validGhostObservations(p.ghostObservations)&&validFieldNotes(p.fieldNotes)&&validPortraitPassage(p.portraitPassage);
+ }
+ export function narrativeFacts(story,wallet){
+   const items=Array.isArray(wallet?.inventory)?wallet.inventory:[];
+@@ -36,7 +37,7 @@
+     registered:story?.arrivalDayClosed===true&&arrivalComplete({...story,prepared}),foundationMissing,foundationAssessmentReady:foundationMissing.length===0,practiceLessons:PRACTICE_STATIONS.filter(s=>ids.has(s.lesson)).map(s=>s.spell),
+     architectPage:pages(pageArchitect),guardianPage:pages(pageGuardian),
+     magicDone:ids.has("y1_magia_01"),historyDone:ids.has("y1_historia_01"),historySourceDone:ids.has("y1_historia_02"),
+-    clarusAvailable:LESSONS.some(l=>l.id==="y1_magia_10"),clarusDone:ids.has("y1_magia_10"),herbDone:ids.has("y1_herbologia_01"),herbObservationDone:ids.has("y1_herbologia_02"),runicDone:ids.has("y1_caligrafia_runica_01"),runicMeaningDone:ids.has("y1_caligrafia_runica_02"),runicProtectionDone:ids.has("y1_caligrafia_runica_03"),accessEvents:Array.isArray(story?.academicAccess?.events)?story.academicAccess.events:[],actionBlockIndex:story?.actionBlockIndex,actionDay:story?.actionDay};
++    clarusAvailable:LESSONS.some(l=>l.id==="y1_magia_10"),clarusDone:ids.has("y1_magia_10"),herbDone:ids.has("y1_herbologia_01"),herbObservationDone:ids.has("y1_herbologia_02"),runicDone:ids.has("y1_caligrafia_runica_01"),runicMeaningDone:ids.has("y1_caligrafia_runica_02"),runicProtectionDone:ids.has("y1_caligrafia_runica_03"),accessEvents:Array.isArray(story?.academicAccess?.events)?story.academicAccess.events:[],actionBlockIndex:story?.actionBlockIndex,actionDay:story?.actionDay,selectedHouse:story?.selectedHouse};
+ }
+ const all=(facts,keys)=>keys.every(key=>facts[key]===true);
+ export function narrativeProgressCoherent(progress,facts){
+@@ -49,7 +50,7 @@
+     translationCoherent(progress.translation,progress.runicReview,progress.research??emptyResearch(),facts)&&
+     castleReviewCoherent(progress.castleReview,progress.translation,progress.research??emptyResearch(),facts)&&
+     foundationAssessmentCoherent(progress.foundationAssessment,progress.castleReview,progress.research??emptyResearch(),facts)&&
+-    practiceCoherent(progress.spellPractice,facts)&&contactsCoherent(progress.contacts,facts)&&fieldNotesCoherent(progress.fieldNotes,progress.guardian,progress.research??emptyResearch(),facts)&&coherentPortraitPassage(progress.portraitPassage,progress,facts);
++    practiceCoherent(progress.spellPractice,facts)&&contactsCoherent(progress.contacts,facts)&&ghostObservationsCoherent(progress.ghostObservations,facts)&&fieldNotesCoherent(progress.fieldNotes,progress.guardian,progress.research??emptyResearch(),facts)&&coherentPortraitPassage(progress.portraitPassage,progress,facts);
+ }
+ export function normalizeNarrativeProgress(p,facts){
+   // Portable imports are strictly checked before writing. Local recovery may
+@@ -62,14 +63,15 @@
+     p={...p};
+     if(!practiceCoherent(p.spellPractice,facts))delete p.spellPractice;
+     if(!contactsCoherent(p.contacts,facts))p.contacts=salvageContacts(p.contacts,facts);
++    if(!ghostObservationsCoherent(p.ghostObservations,facts))delete p.ghostObservations;
+     p.fieldNotes=salvageFieldNotes(p.fieldNotes,p.guardian,p.research,facts);
+     if(!coherentPortraitPassage(p.portraitPassage,p,facts))delete p.portraitPassage;
+     for(const field of ["foundationAssessment","castleReview","translation","runicReview","historyInvestigation","botany"]){
+       if(narrativeProgressCoherent(p,facts))break;delete p[field];
+     }
+-    if(!narrativeProgressCoherent(p,facts))return {...emptyNarrativeProgress(),...(practiceCoherent(p.spellPractice,facts)&&p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{}),...(contactsCoherent(p.contacts,facts)&&p.contacts?{contacts:cloneContacts(p.contacts)}:{})};
++    if(!narrativeProgressCoherent(p,facts))return {...emptyNarrativeProgress(),...(practiceCoherent(p.spellPractice,facts)&&p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{}),...(contactsCoherent(p.contacts,facts)&&p.contacts?{contacts:cloneContacts(p.contacts)}:{}),...(ghostObservationsCoherent(p.ghostObservations,facts)&&p.ghostObservations?{ghostObservations:{version:1,observed:[...p.ghostObservations.observed]}}:{})};
+   }
+-  return {version:1,guardian:{accepted:p.guardian.accepted,reported:p.guardian.reported},research:normalizeResearch(p.research),...(p.botany?{botany:{version:1,evidence:[...p.botany.evidence]}}:{}),...(p.historyInvestigation?{historyInvestigation:{version:1,evidence:[...p.historyInvestigation.evidence]}}:{}),...(p.runicReview?{runicReview:{...p.runicReview}}:{}),...(p.translation?{translation:{version:1,solved:[...p.translation.solved]}}:{}),...(p.castleReview?{castleReview:{version:1,evidence:[...p.castleReview.evidence]}}:{}),...(p.foundationAssessment?{foundationAssessment:{...p.foundationAssessment,answers:[...p.foundationAssessment.answers]}}:{}),...(p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{}),...(p.contacts?{contacts:cloneContacts(p.contacts)}:{}),...(p.fieldNotes?{fieldNotes:{version:1,catalog:p.fieldNotes.catalog,greenhouses:[...p.fieldNotes.greenhouses]}}:{}),...(p.portraitPassage?{portraitPassage:{...p.portraitPassage}}:{})};
++  return {version:1,guardian:{accepted:p.guardian.accepted,reported:p.guardian.reported},research:normalizeResearch(p.research),...(p.botany?{botany:{version:1,evidence:[...p.botany.evidence]}}:{}),...(p.historyInvestigation?{historyInvestigation:{version:1,evidence:[...p.historyInvestigation.evidence]}}:{}),...(p.runicReview?{runicReview:{...p.runicReview}}:{}),...(p.translation?{translation:{version:1,solved:[...p.translation.solved]}}:{}),...(p.castleReview?{castleReview:{version:1,evidence:[...p.castleReview.evidence]}}:{}),...(p.foundationAssessment?{foundationAssessment:{...p.foundationAssessment,answers:[...p.foundationAssessment.answers]}}:{}),...(p.spellPractice?{spellPractice:{version:1,completed:[...p.spellPractice.completed]}}:{}),...(p.contacts?{contacts:cloneContacts(p.contacts)}:{}),...(p.ghostObservations?{ghostObservations:{version:1,observed:[...p.ghostObservations.observed]}}:{}),...(p.fieldNotes?{fieldNotes:{version:1,catalog:p.fieldNotes.catalog,greenhouses:[...p.fieldNotes.greenhouses]}}:{}),...(p.portraitPassage?{portraitPassage:{...p.portraitPassage}}:{})};
+ }
+ export function narrativeView(progress,facts){
+   const p=normalizeNarrativeProgress(progress,facts);
+@@ -95,7 +97,7 @@
+   const current=chapters.find(chapter=>chapter.status==="active")||null;
+   const runes=RESEARCH_RUNES.filter(rune=>r.runes.includes(rune.id));
+   return {chapters,current,completedChapters:chapters.filter(ch=>ch.complete).length,runes,runeTarget:10,
+-    placedRuneCount:RESEARCH_RUNES.length,fieldNotes:field.notes,botanyNotes:BOTANY_STEPS.slice(0,botany).map(s=>s.note),historyNotes:HISTORY_STEPS.slice(0,history).map(s=>s.note),translationCount:translation,castleNotes:CASTLE_REVIEW_STEPS.slice(0,castleReview).map(s=>s.note),contacts:knownContacts(p.contacts),foundationAssessment:{answered:p.foundationAssessment?.answers.length??0,total:FOUNDATION_QUESTIONS.length,reported:p.foundationAssessment?.reported===true,ready:facts.foundationAssessmentReady===true},runicReviewNote:p.runicReview?.verified?{title:"Leitura contextual de Vor",place:"Galeria de Clubes",detail:"Vor significa proteção. O contorno iluminado foi comparado com o guia; a inscrição não comprova uma proteção ativa."}:null,nightObserved:r.night==="observed",firstSeal:r.seal===true};
++    placedRuneCount:RESEARCH_RUNES.length,fieldNotes:field.notes,botanyNotes:BOTANY_STEPS.slice(0,botany).map(s=>s.note),historyNotes:HISTORY_STEPS.slice(0,history).map(s=>s.note),translationCount:translation,castleNotes:CASTLE_REVIEW_STEPS.slice(0,castleReview).map(s=>s.note),contacts:knownContacts(p.contacts),ghostObservations:ghostObservationView(p.ghostObservations),foundationAssessment:{answered:p.foundationAssessment?.answers.length??0,total:FOUNDATION_QUESTIONS.length,reported:p.foundationAssessment?.reported===true,ready:facts.foundationAssessmentReady===true},runicReviewNote:p.runicReview?.verified?{title:"Leitura contextual de Vor",place:"Galeria de Clubes",detail:"Vor significa proteção. O contorno iluminado foi comparado com o guia; a inscrição não comprova uma proteção ativa."}:null,nightObserved:r.night==="observed",firstSeal:r.seal===true};
+ }
+ const missingLabels=Object.freeze({
+   magicDone:"Conclua a prática-piloto de Magia no Caderno de aulas.",
+--- a/pilot/src/main.js
++++ b/pilot/src/main.js
+@@ -1,3 +1,5 @@
++import {attachGhostSector} from "./lote8-ghost-runtime.js";
++import {observeGhost} from "./lote8-ghost-canon.js";
+ import {calibrateCourtyardSurface} from "./court-surface-calibration.js";
+ import {RESERVE_ATLAS} from "./garden-reserve-plan.js";
+ import {CORUJAL_ID,CORUJAL_LABEL,CORUJAL_PARENT,CORUJAL_LINK,corujalPlan,corujalHeight,corujalBlocked,corujalLocation,canEnterCorujal,canRestoreCorujalPosition,makeCorujal,mountCorujalPortal} from "./corujal.js";
+@@ -633,7 +635,7 @@
+     if(closedReady)lessonProgress=normalizeLessonProgress(storySave.lessonProgress);
+     const verifiedStory=()=>({...storySave,...base,actionDay,actionBlockIndex,arrivalDayClosed:closedReady,lessonProgress,academicAccess});
+     const validNight=closedReady&&actionBlockIndex===12&&!!storySave.narrativeProgress?.research?.night&&
+-      narrativeProgressCoherent({...storySave.narrativeProgress,botany:undefined,historyInvestigation:undefined,runicReview:undefined,translation:undefined,castleReview:undefined,foundationAssessment:undefined,spellPractice:undefined,contacts:undefined},narrativeFacts(verifiedStory(),wallet));
++      narrativeProgressCoherent({...storySave.narrativeProgress,botany:undefined,historyInvestigation:undefined,runicReview:undefined,translation:undefined,castleReview:undefined,foundationAssessment:undefined,spellPractice:undefined,contacts:undefined,ghostObservations:undefined},narrativeFacts(verifiedStory(),wallet));
+     if(closedReady&&actionBlockIndex!==0&&!validNight)actionBlockIndex=0;
+     actionMinute=actionBlockIndex===storySave.actionBlockIndex?normalizeBlockMinute(actionBlockIndex,storySave.actionMinute):0;
+     arrivalDayClosed=closedReady&&(actionBlockIndex===0||validNight);
+@@ -1870,6 +1872,24 @@
+   if(academicId==="academic-floor-4"&&PRACTICE_STATIONS.some(s=>s.id===nearbyActor?.id)&&practiceDialogue({type:"cast",actor:nearbyActor.id,spell:"clarus"}))return;
+   return freeWandCast("clarus","Clarus · luz azul na varinha. Nenhuma inscrição autorizada ao alcance.");
+ }
++function currentGhostController(){
++  const room=activeRoom();
++  if(!["hall","garden","residence-raizalta","academic-floor-6","academic-clock-tower"].includes(room))return null;
++  const sector=academicId?academic:residenceHouse?residence:gardenActive?garden:inside?hall:null;
++  if(!sector)return null;
++  if(!sector.ghostManifestations)attachGhostSector(scene,sector,{sector:room,blocked:isMovementBlocked,getPlan:()=>academicId?sector.plan:null,
++    getFacts:()=>({registered:arrivalDayClosed&&arrivalComplete(getDayState()),selectedHouse,accessEvents:academicAccess?.events??[]}),
++    reducedMotion:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches===true});
++  return sector.ghostManifestations;
++}
++function ghostDialogue(actor){
++  if(actor?.kind!=="lote8-ghost")return false;
++  const current=currentGhostController()?.interaction(player.position);
++  if(!current||current.id!==actor.id){speak("A manifestação se afastou. Aproxime-se para conversar.");return true;}
++  const result=observeGhost(narrativeProgress.ghostObservations,getNarrativeFacts(),{type:"observe-ghost",actor:current,room:activeRoom()});
++  if(result.changed&&!saveNarrativeProgress({...narrativeProgress,ghostObservations:result.observations})){speak("Não foi possível registrar o relato. Tente novamente.");return true;}
++  speak((result.message||"O relato não está disponível nesta etapa.")+(result.changed?" Relato observado registrado.":""));return true;
++}
+ function socialDialogue(actor){
+   if(!actor?.personId||!actor.id?.startsWith("school-citizen-"))return false;
+   const sector=academicId?academic:residenceHouse?residence:districtId?district:cloisterActive?cloister:inside?hall:null,person=sector?.engageCitizen?.(actor.personId,player.position);
+@@ -1960,6 +1980,7 @@
+     if(nearbyActor?.id==="ceremony-basin")return showCeremonyQuestion();
+     return speak("Câmara da Cerimônia de Seleção • Aproxime-se da Bacia da Primeira Luz para refletir e escolher sua casa. A saída sul retorna ao pátio.");
+   }
++  if(ghostDialogue(nearbyActor))return;
+   if(socialDialogue(nearbyActor))return;
+   if(academicId){
+     const actor=nearbyActor;
+@@ -2390,6 +2411,7 @@
+   getResidenceProbe(x,z){const wing=privateWingFor(residenceHouse);return {blocked:!residenceHouse||residenceBlocked(residenceHouse,x,z,wing),bounds:residencePlan(residenceHouse,wing)?.bounds??null,housingWing:wing};},
+   getTemporusStatus(){return {bonded:temporusBonded,mode:temporusMode,room:temporusRoom,follower:temporusFollower?.getStatus()??null,sniff:temporusSniffHint?.getStatus()??null,trail:temporusTrailHint?.getStatus()??null};},
+   getEnchantedAmbientStatus(){return academic?.ambientStatus?.()??(inside?hall?.ambientStatus?.():null)??null;},
++  getGhostManifestations(){return currentGhostController()?.snapshot()??null;},
+   getPopulationStatus(){return academic?.lifeStatus?.()??residence?.lifeStatus?.()??district?.lifeStatus?.()??cloister?.lifeStatus?.()??hall?.lifeStatus?.()??null;},
+   getCloisterStatus(){return {active:cloisterActive,authorized:canVisitCloister(),stats:cloister?.stats??null,lastDisposal:lastCloisterDisposal,roofs:cloister?.roofs.map(r=>({id:r.id,visible:r.m.isVisible}))??[]};},
+   getDistrictStatus(){return {active:districtId,authorizations:Object.fromEntries(outdoorDistricts.map(d=>[d.id,canVisitDistrict(d.id)])),stats:district?.stats??null,lastDisposal:lastDistrictDisposal,occluders:district?.occluders.map(o=>({id:o.id,visible:o.m.isVisible}))??[]};},
+@@ -2862,6 +2884,9 @@
+   else if(cloisterActive){cloister?.updateView(player.position,camera.position);updateHallLocation(now);}
+   else if(gardenActive){garden?.updateReserve?.(player.position);updateHallLocation(now);}
+   else {arrivalExtension?.update(true,player.position.z);updateHallLocation(now);}
++  const ghostController=currentGhostController();ghostController?.update(player.position,now*.001,camera);
++  const ghostActor=ghostController?.interaction(player.position);
++  if(ghostActor&&(!nearbyActor||Math.hypot(ghostActor.x-player.position.x,ghostActor.z-player.position.z)<Math.hypot(nearbyActor.x-player.position.x,nearbyActor.z-player.position.z)))nearbyActor=ghostActor;
+   if(!nearbyActor&&(inside||academicId||residenceHouse||cloisterActive||districtId))nearbyActor=socialActorNearby(populationSocialActors(),player.position,isMovementBlocked);
+   if(!hasLocalSector()&&narrativeProgress.research?.night){
+     if(frameCount%12===0)selectNightLantern();

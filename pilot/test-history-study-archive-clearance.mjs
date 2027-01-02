@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import {NullEngine,Scene,TransformNode,VertexBuffer} from "@babylonjs/core";
+import {historyStudyPlan,historyStudyLab} from "./test-history-study-fixture.mjs";
+import {academicBlocked} from "./src/academic-sectors.js";
+import {mountHistoryStudy} from "./src/history-study-world.js";
+import {archiveLayout} from "./src/lote8-year1-mission-archive.js";
+import {mountArchiveWorld} from "./src/lote8-archive-world.js";
+const engine=new NullEngine(),scene=new Scene(engine),root=new TransformNode("Study and catalogue",scene);
+const blocked=(x,z)=>academicBlocked(historyStudyPlan.id,x,z,historyStudyPlan);
+const catalog=archiveLayout(historyStudyPlan,blocked),index=catalog.find(a=>a.id==="archive-index");assert(index);assert.equal(index.prop.x,historyStudyLab.desks[3].x);assert.equal(index.prop.z,historyStudyLab.desks[3].z);
+const study=mountHistoryStudy(scene,root,historyStudyPlan),archive=mountArchiveWorld(scene,root,catalog);
+const page=scene.getMeshByName("history-study-folio-atlas"),paper=page.getVerticesData(VertexBuffer.PositionKind),catalogMesh=scene.getMeshByName("Cota física · archive-index");catalogMesh.computeWorldMatrix(true);
+const maxPage=Math.max(...[12,13,14,15].map(i=>paper[i*3])),maxFolio=index.prop.x+.13,minCatalog=catalogMesh.getBoundingInfo().boundingBox.minimumWorld.x;
+assert(maxPage<minCatalog&&maxFolio<minCatalog,"Physical comparison folio and later narrative catalog must never intersect");
+assert(!blocked(index.x,index.z));assert(historyStudyLab.actors.every(a=>!blocked(a.x,a.z)));assert.equal(scene.lights.length,0);
+study.dispose();archive.dispose();root.dispose();assert.equal(scene.meshes.length,0);assert.equal(scene.materials.length,0);scene.dispose();engine.dispose();
+console.log("HISTORY_PHYSICAL_FOLIO_AND_CANONICAL_ARCHIVE_INDEX_SAME_DESK_NO_OVERLAP_PASS",JSON.stringify({pageGap:minCatalog-maxPage,backingGap:minCatalog-maxFolio}));

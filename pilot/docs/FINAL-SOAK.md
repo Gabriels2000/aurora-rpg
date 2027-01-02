@@ -1,0 +1,11 @@
+# Final Lote 7 combined route + soak (prepared, NOT RUN)
+
+Copy `test-lote7-final-soak.mjs` into the final candidate's `pilot/` beside `movement-ready.mjs`. It uses the combined Corujal, reserve/lake, districts, quick spells and ambient modules; do not run against the older 05:36 snapshot. With final build served locally:
+
+```sh
+AURORA_PREVIEW_URL=http://127.0.0.1:4173 AURORA_CHROMIUM_PATH=/tmp/chromium AURORA_SOAK_REPORT=/tmp/lote7-final-soak.json node test-lote7-final-soak.mjs
+```
+
+The audit precedes the measured benchmark clock. The benchmark cannot finish before 1,800 actual seconds and four complete cycles (two retained after warm-up per group); both may take longer than thirty minutes. One Chromium context/page; two reloads in route preparation only. It starts from a coherent completed ten-Magia-lesson fixture as in `test-quick-spells-browser`, admitted and previously bonded to Temporus, with **no academic permissions**. Actual orientation/academic interactions unlock all permissions; gates use existing interact UI. No debug scene loading. Every reposition is explicitly labeled `anchor-reposition`, not a movement/playthrough claim. Real touch across reserve/lake/bridge/C/D, actual measured WASD up/down both Corujal stair flights and three levels, real spell selector/casts, NPC/context, Temporus guidance, atlas, export and reload, portrait/landscape, explicit audio activation, cross-sector ambient and simulated visibility pause, clock movement/menu pause. The resource soak repeats all prior academic/residence/garden/hall/court sectors and the new C/D/Corujal/reserve-lake sectors. Garden chunk samples are a distinct comparison group from ordinary garden samples. Retains 150 draws/3 lights/105MiB and per-group warm stability deltas 4 meshes/2 materials/2 textures/4 geometries, disposal checks, no errors/external requests. On failure the JSON remains `complete:false` and records the exception. This is simulated Chromium software-rendering evidence, not physical device performance, and not continuous player walking between repositioned anchors.
+
+Checked JS syntax and the ten-Spells fixture normalizer against 05:36; no browser execution yet per serial-slot instruction. Dedicated route tests already supply proven interaction coordinates; final integrated runtime must still be checked.

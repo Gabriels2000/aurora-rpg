@@ -1,0 +1,521 @@
+{
+  "version": "1.0.0",
+  "timeModel": "action_blocks_only",
+  "wallClockAdvances": false,
+  "pausedTimeAdvances": false,
+  "activeExplorationMinuteSeconds": 3,
+  "explorationCannotCrossAuthorizedBlock": true,
+  "operatingHours": {
+    "start": "07:00",
+    "end": "22:00"
+  },
+  "schoolWeek": {
+    "teachingDays": 5,
+    "freeDays": 2,
+    "days": [
+      "Segunda",
+      "Terça",
+      "Quarta",
+      "Quinta",
+      "Sexta",
+      "Sábado",
+      "Domingo"
+    ],
+    "dailyBlocks": [
+      {
+        "start": "07:00",
+        "end": "07:45",
+        "activity": "Despertar e higiene"
+      },
+      {
+        "start": "07:45",
+        "end": "08:00",
+        "activity": "Deslocamento"
+      },
+      {
+        "start": "08:00",
+        "end": "09:30",
+        "activity": "1ª aula"
+      },
+      {
+        "start": "09:30",
+        "end": "10:00",
+        "activity": "Intervalo"
+      },
+      {
+        "start": "10:00",
+        "end": "11:30",
+        "activity": "2ª aula"
+      },
+      {
+        "start": "11:30",
+        "end": "13:00",
+        "activity": "Almoço e descanso"
+      },
+      {
+        "start": "13:00",
+        "end": "14:30",
+        "activity": "3ª aula"
+      },
+      {
+        "start": "14:30",
+        "end": "15:00",
+        "activity": "Intervalo"
+      },
+      {
+        "start": "15:00",
+        "end": "16:30",
+        "activity": "Eletiva, clube ou treino"
+      },
+      {
+        "start": "16:30",
+        "end": "18:00",
+        "activity": "Tempo livre"
+      },
+      {
+        "start": "18:00",
+        "end": "19:00",
+        "activity": "Jantar"
+      },
+      {
+        "start": "19:00",
+        "end": "21:00",
+        "activity": "Vida nas comunais"
+      },
+      {
+        "start": "21:00",
+        "end": "22:00",
+        "activity": "Preparação para dormir"
+      }
+    ],
+    "weeklyGrid": [
+      {
+        "day": "Segunda",
+        "lessons": [
+          "Magia",
+          "Poções",
+          "Transfiguração"
+        ]
+      },
+      {
+        "day": "Terça",
+        "lessons": [
+          "História da Magia",
+          "Herbologia",
+          "Eletiva 1"
+        ]
+      },
+      {
+        "day": "Quarta",
+        "lessons": [
+          "Magia",
+          "Poções",
+          "Eletiva 2"
+        ]
+      },
+      {
+        "day": "Quinta",
+        "lessons": [
+          "Transfiguração",
+          "História da Magia",
+          "Eletiva 3"
+        ]
+      },
+      {
+        "day": "Sexta",
+        "lessons": [
+          "Herbologia",
+          "Eletiva 4",
+          "Defesa Contra as Artes Místicas"
+        ]
+      }
+    ],
+    "optionalStudyPeriod": {
+      "start": "15:00",
+      "end": "16:30",
+      "activity": "Estudos e projetos, quando não houver eletiva, clube ou treino",
+      "doesNotReplaceMandatoryLessons": true
+    }
+  },
+  "academicYear": {
+    "weeks": 32,
+    "semesters": [
+      {
+        "id": 1,
+        "weeks": 16,
+        "regularWeeks": 14,
+        "assessmentWeeks": 1,
+        "closingWeeks": 1
+      },
+      {
+        "id": 2,
+        "weeks": 16,
+        "regularWeeks": 14,
+        "assessmentWeeks": 1,
+        "closingWeeks": 1
+      }
+    ]
+  },
+  "calendar": [
+    {
+      "week": 1,
+      "semester": 1,
+      "phase": "regular",
+      "event": "Cerimônia de abertura"
+    },
+    {
+      "week": 2,
+      "semester": 1,
+      "phase": "regular",
+      "event": null
+    },
+    {
+      "week": 3,
+      "semester": 1,
+      "phase": "regular",
+      "event": null
+    },
+    {
+      "week": 4,
+      "semester": 1,
+      "phase": "regular",
+      "event": null
+    },
+    {
+      "week": 5,
+      "semester": 1,
+      "phase": "regular",
+      "event": null
+    },
+    {
+      "week": 6,
+      "semester": 1,
+      "phase": "regular",
+      "event": null
+    },
+    {
+      "week": 7,
+      "semester": 1,
+      "phase": "regular",
+      "event": null
+    },
+    {
+      "week": 8,
+      "semester": 1,
+      "phase": "regular",
+      "event": "Festival das Casas"
+    },
+    {
+      "week": 9,
+      "semester": 1,
+      "phase": "regular",
+      "event": null
+    },
+    {
+      "week": 10,
+      "semester": 1,
+      "phase": "regular",
+      "event": null
+    },
+    {
+      "week": 11,
+      "semester": 1,
+      "phase": "regular",
+      "event": "Feira de Alquimia"
+    },
+    {
+      "week": 12,
+      "semester": 1,
+      "phase": "regular",
+      "event": null
+    },
+    {
+      "week": 13,
+      "semester": 1,
+      "phase": "regular",
+      "event": "Semana de Exploração"
+    },
+    {
+      "week": 14,
+      "semester": 1,
+      "phase": "regular",
+      "event": null
+    },
+    {
+      "week": 15,
+      "semester": 1,
+      "phase": "assessments",
+      "event": "Avaliações do semestre"
+    },
+    {
+      "week": 16,
+      "semester": 1,
+      "phase": "closing",
+      "event": "Encerramento do semestre"
+    },
+    {
+      "week": 17,
+      "semester": 2,
+      "phase": "regular",
+      "event": null
+    },
+    {
+      "week": 18,
+      "semester": 2,
+      "phase": "regular",
+      "event": null
+    },
+    {
+      "week": 19,
+      "semester": 2,
+      "phase": "regular",
+      "event": null
+    },
+    {
+      "week": 20,
+      "semester": 2,
+      "phase": "regular",
+      "event": "Campeonato de Duelos"
+    },
+    {
+      "week": 21,
+      "semester": 2,
+      "phase": "regular",
+      "event": null
+    },
+    {
+      "week": 22,
+      "semester": 2,
+      "phase": "regular",
+      "event": null
+    },
+    {
+      "week": 23,
+      "semester": 2,
+      "phase": "regular",
+      "event": null
+    },
+    {
+      "week": 24,
+      "semester": 2,
+      "phase": "regular",
+      "event": "Festival de Música Arcana"
+    },
+    {
+      "week": 25,
+      "semester": 2,
+      "phase": "regular",
+      "event": "Baile acadêmico"
+    },
+    {
+      "week": 26,
+      "semester": 2,
+      "phase": "regular",
+      "event": "Feira de Ciências Arcanas"
+    },
+    {
+      "week": 27,
+      "semester": 2,
+      "phase": "regular",
+      "event": null
+    },
+    {
+      "week": 28,
+      "semester": 2,
+      "phase": "regular",
+      "event": "Festival de Música Arcana"
+    },
+    {
+      "week": 29,
+      "semester": 2,
+      "phase": "regular",
+      "event": null
+    },
+    {
+      "week": 30,
+      "semester": 2,
+      "phase": "regular",
+      "event": null
+    },
+    {
+      "week": 31,
+      "semester": 2,
+      "phase": "assessments",
+      "event": "Cerimônia de premiação"
+    },
+    {
+      "week": 32,
+      "semester": 2,
+      "phase": "closing",
+      "event": "Encerramento do ano letivo"
+    }
+  ],
+  "specialEvents": [
+    {
+      "id": "opening",
+      "name": "Cerimônia de abertura",
+      "playable": false,
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PLANNED"
+    },
+    {
+      "id": "houses_festival",
+      "name": "Festival das Casas",
+      "playable": false,
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PLANNED"
+    },
+    {
+      "id": "alchemy_fair",
+      "name": "Feira de Alquimia",
+      "playable": false,
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PLANNED"
+    },
+    {
+      "id": "dueling_championship",
+      "name": "Campeonato de Duelos",
+      "playable": false,
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PLANNED"
+    },
+    {
+      "id": "arcane_music_festival",
+      "name": "Festival de Música Arcana",
+      "playable": false,
+      "audio": false,
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PLANNED"
+    },
+    {
+      "id": "exploration_week",
+      "name": "Semana de Exploração",
+      "playable": false,
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PLANNED"
+    },
+    {
+      "id": "academic_ball",
+      "name": "Baile acadêmico",
+      "playable": false,
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PLANNED"
+    },
+    {
+      "id": "arcane_science_fair",
+      "name": "Feira de Ciências Arcanas",
+      "playable": false,
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PLANNED"
+    },
+    {
+      "id": "awards_ceremony",
+      "name": "Cerimônia de premiação",
+      "playable": false,
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PLANNED"
+    },
+    {
+      "id": "year_closing",
+      "name": "Encerramento do ano letivo",
+      "playable": false,
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PLANNED"
+    }
+  ],
+  "yearArcs": [
+    {
+      "year": 1,
+      "theme": "Descobrir",
+      "arc": "Cerimônia de ingresso + Mistério da Primeira Luz"
+    },
+    {
+      "year": 2,
+      "theme": "Pertencer",
+      "arc": "Festival das Casas + Campeonato de Voo"
+    },
+    {
+      "year": 3,
+      "theme": "Competir",
+      "arc": "Grande Torneio de Duelos"
+    },
+    {
+      "year": 4,
+      "theme": "Explorar",
+      "arc": "Expedição acadêmica + região esquecida"
+    },
+    {
+      "year": 5,
+      "theme": "Criar",
+      "arc": "Festival das Artes Arcanas + competição de Poções"
+    },
+    {
+      "year": 6,
+      "theme": "Representar",
+      "arc": "Desafio Interescolar"
+    },
+    {
+      "year": 7,
+      "theme": "Investigar",
+      "arc": "Grande Confronto Acadêmico + investigação histórica"
+    },
+    {
+      "year": 8,
+      "theme": "Conquistar",
+      "arc": "Desafio de Maestria + formatura"
+    }
+  ],
+  "sports": [
+    "Corrida de vassouras",
+    "Duelos esportivos",
+    "Arquearia",
+    "Esgrima",
+    "Patinação no gelo",
+    "Corrida de obstáculos"
+  ],
+  "competitions": [
+    "Copa das Casas",
+    "Copa de Poções",
+    "Torneio de Duelos",
+    "Campeonato de Voo"
+  ],
+  "eventImplementation": {
+    "canonical": true,
+    "planned": true,
+    "implementationStatus": "PARTIALLY_IMPLEMENTED",
+    "canonicalSpecialEventCount": 10,
+    "implementedYear1EventCount": 2,
+    "plannedSpecialEventCount": 10,
+    "implementedEventIds": [
+      "year1_arrival_ceremony",
+      "year1_first_light"
+    ],
+    "note": "Os dez eventos especiais do calendário permanecem planejados e não jogáveis. Separadamente, Cerimônia de ingresso e Primeira Luz são os dois eventos narrativos do 1º ano com definição executável em school-events-year1.json."
+  },
+  "year1RuntimeEvents": [
+    {
+      "id": "year1_arrival_ceremony",
+      "title": "Cerimônia de ingresso",
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "IMPLEMENTED"
+    },
+    {
+      "id": "year1_first_light",
+      "title": "Primeira Luz",
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "IMPLEMENTED"
+    }
+  ]
+}

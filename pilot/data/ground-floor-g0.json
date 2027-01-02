@@ -1,0 +1,177 @@
+{
+  "sectorId": "ground-floor-main",
+  "label": "Térreo ampliado — Recepção, Galeria e Alas Laterais",
+  "status": "G0_IN_PROGRESS",
+  "scope": [
+    "Recepção principal ampliada",
+    "Galeria longitudinal de circulação",
+    "Duas alas laterais no mesmo setor (Oeste e Leste)",
+    "Quatro passagens abertas entre a galeria e as alas, em Z=-50.5 e Z=-39.5",
+    "Grande escadaria dupla no norte, com acesso superior selado",
+    "Sem liberação de outros andares ou setores"
+  ],
+  "bounds": {
+    "minX": -38,
+    "maxX": 38,
+    "minZ": -61.5,
+    "maxZ": -8
+  },
+  "walkable": [
+    {
+      "minX": -13.5,
+      "maxX": 13.5,
+      "minZ": -56,
+      "maxZ": -12
+    },
+    {
+      "minX": -2.9,
+      "maxX": 2.9,
+      "minZ": -15,
+      "maxZ": -8
+    },
+    {
+      "minX": -29.8,
+      "maxX": -12.7,
+      "minZ": -55.2,
+      "maxZ": -34.8
+    },
+    {
+      "minX": 12.7,
+      "maxX": 29.8,
+      "minZ": -55.2,
+      "maxZ": -34.8
+    },
+    {
+      "minX": -36.6,
+      "maxX": -13.8,
+      "minZ": -60.4,
+      "maxZ": -30.4
+    },
+    {
+      "minX": 13.8,
+      "maxX": 36.6,
+      "minZ": -60.4,
+      "maxZ": -30.4
+    }
+  ],
+  "anchors": {
+    "courtyardExit": {
+      "x": 0,
+      "z": -10.8,
+      "anchorVerified": true,
+      "snapTargetY": 0
+    },
+    "northTerminus": {
+      "x": 0,
+      "z": -56.5,
+      "anchorVerified": true,
+      "snapTargetY": 0
+    },
+    "westWingCenter": {
+      "id": "westWingCenter",
+      "label": "Galeria Oeste",
+      "x": -22.175,
+      "z": -45.25,
+      "radius": 2.4,
+      "anchorVerified": true,
+      "snapTargetY": 0
+    },
+    "eastWingCenter": {
+      "id": "eastWingCenter",
+      "label": "Galeria Leste",
+      "x": 22.175,
+      "z": -45.25,
+      "radius": 2.4,
+      "anchorVerified": true,
+      "snapTargetY": 0
+    },
+    "westNorthPassage": {
+      "id": "westNorthPassage",
+      "label": "Passagem Oeste Norte",
+      "x": -14.8,
+      "z": -50.5,
+      "radius": 1.4,
+      "anchorVerified": true,
+      "snapTargetY": 0
+    },
+    "westSouthPassage": {
+      "id": "westSouthPassage",
+      "label": "Passagem Oeste Sul",
+      "x": -14.8,
+      "z": -39.5,
+      "radius": 1.4,
+      "anchorVerified": true,
+      "snapTargetY": 0
+    },
+    "eastNorthPassage": {
+      "id": "eastNorthPassage",
+      "label": "Passagem Leste Norte",
+      "x": 14.8,
+      "z": -50.5,
+      "radius": 1.4,
+      "anchorVerified": true,
+      "snapTargetY": 0
+    },
+    "eastSouthPassage": {
+      "id": "eastSouthPassage",
+      "label": "Passagem Leste Sul",
+      "x": 14.8,
+      "z": -39.5,
+      "radius": 1.4,
+      "anchorVerified": true,
+      "snapTargetY": 0
+    }
+  },
+  "anchorVerified": true,
+  "assetPath": "procedural:pilot/src/reception.js#makeHall",
+  "snapTargetY": 0,
+  "loadPolicy": "SectorManager.load: unload current sector before creating a different sector; lazy-create ground-floor-main on first entry",
+  "budgets": {
+    "drawCallsPerSector": 150,
+    "activeLightsTarget": 2,
+    "activeLightsMaximum": 3,
+    "vramMiBMaximum": 105
+  },
+  "constraints": {
+    "budgetBRL": 0,
+    "audio": false,
+    "productionDeploy": false,
+    "unlockOtherFloors": false
+  },
+  "unloadPolicy": "SectorManager.unload: call sector.dispose(); dispose all child meshes and owned materials; preserve shared courtyard texture; assert zero remaining child meshes",
+  "multiSectorManager": "implemented; G0 and gated garden-greenhouses registered, upper floors remain academically locked",
+  "roomStructure": {
+    "rooms": [
+      "Galeria da Taça das Casas",
+      "Galeria de Retratos e Estátuas",
+      "Galeria de Clubes",
+      "Salão de Convivência"
+    ],
+    "navigation": "entradas abertas com colisão por segmento; identificação de local automática",
+    "stairAccess": "estrutura física no térreo; pisos superiores não liberados",
+    "gardenBridge": "setor 3D separado, três estufas com bancadas e duas pontes caminháveis; acesso jogável pelo portão dos Jardins no pátio, após matrícula",
+    "expandedDimensions": [
+      {
+        "id": "trophy",
+        "widthM": 12.75,
+        "depthM": 13
+      },
+      {
+        "id": "portraits",
+        "widthM": 12.75,
+        "depthM": 12.6
+      },
+      {
+        "id": "clubs",
+        "widthM": 12.75,
+        "depthM": 13
+      },
+      {
+        "id": "common",
+        "widthM": 12.75,
+        "depthM": 12.6
+      }
+    ],
+    "legacySaveCompatibility": "Existing portals, coordinates, actors and discovery anchors retained; expansion adds walkable extents outside existing walls."
+  }
+}

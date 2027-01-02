@@ -1,0 +1,52 @@
+// Real mobile gameplay harness. Requires a separately started local build;
+// no browser is launched by unit tests and no external server is contacted.
+import assert from "node:assert/strict";
+import {mkdir,writeFile} from "node:fs/promises";
+import {chromium} from "playwright";
+import {grantAcademicAccess,emptyAcademicAccess,academicStateFromSave} from "./src/academic-access.js";
+import {academicPlan,academicBlocked} from "./src/academic-sectors.js";
+import {trainingPulseLayout,PULSE_ACTOR} from "./src/lote8-training-pulse.js";
+import {waitMovementReady} from "./movement-ready.mjs";
+import {emptyLessonProgress} from "./src/lesson-engine.js";
+import {emptyNarrativeProgress} from "./src/narrative-engine.js";
+const url=process.env.AURORA_PREVIEW_URL||"http://127.0.0.1:4199",out=process.env.AURORA_CAPTURE_DIR||"/tmp/aurora-hp-recovery";
+await mkdir(out,{recursive:true});
+const browser=await chromium.launch({headless:true,executablePath:process.env.AURORA_CHROMIUM_PATH||"/tmp/chromium",args:["--no-sandbox","--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--disable-background-timer-throttling"]});
+const records=[],errors=[],external=[];
+async function open(fixture){
+ const context=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:1});const page=await context.newPage();
+ page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});page.on("request",r=>{if(!r.url().startsWith(url+"/")&&!r.url().startsWith("blob:"))external.push(r.url());});
+ await page.addInitScript(({pos,story,wallet,vitals})=>{if(localStorage.getItem("aurora-pilot-v1"))return;for(const [k,v] of [["aurora-pilot-v1",pos],["aurora-rpg-save-v1",story],["aurora-rpg-economy-v1",wallet],["aurora-rpg-vitals-v1",vitals]])if(v!==null)localStorage.setItem(k,JSON.stringify(v));},fixture);
+ await page.goto(url,{waitUntil:"domcontentloaded"});await page.waitForFunction(()=>{const a=window.__auroraAssetStatus?.();return a?.courtyardLoaded&&a?.protagonistLoaded&&a?.metadataLoaded&&!a.fatal;},undefined,{timeout:90000});return {context,page};
+}
+const snapshot=page=>page.evaluate(()=>{const d=window.__auroraDebug,p=d.player.position;return{room:d.room,position:{x:p.x,y:p.y,z:p.z},blocked:d.getCollisionProbe(p.x,p.z).blocked,hp:window.__auroraPlayerVitals.get(),recovery:window.__auroraPlayerVitals.recoveryStatus(),pulse:d.getTrainingPulseStatus(),story:JSON.parse(localStorage.getItem("aurora-rpg-save-v1")),wallet:JSON.parse(localStorage.getItem("aurora-rpg-economy-v1")),savedPosition:JSON.parse(localStorage.getItem("aurora-pilot-v1")),savedVitals:JSON.parse(localStorage.getItem("aurora-rpg-vitals-v1"))};});
+async function explanation(page,room){
+ await page.waitForFunction(room=>window.__auroraPlayerVitals?.recoveryStatus().phase==="explanation"&&window.__auroraDebug.room===room,room,{timeout:90000});
+ const x=await snapshot(page);assert.equal(x.hp.hp,x.hp.maxHp);assert(!x.hp.recovery&&!x.savedVitals.recovery);assert(!x.blocked);assert.equal(x.savedPosition.room,room);assert(Math.hypot(x.savedPosition.x-x.position.x,x.savedPosition.z-x.position.z)<.02);return x;
+}
+async function walk(context,page,x,z){
+ await waitMovementReady(page);const cdp=await context.newCDPSession(page),rect=await page.locator("#touch").boundingBox();assert(rect);const cx=rect.x+rect.width/2,cy=rect.y+rect.height/2,R=Math.min(rect.width,rect.height)*.38;
+ const send=(type,points)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints:points});
+ const read=()=>page.evaluate(()=>{const d=window.__auroraDebug,c=d.camera,f=c.target.subtract(c.position);f.y=0;f.normalize();return{x:d.player.position.x,z:d.player.position.z,fx:f.x,fz:f.z,frame:d.frameCount};});
+ await send("touchStart",[{x:cx,y:cy,id:1}]);
+ try{for(let i=0;i<250;i++){const q=await read(),dx=x-q.x,dz=z-q.z,n=Math.hypot(dx,dz);if(n<.26)return;const f=(dx*q.fx+dz*q.fz)/n,side=(dx*q.fz-dz*q.fx)/n;await send("touchMove",[{x:cx+side*R*.83,y:cy-f*R*.83,id:1}]);await page.waitForFunction(frame=>window.__auroraDebug.frameCount>frame,q.frame,{timeout:15000,polling:30});}throw Error("Route to ring center timeout");}finally{await send("touchEnd",[]);await cdp.detach();}
+}
+try{
+ const legacy={version:1,questStep:0,registration:0,selectedHouse:null,spellUnlocked:false,litLanterns:[]};
+ const a=await open({pos:{version:1,room:"court",x:0,z:10},story:legacy,wallet:null,vitals:{version:1,hp:0,maxHp:100,recovery:{version:1,source:"legacy"}}});
+ try{const x=await explanation(a.page,"court");assert.equal(x.position.x,0);assert.equal(x.position.z,10);assert.equal(x.story.questStep,0);assert.equal(x.story.registration,0);records.push({name:"legacy-pending-reload",...x});await a.page.screenshot({path:out+"/01-patio-recuperado.png"});await a.page.locator("#auroraHealthRecoveryRetry").tap();await waitMovementReady(a.page);await a.page.reload({waitUntil:"domcontentloaded"});await a.page.waitForFunction(()=>window.__auroraPlayerVitals?.get().hp===100&&window.__auroraPlayerVitals?.recoveryStatus().phase==="idle");}finally{await a.context.close();}
+ const base={version:1,questStep:6,registration:5,selectedHouse:"Aurora",spellUnlocked:true,litLanterns:["lantern1","lantern2","lantern3"],actionDay:2,actionBlockIndex:0,arrivalDayClosed:true},wallet={version:1,studentCoins:8,cutsceneCompleted:true,inventory:[]};
+ let access=emptyAcademicAccess();for(const [sectorId,actorId] of [["academic-floor-2","academic-info-orientacao_academica"],["academic-floor-4","academic-info-sala_de_magia_i"]]){const g=grantAcademicAccess(access,{...base,prepared:true},{sectorId,actorId});assert(g.changed);access=g.progress;}
+ const story={...base,academicAccess:access,lessonProgress:emptyLessonProgress(),narrativeProgress:emptyNarrativeProgress()},plan=academicPlan("academic-floor-3",academicStateFromSave(story,wallet)),layout=trainingPulseLayout(plan,(x,z)=>academicBlocked(plan.id,x,z,plan));assert(layout);
+ const b=await open({pos:{version:1,room:plan.id,x:layout.actor.x,z:layout.actor.z},story,wallet,vitals:{version:1,hp:8,maxHp:100}});
+ try{await waitMovementReady(b.page);await b.page.waitForFunction(id=>window.__auroraDebug.getNearbyActor()===id,PULSE_ACTOR,{timeout:30000});const before=await snapshot(b.page);
+  await b.page.locator("#touchInteract").tap();await b.page.locator("#startTrainingPulse").tap();await waitMovementReady(b.page);await walk(b.context,b.page,layout.center.x,layout.center.z);
+  const recovered=await explanation(b.page,"academic-floor-2");assert(recovered.recovery.target.kind==="infirmary");records.push({name:"actual-pulse-hit-to-infirmary",...recovered});await b.page.screenshot({path:out+"/02-enfermaria-recuperada.png"});
+  // The real damage source is a visible pulse, not diagnostic damage.
+  const fields=["questStep","registration","selectedHouse","spellUnlocked","litLanterns","academicAccess","lessonProgress","narrativeProgress"];
+  for(const k of fields)assert.deepEqual(recovered.story[k],before.story[k],k);assert.deepEqual(recovered.wallet,before.wallet);
+  assert(recovered.position.x<-14&&recovered.position.z<-19);
+  await b.page.locator("#auroraHealthRecoveryRetry").tap();await waitMovementReady(b.page);await b.page.reload({waitUntil:"domcontentloaded"});await b.page.waitForFunction(()=>window.__auroraDebug?.room==="academic-floor-2"&&window.__auroraPlayerVitals?.get().hp===100&&window.__auroraPlayerVitals?.recoveryStatus().phase==="idle");const after=await snapshot(b.page);assert.equal(after.savedPosition.room,"academic-floor-2");assert.equal(after.hp.hp,100);
+ }finally{await b.context.close();}
+ assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log("LOTE8_REAL_TOUCH_PULSE_ZERO_HP_INfirmary_AND_LEGACY_PENDING_RELOAD_PASS");
+}finally{await writeFile(out+"/metrics.json",JSON.stringify({records,errors,external},null,2));await browser.close();}

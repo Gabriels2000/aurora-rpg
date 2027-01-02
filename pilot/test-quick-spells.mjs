@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import {QUICK_SPELLS,quickSpellById,quickSpellByKey,quickSpellAvailability,learnedQuickSpells,normalizeActiveQuickSpell} from "./src/quick-spells.js";
+import {LESSONS,emptyLessonProgress} from "./src/lesson-engine.js";
+const learned=state=>learnedQuickSpells(state).map(s=>s.id);
+const statuses=state=>Object.fromEntries(quickSpellAvailability(state).map(s=>[s.id,s.status]));
+function mastery(n){return {version:1,records:Object.fromEntries(LESSONS.filter(l=>l.subjectId==="magia"&&Number(l.id.split("_").at(-1))<=n).map(l=>[l.id,{stage:l.stages.length,step:0,mistakes:0}]))};}
+const pre={spellUnlocked:false,registered:false,accessEvents:[],lessonProgress:emptyLessonProgress()};
+assert.deepEqual(learned(pre),[]);assert.equal(normalizeActiveQuickSpell("lumen",learnedQuickSpells(pre)),null);
+const early={...pre,spellUnlocked:true};assert.deepEqual(learned(early),["lumen"]);
+const taught={...early,registered:true,accessEvents:["orientation-first-year"],lessonProgress:mastery(9)};
+assert.deepEqual(learned(taught),["lumen"]);assert.deepEqual(statuses(taught),{lumen:"learned",clarus:"locked",ventus:"practice_pending",motus:"practice_pending",aqua:"practice_pending",flamma_minor:"locked",aeris_levitas:"locked",sphaera:"locked",custodia_minor:"locked",refectio_minor:"locked"});
+const full={...taught,lessonProgress:mastery(10)};
+assert.deepEqual(learned(full),["lumen","clarus"]);
+const practiced={...full,spellPractice:{version:1,completed:["ventus"]}};
+assert.deepEqual(learned(practiced),["lumen","clarus","ventus"]);
+const all={...full,spellPractice:{version:1,completed:["ventus","motus","aqua"]}};
+const before=JSON.stringify(all);
+assert.deepEqual(learned(all),["lumen","clarus","ventus","motus","aqua"]);
+assert.equal(normalizeActiveQuickSpell("aqua",learnedQuickSpells(all)),"aqua");
+assert.equal(normalizeActiveQuickSpell("motus",learnedQuickSpells(practiced)),"lumen");
+assert.equal(normalizeActiveQuickSpell("unknown",learnedQuickSpells(all)),"lumen");
+assert.equal(JSON.stringify(all),before,"Selector must not write into or mutate saved state");
+assert.deepEqual(learned({...all,accessEvents:[]}),["lumen","clarus"]);
+assert.deepEqual(learned({...all,registered:false}),["lumen"]);
+assert.deepEqual(learned({...all,spellUnlocked:false}),[]);
+assert.deepEqual(learned({...full,spellPractice:{version:1,completed:["ventus","ventus"]}}),["lumen","clarus"]);
+assert.deepEqual(learned({...full,spellPractice:{version:1,completed:["unimplemented"]}}),["lumen","clarus"]);
+const forged={...mastery(10),records:{y1_magia_10:{stage:8,step:0,mistakes:0},y1_magia_07:{stage:8,step:0,mistakes:0}}};
+assert.deepEqual(learned({...all,lessonProgress:forged}),["lumen"]);
+assert.deepEqual(learned({...all,lessonProgress:mastery(7)}),["lumen"],"Invalid partial demonstrated record must not grant spells");
+assert.equal(QUICK_SPELLS.length,10);assert.equal(new Set(QUICK_SPELLS.map(s=>s.key)).size,10);
+for(const s of QUICK_SPELLS){assert.equal(quickSpellByKey(s.key),s);assert.equal(quickSpellById(s.id),s);}
+assert.equal(quickSpellById("unknown"),null);assert.equal(quickSpellByKey("6")?.id,"flamma_minor");assert.equal(quickSpellByKey("7")?.id,"aeris_levitas");assert.equal(quickSpellByKey("0")?.id,"refectio_minor");
+const flammaTheory={...all,lessonProgress:mastery(11)};assert.equal(statuses(flammaTheory).flamma_minor,"practice_pending");assert(!learned(flammaTheory).includes("flamma_minor"));assert.deepEqual(learned({...flammaTheory,spellPractice:{version:1,completed:[...all.spellPractice.completed,"flamma_minor"]}}),["lumen","clarus","ventus","motus","aqua","flamma_minor"]);
+console.log("QUICK_SPELLS_LEARNED_ONLY_LEGITIMATE_PRACTICE_PREREQUISITES_SESSION_SELECTION_PASS");

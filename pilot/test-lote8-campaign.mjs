@@ -1,0 +1,127 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {CAMPAIGN_COUNTS,CAMPAIGN_INVENTORY} from "./src/lote8-campaign-content.js";
+import {campaignView,campaignAction,createCampaignSession,emptyCampaignProgress,isCampaignProgressValid,normalizeCampaignProgress} from "./src/lote8-campaign.js";
+import {YEAR1_NARRATIVE_DRAFT,emptyNarrativeProgress,narrativeFacts,guardianAction,applyResearchAction,applyFieldNotesAction} from "./src/narrative-engine.js";
+import {LESSONS,emptyLessonProgress} from "./src/lesson-engine.js";
+import {applyLessonAction} from "./test-lesson-gesture-actions.mjs";
+import {nextArrivalDay} from "./src/school-day.js";
+import {emptyCeremonyProgress,answerCeremony,canChooseCeremonyHouse} from "./src/ceremony-state.js";
+// Reconcile the 60 approved IDs against the production CSV, not by creating
+// duplicates. Structured is not the same as browser-tested or delivered.
+const csv=readFileSync(new URL("../docs/lote8-requisitos/ANO1_MATRIZ_ROTEIRO_EXECUTIVO.csv",import.meta.url),"utf8");
+const ids=csv.split(/\r?\n/).map(l=>l.match(/^(?:principal|opcional),(y1_ch\d\d_[a-z_]+),/)?.[1]).filter(Boolean);
+assert.equal(ids.length,60);assert.deepEqual(new Set(ids),new Set(CAMPAIGN_INVENTORY.map(m=>m.id)));
+assert.deepEqual(CAMPAIGN_COUNTS,{chapters:12,main:36,optional:24,structured:59,planned:1,structuredMain:35,structuredOptional:24});
+assert.equal(new Set(CAMPAIGN_INVENTORY.map(m=>m.id)).size,60);
+assert(CAMPAIGN_INVENTORY.filter(m=>m.implementation==="condition-structured").every(m=>m.requires.length>0));
+let story={version:1,questStep:0,registration:0,actionDay:1,actionBlockIndex:2,spellUnlocked:false,selectedHouse:null,litLanterns:[],arrivalDayClosed:false,lessonProgress:emptyLessonProgress(),narrativeProgress:emptyNarrativeProgress()};
+let wallet={version:1,studentCoins:0,cutsceneCompleted:false,inventory:[]};
+let record=emptyCampaignProgress();
+const view=()=>campaignView(story,wallet,record);
+const command=(type,details={})=>{const r=campaignAction(record,story,wallet,{type,...details});if(r.ok)record=r.record;return r;};
+assert.equal(campaignView(null,null).completedChapters,0);
+assert.equal(view().current.id,"y1_ch01");assert.equal(view().campaign.focus.id,"y1_ch01_arrival");assert.equal(view().campaign.focus.next.actor,"portal");
+assert.equal(view().completedChapters,0);
+assert(view().chapters.slice(1).every(c=>c.status==="locked"&&c.main.every(m=>m.concealed&&m.status==="locked")));
+assert(!JSON.stringify(view()).includes("O medalhão desperta"));
+assert(!JSON.stringify(view()).includes("O primeiro selo da Câmara"));
+assert(!JSON.stringify(view()).includes("y1_ch12_departure"));
+assert(!command("focus",{missionId:"y1_ch02_guardian_report"}).ok);
+assert(view().chapters[0].main.slice(1).every(m=>m.concealed&&m.status==="locked"));
+assert(!command("focus",{missionId:"y1_ch01_light"}).ok);
+assert(!command("acknowledge-chapter",{chapterId:"y1_ch01"}).ok);
+assert.equal(campaignView({...story,actionDay:999},wallet).completedChapters,0);
+assert(!isCampaignProgressValid({version:1,focus:null,acknowledged:["y1_ch12"]},story,wallet));
+assert(!isCampaignProgressValid({version:1,focus:null,acknowledged:[],completed:["y1_ch01"]},story,wallet));
+assert(isCampaignProgressValid(undefined,story,wallet),"legacy save needs no campaign field");
+assert(command("focus",{missionId:"y1_ch01_arrival"}).changed);
+assert(!command("focus",{missionId:"y1_ch01_arrival"}).changed);
+// Existing arrival interactions write questStep; these are valid historical
+// checkpoints, not stand-ins for a browser traversal test.
+story={...story,questStep:1};assert.equal(view().campaign.focus.next.actor,"elowen");
+story={...story,questStep:2};assert.equal(view().campaign.focus.next.actor,"mural");
+story={...story,questStep:3};assert(view().chapters[0].main[0].status==="complete");
+assert.equal(view().campaign.focus.id,"y1_ch01_light");
+// An obsolete focus remains import-compatible but disappears during recovery.
+assert(isCampaignProgressValid(record,story,wallet));assert.equal(normalizeCampaignProgress(record,story,wallet).focus,null);
+story={...story,questStep:4,spellUnlocked:true};
+assert.equal(view().campaign.focus.next.actor,"lantern1");
+story={...story,questStep:5,litLanterns:["lantern1","lantern2","lantern3"]};
+let ceremony=emptyCeremonyProgress();
+for(const answer of ["explore","plan","care"]){const r=answerCeremony(ceremony,story,answer);assert(r.changed);ceremony=r.progress;}
+assert(canChooseCeremonyHouse(ceremony,story,"Aurora"));
+story={...story,questStep:6,selectedHouse:"Aurora",ceremonyProgress:ceremony};
+assert(view().chapters[0].main[1].status==="complete");
+assert.equal(view().campaign.focus.id,"y1_ch01_registry");
+wallet={...wallet,cutsceneCompleted:true,studentCoins:8};
+story={...story,registration:2};
+assert.equal(view().campaign.focus.next.actor,"director");
+story={...story,registration:5};
+assert.equal(view().completedChapters,0,"registration without arrival close is not completion");
+const morning=nextArrivalDay({...story,prepared:true,scheduleReady:true});
+assert(morning.ok);story={...story,actionDay:morning.actionDay,actionBlockIndex:morning.actionBlockIndex,arrivalDayClosed:morning.arrivalDayClosed};
+assert.equal(view().completedChapters,1);assert.equal(view().current.id,"y1_ch02");
+assert.deepEqual(view().campaign.unacknowledged,["y1_ch01"]);
+assert(command("acknowledge-chapter",{chapterId:"y1_ch01"}).changed);
+assert(!command("acknowledge-chapter",{chapterId:"y1_ch01"}).changed);
+assert(!view().campaign.unacknowledged.length);
+const serialized=JSON.parse(JSON.stringify(record));assert(isCampaignProgressValid(serialized,story,wallet));
+assert.deepEqual(normalizeCampaignProgress(serialized,story,wallet),serialized);
+assert.equal(view().chapters[0].side[0].status,"available","prior optional remains reachable");
+assert.equal(view().current.side[1].status,"locked");
+assert(!command("focus",{missionId:"y1_ch02_ghost"}).ok);
+// Actual narrative/lesson engines, no invented boolean completion.
+const facts=()=>narrativeFacts(story,wallet);
+const guard=(type,choice)=>{const r=guardianAction(story.narrativeProgress,facts(),{actor:"portrait",type,choice});if(r.changed)story={...story,narrativeProgress:r.progress};return r;};
+assert(guard("interact").changed);
+assert(!guard("answer","provisional").changed);
+assert.equal(view().current.main[0].status,"in_progress");
+function learn(id){const l=LESSONS.find(x=>x.id===id);assert(l,id);
+ for(const stage of l.stages)for(const selection of stage.type==="dialogue"?["continue"]:stage.type==="choice"?[stage.correct]:stage.order){
+ const r=applyLessonAction(story.lessonProgress,id,{type:stage.type==="dialogue"?"continue":"select",id:selection});assert(r.ok&&r.changed,id);story={...story,lessonProgress:r.progress};
+ }}
+learn("y1_magia_01");learn("y1_historia_01");
+wallet={...wallet,inventory:[{id:"aurora_page_guardian_secret",name:"Anotação da guardiã",quantity:1},{id:"aurora_page_first_architects",name:"Folha dos primeiros arquitetos",quantity:1}]};
+assert(!guard("answer","definitive").changed);
+assert(guard("answer","provisional").completed);
+assert(!guard("answer","provisional").changed);
+assert.equal(view().current.main[0].status,"complete");
+assert.equal(view().chapters[0].side[0].status,"complete");
+assert.equal(view().campaign.focus.id,"y1_ch02_elowen");
+const research=(actor,type,extra={})=>{const r=applyResearchAction(story.narrativeProgress,facts(),{actor,type,...extra});if(r.changed)story={...story,narrativeProgress:r.progress};return r;};
+assert(research("elowen","interact").changed);
+assert(!research("elowen","answer",{choice:"force"}).changed);
+assert(research("elowen","answer",{choice:"survey"}).changed);
+assert.equal(view().completedChapters,2);assert.equal(view().current.id,"y1_ch03");
+assert(!command("acknowledge-chapter",{chapterId:"y1_ch03"}).ok);
+assert(command("acknowledge-chapter",{chapterId:"y1_ch02"}).changed);
+assert(!research("research-medallion","cast",{spell:"lumen"}).changed);
+assert(research("research-medallion","interact").changed);
+assert(research("research-medallion","cast",{spell:"lumen"}).changed);
+assert(!research("research-medallion","cast",{spell:"lumen"}).changed);
+assert(!research("research-medallion","cast",{spell:"clarus"}).changed);
+assert.equal(view().campaign.focus.id,"y1_ch03_clarus");
+assert.equal(view().campaign.focus.checklist.filter(s=>s.done).length,1);
+for(let i=2;i<=10;i++)learn("y1_magia_"+String(i).padStart(2,"0"));
+assert.equal(view().campaign.focus.id,"y1_ch03_glyph");
+assert(research("research-medallion","cast",{spell:"clarus"}).changed);
+assert.equal(view().completedChapters,3);assert.equal(view().current.id,"y1_ch04");
+assert.equal(view().campaign.yearComplete,false);
+assert(command("acknowledge-chapter",{chapterId:"y1_ch03"}).changed);
+// Import/restore strict rejection and conservative local recovery only affect
+// journal preferences, never actual original dialogue/inventory/lesson records.
+const before=JSON.stringify({story,wallet});
+const forged={version:1,focus:"y1_ch12_departure",acknowledged:["y1_ch01","y1_ch12"]};
+assert(!isCampaignProgressValid(forged,story,wallet));
+assert.deepEqual(normalizeCampaignProgress(forged,story,wallet),{version:1,focus:null,acknowledged:["y1_ch01"]});
+assert.equal(JSON.stringify({story,wallet}),before);
+assert.equal(campaignView(story,wallet,forged).completedChapters,3);
+assert.deepEqual(campaignView(story,wallet,record),campaignView(JSON.parse(JSON.stringify(story)),JSON.parse(JSON.stringify(wallet)),JSON.parse(JSON.stringify(record))));
+assert(!JSON.stringify(view()).includes("Severin"));
+assert(!JSON.stringify(view()).includes("O legado do primeiro ano"));
+let persistedStory={...story,campaignProgress:emptyCampaignProgress()},writeCount=0,fail=false;
+const session=createCampaignSession({read:()=>({story:persistedStory,wallet}),persist(next){if(fail)return false;persistedStory={...persistedStory,campaignProgress:next};writeCount++;return true;}});
+fail=true;assert(!session.dispatch({type:"acknowledge-chapter",chapterId:"y1_ch01"}).ok);assert.equal(writeCount,0);assert.equal(session.view().campaign.unacknowledged.length,3);
+fail=false;assert(session.dispatch({type:"acknowledge-chapter",chapterId:"y1_ch01"}).changed);assert.equal(writeCount,1);assert(!session.dispatch({type:"acknowledge-chapter",chapterId:"y1_ch01"}).changed);assert.equal(writeCount,1);
+console.log("LOTE8_CAMPAIGN_60_RECONCILED_59_STRUCTURED_1_PLANNED_REAL_CHAPTERS_1_3_GUIDES_SPOILER_SAVE_IDEMPOTENCE_PASS");

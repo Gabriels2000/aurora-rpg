@@ -1,0 +1,35 @@
+/* Desktop retains all existing controls. */
+#technicalHud{display:contents}
+#technicalHudToggle,#mobileBuildInfo{display:none}
+#technicalHudControls{display:contents}
+@media(max-width:760px),(orientation:landscape) and (max-height:600px){
+ body #hud{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:4px;z-index:34}
+ body #hud>.chip:first-child{flex:1;min-width:0;max-width:100%;justify-content:flex-start;font-size:10px;white-space:nowrap;overflow:hidden;letter-spacing:.055em;padding:8px;min-height:44px}
+ body #hud #buildCommit,body #hud #assetCredit{display:none}
+ body #hud>div:nth-child(2){width:auto;flex:0 0 auto;gap:4px;max-width:none}
+ body #hud>div:nth-child(2) #cameraRotate{min-width:44px;min-height:44px;font-size:10px;padding:6px 8px}
+ #technicalHud{display:block;position:relative;pointer-events:auto}
+ #technicalHudToggle{display:flex;align-items:center;justify-content:center;cursor:pointer;min-width:44px;min-height:44px;padding:6px 9px;font-size:10px;color:#f2d89f;font-weight:700;list-style:none}
+ #technicalHudToggle::-webkit-details-marker{display:none}
+ #technicalHudToggle:focus-visible{outline:2px solid #e7c987;outline-offset:2px}
+ #technicalHud[open] #technicalHudControls{display:grid;grid-template-columns:1fr 1fr;gap:6px;position:absolute;top:calc(100% + 6px);right:0;width:min(242px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));padding:9px;border:1px solid #d6b878aa;border-radius:12px;background:#13273bf7;box-shadow:0 12px 28px #0009;white-space:normal}
+ #technicalHud:not([open]) #technicalHudControls{display:none}
+ body #hud #technicalHudControls :is(#fps,#cameraZoom,label.chip){min-height:44px;min-width:44px;max-width:none;justify-content:center;font-size:11px;padding:6px}
+ body #hud #technicalHudControls label.chip{grid-column:1/-1;justify-content:space-between}
+ body #hud #technicalHudControls select{min-height:44px;min-width:100px;max-width:none;width:auto;font-size:12px}
+ #mobileBuildInfo{display:block;grid-column:1/-1;color:#b7c5ce;font-size:10px;overflow-wrap:anywhere;padding:4px}
+ body #storyToggle{width:44px;height:44px;flex-basis:44px}
+ body #todayToggle,body #journeyButton{min-height:44px}
+}
+@media(max-width:760px) and (orientation:portrait){
+ body #storyPanel{top:calc(57px + env(safe-area-inset-top))}
+ body #miniMapPanel{top:calc(120px + env(safe-area-inset-top))}
+ body #todayToggle,body #journeyButton{top:calc(244px + env(safe-area-inset-top))}
+ body #todayPanel{top:calc(294px + env(safe-area-inset-top))}
+}
+@media(orientation:landscape) and (max-height:600px){
+ body #storyPanel,body #miniMapPanel{top:calc(58px + env(safe-area-inset-top))}
+ body #todayToggle,body #journeyButton{top:calc(176px + env(safe-area-inset-top))}
+}
+
+#storyProgressCount{flex:0 0 auto;font:750 10px/1.2 system-ui;color:#f1d99e;white-space:nowrap;font-variant-numeric:tabular-nums}

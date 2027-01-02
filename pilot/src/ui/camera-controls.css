@@ -1,0 +1,29 @@
+/* One compact accessible zoom control inside the existing safe-area-aware HUD. */
+#cameraZoom{color:#f2d89f;min-width:50px;min-height:36px;padding:6px 8px;cursor:pointer;font-weight:750;font-variant-numeric:tabular-nums;pointer-events:auto;white-space:nowrap}
+@media(max-width:760px),(orientation:landscape) and (max-height:600px){
+  #cameraZoom{min-width:44px;min-height:40px;padding:4px 5px;font-size:10px}
+}
+/* At 320px the existing title/build text can wrap and push the controls
+   into the fixed story bar. Keep the first row single-line, not taller. */
+@media(max-width:360px) and (orientation:portrait){
+  body #hud>.chip:first-child{white-space:nowrap;overflow:hidden;min-width:0;padding:5px 6px;font-size:8px;letter-spacing:.04em;gap:4px}
+  body #hud #buildCommit{white-space:nowrap;flex-shrink:0;font-size:8px}
+}
+
+/* Lote 8 optional view stays inside existing Options disclosure and uses
+   existing scroll/safe-area policy. No second joystick, floating overlay or
+   dependency on a physical keyboard. */
+#cameraNearMode,#cameraNearReset{min-height:44px;min-width:44px;white-space:normal;cursor:pointer;color:#f2d89f;font-weight:700;border:1px solid #d8bd8050}
+#cameraNearMode{grid-column:1/-1}
+#cameraNearMode:disabled{opacity:.62;cursor:not-allowed}
+#cameraNearMode[aria-pressed=true]{background:#153e45;border-color:#dbbc77}
+#cameraNearReset[hidden],#cameraSensitivityLabel[hidden]{display:none!important}
+#cameraNearReset,#cameraSensitivityLabel,#cameraNearNote{grid-column:1/-1}
+#cameraSensitivityLabel{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+#cameraLookSensitivity{min-height:44px;max-width:60%}
+#cameraNearNote{margin:0;color:#c2d2d4;font-size:11px;line-height:1.4}
+body.camera-near-mode canvas#renderCanvas{cursor:grab}
+body.camera-near-mode canvas#renderCanvas:active{cursor:grabbing}
+
+#cameraLookUp{grid-column:1/-1;min-height:44px;cursor:pointer;color:#f2d89f;border:1px solid #d8bd8050}
+#cameraLookUp[hidden]{display:none!important}

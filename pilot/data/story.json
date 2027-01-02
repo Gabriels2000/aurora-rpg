@@ -1,0 +1,1860 @@
+{
+  "version": "1.0.0",
+  "canonical": true,
+  "school": "Academia Aurora",
+  "scope": "arco principal do 1º ao 8º ano",
+  "globalRules": {
+    "audio": false,
+    "zeroAudio": "sem Web Audio API, música audível, SFX ou controles de som",
+    "implementationPriority": "Vertical Slice completo do 1º Ano antes de expansão",
+    "chamberSealCount": 8,
+    "yearlySealUnlock": true
+  },
+  "firstLightChamber": {
+    "id": "first_light_chamber",
+    "name": "Câmara da Primeira Luz",
+    "location": "Subsolo do Pátio",
+    "accessYears": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "unlock": "um novo selo e ala interna por ano, condicionado ao domínio demonstrado nas matérias",
+    "modularGlbCount": 1,
+    "areas": [
+      "alvo rúnico de Magia e Duelo",
+      "bancada de estudos de Poções e Alquimia",
+      "bancada de consulta e catalogação acadêmica de espécimes estudados para o herbário; sem atividades práticas de plantio, cultivo ou colheita",
+      "registros das criaturas efetivamente estudadas; Coelho Temporus é o único pet",
+      "altar dos oito selos, relíquias e páginas da fundação"
+    ],
+    "social": {
+      "optionalTrustedClassmateInvites": true,
+      "activities": [
+        "treino de duelo",
+        "estudo em grupo"
+      ]
+    },
+    "advancedTraining": {
+      "nonVerbalMagicFromYear": 6,
+      "comboAndPrecision": true
+    },
+    "visualStudy": "paletas de luz e transformações demonstradas em aula; sem customização de personagem ou ambiente"
+  },
+  "ghosts": [
+    {
+      "id": "ghost_aurora",
+      "name": "Guardião da Casa Aurora",
+      "domain": "memórias, enigmas e atalhos da Ala Leste",
+      "personality": "observador e curioso",
+      "sharedRig": "translúcido azul/prata"
+    },
+    {
+      "id": "ghost_brumafria",
+      "name": "Guardião da Casa Brumafria",
+      "domain": "histórias antigas de duelos e honra da Ala Oeste",
+      "personality": "disciplinado e austero",
+      "sharedRig": "translúcido azul/prata"
+    },
+    {
+      "id": "ghost_raizalta",
+      "name": "Guardião da Casa Raizalta",
+      "domain": "segredos botânicos, estufas e Ala Sul",
+      "personality": "paciente e protetor",
+      "sharedRig": "translúcido azul/prata"
+    },
+    {
+      "id": "ghost_archive",
+      "name": "Guardião da Biblioteca/Arquivo",
+      "domain": "pistas de História da Magia e passagens para o Subsolo",
+      "personality": "enigmático e meticuloso",
+      "sharedRig": "translúcido azul/prata"
+    }
+  ],
+  "spaces": {
+    "centralKitchen": "Cozinha Central: cenário de serviço e circulação, sem mecânicas de preparo de alimentos.",
+    "houseCupGallery": "histórico das competições, placas dos vencedores e segredos de ex-alunos",
+    "interactivePortraitsAndStatues": "interações de humor, dicas e pistas de passagens secretas",
+    "clockTower": "Torre do Relógio: circulação vertical, manutenção, terraço, cúpula interna e mirante dos fundadores."
+  },
+  "nightPatrol": {
+    "window": "21h–22h",
+    "effects": [
+      "corredores silenciosos",
+      "fantasmas ativos",
+      "passagens ocultas visualmente perceptíveis"
+    ],
+    "risk": [
+      "advertência",
+      "perda proporcional de pontos"
+    ],
+    "fairness": "aviso claro, regra conhecida e resposta proporcional"
+  },
+  "foundationPages": {
+    "distributedAcrossFloors": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "collectible": "páginas e fragmentos sobre a fundação",
+    "eachLinkedToSeal": true
+  },
+  "annualArcs": [
+    {
+      "year": 1,
+      "title": "O Mistério da Primeira Luz",
+      "seal": 1,
+      "beats": [
+        "lanternas e medalhão pulsam runas à noite",
+        "Lumen e Clarus permitem interpretar pistas iniciais",
+        "reunir dez runas com ajuda de Elowen e dos fantasmas",
+        "descobrir a entrada e abrir o primeiro selo",
+        "O mistério da Primeira Luz permanece autônomo, sem revelar Severin Duskhollow no 1º Ano."
+      ],
+      "subjects": [
+        "Magia",
+        "História da Magia",
+        "Herbologia",
+        "Caligrafia Rúnica"
+      ],
+      "verticalSlice": true
+    },
+    {
+      "year": 2,
+      "title": "O Sinal das Estufas",
+      "seal": 2,
+      "beats": [
+        "plantas raras murcham e criaturas fogem do reservatório",
+        "a crise ocorre na semana do Festival das Casas e Campeonato de Voo",
+        "investigar relações entre Herbologia, Poções e Criaturas",
+        "proteger as espécies e abrir o segundo selo"
+      ],
+      "subjects": [
+        "Herbologia",
+        "Poções",
+        "Introdução às Criaturas",
+        "Voo em Vassouras"
+      ]
+    },
+    {
+      "year": 3,
+      "title": "O Duelo Sabotado",
+      "seal": 3,
+      "beats": [
+        "sabotagem no Grande Torneio de Duelos",
+        "indícios revelam pacto antigo entre ex-alunos ligados a famílias da República Mágica",
+        "investigar com Duelo, Runologia I e História",
+        "expor responsáveis e abrir o terceiro selo",
+        "Uma sabotagem revela assinatura arquivística ligada a registros apagados, sem identificar o responsável."
+      ],
+      "subjects": [
+        "Duelo",
+        "Runologia",
+        "História da Magia",
+        "Magia"
+      ]
+    },
+    {
+      "year": 4,
+      "title": "A Cidade Submersa da Expedição",
+      "seal": 4,
+      "beats": [
+        "expedição escolar encontra ruínas de academia anterior à Aurora",
+        "criaturas desconhecidas e mapas apagados desafiam a equipe",
+        "relógio rúnico revela que a fundação oficial omitiu um desastre antigo",
+        "decifrar o registro e abrir o quarto selo",
+        "Mapas das ruínas e documentos da fundação foram adulterados por alguém com acesso de arquivista."
+      ],
+      "subjects": [
+        "Alquimia",
+        "História das Relíquias",
+        "Cartografia",
+        "Criaturas"
+      ]
+    },
+    {
+      "year": 5,
+      "title": "A Fórmula do Eclipse",
+      "seal": 5,
+      "beats": [
+        "composto proibido desaparece durante a Copa de Poções",
+        "experimento altera o clima do vale inteiro",
+        "escolher aliados entre Aurora, Brumafria e Raizalta sem apagar rivalidades",
+        "rastrear financiamento externo e abrir o quinto selo",
+        "O financiamento externo e a fórmula desaparecida apontam para uma rede política conectada ao Acervo."
+      ],
+      "subjects": [
+        "Poções",
+        "Alquimia",
+        "Herbologia",
+        "Ética Mágica"
+      ]
+    },
+    {
+      "year": 6,
+      "title": "O Tratado Quebrado",
+      "seal": 6,
+      "beats": [
+        "delegação estrangeira acusa o governo da República Mágica de esconder relíquias na Câmara",
+        "Desafio Interescolar coloca alunos de países diferentes em cooperação tensa",
+        "Aparatação começa com restrições e destinos seguros; Magia Não Verbal estreia",
+        "negociar confiança e abrir o sexto selo",
+        "A delegação estrangeira apresenta evidências que associam Severin Duskhollow às Magias Restritas."
+      ],
+      "subjects": [
+        "Aparatação",
+        "Magia Não Verbal",
+        "Política e Governo Mágico",
+        "Etiqueta e Diplomacia"
+      ]
+    },
+    {
+      "year": 7,
+      "title": "O Julgamento da Memória",
+      "seal": 7,
+      "beats": [
+        "documentos restritos do Subsolo e os quatro fantasmas contradizem a versão oficial do fundador",
+        "eleição estudantil polariza a Academia",
+        "audiência no Parlamento e na Suprema Corte ameaça a autonomia acadêmica",
+        "provas e escolhas do jogador mudam o testemunho final e abrem o sétimo selo",
+        "O Guardião da Biblioteca/Arquivo e os demais fantasmas confirmam contradições documentais ligadas a Severin."
+      ],
+      "subjects": [
+        "História da Magia",
+        "Pesquisa Arcana",
+        "Direito e Legislação Mágica",
+        "Ética Mágica"
+      ]
+    },
+    {
+      "year": 8,
+      "title": "O Último Selo e o Legado de Aurora",
+      "seal": 8,
+      "beats": [
+        "Desafio de Maestria reúne competências acumuladas",
+        "oitavo selo revela o verdadeiro propósito da Primeira Luz",
+        "decisões acumuladas definem destino da Academia e do mundo mágico",
+        "formatura e epílogo refletem casa, amizades, notas, ética, especialização e postura política",
+        "O confronto expõe Severin Duskhollow; escolhas éticas e políticas definem o julgamento e o legado."
+      ],
+      "subjects": [
+        "Especialização Arcana",
+        "Magia Integrada",
+        "Ética Mágica",
+        "Projeto Independente"
+      ]
+    }
+  ],
+  "specializationTracks": [
+    {
+      "id": "duel_guardian_strategist",
+      "name": "Guardião de Duelo & Estratégia",
+      "fromYear": 4,
+      "toYear": 8,
+      "subjects": [
+        "Combate",
+        "Defesa",
+        "Duelo",
+        "Estratégia"
+      ],
+      "focus": "tática, proteção, precisão e liderança"
+    },
+    {
+      "id": "alchemist_botanist",
+      "name": "Alquimista & Botânico",
+      "fromYear": 4,
+      "toYear": 8,
+      "subjects": [
+        "Poções",
+        "Alquimia",
+        "Herbologia",
+        "Cura"
+      ],
+      "focus": "formulações, cultivo, ecossistemas e cuidado"
+    },
+    {
+      "id": "archivist_runologist",
+      "name": "Arquivista & Runólogo",
+      "fromYear": 4,
+      "toYear": 8,
+      "subjects": [
+        "História",
+        "Runologia",
+        "Línguas Antigas",
+        "Pesquisa"
+      ],
+      "focus": "fontes, tradução, inscrições e investigação"
+    },
+    {
+      "id": "naturalist_explorer",
+      "name": "Naturalista & Explorador",
+      "fromYear": 4,
+      "toYear": 8,
+      "subjects": [
+        "Criaturas",
+        "Voo",
+        "Cartografia",
+        "Sobrevivência"
+      ],
+      "focus": "observação, orientação, expedição e preservação"
+    },
+    {
+      "id": "diplomat_arcane_lawgiver",
+      "name": "Diplomata & Legislador Arcano",
+      "fromYear": 4,
+      "toYear": 8,
+      "subjects": [
+        "Ética",
+        "Política",
+        "Direito",
+        "Etiqueta"
+      ],
+      "focus": "negociação, instituições, responsabilidade e legislação"
+    }
+  ],
+  "endings": {
+    "variables": [
+      "casa",
+      "amizades",
+      "notas",
+      "ética mágica",
+      "especialização",
+      "postura política"
+    ],
+    "outcome": "destino da Academia, do mundo mágico e tom da formatura"
+  },
+  "productionFence": {
+    "docsAndJsonOnlyThisBatch": true,
+    "noNew3dAssets": true,
+    "noAudio": true,
+    "noExternalCdn": true,
+    "verticalSliceFirstYearOnly": true,
+    "oneSystemAtATime": true,
+    "firstYearFirst": true,
+    "noForbiddenFeatureReintroduction": true,
+    "zeroAudio": true,
+    "budgetBRL": 0,
+    "branch": "rebuild/blender-babylon-pilot",
+    "previewRequiresGreenCiAndExplicitUserConfirmation": true
+  },
+  "restrictedMagic": {
+    "id": "restricted_magic_and_defenses",
+    "name": "Magias Restritas e Defesas",
+    "locationRef": "broken_seals_archive",
+    "accessFromYear": 6,
+    "spells": [
+      {
+        "id": "umbra_mentis",
+        "name": "Umbra Mentis",
+        "effect": "manipulação e invasão mental",
+        "restricted": true,
+        "defense": {
+          "id": "speculum_mentis",
+          "name": "Speculum Mentis",
+          "purpose": "proteger autonomia mental, detectar intrusão e desfazer influência"
+        }
+      },
+      {
+        "id": "frango_nexus",
+        "name": "Frango Nexus",
+        "effect": "ruptura de vínculos e selos mágicos",
+        "restricted": true,
+        "defense": {
+          "id": "nodus_restituo",
+          "name": "Nodus Restituo",
+          "purpose": "estabilizar vínculos, recompor selos e impedir rupturas em cadeia"
+        }
+      },
+      {
+        "id": "haurio_lux",
+        "name": "Haurio Lux",
+        "effect": "dreno de luz e energia arcana",
+        "restricted": true,
+        "defense": {
+          "id": "lux_refugium",
+          "name": "Lux Refugium",
+          "purpose": "conter o dreno, proteger a fonte e restaurar energia gradualmente"
+        }
+      },
+      {
+        "id": "vinculum_vocis",
+        "name": "Vinculum Vocis",
+        "effect": "silenciamento e subjugação da voz e vontade",
+        "restricted": true,
+        "defense": {
+          "id": "vox_libera",
+          "name": "Vox Libera",
+          "purpose": "romper coerção vocal e restituir comunicação e autonomia"
+        }
+      },
+      {
+        "id": "scindo_mora",
+        "name": "Scindo Mora",
+        "effect": "fratura e corrupção temporal proibida",
+        "restricted": true,
+        "defense": {
+          "id": "ordo_temporis",
+          "name": "Ordo Temporis",
+          "purpose": "conter a fratura e ancorar a sequência causal sem reescrever acontecimentos"
+        }
+      }
+    ],
+    "defenseSection": {
+      "principles": [
+        "proteção",
+        "detecção de efeito",
+        "quebra segura de efeito",
+        "prevenção e reparação"
+      ],
+      "noOffensiveEscalation": true
+    },
+    "playerChoice": {
+      "requiredForEachTome": true,
+      "playerMustChoosePerSpell": true,
+      "noAutomaticLearning": true,
+      "options": [
+        {
+          "id": "learn_restricted_spell",
+          "label": "Aprender o feitiço",
+          "effects": [
+            "ética mágica",
+            "confiança dos NPCs",
+            "finais"
+          ]
+        },
+        {
+          "id": "study_defense_only",
+          "label": "Estudar apenas a defesa/contrafeitiço",
+          "effects": [
+            "proteção",
+            "quebra de efeito",
+            "prevenção"
+          ]
+        },
+        {
+          "id": "refuse_and_seal",
+          "label": "Recusar o uso e ajudar a selar o tomo",
+          "effects": [
+            "ética mágica",
+            "confiança",
+            "integridade dos selos"
+          ]
+        }
+      ],
+      "playerChoiceIsFree": true,
+      "canCompleteGameWithoutLearningAnyRestrictedSpell": true,
+      "learnedRestrictedSpellRequiredForFinale": false
+    }
+  },
+  "primaryAntagonist": {
+    "id": "severin_duskhollow",
+    "name": "Severin Duskhollow",
+    "role": "antagonista central",
+    "background": "ex-prodígio e arquivista ligado a correntes políticas da República Mágica",
+    "connections": [
+      "Acervo dos Selos Partidos",
+      "sabotagens",
+      "uso indevido das cinco Magias Restritas"
+    ],
+    "revealPacing": "pistas progressivas do 3º ao 8º ano; sem revelação no Vertical Slice do 1º Ano",
+    "yearlyClues": [
+      {
+        "year": 1,
+        "named": false,
+        "clue": "mistério da Primeira Luz autônomo; nenhuma pista direta"
+      },
+      {
+        "year": 2,
+        "named": false,
+        "clue": "anomalias e rastros sem identificação"
+      },
+      {
+        "year": 3,
+        "named": false,
+        "clue": "assinatura arquivística ligada à sabotagem"
+      },
+      {
+        "year": 4,
+        "named": false,
+        "clue": "documentos adulterados e mapas apagados"
+      },
+      {
+        "year": 5,
+        "named": false,
+        "clue": "financiamento externo e fórmula desaparecida"
+      },
+      {
+        "year": 6,
+        "named": true,
+        "clue": "delegação estrangeira associa Duskhollow às magias e ao Acervo"
+      },
+      {
+        "year": 7,
+        "named": true,
+        "clue": "fantasmas e documentos contraditórios confirmam sua participação"
+      },
+      {
+        "year": 8,
+        "named": true,
+        "clue": "confronto e julgamento final moldados pelas escolhas do jogador"
+      }
+    ]
+  },
+  "supremeTemporalMagic": {
+    "id": "temporus",
+    "name": "Temporus",
+    "description": "magia temporal suprema e extremamente avançada, capaz de manipular o tempo conforme a vontade do conjurador",
+    "teacher": "Aldren Valemont",
+    "teachingRule": "Aldren Valemont ensina exclusivamente ao NPC presente no momento crítico exato, apenas para evitar mortes iminentes.",
+    "playerLearns": false,
+    "trigger": "momento crítico exato em que vidas seriam perdidas sem intervenção",
+    "ethicalCounterpoint": "contraponto ético direto a Scindo Mora: preservar vidas sem fraturar ou corromper a linha temporal",
+    "limits": [
+      "não permite viagem temporal livre, repetição de eventos ou conveniência narrativa",
+      "não apaga consequências comuns nem resolve conflitos retroativamente"
+    ],
+    "cost": [
+      "exaustão arcana extrema",
+      "dano temporal residual e risco de perda irreversível de memória ou força vital",
+      "uma única intervenção estritamente necessária"
+    ],
+    "antiTrivialization": "exceção narrativa irrepetível como ferramenta de gameplay; não desbloqueável pelo jogador",
+    "teacherRole": "diretor",
+    "recipient": "NPC",
+    "exclusiveTeacher": true,
+    "onlyAtCriticalMoment": true,
+    "onlyToPreventDeaths": true
+  },
+  "castleExpansion": {
+    "version": "1.2.0",
+    "canon": "O castelo cresce do 1º ao 8º ano por domínio demonstrado, selo, arco narrativo, descoberta, permissão ou escolha com consequência. O calendário sozinho nunca abre uma ala.",
+    "lockedAreaPresentation": {
+      "visible": true,
+      "doorOrGate": true,
+      "runeLock": true,
+      "clueToPrerequisite": true,
+      "invisibleWallForbidden": true
+    },
+    "gameplayRule": {
+      "everyOpenedWingHasPlayableFunction": true,
+      "allowedFunctions": [
+        "aula",
+        "treino",
+        "segredo",
+        "serviço",
+        "clube",
+        "evento",
+        "missão",
+        "criatura",
+        "planta",
+        "relíquia",
+        "descanso"
+      ],
+      "decorativeOnlyAreaForbidden": true
+    },
+    "discovery": {
+      "mapRevealOnlyAfterDiscovery": true,
+      "showFloor": true,
+      "showObjective": true,
+      "showDiscoveredPointsOfInterest": true,
+      "secretsAutoReveal": false,
+      "journalEntry": true,
+      "todayPanelEntry": true
+    },
+    "firstOpeningCeremony": {
+      "id": "castle-wing-unlock-v1",
+      "silent": true,
+      "durationTargetSeconds": 5,
+      "skippable": true,
+      "reducedMotion": true,
+      "phases": [
+        "tremor leve de câmera sem deslocar o alvo persistente",
+        "poeira visual discreta",
+        "runas emissivas acendem em sequência",
+        "cadeado/selo gira e abre",
+        "luz vaza pela fresta",
+        "portas abrem lentamente",
+        "névoa/luz revela a ala",
+        "nome da ala e andar aparecem",
+        "diário e aba Hoje registram descoberta",
+        "minimapa revela área e POIs descobertos"
+      ],
+      "revisit": "entrada normal; cerimônia completa não se repete",
+      "inputRestoration": "sempre liberar input, D-pad, teclado, câmera e colisões ao terminar ou pular",
+      "savePolicy": "persistir o unlock antes da cutscene e registrar cutsceneSeen depois; se interrompida, a ala permanece aberta e a cerimônia pode ser pulada",
+      "reducedMotionPolicy": "substituir tremor, poeira e abertura lenta por fade curto"
+    },
+    "annualProgression": [
+      {
+        "year": 1,
+        "arc": "O Mistério da Primeira Luz",
+        "seal": 1,
+        "openingRule": "Concluir fundamentos do primeiro ano, descoberta da Câmara e conquistar o primeiro selo.",
+        "newWingAccess": "apenas áreas previstas no plano de world.json; permissões e escolhas adicionais continuam obrigatórias",
+        "areas": [
+          "Pátio da Academia",
+          "Recepção principal",
+          "Sala de Magia I",
+          "Laboratório de Poções",
+          "Estufa de Botânica",
+          "Biblioteca Central",
+          "Câmara da Primeira Luz",
+          "Altar dos Oito Selos"
+        ]
+      },
+      {
+        "year": 2,
+        "arc": "O Sinal das Estufas",
+        "seal": 2,
+        "openingRule": "Concluir o arco narrativo do Ano 2, demonstrar domínio das matérias associadas e conquistar o selo 2.",
+        "newWingAccess": "apenas áreas previstas no plano de world.json; permissões e escolhas adicionais continuam obrigatórias",
+        "areas": [
+          "Sala de Magia II",
+          "Sala de Encantamentos",
+          "Observatório de Criaturas",
+          "Arena de Duelos",
+          "Circuito de Obstáculos",
+          "Galeria de Clubes",
+          "Galerias de Retratos e Estátuas Interativas"
+        ]
+      },
+      {
+        "year": 3,
+        "arc": "O Duelo Sabotado",
+        "seal": 3,
+        "openingRule": "Concluir o arco narrativo do Ano 3, demonstrar domínio das matérias associadas e conquistar o selo 3.",
+        "newWingAccess": "apenas áreas previstas no plano de world.json; permissões e escolhas adicionais continuam obrigatórias",
+        "areas": [
+          "Laboratório de Alquimia",
+          "Sala de Minerais e Cristais",
+          "Laboratório de Pesquisa em Grupo",
+          "Arquivo Histórico",
+          "Acervo dos Selos Partidos (somente acesso protegido)"
+        ]
+      },
+      {
+        "year": 4,
+        "arc": "A Cidade Submersa da Expedição",
+        "seal": 4,
+        "openingRule": "Concluir o arco narrativo do Ano 4, demonstrar domínio das matérias associadas e conquistar o selo 4.",
+        "newWingAccess": "apenas áreas previstas no plano de world.json; permissões e escolhas adicionais continuam obrigatórias",
+        "areas": [
+          "Setores de relíquias e expedição ainda A DEFINIR"
+        ]
+      },
+      {
+        "year": 5,
+        "arc": "A Fórmula do Eclipse",
+        "seal": 5,
+        "openingRule": "Concluir o arco narrativo do Ano 5, demonstrar domínio das matérias associadas e conquistar o selo 5.",
+        "newWingAccess": "apenas áreas previstas no plano de world.json; permissões e escolhas adicionais continuam obrigatórias",
+        "areas": [
+          "Espaços institucionais e políticos ainda A DEFINIR"
+        ]
+      },
+      {
+        "year": 6,
+        "arc": "O Tratado Quebrado",
+        "seal": 6,
+        "openingRule": "Concluir o arco narrativo do Ano 6, demonstrar domínio das matérias associadas e conquistar o selo 6.",
+        "newWingAccess": "apenas áreas previstas no plano de world.json; permissões e escolhas adicionais continuam obrigatórias",
+        "areas": [
+          "Setores avançados de transporte e Câmara mediante selo"
+        ]
+      },
+      {
+        "year": 7,
+        "arc": "O Julgamento da Memória",
+        "seal": 7,
+        "openingRule": "Concluir o arco narrativo do Ano 7, demonstrar domínio das matérias associadas e conquistar o selo 7.",
+        "newWingAccess": "apenas áreas previstas no plano de world.json; permissões e escolhas adicionais continuam obrigatórias",
+        "areas": [
+          "Setores de liderança, pesquisa e audiência ainda A DEFINIR"
+        ]
+      },
+      {
+        "year": 8,
+        "arc": "O Último Selo e o Legado de Aurora",
+        "seal": 8,
+        "openingRule": "Concluir o arco narrativo do Ano 8, demonstrar domínio das matérias associadas e conquistar o selo 8.",
+        "newWingAccess": "apenas áreas previstas no plano de world.json; permissões e escolhas adicionais continuam obrigatórias",
+        "areas": [
+          "Setores de especialização e resolução final ainda A DEFINIR"
+        ]
+      }
+    ],
+    "noPrematureReveal": {
+      "severinNamedInYear1": false,
+      "restrictedArchiveFreeAccess": false,
+      "calendarOnlyUnlock": false
+    },
+    "productionFence": {
+      "oneAreaPerVerticalSlice": true,
+      "firstYearBeforeYear2": true,
+      "all41AreasAtOnceForbidden": true,
+      "all229NpcsAtOnceForbidden": true,
+      "year8AtOnceForbidden": true,
+      "oneSupplementalModulePerSlice": true,
+      "loadParentSectorOnly": true,
+      "allSupplementalModulesAtOnceForbidden": true
+    },
+    "performanceAndSafety": {
+      "zeroAudio": true,
+      "zeroExternalRuntimeCdn": true,
+      "meshoptCompressionForbidden": true,
+      "budgetBRL": 0,
+      "courtyardGlbMaxBytes": 3000000,
+      "protagonistGlbMaxBytes": 1500000,
+      "physicalDeviceMeasurementsRequired": true,
+      "swiftshaderIsNotHardwareBenchmark": true,
+      "previewRequiresGreenCiAndExplicitUserConfirmation": true,
+      "branch": "rebuild/blender-babylon-pilot",
+      "neverTouch": [
+        "main",
+        "production",
+        "secrets",
+        "Deploy Hook"
+      ]
+    },
+    "supplementalModules": [
+      {
+        "id": "antecamara_das_chaves",
+        "name": "Antecâmara das Chaves",
+        "floor": 1,
+        "year": 1,
+        "parentArea": "Recepção principal",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 1; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "triagem de permissões e leitura de pistas das portas seladas",
+        "keyProps": [
+          "painel de chaves",
+          "fechadura rúnica",
+          "livro de autorizações"
+        ],
+        "itemRefs": [
+          "chave_de_latão",
+          "permissao_selada"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "claustro_dos_arcos",
+        "name": "Claustro dos Arcos",
+        "floor": 1,
+        "year": 1,
+        "parentArea": "Pátio da Academia",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 1; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "rota de circulação, encontro e descoberta de atalhos visíveis",
+        "keyProps": [
+          "arcos de pedra",
+          "marcos direcionais",
+          "banco de passagem"
+        ],
+        "itemRefs": [
+          "mapa_dobrável"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "ponte_coberta",
+        "name": "Ponte Coberta do Pátio",
+        "floor": 1,
+        "year": 1,
+        "parentArea": "Pátio da Academia",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 1; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "travessia entre setores com vista para o jardim inferior",
+        "keyProps": [
+          "parapeitos",
+          "colunas",
+          "placas de orientação"
+        ],
+        "itemRefs": [
+          "mapa_dobrável"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "galeria_dos_brasoes",
+        "name": "Galeria dos Brasões",
+        "floor": 1,
+        "year": 1,
+        "parentArea": "Salão de cerimônias",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 1; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "apresentação histórica das três casas e consulta de feitos",
+        "keyProps": [
+          "três brasões",
+          "placas históricas",
+          "livro de registro"
+        ],
+        "itemRefs": [
+          "registro_das_casas"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "sala_dos_mapas",
+        "name": "Sala dos Mapas de Orientação",
+        "floor": 1,
+        "year": 1,
+        "parentArea": "Recepção principal",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 1; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "consultar rotas já descobertas e avisos institucionais",
+        "keyProps": [
+          "mapa mural",
+          "mesa de consulta",
+          "quadro de avisos"
+        ],
+        "itemRefs": [
+          "atlas_de_aurora"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "corredor_dos_retratos",
+        "name": "Corredor dos Retratos Iniciais",
+        "floor": 1,
+        "year": 2,
+        "parentArea": "Galerias de Retratos e Estátuas Interativas",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 2; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "diálogos curtos, pistas e senha de passagem",
+        "keyProps": [
+          "molduras",
+          "pedestais",
+          "placa de regras"
+        ],
+        "itemRefs": [
+          "senha_de_retrato"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "terraco_do_relogio",
+        "name": "Terraço do Relógio",
+        "floor": 8,
+        "year": 2,
+        "parentArea": "Torre do Relógio",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 2; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "observar marcos do céu e ler inscrições de manutenção",
+        "keyProps": [
+          "mostrador externo",
+          "luneta fixa",
+          "marcos celestes"
+        ],
+        "itemRefs": [
+          "carta_celeste"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "cartografia_celeste",
+        "name": "Sala de Cartografia Celeste",
+        "floor": 8,
+        "year": 2,
+        "parentArea": "Observatório da Torre Norte",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 2; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "montar mapas de constelações ensinadas e registrar observações",
+        "keyProps": [
+          "mesa celeste",
+          "mapas dobráveis",
+          "régua angular"
+        ],
+        "itemRefs": [
+          "carta_celeste",
+          "caderno_de_campo"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "camara_instrumentos",
+        "name": "Câmara de Instrumentos Astronômicos",
+        "floor": 8,
+        "year": 2,
+        "parentArea": "Observatório da Torre Norte",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 2; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "calibrar instrumentos e comparar observações",
+        "keyProps": [
+          "astrolábio",
+          "luneta",
+          "tripé de observação"
+        ],
+        "itemRefs": [
+          "lente_de_observacao"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "preparacao_expedicoes",
+        "name": "Galeria de Preparação de Expedições",
+        "floor": 5,
+        "year": 3,
+        "parentArea": "Jardins e Estufas Externas",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 3; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "preparar missão de campo e conferir autorização/equipamentos",
+        "keyProps": [
+          "armário de campo",
+          "mapa de rota",
+          "bancada"
+        ],
+        "itemRefs": [
+          "kit_de_campo",
+          "autorizacao_de_expedicao"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "deposito_conservacao",
+        "name": "Depósito de Conservação",
+        "floor": 5,
+        "year": 3,
+        "parentArea": "Laboratório de Alquimia",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 3; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "guardar amostras e materiais catalogados com segurança",
+        "keyProps": [
+          "armários fechados",
+          "bandejas",
+          "etiquetas"
+        ],
+        "itemRefs": [
+          "frasco_de_amostra",
+          "etiqueta_de_catalogacao"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "catalogacao_reliquias",
+        "name": "Sala de Catalogação de Relíquias",
+        "floor": 6,
+        "year": 3,
+        "parentArea": "Arquivo Histórico",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 3; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "registrar procedência, estado e contexto de objetos históricos",
+        "keyProps": [
+          "mesa de catalogação",
+          "lupa",
+          "suportes"
+        ],
+        "itemRefs": [
+          "ficha_de_reliquia",
+          "lente_de_observacao"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "passagem_contrafortes",
+        "name": "Passagem dos Contrafortes",
+        "floor": 0,
+        "year": 4,
+        "parentArea": "Subsolo autorizado",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 4; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "rota subterrânea com travas físicas e leitura de marcas arquitetônicas",
+        "keyProps": [
+          "arcos de sustentação",
+          "portas de manutenção",
+          "marcos de segurança"
+        ],
+        "itemRefs": [
+          "chave_de_latão"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "restauracao_arcana",
+        "name": "Oficina de Restauração Arcana",
+        "floor": 4,
+        "year": 4,
+        "parentArea": "Ateliê de Runas e Artes",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 4; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "restaurar inscrições e objetos históricos sob supervisão",
+        "keyProps": [
+          "bancada de precisão",
+          "suportes",
+          "painel de runas"
+        ],
+        "itemRefs": [
+          "giz_runico",
+          "kit_de_restauracao"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "mapas_historicos",
+        "name": "Galeria de Mapas Históricos",
+        "floor": 6,
+        "year": 4,
+        "parentArea": "Arquivo Histórico",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 4; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "comparar plantas antigas e descobrir alterações arquitetônicas",
+        "keyProps": [
+          "mapas em gavetas",
+          "mesa iluminada",
+          "índice histórico"
+        ],
+        "itemRefs": [
+          "planta_historica",
+          "ficha_de_reliquia"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "sala_conselho",
+        "name": "Sala do Conselho Acadêmico",
+        "floor": 2,
+        "year": 5,
+        "parentArea": "Orientação Acadêmica",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 5; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "consultar decisões institucionais e participar de audiência autorizada",
+        "keyProps": [
+          "mesa de conselho",
+          "assentos",
+          "livro de atas"
+        ],
+        "itemRefs": [
+          "convocacao_oficial"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "camara_diplomatica",
+        "name": "Câmara Diplomática",
+        "floor": 2,
+        "year": 5,
+        "parentArea": "Diretoria",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 5; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "receber delegações e resolver missões institucionais",
+        "keyProps": [
+          "mesa de tratados",
+          "estandartes",
+          "arquivo de credenciais"
+        ],
+        "itemRefs": [
+          "credencial_diplomatica"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "arquivo_tratados",
+        "name": "Arquivo de Tratados",
+        "floor": 6,
+        "year": 5,
+        "parentArea": "Biblioteca Central",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 5; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "pesquisar acordos e consequências políticas com permissão",
+        "keyProps": [
+          "estantes compactas",
+          "gavetas de documentos",
+          "mesa de leitura"
+        ],
+        "itemRefs": [
+          "dossie_de_tratado"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "estacao_portais",
+        "name": "Estação de Portais Selados",
+        "floor": 0,
+        "year": 6,
+        "parentArea": "Subsolo autorizado",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 6; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "estudar rotas de transporte e validar destino antes de qualquer travessia",
+        "keyProps": [
+          "marcos de destino",
+          "painel de autorização",
+          "anel de contenção"
+        ],
+        "itemRefs": [
+          "passe_de_rota"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "cartografia_rotas",
+        "name": "Sala de Cartografia de Rotas",
+        "floor": 8,
+        "year": 6,
+        "parentArea": "Observatório da Torre Norte",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 6; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "planejar deslocamentos entre regiões já conhecidas",
+        "keyProps": [
+          "mapa de rotas",
+          "régua de escala",
+          "mesa de planejamento"
+        ],
+        "itemRefs": [
+          "atlas_de_rotas"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "camara_mediacao",
+        "name": "Câmara de Mediação",
+        "floor": 2,
+        "year": 7,
+        "parentArea": "Orientação Acadêmica",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 7; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "resolver conflitos entre estudantes com registro de consequências",
+        "keyProps": [
+          "mesa circular",
+          "livro de acordos",
+          "assentos"
+        ],
+        "itemRefs": [
+          "termo_de_acordo"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "sala_audiencias",
+        "name": "Sala de Audiências",
+        "floor": 2,
+        "year": 7,
+        "parentArea": "Diretoria",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 7; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "acompanhar processos formais e decisões proporcionais",
+        "keyProps": [
+          "bancada",
+          "livro de registro",
+          "documentos lacrados"
+        ],
+        "itemRefs": [
+          "convocacao_oficial",
+          "registro_de_audiencia"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "atelie_projeto_final",
+        "name": "Ateliê de Projeto Final",
+        "floor": 7,
+        "year": 8,
+        "parentArea": "Ateliê de Runas e Artes",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 8; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "desenvolver e apresentar projeto de especialização",
+        "keyProps": [
+          "bancadas modulares",
+          "painel de apresentação",
+          "arquivo de projeto"
+        ],
+        "itemRefs": [
+          "dossie_de_projeto"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "galeria_legado",
+        "name": "Galeria do Legado",
+        "floor": 6,
+        "year": 8,
+        "parentArea": "Biblioteca Central",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 8; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "consultar consequências e marcos históricos conquistados",
+        "keyProps": [
+          "painel cronológico",
+          "livro de legado",
+          "vitrines de contexto"
+        ],
+        "itemRefs": [
+          "registro_de_legado"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "mirante_fundadores",
+        "name": "Mirante dos Fundadores",
+        "floor": 8,
+        "year": 8,
+        "parentArea": "Torre do Relógio",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 8; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "contemplar a Academia e concluir a leitura do legado institucional",
+        "keyProps": [
+          "marcos dos fundadores",
+          "luneta fixa",
+          "placa histórica"
+        ],
+        "itemRefs": [
+          "registro_de_legado"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      },
+      {
+        "id": "cupula_relogio",
+        "name": "Cúpula Interna do Relógio",
+        "floor": 8,
+        "year": 8,
+        "parentArea": "Torre do Relógio",
+        "unlock": {
+          "calendarAlone": false,
+          "requirement": "Descoberta e autorização narrativa do Ano 8; domínio e evidência exigidos para esta área."
+        },
+        "playableFunction": "investigar o mecanismo arquitetônico e concluir a rota da torre",
+        "keyProps": [
+          "engrenagens estáticas",
+          "passarelas protegidas",
+          "painel de manutenção"
+        ],
+        "itemRefs": [
+          "planta_historica"
+        ],
+        "status": "PLANNED",
+        "loadPolicy": "carregar somente ao entrar no setor; descarregar ao sair; compartilhar materiais e módulos do setor-pai"
+      }
+    ],
+    "functionalItemCatalog": [
+      {
+        "id": "chave_de_latão",
+        "name": "Chave de Latão",
+        "category": "acesso",
+        "yearAvailable": 1,
+        "function": "abre uma fechadura comum após autorização; não substitui selo narrativo",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "permissao_selada",
+        "name": "Permissão Selada",
+        "category": "documento",
+        "yearAvailable": 1,
+        "function": "comprova autorização institucional para uma porta ou arquivo",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "mapa_dobrável",
+        "name": "Mapa Dobrável de Aurora",
+        "category": "navegação",
+        "yearAvailable": 1,
+        "function": "registra somente rotas descobertas pelo jogador",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "atlas_de_aurora",
+        "name": "Atlas de Aurora",
+        "category": "navegação",
+        "yearAvailable": 1,
+        "function": "consulta de setores já revelados e marcos confirmados",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "registro_das_casas",
+        "name": "Registro das Casas",
+        "category": "documento",
+        "yearAvailable": 1,
+        "function": "consulta de feitos e pontuação legítima das três casas",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "senha_de_retrato",
+        "name": "Senha de Retrato",
+        "category": "acesso",
+        "yearAvailable": 2,
+        "function": "responde a um retrato específico após pista e diálogo",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "carta_celeste",
+        "name": "Carta Celeste",
+        "category": "estudo",
+        "yearAvailable": 2,
+        "function": "apoia observação de constelações ensinadas",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "caderno_de_campo",
+        "name": "Caderno de Campo",
+        "category": "estudo",
+        "yearAvailable": 2,
+        "function": "registra observações autorizadas em aula ou expedição",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "lente_de_observacao",
+        "name": "Lente de Observação",
+        "category": "ferramenta",
+        "yearAvailable": 2,
+        "function": "permite examinar inscrições, espécimes e detalhes de pesquisa",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "kit_de_campo",
+        "name": "Kit de Campo",
+        "category": "ferramenta",
+        "yearAvailable": 3,
+        "function": "confere equipamento de segurança para missão de campo",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "autorizacao_de_expedicao",
+        "name": "Autorização de Expedição",
+        "category": "documento",
+        "yearAvailable": 3,
+        "function": "libera participação em expedição específica",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "frasco_de_amostra",
+        "name": "Frasco de Amostra",
+        "category": "ferramenta",
+        "yearAvailable": 3,
+        "function": "transporta uma amostra de laboratório identificada",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "etiqueta_de_catalogacao",
+        "name": "Etiqueta de Catalogação",
+        "category": "documento",
+        "yearAvailable": 3,
+        "function": "vincula amostra a registro de origem e contexto",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "ficha_de_reliquia",
+        "name": "Ficha de Relíquia",
+        "category": "documento",
+        "yearAvailable": 3,
+        "function": "registra procedência, estado e histórico de relíquia",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "giz_runico",
+        "name": "Giz Rúnico",
+        "category": "ferramenta",
+        "yearAvailable": 4,
+        "function": "marca traços temporários em exercícios supervisionados",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "kit_de_restauracao",
+        "name": "Kit de Restauração",
+        "category": "ferramenta",
+        "yearAvailable": 4,
+        "function": "apoia reparo de inscrições e objetos sob supervisão",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "planta_historica",
+        "name": "Planta Histórica",
+        "category": "documento",
+        "yearAvailable": 4,
+        "function": "compara arquitetura atual com registros antigos",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "convocacao_oficial",
+        "name": "Convocação Oficial",
+        "category": "documento",
+        "yearAvailable": 5,
+        "function": "abre uma audiência ou encontro institucional específico",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "credencial_diplomatica",
+        "name": "Credencial Diplomática",
+        "category": "acesso",
+        "yearAvailable": 5,
+        "function": "identifica delegação autorizada em missão política",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "dossie_de_tratado",
+        "name": "Dossiê de Tratado",
+        "category": "documento",
+        "yearAvailable": 5,
+        "function": "reúne fontes verificadas para uma missão diplomática",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "passe_de_rota",
+        "name": "Passe de Rota",
+        "category": "acesso",
+        "yearAvailable": 6,
+        "function": "autoriza apenas o destino de transporte previamente validado",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "atlas_de_rotas",
+        "name": "Atlas de Rotas",
+        "category": "navegação",
+        "yearAvailable": 6,
+        "function": "planeja rotas entre destinos já descobertos",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "termo_de_acordo",
+        "name": "Termo de Acordo",
+        "category": "documento",
+        "yearAvailable": 7,
+        "function": "registra acordo de mediação e consequências",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "registro_de_audiencia",
+        "name": "Registro de Audiência",
+        "category": "documento",
+        "yearAvailable": 7,
+        "function": "acompanha decisão formal e sua justificativa",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "dossie_de_projeto",
+        "name": "Dossiê de Projeto Final",
+        "category": "documento",
+        "yearAvailable": 8,
+        "function": "organiza pesquisa e apresentação de especialização",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      },
+      {
+        "id": "registro_de_legado",
+        "name": "Registro do Legado",
+        "category": "documento",
+        "yearAvailable": 8,
+        "function": "consolida marcos e escolhas finais confirmados",
+        "acquisition": "somente por aula, missão, autorização ou descoberta explícita",
+        "inventoryPolicy": "sem drops aleatórios; sem duplicatas cosméticas; guardar apenas quando necessário ao progresso",
+        "status": "PLANNED"
+      }
+    ],
+    "supplementalModuleCount": 26,
+    "functionalItemCount": 26,
+    "residentialWingPlans": [
+      {
+        "house": "Casa Aurora",
+        "wing": "Ala Leste",
+        "status": "PLANNED",
+        "loadRule": "somente se esta for a casa escolhida; não carregar as outras residências",
+        "levels": 3,
+        "rooms": [
+          "Vestíbulo do Brasão",
+          "Salão Comunal",
+          "Corredor dos Dormitórios",
+          "Sala de Estudos",
+          "Mural de Avisos",
+          "Terraço Protegido"
+        ],
+        "functionalProps": [
+          "brasão",
+          "bancos",
+          "mesas de estudo",
+          "baús de uso narrativo",
+          "quadro de avisos"
+        ]
+      },
+      {
+        "house": "Casa Brumafria",
+        "wing": "Ala Oeste",
+        "status": "PLANNED",
+        "loadRule": "somente se esta for a casa escolhida; não carregar as outras residências",
+        "levels": 3,
+        "rooms": [
+          "Vestíbulo do Brasão",
+          "Salão Comunal",
+          "Corredor dos Dormitórios",
+          "Sala de Estratégia",
+          "Arquivo de Feitos",
+          "Galeria Interior"
+        ],
+        "functionalProps": [
+          "brasão",
+          "bancos",
+          "mesa de estratégia",
+          "armário de registros",
+          "quadro de avisos"
+        ]
+      },
+      {
+        "house": "Casa Raizalta",
+        "wing": "Ala Sul",
+        "status": "PLANNED",
+        "loadRule": "somente se esta for a casa escolhida; não carregar as outras residências",
+        "levels": 3,
+        "rooms": [
+          "Vestíbulo do Brasão",
+          "Salão Comunal",
+          "Corredor dos Dormitórios",
+          "Sala de Estudos Naturais",
+          "Arquivo de Expedições",
+          "Varanda Interna"
+        ],
+        "functionalProps": [
+          "brasão",
+          "bancos",
+          "mesas de estudo",
+          "armário de expedições",
+          "quadro de avisos"
+        ]
+      }
+    ],
+    "towerExpansion": [
+      {
+        "tower": "Torre Norte",
+        "function": "observação e cartografia celeste",
+        "modules": [
+          "Base de Acesso",
+          "Escada Helicoidal",
+          "Patamar de Observação",
+          "Sala de Cartografia Celeste",
+          "Câmara de Instrumentos Astronômicos",
+          "Observatório Superior"
+        ],
+        "status": "PLANNED"
+      },
+      {
+        "tower": "Torre Sul",
+        "function": "artes arcanas visuais e estudos rítmicos silenciosos",
+        "modules": [
+          "Base da Torre",
+          "Ateliê Visual",
+          "Sala de Composição Visual",
+          "Arquivo de Partituras Visuais",
+          "Mirante Protegido"
+        ],
+        "status": "PLANNED"
+      },
+      {
+        "tower": "Torre do Relógio",
+        "function": "circulação, manutenção e legado histórico",
+        "modules": [
+          "Vestíbulo",
+          "Escada de Manutenção",
+          "Terraço do Relógio",
+          "Cúpula Interna do Relógio",
+          "Mirante dos Fundadores"
+        ],
+        "status": "PLANNED"
+      }
+    ]
+  },
+  "schoolSystemsCanon": {
+    "events": {
+      "year1": [
+        "Cerimônia de ingresso",
+        "Mistério da Primeira Luz",
+        "evento competitivo inicial"
+      ],
+      "eachEventHas": [
+        "gatilho",
+        "objetivos",
+        "participantes",
+        "etapas",
+        "resultado",
+        "consequências"
+      ],
+      "status": "PARCIALMENTE IMPLEMENTADO — Cerimônia de ingresso e Primeira Luz jogáveis; demais eventos NÃO IMPLEMENTADOS",
+      "engine": "motor persistente, painel de objetivos, gatilhos das missões do pátio, títulos e save/restore implementados",
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "PARTIALLY_IMPLEMENTED",
+      "implementedEventIds": [
+        "year1_arrival_ceremony",
+        "year1_first_light"
+      ],
+      "canonicalSpecialEventCount": 10,
+      "implementedYear1EventCount": 2,
+      "unimplementedSpecialEventCount": 10
+    },
+    "achievements": {
+      "titleGrantedOnVerifiedMilestone": true,
+      "criteriaVisible": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "houseCup": {
+      "scoreboard": [
+        "Aurora",
+        "Brumafria",
+        "Raizalta"
+      ],
+      "records": [
+        "pontuação por evento",
+        "placar atual",
+        "classificação individual",
+        "histórico anual",
+        "campeões"
+      ],
+      "antiRepeatFarm": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "moralAndDiscipline": {
+      "levels": [
+        "Leve",
+        "Moderada",
+        "Grave",
+        "Muito grave"
+      ],
+      "decisionFactors": [
+        "intenção",
+        "conhecimento da regra",
+        "dano",
+        "contexto",
+        "reincidência",
+        "reparação"
+      ],
+      "proportionalConsequences": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "relationships": {
+      "axes": [
+        "amizade",
+        "rivalidade",
+        "confiança"
+      ],
+      "consequenceDriven": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "portraitsAndSecretPassages": {
+      "passwordRequired": true,
+      "textOnlyPortraitDialog": true,
+      "secretNotRevealedOnMapBeforeDiscovery": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "pet": {
+      "id": "coelho_temporus",
+      "name": "Coelho Temporus",
+      "appearance": "coelho branco",
+      "singlePetOnly": true,
+      "functions": [
+        "entregar/buscar cartas no Correio",
+        "farejar personagens próximos por fenda visual",
+        "farejar passagens secretas",
+        "avisar ronda noturna",
+        "buscar item perdido",
+        "marcar retorno à Câmara"
+      ],
+      "lightweightSingleModel": true,
+      "silent": true,
+      "implementedFunctions": ["farejar personagens próximos por fenda visual"],
+      "status": "PARCIALMENTE IMPLEMENTADO — encontro voluntário, companhia e faro de personagens próximos; demais funções pendentes"
+    },
+    "uniform": {
+      "singleStandardUniform": true,
+      "houseColorVariantOnly": true,
+      "status": "NÃO IMPLEMENTADO",
+      "appearanceCustomizationForbidden": true,
+      "onlyStandardUniform": true
+    },
+    "potionNotebook": {
+      "potionsOnly": true,
+      "recordAfterStudyOrExperiment": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "bestiaryAndHerbarium": {
+      "showOnlyStudiedCreaturesAndPlants": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "noticeBoard": {
+      "items": [
+        "avisos",
+        "eventos",
+        "prazos",
+        "resultados"
+      ],
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "discoveryJournal": {
+      "onlyConfirmedDiscoveries": true,
+      "status": "NÃO IMPLEMENTADO"
+    },
+    "newGamePlus": {
+      "spellbookCumulative": true,
+      "masteryPersists": true,
+      "storyUnlocksMustBeEarnedAgain": true,
+      "status": "NÃO IMPLEMENTADO"
+    }
+  },
+  "excludedFeatures": [
+    "skins",
+    "pesca",
+    "culinária",
+    "xadrez",
+    "fotografia/modo foto",
+    "jardinagem",
+    "decoração",
+    "colecionáveis pesados",
+    "uniformes extras",
+    "outros pets",
+    "pets sem função"
+  ],
+  "petCanon": {
+    "name": "Coelho Temporus",
+    "appearance": "coelho branco",
+    "description": "salta no tempo/espaço em pequenas fendas visuais; não altera a linha temporal nem concede viagem temporal ao jogador",
+    "onlyPet": true,
+    "audio": false,
+    "functions": [
+      "Correio: entrega e busca cartas",
+      "farejar pessoas próximas",
+      "farejar passagens secretas",
+      "alerta de ronda noturna",
+      "buscar item perdido",
+      "marcar trilha de retorno à Câmara da Primeira Luz"
+    ],
+    "status": "PARCIALMENTE IMPLEMENTADO — encontro voluntário, companhia e faro de personagens próximos; demais funções pendentes",
+    "implementedFunctions": ["farejar personagens próximos por fenda visual"],
+    "ref": "coelho_temporus",
+    "modelPresent": true,
+    "modelStatus": "IMPLEMENTADO"
+  },
+  "functionalItemCanon": {
+    "count": 26,
+    "randomDrops": false,
+    "heavyCollectibles": false,
+    "decorativeInventoryForbidden": true,
+    "acquireOnlyThrough": "aula, missão, autorização ou descoberta explícita",
+    "catalogRef": "castleExpansion.functionalItemCatalog"
+  }
+}

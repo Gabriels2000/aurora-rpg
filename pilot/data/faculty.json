@@ -1,0 +1,288 @@
+{
+  "version": "1.0.0",
+  "leadership": [
+    {
+      "name": "Aldren Valemont",
+      "role": "Diretor-geral"
+    },
+    {
+      "name": "Seraphina Veyr",
+      "role": "Vice-diretora"
+    },
+    {
+      "name": "Celestine Arvand",
+      "role": "Professora de Magia; chefe da Casa Aurora"
+    },
+    {
+      "name": "Theron Voss",
+      "role": "Professor de Defesa Contra as Artes Místicas, Defesa Pessoal e Duelo; chefe da Casa Brumafria"
+    },
+    {
+      "name": "Lysandra Florent",
+      "role": "Professora de Herbologia; chefe da Casa Raizalta"
+    }
+  ],
+  "coreTeachers": [
+    {
+      "subject": "Magia",
+      "teacher": "Celestine Arvand"
+    },
+    {
+      "subject": "Poções",
+      "teacher": "Dorian Ashcombe"
+    },
+    {
+      "subject": "Transfiguração",
+      "teacher": "Eveline Thorne"
+    },
+    {
+      "subject": "História da Magia",
+      "teacher": "Magnus Everhart"
+    },
+    {
+      "subject": "Herbologia",
+      "teacher": "Lysandra Florent"
+    },
+    {
+      "subject": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss"
+    }
+  ],
+  "electiveTeachers": [
+    {
+      "subject": "Astronomia",
+      "teacher": "Isolde Ravenshade",
+      "year": 1
+    },
+    {
+      "subject": "Música Arcana",
+      "teacher": "Lucien Bellamy",
+      "year": 1,
+      "audio": false
+    },
+    {
+      "subject": "Introdução às Criaturas",
+      "teacher": "Morgana Whitethorn",
+      "year": 1
+    },
+    {
+      "subject": "Caligrafia Rúnica",
+      "teacher": "Elias Runehart",
+      "year": 1
+    },
+    {
+      "subject": "Voo em Vassouras",
+      "teacher": "Cassian Windermere",
+      "year": 2
+    },
+    {
+      "subject": "Defesa Pessoal",
+      "teacher": "Theron Voss",
+      "year": 2
+    },
+    {
+      "subject": "Rastreamento de Criaturas",
+      "teacher": "Beatrice Honeywell",
+      "year": 2
+    },
+    {
+      "subject": "Cartografia Mágica",
+      "teacher": "Oliver Fairwind",
+      "year": 2
+    },
+    {
+      "subject": "Runologia",
+      "teacher": "Elias Runehart",
+      "year": 3
+    },
+    {
+      "subject": "Criaturas Mágicas",
+      "teacher": "Morgana Whitethorn",
+      "year": 3
+    },
+    {
+      "subject": "Encantamentos de Objetos",
+      "teacher": "Selene Nightingale",
+      "year": 3
+    },
+    {
+      "subject": "Duelo",
+      "teacher": "Theron Voss",
+      "year": 3
+    },
+    {
+      "subject": "Alquimia",
+      "teacher": "Arabella Mooncrest",
+      "year": 4
+    },
+    {
+      "subject": "Adivinhação",
+      "teacher": "Ambrose Sterling",
+      "year": 4
+    },
+    {
+      "subject": "História das Relíquias",
+      "teacher": "Helena Blackthorn",
+      "year": 4
+    },
+    {
+      "subject": "Estratégia Mágica",
+      "teacher": "Victor Draven",
+      "year": 4
+    },
+    {
+      "subject": "Magia Elemental",
+      "teacher": "Aurora Valehart",
+      "year": 5
+    },
+    {
+      "subject": "Artefatos Mágicos",
+      "teacher": "Gideon Forge",
+      "year": 5
+    },
+    {
+      "subject": "Cura Mágica",
+      "teacher": "Elara Moonveil",
+      "year": 5
+    },
+    {
+      "subject": "Astronomia Avançada",
+      "teacher": "Lyra Starling",
+      "year": 5
+    },
+    {
+      "subject": "Aparatação",
+      "teacher": "Alistair Crowe",
+      "year": 6
+    },
+    {
+      "subject": "Magia Não Verbal",
+      "teacher": "Nerissa Vane",
+      "year": 6
+    },
+    {
+      "subject": "Criaturas Avançadas",
+      "teacher": "Rowan Greymoor",
+      "year": 6
+    },
+    {
+      "subject": "Música e Harmonia",
+      "teacher": "Lucien Bellamy",
+      "year": 6
+    },
+    {
+      "subject": "Magia Espacial",
+      "teacher": "Evander Frost",
+      "year": 7
+    },
+    {
+      "subject": "Magia Experimental",
+      "teacher": "Octavia Wren",
+      "year": 7
+    },
+    {
+      "subject": "Defesa Avançada",
+      "teacher": "Bastian Ironwood",
+      "year": 7
+    },
+    {
+      "subject": "Pesquisa Arcana",
+      "teacher": "Vivienne Solstice",
+      "year": 7
+    },
+    {
+      "subject": "Especialização Arcana",
+      "teacher": "Raphael Evermoon",
+      "year": 8
+    },
+    {
+      "subject": "Magia Integrada",
+      "teacher": "Célia Dawnmere",
+      "year": 8
+    },
+    {
+      "subject": "Ética Mágica",
+      "teacher": "Amara Silverleaf",
+      "year": 8
+    },
+    {
+      "subject": "Projeto Independente",
+      "teacher": "Sebastian Vale",
+      "year": 8
+    }
+  ],
+  "additionalKeyStaff": [],
+  "elowen": {
+    "name": "Elowen",
+    "officialRole": "Monitora veterana da Casa Aurora e assistente de Celestine Arvand",
+    "continuity": "Preservar a identidade e a posição já estabelecidas no pátio atual."
+  },
+  "staffCount": 37,
+  "studentCount": 192,
+  "totalPopulation": 229,
+  "deepArcCast": {
+    "students": 24,
+    "leadershipAndHeads": 5,
+    "keyFacultyAndStaff": 11,
+    "total": 40,
+    "keyFacultyAndStaffNames": [
+      "Celestine Arvand",
+      "Theron Voss",
+      "Lysandra Florent",
+      "Dorian Ashcombe",
+      "Eveline Thorne",
+      "Magnus Everhart",
+      "Isolde Ravenshade",
+      "Lucien Bellamy",
+      "Morgana Whitethorn",
+      "Elias Runehart",
+      "Cassian Windermere"
+    ]
+  },
+  "studentDistribution": {
+    "perYear": 24,
+    "perHousePerYear": 8
+  },
+  "staffRosterStatus": "Histórico: 36 pessoas nomeadas no elenco docente/direção/monitoria e uma vaga sem nome. Catálogo vigente: quatro profissionais de serviço separados, totalizando 40 integrantes de equipe nomeados.",
+  "serviceStaffCatalog": "service-staff.json",
+  "currentNamedTeamCount": 40,
+  "currentTotalPopulation": 232,
+  "visitingSpecialists": [
+    {
+      "name": "Aurelia Veymont",
+      "specialty": "Coordenação; integração e combinação avançada de magia",
+      "discipline": "Escala Mística",
+      "year": 8,
+      "visiting": true,
+      "implementationStatus": "PLANNED",
+      "countsTowardRegularStaff": false
+    },
+    {
+      "name": "Cassiel Ardenthal",
+      "specialty": "Potência, precisão e controle de energia arcana",
+      "discipline": "Escala Mística",
+      "year": 8,
+      "visiting": true,
+      "implementationStatus": "PLANNED",
+      "countsTowardRegularStaff": false
+    },
+    {
+      "name": "Ilyra Caelborne",
+      "specialty": "Conjuração não verbal e magia de intenção",
+      "discipline": "Escala Mística",
+      "year": 8,
+      "visiting": true,
+      "implementationStatus": "PLANNED",
+      "countsTowardRegularStaff": false
+    },
+    {
+      "name": "Darian Noctevor",
+      "specialty": "Proteção, contrafeitiços e contenção avançada",
+      "discipline": "Escala Mística",
+      "year": 8,
+      "visiting": true,
+      "implementationStatus": "PLANNED",
+      "countsTowardRegularStaff": false
+    }
+  ]
+}

@@ -1,0 +1,367 @@
+# PARTE COMPLEMENTAR — IDENTIDADE ARQUITETÔNICA E FUNCIONAL DOS AMBIENTES ACADÊMICOS
+
+## 71. Proibição de repetição arquitetônica excessiva
+
+Não utilizar indiscriminadamente uma mesma sala retangular para representar todas as disciplinas, alterando somente o mobiliário, os quadros ou os tapetes.
+
+Cada disciplina deverá possuir identidade espacial imediatamente reconhecível.
+
+Reaproveitar recursos técnicos de maneira inteligente, sem produzir ambientes visualmente repetitivos.
+
+## 72. Personalidade individual dos recintos
+
+Cada recinto acadêmico deverá apresentar uma combinação própria de:
+
+- Planta arquitetônica.
+- Dimensões.
+- Altura.
+- Volumetria.
+- Composição.
+- Materiais.
+- Paleta cromática.
+- Iluminação.
+- Mobiliário.
+- Equipamentos.
+- Ornamentação.
+- Animações.
+- Interações.
+- Finalidade acadêmica.
+
+## 73. Reconhecimento visual imediato
+
+O jogador deverá conseguir reconhecer a disciplina observando o ambiente, mesmo sem ler sua identificação.
+
+Realizar testes comparativos de capturas sem placas, nomes ou elementos da interface.
+
+Se duas salas de disciplinas diferentes parecerem praticamente iguais, revisar sua identidade artística.
+
+## 74. Inventário dos 52 recintos acadêmicos
+
+Revisar os 52 recintos já registrados no planejamento da Academia.
+
+Identificar quais são salas teóricas, laboratórios, áreas práticas, arquivos, observatórios, estufas, ambientes de estudo e instalações auxiliares.
+
+Não confundir 52 recintos com 52 disciplinas.
+
+Cada recinto deverá possuir finalidade específica dentro do cânone.
+
+## 75. Salas teóricas de Magia
+
+Criar ambientes monumentais com pedra ornamentada, detalhes dourados, azul profundo, inscrições geométricas e plataformas de demonstração.
+
+Incluir espaços de observação, mesas de estudo, instrumentos encantados e áreas destinadas à explicação dos fundamentos mágicos.
+
+## 76. Salas práticas de Magia
+
+Diferenciar claramente os ambientes de treinamento das salas teóricas.
+
+Implementar alvos, plataformas circulares, mecanismos de resposta, objetos móveis e áreas de aplicação segura dos feitiços.
+
+Reservar espaço adequado para movimentação e demonstrações cinematográficas.
+
+## 77. Laboratórios de Poções
+
+Criar laboratórios próprios com atmosfera alquímica.
+
+Utilizar pedra, madeira escura, cobre, vidro, recipientes coloridos, armários, equipamentos de preparação e caldeirões.
+
+Incluir bancadas diferenciadas, instrumentos de medição fictícios, armazenamento de ingredientes e áreas supervisionadas.
+
+## 78. Caldeirões funcionalmente animados
+
+Implementar animações de preparação, mistura, movimento estilizado de líquidos, mudanças cromáticas, formação visual de bolhas e reações relacionadas à atividade.
+
+Não utilizar simulação de fluidos pesada.
+
+Associar cada efeito ao estado real da prática acadêmica.
+
+## 79. Salas de Transfiguração
+
+Criar espaços especializados em forma, matéria e transformação.
+
+Utilizar mármore, pedra clara, detalhes violetas, metal ornamentado, plataformas geométricas, mesas de escultura e objetos de estudo.
+
+Criar áreas livres destinadas à demonstração das transformações.
+
+## 80. Laboratórios de Transfiguração
+
+Implementar estações capazes de demonstrar alterações de forma, volume, aparência e material, respeitando as magias canônicas.
+
+Utilizar morph targets, interpolação de geometria, mudanças graduais de materiais ou outras soluções leves.
+
+Evitar substituir instantaneamente o modelo visual sem uma transformação perceptível.
+
+## 81. Salas de História da Magia
+
+Criar ambientes com forte identidade histórica.
+
+Incluir mapas antigos originais, documentos, livros, relíquias, objetos arqueológicos, estátuas, registros dos fundadores e representações de acontecimentos do universo Aurora.
+
+A arquitetura deverá transmitir antiguidade e preservação do conhecimento.
+
+## 82. Arquivos históricos
+
+Diferenciar arquivos especializados das salas de aula comuns e da Biblioteca Central.
+
+Utilizar armários documentais, mesas de análise, compartimentos protegidos, catálogos e vitrines de artefatos.
+
+Permitir consultas acadêmicas legítimas segundo a progressão.
+
+## 83. Salas de Caligrafia Rúnica
+
+Criar verdadeiros ateliês dedicados às inscrições.
+
+Incluir placas de pedra, instrumentos de traçado, mesas inclinadas, pergaminhos, diagramas e mecanismos rúnicos.
+
+Utilizar materiais e padrões luminosos próprios da disciplina.
+
+## 84. Laboratórios rúnicos
+
+Criar estações de interpretação e aplicação supervisionada.
+
+Permitir traçar símbolos, comparar inscrições, identificar correspondências e observar respostas visuais.
+
+Não conceder a abertura de proteções somente pela identificação de uma runa.
+
+## 85. Salas de Astronomia
+
+Criar ambientes com identidade celestial.
+
+Utilizar cartas astronômicas originais, globos celestes, mecanismos orbitais, instrumentos de orientação e elementos arquitetônicos inspirados na observação do céu.
+
+Diferenciar claramente salas teóricas e observatórios.
+
+## 86. Observatórios físicos
+
+Desenvolver observatórios com telescópios utilizáveis, plataformas de observação, mecanismos astronômicos e enquadramentos do céu.
+
+Utilizar sistemas visuais leves para representar constelações e movimentos celestes fictícios.
+
+Não exigir renderização permanente de sistemas astronômicos complexos.
+
+## 87. Estufas de Herbologia
+
+Aplicar integralmente a especialização botânica prevista nas seções anteriores.
+
+Cada estufa deverá apresentar espécies, instrumentos, bancadas, distribuição espacial e finalidade própria.
+
+As três estufas não deverão parecer cópias umas das outras.
+
+## 88. Áreas internas de estudo botânico
+
+Criar, quando previstas no mapa canônico, salas especializadas em observação, catalogação, conservação e preparação dos espécimes.
+
+Diferenciar laboratórios botânicos das estufas de cultivo.
+
+## 89. Salas de Música Arcana
+
+Desenvolver uma arquitetura relacionada à ressonância, aos padrões, às formas e às sequências mágicas.
+
+Incluir cristais, plataformas circulares, instrumentos encantados, mecanismos de pulsação e dispositivos de resposta visual.
+
+Preservar as restrições sonoras vigentes no projeto.
+
+A atividade deverá ser plenamente compreensível através de sinais visuais.
+
+## 90. Salas de Introdução às Criaturas
+
+Criar ambientes destinados à observação, ao estudo e ao cuidado das criaturas.
+
+Utilizar materiais naturais, áreas protegidas, instrumentos de pesquisa, representações de habitats e bancadas de estudo.
+
+Diferenciar criaturas vivas, modelos acadêmicos e registros ilustrados.
+
+## 91. Ambientes de defesa e prática supervisionada
+
+Preservar sua classificação acadêmica canônica.
+
+Desenvolver áreas com alvos, barreiras didáticas, plataformas de treinamento, equipamentos de proteção e estações de prática.
+
+Diferenciar essas instalações das salas de Magia convencional.
+
+## 92. Identidade das salas avançadas
+
+As salas utilizadas pelos alunos dos anos superiores deverão apresentar progressivamente instrumentos mais especializados, mecanismos complexos, áreas de pesquisa e equipamentos acadêmicos avançados.
+
+Não utilizar simplesmente os mesmos ambientes iniciais com objetos maiores.
+
+Preservar todas as restrições de acesso.
+
+## 93. Professores e decoração profissional
+
+Cada professor deverá possuir presença visual reconhecível em seus ambientes.
+
+Utilizar materiais de estudo, objetos de trabalho, registros, instrumentos e elementos relacionados à sua especialidade.
+
+Não criar objetos que contradigam a personalidade ou o cânone do personagem.
+
+## 94. Mobiliário especializado
+
+Criar conjuntos de mobiliário compartilháveis tecnicamente, mas visualmente diferenciados por função.
+
+Exemplos:
+
+- Bancadas de Poções.
+- Mesas de Transfiguração.
+- Mesas inclinadas de Runas.
+- Estantes históricas.
+- Plataformas astronômicas.
+- Bancadas botânicas.
+- Instrumentos de Música Arcana.
+- Áreas de observação de criaturas.
+
+## 95. Pisos, paredes e tetos
+
+Variar a arquitetura dos ambientes através de:
+
+- Abóbadas.
+- Arcos.
+- Colunas.
+- Cúpulas.
+- Vitrais.
+- Mezaninos.
+- Painéis de madeira.
+- Pedra esculpida.
+- Divisões internas.
+- Pisos ornamentados.
+
+Aplicar essas soluções conforme a função do recinto, e não indiscriminadamente.
+
+## 96. Iluminação característica
+
+Criar uma atmosfera luminosa própria para cada disciplina.
+
+Poções poderá possuir tons quentes e âmbar.
+
+Astronomia poderá possuir tons azulados.
+
+Herbologia poderá utilizar iluminação natural.
+
+Runas poderá utilizar detalhes emissivos discretos.
+
+História poderá apresentar iluminação acolhedora.
+
+As paletas são propostas artísticas e deverão ser reconciliadas com a identidade visual oficial.
+
+Não exigir luzes dinâmicas adicionais para obter todas essas diferenças.
+
+## 97. Identidade mágica ambiental
+
+Incluir pequenos acontecimentos visuais específicos dos ambientes.
+
+Livros que mudam de posição.
+
+Placas rúnicas que reagem a exercícios.
+
+Instrumentos astronômicos que se movimentam.
+
+Caldeirões com efeitos contextuais.
+
+Cristais com pulsações visuais.
+
+Plantas animadas.
+
+Objetos de transformação em demonstração.
+
+Todos os acontecimentos deverão respeitar condições, distância e orçamento gráfico.
+
+## 98. Aulas fisicamente contextualizadas
+
+Cada aula deverá utilizar os instrumentos existentes em seu ambiente.
+
+Não representar o mesmo exercício de tocar objetos para todas as disciplinas.
+
+A interação com um caldeirão, um telescópio, uma planta, um manuscrito e uma placa rúnica deverá apresentar diferenças funcionais perceptíveis.
+
+## 99. Trabalhos acadêmicos nos ambientes
+
+Permitir que os deveres de casa utilizem bibliotecas, laboratórios, estufas, ateliês e instrumentos reais do mundo.
+
+Evitar concentrar toda a atividade escolar dentro de interfaces.
+
+## 100. Cinematografia de entrada
+
+Na primeira visita a ambientes importantes, permitir apresentações cinematográficas breves.
+
+Enquadrar a arquitetura, os instrumentos, o professor e os estudantes presentes.
+
+Retornar imediatamente ao controle normal.
+
+Não reproduzir automaticamente a mesma apresentação em todas as visitas.
+
+## 101. Otimização de diversidade arquitetônica
+
+Construir diversidade visual através de bibliotecas modulares de peças.
+
+Reutilizar componentes de pedra, madeira, metais, arcos, colunas e mobiliário.
+
+Variar combinações, proporções, distribuição e materiais.
+
+Evitar duplicar grandes texturas ou geometrias apenas para produzir pequenas diferenças.
+
+## 102. Orçamento gráfico por recinto
+
+Registrar individualmente:
+
+- Triângulos ativos.
+- Draw calls.
+- Materiais.
+- Texturas.
+- Recursos gráficos estimados.
+- Luzes ativas.
+- Objetos animados.
+- NPCs renderizados.
+- Partículas.
+- Tempo de quadro.
+
+Identificar os ambientes mais exigentes.
+
+Não considerar os limites máximos como metas de consumo.
+
+## 103. Auditoria comparativa das salas
+
+Entregar capturas comparáveis dos 52 recintos registrados, distinguindo áreas acessíveis de áreas ainda protegidas.
+
+Para cada recinto, apresentar:
+
+- Identidade artística.
+- Função acadêmica.
+- Diferenças arquitetônicas.
+- Instrumentos utilizados.
+- Interações implementadas.
+- Atividades relacionadas.
+- Desempenho.
+- Estado de implementação.
+- Pendências.
+
+Não apresentar recintos somente planejados como ambientes concluídos.
+
+## 104. Critério de qualidade individual
+
+Cada recinto deverá ser avaliado de 0 a 5 em arquitetura, identidade, iluminação, mobiliário, interatividade, animações, acabamento, integração narrativa e desempenho.
+
+Nenhum ambiente deverá receber nota máxima apenas por possuir um modelo tridimensional.
+
+Buscar aprovação visual e funcional individual, além da validação conjunta.
+
+## 105. Ordem final de especialização acadêmica
+
+Integrar estas 35 seções às 70 seções anteriores, formando um comando consolidado de 105 seções de imersão total.
+
+Aplicar o padrão de especialização utilizado nas estufas a todas as disciplinas e instalações relevantes.
+
+Preservar as 60 missões do Ano 1, as obrigações curriculares, as permissões e as exigências técnicas anteriores.
+
+Executar no Lote 8 os refinamentos dos ambientes necessários ao primeiro ano.
+
+Reservar ao Lote 9 a especialização e expansão progressiva dos recintos destinados aos outros sete anos.
+
+Preservar o orçamento absoluto de R$ 0,00.
+
+Não interromper o Lote 7.
+
+Não publicar automaticamente.
+
+Construir ambientes que transmitam identidade, propósito, antiguidade, conhecimento, beleza e encantamento.
+
+Cada porta aberta deverá representar a descoberta de um ambiente interessante e distinto, e não a repetição visual da sala anterior.

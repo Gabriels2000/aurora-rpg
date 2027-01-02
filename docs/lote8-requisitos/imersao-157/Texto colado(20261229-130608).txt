@@ -1,0 +1,255 @@
+Gabriel, concluí a consolidação. Transformei as 105 seções em um único **Comando Mestre de Imersão Total, Arquitetura e Direção Artística da Academia Aurora**, acrescentando 52 seções dedicadas individualmente aos recintos reais do projeto.
+
+Não utilizei uma lista genérica de salas. Consultei o inventário arquitetônico existente, preservando nomes, identificadores, dimensões registradas, andares e permissões.
+
+# **Documento mestre completo**
+
+## **Academia Aurora — Imersão Total**
+
+Comando Mestre dos Lotes 8 e 9
+
+Arquitetura, direção artística, gameplay e engenharia mobile
+
+Aurora_Lote8-9_Comando_Mestre_105_mais_52_Recintos.md
+
+# **157**
+
+Seções numeradas
+
+# **52**
+
+Recintos individualizados
+
+# **16.501**
+
+Palavras
+
+# **1.145**
+
+Linhas
+
+# **10**
+
+Fichas complementares de expansão
+
+# **R$ 0,00**
+
+Orçamento autorizado
+
+# **1. Os 52 ambientes detalhados**
+
+## **Administração e convivência**
+
+1. Orientação Acadêmica.
+2. Sala dos Professores.
+3. Enfermaria.
+4. Coordenação Acadêmica.
+5. Grande Salão e Refeitório.
+
+## **Defesa e treinamento**
+
+6. Sala de Defesa.
+7. Sala de Defesa Teórica.
+8. Pátio de Treinamento.
+9. Circuito de Obstáculos.
+10. Arena de Duelos.
+
+## **Magia e Transfiguração**
+
+11. Sala de Magia I.
+12. Sala de Demonstrações.
+13. Sala de Prática Supervisionada.
+14. Sala de Magia II.
+15. Sala de Encantamentos.
+16. Sala de Transfiguração.
+
+## **Laboratórios**
+
+17. Laboratório de Poções.
+18. Observatório de Criaturas.
+19. Laboratório de Alquimia.
+20. Sala de Minerais e Cristais.
+
+## **Biblioteca e pesquisa**
+
+21. Sala de Estudo Silencioso.
+22. Arquivo Histórico.
+23. Laboratório de Pesquisa em Grupo.
+24. Acervo dos Selos Partidos.
+25. Biblioteca Central.
+
+## **Runas e artes arcanas**
+
+26. Ateliê de Runas e Artes.
+27. Sala de Música Arcana Visual.
+28. Sala de Composição Visual.
+29. Arquivo de Partituras Visuais.
+30. Acesso à Torre Sul.
+
+## **Astronomia e cartografia**
+
+31. Sala de Cartografia Celeste.
+32. Câmara de Instrumentos Astronômicos.
+33. Sala de Cartografia de Rotas.
+34. Observatório da Torre Norte.
+
+## **Subsolo**
+
+35. Cozinha Central do Castelo.
+36. Depósitos autorizados.
+37. Passagem dos Contrafortes.
+38. Estação de Portais Selados.
+39. Câmara da Primeira Luz.
+40. Altar dos Oito Selos.
+
+## **Mezanino e Torre do Relógio**
+
+41. Mezanino de leitura.
+42. Vestíbulo do Relógio.
+43. Escada de Manutenção.
+44. Terraço do Relógio.
+45. Cúpula Interna do Relógio.
+46. Mirante dos Fundadores.
+
+## **Torres Norte e Sul**
+
+47. Base de Acesso da Torre Norte.
+48. Patamar de Observação.
+49. Observatório Superior.
+50. Base da Torre Sul.
+51. Ateliê Visual.
+52. Mirante Protegido.
+
+# **2. O que especifiquei individualmente para cada ambiente**
+
+| Elemento    | Detalhamento                                         |
+| ----------- | ---------------------------------------------------- |
+| Arquitetura | Planta, volumetria, composição e circulação          |
+| Dimensões   | Medidas registradas no inventário                    |
+| Cores       | Paletas específicas com códigos hexadecimais         |
+| Materiais   | Pedra, madeira, metais, vidro, tecidos e ornamentos  |
+| Iluminação  | Atmosfera individual e soluções econômicas           |
+| Mobiliário  | Equipamentos especializados                          |
+| Objetos     | Elementos decorativos e funcionais                   |
+| Animações   | Movimentos de personagens, instrumentos e mecanismos |
+| Interações  | Atividades efetivamente realizadas pelo jogador      |
+| Progressão  | Ano escolar e condições de acesso                    |
+| Triângulos  | Faixas propostas de orçamento geométrico             |
+| Draw calls  | Orçamento local de renderização                      |
+| Otimização  | LOD, instanciamento, atlas, culling e pooling        |
+| iPhone      | Testes específicos de desempenho e controles         |
+| Aprovação   | Evidências individuais de funcionamento              |
+
+# **3. Exemplos da direção artística proposta**
+
+[AI Visual Novel Generator | Turn Any Idea into a Playable Visual Novel Game](https://images.openai.com/static-rsc-4/_voERA1r_4MzfHJj2WIgP37HhVMISGEro2c0AdgNgKfg-6ZQualZ6oc6T0KWTidJ6id5ypqFRTYejbq3Rbs2GgJsM4hXRB1OFVQAjG7ms0CoN8YJyqljNzBfWj8x2WI90YT61NmSUpH65JedFbR8Kp905xBdUE8J0YPmD7l3tWI?purpose=inline)
+
+**Biblioteca Central**
+
+Nogueira, pedra clara, azul-petróleo, estantes monumentais e mezaninos.
+
+[Welcome to Bral: A Primer on Spelljammer's Asteroid City | Dungeons & Dragons](https://images.openai.com/static-rsc-4/YiuHKIU8649Wunmwf4xt1l_VeZm7bN_MX-t2zkaMkNpSWQLWRLmRRFnAzTx22AhvJ2KQTXopk2s4g8GSqzaD52F7UKAXxRTDNpx9e-90j-pHAoToVZqyHcKX8lGUcvsnzzaC23Ymp1QY_p9mu-QZIIzKfdnD-VMTqSFVfKVXyLU?purpose=inline)
+
+**Observatório Superior**
+
+Azul noturno, bronze, mecanismos celestes e instrumentos articulados.
+
+[Clock Tower Interior | SchoolRP | Minecraft Roleplay Server](https://images.openai.com/static-rsc-4/LrL1nIpCT5jOAeE8UBNug8M7s530gYvXXvEUj03IAXr6rqdne9PnRh7nWSto0hxQaN5V0jlQiSafyc7EA_-ivEbeh0GG37kdwZd7X9cqw914Z77DAN1cuknFg8fLWq1uYvayTffpXw06Xe2PdylCFyciOh42pdukePWIrcyx4Ho?purpose=inline)
+
+**Torre do Relógio**
+
+Engrenagens, pêndulos, latão envelhecido e escadarias físicas.
+
+[Set up a Web Server with Nginx and Deploy Your App](https://images.openai.com/static-rsc-4/AmoCxmh77lHGsGtTJf9bQT5wuQhNnwovaXutbNdNDK544p2GeQUuoDkNEMThWJF4m_MhuDAAkEppr-qCp4kO4e7I8SAYDHRHfkYQrq8aFQsfkpL_TM316UJQXjXH9-WFugbztntN4coJhhuTJlASf8d0getKNbu3MoH0iDggQZo?purpose=inline)
+
+**Laboratório de Alquimia**
+
+Bronze oxidado, ardósia e instrumentos experimentais.
+
+[(open) modeler - creatures - Builder - Showcase Your Portfolio - Developer Forum | Roblox](https://images.openai.com/static-rsc-4/qiafanl6ZOKZ8XIE-Yz6JlQL9_ssQfuIqUUePkaW_8g00jH1kpjbczFMLm_DJVCU8sxzBDRMAujY0DbtkcIzrZboie18-pfudp6S5w8YXqfZIKt532t1xGwlIC3mAEoWO5TxXsxSLp990FfbJGip5PqzTE7DgdkbCm3i_zsxDFg?purpose=inline)
+
+**Altar dos Oito Selos**
+
+Pedra escura, inscrições originais e mecanismos narrativos.
+
+[Greenhouses Herbology Classroom  in Bramblewick | World Anvil](https://images.openai.com/static-rsc-4/SstYU86VU_mGdn9wtATlr-2omb4-52TxBvOP38r-uwBU9gdAnbwRtjIb-G0qay3m6r-AWrcuefKJokWvo19wRBlWnFIJE7dGSBOy6QgCMVeOavnR064k0y9TVOJytLYHOPRPMKHJDJ_1-sgiOxv4NkOouraoMrKpD6HA_z1D9hg?purpose=inline)
+
+**Estufas**
+
+Vegetação exuberante, estruturas de vidro e atividades botânicas.
+
+*Imagens conceituais de atmosfera e direção artística, não capturas do jogo.*
+
+# **4. Ambientes adicionais que também incluí**
+
+Identifiquei que as estufas não fazem parte da contagem dos 52 recintos acadêmicos. Por isso, acrescentei fichas complementares para:
+
+- Estufa de Botânica.
+- Estufa de Ervas.
+- Estufa de Coleções.
+- Jardins, canais e pontes.
+- Reserva botânica.
+- Floresta dos Ecos.
+- Grande Átrio dos Oito Níveis.
+- Corujal.
+- Residências e salas comunais.
+- Pátio da Chegada, fachada e exterior.
+
+Também confirmei no código os nomes reais das três estufas, evitando criar uma quarta por engano.
+
+# **5. Otimização individual para o iPhone**
+
+Incluí quatro perfis propostos de orçamento geométrico para orientar a produção:
+
+| Tipo de ambiente | Triângulos estáticos visíveis | Draw calls locais |
+| ---------------- | ----------------------------- | ----------------- |
+| Compacto         | 12–25 mil                     | 8–18              |
+| Médio            | 20–45 mil                     | 12–28             |
+| Grande           | 40–85 mil                     | 20–45             |
+| Monumental       | 55–110 mil                    | 25–55             |
+
+Esses valores são referências propostas para modelagem, **não medições atuais nem autorização para ultrapassar os limites globais**.
+
+O jogo deverá continuar respeitando:
+
+- Limite estabelecido de 150 draw calls.
+- Limite de 105 MiB de recursos gráficos estimados.
+- Três luzes ambientais.
+- Duas luzes mágicas temporárias adicionais, condicionadas à validação.
+- Carregamento por setores.
+- Descarte de recursos desnecessários.
+- Animações compartilhadas.
+- Texturas otimizadas.
+- Fluidez desejável de 60 FPS, com meta mínima de 30 FPS estáveis nos aparelhos-alvo.
+
+# **6. Comando para encaminhar ao Dot**
+
+Anexe o documento mestre e envie:
+
+Integrar integralmente o novo documento mestre **Aurora_Lote8-9_Comando_Mestre_105_mais_52_Recintos.md** à especificação oficial da Academia Aurora.
+
+Este documento consolida as 105 seções de imersão total, acrescenta 52 especificações individuais dos recintos acadêmicos reais e detalha os ambientes complementares.
+
+Utilizar cada ficha como referência obrigatória de arquitetura, direção artística, iluminação, materiais, mobiliário, animações, interações, gameplay, permissões e otimização mobile.
+
+Não criar salas repetitivas.
+
+Não substituir conteúdo canônico.
+
+Não liberar ambientes de anos posteriores antecipadamente.
+
+Implementar no Lote 8 os ambientes e sistemas relevantes para o primeiro ano, utilizando a arquitetura desenvolvida como fundamento reutilizável para os outros sete anos do Lote 9.
+
+Preservar todas as exigências anteriores de história, aulas, missões, amizades, feitiços, detenções, deveres de casa, exploração, salvamento e qualidade gráfica.
+
+Executar a auditoria individual dos 52 recintos e manter evidências comparativas de antes e depois.
+
+Priorizar a qualidade visual e funcional sem ultrapassar os limites técnicos estabelecidos para o iPhone e iPad.
+
+Manter custo absoluto de R$ 0,00.
+
+Não interromper o fechamento do Lote 7, não realizar deploy automático e não apresentar conteúdo planejado como implementado.
+
+Executar, integrar, testar, corrigir e comprovar.
+
+**Observação importante:** no inventário consultado, 24 dos 52 recintos estavam acessíveis na configuração de validação após a conquista do primeiro selo, enquanto 28 permaneciam fechados. Mantive essa distinção. As novas paletas, propostas arquitetônicas e atividades deverão ser validadas durante a produção, sem romper a progressão dos oito anos.

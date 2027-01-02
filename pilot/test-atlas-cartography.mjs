@@ -1,0 +1,24 @@
+import assert from "node:assert/strict";
+import {atlasZoomAround,paintAtlasLabels} from "./src/ui/atlas-cartography.js";
+const w=300,h=260,pan={x:12,y:-8},point={x:113,y:146};
+const x=atlasZoomAround(1,pan,1.5,point,point,w,h);
+assert.equal(x.zoom,1.5);
+const beforeWorld={x:point.x-w/2-pan.x,y:point.y-h/2-pan.y};
+assert(Math.abs((point.x-w/2-x.pan.x)/x.zoom-beforeWorld.x)<1e-9);
+assert(Math.abs((point.y-h/2-x.pan.y)/x.zoom-beforeWorld.y)<1e-9);
+assert.equal(atlasZoomAround(2,pan,99,point,point,w,h).zoom,3);
+assert.equal(atlasZoomAround(1,pan,.001,point,point,w,h).zoom,.72);
+const moved=atlasZoomAround(1,pan,1,{x:point.x+10,y:point.y-6},point,w,h);
+assert.deepEqual(moved.pan,{x:pan.x+10,y:pan.y-6});
+const noop=()=>{},ctx={save:noop,restore:noop,measureText:t=>({width:t.length*6}),fillRect:noop,strokeRect:noop,fillText:noop,strokeText:noop,beginPath:noop,moveTo:noop,lineTo:noop,stroke:noop,arc:noop,fill:noop};
+const labels=[["Portal da Academia",80,70],["Galeria de Retratos e Estátuas",80,70,50],["Sala absolutamente extensa de conhecimento",80,70,24],["Porta selada",90,80],["Outro local",150,160],["Fora da planta visível",500,500]];
+const hits=paintAtlasLabels(ctx,labels,(x,z)=>({x,y:z}),w,h,1,1,{x:150,y:160});
+assert.equal(hits.length,labels.length);
+assert(hits.every(h=>!h.numbered), "no unexplained numbered markers");
+assert(hits.some(h=>!h.box)&&hits.some(h=>h.box), "retain readable labels and defer crowded labels to directory");
+assert(hits.find(h=>h.title==="Porta selada").locked);
+for(let i=0;i<hits.length;i++)assert.equal(hits[i].title,labels[i][0]);
+const boxes=hits.map(h=>h.box).filter(Boolean);
+for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];assert(!(a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y),"placed map labels overlap");}
+assert.equal(hits.at(-1).box,null);
+console.log("ATLAS_CARTOGRAPHY_FOCAL_PINCH_CLAMP_NO_OVERLAPPING_LABELS_FULL_NAMES_PASS");

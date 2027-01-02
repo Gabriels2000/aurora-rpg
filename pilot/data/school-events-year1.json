@@ -1,0 +1,68 @@
+{
+  "version": "1.0.1",
+  "events": [
+    {
+      "id": "year1_arrival_ceremony",
+      "year": 1,
+      "title": "Cerimônia de ingresso",
+      "description": "Sua chegada, os primeiros encontros e a escolha da casa.",
+      "objectives": [
+        {
+          "id": "arrive_at_portal",
+          "title": "Chegar ao portal da Academia Aurora"
+        },
+        {
+          "id": "meet_elowen",
+          "title": "Conhecer Mestra Elowen"
+        },
+        {
+          "id": "read_noticeboard",
+          "title": "Consultar o mural de avisos"
+        },
+        {
+          "id": "choose_house",
+          "title": "Escolher sua casa"
+        }
+      ],
+      "completionTitle": "Primeiro Dia na Aurora",
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "IMPLEMENTED"
+    },
+    {
+      "id": "year1_first_light",
+      "year": 1,
+      "title": "Primeira Luz",
+      "description": "Aprenda Lumen e desperte as três lanternas do pátio.",
+      "objectives": [
+        {
+          "id": "learn_lumen",
+          "title": "Aprender o feitiço Lumen"
+        },
+        {
+          "id": "light_lantern1",
+          "title": "Acender a lanterna oeste"
+        },
+        {
+          "id": "light_lantern2",
+          "title": "Acender a lanterna leste"
+        },
+        {
+          "id": "light_lantern3",
+          "title": "Acender a lanterna do portão"
+        }
+      ],
+      "completionTitle": "Guardião da Primeira Luz",
+      "canonical": true,
+      "planned": true,
+      "implementationStatus": "IMPLEMENTED"
+    }
+  ],
+  "rules": {
+    "noAudio": true,
+    "objectiveCompletionMustBeExplicit": true,
+    "noCalendarOnlyUnlock": true,
+    "oneTimeRewards": true,
+    "completionRequiresEveryObjective": true
+  }
+}

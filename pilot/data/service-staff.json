@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "description": "Equipe de serviços autônoma em relação ao elenco docente/direção/monitoria. Antes o catálogo histórico de 37 incluía uma vaga sem nome.",
+  "historicalNamedFacultyLeadershipMonitors": 36,
+  "historicalStaffSlots": 37,
+  "serviceStaffCount": 4,
+  "currentNamedTeamCount": 40,
+  "studentCount": 192,
+  "currentTotalPopulation": 232,
+  "staff": [
+    {"id":"staff-breno-fendral","name":"Breno Fendral","role":"Zelador","sector":"academic-basement","roomId":"subsolo_autorizado","appearance":"service-keeper","personality":["metódico","atencioso"],"dialogue":"Confiro os depósitos e as rotas de manutenção. As portas seladas continuam sob autorização da Coordenação; não tente atalhos por áreas fechadas."},
+    {"id":"staff-maira-cedraluz","name":"Maíra Cedraluz","role":"Guarda-caças e guardiã dos jardins","sector":"garden","roomId":"garden-path","appearance":"service-gardener","personality":["observadora","cuidadosa"],"dialogue":"Acompanho as trilhas, os canteiros e o bem-estar das criaturas dos jardins. Observe sem retirar espécimes; as práticas e permissões de Herbologia continuam com a professora Lysandra Florent."},
+    {"id":"staff-ivena-salgueiral","name":"Ivena Salgueiral","role":"Enfermeira","sector":"academic-floor-2","roomId":"enfermaria","appearance":"service-nurse","personality":["acolhedora","serena"],"dialogue":"Bem-vindo à Enfermaria. Se perdeu pontos de vida durante suas atividades na Academia, pode pedir recuperação aqui."},
+    {"id":"staff-noemi-alvarenga","name":"Noemi Alvarenga","role":"Enfermeira","sector":"academic-floor-2","roomId":"enfermaria","appearance":"service-nurse-alt","personality":["organizada","gentil"],"dialogue":"Confiro os leitos e materiais de apoio. Se precisar recuperar os pontos de vida do jogo, posso ajudar nesta visita."}
+  ]
+}

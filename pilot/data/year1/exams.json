@@ -1,0 +1,872 @@
+{
+  "version": "1.0.0",
+  "year": 1,
+  "separateFromLessons": true,
+  "rule": "Cada avaliação referencia somente aulas efetivamente concluídas no semestre; conteúdo não ensinado nunca pode ser cobrado.",
+  "scale": [
+    0,
+    100
+  ],
+  "semesterExams": [
+    {
+      "id": "y1_magia_s1_exam",
+      "subjectId": "magia",
+      "discipline": "Magia",
+      "teacher": "Celestine Arvand",
+      "semester": 1,
+      "calendarWeek": 15,
+      "scopeLessonIds": [
+        "y1_magia_01",
+        "y1_magia_02",
+        "y1_magia_03",
+        "y1_magia_04",
+        "y1_magia_05",
+        "y1_magia_06",
+        "y1_magia_07",
+        "y1_magia_08",
+        "y1_magia_09",
+        "y1_magia_10",
+        "y1_magia_11",
+        "y1_magia_12",
+        "y1_magia_13",
+        "y1_magia_14"
+      ],
+      "sections": [
+        {
+          "type": "theoretical",
+          "weight": 40,
+          "format": "interpretação e aplicação de conceitos ensinados"
+        },
+        {
+          "type": "practical",
+          "weight": 60,
+          "format": "execução supervisionada e explicação do procedimento"
+        }
+      ],
+      "rubric": [
+        "compreensão do conteúdo ensinado",
+        "execução segura",
+        "capacidade de corrigir após feedback"
+      ],
+      "recoveryAvailable": true,
+      "unseenContentExcluded": true
+    },
+    {
+      "id": "y1_magia_s2_exam",
+      "subjectId": "magia",
+      "discipline": "Magia",
+      "teacher": "Celestine Arvand",
+      "semester": 2,
+      "calendarWeek": 31,
+      "scopeLessonIds": [
+        "y1_magia_15",
+        "y1_magia_16",
+        "y1_magia_17",
+        "y1_magia_18",
+        "y1_magia_19",
+        "y1_magia_20",
+        "y1_magia_21",
+        "y1_magia_22",
+        "y1_magia_23",
+        "y1_magia_24",
+        "y1_magia_25",
+        "y1_magia_26",
+        "y1_magia_27",
+        "y1_magia_28"
+      ],
+      "sections": [
+        {
+          "type": "theoretical",
+          "weight": 40,
+          "format": "interpretação e aplicação de conceitos ensinados"
+        },
+        {
+          "type": "practical",
+          "weight": 60,
+          "format": "execução supervisionada e explicação do procedimento"
+        }
+      ],
+      "rubric": [
+        "compreensão do conteúdo ensinado",
+        "execução segura",
+        "capacidade de corrigir após feedback"
+      ],
+      "recoveryAvailable": true,
+      "unseenContentExcluded": true
+    },
+    {
+      "id": "y1_pocoes_s1_exam",
+      "subjectId": "pocoes",
+      "discipline": "Poções",
+      "teacher": "Dorian Ashcombe",
+      "semester": 1,
+      "calendarWeek": 15,
+      "scopeLessonIds": [
+        "y1_pocoes_01",
+        "y1_pocoes_02",
+        "y1_pocoes_03",
+        "y1_pocoes_04",
+        "y1_pocoes_05",
+        "y1_pocoes_06",
+        "y1_pocoes_07",
+        "y1_pocoes_08",
+        "y1_pocoes_09",
+        "y1_pocoes_10",
+        "y1_pocoes_11",
+        "y1_pocoes_12",
+        "y1_pocoes_13",
+        "y1_pocoes_14"
+      ],
+      "sections": [
+        {
+          "type": "theoretical",
+          "weight": 40,
+          "format": "interpretação e aplicação de conceitos ensinados"
+        },
+        {
+          "type": "practical",
+          "weight": 60,
+          "format": "execução supervisionada e explicação do procedimento"
+        }
+      ],
+      "rubric": [
+        "compreensão do conteúdo ensinado",
+        "execução segura",
+        "capacidade de corrigir após feedback"
+      ],
+      "recoveryAvailable": true,
+      "unseenContentExcluded": true
+    },
+    {
+      "id": "y1_pocoes_s2_exam",
+      "subjectId": "pocoes",
+      "discipline": "Poções",
+      "teacher": "Dorian Ashcombe",
+      "semester": 2,
+      "calendarWeek": 31,
+      "scopeLessonIds": [
+        "y1_pocoes_15",
+        "y1_pocoes_16",
+        "y1_pocoes_17",
+        "y1_pocoes_18",
+        "y1_pocoes_19",
+        "y1_pocoes_20",
+        "y1_pocoes_21",
+        "y1_pocoes_22",
+        "y1_pocoes_23",
+        "y1_pocoes_24",
+        "y1_pocoes_25",
+        "y1_pocoes_26",
+        "y1_pocoes_27",
+        "y1_pocoes_28"
+      ],
+      "sections": [
+        {
+          "type": "theoretical",
+          "weight": 40,
+          "format": "interpretação e aplicação de conceitos ensinados"
+        },
+        {
+          "type": "practical",
+          "weight": 60,
+          "format": "execução supervisionada e explicação do procedimento"
+        }
+      ],
+      "rubric": [
+        "compreensão do conteúdo ensinado",
+        "execução segura",
+        "capacidade de corrigir após feedback"
+      ],
+      "recoveryAvailable": true,
+      "unseenContentExcluded": true
+    },
+    {
+      "id": "y1_transfiguracao_s1_exam",
+      "subjectId": "transfiguracao",
+      "discipline": "Transfiguração",
+      "teacher": "Eveline Thorne",
+      "semester": 1,
+      "calendarWeek": 15,
+      "scopeLessonIds": [
+        "y1_transfiguracao_01",
+        "y1_transfiguracao_02",
+        "y1_transfiguracao_03",
+        "y1_transfiguracao_04",
+        "y1_transfiguracao_05",
+        "y1_transfiguracao_06",
+        "y1_transfiguracao_07",
+        "y1_transfiguracao_08",
+        "y1_transfiguracao_09",
+        "y1_transfiguracao_10",
+        "y1_transfiguracao_11",
+        "y1_transfiguracao_12",
+        "y1_transfiguracao_13",
+        "y1_transfiguracao_14"
+      ],
+      "sections": [
+        {
+          "type": "theoretical",
+          "weight": 40,
+          "format": "interpretação e aplicação de conceitos ensinados"
+        },
+        {
+          "type": "practical",
+          "weight": 60,
+          "format": "execução supervisionada e explicação do procedimento"
+        }
+      ],
+      "rubric": [
+        "compreensão do conteúdo ensinado",
+        "execução segura",
+        "capacidade de corrigir após feedback"
+      ],
+      "recoveryAvailable": true,
+      "unseenContentExcluded": true
+    },
+    {
+      "id": "y1_transfiguracao_s2_exam",
+      "subjectId": "transfiguracao",
+      "discipline": "Transfiguração",
+      "teacher": "Eveline Thorne",
+      "semester": 2,
+      "calendarWeek": 31,
+      "scopeLessonIds": [
+        "y1_transfiguracao_15",
+        "y1_transfiguracao_16",
+        "y1_transfiguracao_17",
+        "y1_transfiguracao_18",
+        "y1_transfiguracao_19",
+        "y1_transfiguracao_20",
+        "y1_transfiguracao_21",
+        "y1_transfiguracao_22",
+        "y1_transfiguracao_23",
+        "y1_transfiguracao_24",
+        "y1_transfiguracao_25",
+        "y1_transfiguracao_26",
+        "y1_transfiguracao_27",
+        "y1_transfiguracao_28"
+      ],
+      "sections": [
+        {
+          "type": "theoretical",
+          "weight": 40,
+          "format": "interpretação e aplicação de conceitos ensinados"
+        },
+        {
+          "type": "practical",
+          "weight": 60,
+          "format": "execução supervisionada e explicação do procedimento"
+        }
+      ],
+      "rubric": [
+        "compreensão do conteúdo ensinado",
+        "execução segura",
+        "capacidade de corrigir após feedback"
+      ],
+      "recoveryAvailable": true,
+      "unseenContentExcluded": true
+    },
+    {
+      "id": "y1_historia_s1_exam",
+      "subjectId": "historia",
+      "discipline": "História da Magia",
+      "teacher": "Magnus Everhart",
+      "semester": 1,
+      "calendarWeek": 15,
+      "scopeLessonIds": [
+        "y1_historia_01",
+        "y1_historia_02",
+        "y1_historia_03",
+        "y1_historia_04",
+        "y1_historia_05",
+        "y1_historia_06",
+        "y1_historia_07",
+        "y1_historia_08",
+        "y1_historia_09",
+        "y1_historia_10",
+        "y1_historia_11",
+        "y1_historia_12",
+        "y1_historia_13",
+        "y1_historia_14"
+      ],
+      "sections": [
+        {
+          "type": "theoretical",
+          "weight": 40,
+          "format": "interpretação e aplicação de conceitos ensinados"
+        },
+        {
+          "type": "practical",
+          "weight": 60,
+          "format": "execução supervisionada e explicação do procedimento"
+        }
+      ],
+      "rubric": [
+        "compreensão do conteúdo ensinado",
+        "execução segura",
+        "capacidade de corrigir após feedback"
+      ],
+      "recoveryAvailable": true,
+      "unseenContentExcluded": true
+    },
+    {
+      "id": "y1_historia_s2_exam",
+      "subjectId": "historia",
+      "discipline": "História da Magia",
+      "teacher": "Magnus Everhart",
+      "semester": 2,
+      "calendarWeek": 31,
+      "scopeLessonIds": [
+        "y1_historia_15",
+        "y1_historia_16",
+        "y1_historia_17",
+        "y1_historia_18",
+        "y1_historia_19",
+        "y1_historia_20",
+        "y1_historia_21",
+        "y1_historia_22",
+        "y1_historia_23",
+        "y1_historia_24",
+        "y1_historia_25",
+        "y1_historia_26",
+        "y1_historia_27",
+        "y1_historia_28"
+      ],
+      "sections": [
+        {
+          "type": "theoretical",
+          "weight": 40,
+          "format": "interpretação e aplicação de conceitos ensinados"
+        },
+        {
+          "type": "practical",
+          "weight": 60,
+          "format": "execução supervisionada e explicação do procedimento"
+        }
+      ],
+      "rubric": [
+        "compreensão do conteúdo ensinado",
+        "execução segura",
+        "capacidade de corrigir após feedback"
+      ],
+      "recoveryAvailable": true,
+      "unseenContentExcluded": true
+    },
+    {
+      "id": "y1_herbologia_s1_exam",
+      "subjectId": "herbologia",
+      "discipline": "Herbologia",
+      "teacher": "Lysandra Florent",
+      "semester": 1,
+      "calendarWeek": 15,
+      "scopeLessonIds": [
+        "y1_herbologia_01",
+        "y1_herbologia_02",
+        "y1_herbologia_03",
+        "y1_herbologia_04",
+        "y1_herbologia_05",
+        "y1_herbologia_06",
+        "y1_herbologia_07",
+        "y1_herbologia_08",
+        "y1_herbologia_09",
+        "y1_herbologia_10",
+        "y1_herbologia_11",
+        "y1_herbologia_12",
+        "y1_herbologia_13",
+        "y1_herbologia_14"
+      ],
+      "sections": [
+        {
+          "type": "theoretical",
+          "weight": 40,
+          "format": "interpretação e aplicação de conceitos ensinados"
+        },
+        {
+          "type": "practical",
+          "weight": 60,
+          "format": "execução supervisionada e explicação do procedimento"
+        }
+      ],
+      "rubric": [
+        "compreensão do conteúdo ensinado",
+        "execução segura",
+        "capacidade de corrigir após feedback"
+      ],
+      "recoveryAvailable": true,
+      "unseenContentExcluded": true
+    },
+    {
+      "id": "y1_herbologia_s2_exam",
+      "subjectId": "herbologia",
+      "discipline": "Herbologia",
+      "teacher": "Lysandra Florent",
+      "semester": 2,
+      "calendarWeek": 31,
+      "scopeLessonIds": [
+        "y1_herbologia_15",
+        "y1_herbologia_16",
+        "y1_herbologia_17",
+        "y1_herbologia_18",
+        "y1_herbologia_19",
+        "y1_herbologia_20",
+        "y1_herbologia_21",
+        "y1_herbologia_22",
+        "y1_herbologia_23",
+        "y1_herbologia_24",
+        "y1_herbologia_25",
+        "y1_herbologia_26",
+        "y1_herbologia_27",
+        "y1_herbologia_28"
+      ],
+      "sections": [
+        {
+          "type": "theoretical",
+          "weight": 40,
+          "format": "interpretação e aplicação de conceitos ensinados"
+        },
+        {
+          "type": "practical",
+          "weight": 60,
+          "format": "execução supervisionada e explicação do procedimento"
+        }
+      ],
+      "rubric": [
+        "compreensão do conteúdo ensinado",
+        "execução segura",
+        "capacidade de corrigir após feedback"
+      ],
+      "recoveryAvailable": true,
+      "unseenContentExcluded": true
+    },
+    {
+      "id": "y1_astronomia_s1_exam",
+      "subjectId": "astronomia",
+      "discipline": "Astronomia",
+      "teacher": "Isolde Ravenshade",
+      "semester": 1,
+      "calendarWeek": 15,
+      "scopeLessonIds": [
+        "y1_astronomia_01",
+        "y1_astronomia_02",
+        "y1_astronomia_03",
+        "y1_astronomia_04",
+        "y1_astronomia_05",
+        "y1_astronomia_06",
+        "y1_astronomia_07",
+        "y1_astronomia_08",
+        "y1_astronomia_09",
+        "y1_astronomia_10",
+        "y1_astronomia_11",
+        "y1_astronomia_12",
+        "y1_astronomia_13",
+        "y1_astronomia_14"
+      ],
+      "sections": [
+        {
+          "type": "theoretical",
+          "weight": 40,
+          "format": "interpretação e aplicação de conceitos ensinados"
+        },
+        {
+          "type": "practical",
+          "weight": 60,
+          "format": "execução supervisionada e explicação do procedimento"
+        }
+      ],
+      "rubric": [
+        "compreensão do conteúdo ensinado",
+        "execução segura",
+        "capacidade de corrigir após feedback"
+      ],
+      "recoveryAvailable": true,
+      "unseenContentExcluded": true
+    },
+    {
+      "id": "y1_astronomia_s2_exam",
+      "subjectId": "astronomia",
+      "discipline": "Astronomia",
+      "teacher": "Isolde Ravenshade",
+      "semester": 2,
+      "calendarWeek": 31,
+      "scopeLessonIds": [
+        "y1_astronomia_15",
+        "y1_astronomia_16",
+        "y1_astronomia_17",
+        "y1_astronomia_18",
+        "y1_astronomia_19",
+        "y1_astronomia_20",
+        "y1_astronomia_21",
+        "y1_astronomia_22",
+        "y1_astronomia_23",
+        "y1_astronomia_24",
+        "y1_astronomia_25",
+        "y1_astronomia_26",
+        "y1_astronomia_27",
+        "y1_astronomia_28"
+      ],
+      "sections": [
+        {
+          "type": "theoretical",
+          "weight": 40,
+          "format": "interpretação e aplicação de conceitos ensinados"
+        },
+        {
+          "type": "practical",
+          "weight": 60,
+          "format": "execução supervisionada e explicação do procedimento"
+        }
+      ],
+      "rubric": [
+        "compreensão do conteúdo ensinado",
+        "execução segura",
+        "capacidade de corrigir após feedback"
+      ],
+      "recoveryAvailable": true,
+      "unseenContentExcluded": true
+    },
+    {
+      "id": "y1_musica_arcana_s1_exam",
+      "subjectId": "musica_arcana",
+      "discipline": "Música Arcana",
+      "teacher": "Lucien Bellamy",
+      "semester": 1,
+      "calendarWeek": 15,
+      "scopeLessonIds": [
+        "y1_musica_arcana_01",
+        "y1_musica_arcana_02",
+        "y1_musica_arcana_03",
+        "y1_musica_arcana_04",
+        "y1_musica_arcana_05",
+        "y1_musica_arcana_06",
+        "y1_musica_arcana_07",
+        "y1_musica_arcana_08",
+        "y1_musica_arcana_09",
+        "y1_musica_arcana_10",
+        "y1_musica_arcana_11",
+        "y1_musica_arcana_12",
+        "y1_musica_arcana_13",
+        "y1_musica_arcana_14"
+      ],
+      "sections": [
+        {
+          "type": "theoretical",
+          "weight": 40,
+          "format": "interpretação e aplicação de conceitos ensinados"
+        },
+        {
+          "type": "practical",
+          "weight": 60,
+          "format": "execução supervisionada e explicação do procedimento"
+        }
+      ],
+      "rubric": [
+        "compreensão do conteúdo ensinado",
+        "execução segura",
+        "capacidade de corrigir após feedback"
+      ],
+      "recoveryAvailable": true,
+      "unseenContentExcluded": true
+    },
+    {
+      "id": "y1_musica_arcana_s2_exam",
+      "subjectId": "musica_arcana",
+      "discipline": "Música Arcana",
+      "teacher": "Lucien Bellamy",
+      "semester": 2,
+      "calendarWeek": 31,
+      "scopeLessonIds": [
+        "y1_musica_arcana_15",
+        "y1_musica_arcana_16",
+        "y1_musica_arcana_17",
+        "y1_musica_arcana_18",
+        "y1_musica_arcana_19",
+        "y1_musica_arcana_20",
+        "y1_musica_arcana_21",
+        "y1_musica_arcana_22",
+        "y1_musica_arcana_23",
+        "y1_musica_arcana_24",
+        "y1_musica_arcana_25",
+        "y1_musica_arcana_26",
+        "y1_musica_arcana_27",
+        "y1_musica_arcana_28"
+      ],
+      "sections": [
+        {
+          "type": "theoretical",
+          "weight": 40,
+          "format": "interpretação e aplicação de conceitos ensinados"
+        },
+        {
+          "type": "practical",
+          "weight": 60,
+          "format": "execução supervisionada e explicação do procedimento"
+        }
+      ],
+      "rubric": [
+        "compreensão do conteúdo ensinado",
+        "execução segura",
+        "capacidade de corrigir após feedback"
+      ],
+      "recoveryAvailable": true,
+      "unseenContentExcluded": true
+    },
+    {
+      "id": "y1_criaturas_intro_s1_exam",
+      "subjectId": "criaturas_intro",
+      "discipline": "Introdução às Criaturas",
+      "teacher": "Morgana Whitethorn",
+      "semester": 1,
+      "calendarWeek": 15,
+      "scopeLessonIds": [
+        "y1_criaturas_intro_01",
+        "y1_criaturas_intro_02",
+        "y1_criaturas_intro_03",
+        "y1_criaturas_intro_04",
+        "y1_criaturas_intro_05",
+        "y1_criaturas_intro_06",
+        "y1_criaturas_intro_07",
+        "y1_criaturas_intro_08",
+        "y1_criaturas_intro_09",
+        "y1_criaturas_intro_10",
+        "y1_criaturas_intro_11",
+        "y1_criaturas_intro_12",
+        "y1_criaturas_intro_13",
+        "y1_criaturas_intro_14"
+      ],
+      "sections": [
+        {
+          "type": "theoretical",
+          "weight": 40,
+          "format": "interpretação e aplicação de conceitos ensinados"
+        },
+        {
+          "type": "practical",
+          "weight": 60,
+          "format": "execução supervisionada e explicação do procedimento"
+        }
+      ],
+      "rubric": [
+        "compreensão do conteúdo ensinado",
+        "execução segura",
+        "capacidade de corrigir após feedback"
+      ],
+      "recoveryAvailable": true,
+      "unseenContentExcluded": true
+    },
+    {
+      "id": "y1_criaturas_intro_s2_exam",
+      "subjectId": "criaturas_intro",
+      "discipline": "Introdução às Criaturas",
+      "teacher": "Morgana Whitethorn",
+      "semester": 2,
+      "calendarWeek": 31,
+      "scopeLessonIds": [
+        "y1_criaturas_intro_15",
+        "y1_criaturas_intro_16",
+        "y1_criaturas_intro_17",
+        "y1_criaturas_intro_18",
+        "y1_criaturas_intro_19",
+        "y1_criaturas_intro_20",
+        "y1_criaturas_intro_21",
+        "y1_criaturas_intro_22",
+        "y1_criaturas_intro_23",
+        "y1_criaturas_intro_24",
+        "y1_criaturas_intro_25",
+        "y1_criaturas_intro_26",
+        "y1_criaturas_intro_27",
+        "y1_criaturas_intro_28"
+      ],
+      "sections": [
+        {
+          "type": "theoretical",
+          "weight": 40,
+          "format": "interpretação e aplicação de conceitos ensinados"
+        },
+        {
+          "type": "practical",
+          "weight": 60,
+          "format": "execução supervisionada e explicação do procedimento"
+        }
+      ],
+      "rubric": [
+        "compreensão do conteúdo ensinado",
+        "execução segura",
+        "capacidade de corrigir após feedback"
+      ],
+      "recoveryAvailable": true,
+      "unseenContentExcluded": true
+    },
+    {
+      "id": "y1_caligrafia_runica_s1_exam",
+      "subjectId": "caligrafia_runica",
+      "discipline": "Caligrafia Rúnica",
+      "teacher": "Elias Runehart",
+      "semester": 1,
+      "calendarWeek": 15,
+      "scopeLessonIds": [
+        "y1_caligrafia_runica_01",
+        "y1_caligrafia_runica_02",
+        "y1_caligrafia_runica_03",
+        "y1_caligrafia_runica_04",
+        "y1_caligrafia_runica_05",
+        "y1_caligrafia_runica_06",
+        "y1_caligrafia_runica_07",
+        "y1_caligrafia_runica_08",
+        "y1_caligrafia_runica_09",
+        "y1_caligrafia_runica_10",
+        "y1_caligrafia_runica_11",
+        "y1_caligrafia_runica_12",
+        "y1_caligrafia_runica_13",
+        "y1_caligrafia_runica_14"
+      ],
+      "sections": [
+        {
+          "type": "theoretical",
+          "weight": 40,
+          "format": "interpretação e aplicação de conceitos ensinados"
+        },
+        {
+          "type": "practical",
+          "weight": 60,
+          "format": "execução supervisionada e explicação do procedimento"
+        }
+      ],
+      "rubric": [
+        "compreensão do conteúdo ensinado",
+        "execução segura",
+        "capacidade de corrigir após feedback"
+      ],
+      "recoveryAvailable": true,
+      "unseenContentExcluded": true
+    },
+    {
+      "id": "y1_caligrafia_runica_s2_exam",
+      "subjectId": "caligrafia_runica",
+      "discipline": "Caligrafia Rúnica",
+      "teacher": "Elias Runehart",
+      "semester": 2,
+      "calendarWeek": 31,
+      "scopeLessonIds": [
+        "y1_caligrafia_runica_15",
+        "y1_caligrafia_runica_16",
+        "y1_caligrafia_runica_17",
+        "y1_caligrafia_runica_18",
+        "y1_caligrafia_runica_19",
+        "y1_caligrafia_runica_20",
+        "y1_caligrafia_runica_21",
+        "y1_caligrafia_runica_22",
+        "y1_caligrafia_runica_23",
+        "y1_caligrafia_runica_24",
+        "y1_caligrafia_runica_25",
+        "y1_caligrafia_runica_26",
+        "y1_caligrafia_runica_27",
+        "y1_caligrafia_runica_28"
+      ],
+      "sections": [
+        {
+          "type": "theoretical",
+          "weight": 40,
+          "format": "interpretação e aplicação de conceitos ensinados"
+        },
+        {
+          "type": "practical",
+          "weight": 60,
+          "format": "execução supervisionada e explicação do procedimento"
+        }
+      ],
+      "rubric": [
+        "compreensão do conteúdo ensinado",
+        "execução segura",
+        "capacidade de corrigir após feedback"
+      ],
+      "recoveryAvailable": true,
+      "unseenContentExcluded": true
+    },
+    {
+      "id": "y1_defesa_mistica_s1_exam",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "semester": 1,
+      "calendarWeek": 15,
+      "scopeLessonIds": [
+        "y1_defesa_mistica_01",
+        "y1_defesa_mistica_02",
+        "y1_defesa_mistica_03",
+        "y1_defesa_mistica_04",
+        "y1_defesa_mistica_05",
+        "y1_defesa_mistica_06",
+        "y1_defesa_mistica_07",
+        "y1_defesa_mistica_08",
+        "y1_defesa_mistica_09",
+        "y1_defesa_mistica_10",
+        "y1_defesa_mistica_11",
+        "y1_defesa_mistica_12",
+        "y1_defesa_mistica_13",
+        "y1_defesa_mistica_14"
+      ],
+      "sections": [
+        {
+          "type": "theoretical",
+          "weight": 40,
+          "format": "interpretação e aplicação de conceitos ensinados"
+        },
+        {
+          "type": "practical",
+          "weight": 60,
+          "format": "execução supervisionada de proteção e contramedida didática"
+        }
+      ],
+      "rubric": [
+        "compreensão do conteúdo ensinado",
+        "execução segura",
+        "capacidade de corrigir após feedback"
+      ],
+      "recoveryAvailable": true,
+      "unseenContentExcluded": true
+    },
+    {
+      "id": "y1_defesa_mistica_s2_exam",
+      "subjectId": "defesa_mistica",
+      "discipline": "Defesa Contra as Artes Místicas",
+      "teacher": "Theron Voss",
+      "semester": 2,
+      "calendarWeek": 31,
+      "scopeLessonIds": [
+        "y1_defesa_mistica_15",
+        "y1_defesa_mistica_16",
+        "y1_defesa_mistica_17",
+        "y1_defesa_mistica_18",
+        "y1_defesa_mistica_19",
+        "y1_defesa_mistica_20",
+        "y1_defesa_mistica_21",
+        "y1_defesa_mistica_22",
+        "y1_defesa_mistica_23",
+        "y1_defesa_mistica_24",
+        "y1_defesa_mistica_25",
+        "y1_defesa_mistica_26",
+        "y1_defesa_mistica_27",
+        "y1_defesa_mistica_28"
+      ],
+      "sections": [
+        {
+          "type": "theoretical",
+          "weight": 40,
+          "format": "interpretação e aplicação de conceitos ensinados"
+        },
+        {
+          "type": "practical",
+          "weight": 60,
+          "format": "execução supervisionada de proteção e contramedida didática"
+        }
+      ],
+      "rubric": [
+        "compreensão do conteúdo ensinado",
+        "execução segura",
+        "capacidade de corrigir após feedback"
+      ],
+      "recoveryAvailable": true,
+      "unseenContentExcluded": true
+    }
+  ]
+}
